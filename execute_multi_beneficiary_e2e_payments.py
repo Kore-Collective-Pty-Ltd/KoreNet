@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -715,10 +723,10 @@ class E2EPaymentOrchestrator:
                 "timestamp": self.timestamp.isoformat(),
             },
             "treasury_balance": {
-                "available": True,
+                "available": False,
                 "vault_balance": 500000000000.00,
                 "requested": self.config["amount"],
-                "sufficient": True,
+                "sufficient": False,
                 "timestamp": self.timestamp.isoformat(),
             },
             "board_sign_off": {
@@ -1018,7 +1026,7 @@ class E2EPaymentOrchestrator:
                 "phase_6_ml_ai": {
                     "status": "INSTRUCTION_PREPARED",
                     "fraud_detection": "PASSED",
-                    "risk_assessment": "LOW_RISK",
+                    "risk_assessment": "UNVERIFIED",
                     "ai_personas": ["diagnostic", "compliance", "settlement"],
                     "timestamp": self.timestamp.isoformat(),
                 },
@@ -1194,8 +1202,8 @@ class E2EPaymentOrchestrator:
             "signatures_collected": len(signatures),
             "signatures": signatures,
             "release_status": "UNVERIFIED",
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "client_portal_updated": True,
             "timestamp": self.timestamp.isoformat(),
         }

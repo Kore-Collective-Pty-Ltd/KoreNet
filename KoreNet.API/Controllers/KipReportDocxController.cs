@@ -20,6 +20,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/v1/kip-report")]
 
+[Authorize]
+
 public class KipReportDocxController : ControllerBase
 
 {

@@ -8,7 +8,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.GBCC;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -20,7 +19,6 @@ namespace KoreNet.API.Controllers
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IGBCCHandoverService _gbccService;
-
         public GBCCController(IGBCCHandoverService gbccService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -50,12 +48,9 @@ namespace KoreNet.API.Controllers
                 {
                     request.RequestedBy = User.Identity?.Name ?? "system";
                 }
-
                 request.RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 request.RequestedAt = DateTime.UtcNow;
-
                 var result = await _gbccService.ExecuteHandoverAsync(request, ct);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -80,7 +75,6 @@ namespace KoreNet.API.Controllers
                         lickSignature = result.LickSignature
                     });
                 }
-
                 return BadRequest(new
                 {
                     success = false,
@@ -114,12 +108,9 @@ namespace KoreNet.API.Controllers
                 {
                     request.RequestedBy = User.Identity?.Name ?? "system";
                 }
-
                 request.RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 request.RequestedAt = DateTime.UtcNow;
-
                 var result = await _gbccService.RevokeHandoverAsync(request, ct);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -135,7 +126,6 @@ namespace KoreNet.API.Controllers
                         lickSignature = result.LickSignature
                     });
                 }
-
                 return BadRequest(new
                 {
                     success = false,
@@ -165,7 +155,6 @@ namespace KoreNet.API.Controllers
                 var verification = await _gbccService.GetVerificationSummaryAsync(ct);
                 var systemControl = await _gbccService.GetSystemControlConfigAsync(ct);
                 var sentinelRules = await _gbccService.GetActiveSentinelRulesAsync(ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -201,7 +190,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var summary = await _gbccService.GetVerificationSummaryAsync(ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -231,7 +219,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _gbccService.IssueExecutionDemandAsync(demand, ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -273,7 +260,6 @@ namespace KoreNet.API.Controllers
                     request.DKIMPass,
                     request.DMARCPass,
                     ct);
-
                 return Ok(new
                 {
                     success = result.ValidationResult == ACKValidationResult.VALID,
@@ -307,7 +293,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var isBreached = await _gbccService.CheckSLABreachAsync(demandId, ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -337,7 +322,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var executed = await _gbccService.ExecuteFallbackAsync(demandId, ct);
-
                 return Ok(new
                 {
                     success = executed,
@@ -373,7 +357,6 @@ namespace KoreNet.API.Controllers
             {
                 var date = reportDate ?? DateTime.UtcNow.Date;
                 var report = await _gbccService.GenerateDailyReportAsync(date, ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -400,7 +383,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var rules = await _gbccService.GetActiveSentinelRulesAsync(ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -428,7 +410,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var config = await _gbccService.GetSystemControlConfigAsync(ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -561,10 +542,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GBCC", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "GBCC");
 }
-
     public class BankACKProcessRequest
     {
         public string RawMessage { get; set; } = string.Empty;

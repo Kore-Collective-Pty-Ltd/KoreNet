@@ -189,10 +189,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-memory.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -262,10 +258,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-genesis.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -335,10 +327,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-economic-brain.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -408,10 +396,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-dream.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -481,10 +465,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-coordinator.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -554,10 +534,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-knowledge-graph.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -596,7 +572,7 @@ spec:
           securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
           resources: { requests: { cpu: "100m", memory: "128Mi" }, limits: { cpu: "500m", memory: "512Mi" } }
           livenessProbe: { httpGet: { path: /healthz, port: health }, initialDelaySeconds: 15, periodSeconds: 20, failureThreshold: 3 }
-          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, failureThreshold: 3 }
+          readinessProbe: { httpGet: { path: /readyz, port: health }, initialDelaySeconds: 10, periodSeconds: 10, timeoutSeconds: 5, failureThreshold: 3 }
           volumeMounts: [{ name: tmp, mountPath: /tmp }]
       volumes: [{ name: tmp, emptyDir: {} }]
 ---
@@ -627,10 +603,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-presence.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -700,10 +672,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-intent.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -791,10 +759,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-sovereign-signing.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -864,10 +828,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-simulation.korenet.cloud], secretName: wildcardcloudcert-fullchain }]
@@ -955,10 +915,6 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
     korenet.cloud/integration-boundary: "machine-to-machine"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "korenet-copilot/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   tls: [{ hosts: [mcp-vectormesh.korenet.cloud], secretName: wildcardcloudcert-fullchain }]

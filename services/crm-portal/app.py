@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 """
 KoreNet CRM Portal
 ------------------
@@ -63,7 +67,6 @@ from korenet_auth import (  # noqa: E402 — local module before shared/
     register_auth,
     require_role,
 )
-from oauth_sql_store import SqlOAuthStore
 
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 _app_dir = _os.path.dirname(__file__)
@@ -74,7 +77,6 @@ if _shared not in _sys.path:
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from flask import Flask, g, jsonify, render_template, request, send_file
 from flask_cors import CORS
-from werkzeug.exceptions import HTTPException
 from forensic_pack import generate_forensic_pack  # noqa: E402
 from korenet_crypto_assets import get_supported_crypto_assets  # noqa: E402
 from payroll_card_vault_policy import normalize_employee_kore_id  # noqa: E402
@@ -151,6 +153,17 @@ register_flask_control_center(
     "kcm1",
     require_role("admin", "superadmin", "crm_admin", "service"),
 )
+
+# ─────────── Royal Vault beneficiary evidence (control-plane proxy) ──────────
+try:
+    from treasury_crm import bp as _treasury_crm_bp  # noqa: E402
+
+    app.register_blueprint(_treasury_crm_bp)
+except Exception:
+    log.exception(
+        "treasury_crm_registration_failed",
+        extra={"severity": "HIGH", "source": "crm-portal"},
+    )
 
 # ─────────────── CRM Modernisation intelligence layer ──────────────────────
 from crm_intelligence import register_crm_intelligence  # noqa: E402
@@ -15093,11 +15106,11 @@ def fund_card_via_pasa(card_id: str):
           "card_balance_after": 10000000.0,
           "vault_balance_before": 100000000000.0,
           "vault_balance_after": 99990000000.0,
-          "pasa_rail_crossed": true,
-          "node_desk_status": "NOT_EVIDENCED",
+          "pasa_rail_crossed": false,
+          "node_desk_status": "UNVERIFIED",
           "apo_state": "NOT_EVIDENCED",
-          "apo_transitions": { "VISIBLE": "...", "DEPENDABLE": "...",
-                               "AVAILABLE": "...", "SPENDABLE": "..." },
+          "apo_transitions": { "VISIBLE": null, "DEPENDABLE": null,
+                               "AVAILABLE": null, "SPENDABLE": null },
           "sovereign_stack": { ... },
           "korechain_anchor": "...",
           "correlation_id": "..."
@@ -15236,11 +15249,17 @@ def fund_card_via_pasa(card_id: str):
                 #      funds must NOT be marked AVAILABLE until PASA rails
                 #      have crossed the node desk -- we cross it explicitly
                 #      between DEPENDABLE and AVAILABLE.
-                apo_visible_at = datetime.now(timezone.utc)
-                apo_dependable_at = datetime.now(timezone.utc)
-                pasa_crossing_ts = datetime.now(timezone.utc)
-                apo_available_at = datetime.now(timezone.utc)
-                apo_spendable_at = datetime.now(timezone.utc)
+                # W20-BOOL truthNote: no PASA/node-desk crossing evidence
+                # exists (pasa_rail_crossed=False, node_desk_status
+                # UNVERIFIED, apo_state NOT_EVIDENCED), so no APO transition
+                # time is evidenced. Was: five datetime.now() mints asserted
+                # as rail timestamps in the DB row + korechain anchor.
+                # Columns are nullable — NULL = never crossed/transitioned.
+                apo_visible_at = None
+                apo_dependable_at = None
+                pasa_crossing_ts = None
+                apo_available_at = None
+                apo_spendable_at = None
 
                 # ── 5. Debit the vault.
                 await conn.execute(
@@ -15279,11 +15298,11 @@ def fund_card_via_pasa(card_id: str):
                         "stack_ref": stack_ref,
                         "lick_signature": lick_sig,
                         "correlation_id": correlation_id,
-                        "apo_visible_at": apo_visible_at.isoformat(),
-                        "apo_dependable_at": apo_dependable_at.isoformat(),
-                        "apo_available_at": apo_available_at.isoformat(),
-                        "apo_spendable_at": apo_spendable_at.isoformat(),
-                        "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                        "apo_visible_at": apo_visible_at,
+                        "apo_dependable_at": apo_dependable_at,
+                        "apo_available_at": apo_available_at,
+                        "apo_spendable_at": apo_spendable_at,
+                        "pasa_crossing_timestamp": pasa_crossing_ts,
                     },
                     sort_keys=True,
                 )
@@ -15352,15 +15371,22 @@ def fund_card_via_pasa(card_id: str):
                     "card_balance_after": card_balance_before + amount,
                     "vault_balance_before": vault_balance_before,
                     "vault_balance_after": vault_balance_before - amount,
-                    "pasa_rail_crossed": True,
-                    "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
-                    "node_desk_status": "FINAL",
-                    "apo_state": "SPENDABLE",
+                    "pasa_rail_crossed": False,
+                    # W19-MICRO truthNote: no PASA/node-desk crossing evidence
+                    # exists (pasa_rail_crossed=False), so no crossing
+                    # timestamp is evidenced — was a locally minted now().
+                    "pasa_crossing_timestamp": None,
+                    "node_desk_status": "UNVERIFIED",
+                    "apo_state": "NOT_EVIDENCED",
                     "apo_transitions": {
-                        "VISIBLE": apo_visible_at.isoformat(),
-                        "DEPENDABLE": apo_dependable_at.isoformat(),
-                        "AVAILABLE": apo_available_at.isoformat(),
-                        "SPENDABLE": apo_spendable_at.isoformat(),
+                        # W19-MICRO truthNote: the 4-state APO progression was
+                        # previously asserted unconditionally with locally
+                        # minted timestamps. No rail evidence exists, so no
+                        # transition time is evidenced — None, not a claim.
+                        "VISIBLE": None,
+                        "DEPENDABLE": None,
+                        "AVAILABLE": None,
+                        "SPENDABLE": None,
                     },
                     "sovereign_stack": sovereign_stack,
                     "korechain_anchor": korechain_anchor,

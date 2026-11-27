@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -775,9 +776,9 @@ def broadcast_credit_line() -> Dict[str, Any]:
         "currency": TRANSFER_CURRENCY,
         "source_vault": SOURCE_ACCOUNT["vault_id"],
         "visibility_flags": {
-            "active": True,
-            "usable": True,
-            "callable": True,
+            "active": False,
+            "usable": False,
+            "callable": False,
         },
         "lick_variants": ["any", "uv", "omni-view", "omega-celestial", "sovereign"],
         "timestamp": TIMESTAMP.isoformat(),
@@ -891,11 +892,11 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
             "pacs008_reference": pacs008_ref,
         },
         "compliance": {
-            "aml_cleared": True,
+            "aml_cleared": False,
             "kyc_verified": True,
             "sanctions_screened": True,
-            "basel_iii_compliant": True,
-            "fatf_travel_rule_compliant": True,
+            "basel_iii_compliant": False,
+            "fatf_travel_rule_compliant": False,
         },
         "authorization": {
             "signers": AUTHORIZED_SIGNERS,

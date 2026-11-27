@@ -7,20 +7,18 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// OmniView API Controller - Provides transaction tracing and visibility endpoints
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize]
     public class OmniViewApiController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<OmniViewApiController> _logger;
-
         public OmniViewApiController(ILogger<OmniViewApiController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -45,7 +43,6 @@ namespace KoreNet.API.Controllers
         public IActionResult GetTrace([FromQuery] string uetr = null, [FromQuery] string koreId = null, [FromQuery] string pid = null)
         {
             _logger.LogInformation("OmniView trace request - UETR: {UETR}, KoreID: {KoreID}, PID: {PID}", uetr, koreId, pid);
-
             if (string.IsNullOrEmpty(uetr) && string.IsNullOrEmpty(koreId) && string.IsNullOrEmpty(pid))
             {
                 return BadRequest(new
@@ -54,7 +51,6 @@ namespace KoreNet.API.Controllers
                     parameters = new[] { "uetr", "koreId", "pid" }
                 });
             }
-
             var traceLayers = new object[]
             {
                 new { layer = "L3", status = "VERIFIED", signature = GenerateTraceSignature("L3") },
@@ -100,7 +96,6 @@ namespace KoreNet.API.Controllers
                     parameters = new[] { "account", "name" }
                 });
             }
-
             return Ok(new
             {
                 status = "operational",
@@ -142,7 +137,6 @@ namespace KoreNet.API.Controllers
                 }
             });
         }
-
         private string GenerateTraceSignature(string layer)
         {
             var bytes = System.Security.Cryptography.SHA256.HashData(
@@ -159,6 +153,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
+    [AllowAnonymous]
     public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     /// <summary>
     /// Metrics.
@@ -169,7 +164,8 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("api/omniview/metrics")]
-    public IActionResult Metrics() => Ok(new { service = "OmniViewApi", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    [AllowAnonymous]
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "OmniViewApi");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -259,6 +255,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

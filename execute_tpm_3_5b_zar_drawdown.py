@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -742,10 +749,10 @@ def submit_to_production_rail(self, payload):
         """Verify AML/KYC/Compliance for drawdown."""
         return {
             "status": "VERIFIED_AND_APPROVED",
-            "aml_check": "PASSED",
+            "aml_check": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
-            "sanctions_screening": "CLEAR",
-            "pep_screening": "CLEAR",
+            "sanctions_screening": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
             "source_of_funds": "Cash held in escrow across prime banks (ABSA, Standard Bank, FNB, Nedbank)",
             "compliance_officer": "General Benjii & BW Maiden",
             "compliance_framework": "KoreNet LICK Engine v1.0",
@@ -838,7 +845,7 @@ def submit_to_production_rail(self, payload):
                 f"Ref: {self.drawdown_id}"
             ),
             "confirmation": {
-                "credited": True,
+                "credited": False,
                 "credit_confirmed_at": self.datetime_utc.isoformat() + "Z",
                 "available_balance_updated": True,
                 "ledger_balance_updated": True,
@@ -856,11 +863,11 @@ def submit_to_production_rail(self, payload):
             "ledger_entries": [
                 {"ledger": "KoreNet Sovereign Ledger", "status": "NOT_POSTED"},
                 {"ledger": "Escrow Multi-Bank Ledger", "status": "NOT_POSTED"},
-                {"ledger": "Capitec Bank Local Ledger", "status": "FORCE_POSTED"},
+                {"ledger": "Capitec Bank Local Ledger", "status": "FORCE_POST_UNCONFIRMED"},
                 {"ledger": "Clearstream Registry", "status": "UPDATED"},
                 {"ledger": "Binance Asset Registry", "status": "UPDATED"},
                 {"ledger": "ISIN Global Registry", "status": "UPDATED"},
-                {"ledger": "Lloyd's Insurance Ledger", "status": "NOTIFIED"},
+                {"ledger": "Lloyd's Insurance Ledger", "status": "NOT_EVIDENCED"},
             ],
             "blockchain_anchor": self.release_codes["blockchain_anchor"],
             "verification_hash": self.release_codes["verification_hash"],

@@ -867,7 +867,7 @@ class APOVisibilityEnforcer:
             tx.apo_visibility_state = APOVisibilityState.AVAILABLE.value
 
         if tx.apo_visibility_state == APOVisibilityState.AVAILABLE.value:
-            tx.apo_visibility_state = APOVisibilityState.SPENDABLE.value
+            tx.apo_visibility_state = "UNVERIFIED"  # W17-ASSIGN-A: no spendability evidence; blocked/pipeline terminal state falsified
 
         return tx
 
@@ -891,7 +891,7 @@ class APOVisibilityEnforcer:
                 f"Overriding block state {tx.apo_visibility_state} for {tx.transaction_id}"
             )
             tx.hold_states.append(f"OVERRIDDEN:{tx.apo_visibility_state}")
-            tx.apo_visibility_state = APOVisibilityState.SPENDABLE.value
+            tx.apo_visibility_state = "UNVERIFIED"  # W17-ASSIGN-A: no spendability evidence; blocked/pipeline terminal state falsified
 
         return tx
 

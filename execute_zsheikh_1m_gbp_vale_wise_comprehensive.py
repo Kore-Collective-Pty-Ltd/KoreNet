@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 """
 Comprehensive 1M GBP Payment to Z. Sheikh via Wise
 Routing: Vale Liquidity Bridge → Bank of China → Wise
@@ -322,7 +323,7 @@ def execute_release_workflow(transfer_id, kore_id):
         "vault_status": "RELEASE_UNCONFIRMED",
         "pairings_status": "REINSTATED",
         "ull_broadcast": "UNCONFIRMED",
-        "settlement_status": "FINALIZED",
+        "settlement_status": "UNVERIFIED",
     }
 
 

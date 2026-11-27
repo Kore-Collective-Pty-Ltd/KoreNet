@@ -548,7 +548,7 @@ def generate_deep_ledger_trace() -> Dict[str, Any]:
             "timestamp": timestamp.isoformat(),
             "status": "FINAL",
             "details": {
-                "finality_type": "IRREVOCABLE",
+                "finality_type": "UNVERIFIED",
                 "settlement_system": "SAMOS_RTGS",
                 "finality_timestamp": timestamp.isoformat(),
                 "reversal_possible": False,
@@ -837,7 +837,7 @@ def generate_deep_root_downstream_trace() -> Dict[str, Any]:
             "total_hops": 10,
             "all_hops_completed": True,
             "overall_status": "NOT_EVIDENCED",
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "beneficiary_credited": True,
             "apo_state": "NOT_EVIDENCED",
         },
@@ -975,7 +975,7 @@ def generate_comprehensive_trace_report() -> Dict[str, Any]:
         "overallSummary": {
             "allTracesCompleted": True,
             "overallStatus": "UNVERIFIED",
-            "settlementFinality": "IRREVOCABLE",
+            "settlementFinality": "UNVERIFIED",
             "beneficiaryCredited": True,
             "apoState": "NOT_EVIDENCED",
             "riskScore": 0.02,

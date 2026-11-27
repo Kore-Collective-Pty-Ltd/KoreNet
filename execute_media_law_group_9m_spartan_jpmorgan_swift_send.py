@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -157,7 +158,7 @@ def generate_raw_gpi_tracker() -> Dict[str, Any]:
     """Generate raw GPI tracker data"""
     return {
         "uetr": UETR,
-        "transaction_status": "ACSP",
+        "transaction_status": "UNVERIFIED",
         "transaction_status_reason": "G000",
         "initiation_time": TIMESTAMP.isoformat(),
         "completion_time": None,
@@ -170,7 +171,7 @@ def generate_raw_gpi_tracker() -> Dict[str, Any]:
                 "tracker_event_type": "CTPT",
                 "valid": True,
                 "instruction_identification": TRN,
-                "transaction_status": "ACSP",
+                "transaction_status": "UNVERIFIED",
                 "transaction_status_reason": "G000",
                 "from": {"bicfi": SOURCE_ACCOUNT["swift"]},
                 "to": {"bicfi": BENEFICIARY["swift"]},
@@ -696,7 +697,7 @@ class MediaLawGroup9MSpartanJPMorganSwiftSender:
                 "status": "released",
                 "blockchain_anchor_hash": blockchain_anchor,
                 "visibility": "visible",
-                "spendable": True,
+                "spendable": False,
                 "lick_type": "SOVEREIGN",
             }
 

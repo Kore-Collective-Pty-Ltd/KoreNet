@@ -8,18 +8,17 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Services.Dashboard;
 using Fabric.Data.Entities.Dashboard;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/transaction-case-dashboard")]
+    [Authorize]
     public partial class TransactionCaseDashboardController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<TransactionCaseDashboardController> _logger;
         private readonly IDashboardService _dashboardService;
-
         public TransactionCaseDashboardController(
             ILogger<TransactionCaseDashboardController> logger,
             IDashboardService dashboardService,
@@ -187,13 +186,11 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest(new { error = "KoreId is required" });
                 }
-
                 var exists = await _dashboardService.TransactionCaseExistsAsync(request.KoreId);
                 if (exists)
                 {
                     return Conflict(new { error = $"Transaction case already exists: {request.KoreId}" });
                 }
-
                 var created = await _dashboardService.CreateTransactionCaseAsync(request);
                 return CreatedAtAction(nameof(GetTransactionCase), new { koreId = created.KoreId }, created);
             }
@@ -223,7 +220,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { error = $"Transaction case not found: {koreId}" });
                 }
-
                 var updated = await _dashboardService.UpdateTransactionCaseAsync(koreId, request);
                 return Ok(updated);
             }
@@ -252,7 +248,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { error = $"Transaction case not found: {koreId}" });
                 }
-
                 await _dashboardService.DeleteTransactionCaseAsync(koreId);
                 return NoContent();
             }
@@ -282,7 +277,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { error = $"Transaction case not found: {koreId}" });
                 }
-
                 var updated = await _dashboardService.EscalateTierAsync(koreId, request.Action, request.Outcome);
                 return Ok(updated);
             }
@@ -312,7 +306,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { error = $"Transaction case not found: {koreId}" });
                 }
-
                 var updated = await _dashboardService.UpdateAckStatusAsync(koreId, request.AckStatus, request.AckTypesSeen);
                 return Ok(updated);
             }
@@ -342,7 +335,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { error = $"Transaction case not found: {koreId}" });
                 }
-
                 var updated = await _dashboardService.UpdateLastContactAsync(koreId, request.ContactAt, request.ResponseClassification);
                 return Ok(updated);
             }
@@ -372,7 +364,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { error = $"Transaction case not found: {koreId}" });
                 }
-
                 var updated = await _dashboardService.AddEvidencePackAsync(koreId, request.EvidencePackUri);
                 return Ok(updated);
             }
@@ -402,7 +393,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { error = $"Transaction case not found: {koreId}" });
                 }
-
                 var updated = await _dashboardService.SetAuditHashManifestAsync(koreId, request.AuditHashManifestUri);
                 return Ok(updated);
             }
@@ -431,7 +421,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { error = $"Transaction case not found: {koreId}" });
                 }
-
                 var events = await _dashboardService.GetEscalationEventsForCaseAsync(koreId);
                 return Ok(new { items = events, count = events.Count, koreId });
             }
@@ -459,13 +448,11 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest(new { error = "KoreId is required" });
                 }
-
                 var exists = await _dashboardService.TransactionCaseExistsAsync(request.KoreId);
                 if (!exists)
                 {
                     return NotFound(new { error = $"Transaction case not found: {request.KoreId}" });
                 }
-
                 var created = await _dashboardService.CreateEscalationEventAsync(request);
                 return CreatedAtAction(nameof(GetEscalationEvent), new { eventId = created.EventId }, created);
             }
@@ -623,33 +610,27 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "TransactionCaseDashboard", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TransactionCaseDashboard");
 }
-
     public class EscalateTierRequest
     {
         public string Action { get; set; } = EscalationActions.TIER_UPGRADE;
         public string Outcome { get; set; } = EscalationOutcomes.SUCCESS;
     }
-
     public class UpdateAckStatusRequest
     {
         public string AckStatus { get; set; } = string.Empty;
         public string[]? AckTypesSeen { get; set; }
     }
-
     public class UpdateLastContactRequest
     {
         public DateTime ContactAt { get; set; }
         public string? ResponseClassification { get; set; }
     }
-
     public class AddEvidencePackRequest
     {
         public string EvidencePackUri { get; set; } = string.Empty;
     }
-
     public class SetAuditHashManifestRequest
     {
         public string AuditHashManifestUri { get; set; } = string.Empty;

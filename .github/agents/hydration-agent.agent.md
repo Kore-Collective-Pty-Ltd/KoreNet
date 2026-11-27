@@ -3,7 +3,7 @@ name: Hydration Agent
 description: KoreID-gated data hydration and reviewed VectorMesh training-ingest agent for KoreNet.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'fabric-proxy-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'memory-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'vectormesh-mcp/*', 'verification-mcp/*']
+tools: ['agent', 'bob-mcp/*', 'browser', 'edit', 'eventbus-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'execute', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'memory-mcp/*', 'read', 'runbook-mcp/*', 'search', 'sequential-thinking/*', 'todo', 'vectormesh-mcp/*', 'verification-mcp/*', 'vscode', 'web']
 ---
 <!-- korenet:governance:v777 -->
 

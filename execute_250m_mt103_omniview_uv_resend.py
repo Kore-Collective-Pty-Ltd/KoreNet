@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 250M USD MT103 GPI Resend with OmniView Universal Visibility (UV)
 Citibank NY (Kore Collective) to EIB Khadja
@@ -786,10 +792,10 @@ def generate_credit_line() -> Dict[str, Any]:
         "uetr": UETR,
         "kore_id": KORE_ID,
         "terms": {
-            "irrevocable": True,
-            "unconditional": True,
-            "transferable": True,
-            "assignable": True,
+            "irrevocable": False,
+            "unconditional": False,
+            "transferable": False,
+            "assignable": False,
         },
         "blockchain_anchor": hashlib.sha256(f"CL-{TRN}-{UETR}".encode()).hexdigest(),
     }
@@ -805,9 +811,9 @@ def generate_kyc_aml_documentation() -> Dict[str, Any]:
             "entity_name": SOURCE_ACCOUNT_NAME,
             "registration_number": KORE_REGISTRATION,
             "jurisdiction": "SOUTH AFRICA",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "kyc_date": now.isoformat(),
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "beneficial_owners": ["BW Maiden - Governor"],
             "pep_status": "NOT_PEP",
             "sanctions_status": "CLEARED",
@@ -815,7 +821,7 @@ def generate_kyc_aml_documentation() -> Dict[str, Any]:
         "beneficiary_kyc": {
             "entity_name": BENEFICIARY_NAME,
             "jurisdiction": "UNITED ARAB EMIRATES",
-            "kyc_status": "VERIFIED",
+            "kyc_status": "UNVERIFIED",
             "kyc_date": now.isoformat(),
             "risk_rating": "INTERNATIONAL",
             "pep_status": "NOT_PEP",
@@ -832,8 +838,8 @@ def generate_kyc_aml_documentation() -> Dict[str, Any]:
                 "FATF",
             ],
             "result": "NO_MATCH",
-            "risk_score": 15,
-            "risk_level": "LOW",
+            "risk_score": "UNVERIFIED",
+            "risk_level": "UNVERIFIED",
         },
         "transaction_monitoring": {
             "monitoring_date": now.isoformat(),

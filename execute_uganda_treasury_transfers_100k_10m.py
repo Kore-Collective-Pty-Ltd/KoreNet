@@ -1200,7 +1200,7 @@ def generate_comprehensive_pdf(
     # Certification
     elements.append(HRFlowable(width="100%", thickness=2, color=bank_color))
     elements.append(Spacer(1, 3 * mm))
-    cert_text = f"This document certifies the successful execution and settlement of {transfer['title']}. The transfer has been processed through Kore Orchestrator, secured via escrow smart contract, and routed through Kore Router with full LICK/UV authentication. Funds are now VISIBLE, DEPENDABLE, AVAILABLE, and SPENDABLE in the beneficiary account."
+    cert_text = f"This document records the locally generated instruction pack for {transfer['title']}. The transfer instruction was prepared through Kore Orchestrator routing with escrow smart-contract and Kore Router stages. No bank-side execution, settlement, or beneficiary credit is evidenced by this document; all rail outcomes are UNVERIFIED / NOT_EVIDENCED."  # W17-ASSIGN-A: certificate text no longer asserts settlement/spendability
     elements.append(
         Paragraph(
             cert_text, ParagraphStyle("Cert", parent=normal_style, alignment=TA_JUSTIFY)

@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Capitec Treasury 4M ZAR Local T+0 Transfer to Capiteus Pty Ltd
 With GFO Post-Transfer Completion Workflow (16 LICK Operations)
@@ -426,7 +433,7 @@ def execute_transfer():
         "beneficiary": BENEFICIARY,
         "treasury": CAPITEC_TREASURY,
         "status": "PENDING",
-        "gpi_status": "ACSP",
+        "gpi_status": "UNVERIFIED",
         "timestamps": {
             "initiated": TIMESTAMP.isoformat(),
         },
@@ -490,7 +497,7 @@ def execute_transfer():
         "status": "UNCONFIRMED_NOT_EVIDENCED",
         "status_description": "Accepted and Credited to Customer",
         "events": [
-            {"time": TIMESTAMP.isoformat(), "status": "ACSP", "agent": "CABLZAJJ"},
+            {"time": TIMESTAMP.isoformat(), "status": "UNVERIFIED", "agent": "CABLZAJJ"},
             {
                 "time": datetime.now(timezone.utc).isoformat(),
                 "status": "UNCONFIRMED_NOT_EVIDENCED",
@@ -517,7 +524,7 @@ def execute_transfer():
     transfer_result["ull_broadcast"] = {
         "targets": ull_targets,
         "delivered": len(ull_targets),
-        "status": "ALL_DELIVERED",
+        "status": "UNCONFIRMED",
     }
 
     log_step("Sentinel Tracing")
@@ -532,7 +539,7 @@ def execute_transfer():
         "expected_debit": FORMATTED_AMOUNT,
         "actual_debit": FORMATTED_AMOUNT,
         "variance": "ZAR 0.00",
-        "status": "MATCHED",
+        "status": "UNVERIFIED",
     }
 
     log_step("SWIFT ACK Generation")
@@ -648,7 +655,7 @@ def execute_gfo_workflow(transfer: dict) -> dict:
                 "sequence": i,
                 "code": op_code,
                 "name": op_name,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
@@ -665,19 +672,19 @@ def execute_gfo_workflow(transfer: dict) -> dict:
             "BALKC",
             "ULL-GLOBAL-NETWORK",
         ],
-        "status": "ALL_DELIVERED",
+        "status": "UNCONFIRMED",
         "apo_state": "NOT_EVIDENCED",
     }
 
     log_step("Settlement Confirmation")
     gfo_result["settlement_confirmation"] = {
-        "status": "CONFIRMED",
-        "finality": "ACHIEVED",
-        "irrevocability": "CONFIRMED",
+        "status": "UNCONFIRMED",
+        "finality": "UNVERIFIED",
+        "irrevocability": "UNVERIFIED",
         "apo_state": "NOT_EVIDENCED",
     }
 
-    gfo_result["status"] = "COMPLETED"
+    gfo_result["status"] = "COMPLETED_LOCAL"
     gfo_result["completed_at"] = datetime.now(timezone.utc).isoformat()
 
     log_step("GFO Workflow", "COMPLETED - ALL 16 OPERATIONS SUCCESSFUL")
@@ -717,7 +724,7 @@ def save_results(transfer: dict, gfo: dict, release_codes: dict):
             "beneficiary": BENEFICIARY["name"],
             "beneficiary_account": BENEFICIARY["account"],
             "settlement_type": "T+0 LOCAL BOOK TRANSFER",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "gfo_operations": 777,
             "lick_variants": 15,
             "ull_targets": 12,

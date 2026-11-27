@@ -243,7 +243,7 @@ def generate_deep_root_trace() -> Dict[str, Any]:
             "component": "SWIFT GPI Network",
             "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
-            "details": "GPI tracking confirmed - ACSC status",
+            "details": "GPI tracking UNCONFIRMED - ACSC UNVERIFIED",
             "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
             "gpi_tracker": f"https://gpi.swift.com/tracker/{TRANSFER['uetr']}",
             "hash": hashlib.sha256(f"L9-{TRANSFER['uetr']}-GPI".encode()).hexdigest()[
@@ -332,7 +332,7 @@ def generate_deep_root_trace() -> Dict[str, Any]:
             "status": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
             "details": "Final GPI confirmation received - Settlement Complete",
-            "gpi_final_status": "ACSC",
+            "gpi_final_status": "UNVERIFIED",
             "settlement_confirmation": "UNCONFIRMED",
             "hash": hashlib.sha256(
                 f"L15-{TRANSFER['uetr']}-FINAL".encode()
@@ -734,7 +734,7 @@ def generate_comprehensive_document_pack(deep_trace: Dict[str, Any]) -> Dict[str
             "status": "NOTIFIED",
         },
         {
-            "event": "SETTLEMENT_CONFIRMED",
+            "event": "SETTLEMENT_UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
             "actor": "GPI_TRACKER",
             "status": "UNCONFIRMED_NOT_EVIDENCED",
@@ -789,7 +789,7 @@ def generate_comprehensive_document_pack(deep_trace: Dict[str, Any]) -> Dict[str
         "settlementType": TRANSFER["settlement_type"],
         "settlementStatus": "NOT_EVIDENCED",
         "settlementTimestamp": timestamp.isoformat(),
-        "gpiStatus": "ACSC",
+        "gpiStatus": "UNVERIFIED",
         "creditConfirmation": "UNCONFIRMED",
         "bankAcknowledgment": "UNVERIFIED",
         "imad": TRANSFER["imad"],

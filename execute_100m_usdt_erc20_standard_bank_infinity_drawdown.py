@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # W15-ASSIGN-INDIRECTION: T+0 settlement failure branches relabelled UNCONFIRMED/UNVERIFIED;
@@ -1525,7 +1526,7 @@ class StandardBankInfinityUSDTDrawdown:
         for ledger in self.ledger_types:
             ledger_result = {
                 "ledger_type": ledger,
-                "sync_status": "SYNCHRONIZED",
+                "sync_status": "UNVERIFIED",
                 "entries_synced": 1,
                 "hash": hashlib.sha256(
                     f"{ledger}:{sync_id}:{datetime.now().isoformat()}".encode()
@@ -1568,7 +1569,7 @@ class StandardBankInfinityUSDTDrawdown:
             target_result = {
                 "target": target,
                 "broadcast_status": "UNVERIFIED",
-                "acknowledgment": True,
+                "acknowledgment": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 

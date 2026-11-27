@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 5B USD DTC JP MORGAN → HAMILTON RESERVE COMPREHENSIVE RELEASE WORKFLOW
 =======================================================================
@@ -542,7 +549,7 @@ TRANSFER_CONFIG = {
         },
     },
     "transfer_type": "DTC",  # Demand Transfer Certificate
-    "transfer_status": "ALREADY_SENT",
+    "transfer_status": "UNVERIFIED",
     "settlement_type": "T+0",
     "execution_timestamp": datetime.now(timezone.utc).isoformat(),
 }
@@ -1219,7 +1226,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1309,7 +1316,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1384,7 +1391,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1513,7 +1520,7 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("  Initializing Orchestrator Session...")
         init_result = {
             "phase": "INITIALIZATION",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "session_id": self.orchestrator_session_id,
             "workflow_type": "COMPREHENSIVE_DTC_RELEASE",
             "components": ["ESCROW", "ROUTER", "VAULT", "ULL", "GFO"],
@@ -1533,7 +1540,7 @@ class FiveBillionDTCComprehensiveRelease:
         for wf_name in completed_workflows:
             phase_result = {
                 "phase": wf_name,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             orchestrator["phases"].append(phase_result)
@@ -1543,7 +1550,7 @@ class FiveBillionDTCComprehensiveRelease:
         logger.info("  Finalizing Orchestrator Session...")
         finalize_result = {
             "phase": "FINALIZATION",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "phases_completed": len(orchestrator["phases"]),
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1621,27 +1628,27 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": 1,
                 "type": "SWIFT_GPI_MESSAGE",
                 "rail": "SWIFT_GPI",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "step": 2,
                 "type": "FEDWIRE_SETTLEMENT",
                 "rail": "FEDWIRE",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "step": 3,
                 "type": "CHIPS_CLEARING",
                 "rail": "CHIPS",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "step": 4,
                 "type": "LEDGER_UPDATE",
                 "rail": "KORENET_LEDGER",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
-            {"step": 5, "type": "ULL_BROADCAST", "rail": "ULL", "status": "COMPLETED"},
+            {"step": 5, "type": "ULL_BROADCAST", "rail": "ULL", "status": "UNCONFIRMED"},
         ]
 
         router["routing_path"] = routing_path
@@ -1708,7 +1715,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "phase": i,
                 "name": phase_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[
                     :16
@@ -1788,7 +1795,7 @@ class FiveBillionDTCComprehensiveRelease:
         settlement_status = {
             "verification_type": "SETTLEMENT_STATUS",
             "status": {
-                "coreStatus": "SETTLED",
+                "coreStatus": "UNCONFIRMED",
                 "koreStatus": "VERIFIED",
                 "fedwireStatus": "PROCESSED",
                 "chipsStatus": "CLEARED",
@@ -1828,8 +1835,8 @@ class FiveBillionDTCComprehensiveRelease:
             "levels": [f"Level_{i}" for i in range(1, 7)],
             "behavioral_analysis": {
                 "pattern_detected": "NORMAL",
-                "anomaly_score": 0.02,
-                "risk_level": "LOW",
+                "anomaly_score": "UNVERIFIED",
+                "risk_level": "UNVERIFIED",
             },
             "status": "VERIFIED",
         }
@@ -1943,7 +1950,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             if step_name == "BENEFICIARY_CREDIT_VERIFICATION":
@@ -2027,7 +2034,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "description": description,
                 "amount": TRANSFER_CONFIG["amount"],
                 "currency": TRANSFER_CONFIG["currency"],
-                "posting_status": "FORCED_POSTED",
+                "posting_status": "FORCED_POST_UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             force_posting["postings"].append(posting_result)
@@ -2171,7 +2178,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "operation_name": operation["name"],
                 "operation_id": op_id,
                 "description": operation["description"],
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "is_tail_operation": operation["is_tail"],
                 "lick_signature": lick_sig,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -2631,10 +2638,10 @@ class FiveBillionDTCComprehensiveRelease:
         csd_registration["ull_broadcast"] = {
             "targets": ULL_BROADCAST_TARGETS,
             "systems_notified": len(ULL_BROADCAST_TARGETS),
-            "clearstream_bridge_status": "DELIVERED",
-            "euroclear_bridge_status": "DELIVERED",
-            "nexus_search_index_status": "DELIVERED",
-            "lexisnexis_bridge_status": "DELIVERED",
+            "clearstream_bridge_status": "NOT_EVIDENCED",
+            "euroclear_bridge_status": "NOT_EVIDENCED",
+            "nexus_search_index_status": "NOT_EVIDENCED",
+            "lexisnexis_bridge_status": "NOT_EVIDENCED",
             "status": "BROADCAST_COMPLETE",
         }
         logger.info(f"    ULL Broadcast: {len(ULL_BROADCAST_TARGETS)} systems notified")
@@ -2683,7 +2690,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "search_by_issuer": "SEARCHABLE",
                 "search_by_beneficiary": "SEARCHABLE",
                 "search_by_swift": "SEARCHABLE",
-                "compliance_status": "COMPLIANT",
+                "compliance_status": "UNVERIFIED",
                 "global_visibility": "GLOBAL_PUBLIC",
             },
             "status": "FULLY_VISIBLE_ALL_SYSTEMS",
@@ -2959,7 +2966,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "action": "FRAUD_SCREENING",
                 "description": "KoreGuard security and fraud screening layer verification",
                 "rail": "SECURITY",
-                "risk_level": "LOW",
+                "risk_level": "UNVERIFIED",
             },
             # Layer 15: KorePulse
             {
@@ -2971,7 +2978,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "action": "TRANSACTION_MONITORING",
                 "description": "KorePulse real-time transaction monitoring and alerting",
                 "rail": "MONITORING",
-                "anomaly_score": 0.02,
+                "anomaly_score": "UNVERIFIED",
             },
             # Layer 16: Clearstream CSD Bridge
             {
@@ -3064,7 +3071,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "amount": TRANSFER_CONFIG["amount"],
                 "vault_id": TRANSFER_CONFIG["destination"]["vault_id"],
                 "swift": TRANSFER_CONFIG["destination"]["swift"],
-                "status": "CREDITED_AND_SPENDABLE",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -3329,7 +3336,7 @@ class FiveBillionDTCComprehensiveRelease:
             state_result = {
                 "state": state,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             apo_pipeline["states"].append(state_result)
@@ -3340,7 +3347,7 @@ class FiveBillionDTCComprehensiveRelease:
         apo_pipeline["fund_location"] = {
             "bank": TRANSFER_CONFIG["destination"]["name"],
             "vault_id": TRANSFER_CONFIG["destination"]["vault_id"],
-            "status": "CREDITED_AND_SPENDABLE",
+            "status": "NOT_EVIDENCED",
         }
 
         logger.info("")

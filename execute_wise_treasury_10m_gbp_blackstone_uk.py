@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -640,9 +641,9 @@ STATUS: AWAITING CONFIRMATION"""
                 "ledgerProgression": ["PENDING", "NOT_POSTED", "UNCONFIRMED"],
                 "currentState": "UNCONFIRMED_NOT_EVIDENCED",
                 "downstreamNodes": [
-                    {"node": "WISE-TREASURY-NODE", "status": "SYNCED"},
-                    {"node": "WISE-GBP-NODE", "status": "SYNCED"},
-                    {"node": "BLACKSTONE-UK-NODE", "status": "SYNCED"},
+                    {"node": "WISE-TREASURY-NODE", "status": "UNVERIFIED"},
+                    {"node": "WISE-GBP-NODE", "status": "UNVERIFIED"},
+                    {"node": "BLACKSTONE-UK-NODE", "status": "UNVERIFIED"},
                 ],
                 "hash": generate_hash(f"DLT-L{level}-{self.transfer_id}-{TIMESTAMP}"),
             }
@@ -656,7 +657,7 @@ STATUS: AWAITING CONFIRMATION"""
                 "transferId": self.transfer_id,
                 "behavioralAnalysis": {
                     "patternMatch": "NORMAL",
-                    "riskScore": 0.02,
+                    "riskScore": "UNVERIFIED",
                     "anomalyDetected": False,
                 },
                 "datalogic": {
@@ -722,7 +723,7 @@ STATUS: AWAITING CONFIRMATION"""
                 "status": "PASSED",
                 "screeningId": f"AML-{self.transfer_id}",
                 "timestamp": self.base_time.isoformat(),
-                "riskLevel": "LOW",
+                "riskLevel": "UNVERIFIED",
                 "sanctionsCheck": "CLEAR",
                 "pepCheck": "CLEAR",
                 "adverseMediaCheck": "CLEAR",

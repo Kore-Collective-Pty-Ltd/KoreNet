@@ -1,17 +1,17 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Orchestration.Adapters;
 using MSTeamsNotification.Module.Services;
 using global::Common.Fabric.Services;
-
 using KoreNet.API.Helpers;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class DashboardController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -19,7 +19,6 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<DashboardController> _logger;
         private readonly IDashboardReportingAdapter _dashboardAdapter;
         private readonly IAgentFleetTopologyService _agentFleetTopologyService;
-        
         public DashboardController(
             ILogger<DashboardController> logger,
             IDashboardReportingAdapter dashboardAdapter,
@@ -58,14 +57,11 @@ namespace KoreNet.API.Controllers
                     EndDate = endDate ?? DateTime.UtcNow,
                     IncludeTransactionCount = true
                 };
-                
                 var result = await _dashboardAdapter.GenerateComplianceReportAsync(request);
-                
                 if (result.Success)
                 {
                     return Ok(result.Result);
                 }
-                
                 return BadRequest(result.Message);
             }
             catch (Exception ex)
@@ -95,14 +91,11 @@ namespace KoreNet.API.Controllers
                     VaultId = vaultId,
                     TimeRange = timeRange
                 };
-                
                 var result = await _dashboardAdapter.GenerateTransactionDashboardAsync(request);
-                
                 if (result.Success)
                 {
                     return Ok(result.Result);
                 }
-                
                 return BadRequest(result.Message);
             }
             catch (Exception ex)
@@ -133,14 +126,11 @@ namespace KoreNet.API.Controllers
                     IncludeBlockchainNodes = includeBlockchainNodes,
                     IncludeVaultStatus = includeVaultStatus
                 };
-                
                 var result = await _dashboardAdapter.GenerateSystemHealthDashboardAsync(request);
-                
                 if (result.Success)
                 {
                     return Ok(result.Result);
                 }
-                
                 return BadRequest(result.Message);
             }
             catch (Exception ex)
@@ -171,14 +161,11 @@ namespace KoreNet.API.Controllers
                     TransactionId = transactionId,
                     IncludePDF = includePDF
                 };
-                
                 var result = await _dashboardAdapter.GenerateKIPReportPackAsync(request);
-                
                 if (result.Success)
                 {
                     return Ok(result.Result);
                 }
-                
                 return BadRequest(result.Message);
             }
             catch (Exception ex)
@@ -205,15 +192,12 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest(new { error = "UETR is required" });
                 }
-
                 var traceRequest = new PaymentTraceReportRequest
                 {
                     UETR = uetr,
                     TraceLevels = new System.Collections.Generic.List<int> { 1, 2, 3 }
                 };
-
                 var result = await _dashboardAdapter.GeneratePaymentTraceReportAsync(traceRequest);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -224,7 +208,6 @@ namespace KoreNet.API.Controllers
                         searched_at = DateTime.UtcNow.ToString("O")
                     });
                 }
-
                 return NotFound(new { found = false, uetr = uetr, error = "No transaction found for the given UETR" });
             }
             catch (Exception ex)
@@ -258,7 +241,6 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest("UETR is required");
                 }
-                
                 var request = new PaymentTraceReportRequest
                 {
                     UETR = uetr,
@@ -267,14 +249,11 @@ namespace KoreNet.API.Controllers
                     BeneficiaryAccountName = beneficiaryAccountName,
                     TraceLevels = new System.Collections.Generic.List<int> { 2, 3, 4, 5 }
                 };
-                
                 var result = await _dashboardAdapter.GeneratePaymentTraceReportAsync(request);
-                
                 if (result.Success)
                 {
                     return Ok(result.Result);
                 }
-                
                 return BadRequest(result.Message);
             }
             catch (Exception ex)
@@ -298,7 +277,8 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => Ok(new { success = true, service = "Dashboard", status = "healthy", timestamp = DateTime.UtcNow });
+    [AllowAnonymous]
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "Dashboard");
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -308,7 +288,8 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => Ok(new { success = true, service = "Dashboard", ready = true, timestamp = DateTime.UtcNow });
+    [AllowAnonymous]
+    public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this, "Dashboard");
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -318,7 +299,8 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "Dashboard", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    [AllowAnonymous]
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Dashboard");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -408,6 +390,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

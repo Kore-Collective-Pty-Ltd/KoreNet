@@ -8,14 +8,13 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Security.Cryptography;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Sentinel API Controller - Provides observation and monitoring endpoints
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public partial class SentinelApiController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -23,7 +22,6 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<SentinelApiController> _logger;
         private readonly IDistributedCache _cache;
         private static readonly DistributedCacheEntryOptions ModeTtl = new() { AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(365) };
-
         public SentinelApiController(ILogger<SentinelApiController> logger, IDistributedCache cache,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -48,7 +46,6 @@ namespace KoreNet.API.Controllers
         public IActionResult GetObservations([FromQuery] string transactionId = null, [FromQuery] string status = null, [FromQuery] int limit = 100)
         {
             _logger.LogInformation("Sentinel observations request - TransactionId: {TransactionId}, Status: {Status}", transactionId, status);
-
             return Ok(new
             {
                 status = "operational",
@@ -77,9 +74,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("Sentinel observation created - TransactionId: {TransactionId}, Type: {Type}", 
                 request?.TransactionId, request?.ObservationType);
-
             var observationId = $"OBS-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-
             return Ok(new
             {
                 status = "created",
@@ -130,7 +125,6 @@ namespace KoreNet.API.Controllers
         {
             var currentMode = Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
             var policyBoundary = Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY") ?? "GeneratePacksOnly";
-            
             return Ok(new
             {
                 service = "Sentinel",
@@ -164,7 +158,6 @@ namespace KoreNet.API.Controllers
             var policyBoundary = Environment.GetEnvironmentVariable("SENTINEL_POLICY_BOUNDARY") ?? "GeneratePacksOnly";
             var autoGenerateOpsPacks = Environment.GetEnvironmentVariable("SENTINEL_AUTO_GENERATE_OPS_PACKS") ?? "true";
             var humanGateActor = Environment.GetEnvironmentVariable("SENTINEL_HUMAN_GATE_ACTOR") ?? "bryan@korenet.cloud";
-
             return Ok(new
             {
                 success = true,
@@ -203,7 +196,6 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "SENTINEL_MODE: Mode change requested to {Mode} by {RequestedBy}: {Reason}",
                 request?.Mode, request?.RequestedBy ?? "system", request?.Reason ?? "No reason provided");
-
             var validModes = new[] { "Observer", "Active", "Forensic", "Autonomous" };
             if (string.IsNullOrEmpty(request?.Mode) || !validModes.Contains(request.Mode, StringComparer.OrdinalIgnoreCase))
             {
@@ -215,10 +207,8 @@ namespace KoreNet.API.Controllers
                     message = "Mode must be one of: Observer, Active, Forensic, Autonomous"
                 });
             }
-
             // Persist mode in distributed cache (survives pod restarts and is cluster-wide)
             var previousMode = await _cache.GetStringAsync("sentinel:mode") ?? Environment.GetEnvironmentVariable("SENTINEL_MODE") ?? "Active";
-
             var policyBoundary = request.Mode switch
             {
                 "Observer" => "ObserveOnly",
@@ -227,14 +217,11 @@ namespace KoreNet.API.Controllers
                 "Autonomous" => "FullWithHumanGate",
                 _ => "ObserveOnly"
             };
-
             await _cache.SetStringAsync("sentinel:mode", request.Mode, ModeTtl);
             await _cache.SetStringAsync("sentinel:policy_boundary", policyBoundary, ModeTtl);
-
             _logger.LogInformation(
                 "SENTINEL_MODE: Mode changed from {PreviousMode} to {NewMode}, PolicyBoundary: {PolicyBoundary}",
                 previousMode, request.Mode, policyBoundary);
-
             return Ok(new
             {
                 success = true,
@@ -260,9 +247,7 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "SENTINEL_REPORT: Condition {Condition} reported for transaction {TransactionId}",
                 request?.Condition, request?.TransactionId);
-
             var alertId = $"ALERT-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
-
             // Determine if alert should be emitted based on condition
             var alertEmitted = request?.Condition?.ToUpper() switch
             {
@@ -272,7 +257,6 @@ namespace KoreNet.API.Controllers
                 "BALANCE_MISMATCH" => true,
                 _ => false
             };
-
             // Determine escalation tier based on condition severity
             var escalationTier = request?.Condition?.ToUpper() switch
             {
@@ -282,7 +266,6 @@ namespace KoreNet.API.Controllers
                 "BALANCE_MISMATCH" => 3, // COMPLIANCE_NOTICE
                 _ => 0
             };
-
             return Ok(new
             {
                 success = true,
@@ -417,10 +400,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/sentinel/metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SentinelApi", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "SentinelApi");
 }
-
     public class SentinelObservationRequest
     {
         public string TransactionId { get; set; }
@@ -429,7 +410,6 @@ namespace KoreNet.API.Controllers
         public string Description { get; set; }
         public object Metadata { get; set; }
     }
-
     public class SentinelConditionRequest
     {
         public string? TransactionId { get; set; }
@@ -443,7 +423,6 @@ namespace KoreNet.API.Controllers
         public string? DestinationVault { get; set; }
         public object? Metadata { get; set; }
     }
-
     public class SentinelModeRequest
     {
         public string? Mode { get; set; }

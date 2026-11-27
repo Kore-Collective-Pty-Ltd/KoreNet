@@ -6,18 +6,17 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/transactions")]
+    [Authorize]
     public class TransactionLookupController : ControllerBase
     {
         private readonly FabricDbContext _dbContext;
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<TransactionLookupController> _logger;
-
         public TransactionLookupController(
             FabricDbContext dbContext,
             ILogger<TransactionLookupController> logger,
@@ -45,13 +44,10 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetByUetr(string uetr, CancellationToken ct)
         {
             _logger.LogInformation("Transaction lookup by UETR: {Uetr}", uetr);
-
             var txn = await _dbContext.SettlementTransactions
                 .FirstOrDefaultAsync(t => t.Uetr == uetr, ct);
-
             if (txn == null)
                 return NotFound(new { error = $"No transaction found for UETR {uetr}" });
-
             return Ok(MapTransaction(txn));
         }
         /// <summary>
@@ -70,13 +66,10 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetByPid(string pid, CancellationToken ct)
         {
             _logger.LogInformation("Transaction lookup by PID: {Pid}", pid);
-
             var txn = await _dbContext.SettlementTransactions
                 .FirstOrDefaultAsync(t => t.PaymentId == pid, ct);
-
             if (txn == null)
                 return NotFound(new { error = $"No transaction found for PID {pid}" });
-
             return Ok(MapTransaction(txn));
         }
         /// <summary>
@@ -95,13 +88,10 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetByKoreId(string koreId, CancellationToken ct)
         {
             _logger.LogInformation("Transaction lookup by KoreID: {KoreId}", koreId);
-
             var txn = await _dbContext.SettlementTransactions
                 .FirstOrDefaultAsync(t => t.PaymentId == koreId || t.SettlementReference == koreId, ct);
-
             if (txn == null)
                 return NotFound(new { error = $"No transaction found for KoreID {koreId}" });
-
             return Ok(MapTransaction(txn));
         }
         /// <summary>
@@ -127,7 +117,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             var query = _dbContext.SettlementTransactions.AsQueryable();
-
             if (!string.IsNullOrEmpty(status))
                 query = query.Where(t => t.Status == status);
             if (!string.IsNullOrEmpty(currency))
@@ -142,18 +131,14 @@ namespace KoreNet.API.Controllers
                 query = query.Where(t => t.CreatedAt >= fromDate.Value);
             if (toDate.HasValue)
                 query = query.Where(t => t.CreatedAt <= toDate.Value);
-
             var total = await query.CountAsync(ct);
-
             var effectiveLimit = Math.Clamp(limit, 0, 200);
             var effectiveOffset = Math.Max(offset, 0);
-
             var transactions = await query
                 .OrderByDescending(t => t.CreatedAt)
                 .Skip(effectiveOffset)
                 .Take(effectiveLimit)
                 .ToListAsync(ct);
-
             return Ok(new
             {
                 total,
@@ -163,7 +148,6 @@ namespace KoreNet.API.Controllers
                 transactions = transactions.Select(MapTransaction)
             });
         }
-
         private static object MapTransaction(Fabric.Data.Entities.SettlementTransactionEntity t)
         {
             return new
@@ -218,7 +202,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "TransactionLookup", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TransactionLookup");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -308,6 +292,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

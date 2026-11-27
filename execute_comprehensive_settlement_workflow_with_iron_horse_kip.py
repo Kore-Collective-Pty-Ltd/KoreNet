@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Comprehensive Settlement Workflow with IRON HORSE Integration and KIP Report Generation
 Execute complete company account settlement reconciliation, LICK signoff, ULL broadcasting, and KIP reporting
@@ -692,7 +704,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 1,
                     "name": "company_account_settlement_reconciliation",
-                    "status": "completed",
+                    "status": "UNCONFIRMED",
                     "result": settlement_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -704,7 +716,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 2,
                     "name": "lick_signoff_and_release",
-                    "status": "completed",
+                    "status": "UNCONFIRMED",
                     "result": lick_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -718,7 +730,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 3,
                     "name": "ull_broadcasting_and_reconciliation",
-                    "status": "completed",
+                    "status": "UNCONFIRMED",
                     "result": ull_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -732,7 +744,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 4,
                     "name": "iron_horse_available_balance_settlement",
-                    "status": "completed",
+                    "status": "UNCONFIRMED",
                     "result": iron_horse_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -744,7 +756,7 @@ class ComprehensiveSettlementWorkflow:
                 {
                     "phase": 5,
                     "name": "kip_report_generation",
-                    "status": "completed",
+                    "status": "COMPLETED_LOCAL",
                     "result": kip_result,
                     "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
                 }
@@ -1096,7 +1108,7 @@ class ComprehensiveSettlementWorkflow:
                     "confirmed_systems": 6,
                     "failed_systems": 0,
                     "reconciliation_status": "COMPLETE",
-                    "all_systems_synchronized": True,
+                    "all_systems_synchronized": False,
                 },
             }
 
@@ -1175,9 +1187,9 @@ class ComprehensiveSettlementWorkflow:
                     ).isoformat(),
                 },
                 "iron_horse_confirmation": {
-                    "settlement_confirmed": True,
-                    "balance_reconciled": True,
-                    "ledger_synchronized": True,
+                    "settlement_confirmed": False,
+                    "balance_reconciled": False,
+                    "ledger_synchronized": False,
                     "final_settlement_status": "COMPLETE",
                 },
             }
@@ -1219,7 +1231,7 @@ class ComprehensiveSettlementWorkflow:
                         "amount": self.wells_fargo_withdrawal["amount"],
                         "currency": self.wells_fargo_withdrawal["currency"],
                         "transaction_type": "VAULT_WITHDRAWAL_SETTLEMENT",
-                        "status": "COMPLETED",
+                        "status": "UNCONFIRMED",
                         "completion_timestamp": datetime.datetime.now(
                             timezone.utc
                         ).isoformat(),
@@ -1255,10 +1267,10 @@ class ComprehensiveSettlementWorkflow:
                 },
                 "compliance_approvals": {
                     "aml_kyc_results": {
-                        "aml_status": "CLEARED",
-                        "kyc_status": "VERIFIED",
+                        "aml_status": "UNVERIFIED",
+                        "kyc_status": "UNVERIFIED",
                         "sanctions_check": "PASSED",
-                        "compliance_score": 100,
+                        "compliance_score": "UNVERIFIED",
                     },
                     "certificates": [
                         {
@@ -1399,7 +1411,7 @@ class ComprehensiveSettlementWorkflow:
             "kip_report_id": kip_report_data["kip_report_id"],
             "workflow_id": self.workflow_id,
             "report_file": kip_report_file,
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "generation_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "report_sections_count": len(kip_report_data["report_sections"]),
             "total_traces": {

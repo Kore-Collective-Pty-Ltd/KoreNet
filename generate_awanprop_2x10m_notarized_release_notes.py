@@ -477,7 +477,7 @@ def generate_release_notes_json():
             "currency": "ZAR",
             "settlement_type": "T+0 IMMEDIATE",
             "release_status": "COMPLETE",
-            "funds_status": "VISIBLE_AND_SPENDABLE"
+            "funds_status": "UNCONFIRMED"
         },
         "source_account": SOURCE_ACCOUNT,
         "transfers": TRANSFERS,

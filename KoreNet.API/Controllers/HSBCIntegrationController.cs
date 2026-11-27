@@ -7,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -18,7 +17,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly Microsoft.Extensions.Logging.ILogger<HSBCIntegrationController> _logger;
-
         public HSBCIntegrationController(Microsoft.Extensions.Logging.ILogger<HSBCIntegrationController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -37,12 +35,10 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogInformation("E-banking activation request for card {CardId}, cardholder {CardholderName}",
                     request.CardId, request.CardholderName);
-
                 if (string.IsNullOrEmpty(request.CardId) || string.IsNullOrEmpty(request.CardholderName))
                 {
                     return BadRequest(new { error = "CardId and CardholderName are required" });
                 }
-
                 var activationResult = new
                 {
                     success = true,
@@ -121,7 +117,6 @@ namespace KoreNet.API.Controllers
                     activatedAt = DateTime.UtcNow,
                     message = "Electronic banking services activated successfully"
                 };
-
                 return Ok(activationResult);
             }
             catch (Exception ex)
@@ -271,7 +266,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "HSBCIntegration", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "HSBCIntegration");
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -339,9 +334,7 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
 }
-
     public class EnableEBankingRequest
     {
         public string CardId { get; set; }
@@ -349,7 +342,5 @@ namespace KoreNet.API.Controllers
         public List<string> Services { get; set; }
         public bool BiometricEnabled { get; set; }
         public bool TwoFactorAuth { get; set; }
-
     }
-
 }

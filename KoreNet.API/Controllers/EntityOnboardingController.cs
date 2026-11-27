@@ -16,11 +16,11 @@ using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
 using KoreNet.API.Models.EntityIntegration;
 using KoreNet.API.Services.EntityIntegration;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/entity")]
+    [Authorize]
     public class EntityOnboardingController : ControllerBase
     {
         private readonly FabricDbContext _db;
@@ -34,7 +34,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<EntityOnboardingController> _logger;
-
         public EntityOnboardingController(
             FabricDbContext db,
             IKoreIdService koreIdService,
@@ -73,15 +72,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> Apply([FromBody] EntityApplicationRequest request)
         {
             var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-
             try
             {
                 if (string.IsNullOrWhiteSpace(request.EntityName))
                     return BadRequest(new EntityApplicationResponse { Success = false, Message = "Entity name is required" });
-
                 if (!EntityClassConstants.IsValid(request.EntityClass))
                     return BadRequest(new EntityApplicationResponse { Success = false, Message = $"Invalid entity class. Valid classes: {string.Join(", ", EntityClassConstants.AllClasses)}" });
-
                 if (!string.IsNullOrEmpty(request.IdempotencyKey))
                 {
                     var existing = await _db.EntityApplications
@@ -99,9 +95,7 @@ namespace KoreNet.API.Controllers
                         });
                     }
                 }
-
                 var applicationId = _koreIdService.GenerateEntityKoreId();
-
                 var application = new EntityApplicationEntity
                 {
                     ApplicationId = applicationId,
@@ -131,9 +125,7 @@ namespace KoreNet.API.Controllers
                     CreatedAt = DateTime.UtcNow,
                     AuditHash = ComputeHash($"{applicationId}:{request.EntityName}:{DateTime.UtcNow:O}")
                 };
-
                 _db.EntityApplications.Add(application);
-
                 _db.EntityApplicationStateTransitions.Add(new EntityApplicationStateTransitionEntity
                 {
                     ApplicationId = applicationId,
@@ -144,7 +136,6 @@ namespace KoreNet.API.Controllers
                     AuditHash = ComputeHash($"transition:{applicationId}:submitted:{DateTime.UtcNow:O}"),
                     TransitionedAt = DateTime.UtcNow
                 });
-
                 _db.EntityApplicationAuditEvents.Add(new EntityApplicationAuditEventEntity
                 {
                     ApplicationId = applicationId,
@@ -161,9 +152,7 @@ namespace KoreNet.API.Controllers
                     AuditHash = ComputeHash($"audit:{applicationId}:submitted:{DateTime.UtcNow:O}"),
                     OccurredAt = DateTime.UtcNow
                 });
-
                 await _db.SaveChangesAsync();
-
                 await _auditTrail.LogAsync("entity_application_submitted", new
                 {
                     applicationId,
@@ -172,10 +161,8 @@ namespace KoreNet.API.Controllers
                     submittedBy = request.SubmittedByEmail,
                     clientIp
                 });
-
                 _logger.LogInformation("Entity application submitted: {ApplicationId} for {EntityName} (class={EntityClass})",
                     applicationId, request.EntityName, request.EntityClass);
-
                 return Ok(new EntityApplicationResponse
                 {
                     Success = true,
@@ -210,12 +197,10 @@ namespace KoreNet.API.Controllers
                     .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
                 if (application == null)
                     return NotFound(new EntityStatusResponse { Success = false });
-
                 var verifications = await _db.EntityVerificationResults
                     .Where(v => v.ApplicationId == applicationId)
                     .OrderByDescending(v => v.ExecutedAt)
                     .ToListAsync();
-
                 return Ok(new EntityStatusResponse
                 {
                     Success = true,
@@ -262,9 +247,7 @@ namespace KoreNet.API.Controllers
                     .FirstOrDefaultAsync(a => a.ApplicationId == request.ApplicationId);
                 if (application == null)
                     return NotFound(new EntityVerifyResponse { Success = false, Message = "Application not found" });
-
                 var result = await _verificationEngine.RunVerificationAsync(request.ApplicationId);
-
                 return Ok(new EntityVerifyResponse
                 {
                     Success = true,
@@ -304,12 +287,9 @@ namespace KoreNet.API.Controllers
             {
                 if (file == null || file.Length == 0)
                     return BadRequest(new EntityDocumentUploadResponse { Success = false, Message = "No file provided" });
-
                 var result = await _uploadService.UploadDocumentAsync(applicationId, file, documentType);
-
                 if (!result.Success)
                     return BadRequest(new EntityDocumentUploadResponse { Success = false, Message = result.Message });
-
                 return Ok(new EntityDocumentUploadResponse
                 {
                     Success = true,
@@ -338,14 +318,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> Onboard([FromBody] EntityOnboardRequest request)
         {
             var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-
             try
             {
                 var application = await _db.EntityApplications
                     .FirstOrDefaultAsync(a => a.ApplicationId == request.ApplicationId);
                 if (application == null)
                     return NotFound(new EntityOnboardResponse { Success = false, Message = "Application not found" });
-
                 if (application.Status == "active")
                 {
                     var existingEntity = await _db.Entities
@@ -363,14 +341,11 @@ namespace KoreNet.API.Controllers
                         });
                     }
                 }
-
                 var isValid = await _riskEngine.CheckThreatProtectionAsync(
                     request.ApplicationId, request.Signature, request.Timestamp, request.Nonce);
                 if (!isValid)
                     return BadRequest(new EntityOnboardResponse { Success = false, Message = "Request validation failed (replay or timestamp check)" });
-
                 var orchestrationResult = await _orchestrationEngine.OrchestrateOnboardingAsync(request.ApplicationId);
-
                 if (!orchestrationResult.Success)
                 {
                     return Ok(new EntityOnboardResponse
@@ -380,10 +355,8 @@ namespace KoreNet.API.Controllers
                         Message = orchestrationResult.Message
                     });
                 }
-
                 var entity = await _db.Entities
                     .FirstOrDefaultAsync(e => e.ApplicationId == request.ApplicationId);
-
                 return Ok(new EntityOnboardResponse
                 {
                     Success = true,
@@ -415,17 +388,14 @@ namespace KoreNet.API.Controllers
             {
                 var query = _db.Entities
                     .Where(e => e.DirectoryListed && e.Status == "active");
-
                 if (!string.IsNullOrEmpty(entityClass))
                     query = query.Where(e => e.EntityClass == entityClass);
-
                 var total = await query.CountAsync();
                 var entities = await query
                     .OrderBy(e => e.EntityName)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize)
                     .ToListAsync();
-
                 return Ok(new EntityDirectoryResponse
                 {
                     Success = true,
@@ -464,7 +434,6 @@ namespace KoreNet.API.Controllers
                     .FirstOrDefaultAsync(e => e.EntityId == entityId);
                 if (entity == null)
                     return NotFound(new EntityDetailResponse { Success = false });
-
                 return Ok(new EntityDetailResponse
                 {
                     Success = true,
@@ -488,7 +457,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         private static string ComputeHash(string input)
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(input));
@@ -526,7 +494,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "EntityOnboarding", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "EntityOnboarding");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -616,6 +584,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

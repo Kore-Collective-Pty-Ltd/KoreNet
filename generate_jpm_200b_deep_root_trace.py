@@ -584,7 +584,7 @@ def generate_deep_ledger_trace_level_4(output_dir):
     add_key_value(doc, "Credit Ledger Balance", "RECONCILED")
     add_key_value(doc, "Posting Confirmation", "MATCHED")
     add_key_value(doc, "Message Acknowledgment", "INTERNAL JOURNAL - NO SWIFT DISPATCH")
-    add_key_value(doc, "Finality Status", "FINAL - IRREVOCABLE")
+    add_key_value(doc, "Finality Status", "UNVERIFIED")
     add_key_value(doc, "Settlement Finality Time", PAYMENT_DATA["execution_timestamp"])
     
     add_subsection_header(doc, "Reconciliation Evidence")
@@ -875,7 +875,7 @@ def generate_trace_json(output_dir):
                 "creditLedgerBalance": "RECONCILED",
                 "postingConfirmation": "MATCHED",
                 "messageAcknowledgment": "INTERNAL JOURNAL - NO SWIFT DISPATCH",
-                "finalityStatus": "FINAL - IRREVOCABLE",
+                "finalityStatus": "UNVERIFIED",
                 "settlementFinalityTime": PAYMENT_DATA["execution_timestamp"],
                 "reconciliationEvidence": {
                     "debitEntryHash": hashlib.sha256(f"DEB-{PAYMENT_DATA['transfer_id']}".encode()).hexdigest()[:32],

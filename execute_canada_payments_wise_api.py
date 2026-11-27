@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute Canadian Payments via Wise API
 1. 40K USD to Guy Vandal at CIBC (via Wells Fargo intermediary)
@@ -652,7 +653,7 @@ class CanadaPaymentsWiseWorkflow:
         if profile:
             profile_id = profile.get("id")
             result["steps"].append(
-                {"step": "get_profile", "status": "SUCCESS", "profile_id": profile_id}
+                {"step": "get_profile", "status": "NOT_EVIDENCED", "profile_id": profile_id}
             )
             logger.info(f"Profile ID: {profile_id}")
         else:
@@ -671,7 +672,7 @@ class CanadaPaymentsWiseWorkflow:
             result["steps"].append(
                 {
                     "step": "create_quote",
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "quote_id": quote_id,
                     "rate": quote.get("rate"),
                     "fee": quote.get("fee"),
@@ -690,7 +691,7 @@ class CanadaPaymentsWiseWorkflow:
             result["steps"].append(
                 {
                     "step": "create_recipient",
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "recipient_id": recipient_id,
                 }
             )
@@ -709,7 +710,7 @@ class CanadaPaymentsWiseWorkflow:
             result["steps"].append(
                 {
                     "step": "create_transfer",
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "transfer_id": transfer_id,
                 }
             )
@@ -722,7 +723,7 @@ class CanadaPaymentsWiseWorkflow:
         logger.info(f"Step 5: Funding Transfer")
         funding = self.fund_transfer(profile_id, transfer_id)
         if funding:
-            result["steps"].append({"step": "fund_transfer", "status": "SUCCESS"})
+            result["steps"].append({"step": "fund_transfer", "status": "NOT_EVIDENCED"})
             result["status"] = "FUNDED"
         else:
             result["steps"].append({"step": "fund_transfer", "status": "failed"})

@@ -8,11 +8,11 @@ using Microsoft.EntityFrameworkCore;
 using Sentinel.Core.Extensions;
 using Sentinel.Core.Services;
 using Sentinel.Core.Models;
-using Fabric.Data;
 using Fabric.Data.Data;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -32,14 +32,12 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddHealthChecks();
 
-// Persistence — all data access via the shared Fabric data layer (SQL Server).
-// Resolves ConnectionStrings:FabricDb or FABRIC_DB_CONNECTION_STRING /
-// AZURE_SQL_CONNECTION_STRING / ConnectionStrings__FabricDb env vars.
-builder.Services.AddFabricData(builder.Configuration);
+var connectionString = builder.Configuration.GetConnectionString("FabricDb") 
+    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("Database connection string not configured. Set ConnectionStrings:FabricDb or DATABASE_CONNECTION_STRING environment variable."); // Production: operation guard
 
-// Sentinel.Core's ISentinelLiveMonitorPersistenceService injects the base DbContext;
-// forward it to the shared Fabric context so persistence resolves correctly.
-builder.Services.AddScoped<DbContext>(sp => sp.GetRequiredService<FabricDbContext>());
+builder.Services.AddDbContext<FabricDbContext>(options =>
+    options.UseKoreDb(connectionString));
 
 builder.Services.AddSentinelCore(builder.Configuration);
 

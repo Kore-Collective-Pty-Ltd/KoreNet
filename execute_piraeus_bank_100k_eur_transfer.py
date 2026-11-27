@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -457,7 +458,7 @@ class PiraeusTransferOrchestrator:
                 "requires_confirmation": True,
                 "e2e_reference": PAYMENT_REFERENCE,
             },
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "funded_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -487,7 +488,7 @@ class PiraeusTransferOrchestrator:
             "SUCCESS",
             {
                 "escrow_id": self.escrow_id,
-                "status": "FUNDED",
+                "status": "UNVERIFIED",
                 "amount": f"{TRANSFER_CURRENCY} {TRANSFER_AMOUNT:,.2f}",
                 "e2e_reference": PAYMENT_REFERENCE,
             },
@@ -650,9 +651,9 @@ class PiraeusTransferOrchestrator:
             "status": "UNCONFIRMED",
             "settled_at": datetime.now(timezone.utc).isoformat(),
             "confirmation": {
-                "debit_confirmed": True,
-                "credit_confirmed": True,
-                "reconciled": True,
+                "debit_confirmed": False,
+                "credit_confirmed": False,
+                "reconciled": False,
             },
         }
 
@@ -759,7 +760,7 @@ class PiraeusTransferOrchestrator:
 
         for stage in kip_stages:
             kip_record["stages"][stage] = {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             self.log_operation(f"KIP_STAGE_{stage}", "SYNCED")

@@ -15,7 +15,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -35,7 +34,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<PartnerOnboardingController> _logger;
-
         public PartnerOnboardingController(
             FabricDbContext db,
             IPartnerApplicationStateMachine stateMachine,
@@ -78,22 +76,18 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> Apply([FromBody] PartnerApplicationRequest request)
         {
             var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-
             try
             {
                 if (string.IsNullOrWhiteSpace(request.OrganizationName))
                     return BadRequest(new PartnerApplicationResponse { Success = false, Message = "Organization name is required" });
-
                 if (string.IsNullOrWhiteSpace(request.IntegrationType))
                     return BadRequest(new PartnerApplicationResponse { Success = false, Message = "Integration type is required" });
-
                 if (request.TargetPlatforms != null && request.TargetPlatforms.Count > 0)
                 {
                     var compatibility = _platformEngine.ValidateCompatibility(request.IntegrationType, request.TargetPlatforms);
                     if (!compatibility.IsCompatible)
                         return BadRequest(new PartnerApplicationResponse { Success = false, Message = compatibility.Message });
                 }
-
                 if (!string.IsNullOrEmpty(request.IdempotencyKey))
                 {
                     var existing = await _db.PartnerApplications
@@ -111,9 +105,7 @@ namespace KoreNet.API.Controllers
                         });
                     }
                 }
-
                 var applicationId = _koreIdService.GenerateEntityKoreId();
-
                 var application = new PartnerApplicationEntity
                 {
                     ApplicationId = applicationId,
@@ -147,9 +139,7 @@ namespace KoreNet.API.Controllers
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
-
                 _db.PartnerApplications.Add(application);
-
                 _db.PartnerApplicationStateTransitions.Add(new PartnerApplicationStateTransitionEntity
                 {
                     ApplicationId = applicationId,
@@ -159,7 +149,6 @@ namespace KoreNet.API.Controllers
                     Reason = "Initial submission",
                     TransitionedAt = DateTime.UtcNow
                 });
-
                 _db.PartnerApplicationAuditEvents.Add(new PartnerApplicationAuditEventEntity
                 {
                     ApplicationId = applicationId,
@@ -174,9 +163,7 @@ namespace KoreNet.API.Controllers
                     IpAddress = clientIp,
                     OccurredAt = DateTime.UtcNow
                 });
-
                 await _db.SaveChangesAsync();
-
                 await _auditTrail.LogAsync("PartnerApplicationSubmitted", new
                 {
                     applicationId,
@@ -185,10 +172,8 @@ namespace KoreNet.API.Controllers
                     submittedBy = request.SubmittedByEmail,
                     ip = clientIp
                 });
-
                 _logger.LogInformation("Partner application submitted: {ApplicationId} for {Organization}",
                     applicationId, request.OrganizationName);
-
                 return Ok(new PartnerApplicationResponse
                 {
                     Success = true,
@@ -221,15 +206,12 @@ namespace KoreNet.API.Controllers
             {
                 var application = await _db.PartnerApplications
                     .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
-
                 if (application == null)
                     return NotFound(new { success = false, message = "Application not found" });
-
                 var verifications = await _db.PartnerVerificationResults
                     .Where(v => v.ApplicationId == applicationId)
                     .OrderByDescending(v => v.ExecutedAt)
                     .ToListAsync();
-
                 return Ok(new PartnerStatusResponse
                 {
                     Success = true,
@@ -273,12 +255,9 @@ namespace KoreNet.API.Controllers
             {
                 var application = await _db.PartnerApplications
                     .FirstOrDefaultAsync(a => a.ApplicationId == request.ApplicationId);
-
                 if (application == null)
                     return NotFound(new PartnerVerifyResponse { Success = false, Message = "Application not found" });
-
                 var result = await _verificationEngine.RunVerificationAsync(request.ApplicationId);
-
                 return Ok(new PartnerVerifyResponse
                 {
                     Success = true,
@@ -317,16 +296,13 @@ namespace KoreNet.API.Controllers
             {
                 if (file == null || file.Length == 0)
                     return BadRequest(new PartnerDocumentUploadResponse { Success = false, Message = "No file provided" });
-
                 var result = await _uploadService.UploadDocumentAsync(applicationId, file, documentType);
-
                 if (!result.Success)
                     return BadRequest(new PartnerDocumentUploadResponse
                     {
                         Success = false,
                         Message = result.Message
                     });
-
                 return Ok(new PartnerDocumentUploadResponse
                 {
                     Success = true,
@@ -355,12 +331,10 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> Onboard([FromBody] PartnerOnboardRequest request)
         {
             var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-
             try
             {
                 if (string.IsNullOrEmpty(request.ApplicationId))
                     return BadRequest(new PartnerOnboardResponse { Success = false, Message = "Application ID is required" });
-
                 var threatCheck = await _riskEngine.CheckThreatProtectionAsync(
                     request.ApplicationId, request.Signature, request.Timestamp, request.Nonce);
                 if (!threatCheck)
@@ -368,9 +342,7 @@ namespace KoreNet.API.Controllers
                     _logger.LogWarning("Threat protection check failed for {ApplicationId} from {IP}", request.ApplicationId, clientIp);
                     return StatusCode(403, new PartnerOnboardResponse { Success = false, Message = "Request failed security validation" });
                 }
-
                 var result = await _orchestrationEngine.OrchestrateOnboardingAsync(request.ApplicationId);
-
                 if (!result.Success)
                 {
                     return BadRequest(new PartnerOnboardResponse
@@ -380,13 +352,10 @@ namespace KoreNet.API.Controllers
                         Message = result.Message
                     });
                 }
-
                 var partnerId = result.Steps
                     .FirstOrDefault(s => s.StepName == "provisioning" && s.Status == "completed")
                     ?.Details.Replace("Partner ID: ", "") ?? string.Empty;
-
                 var partner = await _db.Partners.FirstOrDefaultAsync(p => p.PartnerId == partnerId);
-
                 var targetPlatforms = new List<string> { "KoreNet" };
                 Dictionary<string, object> platformEndpoints = new();
                 Dictionary<string, PlatformCredentials> platformCreds = new();
@@ -408,7 +377,6 @@ namespace KoreNet.API.Controllers
                         };
                     }
                 }
-
                 return Ok(new PartnerOnboardResponse
                 {
                     Success = true,
@@ -459,7 +427,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "PartnerOnboarding", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PartnerOnboarding");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -549,6 +517,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

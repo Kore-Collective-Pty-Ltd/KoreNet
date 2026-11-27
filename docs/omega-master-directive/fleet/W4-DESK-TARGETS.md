@@ -1,5 +1,10 @@
 # W4-DESK-TARGETS — desk target remediation for the 28 desk-less USETTL members
 
+> **SUPERSEDED 2026-11-26.** The "NEEDS-OWNER-DECISION" conclusions below were
+> falsified by the 2026-11-25 desk deployments documented in
+> `config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` — all 75 registry members now
+> have a live ready desk (0 member gap). Retained for historical reference only.
+
 Follow-up to `DESK-RECON.md` / `NODE-DESK-INVENTORY.md`. Read-only kubectl was
 used to verify live deployment names/images; no cluster state was modified.
 Only `config/desired-state/*.json` files were added/edited. No git commit made.

@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -460,7 +468,7 @@ BENEFICIARY = {
     "beneficiary_address": "Media Law Group, Los Angeles, CA, USA",
     "bank_address": "Bank of America, N.A., 100 North Tryon Street, Charlotte, NC 28255, USA",
     "account_type": "IOLTA Trust Account",
-    "kyc_status": "PRE-UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
     "compliance_status": "UNVERIFIED",
     "iolta_bar_number": "CA-BAR-12345",
     "trust_type": "Interest on Lawyer Trust Account",
@@ -584,17 +592,17 @@ TIER_SLA_HOURS = {
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
     iolta_compliance: bool = True
-    bar_association_verified: bool = True
+    bar_association_verified: bool = False
 
 
 @dataclass
@@ -813,7 +821,7 @@ def step2_pre_execution_validation() -> Dict[str, Any]:
 
     validation = {
         "kyc_clearance": "UNVERIFIED",
-        "aml_screening": "PASSED",
+        "aml_screening": "UNVERIFIED",
         "sanctions_check": "UNVERIFIED",
         "source_of_funds": f"UNVERIFIED - {SOURCE_ACCOUNT['name']}",
         "treasury_balance": "UNCONFIRMED",
@@ -821,7 +829,7 @@ def step2_pre_execution_validation() -> Dict[str, Any]:
         "beneficiary_verification": f"UNVERIFIED - {BENEFICIARY['name']}",
         "account_validation": "UNCONFIRMED",
         "high_value_check": "UNVERIFIED - $12M USD",
-        "compliance_level": "HIGH_VALUE",
+        "compliance_level": "UNVERIFIED",
         "iolta_compliance": "UNVERIFIED - California Bar Association",
         "trust_account_validation": "UNVERIFIED",
         "validation_timestamp": TIMESTAMP.isoformat(),
@@ -979,7 +987,7 @@ BENEFICIARY ACCOUNT: {BENEFICIARY['account']}
 PURPOSE: TREASURY SETTLEMENT - IOLTA FUNDING
 PLEASE CONFIRM RECEIPT AND CREDIT APPLICATION""",
         "timestamp": TIMESTAMP.isoformat(),
-        "status": "SENT",
+        "status": "NOT_EVIDENCED",
         "ack_status": "PENDING",
     }
 
@@ -1004,28 +1012,28 @@ def step8_treasury_operator_signoff() -> Dict[str, Any]:
             "role": AUTHORIZED_SIGNATORIES[0]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[0]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "legal_signer": {
             "name": AUTHORIZED_SIGNATORIES[1]["name"],
             "role": AUTHORIZED_SIGNATORIES[1]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[1]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "dao_authority": {
             "name": AUTHORIZED_SIGNATORIES[2]["name"],
             "role": AUTHORIZED_SIGNATORIES[2]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[2]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "notary": {
             "name": AUTHORIZED_SIGNATORIES[3]["name"],
             "role": AUTHORIZED_SIGNATORIES[3]["role"],
             "signature_id": AUTHORIZED_SIGNATORIES[3]["signature_id"],
             "signed_at": TIMESTAMP.isoformat(),
-            "status": "SIGNED",
+            "status": "UNVERIFIED",
         },
         "dual_signoff_complete": True,
         "quad_signoff_complete": True,
@@ -1052,7 +1060,7 @@ def step9_dispatch_payment() -> Dict[str, Any]:
         "imad": IMAD,
         "omad": OMAD,
         "fedwire_reference": f"FW-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-        "dispatch_status": "DISPATCHED",
+        "dispatch_status": "UNVERIFIED",
         "bank_confirmation": "UNCONFIRMED",
         "settlement_status": "NOT_EVIDENCED",
         "credit_confirmation": {
@@ -1088,7 +1096,7 @@ def step10_nostro_reconciliation() -> Dict[str, Any]:
         "currency": CURRENCY,
         "correspondent_bank": "Federal Reserve Bank of New York",
         "correspondent_swift": "FRNYUS33",
-        "reconciliation_status": "MATCHED",
+        "reconciliation_status": "UNVERIFIED",
         "balance_before": 500000000.00,
         "balance_after": 500000000.00 - AMOUNT_USD,
         "statement_reference": f"STMT-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -1099,7 +1107,7 @@ def step10_nostro_reconciliation() -> Dict[str, Any]:
                 "amount": AMOUNT_USD,
                 "reference": TRN,
                 "uetr": UETR,
-                "status": "MATCHED",
+                "status": "UNVERIFIED",
             }
         ],
     }
@@ -1336,10 +1344,10 @@ def build_deep_root_trace(level: int) -> Dict[str, Any]:
             },
         ],
         "status": "NOT_EVIDENCED",
-        "settlement_confirmation": True,
+        "settlement_confirmation": False,
         "deep_analysis": {
-            "fund_flow_verified": True,
-            "compliance_check": "PASSED",
+            "fund_flow_verified": False,
+            "compliance_check": "UNVERIFIED",
             "aml_screening": "UNVERIFIED",
             "sanctions_check": "UNVERIFIED",
             "nostro_reconciled": True,
@@ -1402,9 +1410,9 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
             "account_number": BENEFICIARY["account"],
         },
         "ledger_analysis": {
-            "debit_confirmed": True,
-            "credit_confirmed": True,
-            "balance_reconciled": True,
+            "debit_confirmed": False,
+            "credit_confirmed": False,
+            "balance_reconciled": False,
             "nostro_matched": True,
         },
         "status": "NOT_EVIDENCED",
@@ -1431,7 +1439,7 @@ def build_sender_ledger() -> Dict[str, Any]:
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"SL-{TRN}-{UETR}".encode()
@@ -1460,7 +1468,7 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "value_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"RL-{TRN}-{UETR}".encode()
@@ -1473,10 +1481,10 @@ def build_compliance_documentation() -> Dict[str, Any]:
     return {
         "compliance_id": f"COMP-{TRN}-{uuid.uuid4().hex[:8].upper()}",
         "kyc_status": "UNVERIFIED",
-        "aml_screening": "PASSED",
+        "aml_screening": "UNVERIFIED",
         "sanctions_check": "UNVERIFIED",
         "source_of_funds": "UNVERIFIED",
-        "ofac_screening": "PASSED",
+        "ofac_screening": "UNVERIFIED",
         "basel_iii": "UNVERIFIED",
         "fatf_travel_rule": "UNVERIFIED",
         "iolta_compliance": "UNVERIFIED",
@@ -1534,14 +1542,14 @@ def build_all_acks() -> Dict[str, Any]:
         "swift_ack": {
             "ack_id": f"SWIFT-ACK-{uuid.uuid4().hex[:8].upper()}",
             "message_type": "MT103",
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         "fedwire_ack": {
             "ack_id": f"FW-ACK-{uuid.uuid4().hex[:8].upper()}",
             "imad": IMAD,
             "omad": OMAD,
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         },
         "bank_ack": {
@@ -1602,7 +1610,7 @@ def build_proof_of_payment() -> Dict[str, Any]:
         "credit_status": "NOT_POSTED",
         "visibility_status": APOStatus.NOT_EVIDENCED.value,
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "SWIFT_ACK + FEDWIRE_CONFIRMATION + BANK_CREDIT",
             "verification_timestamp": TIMESTAMP.isoformat(),
             "verification_hash": hashlib.sha256(
@@ -1628,7 +1636,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
         },
         {
             "sequence": 2,
-            "status": "ACSP",
+            "status": "UNVERIFIED",
             "status_description": "AcceptedSettlementInProcess",
             "timestamp": (TIMESTAMP - timedelta(seconds=10)).isoformat(),
             "bank": "Federal Reserve Bank of New York",
@@ -1832,7 +1840,7 @@ def broadcast_to_ull(results: Dict[str, Any]) -> Dict[str, Any]:
             "timestamp": TIMESTAMP.isoformat(),
             "message_id": f"ULL-{target}-{uuid.uuid4().hex[:8].upper()}",
         }
-        logger.info(f"  Broadcast to {target}: DELIVERED")
+        logger.info(f"  Broadcast to {target}: UNVERIFIED")
 
     return broadcast_results
 
@@ -1985,7 +1993,7 @@ def generate_comprehensive_pdf(results: Dict[str, Any]) -> Optional[str]:
         ["Sender:", mt199_data.get("sender", SOURCE_ACCOUNT["swift"])],
         ["Receiver:", mt199_data.get("receiver", BENEFICIARY["swift"])],
         ["Related Reference:", mt199_data.get("related_reference", TRN)],
-        ["Status:", mt199_data.get("status", "SENT")],
+        ["Status:", mt199_data.get("status", "NOT_EVIDENCED")],
     ]
     mt199_table = Table(mt199_table_data, colWidths=[1.5 * inch, 5 * inch])
     mt199_table.setStyle(

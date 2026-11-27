@@ -8,17 +8,16 @@ using System.Text.Json.Serialization;
 using System.Security.Cryptography;
 using System.Text;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Clearstream Controller - Provides ISIN registration and securities settlement
     /// with Universal LICK authentication for NCD and securities operations.
-
     /// </summary>
     [ApiController]
     [Route("api/v1/clearstream")]
     [ApiExplorerSettings(GroupName = "clearstream")]
+    [Authorize]
     public partial class ClearstreamController : ControllerBase
     {
         private readonly ILickSigner _lickSigner;
@@ -32,14 +31,12 @@ namespace KoreNet.API.Controllers
         private static readonly object _registryLock = new();
         private static bool _seeded;
         private static string? _persistencePath;
-
         private static readonly JsonSerializerOptions _registryJsonOptions = new()
         {
             WriteIndented = true,
             PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         };
-
         public ClearstreamController(
             ILickSigner lickSigner,
             IConfiguration configuration,
@@ -56,10 +53,8 @@ namespace KoreNet.API.Controllers
             _env = env;
             EnsureSeeded();
         }
-
         private IActionResult ProductionEndpointUnavailable(string operation) =>
             KoreNet.API.Helpers.ProductionEndpointHelper.Resolve(this, operation);
-
         /// <summary>
         /// Validates LICK authentication headers (x-lick-sig, x-lick-ts)
         /// </summary>
@@ -67,27 +62,22 @@ namespace KoreNet.API.Controllers
         {
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault();
             var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault();
-
             if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTsStr))
             {
                 _logger.LogWarning("LICK authentication headers missing");
                 return false;
             }
-
             if (!long.TryParse(lickTsStr, out var lickTs))
             {
                 _logger.LogWarning("Invalid LICK timestamp format");
                 return false;
             }
-
             var requestBody = body ?? "";
             var isValid = _lickSigner.Verify(requestBody, lickTs, lickSig);
-
             if (!isValid)
             {
                 _logger.LogWarning("LICK signature verification failed");
             }
-
             return isValid;
         }
         /// <summary>
@@ -96,7 +86,6 @@ namespace KoreNet.API.Controllers
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
         /// </summary>
         [HttpPost("register-isin")]
-        [AllowAnonymous]
         public IActionResult RegisterIsin([FromBody] IsinRegistrationRequest request)
         {
             return ProductionEndpointUnavailable("register_clearstream_isin");
@@ -154,12 +143,10 @@ namespace KoreNet.API.Controllers
         /// Authentication: LICK (x-lick-sig, x-lick-ts headers)
         /// </summary>
         [HttpPost("register-bulk")]
-        [AllowAnonymous]
         public IActionResult RegisterBulk([FromBody] BulkIsinRegistrationRequest request)
         {
             return ProductionEndpointUnavailable("register_bulk_clearstream_isins");
         }
-
         /// <summary>
         /// Validates ISIN check digit using Luhn algorithm
         /// </summary>
@@ -167,7 +154,6 @@ namespace KoreNet.API.Controllers
         {
             if (string.IsNullOrEmpty(isin) || isin.Length != 12)
                 return false;
-
             try
             {
                 // Convert letters to numbers (A=10, B=11, etc.)
@@ -183,12 +169,10 @@ namespace KoreNet.API.Controllers
                         converted.Append(c);
                     }
                 }
-
                 // Apply Luhn algorithm
                 var digits = converted.ToString().Select(c => c - '0').ToList();
                 var sum = 0;
                 var alternate = false;
-
                 for (var i = digits.Count - 1; i >= 0; i--)
                 {
                     var d = digits[i];
@@ -201,10 +185,8 @@ namespace KoreNet.API.Controllers
                     sum += d;
                     alternate = !alternate;
                 }
-
                 var expectedCheckDigit = (10 - (sum % 10)) % 10;
                 var actualCheckDigit = isin[11] - '0';
-
                 return expectedCheckDigit == actualCheckDigit;
             }
             catch
@@ -212,7 +194,6 @@ namespace KoreNet.API.Controllers
                 return false;
             }
         }
-
         /// <summary>
         /// Computes SHA256 hash of input string
         /// </summary>
@@ -222,13 +203,11 @@ namespace KoreNet.API.Controllers
             var bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(bytes).ToLower();
         }
-
         private static bool MatchesContains(string? field, string needle)
         {
             return !string.IsNullOrEmpty(field)
                 && field.Contains(needle, StringComparison.OrdinalIgnoreCase);
         }
-
         /// <summary>
         /// Resolve the on-disk persistence path for the Clearstream registry.
         /// Precedence: CLEARSTREAM_REGISTRY_PATH env var &gt; Clearstream:RegistryPath
@@ -241,16 +220,13 @@ namespace KoreNet.API.Controllers
             {
                 return _persistencePath;
             }
-
             var configured = Environment.GetEnvironmentVariable("CLEARSTREAM_REGISTRY_PATH")
                 ?? _configuration["Clearstream:RegistryPath"];
-
             if (!string.IsNullOrWhiteSpace(configured))
             {
                 _persistencePath = Path.GetFullPath(configured);
                 return _persistencePath;
             }
-
             var contentRoot = _env.ContentRootPath;
             var local = Path.Combine(contentRoot, "registries", "clearstream_registry.json");
             if (System.IO.File.Exists(local))
@@ -258,12 +234,10 @@ namespace KoreNet.API.Controllers
                 _persistencePath = local;
                 return _persistencePath;
             }
-
             var repoRoot = Path.GetFullPath(Path.Combine(contentRoot, "..", "registries", "clearstream_registry.json"));
             _persistencePath = System.IO.File.Exists(repoRoot) ? repoRoot : local;
             return _persistencePath;
         }
-
         /// <summary>
         /// Seed the in-memory registry from the persisted store on first access.
         /// Also back-fills from the KoreNet ISIN Registry and from any per-issuance
@@ -297,7 +271,6 @@ namespace KoreNet.API.Controllers
                 }
             }
         }
-
         private void LoadFromFile(string path)
         {
             try
@@ -319,7 +292,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning(ex, "Unable to load Clearstream registry file {Path}", path);
             }
         }
-
         private void BackfillFromIsinRegistry()
         {
             try
@@ -332,10 +304,8 @@ namespace KoreNet.API.Controllers
                 };
                 var path = candidates.FirstOrDefault(System.IO.File.Exists);
                 if (path == null) return;
-
                 using var doc = JsonDocument.Parse(System.IO.File.ReadAllText(path));
                 if (!doc.RootElement.TryGetProperty("isins", out var isins)) return;
-
                 foreach (var entry in isins.EnumerateObject())
                 {
                     var el = entry.Value;
@@ -344,14 +314,12 @@ namespace KoreNet.API.Controllers
                     {
                         continue;
                     }
-
                     var instrumentType = TryGetString(el, "instrument_type") ?? "NEGOTIABLE_CERTIFICATE_OF_DEPOSIT";
                     if (!IsClearstreamEligibleInstrument(instrumentType))
                     {
                         continue;
                     }
                     var additional = el.TryGetProperty("additional_data", out var add) ? add : default;
-
                     var registration = new ClearstreamRegistration
                     {
                         Isin = isinStr,
@@ -393,7 +361,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning(ex, "Unable to back-fill Clearstream registry from isin_registry.json");
             }
         }
-
         private void BackfillFromCorporateNcdDirs()
         {
             try
@@ -403,7 +370,6 @@ namespace KoreNet.API.Controllers
                     _env.ContentRootPath,
                     Path.GetFullPath(Path.Combine(_env.ContentRootPath, "..")),
                 };
-
                 foreach (var root in searchRoots.Where(Directory.Exists))
                 {
                     foreach (var dir in Directory.EnumerateDirectories(root, "kore_corporate_ncds_*", SearchOption.TopDirectoryOnly))
@@ -420,7 +386,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning(ex, "Unable to back-fill Clearstream registry from kore_corporate_ncds_* records");
             }
         }
-
         private void BackfillFromCorporateNcdFile(string file)
         {
             try
@@ -432,14 +397,12 @@ namespace KoreNet.API.Controllers
                 {
                     return;
                 }
-
                 var issuer = root.TryGetProperty("issuer", out var iss) ? iss : default;
                 var holder = root.TryGetProperty("holder", out var hld) ? hld : default;
                 var principal = root.TryGetProperty("principal", out var p) ? p : default;
                 var dates = root.TryGetProperty("dates", out var d) ? d : default;
                 var clearstream = root.TryGetProperty("clearstream", out var c) ? c : default;
                 var interest = root.TryGetProperty("interest", out var i) ? i : default;
-
                 var registration = new ClearstreamRegistration
                 {
                     Isin = isin,
@@ -477,7 +440,6 @@ namespace KoreNet.API.Controllers
                         }
                         : null,
                 };
-
                 _isinRegistry[isin] = registration;
             }
             catch (Exception ex)
@@ -485,7 +447,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogDebug(ex, "Skipping malformed Clearstream back-fill source {File}", file);
             }
         }
-
         private static string? TryGetString(JsonElement el, string name)
         {
             if (el.ValueKind != JsonValueKind.Object) return null;
@@ -497,7 +458,6 @@ namespace KoreNet.API.Controllers
                 _ => null,
             };
         }
-
         private static decimal? TryGetDecimal(JsonElement el, string name)
         {
             if (el.ValueKind != JsonValueKind.Object) return null;
@@ -509,7 +469,6 @@ namespace KoreNet.API.Controllers
                 _ => null,
             };
         }
-
         private static DateOnly? TryGetDate(JsonElement el, string name)
         {
             var s = TryGetString(el, name);
@@ -518,7 +477,6 @@ namespace KoreNet.API.Controllers
             if (DateTime.TryParse(s, out var dt)) return DateOnly.FromDateTime(dt);
             return null;
         }
-
         private static DateTime? TryGetDateTime(JsonElement el, string name)
         {
             var s = TryGetString(el, name);
@@ -526,14 +484,12 @@ namespace KoreNet.API.Controllers
             if (DateTime.TryParse(s, out var dt)) return dt.ToUniversalTime();
             return null;
         }
-
         private static string DeriveCountry(string isin)
         {
             if (string.IsNullOrEmpty(isin) || isin.Length < 2) return "";
             var cc = isin[..2].ToUpperInvariant();
             return cc.All(char.IsLetter) ? cc : "";
         }
-
         /// <summary>
         /// Clearstream only accepts fixed-income money-market-style instruments
         /// (NCDs, CDs, treasury bills, commercial paper, sovereign bonds) in this
@@ -561,7 +517,6 @@ namespace KoreNet.API.Controllers
                 or "CORPORATE_BOND"
                 or "BOND";
         }
-
         private void PersistRegistry()
         {
             try
@@ -572,7 +527,6 @@ namespace KoreNet.API.Controllers
                 {
                     Directory.CreateDirectory(dir);
                 }
-
                 ClearstreamRegistryStore store;
                 lock (_registryLock)
                 {
@@ -588,7 +542,6 @@ namespace KoreNet.API.Controllers
                             .ToList(),
                     };
                 }
-
                 var json = JsonSerializer.Serialize(store, _registryJsonOptions);
                 // Unique temp path per call so concurrent PersistRegistry() writers
                 // do not clobber each other's staged file between WriteAllText and
@@ -634,7 +587,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Clearstream", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Clearstream");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -724,11 +677,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     #region Request/Response Models
-
     public class IsinRegistrationRequest
     {
         public string Isin { get; set; } = string.Empty;
@@ -753,12 +703,10 @@ namespace KoreNet.API.Controllers
         public string? CsdReference { get; set; }
         public string? BlockchainAnchorHash { get; set; }
     }
-
     public class BulkIsinRegistrationRequest
     {
         public List<IsinRegistrationRequest>? Registrations { get; set; }
     }
-
     public class ClearstreamRegistration
     {
         public string Isin { get; set; } = string.Empty;
@@ -786,7 +734,6 @@ namespace KoreNet.API.Controllers
         public string Status { get; set; } = "REGISTERED";
         public BlockchainAnchorInfo? BlockchainAnchor { get; set; }
     }
-
     public class BlockchainAnchorInfo
     {
         public string Network { get; set; } = "korenet-mainnet-1";
@@ -794,13 +741,11 @@ namespace KoreNet.API.Controllers
         public long BlockHeight { get; set; }
         public DateTime Timestamp { get; set; }
     }
-
     internal class ClearstreamRegistryStore
     {
         public ClearstreamRegistryMetadata? Metadata { get; set; }
         public List<ClearstreamRegistration> Registrations { get; set; } = new();
     }
-
     internal class ClearstreamRegistryMetadata
     {
         public DateTime LastUpdated { get; set; }

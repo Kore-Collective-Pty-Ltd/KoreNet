@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 
 import datetime
 import hashlib
@@ -445,12 +457,12 @@ def submit_to_production_rail(self, payload):
 
         payment_result = {
             "transaction_id": transaction_id,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
             "execution_timestamp": datetime.datetime.now().isoformat(),
             "mt103_reference": f"MT103-ABSA-R18-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
             "pacs008_reference": f"PACS008-{self.kore_id}",
-            "swift_network_status": "DELIVERED",
+            "swift_network_status": "NOT_EVIDENCED",
         }
 
         logger.info(f"✅ Payment executed successfully")
@@ -517,7 +529,7 @@ def submit_to_production_rail(self, payload):
                     "pacs002_reference": f"PACS002-{self.kore_id}-ACK",
                     "mt910_reference": f"MT910-CONF-{self.kore_id}",
                     "swift_network_status": payment_result["swift_network_status"],
-                    "ack_status": "RECEIVED",
+                    "ack_status": "UNVERIFIED",
                 },
                 "vault_evidence": {
                     "vault_certificate": f"VAULT-CERT-ABSA-R18-{str(uuid.uuid4())[:8].upper()}",
@@ -526,11 +538,11 @@ def submit_to_production_rail(self, payload):
                     "drawdown_authorization": f"DRAWDOWN-AUTH-{self.kore_id}",
                     "vault_balance_pre": "1000000000.00",
                     "vault_balance_post": "998000000.00",
-                    "vault_operation_status": "COMPLETED",
+                    "vault_operation_status": "UNCONFIRMED",
                 },
                 "compliance_approvals": {
-                    "aml_status": "CLEARED",
-                    "kyc_status": "VERIFIED",
+                    "aml_status": "UNVERIFIED",
+                    "kyc_status": "UNVERIFIED",
                     "sanctions_screening": "PASSED",
                     "compliance_certificate": f"COMP-CERT-{self.kore_id}",
                     "regulatory_framework": "SOUTH_AFRICAN_RESERVE_BANK",
@@ -669,7 +681,7 @@ def submit_to_production_rail(self, payload):
                 "complianceStatus": "COMPLIANT",
                 "riskAssessment": "MEDIUM_RISK",
                 "settlementFinality": "NOT_EVIDENCED",
-                "amlStatus": "CLEARED",
+                "amlStatus": "UNVERIFIED",
                 "sanctionsCheck": "PASSED",
             },
             "digitalSignatures": [

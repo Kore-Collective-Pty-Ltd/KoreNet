@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 50,000 ZAR payment to BW Maiden using production JWT secret from korenet-secrets
 Account: 63143136273 at FNB with KIP integration
@@ -426,7 +427,7 @@ def generate_kip_report_pack(payment_data, response_data):
             "compliance": {
                 "aml_verified": True,
                 "sanctions_checked": True,
-                "risk_assessment": "LOW",
+                "risk_assessment": "UNVERIFIED",
                 "compliance_level": "INSTITUTIONAL_GRADE",
             },
             "settlement": {

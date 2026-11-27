@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute 100,000 EUR Payment to Wieglia Beheer B.V. via Wise SEPA T+0 OmniFinal-MX
 with GFO Post-Transfer Completion Account Orchestrator
@@ -850,7 +857,7 @@ class WiegliaOmnifinalMxT0Executor:
             logger.info(f"  Executing OmniFinal-MX Phase: {phase}")
             phase_result = {
                 "phase": phase,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 "details": {},
             }
@@ -1201,7 +1208,7 @@ class WiegliaOmnifinalMxT0Executor:
                 "operation_name": op_name,
                 "operation_id": op_id,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "is_tail_operation": is_tail,
                 "lick_signature": lick_sig,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1270,7 +1277,7 @@ class WiegliaOmnifinalMxT0Executor:
                 "phase": i,
                 "name": phase_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "hash": generate_hash({"phase": phase_name, "kore_id": self.kore_id})[
                     :16
@@ -1371,7 +1378,7 @@ class WiegliaOmnifinalMxT0Executor:
                 "step": i,
                 "name": step_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -1409,22 +1416,22 @@ class WiegliaOmnifinalMxT0Executor:
             "states": [
                 {
                     "state": "VISIBLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": "Funds visible in Wieglia Beheer B.V. ledger at ABNAMRO",
                 },
                 {
                     "state": "DEPENDABLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": "Funds confirmed by ABNAMRO NV (ABNANL2A)",
                 },
                 {
                     "state": "AVAILABLE",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds posted to {BENEFICIARY['account_holder']} account {BENEFICIARY['iban_formatted']}",
                 },
                 {
                     "state": "NOT_EVIDENCED",
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": f"Funds available for use by {BENEFICIARY['account_holder']}",
                 },
             ],
@@ -1527,11 +1534,11 @@ class WiegliaOmnifinalMxT0Executor:
         for target in ULL_BROADCAST_TARGETS:
             system_status = {
                 "system": target,
-                "status": "DELIVERED",
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "status": "NOT_EVIDENCED",
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             ull_result["systems_notified"].append(system_status)

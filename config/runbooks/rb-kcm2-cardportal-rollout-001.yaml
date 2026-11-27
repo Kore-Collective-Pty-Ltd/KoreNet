@@ -35,8 +35,8 @@ parameters:
     rule: exact reviewed 40-character lowercase source commit with an allow-listed immutable image digest pair, bound into the approval parameter hash
   rollbackImage:
     required: true
-    pattern: "^(korenetsacr\\.azurecr\\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\\.azurecr\\.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c)$"
-    rule: current live dedicated KCM2 digest, or the attested legacy digest for the first dedicated rollout
+    pattern: "^(korenetsacr\\.azurecr\\.io/korenet/kcm2-portal@sha256:[a-f0-9]{64}|korenetsacr\\.azurecr\\.io/korenet/cardportal@sha256:(1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c|edae53c0c5204e16e16f1a6ea9e25492de6db911bfbe278b24183f1070075df1))$"
+    rule: current live dedicated KCM2 digest, or an attested cardportal digest (legacy 1ac33f7f or live 7.7.8-msal edae53c0) for rollback
   rollbackOnFailure: { required: true, exact: true }
   verificationUrls:
     required: true
@@ -54,6 +54,7 @@ execution:
   approvedSourceImages:
     80e8713767fe433360ed2651049a6213816c7b20: korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:4100735f2d4d5cf572b5069bafab56ca7a2840f15a5d128cdecd0d78d138382c
     5e457ddab594ea6f88db72c041e56fe965111848: korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:e55408f4fdd83e918115849ed6e12e9a532cd7206b2fb64eaeaf03f48e339b6c
+    ed66cfbb8ddadf29b4f2782014f2458ab6967a05: korenetsacr.azurecr.io/korenet/kcm2-portal@sha256:ccdf2fbebda81a2f9a2a58526e6eb6db6750d43cfb03dbac8f193d00119bf698
   dryRunBehavior: read current Deployment image only; no mutation or public HTTP calls
   acceptedMigrationSources:
     - korenetsacr.azurecr.io/korenet/cardportal:77.7.7@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c

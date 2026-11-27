@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 1.5M USD Transfer to Hamilton Reserve Bank with MT103 SWIFT Black Screen
 Retrieved via Bank API - Bank-Branded Customer Copy Only
@@ -450,7 +457,7 @@ class HamiltonReserve1Point5MTransfer:
 
         # Simulated transfer execution
         execution_response = {
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "settlement_status": "NOT_EVIDENCED",
             "execution_time": self.timestamp.isoformat(),
             "mt103_reference": f"MT103-{self.payment_id}",
@@ -686,7 +693,7 @@ END OF MT103 SWIFT MESSAGE
             "originator": self.originator,
             "beneficiary": self.beneficiary,
             "transfer_type": "SWIFT_WIRE_MT103",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "settlement": "UNCONFIRMED_NOT_EVIDENCED",
             "documents_generated": [
                 f"1.5m_hamilton_reserve_mt103_swift_blackscreen_{timestamp_str}.txt"

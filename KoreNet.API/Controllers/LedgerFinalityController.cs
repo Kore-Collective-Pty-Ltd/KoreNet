@@ -3,11 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Sentinel.LedgerFinality.Services;
 using Sentinel.LedgerFinality.Enums;
 using global::Common.Fabric.Services;
-
 using KoreNet.API.Helpers;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Ledger Finality Controller - Sentinel-Enforced Ledger Finality & Auto-Escalation Engine
 /// Guarantees every transaction becomes POSTED, AVAILABLE, and SPENDABLE - or triggers automated escalation.
@@ -15,6 +12,7 @@ namespace KoreNet.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Route("api/v1/[controller]")]
+[Authorize]
 public class LedgerFinalityController : ControllerBase
 {
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -29,7 +27,6 @@ public class LedgerFinalityController : ControllerBase
     private readonly ISpendabilityAssertionService _spendabilityService;
     private readonly IPatternCorrelationService _patternService;
     private readonly ISentinelAutoExecutionService _autoExecutionService;
-
     public LedgerFinalityController(
         ILogger<LedgerFinalityController> logger,
         ILedgerStateMachineService stateMachineService,
@@ -57,7 +54,6 @@ public class LedgerFinalityController : ControllerBase
         _patternService = patternService;
         _autoExecutionService = autoExecutionService;
     }
-
     #region Status & Health
     /// <summary>
     /// Get Ledger Finality system status and capabilities
@@ -102,9 +98,7 @@ public class LedgerFinalityController : ControllerBase
             humanGateActor = "bryan@korenet.cloud"
         });
     }
-
     #endregion
-
     #region State Machine Operations
     /// <summary>
     /// Create a new transaction in the ledger finality system
@@ -116,7 +110,6 @@ public class LedgerFinalityController : ControllerBase
         {
             _logger.LogInformation("Creating transaction: KoreId={KoreId}, Amount={Amount} {Currency}",
                 request.KoreId, request.AmountMinorUnits, request.Currency);
-
             var transaction = await _stateMachineService.CreateTransactionAsync(new CreateTransactionRequest
             {
                 KoreId = request.KoreId,
@@ -131,7 +124,6 @@ public class LedgerFinalityController : ControllerBase
                 Imad = request.Imad,
                 Omad = request.Omad
             });
-
             return Ok(new
             {
                 success = true,
@@ -157,7 +149,6 @@ public class LedgerFinalityController : ControllerBase
         var transaction = await _stateMachineService.GetTransactionAsync(transactionId);
         if (transaction == null)
             return NotFound(new { success = false, error = "Transaction not found" });
-
         return Ok(new
         {
             success = true,
@@ -197,7 +188,6 @@ public class LedgerFinalityController : ControllerBase
         var transaction = await _stateMachineService.GetTransactionByKoreIdAsync(koreId);
         if (transaction == null)
             return NotFound(new { success = false, error = "Transaction not found" });
-
         return Ok(new
         {
             success = true,
@@ -223,7 +213,6 @@ public class LedgerFinalityController : ControllerBase
         {
             if (!Enum.TryParse<LedgerState>(request.TargetState, true, out var targetState))
                 return BadRequest(new { success = false, error = "Invalid target state" });
-
             var transaction = await _stateMachineService.TransitionStateAsync(
                 transactionId,
                 targetState,
@@ -232,7 +221,6 @@ public class LedgerFinalityController : ControllerBase
                     EvidenceType = request.EvidenceType ?? "API_TRANSITION",
                     TriggerEvidence = request.TriggerEvidence
                 });
-
             return Ok(new
             {
                 success = true,
@@ -261,9 +249,7 @@ public class LedgerFinalityController : ControllerBase
     {
         if (!Enum.TryParse<LedgerState>(state, true, out var ledgerState))
             return BadRequest(new { success = false, error = "Invalid state" });
-
         var transactions = await _stateMachineService.GetTransactionsInStateAsync(ledgerState);
-
         return Ok(new
         {
             success = true,
@@ -286,7 +272,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetViolations()
     {
         var transactions = await _stateMachineService.GetTransactionsInViolationAsync();
-
         return Ok(new
         {
             success = true,
@@ -302,9 +287,7 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     #endregion
-
     #region Posting Attestation
     /// <summary>
     /// Request posting attestation from bank
@@ -318,7 +301,6 @@ public class LedgerFinalityController : ControllerBase
                 request.TransactionId,
                 request.BankCode,
                 request.BankName);
-
             return Ok(new
             {
                 success = true,
@@ -346,7 +328,6 @@ public class LedgerFinalityController : ControllerBase
         {
             if (!Enum.TryParse<PostingAttestationStatus>(request.Status, true, out var status))
                 return BadRequest(new { success = false, error = "Invalid attestation status" });
-
             var attestation = await _attestationService.RecordAttestationResponseAsync(
                 attestationId,
                 new PostingAttestationResponse
@@ -357,7 +338,6 @@ public class LedgerFinalityController : ControllerBase
                     IssuerName = request.IssuerName,
                     BankSignature = request.BankSignature
                 });
-
             return Ok(new
             {
                 success = true,
@@ -379,7 +359,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetPendingAttestations()
     {
         var attestations = await _attestationService.GetPendingAttestationsAsync();
-
         return Ok(new
         {
             success = true,
@@ -403,7 +382,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetOverdueAttestations()
     {
         var attestations = await _attestationService.GetOverdueAttestationsAsync();
-
         return Ok(new
         {
             success = true,
@@ -418,9 +396,7 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     #endregion
-
     #region SLA Clock
     /// <summary>
     /// Create SLA entries for a transaction
@@ -431,7 +407,6 @@ public class LedgerFinalityController : ControllerBase
         try
         {
             var entries = await _slaClockService.CreateSlaEntriesForTransactionAsync(transactionId);
-
             return Ok(new
             {
                 success = true,
@@ -461,7 +436,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetActiveSlaEntries()
     {
         var entries = await _slaClockService.GetActiveEntriesAsync();
-
         return Ok(new
         {
             success = true,
@@ -486,7 +460,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetBreachedSlaEntries()
     {
         var entries = await _slaClockService.GetBreachedEntriesAsync();
-
         return Ok(new
         {
             success = true,
@@ -520,9 +493,7 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     #endregion
-
     #region Regulator Bundle
     /// <summary>
     /// Generate regulator evidence bundle for a transaction
@@ -533,7 +504,6 @@ public class LedgerFinalityController : ControllerBase
         try
         {
             var bundle = await _regulatorBundleService.GenerateBundleAsync(transactionId);
-
             return Ok(new
             {
                 success = true,
@@ -560,7 +530,6 @@ public class LedgerFinalityController : ControllerBase
         var bundle = await _regulatorBundleService.GetBundleAsync(bundleId);
         if (bundle == null)
             return NotFound(new { success = false, error = "Bundle not found" });
-
         return Ok(new
         {
             success = true,
@@ -588,16 +557,12 @@ public class LedgerFinalityController : ControllerBase
         var bundle = await _regulatorBundleService.GetBundleAsync(bundleId);
         if (bundle == null)
             return NotFound(new { success = false, error = "Bundle not found" });
-
         if (string.IsNullOrEmpty(bundle.SignedPdfBase64))
             return NotFound(new { success = false, error = "PDF not yet generated" });
-
         var pdfBytes = Convert.FromBase64String(bundle.SignedPdfBase64);
         return File(pdfBytes, "application/pdf", $"RegulatorBundle_{bundle.BundleReference}.pdf");
     }
-
     #endregion
-
     #region Narrative Lock
     /// <summary>
     /// Record a bank narrative for a transaction
@@ -615,7 +580,6 @@ public class LedgerFinalityController : ControllerBase
                     NarrativeText = request.NarrativeText,
                     NarrativeSource = request.NarrativeSource ?? "API"
                 });
-
             return Ok(new
             {
                 success = true,
@@ -639,7 +603,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetNarrativeHistory(Guid transactionId)
     {
         var narratives = await _narrativeLockService.GetNarrativeHistoryAsync(transactionId);
-
         return Ok(new
         {
             success = true,
@@ -659,9 +622,7 @@ public class LedgerFinalityController : ControllerBase
             })
         });
     }
-
     #endregion
-
     #region Spendability Assertion
     /// <summary>
     /// Run spendability tests for a transaction
@@ -672,7 +633,6 @@ public class LedgerFinalityController : ControllerBase
         try
         {
             var results = await _spendabilityService.RunSpendabilityTestsAsync(transactionId);
-
             return Ok(new
             {
                 success = true,
@@ -695,9 +655,7 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     #endregion
-
     #region Pattern Correlation
     /// <summary>
     /// Analyze transaction for patterns
@@ -723,7 +681,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetActivePatterns()
     {
         var patterns = await _patternService.GetActivePatternsAsync();
-
         return Ok(new
         {
             success = true,
@@ -749,7 +706,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetPatternsForBank(string bankCode)
     {
         var patterns = await _patternService.GetPatternsForBankAsync(bankCode);
-
         return Ok(new
         {
             success = true,
@@ -781,7 +737,6 @@ public class LedgerFinalityController : ControllerBase
                 PeriodStart = request.PeriodStart,
                 PeriodEnd = request.PeriodEnd
             });
-
             return Ok(new
             {
                 success = true,
@@ -799,9 +754,7 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     #endregion
-
     #region Replay Settlement
     /// <summary>
     /// Initiate replay settlement for a transaction
@@ -813,7 +766,6 @@ public class LedgerFinalityController : ControllerBase
         {
             if (!Enum.TryParse<ReplayMode>(request.ReplayMode, true, out var replayMode))
                 return BadRequest(new { success = false, error = "Invalid replay mode" });
-
             var replay = await _replaySettlementService.InitiateReplayAsync(
                 transactionId,
                 new global::Sentinel.LedgerFinality.Services.ReplayRequest
@@ -823,7 +775,6 @@ public class LedgerFinalityController : ControllerBase
                     SettlementProofType = request.SettlementProofType ?? "API",
                     InitiatedBy = request.InitiatedBy ?? "API"
                 });
-
             return Ok(new
             {
                 success = true,
@@ -840,9 +791,7 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     #endregion
-
     #region Auto Execution
     /// <summary>
     /// Execute a Sentinel auto-action
@@ -854,12 +803,10 @@ public class LedgerFinalityController : ControllerBase
         {
             if (!Enum.TryParse<SentinelAutoAction>(request.ActionType, true, out var actionType))
                 return BadRequest(new { success = false, error = "Invalid action type" });
-
             var actionLog = await _autoExecutionService.ExecuteActionAsync(
                 request.TransactionId,
                 actionType,
                 request.TriggerType);
-
             return Ok(new
             {
                 success = true,
@@ -883,7 +830,6 @@ public class LedgerFinalityController : ControllerBase
     public async Task<IActionResult> GetAutoActionLogs(Guid transactionId)
     {
         var logs = await _autoExecutionService.GetActionLogsAsync(transactionId);
-
         return Ok(new
         {
             success = true,
@@ -920,11 +866,8 @@ public class LedgerFinalityController : ControllerBase
             throw;
         }
     }
-
     #endregion
-
 #region Request DTOs
-
 public class CreateTransactionApiRequest
 {
     public required string KoreId { get; set; }
@@ -939,21 +882,18 @@ public class CreateTransactionApiRequest
     public string? Imad { get; set; }
     public string? Omad { get; set; }
 }
-
 public class TransitionStateApiRequest
 {
     public required string TargetState { get; set; }
     public string? EvidenceType { get; set; }
     public string? TriggerEvidence { get; set; }
 }
-
 public class RequestAttestationApiRequest
 {
     public Guid TransactionId { get; set; }
     public required string BankCode { get; set; }
     public required string BankName { get; set; }
 }
-
 public class AttestationResponseApiRequest
 {
     public required string Status { get; set; }
@@ -962,14 +902,12 @@ public class AttestationResponseApiRequest
     public string? IssuerName { get; set; }
     public string? BankSignature { get; set; }
 }
-
 public class LockNarrativeApiRequest
 {
     public required string BankCode { get; set; }
     public required string NarrativeText { get; set; }
     public string? NarrativeSource { get; set; }
 }
-
 public class ExposureReportApiRequest
 {
     public string? BankCode { get; set; }
@@ -977,7 +915,6 @@ public class ExposureReportApiRequest
     public DateTime PeriodStart { get; set; }
     public DateTime PeriodEnd { get; set; }
 }
-
 public class ReplaySettlementApiRequest
 {
     public required string ReplayMode { get; set; }
@@ -985,7 +922,6 @@ public class ReplaySettlementApiRequest
     public string? SettlementProofType { get; set; }
     public string? InitiatedBy { get; set; }
 }
-
 public class ExecuteAutoActionApiRequest
 {
     public Guid TransactionId { get; set; }
@@ -1016,6 +952,5 @@ public class ExecuteAutoActionApiRequest
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 #endregion

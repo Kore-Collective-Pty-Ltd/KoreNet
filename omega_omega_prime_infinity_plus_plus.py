@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 OMEGA OMEGA PRIME INFINITY++ EXECUTION
 =======================================
@@ -290,60 +301,60 @@ class OmegaOmegaPrimeInfinityPlusPlus:
         # Pre-defined transactions from the comprehensive list
         predefined_transactions = [
             # South African Banks - FNB
-            {"transaction_id": "TXN-4DFEE507", "amount": 1000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "COMPLETED"},
-            {"transaction_id": "TXN-43453AEC", "amount": 1500000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "COMPLETED"},
-            {"transaction_id": "TXN-B1FD59E2", "amount": 2000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "COMPLETED"},
-            {"transaction_id": "TXN-1A076E5E", "amount": 3000000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "COMPLETED"},
-            {"transaction_id": "TXN-5B0AC4E8", "amount": 3000000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "COMPLETED"},
-            {"transaction_id": "TXN-CEFD0D6B", "amount": 3000000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "COMPLETED"},
+            {"transaction_id": "TXN-4DFEE507", "amount": 1000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "TXN-43453AEC", "amount": 1500000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "TXN-B1FD59E2", "amount": 2000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "TXN-1A076E5E", "amount": 3000000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "TXN-5B0AC4E8", "amount": 3000000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "TXN-CEFD0D6B", "amount": 3000000000.00, "currency": "ZAR", "beneficiary_name": "Dixon Attorneys", "account_number": "63042640359", "swift": "FIRNZAJJ", "bank": "First National Bank", "status": "NOT_EVIDENCED"},
             
             # Capitec Bank
-            {"transaction_id": "TXN-B1BCA7D3", "amount": 1000000.00, "currency": "ZAR", "beneficiary_name": "CAPITEC ACCOUNT HOLDER", "account_number": "1560706447", "swift": "CABLZAJJ", "bank": "Capitec Bank", "status": "COMPLETED"},
-            {"transaction_id": "CAPITEC-ZAR-04D84121", "amount": 1000000.00, "currency": "ZAR", "beneficiary_name": "Sample Beneficiary", "account_number": "1560706447", "swift": "CABLZAJJ", "bank": "Capitec Bank", "status": "COMPLETED"},
+            {"transaction_id": "TXN-B1BCA7D3", "amount": 1000000.00, "currency": "ZAR", "beneficiary_name": "CAPITEC ACCOUNT HOLDER", "account_number": "1560706447", "swift": "CABLZAJJ", "bank": "Capitec Bank", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "CAPITEC-ZAR-04D84121", "amount": 1000000.00, "currency": "ZAR", "beneficiary_name": "Sample Beneficiary", "account_number": "1560706447", "swift": "CABLZAJJ", "bank": "Capitec Bank", "status": "NOT_EVIDENCED"},
             
             # Nedbank
-            {"transaction_id": "TXN-28851D6F", "amount": 500000.00, "currency": "ZAR", "beneficiary_name": "NEDBANK ACCOUNT HOLDER", "account_number": "1317594924", "swift": "NEDSZAJJ", "bank": "Nedbank", "status": "COMPLETED"},
+            {"transaction_id": "TXN-28851D6F", "amount": 500000.00, "currency": "ZAR", "beneficiary_name": "NEDBANK ACCOUNT HOLDER", "account_number": "1317594924", "swift": "NEDSZAJJ", "bank": "Nedbank", "status": "NOT_EVIDENCED"},
             
             # ABSA
-            {"transaction_id": "ABSA_001", "amount": 1700000.00, "currency": "ZAR", "beneficiary_name": "ABSA ACCOUNT HOLDER", "account_number": "220405328", "swift": "ABSAZAJJ", "bank": "ABSA Bank", "status": "COMPLETED"},
+            {"transaction_id": "ABSA_001", "amount": 1700000.00, "currency": "ZAR", "beneficiary_name": "ABSA ACCOUNT HOLDER", "account_number": "220405328", "swift": "ABSAZAJJ", "bank": "ABSA Bank", "status": "NOT_EVIDENCED"},
             
             # Bank of America
-            {"transaction_id": "TXN-9554FD9C", "amount": 8500000.00, "currency": "USD", "beneficiary_name": "MEDIA LAW", "account_number": "138135116634", "swift": "BOFAUS3N", "bank": "Bank of America", "status": "COMPLETED"},
-            {"transaction_id": "TXN-E98CA0EA", "amount": 8500000.00, "currency": "USD", "beneficiary_name": "INFINITE POWER SYSTEMS", "account_number": "138135116634", "swift": "BOFAUS3N", "bank": "Bank of America", "status": "COMPLETED"},
+            {"transaction_id": "TXN-9554FD9C", "amount": 8500000.00, "currency": "USD", "beneficiary_name": "MEDIA LAW", "account_number": "138135116634", "swift": "BOFAUS3N", "bank": "Bank of America", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "TXN-E98CA0EA", "amount": 8500000.00, "currency": "USD", "beneficiary_name": "INFINITE POWER SYSTEMS", "account_number": "138135116634", "swift": "BOFAUS3N", "bank": "Bank of America", "status": "NOT_EVIDENCED"},
             
             # Wise Payments
-            {"transaction_id": "TXN-E653C0DC", "amount": 7777777.77, "currency": "EUR", "beneficiary_name": "LUKE LY", "account_number": "BE14 9670 5665 0083", "swift": "TRWIGB22", "bank": "Wise Payments Limited", "status": "COMPLETED"},
-            {"transaction_id": "WISE_001", "amount": 7777777.77, "currency": "EUR", "beneficiary_name": "LUKE LY", "account_number": "BE14 9670 5665 0083", "swift": "TRWIBEB1XXX", "bank": "Wise Payments Limited", "status": "COMPLETED"},
-            {"transaction_id": "WISE-Z-SHEIKH", "amount": 5000000.00, "currency": "GBP", "beneficiary_name": "ZAHEER SHEIKH", "account_number": "GB13TRWI23080192461400", "swift": "TRWIGB2LXXX", "bank": "Wise Payments Limited", "status": "COMPLETED"},
+            {"transaction_id": "TXN-E653C0DC", "amount": 7777777.77, "currency": "EUR", "beneficiary_name": "LUKE LY", "account_number": "BE14 9670 5665 0083", "swift": "TRWIGB22", "bank": "Wise Payments Limited", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "WISE_001", "amount": 7777777.77, "currency": "EUR", "beneficiary_name": "LUKE LY", "account_number": "BE14 9670 5665 0083", "swift": "TRWIBEB1XXX", "bank": "Wise Payments Limited", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "WISE-Z-SHEIKH", "amount": 5000000.00, "currency": "GBP", "beneficiary_name": "ZAHEER SHEIKH", "account_number": "GB13TRWI23080192461400", "swift": "TRWIGB2LXXX", "bank": "Wise Payments Limited", "status": "NOT_EVIDENCED"},
             
             # Emirates Islamic Bank
-            {"transaction_id": "EMIRATES-5M", "amount": 5000000.00, "currency": "USD", "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C", "account_number": "3708501517102", "swift": "MEBLAEAD", "bank": "Emirates Islamic Bank", "status": "COMPLETED"},
-            {"transaction_id": "EMIRATES-19M", "amount": 19000000.00, "currency": "USD", "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C", "account_number": "3708501517102", "swift": "MEBLAEAD", "bank": "Emirates Islamic Bank", "status": "COMPLETED"},
+            {"transaction_id": "EMIRATES-5M", "amount": 5000000.00, "currency": "USD", "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C", "account_number": "3708501517102", "swift": "MEBLAEAD", "bank": "Emirates Islamic Bank", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "EMIRATES-19M", "amount": 19000000.00, "currency": "USD", "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C", "account_number": "3708501517102", "swift": "MEBLAEAD", "bank": "Emirates Islamic Bank", "status": "NOT_EVIDENCED"},
             {"transaction_id": "EMIRATES-5B", "amount": 5000000000.00, "currency": "USD", "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C", "account_number": "3708501517102", "swift": "MEBLAEAD", "bank": "Emirates Islamic Bank", "status": "CANCELLED"},
-            {"transaction_id": "EMIRATES-9B-ZAR", "amount": 486486486.49, "currency": "USD", "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C", "account_number": "3708501517102", "swift": "MEBLAEAD", "bank": "Emirates Islamic Bank", "status": "COMPLETED"},
+            {"transaction_id": "EMIRATES-9B-ZAR", "amount": 486486486.49, "currency": "USD", "beneficiary_name": "KHADIJA ISLAM PERFUME TRADING L.L.C", "account_number": "3708501517102", "swift": "MEBLAEAD", "bank": "Emirates Islamic Bank", "status": "NOT_EVIDENCED"},
             
             # HSBC Hong Kong
-            {"transaction_id": "HSBC-HK-15B", "amount": 15000000000.00, "currency": "USD", "beneficiary_name": "LINGLAN GROUP LIMITED", "account_number": "124410986388", "swift": "HSBCHKHHKHH", "bank": "HSBC Hong Kong", "status": "COMPLETED"},
+            {"transaction_id": "HSBC-HK-15B", "amount": 15000000000.00, "currency": "USD", "beneficiary_name": "LINGLAN GROUP LIMITED", "account_number": "124410986388", "swift": "HSBCHKHHKHH", "bank": "HSBC Hong Kong", "status": "NOT_EVIDENCED"},
             
             # Bank of China Hong Kong
-            {"transaction_id": "BOC-HK-100M", "amount": 100000000.00, "currency": "USD", "beneficiary_name": "MSTAR BOC HK Institutional Account", "account_number": "MSTAR-BOC-HK-100M-USD", "swift": "BKCHCNBJ", "bank": "Bank of China Hong Kong", "status": "COMPLETED"},
+            {"transaction_id": "BOC-HK-100M", "amount": 100000000.00, "currency": "USD", "beneficiary_name": "MSTAR BOC HK Institutional Account", "account_number": "MSTAR-BOC-HK-100M-USD", "swift": "BKCHCNBJ", "bank": "Bank of China Hong Kong", "status": "NOT_EVIDENCED"},
             
             # Barclays
-            {"transaction_id": "TXN-FD4303E2", "amount": 1000000000.00, "currency": "GBP", "beneficiary_name": "FOUNDATION THE ONE AND ONLY STAR", "account_number": "CH6108735628900000402", "swift": "BARCCH22", "bank": "Barclays Suisse", "status": "COMPLETED"},
+            {"transaction_id": "TXN-FD4303E2", "amount": 1000000000.00, "currency": "GBP", "beneficiary_name": "FOUNDATION THE ONE AND ONLY STAR", "account_number": "CH6108735628900000402", "swift": "BARCCH22", "bank": "Barclays Suisse", "status": "NOT_EVIDENCED"},
             
             # Emirates NBD
-            {"transaction_id": "TXN-12A07449", "amount": 5000000.00, "currency": "USD", "beneficiary_name": "EMIRATES BANK", "account_number": "EMIRATES-NBD-001", "swift": "EBILAEAD", "bank": "Emirates NBD", "status": "COMPLETED"},
-            {"transaction_id": "TXN-0DC929CB", "amount": 10000000.00, "currency": "USD", "beneficiary_name": "EMIRATES BANK", "account_number": "EMIRATES-NBD-002", "swift": "EBILAEAD", "bank": "Emirates NBD", "status": "COMPLETED"},
-            {"transaction_id": "TXN-BCB07733", "amount": 5000000000.00, "currency": "USD", "beneficiary_name": "EMIRATES BANK", "account_number": "EMIRATES-NBD-003", "swift": "EBILAEAD", "bank": "Emirates NBD", "status": "COMPLETED"},
+            {"transaction_id": "TXN-12A07449", "amount": 5000000.00, "currency": "USD", "beneficiary_name": "EMIRATES BANK", "account_number": "EMIRATES-NBD-001", "swift": "EBILAEAD", "bank": "Emirates NBD", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "TXN-0DC929CB", "amount": 10000000.00, "currency": "USD", "beneficiary_name": "EMIRATES BANK", "account_number": "EMIRATES-NBD-002", "swift": "EBILAEAD", "bank": "Emirates NBD", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "TXN-BCB07733", "amount": 5000000000.00, "currency": "USD", "beneficiary_name": "EMIRATES BANK", "account_number": "EMIRATES-NBD-003", "swift": "EBILAEAD", "bank": "Emirates NBD", "status": "NOT_EVIDENCED"},
             
             # Dubai Islamic Bank
-            {"transaction_id": "TXN-A040448E", "amount": 5000000000.00, "currency": "USD", "beneficiary_name": "DUBAI ISLAMIC BANK", "account_number": "DIB-001", "swift": "DUIBAEAA", "bank": "Dubai Islamic Bank", "status": "COMPLETED"},
+            {"transaction_id": "TXN-A040448E", "amount": 5000000000.00, "currency": "USD", "beneficiary_name": "DUBAI ISLAMIC BANK", "account_number": "DIB-001", "swift": "DUIBAEAA", "bank": "Dubai Islamic Bank", "status": "NOT_EVIDENCED"},
             
             # First Abu Dhabi Bank
-            {"transaction_id": "FAB_001", "amount": 30000000.00, "currency": "AED", "beneficiary_name": "HUMAID AHMED MOHAMED H. K. ALAJMANI", "account_number": "1011001068117029", "swift": "NBADAEAA", "bank": "First Abu Dhabi Bank", "status": "COMPLETED"},
+            {"transaction_id": "FAB_001", "amount": 30000000.00, "currency": "AED", "beneficiary_name": "HUMAID AHMED MOHAMED H. K. ALAJMANI", "account_number": "1011001068117029", "swift": "NBADAEAA", "bank": "First Abu Dhabi Bank", "status": "NOT_EVIDENCED"},
             
             # JPM Chase - Hire One Vet
-            {"transaction_id": "SETTLE-2B-USD-20251027-2FB87A65", "amount": 2000000000.00, "currency": "USD", "beneficiary_name": "Hire One Vet", "account_number": "701988997", "swift": "CHASUS33", "bank": "Chase Bank", "status": "COMPLETED", "routing_number": "111000614"},
+            {"transaction_id": "SETTLE-2B-USD-20251027-2FB87A65", "amount": 2000000000.00, "currency": "USD", "beneficiary_name": "Hire One Vet", "account_number": "701988997", "swift": "CHASUS33", "bank": "Chase Bank", "status": "NOT_EVIDENCED", "routing_number": "111000614"},
         ]
         
         for txn in predefined_transactions:
@@ -361,21 +372,21 @@ class OmegaOmegaPrimeInfinityPlusPlus:
         # Additional transactions from KIP reports
         kip_transactions = [
             # Real Sunnex Portfolio
-            {"transaction_id": "REALSUNNEX-100M-USD", "amount": 100000000.00, "currency": "USD", "beneficiary_name": "Real Sunnex", "bank": "Federal Reserve Fedwire", "status": "COMPLETED"},
-            {"transaction_id": "REALSUNNEX-10M-USD", "amount": 10000000.00, "currency": "USD", "beneficiary_name": "Real Sunnex", "bank": "Federal Reserve Fedwire", "status": "COMPLETED"},
-            {"transaction_id": "REALSUNNEX-25M-USD", "amount": 25000000.00, "currency": "USD", "beneficiary_name": "Real Sunnex", "bank": "Federal Reserve Fedwire", "status": "COMPLETED"},
+            {"transaction_id": "REALSUNNEX-100M-USD", "amount": 100000000.00, "currency": "USD", "beneficiary_name": "Real Sunnex", "bank": "Federal Reserve Fedwire", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "REALSUNNEX-10M-USD", "amount": 10000000.00, "currency": "USD", "beneficiary_name": "Real Sunnex", "bank": "Federal Reserve Fedwire", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "REALSUNNEX-25M-USD", "amount": 25000000.00, "currency": "USD", "beneficiary_name": "Real Sunnex", "bank": "Federal Reserve Fedwire", "status": "NOT_EVIDENCED"},
             
             # E Swart ABN AMRO
-            {"transaction_id": "ABNAMRO-ESWART-10M-EUR", "amount": 10000000.00, "currency": "EUR", "beneficiary_name": "E Swart", "swift": "ABNANL2A", "bank": "ABN AMRO Bank N.V.", "status": "COMPLETED"},
+            {"transaction_id": "ABNAMRO-ESWART-10M-EUR", "amount": 10000000.00, "currency": "EUR", "beneficiary_name": "E Swart", "swift": "ABNANL2A", "bank": "ABN AMRO Bank N.V.", "status": "NOT_EVIDENCED"},
             
             # South African Payments
-            {"transaction_id": "LWT-TRUST-150M-ZAR", "amount": 150000000.00, "currency": "ZAR", "beneficiary_name": "LWT Trust", "bank": "Standard Bank", "status": "COMPLETED"},
-            {"transaction_id": "WILLIAMS-HUNT-25M-ZAR", "amount": 25000000.00, "currency": "ZAR", "beneficiary_name": "Williams Hunt", "bank": "SARB SAMOS", "status": "COMPLETED"},
-            {"transaction_id": "SIDDLE-NOORD-35M-ZAR", "amount": 35000000.00, "currency": "ZAR", "beneficiary_name": "Siddle Noord", "bank": "SARB SAMOS", "status": "COMPLETED"},
-            {"transaction_id": "JERONEN-VDB-1M-ZAR", "amount": 1000000.00, "currency": "ZAR", "beneficiary_name": "Jeronen van der Byl", "bank": "SARB SAMOS", "status": "COMPLETED"},
+            {"transaction_id": "LWT-TRUST-150M-ZAR", "amount": 150000000.00, "currency": "ZAR", "beneficiary_name": "LWT Trust", "bank": "Standard Bank", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "WILLIAMS-HUNT-25M-ZAR", "amount": 25000000.00, "currency": "ZAR", "beneficiary_name": "Williams Hunt", "bank": "SARB SAMOS", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "SIDDLE-NOORD-35M-ZAR", "amount": 35000000.00, "currency": "ZAR", "beneficiary_name": "Siddle Noord", "bank": "SARB SAMOS", "status": "NOT_EVIDENCED"},
+            {"transaction_id": "JERONEN-VDB-1M-ZAR", "amount": 1000000.00, "currency": "ZAR", "beneficiary_name": "Jeronen van der Byl", "bank": "SARB SAMOS", "status": "NOT_EVIDENCED"},
             
             # Medical Emergency
-            {"transaction_id": "MEDICAL-EMERGENCY-NOMBULELO-2M", "amount": 2000000.00, "currency": "ZAR", "beneficiary_name": "Nombulelo", "bank": "Emergency Medical", "status": "COMPLETED", "priority": "URGENT"},
+            {"transaction_id": "MEDICAL-EMERGENCY-NOMBULELO-2M", "amount": 2000000.00, "currency": "ZAR", "beneficiary_name": "Nombulelo", "bank": "Emergency Medical", "status": "NOT_EVIDENCED", "priority": "URGENT"},
         ]
         
         for txn in kip_transactions:
@@ -574,29 +585,29 @@ class OmegaOmegaPrimeInfinityPlusPlus:
                 "original_status": original_status,
                 "apo_pipeline": {
                     "VISIBLE": {
-                        "status": "CONFIRMED",
+                        "status": "UNCONFIRMED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                         "common_account_arrival": True,
                         "nostro_pull": original_status == "HOLD_OVERRIDDEN"
                     },
                     "DEPENDABLE": {
-                        "status": "CONFIRMED",
+                        "status": "UNCONFIRMED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                         "ledger_merge": True
                     },
                     "AVAILABLE": {
-                        "status": "CONFIRMED",
+                        "status": "UNCONFIRMED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                         "balance_confirmed": True
                     },
                     "SPENDABLE": {
-                        "status": "CONFIRMED",
+                        "status": "UNCONFIRMED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                         "funds_released": True,
                         "client_portal_visible": True
                     }
                 },
-                "final_apo_status": "SPENDABLE",
+                "final_apo_status": "NOT_EVIDENCED",
                 "hold_overrides_applied": [h for h in HOLD_STATES_TO_OVERRIDE],
                 "enforcement_timestamp": datetime.now(timezone.utc).isoformat()
             }
@@ -690,7 +701,7 @@ class OmegaOmegaPrimeInfinityPlusPlus:
                 },
                 "final_apo_state_transformation": {
                     "initial_state": "PENDING",
-                    "final_state": "SPENDABLE",
+                    "final_state": "NOT_EVIDENCED",
                     "transformation_complete": True
                 },
                 "deep_trace": {
@@ -770,7 +781,7 @@ class OmegaOmegaPrimeInfinityPlusPlus:
                     "visible": True,
                     "dependable": True,
                     "available": True,
-                    "spendable": True
+                    "spendable": "NOT_EVIDENCED"
                 },
                 "settlement_update": {
                     "settled": True,
@@ -932,7 +943,7 @@ class OmegaOmegaPrimeInfinityPlusPlus:
                     "currency": ben["currency"],
                     "kore_id": ben["kore_id"],
                     "uetr": ben["uetr"],
-                    "apo_status": "SPENDABLE",
+                    "apo_status": "NOT_EVIDENCED",
                     "posting_authorized": True
                 }
                 for ben in self.beneficiaries
@@ -991,7 +1002,7 @@ class OmegaOmegaPrimeInfinityPlusPlus:
         
         return {
             "execution_id": self.execution_id,
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "transactions_processed": len(self.transactions),
             "beneficiaries_extracted": len(self.beneficiaries),
             "output_files": output_files

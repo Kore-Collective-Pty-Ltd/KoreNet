@@ -15,7 +15,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/v1/accounts/{accountNumber}/statements
         /// </summary>
         [HttpPost("accounts/{accountNumber}/statements")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetAccountStatement(
             string accountNumber,
             [FromBody] JsonElement request,
@@ -139,7 +138,6 @@ namespace KoreNet.API.Controllers
         /// Route: POST /api/v1/accounts/{accountNumber}/unified-view
         /// </summary>
         [HttpPost("accounts/{accountNumber}/unified-view")]
-        [AllowAnonymous]
         public async Task<IActionResult> GetAccountUnifiedView(
             string accountNumber,
             [FromBody] JsonElement request,

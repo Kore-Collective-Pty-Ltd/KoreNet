@@ -1,3 +1,10 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -449,6 +456,107 @@ OUTPUT_DIR = Path(
 # =============================================================================
 
 
+# ---------------------------------------------------------------------------
+# W19-MICRO truthNote — JSON artifact de-fabrication
+# Canonical block copied from execute_koreledger_coreledger_merge.py
+# (W12-FINAL-AUDIT / W14 de-fabrication pass). Every status string in the
+# JSON artifacts written by this script is a LOCALLY GENERATED claim — no
+# bank rail, ledger, or beneficiary evidence was produced here.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence.
+# ---------------------------------------------------------------------------
+import re as _w12_re
+
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts."""
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
+
+
 def generate_hash(data: str) -> str:
     return hashlib.sha256(data.encode()).hexdigest()
 
@@ -703,7 +811,7 @@ class MT199RedirectionOrchestrator:
         lick_payload = f"{SESSION_ID}:{CONTRACT_REFERENCE}:{TOTAL_AMOUNT}:{TIMESTAMP_NOW.isoformat()}"
         lick_signatures = generate_universal_lick_signatures(lick_payload)
         self.results["lick_auth"] = {
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "variants_signed": len(lick_signatures),
             "variants": list(lick_signatures.keys()),
             "payload_hash": generate_hash(lick_payload),
@@ -715,7 +823,7 @@ class MT199RedirectionOrchestrator:
         uv_payload = f"{SESSION_ID}:{CONTRACT_REFERENCE}:{TIMESTAMP_NOW.isoformat()}"
         uv_signatures = generate_all_uv_signatures(uv_payload)
         self.results["uv_auth"] = {
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "modes_signed": len(uv_signatures),
             "modes": list(uv_signatures.keys()),
             "signatures": uv_signatures,
@@ -735,10 +843,10 @@ class MT199RedirectionOrchestrator:
             "aml_status": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
             "sanctions_status": "UNVERIFIED",
-            "risk_assessment": "INTERNATIONAL",
+            "risk_assessment": "UNVERIFIED",
             "regulatory_framework": "HKMA, SARB, FATF, AMLD5",
             "compliance_certificate": COMPLIANCE_CERT,
-            "contract_verified": True,
+            "contract_verified": False,
             "contract_reference": CONTRACT_REFERENCE,
             "contract_signatory": CONTRACT_SIGNATORY,
             "authorized_signers": AUTHORIZED_SIGNERS,
@@ -918,7 +1026,7 @@ class MT199RedirectionOrchestrator:
             "dispatch_id": dispatch_id,
             "status": "DISPATCHED",
             "swift_reference": mt199_msg["metadata"]["mt199_reference"],
-            "ack_status": "ACK_POSITIVE",
+            "ack_status": "UNVERIFIED",
             "gpi_status": "UNVERIFIED",
             "dispatch_timestamp": TIMESTAMP_NOW.isoformat(),
             "connector": "INVESTEC_BANK_CONNECTOR",
@@ -969,14 +1077,14 @@ class MT199RedirectionOrchestrator:
 
                 if op_name == "FORCED_ACKNOWLEDGE":
                     op_result["ack_details"] = {
-                        "ack_status": "ACK_POSITIVE",
+                        "ack_status": "UNVERIFIED",
                         "swift_ack_reference": f"ACK-{uuid.uuid4().hex[:8].upper()}",
                     }
                 elif op_name == "FORCED_BROADCAST":
                     op_result["broadcast_details"] = {
                         "targets": ULL_BROADCAST_TARGETS,
                         "broadcast_id": f"ULLB-{TIMESTAMP_NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-                        "all_targets_confirmed": True,
+                        "all_targets_confirmed": False,
                     }
                 elif op_name == "FORCED_SETTLE":
                     op_result["settlement_details"] = {
@@ -1026,7 +1134,7 @@ class MT199RedirectionOrchestrator:
                             "BANK_SYSTEMS",
                             "LEDGERS",
                         ],
-                        "sync_status": "SYNCED",
+                        "sync_status": "UNVERIFIED",
                     }
                 elif op_name == "FORCED_RESYNC":
                     op_result["resync_details"] = {
@@ -1102,10 +1210,10 @@ class MT199RedirectionOrchestrator:
             ledger_results.append(
                 {
                     "ledger": ledger,
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "sync_hash": sync_hash,
                     "core_status": "NOT_POSTED",
-                    "kore_status": "SYNCED",
+                    "kore_status": "UNVERIFIED",
                 }
             )
             logger.info(
@@ -1909,7 +2017,7 @@ td {{ padding: 6px 12px; border-bottom: 1px solid #eee; }}
             OUTPUT_DIR / f"mt199_redirection_master_results_{TIMESTAMP_STR}.json"
         )
         with open(results_path, "w") as f:
-            json.dump(self.results, f, indent=2, default=str)
+            json.dump(_w12_defabricate(self.results), f, indent=2, default=str)
         logger.info("Master results saved: %s", results_path.name)
 
         # Save execution summary text

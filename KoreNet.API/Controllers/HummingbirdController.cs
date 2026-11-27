@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -17,13 +16,15 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<HummingbirdController> _logger;
-
+        private readonly Hummingbird.Module.ITracingService _tracingService;
         public HummingbirdController(ILogger<HummingbirdController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            Hummingbird.Module.ITracingService tracingService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
+            _tracingService = tracingService;
             _logger = logger;
         }
         /// <summary>
@@ -38,13 +39,34 @@ namespace KoreNet.API.Controllers
         [HttpPost("trace")]
         public async Task<IActionResult> StartTrace([FromBody] HBTraceRequest request)
         {
-            // Truthful blocked: no tracing/observability backend is wired into this API surface; the previous stub fabricated trace hops, downstream delivery states and settlement-path evidence.
-            return StatusCode(501, new
+            // W25: dispatched to the real Hummingbird.Module ITracingService.
+            // Hops are produced only from the configured tracing endpoint
+            // (HUMMINGBIRD_TRACING_ENDPOINT); unreachable upstream yields an
+            // honest empty hop set, never fabricated trace evidence.
+            var uetr = request.TransactionId ?? request.KoreId ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(uetr))
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Transaction tracing is not implemented on this surface.",
-                missingDependency = "Hummingbird tracing / observability service",
+                return BadRequest(new { success = false, error = "transactionId or koreId is required" });
+            }
+            var result = await _tracingService.ExecuteTraceAsync(new Hummingbird.Module.TraceRequest
+            {
+                Uetr = uetr,
+                Level = request.Level > 0 ? request.Level : 1,
+                Mode = "standard"
+            });
+            return Ok(new
+            {
+                success = true,
+                traceId = result.Uetr,
+                uetr = result.Uetr,
+                level = result.Level,
+                mode = result.Mode,
+                totalHops = result.TotalHops,
+                hops = result.Hops,
+                status = result.Status,
+                executedAt = result.ExecutedAt,
+                processor = "Hummingbird.Module",
+                evidenceClass = result.TotalHops > 0 ? "PROVIDER_EVIDENCE" : "NO_EVIDENCE",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -60,13 +82,19 @@ namespace KoreNet.API.Controllers
         [HttpGet("trace/{traceId}")]
         public async Task<IActionResult> GetTrace(string traceId)
         {
-            // Truthful blocked: no tracing/observability backend is wired into this API surface; the previous stub fabricated trace hops, downstream delivery states and settlement-path evidence.
-            return StatusCode(501, new
+            // W25: reads the real Hummingbird.Module trace cache populated by
+            // ExecuteTraceAsync; an unknown traceId returns an honest empty
+            // hop set with NO_EVIDENCE, not fabricated hops.
+            var hops = await _tracingService.GetTraceHopsAsync(traceId, 6);
+            return Ok(new
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Trace lookup is not implemented on this surface.",
-                missingDependency = "Hummingbird tracing / observability service",
+                success = true,
+                traceId,
+                totalHops = hops.Count,
+                hops,
+                status = hops.Count > 0 ? "COMPLETED" : "NO_EVIDENCE",
+                processor = "Hummingbird.Module",
+                evidenceClass = hops.Count > 0 ? "PROVIDER_EVIDENCE" : "NO_EVIDENCE",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -82,13 +110,32 @@ namespace KoreNet.API.Controllers
         [HttpPost("trace/deep")]
         public async Task<IActionResult> DeepTrace([FromBody] HBDeepTraceRequest request)
         {
-            // Truthful blocked: no tracing/observability backend is wired into this API surface; the previous stub fabricated trace hops, downstream delivery states and settlement-path evidence.
-            return StatusCode(501, new
+            // W25: deep trace via Hummingbird.Module ITracingService at the
+            // caller-requested depth (module clamps to its max level).
+            var uetr = request.TransactionId ?? request.KoreId ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(uetr))
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Deep tracing is not implemented on this surface.",
-                missingDependency = "Hummingbird tracing / observability service",
+                return BadRequest(new { success = false, error = "transactionId or koreId is required" });
+            }
+            var result = await _tracingService.ExecuteTraceAsync(new Hummingbird.Module.TraceRequest
+            {
+                Uetr = uetr,
+                Level = request.MaxDepth > 0 ? request.MaxDepth : 5,
+                Mode = "deep"
+            });
+            return Ok(new
+            {
+                success = true,
+                traceId = result.Uetr,
+                uetr = result.Uetr,
+                level = result.Level,
+                mode = result.Mode,
+                totalHops = result.TotalHops,
+                hops = result.Hops,
+                status = result.Status,
+                executedAt = result.ExecutedAt,
+                processor = "Hummingbird.Module",
+                evidenceClass = result.TotalHops > 0 ? "PROVIDER_EVIDENCE" : "NO_EVIDENCE",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -118,13 +165,33 @@ namespace KoreNet.API.Controllers
         [HttpPost("trace/downstream")]
         public async Task<IActionResult> DownstreamTrace([FromBody] HBTraceRequest request)
         {
-            // Truthful blocked: no tracing/observability backend is wired into this API surface; the previous stub fabricated trace hops, downstream delivery states and settlement-path evidence.
-            return StatusCode(501, new
+            // W25: downstream-leg trace via Hummingbird.Module ITracingService
+            // in "downstream" mode; hops come only from the configured
+            // tracing endpoint — no fabricated ABASA/PASA/Ull delivery states.
+            var uetr = request.TransactionId ?? request.KoreId ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(uetr))
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Downstream tracing is not implemented on this surface.",
-                missingDependency = "Hummingbird tracing / observability service",
+                return BadRequest(new { success = false, error = "transactionId or koreId is required" });
+            }
+            var result = await _tracingService.ExecuteTraceAsync(new Hummingbird.Module.TraceRequest
+            {
+                Uetr = uetr,
+                Level = request.Level > 0 ? request.Level : 3,
+                Mode = "downstream"
+            });
+            return Ok(new
+            {
+                success = true,
+                traceId = result.Uetr,
+                uetr = result.Uetr,
+                level = result.Level,
+                mode = result.Mode,
+                totalHops = result.TotalHops,
+                hops = result.Hops,
+                status = result.Status,
+                executedAt = result.ExecutedAt,
+                processor = "Hummingbird.Module",
+                evidenceClass = result.TotalHops > 0 ? "PROVIDER_EVIDENCE" : "NO_EVIDENCE",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -160,7 +227,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Hummingbird", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, tracesCompleted = 0, anomaliesDetected = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Hummingbird");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -251,7 +318,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class HBTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int Level { get; set; } }
     public class HBDeepTraceRequest { public string? TransactionId { get; set; } public string? KoreId { get; set; } public int MaxDepth { get; set; } = 5; }
 }

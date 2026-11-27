@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -121,7 +128,7 @@ NBC_BENEFICIARY = {
     "country": "CA",
     "city": "Montreal",
     "address": "National Bank Tower, 600 De La Gauchetiere Street West, Montreal, QC H3B 4L2, Canada",
-    "kyc_status": "PRE-UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
     "compliance_status": "UNVERIFIED",
 }
 
@@ -195,14 +202,14 @@ OUTPUT_DIR = f"/home/ubuntu/repos/KoreNet/nbc_mahendra_puttur_576976_cad_{SESSIO
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -617,7 +624,7 @@ def build_deep_ledger_trace(
                 "ledgerName": "KoreLedger-Settlement",
                 "server": "settlement.korenet.cloud",
                 "entryType": "CREDIT",
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "timestamp": timestamp,
             },
         ],
@@ -629,7 +636,7 @@ def build_deep_ledger_trace(
     if level >= 4:
         base_trace["downstreamNodes"] = [
             {"node": "SWIFT-Gateway", "status": "TRANSMITTED", "latency": "45ms"},
-            {"node": "NBC-Correspondent", "status": "RECEIVED", "latency": "120ms"},
+            {"node": "NBC-Correspondent", "status": "NOT_EVIDENCED", "latency": "120ms"},
             {
                 "node": "Beneficiary-Account",
                 "status": "PENDING_CREDIT",
@@ -665,7 +672,7 @@ def build_hummingbird_trace(
         "timestamp": timestamp,
         "behavioralAnalysis": {
             "patternMatch": "TREASURY_TRANSFER",
-            "riskScore": 0.02,
+            "riskScore": "UNVERIFIED",
             "anomalyDetected": False,
             "velocityCheck": "PASSED",
         },
@@ -705,7 +712,7 @@ def build_sniffsniff_trace(
         "networkSniffing": {
             "packetsAnalyzed": 1024 * level,
             "protocolsDetected": ["SWIFT-FIN", "ISO20022", "HTTPS"],
-            "encryptionVerified": True,
+            "encryptionVerified": False,
             "integrityCheck": "PASSED",
         },
         "downstreamAnalysis": {
@@ -740,12 +747,12 @@ def build_gpi_tracker(
         "amount": amount,
         "currency": currency,
         "timestamp": timestamp,
-        "status": "ACSP",  # Accepted Settlement in Progress
+        "status": "UNVERIFIED",  # Accepted Settlement in Progress
         "statusDescription": "Payment accepted and settlement in progress",
         "trackingEvents": [
             {
                 "eventTime": timestamp,
-                "eventType": "ACSC",
+                "eventType": "UNVERIFIED",
                 "description": "Accepted Settlement Completed at Originator",
                 "bank": KORENET_SOURCE["swift_code"],
             },
@@ -1006,9 +1013,9 @@ def build_proof_of_payment(
         },
         "releaseCodes": release_codes,
         "compliance": {
-            "amlCleared": True,
-            "kycVerified": True,
-            "sanctionsCleared": True,
+            "amlCleared": False,
+            "kycVerified": False,
+            "sanctionsCleared": False,
         },
         "verificationHash": hashlib.sha256(
             f"POP:{transfer_id}:{amount}".encode()
@@ -1114,7 +1121,7 @@ def build_all_acks(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
             {
                 "ackId": f"ACK-INIT-{uuid.uuid4().hex[:8].upper()}",
                 "type": "INITIATION_ACK",
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "source": "KoreNet Orchestrator",
                 "timestamp": timestamp,
                 "message": "Transfer initiation acknowledged",
@@ -1122,7 +1129,7 @@ def build_all_acks(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, Any]:
             {
                 "ackId": f"ACK-COMP-{uuid.uuid4().hex[:8].upper()}",
                 "type": "COMPLIANCE_ACK",
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "source": "Compliance Engine",
                 "timestamp": timestamp,
                 "message": "All compliance checks passed",

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -612,14 +614,14 @@ TIER_SLA_HOURS = {
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -1007,7 +1009,7 @@ def step8_dispatch_payment() -> Dict[str, Any]:
         "imad": IMAD,
         "omad": OMAD,
         "dispatch_timestamp": TIMESTAMP.isoformat(),
-        "dispatch_status": "DISPATCHED",
+        "dispatch_status": "UNVERIFIED",
         "bank_confirmation": {
             "status": "UNCONFIRMED",
             "confirmation_timestamp": TIMESTAMP.isoformat(),
@@ -1304,7 +1306,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
         trace["reconciliation"] = {
             "gl_balance_verified": True,
             "nostro_reconciled": True,
-            "vault_balance_updated": True,
+            "vault_balance_updated": False,
             "master_ledger_synced": True,
         }
 
@@ -1351,7 +1353,7 @@ def build_hummingbird_trace(level: int) -> Dict[str, Any]:
         },
         "behavioral_analysis": {
             "pattern_match": "TREASURY_INTERNAL_TRANSFER",
-            "risk_score": 0.05,
+            "risk_score": "UNVERIFIED",
             "anomaly_detected": False,
             "velocity_check": "PASSED",
         },
@@ -1420,7 +1422,7 @@ def build_sender_ledger() -> Dict[str, Any]:
         "timestamp": TIMESTAMP.isoformat(),
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"DEBIT-{KORE_ID}-{AMOUNT_USD}".encode()
@@ -1449,7 +1451,7 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "timestamp": TIMESTAMP.isoformat(),
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreLedger",
             "verification_hash": hashlib.sha256(
                 f"CREDIT-{KORE_ID}-{AMOUNT_USD}".encode()
@@ -1473,7 +1475,7 @@ def build_compliance_documentation() -> Dict[str, Any]:
         "aml": {
             "status": "PASSED",
             "screening_provider": "KoreGuard AML Engine",
-            "risk_score": 0.05,
+            "risk_score": "UNVERIFIED",
             "alerts": [],
             "screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
         },
@@ -1729,7 +1731,7 @@ def broadcast_to_ull(results: Dict[str, Any]) -> Dict[str, Any]:
             "timestamp": TIMESTAMP.isoformat(),
             "acknowledgment": f"ACK-{uuid.uuid4().hex[:8].upper()}",
         }
-        logger.info(f"  Broadcast to {target}: DELIVERED")
+        logger.info(f"  Broadcast to {target}: UNVERIFIED")
 
     return broadcast_results
 
@@ -1893,7 +1895,7 @@ def build_proof_of_payment() -> Dict[str, Any]:
         "visibility_status": APOStatus.NOT_EVIDENCED.value,
         "remittance_info": f"TREASURY TRANSFER - {KORE_ID} - BOFA TO KAIROS SOLUTIONS",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verification_method": "SWIFT_ACK + BANK_CONFIRMATION",
             "verification_timestamp": TIMESTAMP.isoformat(),
             "verification_hash": hashlib.sha256(
@@ -1927,7 +1929,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
         },
         {
             "sequence": 2,
-            "status": "ACSP",
+            "status": "UNVERIFIED",
             "status_description": "AcceptedSettlementInProcess",
             "timestamp": (TIMESTAMP - timedelta(seconds=8)).isoformat(),
             "bank": "Federal Reserve Bank",

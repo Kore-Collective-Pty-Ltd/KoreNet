@@ -471,3 +471,53 @@ no instance-level features are needed.
   SQL twins already exist for the Krpt stores — pattern established.
 - Data migration of `korenetprog` tables still pending (KoreNet.Data.Migrator
   is verify-only today); secrets/env/decommission after consumers drain.
+
+## Session 10 addendum — 2026-11-25 (PG→SQL migration: 4 more stores live, direct SQL access established)
+
+**SQL access breakthrough:** ephemeral sqlcmd failed on AAD SPN auth; resolved
+by driving queries locally via pyodbc + ODBC 17 with
+`Authentication=ActiveDirectoryServicePrincipal` (UID/PWD = SP client
+id/secret from `korenet-sql-connection`). Helper: `sqlq.py` (repo root).
+
+**Ports deployed this session (all verified Ready, zero PG errors):**
+
+| Store | Module | SQL target | Image / deploy |
+|---|---|---|---|
+| `ForcedSettlementAttemptStore` | KoreIdBankSettlement.Module | `koreid_control.forced_settlement_attempts` | `koreid-bank-settlement-control@sha256:21de051d` — 2/2 |
+| `SqlRtgsLedger` (pre-existing, was Compile-Removed) | RTGSConnector.Module | `dbo.rtgs_settlement` | `rtgs-connector@sha256:055e3b60` — 1/1 |
+| `SqlTrancheRepository` (new) | KorePaymentMirror.Module | `dbo.payment_mirror_tranches` | `korepaymentmirror@sha256:0fb262ec` — 1/1 |
+| `SqlKoreIdEntanglementStore` + outbox (new) | KoreID.Module | `koreid.entanglements`/`_audit`/`_outbox` | `koreid@sha256:1b882333` — default/koreid, default/korenet-koreid, bitcoin-core/koreid all rolled out |
+
+- KoreID entanglement: **zero-DDL** — `koreid.*` tables AND guard triggers
+  (`koreid_entanglement_mutation_guard`, `koreid_entanglement_audit_guard`:
+  append-only audit, revocation-only updates) already exist in KoreNetProd.
+  Outbox claim translated to T-SQL UPDLOCK/READPAST + UPDATE...OUTPUT.
+  Live bug found+fixed: SqlClient rejects RollbackAsync with open DataReader
+  (commit `6296a0741a`) — verified zero `outbox polling failed` post-rollout.
+- `KoreOps.Module` PG stores ported earlier (dormant code path).
+- Build infra: ACR repo-root context kept timing out (193MB); switched to
+  trimmed per-module contexts (`.acr-*-ctx`, ~4.5MB packed) + fixed two
+  Dockerfiles missing the Common.Fabric dependency closure and
+  Directory.Build.props (ImplicitUsings) — RTGSConnector.Module/Dockerfile.
+- Preemptive NU1605 fixes: Azure.Identity 1.14.1→1.14.2 wherever
+  Microsoft.Data.SqlClient 6.1.3 is referenced (KoreIdBankSettlement,
+  KorePaymentMirror, KoreID modules).
+
+**Remaining PG surface:**
+- `KoreNet.API` internal services (~1940 lines, 6 files):
+  BitcoinTransferReleaseService (786), EventSourcingService,
+  FabricExecutionService, InsuranceEvidenceService, KipPaymentService,
+  KrptUetrOutboxRegistration — target tables exist (`fabric.event_store`,
+  `fabric|sovereign.insurance_*`, `dbo.payments`) but dedicated conn-string
+  keys are NOT configured in prod → dormant/fail-closed today.
+- ~40 `*UetrSearchService` clones (uniform Npgsql pattern — scriptable next).
+- EdgeNode `PostgresObservationStore` (`observer.observation_events` — needs
+  DDL; EntriA AAD auth pattern; edge-gateway fleet is a different codebase).
+- JPM `PostgresCallbackArchive` (`jpm_callback_archive` — needs DDL).
+- `PostgresManagedServicePolicy`, `KoreNet.Persistence.Postgres` infra,
+  health probes, secrets/env cleanup, `KoreNet.Data.Migrator` data move,
+  PG server decommission (~211 conns still attached).
+
+Commits this session: `7c44381867`, `51a1cea64c`, `4bd81ea0cc`(prior),
+`1e7851d33d`, `59d8387f41`, `dd5c5923e2`, `6296a0741a`, `a5102e0960`,
+`f35b9d97d1`.

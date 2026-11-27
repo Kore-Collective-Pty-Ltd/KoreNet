@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
     [ApiController]
     [Route("api/open-banking/statement")]
     [ApiExplorerSettings(GroupName = "openbanking")]
+    [Authorize]
     public class BankStatementController : ControllerBase
     {
         private readonly IBankStatementService _bankStatementService;
@@ -914,7 +915,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "BankStatement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "BankStatement");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>

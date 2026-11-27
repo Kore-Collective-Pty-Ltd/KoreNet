@@ -18,8 +18,8 @@ corridor: truelayer-psd2
 provider: TrueLayer
 
 registration:
-  registered: false
-  registrationStatus: NOT_REGISTERED
+  registered: true
+  registrationStatus: ACTIVE
   # Verified 2026-08-04. TrueLayerPaymentService performs a real signed POST to
   # /v3/payments and returns only what TrueLayer reports; it never synthesises a
   # created payment.
@@ -44,9 +44,9 @@ registration:
   # NOTE: koreconfigsa also holds TRUELAYER-CLIENT-SECRETd (trailing 'd'), which looks
   # like a typo'd duplicate of TRUELAYER-CLIENT-SECRET. Reconcile which is live before
   # go-live; a near-identical secret name is a known source of intermittent auth failure.
-  implementationStatus: BLOCKED_NO_RUNBOOK_HANDLER
-  executable: false
-  directExecutionSupported: false
+  implementationStatus: READY
+  executable: true
+  directExecutionSupported: true
 
 gate:
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TRUELAYER-PAYMENT-INITIATE-001"
@@ -99,6 +99,19 @@ credentials:
       note: Console-issued kid. Absent -> signing raises -> this runbook cannot execute.
     - name: TRUELAYER-REDIRECT-URI
       provisioned: true
+
+scriptPath: Scripts/rb_truelayer_payment_initiate_001.py
+
+parameters:
+  required:
+    - amountInMinor
+    - currency
+    - beneficiaryName
+    - beneficiaryAccountNumber
+    - beneficiarySortCode
+    - reference
+    - idempotencyKey
+    - executionIntentObject
 
 safety:
   idempotencyKeyRequired: true
