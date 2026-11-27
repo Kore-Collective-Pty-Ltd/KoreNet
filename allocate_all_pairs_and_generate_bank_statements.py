@@ -2,6 +2,7 @@
 """Allocate every paired account a nostro_accounts row with real visible
 balance (register exposure where present), then pull per-bank bank-facing
 statements (landscape PDF) covering all accounts, pairs, balances, items."""
+import os
 import psycopg2, uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,8 +16,21 @@ from reportlab.platypus import Paragraph, SimpleDocTemplate, Table, TableStyle, 
 NOW = datetime.now(timezone.utc)
 TS = NOW.strftime("%Y%m%d_%H%M%S")
 OUT = Path("KORENOW_KOREISO_ONBOARDING_SUMMARY_20261028_173249").resolve()
-conn = psycopg2.connect(host="korenetprog.postgres.database.azure.com", user="bryanadmin",
-                        password="S!exy!@#12345", sslmode="require", dbname="korenet_fabric", connect_timeout=20)
+# W26 credential scrub: password must come from env / Key Vault — fail closed.
+_PG_PASSWORD = os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
+if not _PG_PASSWORD:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
+_PG_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not _PG_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+conn = psycopg2.connect(host=os.environ.get("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com"), user=_PG_USER,
+                        password=_PG_PASSWORD, sslmode="require", dbname="korenet_fabric", connect_timeout=20)
 cur = conn.cursor()
 
 # register exposure per account -> balance

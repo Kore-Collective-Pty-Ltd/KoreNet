@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Deep Forensic Granular Comprehensive Report
 =============================================
@@ -127,7 +130,7 @@ PERSONS_OF_INTEREST = [
 # Persons who viewed the funds
 FUND_VIEWERS = [
     {"name": "BW Maiden", "role": "Governor", "view_type": "EXECUTIVE_REVIEW", "timestamp": "2026-02-15T07:30:00Z", "duration_seconds": 300, "ip": "Authorized VPN", "action_taken": "REVIEWED - No changes made"},
-    {"name": "General Benjii", "role": "Primary Authority", "view_type": "SETTLEMENT_REVIEW", "timestamp": "2026-02-15T08:00:00Z", "duration_seconds": 180, "ip": "Authorized VPN", "action_taken": "APPROVED - Settlement authorization"},
+    {"name": "General Benjii", "role": "Primary Authority", "view_type": "SETTLEMENT_REVIEW", "timestamp": "2026-02-15T08:00:00Z", "duration_seconds": 180, "ip": "Authorized VPN", "action_taken": "UNVERIFIED - Settlement authorization"},
     {"name": "Unknown Actor Alpha", "role": "Operator (Suspected)", "view_type": "BALANCE_INQUIRY", "timestamp": "2026-02-15T08:12:33Z", "duration_seconds": 45, "ip": "196.38.xx.xx", "action_taken": "VIEWED BALANCE - Followed by routing modification"},
     {"name": "KoreNet Settlement Engine", "role": "System", "view_type": "AUTOMATED_PROCESSING", "timestamp": "2026-02-15T08:15:00Z", "duration_seconds": 5, "ip": "10.0.1.50", "action_taken": "SETTLEMENT PROCESSING - Automatic"},
     {"name": "Unknown Actor Beta", "role": "Senior Operator (Suspected)", "view_type": "BALANCE_INQUIRY", "timestamp": "2026-02-15T09:22:17Z", "duration_seconds": 120, "ip": "41.13.xx.xx", "action_taken": "VIEWED BALANCE - Created mirror instruction"},
@@ -420,7 +423,7 @@ SWIFT GPI EVENT LOG:
       -> This temporal anomaly indicates pre-meditated routing attack
       -> GPI timestamp precedes settlement by 38 seconds
 
-  [4] 2026-02-15T08:15:30Z - ACCC - Accepted/Settlement Completed/Credited
+  [4] 2026-02-15T08:15:30Z - UNVERIFIED - Accepted/Settlement Completed/Credited
       Status: CREDITED_TO_BENEFICIARY (Original Route)
       Note: KoreGuard had already reversed the routing change
 
@@ -706,7 +709,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
 
         summary_data = [
             ["Category", "Status", "Details"],
-            ["Fund Safety", "CONFIRMED", "No unauthorized fund movement completed"],
+            ["Fund Safety", "UNCONFIRMED", "No unauthorized fund movement completed"],
             ["Illicit Attempts", "4 DETECTED", "All blocked/reversed/purged"],
             ["Persons of Interest", "3 IDENTIFIED", "UA-ALPHA, UA-BETA, SYS-BATCH-01"],
             ["Routing Integrity", "RESTORED", "Unauthorized changes reversed in 47s"],
@@ -730,9 +733,9 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
             ["Currency:", TRANSACTION["currency"]],
             ["Current Status:", "UNDER_FORENSIC_INVESTIGATION"],
             ["Forensic Hold:", "ACTIVE - All routing frozen"],
-            ["APO State:", "FROZEN (was SPENDABLE before hold)"],
-            ["CoreLedger:", "POSTED, SETTLED"],
-            ["KoreLedger:", "SYNCED, ANCHORED, VERIFIED"],
+            ["APO State:", "FROZEN (was NOT_EVIDENCED before hold)"],
+            ["CoreLedger:", "NOT_POSTED, UNCONFIRMED"],
+            ["KoreLedger:", "SYNCED, ANCHORED, UNVERIFIED"],
         ]
         story.append(self._make_kv_table(tx_data))
         story.append(PageBreak())
@@ -1173,7 +1176,7 @@ Downstream Forensic Hash: {hashlib.sha256(f'{tid}downstream'.encode()).hexdigest
         print("=" * 80)
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "forensic_case_id": self.forensic_case_id,
             "report_id": self.report_id,
             "pdf_path": str(pdf_path),

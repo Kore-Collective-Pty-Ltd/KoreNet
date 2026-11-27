@@ -11,6 +11,10 @@ LABEL org.opencontainers.image.revision=${SOURCE_SHA}
 COPY services/payment-confirmation-fabric/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY services/payment-confirmation-fabric/pcf ./pcf
+# fencing.py is canonical in services/shared (leader election for the watch loop).
+COPY services/shared/fencing.py ./fencing.py
+# Canonical payment-truth contract (single source of truth in services/shared).
+COPY services/shared/koreid.py services/shared/payment_truth.py ./
 COPY config/omegafinal/data-authority.v1.yaml ./config/omegafinal/data-authority.v1.yaml
 COPY config/omegafinal/no-recredit-register.v1.yaml ./config/omegafinal/no-recredit-register.v1.yaml
 RUN groupadd --gid 1000 korenet \

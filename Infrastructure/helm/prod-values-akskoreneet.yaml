@@ -4,14 +4,14 @@ global:
   certificates:
     issuerRef: akv-issuer
   security:
-    jwtSecret: "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
+    jwtSecret: ""  # W26-REDACTED: supply via --set / ExternalSecret
   imagePullSecrets:
     - name: korenetsacr-secret
   database:
-    host: "korenetprog.postgres.database.azure.com"
-    port: "5432"
-    name: "korenet_fabric"
-    username: "bryanadmin"
+    host: "korenet-sql-san-prod.database.windows.net"
+    port: "1433"
+    name: "KoreNetProd"
+    username: "korenet_admin"
     sslMode: "Require"
   messageBus:
     type: "azureServiceBus"

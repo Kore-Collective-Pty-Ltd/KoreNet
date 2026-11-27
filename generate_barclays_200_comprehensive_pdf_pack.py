@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF Documentation Package for Barclays 200 Transfer
 £200M GBP transfer with release notes and receiver bank codes
@@ -500,11 +503,11 @@ def create_compliance_section(story, styles, release_notes):
     aml_data = [
         ["Compliance Check", "Status", "Reference"],
         ["KYC Verification", "PASSED", f"KYC-{release_notes['kore_id'][-8:]}"],
-        ["AML Screening", "CLEARED", f"AML-{release_notes['kore_id'][-8:]}"],
+        ["AML Screening", "UNVERIFIED", f"AML-{release_notes['kore_id'][-8:]}"],
         ["Sanctions Check", "NEGATIVE", f"SANC-{release_notes['kore_id'][-8:]}"],
-        ["PEP Screening", "CLEARED", f"PEP-{release_notes['kore_id'][-8:]}"],
-        ["Source of Funds", "VERIFIED", f"SOF-{release_notes['kore_id'][-8:]}"],
-        ["Regulatory Compliance", "APPROVED", f"REG-{release_notes['kore_id'][-8:]}"],
+        ["PEP Screening", "UNVERIFIED", f"PEP-{release_notes['kore_id'][-8:]}"],
+        ["Source of Funds", "UNVERIFIED", f"SOF-{release_notes['kore_id'][-8:]}"],
+        ["Regulatory Compliance", "UNVERIFIED", f"REG-{release_notes['kore_id'][-8:]}"],
     ]
 
     aml_table = Table(aml_data, colWidths=[2.5 * inch, 1.5 * inch, 2 * inch])

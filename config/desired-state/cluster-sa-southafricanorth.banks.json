@@ -2,12 +2,12 @@
  "ManifestId": "dsm-bank-sa-southafricanorth-v1",
  "Scope": "Bank",
  "ScopeKey": "aks-korenet-banks-southafricanorth",
- "Version": 1,
- "IssuedAtUtc": "2026-11-02T00:00:00Z",
+ "Version": 6,
+ "IssuedAtUtc": "2026-11-25T19:45:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
-  "capturedAtUtc": "2026-11-02",
-  "source": "live kubectl inventory \u2014 27 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed)",
+  "capturedAtUtc": "2026-11-09",
+  "source": "live kubectl inventory — 31 bank-* namespaces on aks-korenet-banks-southafricanorth (per-bank <bank>-agent-node + korenet-edge trio where the observer rollout landed); bank-zermzajj added 2026-11-09 after onboarding verification (zerobank-agent-node on bank-agent-node normalized to fleet tag 1.1.7, KORENET_BANK_BIC corrected to ZERMZAJJ); bank-swazszmb + bank-sbicszmx added 2026-11-25 (central-bank-eswatini SWAZSZMB, standard-bank-eswatini SBICSZMX agent-node desks, bank-agent-node:1.1.7)",
   "edgeNamespaces": [
    "bank-absazajj",
    "bank-bidbzajj",
@@ -22,6 +22,7 @@
    "bank-barcugkx",
    "bank-cbzazajj",
    "bank-citiugka",
+   "bank-cschus6s",
    "bank-dfcuugka",
    "bank-disczajj",
    "bank-emlmzajj",
@@ -32,15 +33,18 @@
    "bank-posczajj",
    "bank-sarbzajp",
    "bank-sasfzajj",
+   "bank-sbicszmx",
    "bank-sbicugkx",
    "bank-sbswszmb",
    "bank-scblzajj",
    "bank-slibzajj",
+   "bank-swazszmb",
    "bank-ubanzajj",
-   "bank-ugbaugka"
+   "bank-ugbaugka",
+   "bank-zermzajj"
   ],
-  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
-  "provenanceField": "Baseline is documentation only \u2014 ignored by the deserializer; never asserted by DesiredStateComparator"
+  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+  "provenanceField": "Baseline is documentation only — ignored by the deserializer; never asserted by DesiredStateComparator"
  },
  "Components": [
   {
@@ -50,11 +54,15 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -64,7 +72,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -78,7 +89,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -92,7 +106,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -106,27 +123,36 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
-   "Name": "barclays-agent-node",
+   "Name": "absa-uganda-agent-node",
    "Kind": "Deployment",
    "Namespace": "bank-barcugkx",
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "renamed 2026-11-07: live state is absa-uganda-agent-node (BIC BARCUGKX = ABSA Uganda); barclays name was stale pre-RBAC-loss inventory | NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically; HIGH RISK: slug collides with member 'absa' (ABSAZAJJ) but this desk is BIC BARCUGKX (ABSA Uganda) - distinct node, needs its own member id or rename"
    }
   },
   {
@@ -136,11 +162,15 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -150,7 +180,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -164,7 +197,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -178,7 +214,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -192,11 +231,15 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -206,7 +249,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -220,7 +266,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -234,7 +283,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -248,12 +300,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -263,12 +319,17 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically; distinct from member citibank (CITIUS33, US) - Uganda node needs its own member id"
    }
   },
   {
@@ -278,12 +339,17 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
    }
   },
   {
@@ -293,12 +359,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -308,12 +378,17 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
    }
   },
   {
@@ -323,12 +398,17 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
    }
   },
   {
@@ -338,7 +418,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -352,7 +435,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -366,7 +452,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -380,11 +469,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): member rmb shares BIC FIRNZAJJ with member fnb - FIRNZAJJ is the FirstRand group BIC recorded by both config/accounts/fnb.yaml and config/accounts/rmb.yaml; BIC-based desk binding is ambiguous, owner to confirm desk-to-member mapping"
    }
   },
   {
@@ -394,12 +488,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -409,12 +507,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -424,11 +526,15 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -438,7 +544,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -452,7 +561,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -466,7 +578,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -480,12 +595,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -495,7 +614,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -509,7 +631,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -523,7 +648,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -537,11 +665,15 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -551,12 +683,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -566,12 +702,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -581,12 +721,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -596,12 +740,17 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
    }
   },
   {
@@ -611,12 +760,17 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically (Standard Bank Eswatini, SBSWSZMB)"
    }
   },
   {
@@ -626,7 +780,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -640,7 +797,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -654,7 +814,10 @@
    "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
    "Baseline": {
     "role": "edge",
     "chart": "korenet-edge-7.7.8",
@@ -668,11 +831,15 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -682,12 +849,17 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
    }
   },
   {
@@ -697,12 +869,17 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
    }
   },
   {
@@ -712,12 +889,16 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
-    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
    }
   },
   {
@@ -727,13 +908,119 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "edgeDeployment": "absent",
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); edge trio = korenet-edge chart 7.7.8 (RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically"
+   }
+  },
+  {
+   "Name": "zerobank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-zermzajj",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-07T11:35Z, verified, BIC-corrected (ZERMZAJJ) and image-normalized to 1.1.7 on 2026-11-09",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9"
+   }
+  },
+  {
+   "Name": "charles-schwab-ny-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-cschus6s",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-09; onboarded 2026-11-09 to consume charles-schwab-ny-ledger-sync (4 DLQ PAYMENT_INSTRUCTIONs drained with evidence); env mirrors event claims: SCHWAB_NY/CSCHUS6S",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically; onboarded 2026-11-09 for charles-schwab-ny-ledger-sync"
+   }
+  },
+  {
+   "Name": "central-bank-eswatini-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-swazszmb",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage â€” added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member central-bank-eswatini (SWAZSZMB, ADMITTED, pairingId BAP-SWAZSZMB-KORE-CENTRAL-SZ-001, jurisdiction SZ); Central Bank of Eswatini; Eswatini (SZ) member placed in the sa-southafricanorth banks manifest as the Africa regional cluster (sibling sbsw desk @ bank-sbswszmb is Standard Bank Eswatini SBSWSZMB â€” a different BIC/entity); registry member without prior DSM coverage â€” declared 2026-11-25 (deployed 2026-11-25 via Scripts/deploy_global_rtn_desks.py; verified 1/1 ready on aks-korenet-banks-southafricanorth)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
    }
+  },
+  {
+   "Name": "standard-bank-eswatini-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-sbicszmx",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage â€” added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member standard-bank-eswatini (SBICSZMX, ADMITTED, pairingId BAP-SBICSZMX-KORE-TREASURY-SZ-001, jurisdiction SZ); Standard Bank Eswatini Limited (config/banks/standard-bank-eswatini.yaml, config/accounts/_bank_accounts_standard-bank-eswatini.yaml; shadow-mode onboarding RB-ONBOARD-SBICSZMX-001); Eswatini (SZ) member placed in the sa-southafricanorth banks manifest as the Africa regional cluster; registry member without prior DSM coverage â€” declared 2026-11-25 (deployed 2026-11-25 via Scripts/deploy_global_rtn_desks.py; verified 1/1 ready on aks-korenet-banks-southafricanorth)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-22T16:50:38.467472+00:00",
+   "by": "owner-directive-2026-11-22-benjii-prime-fleet",
+   "change": "scaled-up-by-default enforcement: MinReplicas raised to documented headroom; scale-down now requires authenticated human instruction; singletons annotated with basis"
+  },
+  {
+   "atUtc": "2026-11-25T19:45:00Z",
+   "by": "Devin-DSM-member-coverage",
+   "change": "member coverage gap closure 2026-11-25 (wave 2 â€” post-registry-expansion to 75 members): added 2 USETTL member agent-node desk declaration(s) with no prior DSM coverage: central-bank-eswatini-agent-node, standard-bank-eswatini-agent-node; Required=false pending live verification"
+  },
+  {
+   "atUtc": "2026-11-25T21:30:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "TRN global desks follow-up (southafricanorth): deployed central-bank-eswatini-agent-node (bank-swazszmb, SWAZSZMB) and standard-bank-eswatini-agent-node (bank-sbicszmx, SBICSZMX) — namespaces created, edge-gateway-secrets copied, swazszmb/sbicszmx-ledger-sync subscriptions created on rail-events, bank-agent-node:1.1.7 verified 1/1 ready; Required=false->true"
+  },
+  {
+   "atUtc": "2026-11-25T23:59:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "TRN global desks wave-3 2026-11-25: BIC-conflict discovery — 10 ZA member desks already live under legacy BIC namespaces (bank-afrczajj etc.); registry-BIC duplicates deployed then retired pending owner decision; no component changes"
   }
  ]
 }

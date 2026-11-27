@@ -7,7 +7,7 @@ namespace KoreNet.API.Controllers;
 
 [ApiController]
 [Route("api/v1/institution-mesh")]
-[AllowAnonymous]
+[Authorize(Policy = "ServiceCaller")]
 public class InstitutionMeshController : ControllerBase
 {
     private readonly IInstitutionRegistryService _registry;
@@ -28,6 +28,7 @@ public class InstitutionMeshController : ControllerBase
     }
 
     [HttpGet("health")]
+    [AllowAnonymous]
     public IActionResult Health()
     {
         var summary = _registry.GetSummary();

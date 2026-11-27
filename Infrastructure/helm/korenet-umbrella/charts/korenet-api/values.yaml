@@ -256,7 +256,24 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+# PNR go-live state persistence (mirrors universal-settlement.pnrStatePersistence).
+# When enabled the pod mounts a PVC at mountPath and PNR_GOLIVE_STATE_PATH is
+# injected pointing at <mountPath>/<stateFileName>. claimName defaults to
+# "<release>-korenet-api-pnr-state" when empty. The PVC itself is provisioned
+# out-of-band (it is not rendered by this chart).
+pnrStatePersistence:
+  enabled: false
+  claimName: ""
+  mountPath: /app/state/pnr
+  stateFileName: golive-state.json
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
+  - name: ConnectionStrings__KoreNetDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -793,6 +810,11 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 configMapRefs: []
 secretRefs:
 - korenet-secrets
@@ -899,6 +921,14 @@ persistence:
   storageClass: managed-premium
   accessMode: ReadWriteOnce
   size: 10Gi
+# Durable SettlementTruth payment-truth guard store (evidence register,
+# internal-outcome decision ledger, dedupe/atomicity guards). Mounted at
+# /var/lib/payment-truth and exported as KORENET_PAYMENT_TRUTH_STORE_DIR.
+# Required in Production — PaymentTruthStores fails closed without it.
+paymentTruth:
+  enabled: true
+  storageClass: azurefile-csi
+  storageSize: 1Gi
 sentinel:
   enabled: true
   useEmptyDir: true
@@ -926,7 +956,7 @@ networkPolicy:
     - protocol: TCP
       port: 5001
     - protocol: TCP
-      port: 5432  # Azure Database for PostgreSQL (managed)
+      port: 1433  # Azure SQL (managed)
     - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP

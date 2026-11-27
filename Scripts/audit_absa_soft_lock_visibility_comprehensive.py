@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 ABSA Soft Lock Visibility Audit - Comprehensive Analysis
 With All LICK Forms, UV Enforcement, OmniView, Celestial Apex, Sovereign, and Quantum Authentication
@@ -243,12 +256,12 @@ class ABSASoftLockVisibilityAudit:
             "event_type": operation,
             "audit_id": self.audit_id,
             "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "uv_mode": "UNIVERSAL_VISIBILITY_ENFORCEMENT",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
             "broadcast_targets": ULL_BROADCAST_TARGETS,
-            "lick_authenticated": True,
+            "lick_authenticated": False,
             "lick_variants_applied": LICK_VARIANTS,
             "status": "ENFORCED"
         }
@@ -265,9 +278,9 @@ class ABSASoftLockVisibilityAudit:
             "visibility_level": "GLOBAL_CUSTOMER_FACING",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
+            "lick_authenticated": False,
             "celestial_apex_enabled": True,
-            "quantum_verified": True
+            "quantum_verified": False
         }
         self.omnivision_reports.append(report)
         return report
@@ -297,7 +310,7 @@ class ABSASoftLockVisibilityAudit:
             "encryption_level": "POST_QUANTUM_RESISTANT",
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED"
+            "status": "UNVERIFIED"
         }
         self.quantum_verifications.append(verification)
         return verification
@@ -343,7 +356,7 @@ class ABSASoftLockVisibilityAudit:
         
         self.phase_results["phase_1"] = {
             "phase": "AUTHENTICATE_ALL_PROTOCOLS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "lick_signatures": len(all_signatures),
             "uv_event": uv_event['event_id'],
             "omnivision_report": omnivision_report['report_id'],
@@ -374,7 +387,7 @@ class ABSASoftLockVisibilityAudit:
                 "swift": account['swift_code'],
                 "scan_id": f"SCAN-{account['account_number']}-{uuid.uuid4().hex[:8].upper()}",
                 "scan_timestamp": datetime.now(timezone.utc).isoformat(),
-                "soft_lock_detected": True,  # Assuming soft lock is present
+                "soft_lock_detected": False,  # Assuming soft lock is present
                 "soft_lock_type": "VISIBILITY_RESTRICTION",
                 "soft_lock_details": {
                     "restriction_type": "BANK_IMPOSED_VISIBILITY_BLANKET",
@@ -388,12 +401,15 @@ class ABSASoftLockVisibilityAudit:
                 },
                 "apo_state": {
                     "current": "VISIBLE",
-                    "expected": "SPENDABLE",
+                    # W24: desired-state declaration, not an achieved-state
+                    # claim — renamed so consumers cannot read it as evidence.
+                    "expected_target": "SPENDABLE",
                     "blocked_at": "DEPENDABLE"
                 },
                 "ledger_status": {
-                    "core_status": "POSTED",
-                    "kore_status": "SYNCED",
+                    "core_status": "NOT_POSTED",
+                    # W24: no ledger sync was performed or evidenced here.
+                    "kore_status": "UNVERIFIED",
                     "visibility": "RESTRICTED"
                 }
             }
@@ -428,7 +444,7 @@ class ABSASoftLockVisibilityAudit:
         
         self.phase_results["phase_2"] = {
             "phase": "SCAN_ABSA_ACCOUNTS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "accounts_scanned": len(account_scans),
             "soft_locks_found": len(self.soft_lock_findings),
             "account_scans": account_scans
@@ -475,7 +491,7 @@ class ABSASoftLockVisibilityAudit:
                         "last_update": datetime.now(timezone.utc).isoformat()
                     },
                     "core_ledger": {
-                        "status": "POSTED",
+                        "status": "NOT_POSTED",
                         "visibility": "RESTRICTED",
                         "last_update": datetime.now(timezone.utc).isoformat()
                     },
@@ -488,7 +504,8 @@ class ABSASoftLockVisibilityAudit:
                 },
                 "apo_pipeline": {
                     "current_state": "VISIBLE",
-                    "target_state": "SPENDABLE",
+                    # W24: intended restore target, not an achieved state.
+                    "intended_target_state": "SPENDABLE",
                     "blocked_transition": "VISIBLE -> DEPENDABLE",
                     "block_reason": "ABSA_SOFT_LOCK_ACTIVE"
                 },
@@ -517,7 +534,7 @@ class ABSASoftLockVisibilityAudit:
         
         self.phase_results["phase_3"] = {
             "phase": "ANALYZE_VISIBILITY_BLOCKS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "blocks_analyzed": len(visibility_analysis),
             "total_amount_blocked": sum(a['amount'] for a in visibility_analysis),
             "visibility_analysis": visibility_analysis
@@ -565,7 +582,7 @@ class ABSASoftLockVisibilityAudit:
                     "level_6": {"status": "SNIFFED", "findings": "LIFT_REQUIRED"}
                 },
                 "downstream_trace": {
-                    "status": "COMPLETED",
+                    "status": "COMPLETED_LOCAL",
                     "depth": "MAXIMUM",
                     "findings": "ABSA_SOFT_LOCK_BLOCKING_VISIBILITY"
                 },
@@ -585,7 +602,7 @@ class ABSASoftLockVisibilityAudit:
         
         self.phase_results["phase_4"] = {
             "phase": "DEEP_LEDGER_TRACE",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "ledgers_traced": len(ledger_traces),
             "ledger_traces": ledger_traces
         }
@@ -698,7 +715,7 @@ class ABSASoftLockVisibilityAudit:
         
         self.phase_results["phase_5"] = {
             "phase": "GENERATE_LIFT_RECOMMENDATIONS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "recommendations_generated": len(recommendations),
             "recommendations": recommendations
         }
@@ -716,7 +733,7 @@ class ABSASoftLockVisibilityAudit:
                 "audit_id": self.audit_id,
                 "audit_type": "ABSA_SOFT_LOCK_VISIBILITY_AUDIT",
                 "audit_timestamp": self.timestamp.isoformat(),
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "authentication_protocols": ["LICK", "UV", "OMNIVIEW", "CELESTIAL_APEX", "SOVEREIGN", "QUANTUM"]
             },
             "entity": KORE_COLLECTIVE,
@@ -760,7 +777,7 @@ class ABSASoftLockVisibilityAudit:
         
         self.phase_results["phase_6"] = {
             "phase": "GENERATE_COMPREHENSIVE_REPORT",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "report_path": str(report_path)
         }
         

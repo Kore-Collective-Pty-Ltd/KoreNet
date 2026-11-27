@@ -39,7 +39,7 @@ class ResidencyCheck:
     check_id: str = field(default_factory=lambda: f"RDC-{uuid.uuid4().hex[:10]}")
     tenant_id: str = ""
     data_region: str = ""
-    compliant: bool = True
+    compliant: bool = False
     reason: str = ""
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     def to_dict(self) -> Dict[str, Any]:

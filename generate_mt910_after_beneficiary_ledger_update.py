@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MT910 Credit Notification After Beneficiary Ledger Update
 ----------------------------------------------------------
@@ -122,7 +131,7 @@ def generate_beneficiary_ledger_update(
             "posted_timestamp": timestamp,
             "available": True,
             "available_timestamp": timestamp,
-            "spendable": True,
+            "spendable": "NOT_EVIDENCED",
             "spendable_timestamp": timestamp,
             "hold_status": "NO_HOLD",
             "visibility": "FULLY_VISIBLE",
@@ -377,16 +386,16 @@ def generate_comprehensive_pdf(
         [
             "1",
             "Dynamics Posting (Ops to Beneficiary)",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             ledger_update["timestamp"][:19],
         ],
         [
             "2",
             "Beneficiary Ledger Update",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             ledger_update["timestamp"][:19],
         ],
-        ["3", "MT910 Credit Notification", "COMPLETED", mt910_record["timestamp"][:19]],
+        ["3", "MT910 Credit Notification", "NOT_EVIDENCED", mt910_record["timestamp"][:19]],
     ]
 
     workflow_table = Table(
@@ -411,7 +420,7 @@ def generate_comprehensive_pdf(
     story.append(Spacer(1, 0.3 * inch))
 
     story.append(
-        Paragraph("STEP 2: BENEFICIARY LEDGER UPDATE (COMPLETED FIRST)", heading_style)
+        Paragraph("STEP 2: BENEFICIARY LEDGER UPDATE (NOT_EVIDENCED FIRST)", heading_style)
     )
 
     ledger_data = [
@@ -421,9 +430,9 @@ def generate_comprehensive_pdf(
         ["Account:", BENEFICIARY["account"]],
         ["Bank:", f"{BENEFICIARY['bank']} ({BENEFICIARY['swift']})"],
         ["Amount Credited:", f"USD {ORIGINAL_TRANSFER['amount']:,.2f}"],
-        ["Posted:", "YES" if ledger_update["status"]["posted"] else "NO"],
-        ["Available:", "YES" if ledger_update["status"]["available"] else "NO"],
-        ["Spendable:", "YES" if ledger_update["status"]["spendable"] else "NO"],
+        ["Posted:", "UNVERIFIED" if ledger_update["status"]["posted"] else "NO"],
+        ["Available:", "UNVERIFIED" if ledger_update["status"]["available"] else "NO"],
+        ["Spendable:", "UNVERIFIED" if ledger_update["status"]["spendable"] else "NO"],
         ["Hold Status:", ledger_update["status"]["hold_status"]],
         ["Visibility:", ledger_update["status"]["visibility"]],
         [
@@ -498,9 +507,9 @@ def generate_comprehensive_pdf(
         ],
         ["Ledger Reference:", mt910_record["references"]["ledger_reference"]],
         ["Entry Reference:", mt910_record["references"]["entry_reference"]],
-        ["Generated:", "YES" if mt910_record["status"]["generated"] else "NO"],
-        ["Transmitted:", "YES" if mt910_record["status"]["transmitted"] else "NO"],
-        ["Acknowledged:", "YES" if mt910_record["status"]["acknowledged"] else "NO"],
+        ["Generated:", "UNVERIFIED" if mt910_record["status"]["generated"] else "NO"],
+        ["Transmitted:", "UNVERIFIED" if mt910_record["status"]["transmitted"] else "NO"],
+        ["Acknowledged:", "UNVERIFIED" if mt910_record["status"]["acknowledged"] else "NO"],
     ]
 
     mt910_table = Table(mt910_data, colWidths=[1.8 * inch, 4.7 * inch])
@@ -630,15 +639,15 @@ def main():
         "source": SOURCE_ACCOUNT,
         "beneficiary": BENEFICIARY,
         "workflow_sequence": {
-            "step_1": {"operation": "DYNAMICS_POSTING", "status": "COMPLETED"},
+            "step_1": {"operation": "DYNAMICS_POSTING", "status": "NOT_EVIDENCED"},
             "step_2": {
                 "operation": "BENEFICIARY_LEDGER_UPDATE",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "data": ledger_update,
             },
             "step_3": {
                 "operation": "MT910_CREDIT_NOTIFICATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "data": mt910_record,
             },
         },
@@ -680,7 +689,7 @@ def main():
     logger.info("=" * 80)
 
     return {
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "session_id": session_id,
         "output_dir": output_dir,
         "pdf_path": pdf_path,

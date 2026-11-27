@@ -786,8 +786,10 @@ namespace Common.Fabric.Services
                 {
                     KoreId = $"BANK-{bankCode}-PROCESSED",
                     BankCode = bankCode,
-                    CurrentState = "SPENDABLE",
-                    NewState = "SPENDABLE",
+                    // W23-NONPY truthNote: placeholder result — no transactions
+                    // were converged, so no spendable/settled state is evidenced.
+                    CurrentState = "UNCONFIRMED",
+                    NewState = "UNCONFIRMED",
                     Success = true,
                     ProcessedAt = DateTime.UtcNow
                 });

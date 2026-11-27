@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF pack for bond calls with release notes
 """
@@ -653,7 +656,7 @@ def main():
         "net_amount": 1620000000.0,
         "deduction_amount": 180000000.0,
         "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "beneficiary": {
             "company_name": "CZ GLOBAL INC",
             "registration_number": "85-3728979",

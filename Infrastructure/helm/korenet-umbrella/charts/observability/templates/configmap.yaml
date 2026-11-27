@@ -1,4 +1,4 @@
-{{- if .Values.observability.enabled }}
+{{- if (.Values.observability | default dict).enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
