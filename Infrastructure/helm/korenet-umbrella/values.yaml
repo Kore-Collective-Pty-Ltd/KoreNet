@@ -2949,6 +2949,18 @@ migration-runner:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
     tag: "77.7.7"
 
+# Nightly migration CronJob + its config ConfigMap — previously applied
+# manually (kubectl) and untracked by GitOps. Templates live at
+# templates/migration-runner-{cronjob,config}.yaml and replicate the live
+# spec exactly (schedule 0 2 * * *, image migration-runner:77.7.11,
+# envFrom migration-runner-config). Set enabled: false to stop managing.
+migrationRunnerCron:
+  enabled: true
+  schedule: "0 2 * * *"
+  image:
+    repository: korenetsacr.azurecr.io/korenet/migration-runner
+    tag: "77.7.11"
+
 workflow-job:
   enabled: true
   replicaCount: 1
@@ -3715,6 +3727,11 @@ alie:
       - alie.korenet.cloud
       secretName: wildcardcloudcert-fullchain
 korenet-api:
+  pnrStatePersistence:
+    enabled: true
+    # Matches the live-provisioned PVC korenet-akskoreneet-korenet-api-pnr-state
+    # (RWX azurefile, 1Gi). Also equals "{{ korenet-api.fullname }}-pnr-state".
+    claimName: korenet-akskoreneet-korenet-api-pnr-state
   ingress:
     hosts:
     - host: api-origin.korenet.cloud
