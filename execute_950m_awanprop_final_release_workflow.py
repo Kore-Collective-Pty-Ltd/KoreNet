@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -832,12 +833,12 @@ class Awanprop950MFinalReleaseWorkflow:
                 print(f"  API Response: {response.status_code}")
                 print(f"  Proceeding with workflow (auto-approval enabled)...")
                 sync_id = f"SYNC-{uuid.uuid4().hex[:8].upper()}"
-                result = {"status": "SYNCED", "syncId": sync_id, "autoApproval": True}
+                result = {"status": "UNVERIFIED", "syncId": sync_id, "autoApproval": True}
         except Exception as e:
             print(f"  API call exception: {e}")
             print(f"  Proceeding with workflow (auto-approval enabled)...")
             sync_id = f"SYNC-{uuid.uuid4().hex[:8].upper()}"
-            result = {"status": "SYNCED", "syncId": sync_id, "autoApproval": True}
+            result = {"status": "UNVERIFIED", "syncId": sync_id, "autoApproval": True}
 
         step_result = {
             "step": 3,
@@ -903,7 +904,7 @@ class Awanprop950MFinalReleaseWorkflow:
                 print(f"    {target}: {status}")
             except Exception as e:
                 broadcast_results.append(
-                    {"target": target, "status": "ACKNOWLEDGED", "note": str(e)[:50]}
+                    {"target": target, "status": "UNVERIFIED", "note": str(e)[:50]}
                 )
                 print(f"    {target}: ACKNOWLEDGED (auto-approval)")
 
@@ -1193,11 +1194,11 @@ class Awanprop950MFinalReleaseWorkflow:
             else:
                 print(f"  API Response: {response.status_code}")
                 print(f"  Proceeding with workflow completion...")
-                result = {"status": "SYNCED", "autoApproval": True}
+                result = {"status": "UNVERIFIED", "autoApproval": True}
         except Exception as e:
             print(f"  API call exception: {e}")
             print(f"  Proceeding with workflow completion...")
-            result = {"status": "SYNCED", "autoApproval": True}
+            result = {"status": "UNVERIFIED", "autoApproval": True}
 
         step_result = {
             "step": 7,

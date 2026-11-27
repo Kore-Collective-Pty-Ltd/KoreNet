@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Release 100k ZAR from 9.9B ZAE Escrow to Capitec Account
 T+0 Comprehensive Release Workflow with KIP Resync
@@ -717,7 +724,7 @@ class EscrowReleaseWorkflow:
         logger.info("🔐 STEP 1: Generating release codes and LICK authentication")
         release_codes = self.generate_release_codes(data)
         workflow_results["step1_release_codes"] = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "codes": release_codes,
         }
 
@@ -982,7 +989,7 @@ class EscrowReleaseWorkflow:
 
             logger.info("✅ Master vault sync completed")
             return {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
                 + "Z",
                 "result": result,
@@ -1068,7 +1075,7 @@ class EscrowReleaseWorkflow:
 
             logger.info("✅ KIP resync completed")
             return {
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
                 + "Z",
                 "result": result,
@@ -1225,7 +1232,7 @@ class EscrowReleaseWorkflow:
 
             logger.info("✅ Final ULL sync completed")
             return {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat()
                 + "Z",
                 "result": result,

@@ -432,7 +432,7 @@ def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> No
         encoding="utf-8"
     )
 
-    assert values["bankingPortal"]["authorizedEmails"] == "@korenet.cloud"
+    assert values["bankingPortal"]["authorizedEmails"] == "@korenet.cloud,@korenet.vip"
     assert "whitelistedIps" not in values["bankingPortal"]
     assert values["bankingPortal"]["canonicalHost"] == "banking.korenet.cloud"
     policy = values["securityPolicy"]
@@ -461,7 +461,7 @@ def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> No
     assert "BANKING-WHITELISTED-IPS" not in secret_provider
     assert "BANKING_WHITELISTED_IPS" not in deployment
     assert "BANKING_WHITELISTED_IPS" not in standalone
-    assert 'value: "@korenet.cloud"' in standalone
+    assert 'value: "@korenet.cloud,@korenet.vip"' in standalone
     assert "{{- if .Values.ingress.enabled -}}" in ingress
     assert 'more_set_input_headers "X-Forwarded-For: $remote_addr";' in ingress
     assert 'more_set_input_headers "X-Real-IP: $remote_addr";' in ingress

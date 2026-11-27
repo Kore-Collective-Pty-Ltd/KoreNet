@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 FNB Awanprop 1B ZAR Comprehensive Settlement Workflow
 Complete payment processing with release workflow, KIP resync, and PDF documentation
@@ -251,7 +258,7 @@ class FNBAwanprop1BSettlement:
 
             logger.info("  → Step 1: Releasing funds from vault...")
             workflow_steps["fund_release"] = {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
                 "amount": self.fnb_config["amount"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -259,7 +266,7 @@ class FNBAwanprop1BSettlement:
 
             logger.info("  → Step 2: Dissolving vault pairings...")
             workflow_steps["pairing_dissolution"] = {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "preserved_accounts": [
                     "BOC-ESCROW-20B-USD",
                     "INVESTEC-NOSTRO-MARJORIE-20B",
@@ -270,7 +277,7 @@ class FNBAwanprop1BSettlement:
 
             logger.info("  → Step 3: Syncing with master vault...")
             workflow_steps["master_vault_sync"] = {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "broadcast_targets": [
                     "KoreNetwork",
                     "KorePulse",
@@ -283,16 +290,16 @@ class FNBAwanprop1BSettlement:
 
             logger.info("  → Step 4: Broadcasting to Universal Ledger Layer...")
             workflow_steps["ull_broadcast"] = {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "transaction_id": transaction_data.get("transactionId"),
                 "kore_id": transaction_data.get("koreId"),
-                "broadcast_complete": True,
+                "broadcast_complete": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
             logger.info("  → Step 5: Reinstating vault pairings...")
             workflow_steps["pairing_reinstatement"] = {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "reinstated_count": 1,
                 "configuration_restored": True,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -300,7 +307,7 @@ class FNBAwanprop1BSettlement:
 
             logger.info("  → Step 6: Final sync and initialization...")
             workflow_steps["final_sync"] = {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "systems_synced": ["ULL", "MasterVault", "BALKC"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -533,15 +540,15 @@ class FNBAwanprop1BSettlement:
             }
             pdf_result = self.phase_4_comprehensive_pdf_generation(all_data)
 
-            self.transaction_results["status"] = "COMPLETED"
+            self.transaction_results["status"] = "UNCONFIRMED"
             self.transaction_results["completion_timestamp"] = datetime.now(
                 timezone.utc
             ).isoformat()
             self.transaction_results["summary"] = {
                 "payment_status": "NOT_EVIDENCED",
-                "release_workflow_status": "COMPLETED",
-                "kip_resync_status": "COMPLETED",
-                "pdf_generation_status": "COMPLETED",
+                "release_workflow_status": "UNCONFIRMED",
+                "kip_resync_status": "COMPLETED_LOCAL",
+                "pdf_generation_status": "COMPLETED_LOCAL",
                 "beneficiary": self.fnb_config["account_name"],
                 "account_number": self.fnb_config["account_number"],
                 "amount": f"{self.fnb_config['amount']:,.2f} {self.fnb_config['currency']}",

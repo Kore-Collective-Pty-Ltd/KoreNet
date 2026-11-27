@@ -77,6 +77,7 @@ bankAgent:
   serviceBusConnectionSecret: ""
   serviceBusConnectionSecretKey: "connection-string"
   serviceBusTopic: "rail-events"
+  serviceBusSubscription: ""
   universalSettlementUrl: "http://universal-settlement.korenet.svc.cluster.local"
   pairingManifestSecret: ""
   pairingManifestSecretKey: "pairing.json"
@@ -214,13 +215,13 @@ metrics:
     interval: 15s
     path: /metrics
 
-# Azure Database for PostgreSQL connection (KoreNet-owned observer ledger)
+# Azure SQL connection (KoreNet-owned observer ledger)
 database:
   host: ""
-  port: 5432
+  port: 1433
   name: ""
   username: ""
-  sslMode: "verify-full"
+  encrypt: "true"
 
 podDisruptionBudget:
   minAvailable: 1

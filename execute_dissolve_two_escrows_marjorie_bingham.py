@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Dissolve Two Preserved Escrow Accounts for Marjorie Bingham
 
@@ -463,7 +470,7 @@ def release_preservation(account: Dict) -> Dict:
         "previous_state": {"is_preserved": True, "status": "PRESERVED"},
         "new_state": {"is_preserved": False, "status": "RELEASE_UNCONFIRMED"},
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "lick_signatures": lick_signatures,
     }
 
@@ -511,7 +518,7 @@ def dissolve_escrow(account: Dict) -> Dict:
             "release_timestamp": datetime.now(timezone.utc).isoformat(),
         },
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "lick_signatures": lick_signatures,
     }
 
@@ -593,7 +600,7 @@ def sync_with_master_vault(account: Dict) -> Dict:
             "INFINITY_MASTER_VAULT",
         ],
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "SYNCED",
+        "status": "UNVERIFIED",
     }
 
     print(f"    Master Vault: KV-MASTER-EUR-500B")
@@ -684,7 +691,7 @@ def process_escrow_dissolution(escrow_account: Dict, target_account: Dict) -> Di
     )
     account_result["workflow_steps"].append(broadcast_result)
 
-    account_result["status"] = "COMPLETED"
+    account_result["status"] = "UNCONFIRMED"
     account_result["completion_timestamp"] = datetime.now(timezone.utc).isoformat()
 
     print(f"\n  [WORKFLOW COMPLETE] {escrow_account['account_id']}")

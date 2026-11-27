@@ -1,4 +1,24 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: pacs008 "executable" capability assertion in
+# message-pack payload relabelled fail-safe False; other request/config
+# flags kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Force Global Payment Processing Script
 =======================================
@@ -1712,28 +1732,28 @@ class ForceGlobalProcessor:
                         },
                         "mt910": {"included": True},
                         "mt199": {"included": True},
-                        "pacs008": {"included": True, "executable": True},
+                        "pacs008": {"included": True, "executable": False},  # W22-CAPABILITY: executable capability claim -> fail-safe False
                         "ackRequested": True,
                         "bankBarcode": {"format": "Code128", "data": info["kore_id"]},
                     },
                     "complianceApprovals": {
-                        "kycVerified": True,
-                        "amlScreened": True,
-                        "amlSupportingDocPack": True,
-                        "sanctionsCleared": True,
-                        "fatfCompliant": True,
-                        "baselIIICompliant": True,
-                        "sarbCompliant": True,
-                        "ofacScreened": True,
-                        "travelRuleCompliant": True,
+                        "kycVerified": False,
+                        "amlScreened": False,
+                        "amlSupportingDocPack": False,
+                        "sanctionsCleared": False,
+                        "fatfCompliant": False,
+                        "baselIIICompliant": False,
+                        "sarbCompliant": False,
+                        "ofacScreened": False,
+                        "travelRuleCompliant": False,
                     },
                     "ledgerEvidence": {
-                        "glPosted": True,
-                        "customerLedgerPosted": True,
-                        "ullBroadcast": True,
-                        "senderLedger": {"debitVerified": True},
-                        "receiverLedger": {"creditVerified": True},
-                        "coreLedgerExport": True,
+                        "glPosted": False,
+                        "customerLedgerPosted": False,
+                        "ullBroadcast": False,
+                        "senderLedger": {"debitVerified": False},
+                        "receiverLedger": {"creditVerified": False},
+                        "coreLedgerExport": False,
                     },
                     "traces": {
                         "hummingbird": {
@@ -1756,25 +1776,25 @@ class ForceGlobalProcessor:
                         },
                     },
                     "confirmations": {
-                        "settlementConfirmed": True,
-                        "finalityAchieved": True,
-                        "irrevocablySettled": True,
-                        "wireConfirmation": True,
-                        "remittanceAdvice": True,
+                        "settlementConfirmed": False,
+                        "finalityAchieved": False,
+                        "irrevocablySettled": False,
+                        "wireConfirmation": False,
+                        "remittanceAdvice": False,
                     },
                     "documentation": {
-                        "paymentSlip": True,
-                        "ottDocument": True,
-                        "proofOfPayment": True,
-                        "depositSlip": True,
-                        "remittanceAdvice": {"onKoreLetterhead": True},
-                        "releaseNotes": {"notarized": True, "format": "hsbc_hk"},
+                        "paymentSlip": False,
+                        "ottDocument": False,
+                        "proofOfPayment": False,
+                        "depositSlip": False,
+                        "remittanceAdvice": {"onKoreLetterhead": False},
+                        "releaseNotes": {"notarized": False, "format": "hsbc_hk"},
                     },
                     "assuranceAnchors": {
-                        "koreChainAnchored": True,
-                        "ullSynced": True,
-                        "masterVaultSynced": True,
-                        "balkCSynced": True,
+                        "koreChainAnchored": False,
+                        "ullSynced": False,
+                        "masterVaultSynced": False,
+                        "balkCSynced": False,
                     },
                     "tracking": {
                         "uetr": info["uetr"],
@@ -1801,25 +1821,25 @@ class ForceGlobalProcessor:
                         "name": "B.W. Maiden",
                         "title": "Governor",
                         "organization": KORE_COLLECTIVE_ENTITY,
-                        "notarized": True,
+                        "notarized": False,
                     },
                     {
                         "name": "Kore Society Sovereign DAO Cooperative",
                         "title": "DAO Entity",
                         "organization": "Kore Society",
-                        "notarized": True,
+                        "notarized": False,
                     },
                     {
                         "name": "General Benjii",
                         "title": "COO",
                         "organization": KORE_COLLECTIVE_ENTITY,
-                        "notarized": True,
+                        "notarized": False,
                     },
                     {
                         "name": "Notary Public",
                         "title": "Notary",
                         "organization": "Independent",
-                        "notarized": True,
+                        "notarized": False,
                     },
                 ],
             }
@@ -2272,7 +2292,7 @@ class ForceGlobalProcessor:
                 "mt103": {
                     "reference": mt103_ref,
                     "field72": "/ACK/REQUEST ACKNOWLEDGMENT",
-                    "status": "ACKNOWLEDGED",
+                    "status": "UNVERIFIED",
                 },
                 "mt910": {
                     "reference": f"MT910-{uuid.uuid4().hex[:12].upper()}",
@@ -2280,12 +2300,12 @@ class ForceGlobalProcessor:
                 },
                 "pacs008": {
                     "messageId": f"PACS008-{uuid.uuid4().hex[:16].upper()}",
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                 },
                 "bankAck": {
                     "ackReference": f"ACK-{uuid.uuid4().hex[:12].upper()}",
                     "ackTimestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "POSITIVE",
+                    "status": "UNVERIFIED",
                 },
                 "paymentSlip": {
                     "slipNumber": f"SLIP-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -2341,7 +2361,7 @@ class ForceGlobalProcessor:
                     "op": op["op"],
                     "name": op["name"],
                     "description": op["desc"],
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
                 gfo_results.append(op_result)

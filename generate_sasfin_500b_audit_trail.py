@@ -1603,7 +1603,7 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
         ],
         "settlement_rail": "SAMOS RTGS",
         "settlement_type": "T+0 Real-Time",
-        "settlement_finality": "IRREVOCABLE",
+        "settlement_finality": "UNVERIFIED",
         "gfo_operations_completed": 777,
         "ull_hubs_confirmed": 6,
         "apo_final_state": "NOT_EVIDENCED",

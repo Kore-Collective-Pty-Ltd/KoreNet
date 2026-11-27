@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Client } from 'pg';
+import { Client } from './sqlFacade';
 import { parse } from 'yaml';
 import { parseAllDocuments } from 'yaml';
 import { hashApprovalParameters } from './approvalEnvelope';
@@ -49,7 +49,7 @@ test('release is source-registered disabled by default and its artifacts are pac
     .toEqual(Object.keys(teamsR1ReviewReleaseSchema.shape).sort());
   const docker = fs.readFileSync(path.join(root, 'Tools/runbook-executor/Dockerfile'), 'utf8');
   const staging = fs.readFileSync(path.join(root, 'Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
-  for (const artifact of [`config/runbooks/${id}.yaml`, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql']) {
+  for (const artifact of [`config/runbooks/${id}.yaml`, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql']) {
     expect(docker).toContain(`COPY ${artifact}`);
     expect(staging).toContain(`Copy-RepoPath "${artifact}"`);
     expect(fs.existsSync(path.join(root, artifact))).toBe(true);
@@ -70,26 +70,26 @@ function fixture() {
     database: { name: 'review-db', key: 'connection' }, cardSigningKey: { name: 'review-card', key: 'key' },
     notificationWebhook: { name: 'review-webhook', key: 'url' }, serviceBusNamespace: 'test.servicebus.windows.net' };
   const migration = 'BEGIN; SELECT 1; COMMIT;';
-  const backup = JSON.stringify({ database: 'korenet_fabric', host: 'test.postgres.database.azure.com',
+  const backup = JSON.stringify({ database: 'KoreNetProd', host: 'test.database.windows.net',
     restoreVerified: true, verifiedAtUtc: '2026-09-14T00:00:00Z', sourceSha: 'c'.repeat(40), evidenceId: 'reviewed-test' });
   const parameters = { sourceSha: 'c'.repeat(40), expectedClusterUid: correlation,
     service: { uid: correlation, resourceVersion: '1', templateSha256: hashApprovalParameters(deployments[0]!.spec.template) },
     bot: { uid: correlation, resourceVersion: '1', templateSha256: hashApprovalParameters(deployments[1]!.spec.template) },
     serviceImage, botImage, serviceRollbackImage: serviceImage, botRollbackImage: botImage,
-    expectedDatabaseHost: 'test.postgres.database.azure.com', expectedDatabaseName: 'korenet_fabric',
+    expectedDatabaseHost: 'test.database.windows.net', expectedDatabaseName: 'KoreNetProd',
     migrationSha256: sha(migration), backupEvidenceSha256: sha(backup), authenticationConfigurationSha256: hashApprovalParameters(config),
     configuration: config, execute: false,
     executionIntentObject: { runbookId: id, requestedAction: 'RELEASE_TEAMS_R1_REVIEW', financialExecution: false } };
   const query = jest.fn(async (sql: string) => {
-    if (sql.includes('current_database()')) return { rows: [{ database: 'korenet_fabric', tls: true }] };
-    if (sql.includes('to_regclass')) return { rows: [{ approvals: true, cases: true, decisions: true, audit: true, outbox: true, nonces: true }] };
+    if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd', tls: true }] };
+    if (sql.includes('OBJECT_ID')) return { rows: [{ approvals: true, cases: true, decisions: true, audit: true, outbox: true, nonces: true }] };
     if (sql.includes('AS duplicates')) return { rows: [{ duplicates: false }] };
     if (sql.includes('AS writable')) return { rows: [{ writable: true }] };
-    if (sql.includes('pg_get_indexdef')) return { rows: [
-      { name: 'UX_teams_case_correlation_id', table_name: 'teams_case', keys: ['correlation_id'], predicate: '(correlation_id IS NOT NULL)' },
-      { name: 'UX_teams_approval_action_hash', table_name: 'teams_approval', keys: ['action_hash'], predicate: null },
-      { name: 'UX_teams_approval_decision_actor_normalized', table_name: 'teams_approval_decision', keys: ['approval_id', 'lower(actor_aad_id::text)'], predicate: null },
-      { name: 'UX_teams_approval_decision_group_normalized', table_name: 'teams_approval_decision', keys: ['approval_id', 'lower(actor_group::text)'], predicate: null },
+    if (sql.includes('sys.indexes')) return { rows: [
+      { name: 'UX_teams_case_correlation_id', table_name: 'teams_case', keys: 'correlation_id', predicate: '[correlation_id] IS NOT NULL' },
+      { name: 'UX_teams_approval_action_hash', table_name: 'teams_approval', keys: 'action_hash', predicate: null },
+      { name: 'UX_teams_approval_decision_actor_normalized', table_name: 'teams_approval_decision', keys: 'approval_id,actor_aad_id_norm', predicate: null },
+      { name: 'UX_teams_approval_decision_group_normalized', table_name: 'teams_approval_decision', keys: 'approval_id,actor_group_norm', predicate: null },
     ] };
     return { rows: [] };
   });
@@ -191,7 +191,7 @@ test.each(['index', 'privilege'])('refuses rollout when application %s postcondi
   const context = fixture(); context.parameters.execute = true;
   const query = context.query.getMockImplementation()!;
   context.query.mockImplementation(async sql => {
-    if (failure === 'index' && sql.includes('pg_get_indexdef')) return { rows: [] };
+    if (failure === 'index' && sql.includes('sys.indexes')) return { rows: [] };
     if (failure === 'privilege' && sql.includes('AS writable')) return { rows: [{ writable: false }] };
     return query(sql);
   });
@@ -251,17 +251,18 @@ test.each([
   expect(context.command.mock.calls.every(([args]) => !args.includes('patch'))).toBe(true);
 });
 
-const postgresTest = process.env['TEAMS_RELEASE_TEST_PORT'] ? test : test.skip;
-postgresTest('real PostgreSQL migration and index definitions pass; wrong same-name index blocks rollout', async () => {
+const sqlServerTest = process.env['TEAMS_RELEASE_TEST_PORT'] ? test : test.skip;
+sqlServerTest('real SQL Server migration and index definitions pass; wrong same-name index blocks rollout', async () => {
   const port = Number(process.env['TEAMS_RELEASE_TEST_PORT']);
   expect(Number.isInteger(port) && port > 0 && port <= 65535).toBe(true);
-  const config = { host: '127.0.0.1', port, user: 'postgres', database: 'teams_approval_test', connectionTimeoutMillis: 5000 };
+  const config = { host: '127.0.0.1', port, user: 'sa', password: process.env['TEAMS_RELEASE_TEST_PASSWORD'] ?? '',
+    database: 'teams_approval_test', ssl: false, connectionTimeoutMillis: 5000 };
   const setup = new Client(config);
   await setup.connect();
   try {
     const root = path.resolve(__dirname, '../../..');
-    await setup.query(fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql'), 'utf8'));
-    const migration = fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql'), 'utf8');
+    await setup.query(fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.mssql.sql'), 'utf8'));
+    const migration = fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql'), 'utf8');
     const context = fixture();
     context.parameters.execute = true;
     context.parameters.migrationSha256 = sha(migration);
@@ -270,13 +271,13 @@ postgresTest('real PostgreSQL migration and index definitions pass; wrong same-n
     context.dependencies.database = () => {
       const client = new Client(config);
       return { connect: () => client.connect(), end: () => client.end(),
-        query: async (sql, values) => sql.includes('current_database()')
-          ? { rows: [{ database: 'korenet_fabric', tls: true }] } : client.query(sql, values) };
+        query: async (sql, values) => sql.includes('DB_NAME()')
+          ? { rows: [{ database: 'KoreNetProd', tls: true }] } : client.query(sql, values) };
     };
     await expect(dispatchTeamsR1ReviewRelease(correlation, `CONFIRM RUNBOOK EXECUTION: ${id}`, id,
       context.parameters, context.dependencies)).resolves.toMatchObject({ status: 'COMPLETED' });
-    await setup.query('DROP INDEX teams."UX_teams_approval_action_hash"');
-    await setup.query('CREATE UNIQUE INDEX "UX_teams_approval_action_hash" ON teams.teams_approval(id)');
+    await setup.query('DROP INDEX UX_teams_approval_action_hash ON teams.teams_approval');
+    await setup.query('CREATE UNIQUE INDEX UX_teams_approval_action_hash ON teams.teams_approval(id)');
     const wrongIndex = fixture();
     wrongIndex.parameters.execute = true;
     wrongIndex.parameters.migrationSha256 = sha(migration);
@@ -287,8 +288,8 @@ postgresTest('real PostgreSQL migration and index definitions pass; wrong same-n
     expect(wrongIndex.command.mock.calls.every(([args]) => !args.includes('patch'))).toBe(true);
   } finally {
     try {
-      await setup.query('DROP INDEX IF EXISTS teams."UX_teams_approval_action_hash"');
-      await setup.query('CREATE UNIQUE INDEX "UX_teams_approval_action_hash" ON teams.teams_approval(action_hash)');
+      await setup.query('DROP INDEX IF EXISTS UX_teams_approval_action_hash ON teams.teams_approval');
+      await setup.query('CREATE UNIQUE INDEX UX_teams_approval_action_hash ON teams.teams_approval(action_hash)');
     } finally { await setup.end(); }
   }
 }, 30000);

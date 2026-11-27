@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// ForumPay Integration Controller — Version 7.7.7
 /// Full production ForumPay crypto payment gateway integration:
@@ -22,14 +20,12 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class ForumPayController : ControllerBase
 {
-
     private readonly ILogger<ForumPayController> _logger;
 private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IAuditTrail _auditTrail;
     private readonly IForumPayService _forumPay;
     private readonly IKoreIdService _koreIdService;
-
     public ForumPayController(
         ILogger<ForumPayController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -126,7 +122,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "ForumPay", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ForumPay");
     [HttpPost("lick/authenticate")]
     public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "lick/authenticate", request, ct);
@@ -143,7 +139,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
 public class ForumPayStartRequest
 {
     public string Currency { get; set; } = string.Empty;
@@ -153,7 +148,6 @@ public class ForumPayStartRequest
     public string ReturnUrl { get; set; } = string.Empty;
     public string CancelUrl { get; set; } = string.Empty;
 }
-
 public class ForumPayRefundRequest
 {
     public string Reason { get; set; } = string.Empty;

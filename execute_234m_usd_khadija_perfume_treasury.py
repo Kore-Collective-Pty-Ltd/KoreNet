@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Treasury Transfer: $234M USD from Emirates Islamic Bank to Khadija Perfume
 T+0 Settlement with ALL LICK, ALL UV, Omnivision, Genesis, Primeval Grandmaster
@@ -492,7 +499,7 @@ def generate_uv_acknowledgment(variant, uetr):
         "acknowledgment_id": f"UV-ACK-{uuid4().hex[:8].upper()}",
         "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
         "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-        "status": "ACKNOWLEDGED",
+        "status": "UNVERIFIED",
     }
 
 
@@ -682,7 +689,7 @@ def main():
             "entry_by": "Muzi Mavuso",
             "entry_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             "note": "Released to beneficiary ledger - Treasury to Treasury T+0 Settlement - $234,000,000.00 USD",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
     }
 
@@ -748,7 +755,7 @@ def main():
         "mt910": {"message_id": mt910_id, "status": "CONFIRMED"},
         "api_response": api_response,
         "dynamics_entry": payload["dynamics_entry"],
-        "settlement_status": "CREDIT_TO_BENEFICIARY_LEDGER",
+        "settlement_status": "UNVERIFIED",
         "funds_status": "NOT_EVIDENCED",
     }
 
@@ -815,12 +822,12 @@ def main():
             },
             {
                 "sequence": 10,
-                "event": "SETTLEMENT_COMPLETE",
+                "event": "SETTLEMENT_UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-                "details": "T+0 settlement complete - Funds SPENDABLE",
+                "details": "T+0 settlement UNCONFIRMED - Funds NOT_EVIDENCED",
             },
         ],
-        "final_status": "SETTLEMENT_COMPLETE",
+        "final_status": "SETTLEMENT_UNCONFIRMED",
         "funds_status": "NOT_EVIDENCED",
     }
 

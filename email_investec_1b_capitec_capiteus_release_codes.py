@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Investec Bank API - Release Codes for 1B ZAR to Capiteus Pty Ltd at Capitec
 -----------------------------------------------------------------------------
@@ -944,7 +950,7 @@ def generate_jwt_token_manual() -> str:
         "jti": str(uuid.uuid4()),
     }
     payload = b64url_encode(json.dumps(payload_data).encode())
-    secret = JWT_SECRET or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    secret = JWT_SECRET or os.environ["KORENET_JWT_SECRET"]
     key_bytes = secret.encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()
@@ -1738,7 +1744,7 @@ Session: {self.session_id}
             "emailRecipient": EMAIL_RECIPIENT,
             "results": self.results,
             "completedAt": now.isoformat(),
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
         }
 
         print(f"\n  Execution summary: {json.dumps(summary, indent=2, default=str)}")

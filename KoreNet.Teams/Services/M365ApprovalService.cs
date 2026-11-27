@@ -1,4 +1,3 @@
-using Fabric.Data.Data;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -36,7 +35,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     private static readonly HashSet<string> ValidEnvironments =
         new(StringComparer.OrdinalIgnoreCase) { "DEVELOPMENT", "STAGING", "UAT", "PRODUCTION" };
 
-    private readonly FabricDbContext _database;
+    private readonly TeamsApprovalDbContext _database;
     private readonly ITeamsClient _teamsClient;
     private readonly IAdaptiveCardFactory _cardFactory;
     private readonly ICardTokenSigner _cardTokenSigner;
@@ -47,7 +46,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     private readonly byte[] _resumeSecret;
 
     public M365ApprovalService(
-        FabricDbContext database,
+        TeamsApprovalDbContext database,
         ITeamsClient teamsClient,
         IAdaptiveCardFactory cardFactory,
         ICardTokenSigner cardTokenSigner,
@@ -86,7 +85,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
         await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
         await AcquireAdvisoryLockAsync(dedupKey, cancellationToken);
 
-        var existing = await _database.TeamsM365Requests.AsNoTracking()
+        var existing = await _database.M365Requests.AsNoTracking()
             .SingleOrDefaultAsync(r => r.DedupKey == dedupKey, cancellationToken);
         if (existing is not null)
         {
@@ -126,7 +125,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
             CreatedAt = now,
             ExpiresAt = now.AddMinutes(spec.ExpiresInMinutes is > 0 ? spec.ExpiresInMinutes.Value : _defaultExpiryMinutes),
         };
-        _database.TeamsM365Requests.Add(entity);
+        _database.M365Requests.Add(entity);
 
         var stages = spec.Stages.Select((stageSpec, index) => new TeamsM365ApprovalStageEntity
         {
@@ -140,7 +139,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
             ConditionJson = stageSpec.Condition is null ? null : JsonSerializer.Serialize(stageSpec.Condition),
             Status = M365ApprovalStageStatusCodes.Waiting,
         }).ToList();
-        _database.TeamsM365Stages.AddRange(stages);
+        _database.M365Stages.AddRange(stages);
 
         entity.AuditHeadHash = await AppendAuditAsync(entity, "request.created",
             spec.RequestedByAadId, new
@@ -183,7 +182,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     public async Task<IReadOnlyList<M365ApprovalRequestDto>> ListPendingAsync(
         string? environment = null, CancellationToken cancellationToken = default)
     {
-        var query = _database.TeamsM365Requests.AsNoTracking().Where(r => r.Status == M365ApprovalStatusCodes.Pending);
+        var query = _database.M365Requests.AsNoTracking().Where(r => r.Status == M365ApprovalStatusCodes.Pending);
         if (!string.IsNullOrWhiteSpace(environment))
             query = query.Where(r => r.Environment == environment.Trim().ToUpperInvariant());
         var pending = await query.OrderBy(r => r.CreatedAt).Take(200).ToListAsync(cancellationToken);
@@ -214,9 +213,9 @@ public sealed class M365ApprovalService : IM365ApprovalService
 
         await using var transaction = await _database.Database.BeginTransactionAsync(cancellationToken);
         var request = await LockRequestAsync(requestId, cancellationToken);
-        var stages = await _database.TeamsM365Stages
+        var stages = await _database.M365Stages
             .Where(s => s.RequestId == requestId).OrderBy(s => s.StageIndex).ToListAsync(cancellationToken);
-        var decisions = await _database.TeamsM365Decisions
+        var decisions = await _database.M365Decisions
             .Where(d => d.RequestId == requestId).ToListAsync(cancellationToken);
 
         // Idempotent replay â€” an identical decision by the same actor on an
@@ -273,7 +272,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
             DecidedAt = decidedAt,
             CorrelationId = correlationId,
         };
-        _database.TeamsM365Decisions.Add(decisionEntity);
+        _database.M365Decisions.Add(decisionEntity);
         decisions.Add(decisionEntity);
 
         var eventType = decision switch
@@ -366,7 +365,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
         if (request.Status != M365ApprovalStatusCodes.Pending)
             throw new InvalidOperationException($"Approval {request.Reference} is not pending");
 
-        var stages = await _database.TeamsM365Stages.Where(s => s.RequestId == request.Id).ToListAsync(cancellationToken);
+        var stages = await _database.M365Stages.Where(s => s.RequestId == request.Id).ToListAsync(cancellationToken);
         var stage = stages.SingleOrDefault(s =>
         {
             var approvers = DeserializeApprovers(s.ApproversJson);
@@ -424,7 +423,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     public async Task<int> SweepExpiredAsync(CancellationToken cancellationToken = default)
     {
         var now = DateTime.UtcNow;
-        var expired = await _database.TeamsM365Requests
+        var expired = await _database.M365Requests
             .Where(r => r.Status == M365ApprovalStatusCodes.Pending && r.ExpiresAt <= now)
             .Take(100).ToListAsync(cancellationToken);
         foreach (var request in expired)
@@ -433,7 +432,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
             request.Status = M365ApprovalStatusCodes.Expired;
             request.CompletedAt = now;
             request.FinalStatusReason = "Approval deadline reached";
-            await _database.TeamsM365Stages
+            await _database.M365Stages
                 .Where(s => s.RequestId == request.Id && s.Status == M365ApprovalStageStatusCodes.Active)
                 .ExecuteUpdateAsync(u => u
                     .SetProperty(s => s.Status, M365ApprovalStageStatusCodes.Expired)
@@ -452,7 +451,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     {
         var request = await FindRequestAsync(idOrReference, tracking: false, cancellationToken)
             ?? throw new InvalidOperationException("Approval request not found");
-        var events = await _database.TeamsM365Audit.AsNoTracking()
+        var events = await _database.M365Audit.AsNoTracking()
             .Where(e => e.RequestId == request.Id).OrderBy(e => e.Sequence).ToListAsync(cancellationToken);
         return events.Select(e => new M365ApprovalAuditEventDto
         {
@@ -468,7 +467,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     {
         var request = await FindRequestAsync(idOrReference, tracking: false, cancellationToken)
             ?? throw new InvalidOperationException("Approval request not found");
-        var events = await _database.TeamsM365Audit.AsNoTracking()
+        var events = await _database.M365Audit.AsNoTracking()
             .Where(e => e.RequestId == request.Id).OrderBy(e => e.Sequence).ToListAsync(cancellationToken);
         if (events.Count == 0) return false;
         var expectedPrev = Convert.ToHexString(SHA256.HashData(
@@ -809,7 +808,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     private async Task<TeamsM365ApprovalRequestEntity?> FindRequestAsync(
         string idOrReference, bool tracking, CancellationToken cancellationToken)
     {
-        var query = tracking ? _database.TeamsM365Requests : _database.TeamsM365Requests.AsNoTracking();
+        var query = tracking ? _database.M365Requests : _database.M365Requests.AsNoTracking();
         if (Guid.TryParse(idOrReference, out var id))
             return await query.SingleOrDefaultAsync(r => r.Id == id, cancellationToken);
         return await query.SingleOrDefaultAsync(r => r.Reference == idOrReference.Trim(), cancellationToken);
@@ -819,29 +818,28 @@ public sealed class M365ApprovalService : IM365ApprovalService
         string idOrReference, CancellationToken cancellationToken)
     {
         _database.ChangeTracker.Clear();
-        if (_database.Database.IsSqlServer())
-        {
-            return LockRequestSqlServerAsync(idOrReference, cancellationToken);
-        }
-        return FindUnlockedAsync(idOrReference, cancellationToken);
+        return LockRequestPostgresAsync(idOrReference, cancellationToken);
     }
 
-    private async Task<TeamsM365ApprovalRequestEntity> LockRequestSqlServerAsync(
+    private async Task<TeamsM365ApprovalRequestEntity> LockRequestPostgresAsync(
         string idOrReference, CancellationToken cancellationToken)
     {
+        var isSqlServer = _database.Database.IsSqlServer();
         TeamsM365ApprovalRequestEntity? locked;
         if (Guid.TryParse(idOrReference, out var id))
-            locked = await _database.TeamsM365Requests.FromSqlInterpolated(
-                $"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK, ROWLOCK) WHERE id = {id}")
+            locked = await (isSqlServer
+                    ? _database.M365Requests.FromSqlInterpolated($"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK) WHERE id = {id}")
+                    : _database.M365Requests.FromSqlInterpolated($"SELECT * FROM teams.m365_approval_request WHERE id = {id} FOR UPDATE"))
                 .SingleOrDefaultAsync(cancellationToken);
         else
-            locked = await _database.TeamsM365Requests.FromSqlInterpolated(
-                $"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK, ROWLOCK) WHERE reference = {idOrReference.Trim()}")
+            locked = await (isSqlServer
+                    ? _database.M365Requests.FromSqlInterpolated($"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK) WHERE reference = {idOrReference.Trim()}")
+                    : _database.M365Requests.FromSqlInterpolated($"SELECT * FROM teams.m365_approval_request WHERE reference = {idOrReference.Trim()} FOR UPDATE"))
                 .SingleOrDefaultAsync(cancellationToken);
         return locked ?? throw new InvalidOperationException("Approval request not found");
     }
 
-    private async Task<TeamsM365ApprovalRequestEntity> FindUnlockedAsync(
+    private async Task<TeamsM365ApprovalRequestEntity> FindNonPostgresAsync(
         string idOrReference, CancellationToken cancellationToken)
         => await FindRequestAsync(idOrReference, tracking: true, cancellationToken)
             ?? throw new InvalidOperationException("Approval request not found");
@@ -852,18 +850,19 @@ public sealed class M365ApprovalService : IM365ApprovalService
 
     private async Task AcquireAdvisoryLockAsync(string dedupKey, CancellationToken cancellationToken)
     {
-        if (!_database.Database.IsSqlServer()) return;
-        // SQL Server application lock — held for the ambient transaction,
-        // the same mutual-exclusion semantics pg_advisory_xact_lock provided.
-        var lockResource = $"teams-m365-approval:{dedupKey}";
-        await _database.Database.ExecuteSqlInterpolatedAsync(
-            $"EXEC sp_getapplock @Resource = {lockResource}, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000", cancellationToken);
+        // The return code is authoritative: a failed lock must never permit mutation.
+        await _database.Database.ExecuteSqlInterpolatedAsync($"""
+            DECLARE @result int;
+            EXEC @result = sys.sp_getapplock @Resource = {dedupKey}, @LockMode = 'Exclusive',
+                @LockOwner = 'Transaction', @LockTimeout = 10000;
+            IF @result < 0 THROW 51000, 'Approval lock was not acquired', 1;
+            """, cancellationToken);
     }
 
     private async Task<string> NextReferenceAsync(DateTime now, CancellationToken cancellationToken)
     {
         var prefix = $"KAPR-{now:yyyy}-";
-        var last = await _database.TeamsM365Requests.AsNoTracking()
+        var last = await _database.M365Requests.AsNoTracking()
             .Where(r => r.Reference.StartsWith(prefix))
             .OrderByDescending(r => r.Reference).Select(r => r.Reference)
             .FirstOrDefaultAsync(cancellationToken);
@@ -872,7 +871,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
         for (var attempt = 0; attempt < 100; attempt++, next++)
         {
             var candidate = $"{prefix}{next:D6}";
-            if (!await _database.TeamsM365Requests.AnyAsync(r => r.Reference == candidate, cancellationToken))
+            if (!await _database.M365Requests.AnyAsync(r => r.Reference == candidate, cancellationToken))
                 return candidate;
         }
         return $"{prefix}{Guid.NewGuid().ToString("N")[..8]}";
@@ -886,9 +885,9 @@ public sealed class M365ApprovalService : IM365ApprovalService
     private string AppendAudit(TeamsM365ApprovalRequestEntity request,
         string eventType, string? actorAadId, object payload, Guid correlationId)
     {
-        var pendingLocal = _database.TeamsM365Audit.Local.Count(e => e.RequestId == request.Id
+        var pendingLocal = _database.M365Audit.Local.Count(e => e.RequestId == request.Id
             && _database.Entry(e).State == EntityState.Added);
-        var maxPersisted = _database.TeamsM365Audit
+        var maxPersisted = _database.M365Audit
             .Where(e => e.RequestId == request.Id)
             .Select(e => (long?)e.Sequence).Max() ?? 0;
         var sequence = maxPersisted + pendingLocal + 1;
@@ -897,7 +896,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
         var previous = request.AuditHeadHash ?? GenesisPrevHash(request.Id);
         var eventHash = ComputeEventHash(request.Id, sequence, eventType, actorAadId,
             payloadJson, timestamp, previous);
-        _database.TeamsM365Audit.Add(new TeamsM365ApprovalAuditEntity
+        _database.M365Audit.Add(new TeamsM365ApprovalAuditEntity
         {
             Id = Guid.NewGuid(), RequestId = request.Id, Sequence = sequence, EventType = eventType,
             ActorAadId = actorAadId, PayloadJson = payloadJson, PrevHash = previous,
@@ -913,7 +912,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     private void MirrorAudit(TeamsM365ApprovalRequestEntity request, string action,
         string? actorAadId, object payload)
     {
-        _database.TeamsAuditLogs.Add(new TeamsAuditLogEntity
+        _database.Audit.Add(new TeamsAuditLogEntity
         {
             Id = Guid.NewGuid(),
             CaseId = null,
@@ -1023,12 +1022,12 @@ public sealed class M365ApprovalService : IM365ApprovalService
 
     private async Task<M365ApprovalRequestDto?> ToDtoAsync(Guid requestId, CancellationToken cancellationToken)
     {
-        var request = await _database.TeamsM365Requests.AsNoTracking()
+        var request = await _database.M365Requests.AsNoTracking()
             .SingleOrDefaultAsync(r => r.Id == requestId, cancellationToken);
         if (request is null) return null;
-        var stages = await _database.TeamsM365Stages.AsNoTracking()
+        var stages = await _database.M365Stages.AsNoTracking()
             .Where(s => s.RequestId == requestId).OrderBy(s => s.StageIndex).ToListAsync(cancellationToken);
-        var decisions = await _database.TeamsM365Decisions.AsNoTracking()
+        var decisions = await _database.M365Decisions.AsNoTracking()
             .Where(d => d.RequestId == requestId).ToListAsync(cancellationToken);
 
         var dto = new M365ApprovalRequestDto

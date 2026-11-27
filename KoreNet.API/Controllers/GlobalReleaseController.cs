@@ -16,6 +16,7 @@ using KoreNet.API.Models;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
+    [Authorize]
     [Route("api/global-release")]
     public partial class GlobalReleaseController : ControllerBase
     {
@@ -49,9 +50,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute")]
+        [Authorize(Policy = "KoreVaultWrite")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalReleaseResult>> ExecuteGlobalRelease(
             [FromBody] GlobalReleaseApiRequest request,
             CancellationToken ct)
@@ -94,8 +95,8 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
-        [AllowAnonymous]
-        public async Task<IActionResult> ExecuteGlobalReleaseAuto(CancellationToken ct = default)
+        [Authorize(Policy = "KoreVaultWrite")]
+                public async Task<IActionResult> ExecuteGlobalReleaseAuto(CancellationToken ct = default)
         {
             try
             {
@@ -132,9 +133,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("force-release")]
+        [Authorize(Policy = "KoreVaultWrite")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalForceReleaseResult>> ExecuteGlobalForceRelease(
             [FromBody] ReleaseForceApiRequest request,
             CancellationToken ct)
@@ -169,9 +170,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ledger-sync-merge")]
+        [Authorize(Policy = "KoreVaultWrite")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<LedgerSyncMergeResult>> ExecuteLedgerSyncMerge(
             [FromBody] LedgerSyncMergeApiRequest request,
             CancellationToken ct)
@@ -209,9 +210,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("ull-broadcast-override")]
+        [Authorize(Policy = "KoreVaultWrite")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<ULLBroadcastOverrideResult>> ExecuteULLBroadcastOverride(
             [FromBody] ULLBroadcastOverrideApiRequest request,
             CancellationToken ct)
@@ -250,7 +251,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("execute-all-lick-variants")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<ComprehensiveLickResult>> ExecuteAllLickVariants(
             [FromBody] LickVariantsApiRequest request,
             CancellationToken ct)

@@ -11,6 +11,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
 using global::Common.Fabric.Services;
+using global::Common.Fabric.Audit;
+using Fabric.Data.Data;
+using Fabric.Data.Entities;
+using KoreNet.API.Handlers;
+using KoreNet.API.Messaging;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace KoreNet.API.Controllers
 {
@@ -26,14 +33,31 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<TreasuryBookingController> _logger;
+        private readonly global::Common.Fabric.Services.ITreasuryBookingPostQueryService _bookingPostQuery;
+        private readonly FabricDbContext _context;
+        private readonly IAuditTrail _auditTrail;
+        private readonly ITransferHandler _transferHandler;
+        private readonly IEventPublisher _eventPublisher;
+
+        private const string BookingLedgerEntryType = "TREASURY_BOOKING_POST";
 
         public TreasuryBookingController(ILogger<TreasuryBookingController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            global::Common.Fabric.Services.ITreasuryBookingPostQueryService bookingPostQuery,
+            FabricDbContext context,
+            IAuditTrail auditTrail,
+            ITransferHandler transferHandler,
+            IEventPublisher eventPublisher)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
+            _bookingPostQuery = bookingPostQuery;
+            _context = context;
+            _auditTrail = auditTrail;
+            _transferHandler = transferHandler;
+            _eventPublisher = eventPublisher;
         }
         /// <summary>
         /// Execute treasury booking post query for visibility synchronization
@@ -47,15 +71,75 @@ namespace KoreNet.API.Controllers
             [FromBody] TreasuryBookingPostRequest request,
             CancellationToken ct = default)
         {
-            // Truthful blocked: no treasury booking/ledger posting service is wired into this API surface; the previous stub fabricated POSTED/SPENDABLE/credited ledger results.
-            return StatusCode(501, new
+            // W25: real dispatch to Common.Fabric TreasuryBookingPostQueryService
+            // (Dynamics post entry + posting to all configured ledger targets +
+            // message-bus trigger). Visibility claims stay UNVERIFIED — ledger
+            // posting is internal evidence, never beneficiary credit.
+            var mapped = new global::Common.Fabric.Services.TreasuryBookingPostRequest
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Treasury booking post query is not implemented on this surface.",
-                missingDependency = "Treasury booking ledger posting service (core ledger / booking store)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                KoreId = request.KoreId,
+                Uetr = request.Uetr,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                BeneficiaryName = request.BeneficiaryName,
+                BeneficiaryAccount = request.BeneficiaryAccount
+            };
+            try
+            {
+                var result = await _bookingPostQuery.TriggerPostQueryAsync(mapped, ct);
+
+                // Persist booking evidence to fabric_ledger_entries so booking
+                // status is queryable (GET /api/treasury/booking/{bookingId}).
+                // Persistence failure does not rewrite the posting outcome — it
+                // is surfaced honestly via BookingPersisted=false.
+                var persisted = await PersistBookingLedgerEntriesAsync(result, mapped, ct);
+
+                return Ok(new TreasuryBookingPostResult
+                {
+                    Success = result.Success,
+                    BookingId = result.PostId,
+                    KoreId = result.KoreId,
+                    Uetr = mapped.Uetr,
+                    Amount = mapped.Amount,
+                    Currency = mapped.Currency,
+                    BeneficiaryName = mapped.BeneficiaryName,
+                    BeneficiaryAccount = mapped.BeneficiaryAccount,
+                    PostingType = request.PostingType ?? "BENEFICIARY_LEDGER_POST_QUERY",
+                    LedgerResults = result.LedgerPostingResults.Select(p => new LedgerPostResult
+                    {
+                        LedgerName = p.LedgerTarget,
+                        Status = p.Status,
+                        PostedAt = p.PostedAt,
+                        TransactionHash = p.PostingHash ?? string.Empty,
+                        VisibilityState = "UNVERIFIED"
+                    }).ToList(),
+                    TotalLedgersPosted = result.LedgerPostingResults.Count(p => p.Success),
+                    VisibilityStatus = new TreasuryVisibilityStatus
+                    {
+                        ApoState = "UNVERIFIED",
+                        PortalVisibility = "UNVERIFIED",
+                        LedgerBalance = 0m,
+                        AvailableBalance = 0m,
+                        CreditedStatus = false,
+                        PostedStatus = result.Success,
+                        ReleasedStatus = false
+                    },
+                    PostedAt = result.CompletedAt == default ? result.StartedAt : result.CompletedAt,
+                    BookingPersisted = persisted
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Treasury booking post query failed for KoreId {KoreId}", request.KoreId);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    status = "UNAVAILABLE",
+                    error = $"Treasury booking post query could not be dispatched: {ex.Message}",
+                    missingDependency = "TreasuryBookingPostQuery backing store / message bus",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
         }
         /// <summary>
         /// Execute vault-to-account transfer for visibility
@@ -68,15 +152,130 @@ namespace KoreNet.API.Controllers
             [FromBody] VaultToAccountTransferRequest request,
             CancellationToken ct = default)
         {
-            // Truthful blocked: no treasury booking/ledger posting service is wired into this API surface; the previous stub fabricated POSTED/SPENDABLE/credited ledger results.
-            return StatusCode(501, new
+            // Real dispatch through the shared vault-to-bank transfer pipeline
+            // (ITransferHandler.ProcessVaultToBankTransferAsync): balance check,
+            // credit-line fallback, bank dispatch, DLT anchoring and settlement
+            // relay — the same path used by TransferController vault→bank calls.
+            if (request == null
+                || string.IsNullOrWhiteSpace(request.VaultId)
+                || string.IsNullOrWhiteSpace(request.AccountNumber)
+                || request.Amount <= 0
+                || decimal.Round(request.Amount, 2) != request.Amount
+                || string.IsNullOrWhiteSpace(request.Currency)
+                || request.Currency.Length != 3)
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Vault-to-account treasury transfer is not implemented on this surface.",
-                missingDependency = "Treasury booking ledger posting service (core ledger / booking store)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                return BadRequest(new
+                {
+                    success = false,
+                    status = "VALIDATION_FAILED",
+                    error = "VaultId, AccountNumber, a positive 2dp Amount and an ISO 4217 Currency are required."
+                });
+            }
+
+            var transferRequest = new KoreNet.API.Models.VaultToBankTransferRequest
+            {
+                VaultId = request.VaultId.Trim(),
+                BankAccountId = request.AccountNumber.Trim(),
+                Amount = request.Amount,
+                Currency = request.Currency.Trim().ToUpperInvariant(),
+                Reference = $"VAULT-TO-ACCOUNT-{DateTime.UtcNow:yyyyMMddHHmmss}",
+                Signers = Array.Empty<string>(),
+                BeneficiaryName = string.Empty
+            };
+
+            try
+            {
+                var result = await _transferHandler.ProcessVaultToBankTransferAsync(transferRequest);
+
+                if (!result.Success)
+                {
+                    await _auditTrail.LogAsync("TreasuryBooking.VaultToAccountTransfer.Failed", new
+                    {
+                        request.VaultId,
+                        request.AccountNumber,
+                        request.Amount,
+                        request.Currency,
+                        error = result.Error,
+                        timestamp = DateTime.UtcNow
+                    });
+
+                    return StatusCode(502, new
+                    {
+                        success = false,
+                        status = "DISPATCH_FAILED",
+                        error = string.IsNullOrWhiteSpace(result.Error)
+                            ? "Vault-to-account transfer dispatch failed."
+                            : result.Error,
+                        timestamp = DateTime.UtcNow
+                    });
+                }
+
+                await _auditTrail.LogAsync("TreasuryBooking.VaultToAccountTransfer.Completed", new
+                {
+                    request.VaultId,
+                    request.AccountNumber,
+                    request.Amount,
+                    request.Currency,
+                    result.TransferId,
+                    timestamp = DateTime.UtcNow
+                });
+
+                await _eventPublisher.PublishAsync("treasury.booking.vault-to-account.completed", new
+                {
+                    transferId = result.TransferId,
+                    vaultId = request.VaultId,
+                    accountNumber = request.AccountNumber,
+                    amount = request.Amount,
+                    currency = request.Currency,
+                    timestamp = DateTime.UtcNow
+                }, ct);
+
+                // Status is DISPATCHED, not COMPLETED: the transfer pipeline
+                // confirms dispatch to the settlement relay; beneficiary credit
+                // finality is evidenced separately and stays UNVERIFIED here.
+                return Ok(new VaultToAccountTransferResult
+                {
+                    Success = true,
+                    TransferId = result.TransferId,
+                    VaultId = request.VaultId,
+                    AccountNumber = request.AccountNumber,
+                    Amount = request.Amount,
+                    Currency = request.Currency,
+                    TransferType = "VAULT_TO_ACCOUNT",
+                    Status = "DISPATCHED",
+                    VisibilityStatus = new TreasuryVisibilityStatus
+                    {
+                        ApoState = "UNVERIFIED",
+                        PortalVisibility = "UNVERIFIED",
+                        LedgerBalance = 0m,
+                        AvailableBalance = 0m,
+                        CreditedStatus = false,
+                        PostedStatus = false,
+                        ReleasedStatus = false
+                    },
+                    TransactionHash = result.TransactionHash ?? result.BlockchainTxId ?? string.Empty,
+                    CompletedAt = DateTime.UtcNow
+                });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { success = false, status = "NOT_FOUND", error = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { success = false, status = "VALIDATION_FAILED", error = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Vault-to-account treasury transfer failed for vault {VaultId}", request.VaultId);
+                return StatusCode(503, new
+                {
+                    success = false,
+                    status = "UNAVAILABLE",
+                    error = $"Vault-to-account transfer could not be dispatched: {ex.Message}",
+                    timestamp = DateTime.UtcNow
+                });
+            }
         }
         /// <summary>
         /// Get treasury booking status
@@ -84,16 +283,51 @@ namespace KoreNet.API.Controllers
         [HttpGet("booking/{bookingId}")]
         [ProducesResponseType(typeof(TreasuryBookingStatus), 200)]
         [ProducesResponseType(404)]
-        public IActionResult GetBookingStatus(string bookingId)
+        public async Task<IActionResult> GetBookingStatus(string bookingId, CancellationToken ct = default)
         {
-            // Truthful blocked: no treasury booking/ledger posting service is wired into this API surface; the previous stub fabricated POSTED/SPENDABLE/credited ledger results.
-            return StatusCode(501, new
+            // Booking evidence is persisted to fabric_ledger_entries by
+            // ExecuteBookingPostQuery (EntryType=TREASURY_BOOKING_POST,
+            // Reference=bookingId). Aggregate those rows for an honest status.
+            var entries = await _context.FabricLedgerEntries.AsNoTracking()
+                .Where(e => e.EntryType == BookingLedgerEntryType && e.Reference == bookingId)
+                .OrderBy(e => e.CreatedAt)
+                .ToListAsync(ct);
+
+            if (entries.Count == 0)
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Treasury booking status lookup is not implemented on this surface.",
-                missingDependency = "Treasury booking ledger posting service (core ledger / booking store)",
-                timestamp = DateTime.UtcNow.ToString("O")
+                return NotFound(new
+                {
+                    success = false,
+                    status = "NOT_FOUND",
+                    error = $"No treasury booking found for bookingId '{bookingId}'.",
+                    timestamp = DateTime.UtcNow
+                });
+            }
+
+            var successCount = 0;
+            foreach (var entry in entries)
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(string.IsNullOrWhiteSpace(entry.MetadataJson) ? "{}" : entry.MetadataJson);
+                    if (doc.RootElement.TryGetProperty("success", out var s)
+                        && s.ValueKind == JsonValueKind.True)
+                    {
+                        successCount++;
+                    }
+                }
+                catch (JsonException) { /* malformed metadata counts as not-successful */ }
+            }
+
+            var allPosted = successCount == entries.Count;
+            return Ok(new TreasuryBookingStatus
+            {
+                BookingId = bookingId,
+                Status = allPosted ? "POSTED" : "PARTIAL",
+                VisibilityState = "UNVERIFIED",
+                PostedLedgers = successCount,
+                CreatedAt = entries.Min(e => e.CreatedAt),
+                CompletedAt = entries.Max(e => e.CreatedAt)
             });
         }
         /// <summary>
@@ -111,6 +345,77 @@ namespace KoreNet.API.Controllers
         {
             var hash = SHA256.HashData(Encoding.UTF8.GetBytes(input));
             return Convert.ToHexString(hash).ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// Persists one fabric_ledger_entries row per ledger posting result so the
+        /// booking is durable and its status is retrievable via GET booking/{id}.
+        /// Returns false (never throws) when persistence is unavailable.
+        /// </summary>
+        private async Task<bool> PersistBookingLedgerEntriesAsync(
+            global::Common.Fabric.Services.TreasuryBookingPostResult result,
+            global::Common.Fabric.Services.TreasuryBookingPostRequest request,
+            CancellationToken ct)
+        {
+            try
+            {
+                var postedAt = result.CompletedAt == default ? result.StartedAt : result.CompletedAt;
+                var correlationId = Guid.NewGuid();
+
+                foreach (var posting in result.LedgerPostingResults)
+                {
+                    var metadata = JsonSerializer.Serialize(new
+                    {
+                        koreId = result.KoreId,
+                        uetr = request.Uetr,
+                        ledgerTarget = posting.LedgerTarget,
+                        success = posting.Success,
+                        status = posting.Status,
+                        postedAt = posting.PostedAt == default ? postedAt : posting.PostedAt
+                    });
+
+                    var canonical = $"{result.PostId}|{posting.LedgerTarget}|{posting.Amount}|{posting.Currency}|{posting.PostingHash}";
+                    var payloadHash = ComputeHash(canonical);
+                    var ledgerHash = string.IsNullOrWhiteSpace(posting.PostingHash)
+                        ? payloadHash
+                        : posting.PostingHash[..Math.Min(64, posting.PostingHash.Length)];
+
+                    _context.FabricLedgerEntries.Add(new FabricLedgerEntryEntity
+                    {
+                        Id = Guid.NewGuid(),
+                        EntryId = $"TBPE-{result.PostId}-{posting.LedgerTarget}".Length > 100
+                            ? $"TBPE-{result.PostId}-{posting.LedgerTarget}"[..100]
+                            : $"TBPE-{result.PostId}-{posting.LedgerTarget}",
+                        EntryType = BookingLedgerEntryType,
+                        AccountId = posting.LedgerTarget,
+                        Amount = posting.Amount,
+                        Currency = posting.Currency,
+                        DebitAccount = "TREASURY_SETTLEMENT",
+                        CreditAccount = string.IsNullOrWhiteSpace(request.BeneficiaryAccount)
+                            ? "BENEFICIARY"
+                            : request.BeneficiaryAccount,
+                        Reference = result.PostId,
+                        Description = $"Treasury booking post {result.PostId} to {posting.LedgerTarget}: {posting.Status}",
+                        LedgerHash = ledgerHash,
+                        IdempotencyKey = $"treasury-booking:{result.PostId}:{posting.LedgerTarget}",
+                        PayloadHash = payloadHash,
+                        CorrelationId = correlationId,
+                        ExecutionMode = "SHADOW",
+                        MetadataJson = metadata,
+                        CreatedAt = posting.PostedAt == default ? postedAt : posting.PostedAt
+                    });
+                }
+
+                await _context.SaveChangesAsync(ct);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex,
+                    "Treasury booking {PostId} could not be persisted to fabric_ledger_entries",
+                    result.PostId);
+                return false;
+            }
         }
         /// <summary>
         /// Lick Authenticate.
@@ -270,6 +575,8 @@ namespace KoreNet.API.Controllers
         public int TotalLedgersPosted { get; set; }
         public TreasuryVisibilityStatus VisibilityStatus { get; set; }
         public DateTime PostedAt { get; set; }
+        /// <summary>True when the booking was durably persisted to fabric_ledger_entries.</summary>
+        public bool BookingPersisted { get; set; }
     }
 
     public class LedgerPostResult

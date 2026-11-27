@@ -140,8 +140,8 @@ agents:
   gtCode: GT-L0-CAPTAIN-BALTO-20260509-7E3D4C5B
   foundryUrl: https://build.nvidia.com/korenet/captain-balto
   credentials:
-    lickHmacKeyRef: agents/kore_agent_captain_balto/lick-hmac-key
-    azureClientIdRef: agents/kore_agent_captain_balto/azure-client-id
+    lickHmacKeyRef: agents/captain-balto/lick-hmac-key
+    azureClientIdRef: agents/captain-balto/azure-client-id
     jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
@@ -203,8 +203,8 @@ agents:
   gtCode: GT-L0-ETERNAL-DRAGON-20260509-E6F7A8B9
   foundryUrl: https://build.nvidia.com/korenet/eternal-dragon-kingdom
   credentials:
-    lickHmacKeyRef: agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key
-    azureClientIdRef: agents/kore_agent_eternal_dragon_kingdom/azure-client-id
+    lickHmacKeyRef: agents/eternal-dragon-kingdom/lick-hmac-key
+    azureClientIdRef: agents/eternal-dragon-kingdom/azure-client-id
     jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
@@ -603,8 +603,8 @@ agents:
   gtCode: GT-L0-LIVINCI-CODEX-20260509-C2D3E4F5
   foundryUrl: https://build.nvidia.com/korenet/livinci-codex
   credentials:
-    lickHmacKeyRef: agents/kore_agent_livinci/lick-hmac-key
-    azureClientIdRef: agents/kore_agent_livinci/azure-client-id
+    lickHmacKeyRef: agents/livinci-codex/lick-hmac-key
+    azureClientIdRef: agents/livinci-codex/azure-client-id
     jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
@@ -767,8 +767,8 @@ agents:
   gtCode: GT-L0-THE-COMMANDER-20260509-1F4D7E8A
   foundryUrl: https://build.nvidia.com/korenet/the-commander
   credentials:
-    lickHmacKeyRef: agents/kore_agent_the_commander/lick-hmac-key
-    azureClientIdRef: agents/kore_agent_the_commander/azure-client-id
+    lickHmacKeyRef: agents/the-commander/lick-hmac-key
+    azureClientIdRef: agents/the-commander/azure-client-id
     jwtAudience: korenet-fleet
   channels:
     githubCopilot: true

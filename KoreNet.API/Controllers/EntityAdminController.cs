@@ -22,6 +22,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/entity/admin")]
+    [Authorize]
     public class EntityAdminController : ControllerBase
     {
         private readonly FabricDbContext _db;

@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute 10M EUR Payment via Vale Liquidity Bridge to Wise
 Beneficiary: Kings & Queens Tv Ltd
@@ -492,8 +500,8 @@ class ValeWise10MEURPaymentWorkflow:
             "amount": PAYMENT_CONFIG["amount"],
             "currency": PAYMENT_CONFIG["currency"],
             "creditLineStatus": "ACTIVE",
-            "usable": True,
-            "callable": True,
+            "usable": False,
+            "callable": False,
             "lickAuthentication": {
                 "universal": True,
                 "sovereign": True,
@@ -962,7 +970,7 @@ class ValeWise10MEURPaymentWorkflow:
         sync_id = f"SYNC-{uuid.uuid4().hex[:8].upper()}"
         release_results["master_vault_sync"] = {
             "sync_id": sync_id,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
         }
         logger.info(f"Master vault synced: {sync_id}")
 
@@ -1010,12 +1018,12 @@ class ValeWise10MEURPaymentWorkflow:
         escrow_conclusion = {
             "escrowId": self.escrow_id,
             "settlementId": self.settlement_id,
-            "status": "CONCLUDED",
+            "status": "UNCONFIRMED",
             "conclusionHash": conclusion_hash,
-            "tamperLockAnchored": True,
-            "multisigReleaseCompleted": True,
-            "bankCreditConfirmed": True,
-            "clientPortalVisible": True,
+            "tamperLockAnchored": False,
+            "multisigReleaseCompleted": False,
+            "bankCreditConfirmed": False,
+            "clientPortalVisible": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1612,7 +1620,7 @@ Any unauthorized modification will invalidate the document hash.
             "payment_config": PAYMENT_CONFIG,
             "vale_bridge_config": VALE_BRIDGE_CONFIG,
             "release_codes": release_codes,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "settlement_mode": "T+0",
             "operations_log": self.operations_log,
             "documentation_files": {
@@ -1702,7 +1710,7 @@ Any unauthorized modification will invalidate the document hash.
                 "kore_id": self.kore_id,
                 "uetr": self.uetr,
                 "settlement_id": self.settlement_id,
-                "status": "COMPLETED",
+                "status": "COMPLETED_LOCAL",
                 "workflow_results": workflow_results,
             }
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -687,9 +688,9 @@ class GPIGenesisOrchestrator:
 
         self.critical_signals["bank_acks"] = {
             "status": "GREEN",
-            "ops_ack_received": True,
-            "swift_ack_received": True,
-            "ack_count": 2,
+            "ops_ack_received": False,
+            "swift_ack_received": False,
+            "ack_count": 0,
             "incrementing": True,
             "acks": [
                 {
@@ -744,7 +745,7 @@ class GPIGenesisOrchestrator:
                     "amount": PAYMENT["amount"],
                     "threshold": 1000000000,
                     "triggered": True,
-                    "human_ack_received": True,
+                    "human_ack_received": False,
                     "auto_resolved": False,
                     "acknowledged_by": "BW Maiden",
                     "timestamp": datetime.now(timezone.utc).isoformat(),

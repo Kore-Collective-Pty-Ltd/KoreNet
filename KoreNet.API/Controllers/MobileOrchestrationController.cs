@@ -8,9 +8,7 @@ using KoreNet.API.Services;
 using KoreNet.API.Models;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// </summary>
 [ApiController]
@@ -23,7 +21,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IUnifiedMobileOrchestrationService _orchestrationService;
     private readonly IAuditTrail _auditTrail;
-
     public MobileOrchestrationController(
         IUnifiedMobileOrchestrationService orchestrationService,
         IAuditTrail auditTrail,
@@ -49,9 +46,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
             currency = request.Currency,
             timestamp = System.DateTime.UtcNow
         });
-
         var response = await _orchestrationService.ExecuteE2EPaymentAsync(request, ct);
-
         return Ok(response);
     }
     /// <summary>
@@ -68,9 +63,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
             blockchain = request.Blockchain,
             timestamp = System.DateTime.UtcNow
         });
-
         var response = await _orchestrationService.ExecuteEscrowLockAsync(request, ct);
-
         return Ok(response);
     }
     /// <summary>
@@ -87,9 +80,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
             blockchain = request.Blockchain,
             timestamp = System.DateTime.UtcNow
         });
-
         var response = await _orchestrationService.ExecuteEscrowReleaseAsync(request, ct);
-
         return Ok(response);
     }
     /// <summary>
@@ -104,9 +95,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
             koreId = request.KoreId,
             timestamp = System.DateTime.UtcNow
         });
-
         var response = await _orchestrationService.ExecuteKIPResyncAsync(request, ct);
-
         return Ok(response);
     }
     /// <summary>
@@ -124,9 +113,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
             toAddress = request.ToAddress,
             timestamp = System.DateTime.UtcNow
         });
-
         var response = await _orchestrationService.ExecuteBlockchainTransferAsync(request, ct);
-
         return Ok(response);
     }
     /// <summary>
@@ -137,7 +124,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
         CancellationToken ct = default)
     {
         var response = await _orchestrationService.GetOrchestrationStatusAsync(orchestrationId, ct);
-
         return Ok(response);
     }
     /// <summary>
@@ -147,7 +133,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     public async Task<IActionResult> GetHealth(CancellationToken ct = default)
     {
         var response = await _orchestrationService.GetHealthAsync(ct);
-
         return Ok(response);
     }
     /// <summary>
@@ -169,7 +154,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "MobileOrchestration", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "MobileOrchestration");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -259,5 +244,4 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }

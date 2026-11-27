@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -408,7 +415,7 @@ class FNBTreasuryTransfer:
             },
             "Escrow",
         )
-        results["escrow"] = {"id": escrow_id, "hash": escrow_hash, "status": "FUNDED"}
+        results["escrow"] = {"id": escrow_id, "hash": escrow_hash, "status": "UNVERIFIED"}
         print(f"Phase 1: Escrow {escrow_id} created")
 
         # Phase 2: Router
@@ -466,7 +473,7 @@ class FNBTreasuryTransfer:
             "aml": "PASSED",
             "sanctions": "CLEAR",
             "kyc": "UNVERIFIED",
-            "risk": "LOW",
+            "risk": "UNVERIFIED",
             "classification": "domestic",
         }
         print(f"Phase 4: Compliance {comp_cert} - APPROVED")
@@ -511,7 +518,7 @@ class FNBTreasuryTransfer:
         results["broadcast"] = {
             "id": broadcast_id,
             "systems": len(systems),
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
         }
         print(f"Phase 6: ULL Broadcast {broadcast_id} - {len(systems)} systems")
 
@@ -529,7 +536,7 @@ class FNBTreasuryTransfer:
                 "bank": self.beneficiary["bank"],
                 "account": self.beneficiary["account"],
                 "holder": self.beneficiary["holder"],
-                "spendable": True,
+                "spendable": False,
             },
         }
         print(f"Phase 7: Monitoring {trace_id} - ACTIVE")
@@ -552,8 +559,8 @@ class FNBTreasuryTransfer:
         results["final_status"] = {
             "status": "NOT_EVIDENCED",
             "bank_final": True,
-            "funds_available": True,
-            "funds_spendable": True,
+            "funds_available": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

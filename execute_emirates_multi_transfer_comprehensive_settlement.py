@@ -571,7 +571,7 @@ raise RuntimeError(
 # "operation": "auto_final_settlement",
 # "available_balance": data["amount"],
 # "currency": data["currency"],
-# "spendable": True,
+# "spendable": False,
 # "settlement_complete": True,
 # "settlement_finalized": True,
 # "auto_settlement": True,

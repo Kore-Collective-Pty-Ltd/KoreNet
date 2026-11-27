@@ -18,6 +18,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/global-restriction-revocation")]
+    [Authorize]
     public partial class GlobalRestrictionRevocationController : ControllerBase
     {
         private readonly IGlobalRestrictionRevocationOrchestrator _orchestrator;
@@ -52,7 +53,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("execute")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<GlobalRevocationResult>> ExecuteGlobalRevocation(
             [FromBody] GlobalRestrictionRevocationApiRequest request,
             CancellationToken ct)
@@ -101,7 +101,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
-        [AllowAnonymous]
         public async Task<IActionResult> ExecuteGlobalRevocationAuto(CancellationToken ct = default)
         {
             try
@@ -150,7 +149,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("blanket-revocation/{restrictionType}")]
         [Consumes(MediaTypeNames.Application.Json)]
         [Produces(MediaTypeNames.Application.Json)]
-        [AllowAnonymous]
         public async Task<ActionResult<BlanketRevocationResult>> ExecuteBlanketRevocation(
             string restrictionType,
             [FromBody] BlanketRevocationApiRequest request,

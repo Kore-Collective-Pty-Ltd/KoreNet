@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1360,7 +1361,7 @@ class GlobalApexSovereignAccountOrchestrator:
                 "jurisdiction": engine["jurisdiction"],
                 "effective_date": engine["effective_date"],
                 "status": "ACTIVE",
-                "compliance_score": 100.0,
+                "compliance_score": "UNVERIFIED",
             }
             results["engine_states"].append(state)
             results["orchestrated"] += 1
@@ -1737,7 +1738,7 @@ class GlobalApexSovereignAccountOrchestrator:
             notarization = self.generate_four_signatory_notarization()
 
             # Complete execution
-            self.result.status = "COMPLETED"
+            self.result.status = "COMPLETED_LOCAL"
             self.result.end_time = datetime.now(timezone.utc).isoformat()
             start_dt = datetime.fromisoformat(
                 self.result.start_time.replace("Z", "+00:00")
@@ -1995,7 +1996,7 @@ def main():
     result = orchestrator.execute_complete_workflow()
 
     # Return exit code based on status
-    return 0 if result.status == "COMPLETED" else 1
+    return 0 if result.status in ("COMPLETED", "COMPLETED_LOCAL") else 1
 
 
 if __name__ == "__main__":

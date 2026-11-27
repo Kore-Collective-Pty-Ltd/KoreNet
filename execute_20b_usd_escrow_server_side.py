@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Server-side Execution for 20B USD Escrow Transfers - Marjorie Bingham
 - 20B USD to Bank of China dedicated escrow account
@@ -298,7 +309,7 @@ API_ENDPOINTS = [
     "https://api.korenet.vip",
 ]
 
-WISE_API_TOKEN = os.getenv("WISE_API", "ace68b08-01ed-4878-9240-28b34bea2092")
+WISE_API_TOKEN = os.environ["WISE_API"]
 WISE_PROFILE_ID = os.getenv("WISE_PROFILEID", "Infinitepowersystemsllc")
 
 BANK_OF_CHINA_ESCROW = {
@@ -644,13 +655,13 @@ def generate_45_day_transaction_history_ledger(investec_transfer_id):
                 "currency": "USD",
                 "description": "20B USD Nostro Escrow Deposit for Marjorie Bingham",
                 "reference": f"INVESTEC-NOSTRO-MARJORIE-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "settlement": "T+0",
             }
         ],
         "compliance_verification": {
-            "aml_status": "VERIFIED",
-            "kyc_status": "VERIFIED",
+            "aml_status": "UNVERIFIED",
+            "kyc_status": "UNVERIFIED",
             "sanctions_check": "CLEAR",
             "regulatory_compliance": ["SARB", "FATF", "BASEL_III"],
             "verification_date": end_date.isoformat(),
@@ -712,7 +723,7 @@ def generate_certified_ledger_documentation(
                 "amount": 20000000000.0,
                 "currency": "USD",
                 "purpose": "Escrow Deposit for Marjorie Bingham Operations",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "transfer_id": investec_transfer_id,
@@ -720,7 +731,7 @@ def generate_certified_ledger_documentation(
                 "amount": 20000000000.0,
                 "currency": "USD",
                 "purpose": "Nostro Escrow for Attorney Trust Operations",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
         ],
         "transaction_history": transaction_history,

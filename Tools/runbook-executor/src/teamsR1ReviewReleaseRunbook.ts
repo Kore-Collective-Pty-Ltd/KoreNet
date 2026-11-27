@@ -3,7 +3,7 @@ import { promisify } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { Client } from 'pg';
+import { Client } from './sqlFacade';
 import { z } from 'zod';
 import { hashApprovalParameters } from './approvalEnvelope';
 
@@ -32,8 +32,8 @@ export const teamsR1ReviewReleaseSchema = z.object({
   service: snapshot, bot: snapshot,
   serviceImage: image('korenet/teams-integration'), botImage: image('korenet-msteams'),
   serviceRollbackImage: image('korenet/teams-integration'), botRollbackImage: image('korenet-msteams'),
-  expectedDatabaseHost: z.string().regex(/^[a-z0-9-]+\.postgres\.database\.azure\.com$/),
-  expectedDatabaseName: z.literal('korenet_fabric'), migrationSha256: digest, backupEvidenceSha256: digest,
+  expectedDatabaseHost: z.string().regex(/^[a-z0-9-]+\.database\.windows\.net$/),
+  expectedDatabaseName: z.literal('KoreNetProd'), migrationSha256: digest, backupEvidenceSha256: digest,
   authenticationConfigurationSha256: digest, configuration,
   execute: z.boolean().default(false),
   executionIntentObject: z.object({ runbookId: z.literal(TEAMS_R1_REVIEW_RELEASE_RUNBOOK_ID),
@@ -68,16 +68,16 @@ const defaults: TeamsReleaseDependencies = {
     catch { throw new Error('Teams release Kubernetes operation failed; output withheld'); }
   },
   readArtifact: kind => readFile(kind === 'backup' ? '/mnt/teams-review-release/backup.json'
-    : path.join(process.env['REPO_ROOT'] ?? '/app', 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql'), 'utf8'),
+    : path.join(process.env['REPO_ROOT'] ?? '/app', 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.mssql.sql'), 'utf8'),
   database: (role, expectedHost) => {
     const raw = process.env[role === 'migration' ? 'TEAMS_RELEASE_MIGRATION_DATABASE_URL' : 'TEAMS_RELEASE_APPLICATION_DATABASE_URL'];
     if (!raw) throw new Error('Teams release database credential projection is missing');
     let url: URL;
     try { url = new URL(raw); } catch { throw new Error('Invalid Teams release database projection'); }
-    if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== expectedHost
-        || url.pathname !== '/korenet_fabric' || url.hash || !url.username || url.search)
+    if (!['mssql:', 'sqlserver:'].includes(url.protocol) || url.hostname !== expectedHost
+        || url.pathname !== '/KoreNetProd' || url.hash || !url.username || url.search)
       throw new Error('Database credential projection does not match approved host/database or contains unsupported options');
-    return new Client({ host: url.hostname, port: Number(url.port || '5432'), database: 'korenet_fabric',
+    return new Client({ host: url.hostname, port: Number(url.port || '1433'), database: 'KoreNetProd',
       user: decodeURIComponent(url.username), password: decodeURIComponent(url.password), ssl: { rejectUnauthorized: true },
       connectionTimeoutMillis: 10000, statement_timeout: 120000, query_timeout: 130000 });
   },
@@ -140,47 +140,56 @@ async function servesRollbackDigest(dependencies: TeamsReleaseDependencies, depl
   });
 }
 async function checkDatabase(database: ReleaseDatabase, parameters: Parameters, migrated: boolean) {
-  const identity = (await database.query('SELECT current_database() AS database, (SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()) AS tls')).rows[0];
+  const identity = (await database.query('SELECT DB_NAME() AS database, encrypt_option AS tls FROM sys.dm_exec_connections WHERE session_id = @@SPID')).rows[0];
   if (identity?.['database'] !== parameters.expectedDatabaseName || identity?.['tls'] !== true) throw new Error('Database identity/TLS verification failed');
-  const schema = (await database.query(`SELECT to_regclass('teams.teams_approval') IS NOT NULL AS approvals,
-    to_regclass('teams.teams_case') IS NOT NULL AS cases, to_regclass('teams.teams_approval_decision') IS NOT NULL AS decisions,
-    to_regclass('teams.teams_audit_log') IS NOT NULL AS audit,
-    to_regclass('teams.teams_approval_outbox') IS NOT NULL AS outbox,
-    to_regclass('teams.teams_card_nonce') IS NOT NULL AS nonces`)).rows[0];
+  const schema = (await database.query(`SELECT CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_approval', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS approvals,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_case', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS cases,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_approval_decision', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS decisions,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_audit_log', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS audit,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_approval_outbox', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS outbox,
+    CONVERT(bit, CASE WHEN OBJECT_ID(N'teams.teams_card_nonce', 'U') IS NOT NULL THEN 1 ELSE 0 END) AS nonces`)).rows[0];
   if (!schema || ['approvals', 'cases', 'decisions', 'audit', ...(migrated ? ['outbox', 'nonces'] : [])]
     .some(key => schema[key] !== true)) throw new Error('Required Teams schema is absent');
   await database.query(`SELECT a.id, a.case_id, a.action_name, a.action_hash, a.context_json,
     a.correlation_id, a.required_groups, a.status, a.expires_at, d.approval_id, d.actor_aad_id,
     d.actor_group, d.decision, c.correlation_id, l.id, l.payload_json, l.success
-    FROM teams.teams_approval a, teams.teams_approval_decision d, teams.teams_case c, teams.teams_audit_log l LIMIT 0`);
-  const duplicates = (await database.query(`SELECT EXISTS(SELECT 1 FROM teams.teams_case WHERE correlation_id IS NOT NULL GROUP BY correlation_id HAVING count(*)>1)
+    FROM teams.teams_approval a, teams.teams_approval_decision d, teams.teams_case c, teams.teams_audit_log l WHERE 1 = 0`);
+  const duplicates = (await database.query(`SELECT CAST(CASE WHEN
+    EXISTS(SELECT 1 FROM teams.teams_case WHERE correlation_id IS NOT NULL GROUP BY correlation_id HAVING count(*)>1)
     OR EXISTS(SELECT 1 FROM teams.teams_approval GROUP BY action_hash HAVING count(*)>1)
-    OR EXISTS(SELECT 1 FROM teams.teams_approval_decision GROUP BY approval_id,lower(actor_aad_id) HAVING count(*)>1)
-    OR EXISTS(SELECT 1 FROM teams.teams_approval_decision GROUP BY approval_id,lower(actor_group) HAVING count(*)>1) AS duplicates`)).rows[0];
+    OR EXISTS(SELECT 1 FROM teams.teams_approval_decision GROUP BY approval_id,LOWER(actor_aad_id) HAVING count(*)>1)
+    OR EXISTS(SELECT 1 FROM teams.teams_approval_decision GROUP BY approval_id,LOWER(actor_group) HAVING count(*)>1)
+    THEN 1 ELSE 0 END AS bit) AS duplicates`)).rows[0];
   if (duplicates?.['duplicates'] !== false) throw new Error('Teams uniqueness preflight failed');
   if (migrated) {
     await database.query(`SELECT o.id, o.correlation_id, o.event_type, o.is_error, o.created_at,
       o.next_attempt_at, o.bus_delivered, o.teams_delivered, o.attempts, o.last_error,
-      n.nonce_sha256, n.expires_at FROM teams.teams_approval_outbox o, teams.teams_card_nonce n LIMIT 0`);
+      n.nonce_sha256, n.expires_at FROM teams.teams_approval_outbox o, teams.teams_card_nonce n WHERE 1 = 0`);
     const expected = [
-      { name: 'UX_teams_case_correlation_id', table_name: 'teams_case', keys: ['correlation_id'], predicate: '(correlation_id IS NOT NULL)' },
-      { name: 'UX_teams_approval_action_hash', table_name: 'teams_approval', keys: ['action_hash'], predicate: null },
+      { name: 'UX_teams_case_correlation_id', table_name: 'teams_case', keys: 'correlation_id', predicate: '[correlation_id] IS NOT NULL' },
+      { name: 'UX_teams_approval_action_hash', table_name: 'teams_approval', keys: 'action_hash', predicate: null },
       { name: 'UX_teams_approval_decision_actor_normalized', table_name: 'teams_approval_decision',
-        keys: ['approval_id', 'lower(actor_aad_id::text)'], predicate: null },
+        keys: 'approval_id,actor_aad_id_norm', predicate: null },
       { name: 'UX_teams_approval_decision_group_normalized', table_name: 'teams_approval_decision',
-        keys: ['approval_id', 'lower(actor_group::text)'], predicate: null },
+        keys: 'approval_id,actor_group_norm', predicate: null },
     ];
-    const indexes = (await database.query(`SELECT c.relname AS name, t.relname AS table_name,
-      ARRAY(SELECT pg_get_indexdef(i.indexrelid, position, true)
-        FROM generate_series(1, i.indnkeyatts) AS position ORDER BY position) AS keys,
-      pg_get_expr(i.indpred, i.indrelid) AS predicate
-      FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_class t ON t.oid=i.indrelid
-      JOIN pg_namespace n ON n.oid=t.relnamespace
-      WHERE n.nspname='teams' AND i.indisvalid AND i.indisready AND i.indisunique
-      AND i.indnatts=i.indnkeyatts AND c.relname = ANY($1::text[])`, [expected.map(index => index.name)])).rows;
+    const indexes = (await database.query(`SELECT i.name AS name, t.name AS table_name,
+      STUFF((SELECT ',' + c.name FROM sys.index_columns ic
+        JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+        WHERE ic.object_id = i.object_id AND ic.index_id = i.index_id AND ic.is_included_column = 0
+        ORDER BY ic.key_ordinal FOR XML PATH('')), 1, 1, '') AS keys,
+      i.filter_definition AS predicate
+      FROM sys.indexes i JOIN sys.tables t ON t.object_id = i.object_id
+      JOIN sys.schemas s ON s.schema_id = t.schema_id
+      WHERE s.name = 'teams' AND i.is_unique = 1 AND i.is_hypothetical = 0 AND i.is_disabled = 0
+      AND i.name IN (SELECT LTRIM(RTRIM(value)) FROM STRING_SPLIT(@p1, ','))`, [expected.map(index => index.name).join(',')])).rows;
+    const normalizePredicate = (value: unknown) => {
+      if (value === null || value === undefined) return null;
+      return String(value).replace(/^\((.*)\)$/s, '$1').trim();
+    };
     if (indexes.length !== expected.length || expected.some(index => !indexes.some(actual =>
       actual['name'] === index.name && actual['table_name'] === index.table_name
-      && JSON.stringify(actual['keys']) === JSON.stringify(index.keys) && actual['predicate'] === index.predicate)))
+      && actual['keys'] === index.keys && normalizePredicate(actual['predicate']) === index.predicate)))
       throw new Error('Teams unique index definitions are missing or incompatible');
   }
 }
@@ -199,7 +208,7 @@ export async function dispatchTeamsR1ReviewRelease(correlationId: string, confir
   if (sha256(migration) !== parameters.migrationSha256) throw new Error('Migration checksum mismatch');
   const backupText = await dependencies.readArtifact('backup');
   if (sha256(backupText) !== parameters.backupEvidenceSha256) throw new Error('Backup evidence checksum mismatch');
-  const backup = z.object({ database: z.literal('korenet_fabric'), host: z.string(), restoreVerified: z.literal(true),
+  const backup = z.object({ database: z.literal('KoreNetProd'), host: z.string(), restoreVerified: z.literal(true),
     verifiedAtUtc: z.string().datetime(), sourceSha: z.string(), evidenceId: z.string().min(1) }).strict().parse(JSON.parse(backupText));
   const age = dependencies.now().getTime() - Date.parse(backup.verifiedAtUtc);
   if (backup.host !== parameters.expectedDatabaseHost || backup.sourceSha !== parameters.sourceSha || age < 0 || age > 86400000)
@@ -244,11 +253,27 @@ export async function dispatchTeamsR1ReviewRelease(correlationId: string, confir
       await application.connect();
       await application.query('BEGIN READ ONLY');
       await checkDatabase(application, parameters, true);
-      const access = (await application.query(`SELECT bool_and(has_table_privilege(current_user, table_name, 'SELECT')
-        AND has_table_privilege(current_user, table_name, 'INSERT') AND has_table_privilege(current_user, table_name, 'UPDATE'))
-        AND has_table_privilege(current_user, 'teams.teams_card_nonce', 'DELETE') AS writable
-        FROM unnest(ARRAY['teams.teams_approval','teams.teams_approval_decision','teams.teams_case','teams.teams_audit_log',
-        'teams.teams_approval_outbox','teams.teams_card_nonce']) AS table_name`)).rows[0];
+      const access = (await application.query(`SELECT CAST(CASE WHEN
+        HAS_PERMS_BY_NAME('teams.teams_approval','OBJECT','SELECT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_approval','OBJECT','INSERT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_approval','OBJECT','UPDATE') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_approval_decision','OBJECT','SELECT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_approval_decision','OBJECT','INSERT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_approval_decision','OBJECT','UPDATE') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_case','OBJECT','SELECT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_case','OBJECT','INSERT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_case','OBJECT','UPDATE') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_audit_log','OBJECT','SELECT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_audit_log','OBJECT','INSERT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_audit_log','OBJECT','UPDATE') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_approval_outbox','OBJECT','SELECT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_approval_outbox','OBJECT','INSERT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_approval_outbox','OBJECT','UPDATE') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_card_nonce','OBJECT','SELECT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_card_nonce','OBJECT','INSERT') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_card_nonce','OBJECT','UPDATE') = 1
+        AND HAS_PERMS_BY_NAME('teams.teams_card_nonce','OBJECT','DELETE') = 1
+        THEN 1 ELSE 0 END AS bit) AS writable`)).rows[0];
       if (access?.['writable'] !== true) throw new Error('Application role lacks required table privileges');
       await application.query('ROLLBACK');
     } finally { await application.end(); }
@@ -270,7 +295,7 @@ export async function dispatchTeamsR1ReviewRelease(correlationId: string, confir
     return { status: 'COMPLETED', exitCode: 0, stderrTail: '', stdoutTail: JSON.stringify({
       correlationId, migrationCommitted, targets, deploymentVerified: true, interactiveAcceptanceVerified: false,
       paymentSubmitted: false, r1Activated: false }) };
-  } catch {
+  } catch (cause) {
     let rollbackFailed = false;
     for (const changed of applied.reverse()) {
       try {
@@ -291,6 +316,6 @@ export async function dispatchTeamsR1ReviewRelease(correlationId: string, confir
         if (!healthy(restored) || hashApprovalParameters(restored.spec.template) !== hashApprovalParameters(original.spec.template)) throw new Error('Rollback not verified');
       } catch { rollbackFailed = true; }
     }
-    throw new Error(`Teams review release failed; stage=${stage}; migrationCommitted=${migrationCommitted}; rollbackFailed=${rollbackFailed}; schema retained; inspect correlated evidence`);
+    throw new Error(`Teams review release failed; stage=${stage}; migrationCommitted=${migrationCommitted}; rollbackFailed=${rollbackFailed}; schema retained; inspect correlated evidence [cause: ${cause instanceof Error ? cause.message : String(cause)}]`);
   } finally { await database.end(); }
 }

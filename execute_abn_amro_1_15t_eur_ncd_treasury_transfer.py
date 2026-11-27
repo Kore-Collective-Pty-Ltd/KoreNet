@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -687,11 +689,11 @@ def broadcast_to_ull_and_all_systems_with_apo():
             "acknowledgment": f"ACK-{system}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": broadcast_timestamp.isoformat(),
             "apoVisibility": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
-                "spendable": True,
-                "globalVisibility": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
+                "spendable": False,
+                "globalVisibility": False,
             },
         }
 
@@ -752,7 +754,7 @@ def execute_escrow_settlement_smart_contract():
         "escrowContractId": f"ESC-ABN-NCD-{uuid.uuid4().hex[:12].upper()}",
         "contractType": "ESCROW_SETTLEMENT",
         "recon": {
-            "status": "RECONCILED",
+            "status": "UNVERIFIED",
             "reconId": f"RECON-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": execution_timestamp.isoformat(),
         },

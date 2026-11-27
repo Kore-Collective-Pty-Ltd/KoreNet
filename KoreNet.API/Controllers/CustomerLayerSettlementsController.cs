@@ -10,13 +10,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Data.SqlClient;
-
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// Customer-account visible layer settlements feed for portal.korenet.cloud.
-    /// Serves SPENDABLE / FULLY_VISIBLE rows promoted via omega777 eternal visibility lift.
+    /// Serves the omega777 visibility registry — W24: fail-safe labels only
+    /// (apoPipeline ends NOT_EVIDENCED; no SPENDABLE claim is asserted).
     ///
     /// Source of truth is the live settlement ledger (SQL Server settlement_transactions).
     /// The on-disk visibility registry is only used as a resilience fallback when the
@@ -27,12 +28,12 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public class CustomerLayerSettlementsController : ControllerBase
     {
-        private const string ApoPipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE";
+        // W24: fail-safe endpoint label — the pipeline's spendable rung is
+        // NOT_EVIDENCED until rail/ledger evidence exists.
+        private const string ApoPipeline = "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED";
         private const string SovereignProfile = "OMEGA_ULTRA omega777 godmode eternal";
-
         private readonly ILogger<CustomerLayerSettlementsController> _logger;
         private readonly IConfiguration _config;
-
         public CustomerLayerSettlementsController(
             ILogger<CustomerLayerSettlementsController> logger,
             IConfiguration config)
@@ -40,7 +41,6 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _config = config;
         }
-
         [HttpGet("/api/v1/settlements")]
         [HttpGet("/settlements")]
         public async Task<IActionResult> GetCustomerLayerSettlements(CancellationToken ct = default)
@@ -52,22 +52,20 @@ namespace KoreNet.API.Controllers
                 return Ok(new
                 {
                     success = true,
-                    source = "sqlserver-live",
+                    source = "db-live",
                     live = true,
                     count = liveSettlements!.Count,
                     settlements = liveSettlements,
                     apoPipeline = ApoPipeline,
                     sovereignProfile = SovereignProfile,
-                    customerLayer = "VISIBLE",
+                    customerLayer = "NOT_EVIDENCED",
                     timestamp = DateTime.UtcNow,
                 });
             }
-
             // 2. Fallback to on-disk visibility registry (cache only). Clearly flagged.
             _logger.LogWarning(
                 "Live settlement ledger unavailable ({Error}); falling back to visibility registry (non-authoritative).",
                 liveError);
-
             var path = ResolveRegistryPath();
             if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path))
             {
@@ -85,7 +83,6 @@ namespace KoreNet.API.Controllers
                     timestamp = DateTime.UtcNow,
                 });
             }
-
             try
             {
                 var json = await System.IO.File.ReadAllTextAsync(path, ct);
@@ -94,7 +91,6 @@ namespace KoreNet.API.Controllers
                 var settlements = root.TryGetProperty("settlements", out var arr)
                     ? JsonSerializer.Deserialize<List<Dictionary<string, object>>>(arr.GetRawText())
                     : new List<Dictionary<string, object>>();
-
                 return Ok(new
                 {
                     success = true,
@@ -106,7 +102,7 @@ namespace KoreNet.API.Controllers
                     ledgerError = liveError,
                     apoPipeline = ApoPipeline,
                     sovereignProfile = SovereignProfile,
-                    customerLayer = "VISIBLE",
+                    customerLayer = "NOT_EVIDENCED",
                     timestamp = DateTime.UtcNow,
                 });
             }
@@ -116,7 +112,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { success = false, error = "registry_read_failed" });
             }
         }
-
         /// <summary>
         /// Reads the customer-visible settlement rows from the live SQL Server ledger.
         /// Returns (false, null, reason) when the database is not configured or unreachable
@@ -126,21 +121,18 @@ namespace KoreNet.API.Controllers
         {
             var cs = _config.GetConnectionString("Default")
                 ?? _config["ConnectionStrings:Default"]
-                ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                 ?? Environment.GetEnvironmentVariable("DATABASE_URL");
-
             if (string.IsNullOrWhiteSpace(cs))
                 return (false, null, "ledger_connection_not_configured");
-
             try
             {
-                await using var conn = new SqlConnection(cs);
+                await using var conn = KoreDb.CreateResolved(cs);
                 await conn.OpenAsync(ct);
-
                 // Customer-visible layer = settlements promoted to a spendable/visible state.
                 // Columns mirror the proven KoreNetToolsController query against the same table.
                 const string sql = """
-                    SELECT id,
+                    SELECT TOP 1000 id,
                            corridor,
                            amount,
                            currency,
@@ -152,15 +144,12 @@ namespace KoreNet.API.Controllers
                     FROM settlement_transactions
                     WHERE settlement_status IN ('completed','posted','POSTED','SPENDABLE','FULLY_VISIBLE','VISIBLE')
                     ORDER BY COALESCE(completed_at, created_at) DESC
-                    LIMIT 1000
                     """;
-
                 var rows = await conn.QueryAsync(new CommandDefinition(sql, cancellationToken: ct, commandTimeout: 30));
                 var settlements = rows
                     .Select(r => (Dictionary<string, object>)((IDictionary<string, object>)r)
                         .ToDictionary(kv => kv.Key, kv => kv.Value))
                     .ToList();
-
                 return (true, settlements, null);
             }
             catch (Exception ex)
@@ -169,7 +158,6 @@ namespace KoreNet.API.Controllers
                 return (false, null, $"ledger_unavailable: {ex.GetType().Name}");
             }
         }
-
         private static string ResolveRegistryPath()
         {
             var candidates = new[]
@@ -179,13 +167,11 @@ namespace KoreNet.API.Controllers
                 Path.Combine(AppContext.BaseDirectory, "config", "portal", "visibility_settlements.json"),
                 Path.Combine(Directory.GetCurrentDirectory(), "config", "portal", "visibility_settlements.json"),
             };
-
             foreach (var candidate in candidates)
             {
                 if (!string.IsNullOrWhiteSpace(candidate) && System.IO.File.Exists(candidate))
                     return candidate;
             }
-
             return string.Empty;
         }
     }

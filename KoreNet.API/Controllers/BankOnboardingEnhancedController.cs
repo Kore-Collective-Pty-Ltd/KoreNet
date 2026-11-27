@@ -18,6 +18,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/onboard/enhanced")]
+    [Authorize]
     public class BankOnboardingEnhancedController : ControllerBase
     {
         private readonly FabricDbContext _db;

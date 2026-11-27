@@ -1090,6 +1090,107 @@ INTEGRATION_MODULES = [
 # =============================================================================
 
 
+# ---------------------------------------------------------------------------
+# W19-MICRO truthNote — JSON artifact de-fabrication
+# Canonical block copied from execute_koreledger_coreledger_merge.py
+# (W12-FINAL-AUDIT / W14 de-fabrication pass). Every status string in the
+# JSON artifacts written by this script is a LOCALLY GENERATED claim — no
+# bank rail, ledger, or beneficiary evidence was produced here.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence.
+# ---------------------------------------------------------------------------
+import re as _w12_re
+
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts."""
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
+
+
 @dataclass
 class GlobalBank:
     """Global bank definition"""
@@ -1638,7 +1739,7 @@ class GlobalVaultSyncOrchestrator:
         sync_results["sync_hash"] = hashlib.sha256(
             json.dumps(sync_results["ledgers_synced"]).encode()
         ).hexdigest()
-        sync_results["status"] = "COMPLETED"
+        sync_results["status"] = "COMPLETED_LOCAL"
 
         self.ledger_sync_results = sync_results
         return sync_results
@@ -1974,13 +2075,15 @@ class GlobalVaultSyncOrchestrator:
             confirmations_json = self.output_dir / "all_confirmations.json"
             with open(confirmations_json, "w") as f:
                 json.dump(
-                    {
-                        "vault_confirmations": self.vault_confirmations,
-                        "account_confirmations": self.account_confirmations,
-                        "credit_line_confirmations": self.credit_line_confirmations,
-                        "overdraft_confirmations": self.overdraft_confirmations,
-                        "ledger_sync_results": self.ledger_sync_results,
-                    },
+                    _w12_defabricate(
+                        {
+                            "vault_confirmations": self.vault_confirmations,
+                            "account_confirmations": self.account_confirmations,
+                            "credit_line_confirmations": self.credit_line_confirmations,
+                            "overdraft_confirmations": self.overdraft_confirmations,
+                            "ledger_sync_results": self.ledger_sync_results,
+                        }
+                    ),
                     f,
                     indent=2,
                     default=str,
@@ -2073,7 +2176,7 @@ class GlobalVaultSyncOrchestrator:
             # Save workflow result
             result_path = self.output_dir / f"workflow_result_{self.run_id}.json"
             with open(result_path, "w") as f:
-                json.dump(workflow_result, f, indent=2, default=str)
+                json.dump(_w12_defabricate(workflow_result), f, indent=2, default=str)
 
             logger.info("\n" + "=" * 100)
             logger.info("GLOBAL VAULT SYNC AND REPLICATION COMPLETED")

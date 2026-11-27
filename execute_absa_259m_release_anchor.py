@@ -11,6 +11,14 @@ Workflow:
   5. LICK seal on anchor record
   6. Emit release anchor confirmation JSON
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- the APO-state completion log asserted SPENDABLE with
+# no evidence; relabelled NOT_EVIDENCED (the dispatched APO-finalize call is
+# an instructed target, and written artifacts already pass _w12_defabricate).
+# truthNote: asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import hashlib
 import hmac
@@ -629,7 +637,7 @@ def main() -> int:
     logger.info("RELEASE ANCHOR COMPLETE")
     logger.info("Anchor Hash : %s", anchor_hash)
     logger.info("LICK Seal   : %s", lick_seal)
-    logger.info("APO State   : SPENDABLE")
+    logger.info("APO State   : NOT_EVIDENCED (instructed target: SPENDABLE)")
     logger.info("Fund Loc    : %s (%s)", BENEFICIARY_NAME, BENEFICIARY_ACC)
     logger.info("Output      : %s", out_file)
     logger.info("=" * 80)

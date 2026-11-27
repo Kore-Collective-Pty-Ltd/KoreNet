@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -404,14 +405,19 @@ FNB_OPENBANKING_URL = os.getenv(
     "FNB_OPENBANKING_URL", "https://api.korenet.cloud/api/v1/fnb"
 )
 FNB_BANKING_CONNECTOR_URL = f"{API_BASE_URL}/api/v1/banking-connector/fnb"
-_JWT_SECRET_PRODUCTION = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET_PRODUCTION = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv(
     "KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET_PRODUCTION)
 )
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
-_LICK_HMAC_PRODUCTION = "KoreVault-HMAC-Key-2024-Production"
+_LICK_HMAC_PRODUCTION = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not _LICK_HMAC_PRODUCTION:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET) env var is required — "
+        "no hardcoded LICK fallback permitted (W26)."
+    )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET",
     os.getenv("KORE_LICK_HMAC_KEY", _LICK_HMAC_PRODUCTION),
@@ -1017,7 +1023,7 @@ def generate_all_uv_acknowledgments() -> List[Dict[str, Any]]:
             {
                 "variant": variant,
                 "ack_id": ack_id,
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP_ISO,
             }
         )

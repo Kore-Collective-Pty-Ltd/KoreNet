@@ -11,7 +11,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("internal")]
-[AllowAnonymous]
+[Authorize(Policy = "ServiceCaller")]
 public class InternalFabricController : ControllerBase
 {
     private readonly ILogger<InternalFabricController> _logger;

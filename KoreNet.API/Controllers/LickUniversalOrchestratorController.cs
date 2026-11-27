@@ -17,6 +17,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/lick/universal")]
+    [Authorize]
     public partial class LickUniversalOrchestratorController : ControllerBase
     {
         private readonly ILickUniversalOrchestrator _orchestrator;

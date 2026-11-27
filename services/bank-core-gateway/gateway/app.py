@@ -112,7 +112,7 @@ async def _posting_history(vault_id: str, epoch: str | None = None):
     async with httpx.AsyncClient(timeout=30.0) as client:
         resp = await client.get(
             f"{POSTING_BASE}/api/posting/history",
-            params={"vaultId": vault_id, "epochId": epoch},
+            params={"vaultId": vault_id, "epochId": epoch, "limit": 1000},
         )
         if resp.status_code != 200:
             return []
@@ -211,6 +211,13 @@ async def execute_posting(connector_id: str, request: Request):
         "balanceAfter": body.get("balanceAfter"),
         "auditHash": body.get("auditHash"),
         "lickSignature": body.get("lickSignature"),
+        # Governance: a connector post is an internal KoreNet vault entry only.
+        # It is NOT a bank-side settlement and must never be presented as one.
+        "settlementClass": "CONNECTOR_LEDGER_ONLY",
+        "bankConfirmed": False,
+        "railDispatch": "NOT_DISPATCHED",
+        "railNote": "No instruction was sent to the institution's core banking or payment rail. "
+                    "Bank-side credit requires the institution's own credentials/rail.",
     }
 
 
@@ -253,11 +260,13 @@ async def ledger_state(connector_id: str, request: Request):
         return _err(404, f"Account '{account_id or '(none)'}' not provisioned on connector '{connector_id}'",
                     rejectReason="ACCOUNT_NOT_PROVISIONED")
     entries = await _posting_history(vault)
-    balance = entries[-1]["balanceAfter"] if entries else 0
+    balance = entries[0]["balanceAfter"] if entries else 0
     return {
         "success": True, "accountId": account_id, "vaultId": vault,
         "availableBalance": balance, "ledgerBalance": balance,
         "currency": r.get("currency") or "USD",
+        "settlementClass": "CONNECTOR_LEDGER_ONLY",
+        "bankConfirmed": False,
         "asOfUtc": datetime.now(timezone.utc).isoformat(),
         "postingCount": len(entries),
     }
@@ -336,8 +345,8 @@ async def nostro(connector_id: str, request: Request):
     if not inst:
         return _err(404, f"Connector '{connector_id}' not found")
     entries = await _posting_history(inst["tenantVaultId"])
-    closing = entries[-1]["balanceAfter"] if entries else 0
-    opening = entries[0]["balanceBefore"] if entries else 0
+    closing = entries[0]["balanceAfter"] if entries else 0
+    opening = entries[-1]["balanceBefore"] if entries else 0
     credits = sum(e["amount"] for e in entries if e.get("type") == 1)
     debits = sum(e["amount"] for e in entries if e.get("type") == 0)
     return {
@@ -348,7 +357,7 @@ async def nostro(connector_id: str, request: Request):
         "movements": [{"movementId": e.get("postingId"), "amount": e.get("amount"),
                        "direction": "CREDIT" if e.get("type") == 1 else "DEBIT",
                        "valueDate": e.get("postedAtUtc"), "reference": e.get("externalReference")}
-                      for e in entries[-100:]],
+                      for e in entries[:100]],
     }
 
 

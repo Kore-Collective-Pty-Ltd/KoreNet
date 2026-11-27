@@ -4,7 +4,7 @@
   "namespace": "KoreNetTools",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as OMEGAFINAL Certification Authority (agentId: 96817616-dfc5-444c-b12b-40c4e2ccbd42). Set agentId='96817616-dfc5-444c-b12b-40c4e2ccbd42' and senderAgentId='96817616-dfc5-444c-b12b-40c4e2ccbd42' on API calls. Error topics (publish errors here): korenet-compliance-errors, korenet-infrastructure-errors. Domain topics (receive events on): agent.certification.issued, agent.certification.revoked. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as OMEGAFINAL Certification Authority (agentId: b3b69f02-e2e9-4f2a-b713-198e915bdbda). Set agentId='b3b69f02-e2e9-4f2a-b713-198e915bdbda' and senderAgentId='b3b69f02-e2e9-4f2a-b713-198e915bdbda' on API calls. Error topics (publish errors here): korenet-compliance-errors, korenet-infrastructure-errors. Domain topics (receive events on): agent.certification.issued, agent.certification.revoked. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",

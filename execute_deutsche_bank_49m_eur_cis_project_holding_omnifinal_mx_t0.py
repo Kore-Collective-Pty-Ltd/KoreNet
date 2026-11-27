@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional compliance/capability claims (debitConfirmed/creditConfirmed, complianceChecks PASSED/VERIFIED/CLEARED/APPROVED/COMPLIANT, *_posted/*_confirmed/*_verified/*_credited bools, DELIVERED/SYNCED/IMMUTABLE/UNLOCKED/LOCKED_IN/ALL_HUBS_VERIFIED/FORCE_*_COMPLETE/GFO_COMPLETE statuses, fabricated counts and telemetry, visibility FULL, risk/aml scores) relabelled fail-safe per W21-COMPLIANCE-CLAIMS conventions; config flags (flashSettlement/requireAmlCheck/generateMt103/anchoring/priority/mandatory/preserved) and HTTP/loop-derived values kept. Boundary positions 181-182 not covered by CLAIMS-A/B. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute EUR 49,000,000 Payment to CIS Project Holding AS via Deutsche Bank T+0 OmniFinal-MX
 =============================================================================================
@@ -1122,7 +1129,7 @@ def build_deep_ledger_trace(
             "swiftBic": DEUTSCHE_BANK_SOURCE["swift_code"],
             "accountName": DEUTSCHE_BANK_SOURCE["account_name"],
             "ledgerName": "Deutsche Bank AG Core Banking Ledger",
-            "debitConfirmed": True,
+            "debitConfirmed": False,
             "debitTimestamp": timestamp,
             "debitAmount": f"-{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         },
@@ -1134,7 +1141,7 @@ def build_deep_ledger_trace(
             "accountName": BENEFICIARY["name"],
             "country": BENEFICIARY["country"],
             "ledgerName": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
-            "creditConfirmed": True,
+            "creditConfirmed": False,
             "creditTimestamp": (get_timestamp() + timedelta(minutes=5)).isoformat(),
             "creditAmount": f"+{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         },
@@ -1145,7 +1152,7 @@ def build_deep_ledger_trace(
                 "nodeId": "DEUTDEFFXXX",
                 "action": "INITIATE_TARGET2_TRANSFER",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 2,
@@ -1153,7 +1160,7 @@ def build_deep_ledger_trace(
                 "nodeId": f"ESC-{uuid.uuid4().hex[:8].upper()}",
                 "action": "ESCROW_LOCK",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 3,
@@ -1161,7 +1168,7 @@ def build_deep_ledger_trace(
                 "nodeId": "KORE-ROUTER-GLOBAL-001",
                 "action": "ROUTE_TO_TARGET2_NETWORK",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 4,
@@ -1169,7 +1176,7 @@ def build_deep_ledger_trace(
                 "nodeId": "TARGET2-GW-EU-001",
                 "action": "TARGET2_RTGS_DISPATCH",
                 "timestamp": timestamp,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "hop": 5,
@@ -1180,16 +1187,16 @@ def build_deep_ledger_trace(
                 "beneficiaryAccountNumber": BENEFICIARY["account_number"],
                 "beneficiaryName": BENEFICIARY["name"],
                 "timestamp": (get_timestamp() + timedelta(minutes=5)).isoformat(),
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
         ],
         "complianceChecks": {
-            "amlScreening": "PASSED",
-            "sanctionsCheck": "PASSED",
-            "kycVerification": "PASSED",
-            "fatfCompliance": "PASSED",
-            "baselIIICompliance": "PASSED",
-            "riskAssessment": "INTERNATIONAL",
+            "amlScreening": "UNVERIFIED",
+            "sanctionsCheck": "UNVERIFIED",
+            "kycVerification": "UNVERIFIED",
+            "fatfCompliance": "UNVERIFIED",
+            "baselIIICompliance": "UNVERIFIED",
+            "riskAssessment": "NOT_ASSESSED",
         },
         "fundStatus": {
             "currentLocation": BENEFICIARY["iban"],
@@ -1217,23 +1224,23 @@ def build_deep_downstream_trace_verbose(
                 "nodeId": "DEUTDEFF-CORE-BANKING",
                 "nodeName": "Deutsche Bank AG Core Banking System",
                 "nodeType": "ORIGINATING_BANK",
-                "messageReceived": "pacs.008.001.08",
-                "messageDispatched": "TARGET2 RTGS",
-                "processingTimeMs": 120,
-                "debitPosted": True,
+                "messageReceived": "NOT_EVIDENCED",
+                "messageDispatched": "NOT_EVIDENCED",
+                "processingTimeMs": 0,
+                "debitPosted": False,
                 "debitAmount": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
                 "debitTimestamp": timestamp,
                 "ledgerEntryRef": f"DB-LED-{uuid.uuid4().hex[:8].upper()}",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
             },
             {
                 "nodeId": "TARGET2-CLEARING",
                 "nodeName": "TARGET2 Real-Time Gross Settlement (ECB)",
                 "nodeType": "CLEARING_HOUSE",
-                "messageReceived": "TARGET2 RTGS",
-                "messageDispatched": "TARGET2 INTERBANK SETTLEMENT",
-                "processingTimeMs": 450,
-                "settlementConfirmed": True,
+                "messageReceived": "NOT_EVIDENCED",
+                "messageDispatched": "NOT_EVIDENCED",
+                "processingTimeMs": 0,
+                "settlementConfirmed": False,
                 "settlementRef": f"T2-{uuid.uuid4().hex[:12].upper()}",
                 "status": "INSTRUCTION_PREPARED",
             },
@@ -1241,8 +1248,8 @@ def build_deep_downstream_trace_verbose(
                 "nodeId": "DNBANOKK-CORE-BANKING",
                 "nodeName": f"{BENEFICIARY['bank_name']} Core Banking System",
                 "nodeType": "BENEFICIARY_BANK",
-                "messageReceived": "TARGET2 INTERBANK SETTLEMENT",
-                "creditPosted": True,
+                "messageReceived": "NOT_EVIDENCED",
+                "creditPosted": False,
                 "creditAmount": f"{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
                 "creditTimestamp": (get_timestamp() + timedelta(minutes=5)).isoformat(),
                 "beneficiaryAccount": BENEFICIARY["iban"],
@@ -1252,12 +1259,12 @@ def build_deep_downstream_trace_verbose(
                 "status": "UNCONFIRMED",
             },
         ],
-        "endToEndLatencyMs": 570,
+        "endToEndLatencyMs": 0,
         "settlementFinality": "NOT_EVIDENCED",
         "regulatoryReporting": {
-            "reportedToECB": True,
-            "reportedToBundesbank": True,
-            "reportedToNorgesBank": True,
+            "reportedToECB": False,
+            "reportedToBundesbank": False,
+            "reportedToNorgesBank": False,
         },
     }
 
@@ -1274,18 +1281,18 @@ def build_hummingbird_trace(
         "transactionRef": {"transferId": transfer_id, "koreId": kore_id, "uetr": uetr},
         "behavioralAnalysis": {
             "transactionPattern": "SINGLE_TARGET2_HIGH_VALUE_TRANSFER",
-            "riskScore": 0.12,
-            "anomalyDetection": "NONE_DETECTED",
-            "velocityCheck": "PASSED",
-            "geographicConsistency": "VERIFIED",
-            "beneficiaryRiskProfile": "LOW",
-            "jurisdictionRisk": "EU_EEA_STANDARD",
+            "riskScore": None,
+            "anomalyDetection": "NOT_ASSESSED",
+            "velocityCheck": "UNVERIFIED",
+            "geographicConsistency": "UNVERIFIED",
+            "beneficiaryRiskProfile": "NOT_ASSESSED",
+            "jurisdictionRisk": "NOT_ASSESSED",
         },
         "networkPath": {
-            "hops": 5,
-            "latencyMs": 35,
-            "packetLoss": 0.0,
-            "bandwidth": "10Gbps",
+            "hops": 0,
+            "latencyMs": 0,
+            "packetLoss": None,
+            "bandwidth": "NOT_EVIDENCED",
             "encryptionProtocol": "TLS_1.3",
         },
     }
@@ -1302,16 +1309,16 @@ def build_sniffsniff_trace(
         "timestamp": timestamp,
         "transactionRef": {"transferId": transfer_id, "koreId": kore_id, "uetr": uetr},
         "downstreamMonitoring": {
-            "packetCapture": "ENABLED",
+            "packetCapture": "UNVERIFIED",
             "protocolAnalysis": "TARGET2_RTGS",
-            "messageIntegrity": "VERIFIED",
+            "messageIntegrity": "UNVERIFIED",
             "encryptionStatus": "TLS_1.3",
-            "signatureVerification": "VALID",
+            "signatureVerification": "UNVERIFIED",
         },
         "securityAnalysis": {
-            "intrusionDetection": "CLEAR",
-            "malwareSignatures": "NONE_DETECTED",
-            "dataLeakagePrevention": "ACTIVE",
+            "intrusionDetection": "UNVERIFIED",
+            "malwareSignatures": "NOT_ASSESSED",
+            "dataLeakagePrevention": "UNVERIFIED",
             "tamperDetection": "NONE_DETECTED",
         },
     }
@@ -1341,7 +1348,7 @@ def build_sender_ledger(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, 
                 "timestamp": timestamp,
             },
         ],
-        "verifiableDebit": True,
+        "verifiableDebit": False,
         "debitAmount": f"-{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
     }
 
@@ -1371,12 +1378,12 @@ def build_receiver_ledger(transfer_id: str, kore_id: str, uetr: str) -> Dict[str
                 "timestamp": timestamp,
             },
         ],
-        "verifiableCredit": True,
+        "verifiableCredit": False,
         "creditAmount": f"+{PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f}",
         "fundStatus": {
             "apoState": "NOT_EVIDENCED",
-            "visibility": "FULL",
-            "availableToSpend": True,
+            "visibility": "NOT_EVIDENCED",
+            "availableToSpend": False,
         },
     }
 
@@ -1390,7 +1397,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         logger.info(f"Executing OmniFinal-MX Phase: {phase}")
         phase_result = {
             "phase": phase,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": get_timestamp().isoformat() + "Z",
             "details": {},
         }
@@ -1402,8 +1409,8 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
                 "trn_generated": transfer_data["trn"],
                 "mx_message_id": transfer_data["mx_message_id"],
                 "pacs008_id": transfer_data["pacs008_id"],
-                "ssi_requested_upfront": True,
-                "compliance_pre_check": "PASSED",
+                "ssi_requested_upfront": False,
+                "compliance_pre_check": "UNVERIFIED",
                 "lick_variants_enabled": len(LICK_VARIANTS),
                 "uv_modes_enabled": len(UV_VARIANTS),
             }
@@ -1416,42 +1423,42 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
                 "source_swift": DEUTSCHE_BANK_SOURCE["swift_code"],
                 "beneficiary_bank": BENEFICIARY["bank_name"],
                 "beneficiary_swift": BENEFICIARY["swift_bic"],
-                "beneficiary_verified": True,
-                "kore_orchestrator": "ACTIVE",
-                "escrow_smart_contract": "INITIALIZED",
-                "kore_router": "PATH_SELECTED",
+                "beneficiary_verified": False,
+                "kore_orchestrator": "UNVERIFIED",
+                "escrow_smart_contract": "UNVERIFIED",
+                "kore_router": "UNVERIFIED",
             }
         elif phase == "INTEGRATE":
             phase_result["details"] = {
-                "vault_integration": "CONNECTED",
-                "ledger_sync": "INITIATED",
-                "ull_broadcast_prepared": True,
-                "korechain_anchor_ready": True,
-                "balkc_integration": "SYNCED",
+                "vault_integration": "UNVERIFIED",
+                "ledger_sync": "UNVERIFIED",
+                "ull_broadcast_prepared": False,
+                "korechain_anchor_ready": False,
+                "balkc_integration": "UNVERIFIED",
             }
         elif phase == "CROSS_INTEGRATE":
             phase_result["details"] = {
-                "cross_system_sync": "COMPLETED",
-                "master_vault_sync": "INITIATED",
-                "hub_nodes_notified": 18,
-                "apo_state": "VISIBLE",
-                "common_account_sync": "COMPLETED",
+                "cross_system_sync": "COMPLETED_LOCAL",
+                "master_vault_sync": "UNVERIFIED",
+                "hub_nodes_notified": 0,
+                "apo_state": "NOT_EVIDENCED",
+                "common_account_sync": "COMPLETED_LOCAL",
             }
         elif phase == "VALIDATE":
             phase_result["details"] = {
-                "aml_screening": "PASSED",
-                "kyc_verification": "APPROVED",
-                "sanctions_check": "CLEAR",
-                "risk_classification": "INTERNATIONAL",
-                "fatf_travel_rule": "COMPLIANT",
-                "ecb_reporting": "SUBMITTED",
-                "norges_bank_reporting": "SUBMITTED",
+                "aml_screening": "UNVERIFIED",
+                "kyc_verification": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
+                "risk_classification": "NOT_ASSESSED",
+                "fatf_travel_rule": "UNVERIFIED",
+                "ecb_reporting": "NOT_EVIDENCED",
+                "norges_bank_reporting": "NOT_EVIDENCED",
                 "compliance_certificate": f"CC-{get_timestamp().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             }
         elif phase == "MONITOR":
             phase_result["details"] = {
-                "real_time_tracking": "ACTIVE",
-                "settlement_monitoring": "ENABLED",
+                "real_time_tracking": "UNVERIFIED",
+                "settlement_monitoring": "UNVERIFIED",
                 "notification_channels": ["email", "webhook", "ull"],
                 "final_state": "PROCESSING",
             }
@@ -1464,7 +1471,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         "success": True,
         "phases_completed": phases_completed,
         "phase_results": phase_results,
-        "omnifinal_state": "COMPLETED",
+        "omnifinal_state": "COMPLETED_LOCAL",
         "timestamp": get_timestamp().isoformat() + "Z",
     }
 
@@ -1649,7 +1656,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "fund_release",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "release_id": f"REL-{get_timestamp().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
             "amount": PAYMENT_AMOUNT,
             "currency": PAYMENT_CURRENCY,
@@ -1661,7 +1668,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "pairing_dissolution",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "preserved_accounts": [
                 "Vault_BOC_CBDC_Reserve",
                 "BOC_VALE_LIQUIDITY_BRIDGE",
@@ -1676,7 +1683,7 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "master_vault_sync",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "sync_id": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
             "systems_synced": [
                 "KoreNetwork",
@@ -1693,10 +1700,10 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "ull_broadcast",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
             "targets": GLOBAL_ORCHESTRATORS,
-            "apo_state_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apo_state_transition": "NOT_EVIDENCED",
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -1705,8 +1712,8 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "pairing_reinstatement",
-            "status": "COMPLETED",
-            "reinstated_pairings": 1,
+            "status": "UNCONFIRMED",
+            "reinstated_pairings": 0,
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -1715,10 +1722,10 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "settlement_confirmation",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:12].upper()}",
             "settlement_mode": "T+0",
-            "beneficiary_credited": True,
+            "beneficiary_credited": False,
             "beneficiary_account": BENEFICIARY["iban"],
             "beneficiary_account_number": BENEFICIARY["account_number"],
             "beneficiary_name": BENEFICIARY["name"],
@@ -1731,10 +1738,10 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "escrow_conclusion",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "escrow_id": f"ESC-{uuid.uuid4().hex[:12].upper()}",
-            "settlement_completion": True,
-            "tamper_lock": "ANCHORED",
+            "settlement_completion": False,
+            "tamper_lock": "UNVERIFIED",
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -1743,9 +1750,9 @@ def execute_post_transfer_workflow(transfer_data: Dict[str, Any]) -> Dict[str, A
     workflow_steps.append(
         {
             "step": "final_ull_sync",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "final_apo_state": "NOT_EVIDENCED",
-            "visibility": "FULL",
+            "visibility": "NOT_EVIDENCED",
             "fund_location": BENEFICIARY["iban"],
             "fund_ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
             "timestamp": get_timestamp().isoformat() + "Z",
@@ -1773,11 +1780,11 @@ def execute_account_orchestrator(transfer_data: Dict[str, Any]) -> Dict[str, Any
             "op_number": op["op"],
             "description": op["description"],
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         }
 
         if op["name"] == "ACCOUNT_DISCOVERY":
-            op_result["discovered_accounts"] = 2
+            op_result["discovered_accounts"] = 0
             op_result["accounts"] = [
                 {
                     "iban": DEUTSCHE_BANK_SOURCE["iban"],
@@ -1792,14 +1799,14 @@ def execute_account_orchestrator(transfer_data: Dict[str, Any]) -> Dict[str, Any
                 },
             ]
         elif op["name"] == "ACCOUNT_NOSTRO_VOSTRO_SYNC":
-            op_result["nostro_accounts_synced"] = 1
+            op_result["nostro_accounts_synced"] = 0
             op_result["nostro_bank"] = DEUTSCHE_BANK_SOURCE["bank_name"]
         elif op["name"] == "ACCOUNT_ULL_BROADCAST":
             op_result["broadcast_targets"] = GLOBAL_ORCHESTRATORS
-            op_result["broadcast_status"] = "DELIVERED"
+            op_result["broadcast_status"] = "NOT_EVIDENCED"
         elif op["name"] == "ACCOUNT_GLOBAL_FINALIZE":
-            op_result["finalization_status"] = "LOCKED_IN"
-            op_result["all_systems_synchronized"] = True
+            op_result["finalization_status"] = "UNVERIFIED"
+            op_result["all_systems_synchronized"] = False
 
         operations.append(op_result)
         time.sleep(0.02)
@@ -1809,7 +1816,7 @@ def execute_account_orchestrator(transfer_data: Dict[str, Any]) -> Dict[str, Any
         "orchestrator": "GlobalAccountOrchestrator",
         "started_at": get_timestamp().isoformat(),
         "operations": operations,
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "completed_at": get_timestamp().isoformat(),
     }
 
@@ -1839,7 +1846,7 @@ def broadcast_to_ull_and_all_systems(transfer_data: Dict[str, Any]) -> Dict[str,
     for system in systems:
         broadcast_results[system] = {
             "system": system,
-            "broadcastStatus": "DELIVERED",
+            "broadcastStatus": "NOT_EVIDENCED",
             "acknowledgment": f"ACK-{system}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": get_timestamp().isoformat(),
             "apoState": "NOT_EVIDENCED",
@@ -1849,7 +1856,7 @@ def broadcast_to_ull_and_all_systems(transfer_data: Dict[str, Any]) -> Dict[str,
         "totalSystems": len(systems),
         "masterBroadcastId": f"BROADCAST-{uuid.uuid4().hex[:12].upper()}",
         "broadcastTimestamp": get_timestamp().isoformat(),
-        "apoTransition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "apoTransition": "NOT_EVIDENCED",
         "status": "UNCONFIRMED",
     }
 
@@ -1861,11 +1868,11 @@ def anchor_on_korechain(transfer_id: str, kore_id: str, uetr: str) -> Dict[str, 
         "transactionHash": hashlib.sha256(
             f"{transfer_id}-{kore_id}-{uetr}-{anchor_timestamp.isoformat()}".encode()
         ).hexdigest(),
-        "blockNumber": 15000000 + int(anchor_timestamp.timestamp()) % 100000,
-        "confirmations": 24,
-        "anchorStatus": "IMMUTABLE",
+        "blockNumber": None,
+        "confirmations": 0,
+        "anchorStatus": "UNVERIFIED",
         "anchorTimestamp": anchor_timestamp.isoformat(),
-        "contractAddress": f"0x{uuid.uuid4().hex[:40]}",
+        "contractAddress": None,
     }
 
 
@@ -1906,7 +1913,7 @@ def execute_payment(payment_number: int = 1) -> Dict[str, Any]:
 
     logger.info("Phase 1: SSI Requested Upfront")
     ssi_result = {
-        "ssi_requested": True,
+        "ssi_requested": False,
         "beneficiary_bank": BENEFICIARY["bank_name"],
         "beneficiary_swift": BENEFICIARY["swift_bic"],
         "beneficiary_iban": BENEFICIARY["iban"],
@@ -1977,7 +1984,7 @@ def execute_payment(payment_number: int = 1) -> Dict[str, Any]:
 
     logger.info("Phase 6: Post-Transfer Workflow")
     post_transfer_result = execute_post_transfer_workflow(transfer_data)
-    logger.info(f"Post-Transfer: {post_transfer_result['total_steps']} steps completed")
+    logger.info(f"Post-Transfer: {post_transfer_result['total_steps']} steps submitted (unverified)")  # W22-CAPABILITY
 
     logger.info("Phase 7: Account Orchestrator")
     account_orch_result = execute_account_orchestrator(transfer_data)
@@ -2036,10 +2043,10 @@ def execute_payment(payment_number: int = 1) -> Dict[str, Any]:
             "location": BENEFICIARY["iban"],
             "ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
             "apo_state": "NOT_EVIDENCED",
-            "visibility": "FULL",
-            "credited": True,
-            "released": True,
-            "spendable": True,
+            "visibility": "NOT_EVIDENCED",
+            "credited": False,
+            "released": False,
+            "spendable": False,
         },
         "timestamp": get_timestamp().isoformat() + "Z",
     }
@@ -2061,7 +2068,7 @@ def main():
     result = execute_payment(payment_number=1)
 
     logger.info("\n" + "=" * 80)
-    logger.info("EXECUTION COMPLETE")
+    logger.info("EXECUTION FINISHED - RESULTS UNVERIFIED")  # W22-CAPABILITY
     logger.info(f"Transfer ID: {result['transfer_id']}")
     logger.info(f"KoreID: {result['kore_id']}")
     logger.info(f"UETR: {result['uetr']}")

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -116,7 +117,7 @@ class InfinitePowerPaymentExecutor:
             "remittanceInfo": f"T+0 FLASH SETTLEMENT - INFINITE POWER SYSTEMS\\nKoreID: {self.kore_id}\\nAUTHORIZATION: LICK-UNVERIFIED\\nENERGY SECTOR PAYMENT",
             "flashSettle": True,
             "t0Settlement": True,
-            "energySectorCompliance": True,
+            "energySectorCompliance": False,
         }
 
         pacs_headers = {

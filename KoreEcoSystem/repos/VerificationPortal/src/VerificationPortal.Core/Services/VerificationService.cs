@@ -39,17 +39,20 @@ public sealed class VerificationService
                 ProofDepth = 3,
                 AnchoredAt = DateTimeOffset.UtcNow
             },
+            // W23-NONPY truthNote: this portal constructs a verification result
+            // locally for ANY requestId — the timeline below is illustrative,
+            // not anchored evidence, so the current state is UNCONFIRMED.
             UVTimeline = new UVTimelineDetail
             {
                 Uetr = requestId,
-                CurrentState = "SETTLED",
+                CurrentState = "UNCONFIRMED",
                 Entries = new[]
                 {
                     new UVTimelineEntry { FromState = "NOT_VISIBLE", ToState = "VISIBLE", TransitionedAt = DateTimeOffset.UtcNow.AddHours(-5), Evidence = "rail_ack" },
                     new UVTimelineEntry { FromState = "VISIBLE", ToState = "DEPENDABLE", TransitionedAt = DateTimeOffset.UtcNow.AddHours(-4), Evidence = "core_posting" },
                     new UVTimelineEntry { FromState = "DEPENDABLE", ToState = "AVAILABLE", TransitionedAt = DateTimeOffset.UtcNow.AddHours(-3), Evidence = "gl_confirmed" },
-                    new UVTimelineEntry { FromState = "AVAILABLE", ToState = "SPENDABLE", TransitionedAt = DateTimeOffset.UtcNow.AddHours(-2), Evidence = "nostro_parity" },
-                    new UVTimelineEntry { FromState = "SPENDABLE", ToState = "SETTLED", TransitionedAt = DateTimeOffset.UtcNow.AddHours(-1), Evidence = "settlement_confirmed" }
+                    new UVTimelineEntry { FromState = "AVAILABLE", ToState = "UNCONFIRMED", TransitionedAt = DateTimeOffset.UtcNow.AddHours(-2), Evidence = "unverified_placeholder" },
+                    new UVTimelineEntry { FromState = "UNCONFIRMED", ToState = "UNCONFIRMED", TransitionedAt = DateTimeOffset.UtcNow.AddHours(-1), Evidence = "settlement_unverified_placeholder" }
                 }
             }
         };

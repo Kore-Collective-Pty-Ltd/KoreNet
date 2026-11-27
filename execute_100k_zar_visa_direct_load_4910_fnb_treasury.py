@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -383,7 +385,7 @@ def generate_uv_verifications(vault_id):
         data = f"{mode}:{vault_id}:{ts}"
         verifications[mode] = {
             "verification_hash": hashlib.sha256(data.encode()).hexdigest(),
-            "verified": True,
+            "verified": False,
             "timestamp": ts,
         }
     return verifications
@@ -1640,7 +1642,7 @@ class VisaDirectLoadExecutor:
         )
         ull_data = [["#", "System", "Status"]]
         for i, target in enumerate(ULL_BROADCAST_TARGETS, 1):
-            ull_data.append([str(i), target, "DELIVERED"])
+            ull_data.append([str(i), target, "UNVERIFIED"])
         elements.append(
             self._build_standard_table(ull_data, [pw * 0.08, pw * 0.52, pw * 0.4])
         )
@@ -1711,7 +1713,7 @@ class VisaDirectLoadExecutor:
             "vault_sync": {
                 "source": TRANSACTION_CONFIG["source"]["vault_id"],
                 "master": "MASTER-VAULT-KORENET",
-                "status": "MERGED",
+                "status": "UNVERIFIED",
             },
             "ull_broadcast": {t: "UNVERIFIED" for t in ULL_BROADCAST_TARGETS},
             "compliance": {
@@ -1802,7 +1804,7 @@ class VisaDirectLoadExecutor:
             "gfo_tail_operations": len(TAIL_OPERATIONS),
             "ledgers_synced": len(LEDGER_TYPES),
             "ull_targets_broadcast": len(ULL_BROADCAST_TARGETS),
-            "master_vault_synced": True,
+            "master_vault_synced": False,
             "documentation_file": doc_file,
             "elapsed_seconds": round(elapsed, 2),
             "timestamp": datetime.now(timezone.utc).isoformat(),

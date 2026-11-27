@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using KoreNet.API.Services;
 using System;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -14,12 +13,10 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public partial class AtomicSwapController : ControllerBase
         {
-    
         private readonly ILogger<AtomicSwapController> _logger;
     private readonly IBlockchainAtomicSwapService _swapService;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
-
         public AtomicSwapController(
         ILogger<AtomicSwapController> logger,
         IBlockchainAtomicSwapService swapService,
@@ -45,7 +42,6 @@ namespace KoreNet.API.Controllers
         {
             if (request.OfferAmount <= 0 || string.IsNullOrWhiteSpace(request.OfferAsset) || string.IsNullOrWhiteSpace(request.WantAsset))
                 return BadRequest(new { success = false, error = "offerAmount, offerAsset, and wantAsset are required" });
-
             var result = await _swapService.ExecuteSwapAsync(new AtomicSwapRequest
             {
                 GiveAsset = request.OfferAsset,
@@ -54,10 +50,8 @@ namespace KoreNet.API.Controllers
                 FromAddress = request.Counterparty,
                 CorrelationId = HttpContext.TraceIdentifier
             }, ct);
-
             if (!result.Success || string.IsNullOrWhiteSpace(result.TransactionHash))
                 return StatusCode(StatusCodes.Status502BadGateway, new { success = false, result.SwapId, result.Status, result.Error });
-
             return Ok(new { success = true, result.SwapId, result.Status, transactionHash = result.TransactionHash, result.Details });
         }
         /// <summary>
@@ -147,7 +141,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "AtomicSwap", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "AtomicSwap");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -238,7 +232,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class SwapInitiateRequest { public string Initiator { get; set; } = string.Empty; public string Counterparty { get; set; } = string.Empty; public string OfferAsset { get; set; } = string.Empty; public decimal OfferAmount { get; set; } public string WantAsset { get; set; } = string.Empty; public decimal WantAmount { get; set; } }
     public class SwapClaimRequest { public string Secret { get; set; } = string.Empty; }
 }

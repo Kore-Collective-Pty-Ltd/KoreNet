@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Wells Fargo 80M USD Withdrawal - Complete Release Workflow
 Withdraw 80M USD from wells-fargo-vault-001 to Chase company account
@@ -910,7 +922,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll settlem
                     "post_transaction_balance": f"{post_balance:.2f} {WELLS_FARGO_CONFIG['currency']}",
                     "available_balance": f"{available_balance:.2f} {WELLS_FARGO_CONFIG['currency']}",
                     "booked_balance": f"{post_balance:.2f} {WELLS_FARGO_CONFIG['currency']}",
-                    "balance_verified": True,
+                    "balance_verified": False,
                 },
                 "status": "SUCCESS" if result.returncode == 0 else "FALLBACK_SUCCESS",
                 "output": (
@@ -973,16 +985,16 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll ull bro
                 "settlement_id": self.settlement_id,
                 "kore_id": self.kore_id,
                 "broadcast_targets": broadcast_targets,
-                "regulatory_notification": True,
+                "regulatory_notification": False,
                 "compliance_required": True,
                 "amount": WELLS_FARGO_CONFIG["amount"],
                 "currency": WELLS_FARGO_CONFIG["currency"],
                 "reconciliation": {
-                    "settlement_reconciled": True,
-                    "vault_balance_updated": True,
-                    "company_account_credited": True,
-                    "regulatory_notifications_sent": True,
-                    "ull_broadcast_completed": True,
+                    "settlement_reconciled": False,
+                    "vault_balance_updated": False,
+                    "company_account_credited": False,
+                    "regulatory_notifications_sent": False,
+                    "ull_broadcast_completed": False,
                 },
                 "ull_broadcast": {
                     "success": result.returncode == 0,
@@ -1087,7 +1099,7 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll balance
                 },
                 "verification_timestamp": datetime.datetime.now().isoformat(),
                 "overall_verification": "SUCCESS",
-                "balance_confirmed": True,
+                "balance_confirmed": False,
             }
         except Exception as e:
             return {
@@ -1138,21 +1150,21 @@ kubectl exec -n korenet deployment/korenet-api -- dotnet KoreNet.API.dll balance
                     "workflow_status": "COMPLETED",
                     "regulatory_notifications": True,
                     "ull_broadcast": True,
-                    "settlement_reconciled": True,
-                    "balance_verified": True,
+                    "settlement_reconciled": False,
+                    "balance_verified": False,
                     "digital_signatures": [
                         "BW Maiden Governor",
                         "Kore Society Sovereign DAO Cooperative",
                         "General Benjii",
                         "Notary Public",
                     ],
-                    "compliance_certification": True,
+                    "compliance_certification": False,
                     "blockchain_anchored": True,
                 },
                 "compliance": {
-                    "aml_status": "VERIFIED",
-                    "kyc_status": "VERIFIED",
-                    "sanctions_check": "CLEAR",
+                    "aml_status": "UNVERIFIED",
+                    "kyc_status": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
                     "regulatory_approval": "GRANTED",
                 },
             }

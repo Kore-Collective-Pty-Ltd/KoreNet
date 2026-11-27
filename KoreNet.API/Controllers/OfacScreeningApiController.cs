@@ -10,7 +10,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Compliance;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +21,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<OfacScreeningApiController> _logger;
         private readonly IComplianceGatewayService _complianceGateway;
-
         public OfacScreeningApiController(
             ILogger<OfacScreeningApiController> logger,
             IComplianceGatewayService complianceGateway,
@@ -50,7 +48,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("OFAC exact match screening for entity: {EntityName}, type: {EntityType}, country: {Country}",
                 request?.EntityName, request?.EntityType, request?.Country);
-
             try
             {
                 var complianceRequest = new FullComplianceRequest
@@ -60,17 +57,14 @@ namespace KoreNet.API.Controllers
                     CountryCode = request?.Country ?? string.Empty,
                     TransactionType = "OFAC_EXACT_MATCH"
                 };
-
                 var result = await _complianceGateway.RunFullComplianceCheckAsync(complianceRequest, ct);
                 var ofacCheck = result.OfacSanctionsCheck;
-
                 var exactMatchResult = new ExactMatchResult
                 {
                     IsMatch = ofacCheck != null && !ofacCheck.IsPassed,
                     MatchedName = ofacCheck != null && !ofacCheck.IsPassed ? (request?.EntityName ?? string.Empty) : string.Empty,
                     ListType = ofacCheck != null && !ofacCheck.IsPassed ? "SDN" : string.Empty
                 };
-
                 return Ok(exactMatchResult);
             }
             catch (Exception ex)
@@ -100,7 +94,6 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("OFAC fuzzy match screening for entity: {EntityName}, threshold: {Threshold}",
                 request?.EntityName, request?.Threshold);
-
             try
             {
                 var complianceRequest = new FullComplianceRequest
@@ -110,12 +103,9 @@ namespace KoreNet.API.Controllers
                     CountryCode = request?.Country ?? string.Empty,
                     TransactionType = "OFAC_FUZZY_MATCH"
                 };
-
                 var result = await _complianceGateway.RunFullComplianceCheckAsync(complianceRequest, ct);
                 var ofacCheck = result.OfacSanctionsCheck;
-
                 var fuzzyResults = new List<FuzzyMatchResult>();
-
                 if (ofacCheck != null && !ofacCheck.IsPassed)
                 {
                     fuzzyResults.Add(new FuzzyMatchResult
@@ -125,7 +115,6 @@ namespace KoreNet.API.Controllers
                         ListType = "SDN"
                     });
                 }
-
                 return Ok(fuzzyResults);
             }
             catch (Exception ex)
@@ -149,7 +138,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> AliasMatch([FromBody] OfacEntityRequest request, CancellationToken ct = default)
         {
             _logger.LogInformation("OFAC alias match screening for entity: {EntityName}", request?.EntityName);
-
             try
             {
                 var complianceRequest = new FullComplianceRequest
@@ -159,12 +147,9 @@ namespace KoreNet.API.Controllers
                     CountryCode = request?.Country ?? string.Empty,
                     TransactionType = "OFAC_ALIAS_MATCH"
                 };
-
                 var result = await _complianceGateway.RunFullComplianceCheckAsync(complianceRequest, ct);
                 var ofacCheck = result.OfacSanctionsCheck;
-
                 var aliasResults = new List<AliasMatchResult>();
-
                 if (ofacCheck != null && !ofacCheck.IsPassed)
                 {
                     aliasResults.Add(new AliasMatchResult
@@ -174,7 +159,6 @@ namespace KoreNet.API.Controllers
                         ListType = "SDN"
                     });
                 }
-
                 return Ok(aliasResults);
             }
             catch (Exception ex)
@@ -215,7 +199,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "OfacScreeningApi", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "OfacScreeningApi");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -305,16 +289,13 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     public class OfacEntityRequest
     {
         public string? EntityName { get; set; }
         public string? EntityType { get; set; }
         public string? Country { get; set; }
     }
-
     public class OfacFuzzyMatchRequest
     {
         public string? EntityName { get; set; }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -546,7 +547,7 @@ class ABNAmroPiraeusGPIMT103Settlement:
         except Exception as e:
             logger.warning(f"Azure Key Vault authentication failed: {e}")
             # Fallback: Generate with default secret
-            default_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            default_secret = os.environ["KORENET_JWT_SECRET"]
             self.hmac_key_bytes = default_secret.encode("utf-8")
             self.jwt_token = self._generate_superadmin_jwt(default_secret)
             logger.info("Using fallback credentials")
@@ -1352,7 +1353,7 @@ NETHERLANDS
                     "primary_route": "SWIFT_GPI",
                     "fallback_route": "SWIFT_FIN",
                     "correspondent_banks": ["DEUTDEFFXXX"],
-                    "estimated_settlement": "T+0",
+                    "estimated_settlement": "UNVERIFIED",
                 },
                 "gpi_tracking": {
                     "enabled": True,
@@ -1654,7 +1655,7 @@ NETHERLANDS
                 BENEFICIARY["bank_name"], self.uetr
             ),
             "ull_anchor": {
-                "anchored": True,
+                "anchored": False,
                 "anchor_hash": f"0x{hashlib.sha256(f'KIP-'.encode()).hexdigest()}",
             },
         }
@@ -1771,7 +1772,7 @@ NETHERLANDS
                 "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "settlement_confirmation": {
-                "confirmed": True,
+                "confirmed": False,
                 "confirmation_id": f"SCONF-{self.timestamp_str}",
                 "final_status": "UNCONFIRMED_NOT_EVIDENCED",
             },

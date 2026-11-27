@@ -4,6 +4,10 @@ Direct Database & gRPC Payment Execution
 Executes all incomplete payments directly via PostgreSQL + gRPC without REST API
 """
 
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+
+
 import hashlib
 import hmac
 import json

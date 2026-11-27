@@ -26,7 +26,12 @@ namespace KoreNet.API.Services
         private readonly ILogger<LickSignatureService> _logger;
         private readonly ISentinelTracerService _tracerService;
         private readonly IDistributedCache _cache;
-        private const string GENERAL_BENJII_KEY = "GENERAL_BENJII_LICK_AUTH_2025";
+        // W26 credential scrub: the LICK domain key must come from env / Key
+        // Vault — never a literal. Fails closed when unset.
+        private static string GeneralBenjiiKey =>
+            Environment.GetEnvironmentVariable("GENERAL_BENJII_LICK_KEY")
+            ?? throw new InvalidOperationException(
+                "GENERAL_BENJII_LICK_KEY env var is required (W26 — no hardcoded fallback)");
         private const int MAX_SIGNATURE_AGE_HOURS = 24;
 
         private static readonly DistributedCacheEntryOptions SignatureTtl =
@@ -101,7 +106,7 @@ namespace KoreNet.API.Services
             try
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                var signatureData = $"{data}|{authorizedBy}|{timestamp}|{GENERAL_BENJII_KEY}";
+                var signatureData = $"{data}|{authorizedBy}|{timestamp}|{GeneralBenjiiKey}";
                 
                 using (var sha256 = SHA256.Create())
                 {

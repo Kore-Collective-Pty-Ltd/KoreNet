@@ -435,6 +435,113 @@ def vale_transaction_status(transaction_id):
         return jsonify({"error": str(e)}), 500
 
 
+@app.route("/api/vale/liquidity/verify", methods=["POST"])
+def vale_liquidity_verify_api():
+    """Verified-liquidity quote.
+
+    Returns whatever verified balance/availability the provider can evidence.
+    When the provider exposes no balance surface the response is a structured
+    unavailable result — never a fabricated figure.
+    """
+
+    try:
+        query = request.get_json() or {}
+        currency = query.get("currency")
+        amount = query.get("amount")
+
+        if not currency or amount is None:
+            return (
+                jsonify(
+                    {
+                        "error": "Missing required fields",
+                        "missing_fields": [f for f in ("currency", "amount") if f not in query],
+                    }
+                ),
+                400,
+            )
+
+        if not (integration_service and event_loop):
+            return (
+                jsonify(
+                    {"available": False, "verifiedAmount": 0, "currency": currency,
+                     "reason": "Integration service not available"}
+                ),
+                503,
+            )
+
+        future = asyncio.run_coroutine_threadsafe(
+            integration_service.get_provider_status(), event_loop
+        )
+        status = future.result(timeout=30) or {}
+
+        vale = status.get("vale_bridge") or status.get("vale") or {}
+        verified_amount = vale.get("verifiedBalance") or vale.get("availableBalance")
+        if verified_amount is None:
+            return (
+                jsonify(
+                    {
+                        "available": False,
+                        "verifiedAmount": 0,
+                        "currency": currency,
+                        "reason": "provider exposes no verified balance surface",
+                    }
+                ),
+                200,
+            )
+
+        verified_amount = float(verified_amount)
+        return (
+            jsonify(
+                {
+                    "available": verified_amount >= float(amount),
+                    "verifiedAmount": verified_amount,
+                    "currency": currency,
+                    "accountRef": vale.get("accountRef"),
+                    "evidenceRef": vale.get("evidenceRef"),
+                    "verifiedAtUtc": vale.get("verifiedAtUtc"),
+                }
+            ),
+            200,
+        )
+
+    except Exception as e:
+        logger.error(f"Vale liquidity verify error: {str(e)}")
+        return jsonify({"available": False, "verifiedAmount": 0, "error": str(e)}), 500
+
+
+@app.route("/api/vale/reservations/<reservation_ref>/release", methods=["POST"])
+def vale_reservation_release_api(reservation_ref):
+    """Release a liquidity reservation through the bridge.
+
+    Routed through the same external-transaction pipeline (type=release) so the
+    provider's own release semantics apply; a provider refusal is returned as-is.
+    """
+
+    try:
+        payload = request.get_json() or {}
+        if not (integration_service and event_loop):
+            return jsonify({"success": False, "error": "Integration service not available"}), 503
+
+        release_data = {
+            "type": "release",
+            "reservationRef": reservation_ref,
+            "reason": payload.get("reason"),
+            "correlationId": payload.get("correlationId"),
+        }
+
+        future = asyncio.run_coroutine_threadsafe(
+            integration_service.process_external_transaction("vale_bridge", release_data),
+            event_loop,
+        )
+        result = future.result(timeout=60)
+
+        return jsonify(result), 200 if result.get("success") else 400
+
+    except Exception as e:
+        logger.error(f"Vale reservation release error: {str(e)}")
+        return jsonify({"success": False, "error": str(e)}), 500
+
+
 @app.route("/api/external/health", methods=["GET"])
 def external_integration_health():
     """Health check for entire external integration service"""

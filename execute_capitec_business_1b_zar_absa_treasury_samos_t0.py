@@ -904,8 +904,8 @@ class SamosAutonomousOrchestrator:
         logger.info("[7/8] Final settlement confirmation from SARB...")
         final_confirmation = {
             "final_confirmation_id": f"SARB-FINAL-{uuid.uuid4().hex[:10].upper()}",
-            "settlement_finality": "ACHIEVED",
-            "irrevocability": True,
+            "settlement_finality": "UNVERIFIED",
+            "irrevocability": False,
             "sarb_reference": sarb_id,
             "sarb_settlement_id": sarb_id,
             "settlement_timestamp": self.timestamp.isoformat(),

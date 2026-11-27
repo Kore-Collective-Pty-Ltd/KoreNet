@@ -1,7 +1,7 @@
 import { constants, createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { PoolClient } from 'pg';
+import type { PoolClient } from './sqlFacade';
 import type { TrustedAuthority } from './approvalEnvelope';
 import { fingerprintLedgerFreezeSchema } from './ledgerFreezeSchemaFingerprint';
 import { LEDGER_FREEZE_MIGRATION_ID, LEDGER_FREEZE_MIGRATION_SHA256, type LedgerFreezeMigrationRequest } from './ledgerFreezeSchemaMigration';
@@ -17,7 +17,7 @@ const correlation = 'eaa74197-c4ce-4a8c-b911-65d46a48aa4a';
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 function fixture(mutate: (claim: MigrationEvidenceClaim) => void = () => {}) {
   const request: LedgerFreezeMigrationRequest = {
-    host: 'korenetprog.postgres.database.azure.com', database: 'korenet_fabric',
+    host: 'korenet-sql-san-prod.database.windows.net', database: 'KoreNetProd',
     migrationPath: 'Tools/runbook-executor/ledger-freeze.sql', migrationSha256: LEDGER_FREEZE_MIGRATION_SHA256,
     sourceCommit: 'a'.repeat(40), expectedSchemaSha256: 'b'.repeat(64),
     recoveryEvidenceSha256: '', azureAcceptanceEvidenceSha256: '', roleReviewEvidenceSha256: '', quiescenceEvidenceSha256: '',

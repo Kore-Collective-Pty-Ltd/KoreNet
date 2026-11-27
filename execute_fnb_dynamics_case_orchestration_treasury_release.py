@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 FNB Dynamics Case Orchestration - Treasury/Suspense Release Workflow
 Processes all FNB payments with Dynamics case creation, treasury release, beneficiary ledger posting,
@@ -842,7 +848,7 @@ class FNBDynamicsCaseOrchestrator:
         for operation in operations:
             op_result = {
                 "operation": operation,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             orchestrator_result["operations"].append(op_result)
@@ -1000,7 +1006,7 @@ class FNBDynamicsCaseOrchestrator:
             "authentication_chain": [
                 level.value for level in self.authentication_chain
             ],
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         }
 
         self.results["symbolic_genesis_completed"] = True
@@ -1104,7 +1110,7 @@ class FNBDynamicsCaseOrchestrator:
                 level.value for level in self.authentication_chain
             ],
             "cases": [asdict(case) for case in self.dynamics_cases],
-            "overall_status": "COMPLETED",
+            "overall_status": "COMPLETED_LOCAL",
         }
 
         summary_file = os.path.join(
@@ -1187,7 +1193,7 @@ class FNBDynamicsCaseOrchestrator:
         logger.info("\n[STEP 8] Generating Comprehensive Documentation...")
         summary = self.generate_comprehensive_documentation()
 
-        self.results["overall_status"] = "COMPLETED"
+        self.results["overall_status"] = "COMPLETED_LOCAL"
 
         logger.info("\n" + "=" * 100)
         logger.info("FNB DYNAMICS CASE ORCHESTRATION COMPLETED!")

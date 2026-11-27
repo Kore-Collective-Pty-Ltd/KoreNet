@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Bond Call Release Workflow
 Execute complete release workflow for both Surety and Promissory Bond calls
@@ -688,7 +694,7 @@ def submit_to_production_rail(self, payload):
             {
                 "step": 1,
                 "action": "vault_fund_release",
-                "status": "completed",
+                "status": "UNCONFIRMED",
                 "result": release_result,
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -700,7 +706,7 @@ def submit_to_production_rail(self, payload):
             {
                 "step": 2,
                 "action": "pairing_dissolution",
-                "status": "completed",
+                "status": "UNCONFIRMED",
                 "result": dissolve_result,
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -712,7 +718,7 @@ def submit_to_production_rail(self, payload):
             {
                 "step": 3,
                 "action": "master_vault_sync",
-                "status": "completed",
+                "status": "UNCONFIRMED",
                 "result": sync_result,
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -724,7 +730,7 @@ def submit_to_production_rail(self, payload):
             {
                 "step": 4,
                 "action": "ull_broadcast",
-                "status": "completed",
+                "status": "UNCONFIRMED",
                 "result": broadcast_result,
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -736,7 +742,7 @@ def submit_to_production_rail(self, payload):
             {
                 "step": 5,
                 "action": "pairing_reinstatement",
-                "status": "completed",
+                "status": "UNCONFIRMED",
                 "result": reinstate_result,
                 "timestamp": datetime.datetime.now().isoformat(),
             }
@@ -748,14 +754,14 @@ def submit_to_production_rail(self, payload):
             {
                 "step": 6,
                 "action": "system_initialization",
-                "status": "completed",
+                "status": "UNCONFIRMED",
                 "result": init_result,
                 "timestamp": datetime.datetime.now().isoformat(),
             }
         )
 
         workflow_results["workflow_end"] = datetime.datetime.now().isoformat()
-        workflow_results["status"] = "COMPLETED"
+        workflow_results["status"] = "UNCONFIRMED"
 
         print(f"✅ Release workflow completed for {self.bond_type}")
         print(f"   Release ID: {self.release_id}")
@@ -808,7 +814,7 @@ def submit_to_production_rail(self, payload):
                 "transfer_id": self.transfer_id,
                 "bond_id": self.bond_id,
                 "amount": self.amount,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.datetime.now().isoformat(),
             }
         except Exception as e:
@@ -839,7 +845,7 @@ def submit_to_production_rail(self, payload):
                 "command": "dissolve_pairing",
                 "vault_id": "marjorie-investec-nostro-50023258486",
                 "transfer_id": self.transfer_id,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.datetime.now().isoformat(),
             }
         except Exception as e:
@@ -870,7 +876,7 @@ def submit_to_production_rail(self, payload):
                 "command": "sync_master_vault",
                 "vault_id": "marjorie-investec-nostro-50023258486",
                 "transfer_id": self.transfer_id,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.datetime.now().isoformat(),
             }
         except Exception as e:
@@ -911,7 +917,7 @@ def submit_to_production_rail(self, payload):
                 "bond_id": self.bond_id,
                 "kore_id": self.kore_id,
                 "release_id": self.release_id,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.datetime.now().isoformat(),
             }
         except Exception as e:
@@ -946,7 +952,7 @@ def submit_to_production_rail(self, payload):
                 "command": "reinstate_pairing",
                 "vault_id": "marjorie-investec-nostro-50023258486",
                 "transfer_id": self.transfer_id,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.datetime.now().isoformat(),
             }
         except Exception as e:
@@ -977,7 +983,7 @@ def submit_to_production_rail(self, payload):
                 "command": "system_initialization",
                 "vault_id": "marjorie-investec-nostro-50023258486",
                 "transfer_id": self.transfer_id,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": datetime.datetime.now().isoformat(),
             }
         except Exception as e:

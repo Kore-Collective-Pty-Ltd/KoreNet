@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 
 """
 
@@ -876,15 +880,15 @@ def _institutional_body(bank: Dict[str, Any]) -> Dict[str, Any]:
 
         "complianceStack": {
 
-            "kycAml": True,
+            "kycAml": False,
 
-            "fatfCompliant": True,
+            "fatfCompliant": False,
 
-            "baselIii": True,
+            "baselIii": False,
 
-            "pciDss": True,
+            "pciDss": False,
 
-            "gdpr": True,
+            "gdpr": False,
 
             "licenses": ["SOVEREIGN_BANKING"],
 

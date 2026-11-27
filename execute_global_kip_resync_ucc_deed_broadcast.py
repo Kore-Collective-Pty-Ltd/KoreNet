@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Global KIP Resync with UCC Deed of Assignment Broadcasting - PRODUCTION MODE
 
@@ -685,7 +686,7 @@ class GlobalKIPResyncOrchestrator:
 
             result = {
                 "kore_id": kore_id,
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "deed": asdict(deed),
                 "broadcast": {
                     "ull_response": ull_response,

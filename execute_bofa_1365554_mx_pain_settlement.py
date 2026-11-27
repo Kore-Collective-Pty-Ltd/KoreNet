@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -79,14 +85,14 @@ TRANSACTION_CONFIG = {
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -292,7 +298,7 @@ def get_production_jwt_token() -> str:
     """Get production JWT token for combined JWT + LICK authentication.
 
     Per user notes: JWT + LICK combined authentication is required for most endpoints.
-    The production JWT secret is 'KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade'.
+    The production JWT secret is os.environ["KORENET_JWT_SECRET"].
     """
     import jwt as pyjwt
 
@@ -1015,7 +1021,7 @@ def execute_ull_broadcast(result: Dict[str, Any]) -> Dict[str, Any]:
         broadcast_results[target] = {
             "status": "BROADCAST_COMPLETE",
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "ack_received": True,
+            "ack_received": False,
         }
         print(f"  {target}: BROADCAST_COMPLETE")
 
@@ -1144,8 +1150,8 @@ def generate_standalone_report(result: Dict[str, Any], config: Dict[str, Any]) -
             "local_bank_id": config["beneficiary"]["account_number"],
         },
         "section_4_compliance_approvals": {
-            "kyc_status": "PASSED",
-            "aml_status": "PASSED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
             "sanctions_status": "PASSED",
             "ucc1_filing": "UNVERIFIED",
             "pid_codes": result.get("pid_codes", {}),
