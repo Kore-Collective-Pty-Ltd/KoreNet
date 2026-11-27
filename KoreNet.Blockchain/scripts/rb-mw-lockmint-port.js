@@ -1,11 +1,11 @@
 /* eslint-disable no-console */
 /**
- * RB-MW-POPULATE-LOCKMINT-BRIDGE-001 — lock-mint port of KUSDv2 value from
+ * RB-MW-POPULATE-LOCKMINT-BRIDGE-001 — lock-mint port of KUSD value from
  * KoreChain (7777) to Ethereum (1) populating the master-wallet treasuries
  * (the cosignatory multisigs that own the MasterWallet contracts).
  *
  * Phases:
- *   A. KoreChain EscrowVault config: enable KUSDv2, federation signers, threshold
+ *   A. KoreChain EscrowVault config: enable KUSD, federation signers, threshold
  *   B. Ethereum: deploy WrappedAsset + LockMintBridge, register asset, roles
  *   C. KoreChain: float approves + lockERC20 -> Locked(lockId)
  *   D. Ethereum: federation signs mintDigest, relayer calls mintFromLock
@@ -18,15 +18,23 @@ const { ethers } = require("hardhat");
 const fs = require("fs");
 const path = require("path");
 
-const KUSD_KORE = "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb";
-const ESCROW_VAULT = "0x22eb2EA3828C25Ad7AaBaC5A5b0698fa268Cb9DF";
+// verifiedOnChain 2026-11-27 (chainId 7777, rpc https://rpc.korenet.cloud):
+//   - previous KUSDv2 0x4E46a1Fc... has NO CODE (pre-genesis, stale); canonical
+//     KoreChain stablecoin is KUSD 0x215B... (18 decimals). Whether a KUSDv2
+//     deployment exists on KoreChain under another address is PENDING OWNER
+//     CONFIRMATION - do not substitute an unverified address.
+//   - previous EscrowVault 0x22eb2EA3... has NO CODE; live vault is 0x8dcB...
+//     (signerCount()=2, threshold()=2; all assetEnabled() flags still false).
+const KUSD_KORE = "0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f";
+const ORIGIN_DECIMALS = 18;
+const ESCROW_VAULT = "0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff";
 const MS_KORE = "0xA1773235fF53DED0192C5405CD7DC4E73f62ea27";
 const MS_ETH = "0xaF3e508335c7853BA433fA2543fA22db8cFbcec5";
 const FLOAT = "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70";
 const ADMIN = "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E";
 const DEPLOYER = "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4";
 
-const AMOUNT = ethers.parseUnits("10000000000", 6); // 10B KUSDv2 (5B per denomination)
+const AMOUNT = ethers.parseUnits("10000000000", ORIGIN_DECIMALS); // 10B KUSD (5B per denomination)
 
 const ERC20 = ["function approve(address,uint256) returns(bool)", "function transfer(address,uint256) returns(bool)",
     "function balanceOf(address) view returns(uint256)", "function totalSupply() view returns(uint256)",
@@ -87,7 +95,7 @@ async function main() {
         const v = new ethers.Contract(ESCROW_VAULT, VAULT, admin);
         console.log("EscrowVault config (admin", admin.address + ")");
         if (!(await v.assetEnabled(KUSD_KORE))) {
-            console.log("  setAssetEnabled(KUSDv2) ...");
+            console.log("  setAssetEnabled(KUSD) ...");
             const t = await v.setAssetEnabled(KUSD_KORE, true); out.txs.enableAsset = t.hash; await t.wait();
         }
         if (Number(await v.signerCount()) < 2) {
@@ -111,7 +119,7 @@ async function main() {
         let waAddr = process.env.WA_ADDRESS || state.wrappedAsset;
         if (!waAddr) {
             const waF = await ethers.getContractFactory("WrappedAsset", deployer);
-            const wa = await waF.deploy("Wrapped KUSDv2 (KoreChain)", "wKUSDv2", 6, 7777, KUSD_KORE, deployer.address);
+            const wa = await waF.deploy("Wrapped KUSD (KoreChain)", "wKUSD", ORIGIN_DECIMALS, 7777, KUSD_KORE, deployer.address);
             await wa.waitForDeployment(); waAddr = await wa.getAddress();
         }
         console.log("  WrappedAsset:", waAddr); out.wrappedAsset = waAddr;
@@ -162,7 +170,7 @@ async function main() {
         const kc = new ethers.Contract(KUSD_KORE, ERC20, floatKey);
         const v = new ethers.Contract(ESCROW_VAULT, VAULT, floatKey);
         const balBefore = await kc.balanceOf(FLOAT);
-        console.log("float bal:", ethers.formatUnits(balBefore, 6));
+        console.log("float bal:", ethers.formatUnits(balBefore, ORIGIN_DECIMALS));
         const alw = await kc.allowance(FLOAT, ESCROW_VAULT);
         if (alw < AMOUNT) { console.log("  approve..."); const t = await kc.approve(ESCROW_VAULT, AMOUNT); out.txs.approve = t.hash; await t.wait(); }
         console.log("  lockERC20 ...");
@@ -177,7 +185,7 @@ async function main() {
         // ── E. origin-chain tranche to korechain multisig ──────────
         console.log("  transfer tranche -> korechain multisig");
         const tt = await kc.transfer(MS_KORE, AMOUNT); out.txs.koreTranche = tt.hash; await tt.wait();
-        console.log("  multisig kore bal:", ethers.formatUnits(await kc.balanceOf(MS_KORE), 6));
+        console.log("  multisig kore bal:", ethers.formatUnits(await kc.balanceOf(MS_KORE), ORIGIN_DECIMALS));
     }
 
     if (name === "ethereum" && (phase === "ALL" || phase === "MINT")) {
@@ -199,7 +207,7 @@ async function main() {
         const waC = new ethers.Contract(waAddr, WASSET, deployer);
         out.wrappedBalanceMultisig = (await waC.balanceOf(MS_ETH)).toString();
         out.wrappedTotalSupply = (await waC.totalSupply()).toString();
-        console.log("  wrapped bal @multisig:", ethers.formatUnits(out.wrappedBalanceMultisig, 6));
+        console.log("  wrapped bal @multisig:", ethers.formatUnits(out.wrappedBalanceMultisig, ORIGIN_DECIMALS));
     }
 
     const p = path.join(__dirname, "..", "deployments", `mw-lockmint-port-${name}-${phase}-${Date.now()}.json`);

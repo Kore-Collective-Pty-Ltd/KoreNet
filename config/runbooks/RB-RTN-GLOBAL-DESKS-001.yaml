@@ -302,8 +302,26 @@ flags:
     bidvest.conf patched; all 11 ZA pairing manifests verified canonical;
     full CM/Secret rescan for 13 stale-BIC patterns clean. STILL OPEN
     (unverified either side, bank confirmation required): postbank
-    POSCZAJJ vs POSKZAJJ (uBank absorbed by African Bank 2022), ithala
-    entity licensing. Entity-binding decisions still open: barclays
+    POSKZAJJ RESOLVED 2026-11-27 (owner decision): Postbank has no
+    independent SWIFT BIC — official channels settle via Standard Bank
+    SBZAZAJJ; third-party directory lists own BIC POSKZAJJ (Pretoria).
+    Owner selected POSKZAJJ. Applied live: korenet/postbank-agent-node +
+    bank-posczajj postbank-agent-node/korenet-edge-bank-agent env
+    POSCZAJJ->POSKZAJJ; postbank-pairing-manifest secret created
+    (BAP-POSKZAJJ-KORE-PAYROLL-001) and KORENET_PAIRING_MANIFEST wiring
+    added — postbank was the only member desk without a KSSCP binding.
+    Registry/rail_dispatcher/institutions.json updated (follow-up PR).
+    NAMESPACE RENAMED 2026-11-27 (owner instruction): bank-posczajj ->
+    bank-poskzajj on southafricanorth — korenet-edge helm release
+    reinstalled (chart 7.7.8, same user values, swiftBic=POSKZAJJ), all 4
+    edge deployments 2/2 + postbank-agent-node 1/1 verified; new Entra
+    federated credential fc-edge-postbank-poskzajj added to managed
+    identity id-edge-postbank-observer (workload-identity subject is
+    namespace-scoped — required for edge-node SQL token); old ns deleted.
+    STILL OPEN (unverified either side, bank confirmation required):
+    ubank UBANZAJJ-vs-YOUBZAJJ lineage note (uBank absorbed by African
+    Bank 2022 — live desk runs UBANZAJJ), ithala entity licensing.
+    Entity-binding decisions still open: barclays
     BARCGB22/BUKBGB22, goldman-sachs GSLTUS33/GOLDUS33/GSCMUS33,
     morgan-stanley MSBKUS5W/MSNYUS33, revolut REVONL22/REVOGB21 (possible
     second desk bank-revogb21 per RB-ONBOARD-REVOGB21-001), bni
