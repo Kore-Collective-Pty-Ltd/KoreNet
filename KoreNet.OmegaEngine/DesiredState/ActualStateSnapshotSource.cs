@@ -52,10 +52,13 @@ public sealed class KubectlActualStateSnapshotSource(
         string? cronJobOut;
         try
         {
+            // kubectl rejects global flags placed before the command verb
+            // ("flags cannot be placed before plugin name") — the verb must
+            // come first, with --context / namespace flags after it.
             deployOut = await RunKubectlAsync(
-                $"--context {context} {namespaceArg} get deploy -o json", ct).ConfigureAwait(false);
+                $"get deploy {namespaceArg} -o json --context {context}", ct).ConfigureAwait(false);
             cronJobOut = await RunKubectlAsync(
-                $"--context {context} {namespaceArg} get cronjobs -o json", ct).ConfigureAwait(false);
+                $"get cronjobs {namespaceArg} -o json --context {context}", ct).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
