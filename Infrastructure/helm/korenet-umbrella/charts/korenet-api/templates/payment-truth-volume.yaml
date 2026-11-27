@@ -10,8 +10,8 @@ metadata:
   labels: {{ include "korenet-api.labels" . | nindent 4 }}
 spec:
   accessModes:
-    - ReadWriteOnce
-  storageClassName: {{ (.Values.paymentTruth | default dict).storageClass | default "managed-premium" }}
+    - ReadWriteMany
+  storageClassName: {{ (.Values.paymentTruth | default dict).storageClass | default "azurefile-csi" }}
   resources:
     requests:
       storage: {{ (.Values.paymentTruth | default dict).storageSize | default "1Gi" }}
