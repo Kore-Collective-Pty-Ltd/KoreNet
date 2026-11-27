@@ -181,8 +181,23 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
 
 def test_create_form_does_not_preselect_euroclear():
     source = (PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig")
+    # No Euroclear claim control may be pre-ticked anywhere in the portal.
     boxes = re.findall(r'<input type="checkbox" name="include_euroclear"[^>]*>', source)
-    assert boxes == ['<input type="checkbox" name="include_euroclear">']
+    assert all("checked" not in box for box in boxes)
+    # Euroclear is a registration *destination*, not a checkbox claim: the
+    # creation form's destination selector must not default to a Euroclear
+    # destination either — operators must explicitly choose one.
+    select = re.search(
+        r'<select name="registration_destination">(.*?)</select>',
+        source,
+        re.DOTALL,
+    )
+    assert select is not None
+    preselected = re.findall(
+        r'<option value="([^"]+)"[^>]*selected[^>]*>', select.group(1)
+    )
+    assert preselected
+    assert not any("EUROCLEAR" in value for value in preselected)
 
 
 @pytest.fixture
@@ -193,6 +208,9 @@ def isolated_save_app():
     )
 
     sys.path.insert(0, str(PORTAL_DIR))
+    import shutil as _shutil
+
+    import euroclear_governance as ecgov
     from ncd_update_guard import (
         ProtectedAssetBoundaryViolation,
         save_failure_contract,
@@ -240,6 +258,16 @@ def isolated_save_app():
         "CustodyRegistrationUnverifiedError": CustodyRegistrationUnverifiedError,
         "save_failure_contract": save_failure_contract,
         "save_input_errors": save_input_errors,
+        "ecgov": ecgov,
+        "shutil": _shutil,
+        # Governed-registration engine test double: the isolated save slice has
+        # no linked registrations, so lookups honestly return none, and a new
+        # registration only ever starts as an unverified DRAFT record.
+        "_governance_engine": lambda: SimpleNamespace(
+            store=SimpleNamespace(find=lambda *args, **kwargs: []),
+            create_registration=lambda **kwargs: {"status": "DRAFT"},
+        ),
+        "_gov_publish_error": lambda *args, **kwargs: None,
         "_validate_swift_bic": lambda value: bool(
             re.fullmatch(r"[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?", value)
         ),
