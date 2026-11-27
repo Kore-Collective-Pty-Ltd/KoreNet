@@ -30,7 +30,7 @@
    "bank-gridzajj",
    "bank-ithlzajj",
    "bank-lisazajj",
-   "bank-posczajj",
+   "bank-poskzajj",
    "bank-sarbzajp",
    "bank-sasfzajj",
    "bank-sbicszmx",
@@ -679,7 +679,7 @@
   {
    "Name": "postbank-agent-node",
    "Kind": "Deployment",
-   "Namespace": "bank-posczajj",
+   "Namespace": "bank-poskzajj",
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
