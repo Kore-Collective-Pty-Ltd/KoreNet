@@ -927,7 +927,7 @@ persistence:
 # Required in Production — PaymentTruthStores fails closed without it.
 paymentTruth:
   enabled: true
-  storageClass: managed-premium
+  storageClass: azurefile-csi
   storageSize: 1Gi
 sentinel:
   enabled: true
