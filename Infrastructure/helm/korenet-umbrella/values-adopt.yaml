@@ -14415,7 +14415,6 @@ kore-jpm-simulator-multiverse:
     periodSeconds: 30
     successThreshold: 1
     timeoutSeconds: 1
-  nameOverride: praetor
   readinessProbe:
     failureThreshold: 3
     httpGet:
