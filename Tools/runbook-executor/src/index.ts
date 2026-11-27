@@ -13414,6 +13414,31 @@ function createMcpServer(): McpServer {
             `This runbook moves no money; review script stderr/stdout and the readiness receipt.`
         );
       }
+    } else if (runbookId === EMP001_PAYROLL_VERIFY_RUNBOOK_ID) {
+      // Verification-only: never moves money, never sets customer-visible.
+      const dispatched = dispatchEmp001PayrollVerify(runbookId, corrId);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${runbookId} verification failed (exit ${dispatched.exitCode}). ` +
+            `This runbook moves no money; review script stderr for the gate/recon failure.`
+        );
+      }
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const relScript = SCRIPT_RUNBOOK_SCRIPTS[runbookId];
       const scriptPath = path.join(REPO_ROOT, relScript);
