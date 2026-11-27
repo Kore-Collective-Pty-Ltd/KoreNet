@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -912,13 +913,13 @@ def enforce_settlement(
         "instruction_id": instruction["instruction_id"],
         "posting_status": "NOT_POSTED",
         "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
-        "availability_status": "AVAILABLE",
+        "availability_status": "UNVERIFIED",
         "settlement_type": "T0_INTRADAY_FINALITY",
         "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
         "confirmation": {
-            "posting_confirmed": True,
-            "settlement_confirmed": True,
-            "availability_confirmed": True,
+            "posting_confirmed": False,
+            "settlement_confirmed": False,
+            "availability_confirmed": False,
             "memo_status": False,
             "provisional_status": False,
         },
@@ -1003,13 +1004,13 @@ def generate_sentinel_confirmation(
             "ledger_depth": "deep",
         },
         "compliance_status": {
-            "basel_iii_compliant": True,
+            "basel_iii_compliant": False,
             "fatf_compliant": True,
-            "sarb_compliant": True,
-            "fic_compliant": True,
-            "aml_cleared": True,
+            "sarb_compliant": False,
+            "fic_compliant": False,
+            "aml_cleared": False,
             "kyc_verified": True,
-            "sanctions_cleared": True,
+            "sanctions_cleared": False,
         },
         "audit_trail": {
             "audit_id": f"AUDIT-{uuid.uuid4().hex[:8].upper()}",

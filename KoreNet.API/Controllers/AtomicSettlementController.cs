@@ -16,6 +16,7 @@ namespace KoreNet.API.Controllers
     /// tests, batch settlement, and sim→prod payment remediation with superadmin/apex/sovereign/godmode authority.
     /// </summary>
     [ApiController]
+    [Authorize]
     [Route("api/[controller]")]
     public class AtomicSettlementController : ControllerBase
         {

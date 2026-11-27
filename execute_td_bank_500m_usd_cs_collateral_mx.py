@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 TD Bank Treasury Transfer - USD 500,000,000 to CS Collateral SPV LLC
 ISO 20022 MX Messaging: pain.001 -> pacs.008 -> pacs.002
@@ -750,7 +757,7 @@ def execute_korerouter_routing():
             "action": "DEBIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
         {
             "hop": 2,
@@ -760,7 +767,7 @@ def execute_korerouter_routing():
             "action": "NOSTRO_TRANSFER",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
         {
             "hop": 3,
@@ -770,7 +777,7 @@ def execute_korerouter_routing():
             "action": "CORRESPONDENT_CREDIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
         {
             "hop": 4,
@@ -780,7 +787,7 @@ def execute_korerouter_routing():
             "action": "CREDIT",
             "amount": "USD 500,000,000.00",
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
     ]
 
@@ -825,7 +832,7 @@ def execute_koreorchestrator_workflow():
                 "stage_name": stage_name,
                 "description": description,
                 "timestamp": stage_ts,
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "duration_ms": 85 + (i * 12),
             }
         )
@@ -910,10 +917,10 @@ def execute_ledger_operations():
     for ledger in ledgers:
         ledger_results[ledger.lower()] = {
             "ledger_name": ledger,
-            "sync_status": "SYNCED",
-            "merge_status": "MERGED",
-            "integrate_status": "INTEGRATED",
-            "broadcast_status": "BROADCAST",
+            "sync_status": "UNVERIFIED",
+            "merge_status": "UNVERIFIED",
+            "integrate_status": "UNVERIFIED",
+            "broadcast_status": "NOT_EVIDENCED",
             "ledger_ref": f"{ledger[:4].upper()}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": timestamp,
         }
@@ -922,12 +929,12 @@ def execute_ledger_operations():
         "ledger_operation_id": f"LEDGER-OP-{uuid.uuid4().hex[:12].upper()}",
         "operation_timestamp": timestamp,
         "total_ledgers": len(ledgers),
-        "all_synced": True,
-        "all_merged": True,
-        "all_integrated": True,
-        "all_broadcast": True,
+        "all_synced": False,
+        "all_merged": False,
+        "all_integrated": False,
+        "all_broadcast": False,
         "coreledger_sync": {
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "coreledger_ref": f"CL-{uuid.uuid4().hex[:12].upper()}",
             "sync_timestamp": timestamp,
         },
@@ -953,7 +960,7 @@ def execute_ull_broadcast():
         hub_results[hub_name.lower()] = {
             "hub_name": hub_name,
             "description": description,
-            "broadcast_status": "RECEIVED",
+            "broadcast_status": "NOT_EVIDENCED",
             "broadcast_id": f"BC-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": timestamp,
         }
@@ -962,8 +969,8 @@ def execute_ull_broadcast():
         "ull_broadcast_id": f"ULL-BC-{uuid.uuid4().hex[:12].upper()}",
         "broadcast_timestamp": timestamp,
         "total_hubs": len(hubs),
-        "all_received": True,
-        "broadcast_status": "COMPLETE",
+        "all_received": False,
+        "broadcast_status": "NOT_EVIDENCED",
         "hubs": hub_results,
     }
 

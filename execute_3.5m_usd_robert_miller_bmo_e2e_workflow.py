@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -867,10 +873,10 @@ def generate_payment_summary_json():
             "settlement_time": datetime.now(timezone.utc).isoformat(),
         },
         "compliance": {
-            "aml_status": "PASSED",
+            "aml_status": "UNVERIFIED",
             "kyc_status": "UNVERIFIED",
             "sanctions_check": "PASSED",
-            "risk_level": "LOW",
+            "risk_level": "UNVERIFIED",
         },
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }

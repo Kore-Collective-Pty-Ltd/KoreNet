@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute 1.9T USD Transfer from KCSA Vault to JPMorgan 250B Vault
 Production vault-to-vault transfer with comprehensive documentation
@@ -540,7 +551,7 @@ class KCSAToJPMorganVaultTransfer:
         logger.info(f"   - Amount: ${TRANSFER_AMOUNT:,.2f} {TRANSFER_CURRENCY}")
         logger.info(f"   - Status: COMPLETED")
 
-        return {"transfer_result": result, "status": "COMPLETED"}
+        return {"transfer_result": result, "status": "UNCONFIRMED"}
 
     def step4_lift_invisibility_blanket(self) -> Dict[str, Any]:
         """Step 4: Lift invisibility blanket with universal visibility"""
@@ -686,8 +697,8 @@ class KCSAToJPMorganVaultTransfer:
                 ],
             },
             "compliance": {
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "regulatory_approval": "GRANTED",
             },
         }

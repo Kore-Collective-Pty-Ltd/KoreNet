@@ -440,7 +440,9 @@ def build_employee_recon(
 
     net = _estimate_net(gross, currency)
 
-    status = str(payment.get("status") or "SETTLED").upper()
+    # W17-CLEANUP: absent status evidence must not read as SETTLED (which
+    # would fabricate BALANCED/CREDITED recon rows below).
+    status = str(payment.get("status") or "UNCONFIRMED").upper()
 
 
 

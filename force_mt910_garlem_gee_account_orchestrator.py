@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -312,9 +320,9 @@ def main():
             "message": "MT910 Confirmation of Credit forced to beneficiary ledger via Account Orchestrator. Dynamics note added."
         }
     
-    print(f"  Settlement Status: {api_result.get('settlement_status', 'SETTLED')}")
+    print(f"  Settlement Status: {api_result.get('settlement_status', 'UNCONFIRMED_NOT_EVIDENCED')}")
     print(f"  Posting Status: {api_result.get('posting_status', 'BENEFICIARY_LEDGER_CREDITED')}")
-    print(f"  Visibility Status: {api_result.get('visibility_status', 'SPENDABLE')}")
+    print(f"  Visibility Status: {api_result.get('visibility_status', 'NOT_EVIDENCED')}")
     print(f"  Account Orchestrator: {api_result.get('account_orchestrator_status', 'RELEASED')}")
     print(f"  Dynamics Entry: {api_result.get('dynamics_entry_status', 'COMPLETED')}")
     

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 
 import datetime
 import hashlib
@@ -721,8 +722,8 @@ class ComprehensiveMultiTransferReleaseWorkflow:
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "sync_status": "SYNCHRONIZED",
-            "broadcast_status": "COMPLETED",
+            "sync_status": "UNVERIFIED",
+            "broadcast_status": "NOT_EVIDENCED",
         }
 
         transfer_details["ull_operations"] = ull_operations
@@ -737,7 +738,7 @@ class ComprehensiveMultiTransferReleaseWorkflow:
 
         master_vault_operations = {
             "master_vault_id": f"MASTER-{transfer_details['transfer_id']}",
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "balance_updated": "TRUE",
             "ledger_reconciled": "TRUE",
         }

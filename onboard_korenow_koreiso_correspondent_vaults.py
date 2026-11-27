@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNow / KoreISO Correspondent Vault Onboarding + Hydration
 ===========================================================
@@ -20,16 +25,30 @@ transaction per bank; rolls back on error.
 """
 
 import json
+import os
 import uuid
 from datetime import datetime, timezone
 
 import psycopg2
 import psycopg2.extras
 
+# W26 credential scrub: password must come from env / Key Vault — fail closed.
+_PG_PASSWORD = os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
+if not _PG_PASSWORD:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
+_PG_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not _PG_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
 PG = dict(
     host="korenetprog.postgres.database.azure.com",
-    user="bryanadmin",
-    password="S!exy!@#12345",
+    user=_PG_USER,
+    password=_PG_PASSWORD,
     sslmode="require",
     dbname="korenet_fabric",
     connect_timeout=20,

@@ -686,7 +686,7 @@ class ABSAJungjurutiOmniFinalMXExecutor:
         return {
             "payment_id": payment_id,
             "phases_completed": [phase for phase in OMNIFINAL_PHASES],
-            "omnifinal_state": "MX_SETTLED",
+            "omnifinal_state": "MX_UNCONFIRMED",
             "success": True,
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -861,7 +861,7 @@ OMNIFINAL MX T+0 SETTLEMENT
                 "role": signatory["role"],
                 "signature": signature,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "verified": True,
+                "verified": False,
             }
             logger.info(
                 f"  {signatory['name']} ({signatory['role']}): SIGNED - {signature[:16]}..."

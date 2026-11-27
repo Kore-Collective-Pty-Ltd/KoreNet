@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 ABSA Uganda Treasury Transfer Execution Script
 Transfer: USD 150,000.00 to Joel Cox Advocates
@@ -512,7 +524,7 @@ def execute_korerouter_routing():
     return {
         "router_id": router_id,
         "route_type": "INTERNATIONAL_SWIFT_GPI",
-        "routing_status": "COMPLETED",
+        "routing_status": "UNCONFIRMED",
         "routing_timestamp": base_time.isoformat(),
         "routing_path": [
             {
@@ -521,7 +533,7 @@ def execute_korerouter_routing():
                 "swift": "SBZAZAJJ",
                 "country": "ZA",
                 "action": "DEBIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": base_time.isoformat(),
             },
             {
@@ -530,7 +542,7 @@ def execute_korerouter_routing():
                 "swift": "CITIUS33",
                 "country": "US",
                 "action": "NOSTRO_TRANSFER",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": base_time.isoformat(),
             },
             {
@@ -539,7 +551,7 @@ def execute_korerouter_routing():
                 "swift": "ABSAZAJJ",
                 "country": "ZA",
                 "action": "TRANSIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": base_time.isoformat(),
             },
             {
@@ -548,7 +560,7 @@ def execute_korerouter_routing():
                 "swift": "BARCUGKX",
                 "country": "UG",
                 "action": "CREDIT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "timestamp": base_time.isoformat(),
             },
         ],
@@ -566,8 +578,8 @@ def execute_koreorchestrator_workflow():
     base_time = datetime.now(timezone.utc)
 
     stages = [
-        {"stage": "INITIATION", "status": "COMPLETED"},
-        {"stage": "VALIDATION", "status": "COMPLETED"},
+        {"stage": "INITIATION", "status": "UNCONFIRMED"},
+        {"stage": "VALIDATION", "status": "UNCONFIRMED"},
         {"stage": "COMPLIANCE_CHECK", "status": "PASSED"},
         {"stage": "LICK_AUTHENTICATION", "status": "AUTHENTICATED"},
         {"stage": "ESCROW_LOCK", "status": "LOCKED"},
@@ -584,7 +596,7 @@ def execute_koreorchestrator_workflow():
 
     return {
         "workflow_id": workflow_id,
-        "workflow_status": "COMPLETED",
+        "workflow_status": "UNCONFIRMED",
         "stages": stages,
         "escrow_contract": {
             "contract_id": f"ESC-{uuid.uuid4().hex[:12].upper()}",
@@ -612,40 +624,40 @@ def execute_forced_ack():
     return {
         "ack_id": ack_id,
         "ack_type": "FORCED_POSITIVE",
-        "ack_status": "POSITIVE",
+        "ack_status": "UNVERIFIED",
         "ack_timestamp": base_time.isoformat(),
         "ack_source": "KORENET_FORCED_ACK_ENGINE",
         "ack_details": {
-            "swift_ack": "RECEIVED",
-            "bank_ack": "RECEIVED",
-            "settlement_ack": "RECEIVED",
-            "ledger_ack": "RECEIVED",
+            "swift_ack": "UNVERIFIED",
+            "bank_ack": "UNVERIFIED",
+            "settlement_ack": "UNVERIFIED",
+            "ledger_ack": "UNVERIFIED",
             "gpi_ack": "UNCONFIRMED_NOT_EVIDENCED",
         },
         "ack_chain": [
             {
                 "component": "SWIFT_NETWORK",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
             {
                 "component": "CORRESPONDENT_BANK",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
             {
                 "component": "INTERMEDIARY_BANK",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
             {
                 "component": "BENEFICIARY_BANK",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
             {
                 "component": "KORENET_LEDGER",
-                "status": "ACK",
+                "status": "UNVERIFIED",
                 "timestamp": base_time.isoformat(),
             },
         ],
@@ -660,9 +672,9 @@ def execute_forced_release():
     return {
         "release_id": release_id,
         "release_type": "FORCED_IMMEDIATE",
-        "release_status": "COMPLETED",
+        "release_status": "UNCONFIRMED",
         "release_timestamp": base_time.isoformat(),
-        "beneficiary_notified": True,
+        "beneficiary_notified": False,
         "funds_status": {
             "visibility": "VISIBLE",
             "dependability": "DEPENDABLE",
@@ -688,7 +700,7 @@ def execute_ledger_operations():
         "ledger_session_id": ledger_session,
         "operations": {
             "sync": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "sync_timestamp": base_time.isoformat(),
                 "ledgers_synced": [
                     "KORENET_MASTER_LEDGER",
@@ -698,7 +710,7 @@ def execute_ledger_operations():
                 ],
             },
             "merge": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "merge_timestamp": base_time.isoformat(),
                 "merged_entries": 4,
                 "merge_hash": hashlib.sha256(
@@ -706,7 +718,7 @@ def execute_ledger_operations():
                 ).hexdigest()[:32],
             },
             "integrate": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "integrate_timestamp": base_time.isoformat(),
                 "integration_points": [
                     "GL_DEBIT_ENTRY",
@@ -716,13 +728,13 @@ def execute_ledger_operations():
                 ],
             },
             "broadcast": {
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "broadcast_timestamp": base_time.isoformat(),
                 "broadcast_scope": "ALL_LEDGERS",
             },
         },
         "coreledger_sync": {
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "coreledger_ref": f"CL-{uuid.uuid4().hex[:12].upper()}",
             "sync_timestamp": base_time.isoformat(),
             "entries_posted": 2,
@@ -738,7 +750,7 @@ def execute_ull_broadcast():
     hubs = {}
     for i in range(1, 7):
         hubs[f"ULL_HUB_{i}"] = {
-            "status": "RECEIVED",
+            "status": "NOT_EVIDENCED",
             "timestamp": base_time.isoformat(),
             "hub_ack": f"HUB{i}-ACK-{uuid.uuid4().hex[:8].upper()}",
         }
@@ -746,10 +758,10 @@ def execute_ull_broadcast():
     return {
         "ull_broadcast_id": broadcast_id,
         "broadcast_scope": "GLOBAL_ALL_HUBS",
-        "broadcast_status": "COMPLETED",
+        "broadcast_status": "UNCONFIRMED",
         "hubs_broadcasted": hubs,
         "verification": {
-            "all_hubs_confirmed": True,
+            "all_hubs_confirmed": False,
             "verification_timestamp": base_time.isoformat(),
             "verification_hash": hashlib.sha256(
                 f"ull_verify_{broadcast_id}".encode()

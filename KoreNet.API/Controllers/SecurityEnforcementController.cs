@@ -8,18 +8,17 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/security-enforcement")]
+    [Authorize]
     public class SecurityEnforcementController : ControllerBase
     {
         private readonly ISecurityEnforcementService _service;
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SecurityEnforcementController> _logger;
-
         public SecurityEnforcementController(ISecurityEnforcementService service, ILogger<SecurityEnforcementController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -172,7 +171,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "SecurityEnforcement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "SecurityEnforcement");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -262,6 +261,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

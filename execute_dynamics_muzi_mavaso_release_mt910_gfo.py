@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -568,7 +570,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
             "visibility_status": "VISIBLE",
             "blanket_status": "LIFTED",
             "timestamp": self.timestamp.isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
         }
 
     def generate_all_uv_acknowledgments(self, payment: Dict) -> List[Dict]:
@@ -661,7 +663,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
             "force_posted": True,
             "force_posted_by": self.operator,
             "force_posted_at": self.timestamp.isoformat(),
-            "status": "FORCE_POSTED",
+            "status": "FORCE_POST_UNCONFIRMED",
         }
 
     def lift_invisibility_blanket(self, payment: Dict) -> Dict[str, Any]:
@@ -676,7 +678,7 @@ class DynamicsMuziMavasoReleaseOrchestrator:
             "blanket_type": "INVISIBILITY",
             "blanket_status": "LIFTED",
             "apo_state": "NOT_EVIDENCED",
-            "customer_visible": True,
+            "customer_visible": False,
             "lifted_by": self.operator,
             "lifted_at": self.timestamp.isoformat(),
             "status": "LIFTED",

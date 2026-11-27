@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -604,7 +611,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
                     **base_payload,
                     "ackType": "SWIFT_ACK",
                     "ackSource": "BANK_SYSTEM",
-                    "ackStatus": "POSITIVE",
+                    "ackStatus": "UNVERIFIED",
                 },
             )
         )
@@ -711,9 +718,9 @@ class FNBBWMaiden4BGFOProductionTransfer:
                 {
                     **base_payload,
                     "validationType": "FULL",
-                    "kycValidated": True,
-                    "amlValidated": True,
-                    "sanctionsValidated": True,
+                    "kycValidated": False,
+                    "amlValidated": False,
+                    "sanctionsValidated": False,
                 },
             )
         )
@@ -875,10 +882,10 @@ class FNBBWMaiden4BGFOProductionTransfer:
             "api_response": api_response,
             "timestamp": dt.now(timezone.utc).isoformat(),
             "verification_results": {
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
             },
         }
 
@@ -952,7 +959,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
             f"   Crediting {self.beneficiary['name']} - {self.beneficiary['account']}"
         )
         workflow_results["beneficiary_credit"] = {
-            "status": "BENEFICIARY_CREDITED",
+            "status": "BENEFICIARY_CREDIT_UNCONFIRMED",
             "creditId": f"CR-{uuid.uuid4().hex[:8].upper()}",
             "beneficiaryAccount": self.beneficiary["account"],
             "beneficiaryName": self.beneficiary["name"],
@@ -1021,7 +1028,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
         for system in ULL_BROADCAST_TARGETS:
             ull_responses[system] = {
                 "status": "acknowledged",
-                "release_confirmed": True,
+                "release_confirmed": False,
                 "vault_sync_acknowledged": True,
             }
         release_results["ull_broadcasting"] = {
@@ -1078,7 +1085,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
                 "signatory": signatory,
                 "signature": lick_signature,
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
-                "verification_status": "verified",
+                "verification_status": "UNVERIFIED",
             }
             logger.info(f"   {signatory}: {lick_signature[:16]}...")
 
@@ -1086,7 +1093,7 @@ class FNBBWMaiden4BGFOProductionTransfer:
             "status": "completed",
             "signatures": signatures,
             "total_signatures": len(signatures),
-            "verification_status": "all_verified",
+            "verification_status": "UNVERIFIED",
             "digital_notarization": "completed",
         }
 

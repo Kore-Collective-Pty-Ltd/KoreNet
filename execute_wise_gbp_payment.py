@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 1M GBP payment to Zaheer Sheikh Wise account
 """
@@ -323,7 +324,7 @@ def execute_wise_gbp_payment():
             logger.info("✅ 1M GBP payment to Zaheer Sheikh executed successfully")
 
             payment_result = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "kore_id": kore_id,
                 "amount": 1000000,
                 "currency": "GBP",

@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using global::Common.Fabric.Services;
 using System;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -17,7 +16,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<SwiftComplianceController> _logger;
-
         public SwiftComplianceController(
             ISwiftComplianceService swiftComplianceService,
             ILogger<SwiftComplianceController> logger,
@@ -47,9 +45,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("SWIFT compliance validation requested for message type {MessageType}", request.MessageType);
-
                 var result = await _swiftComplianceService.ValidateComprehensiveComplianceAsync(request);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -76,9 +72,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("CSP attestation requested for institution {InstitutionId}", institutionId);
-
                 var result = await _swiftComplianceService.ValidateCspAttestationAsync(institutionId);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -105,9 +99,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("API compliance validation requested for version {ApiVersion}", apiVersion);
-
                 var result = await _swiftComplianceService.ValidateApiComplianceAsync(apiVersion);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -134,9 +126,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("gPI compliance validation requested for transaction {TransactionId}", transactionId);
-
                 var result = await _swiftComplianceService.ValidateGpiComplianceAsync(transactionId);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -161,9 +151,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("SWIFT compliance metrics requested");
-
                 var metrics = await _swiftComplianceService.GetComplianceMetricsAsync();
-
                 return Ok(metrics);
             }
             catch (Exception ex)
@@ -212,10 +200,8 @@ namespace KoreNet.API.Controllers
                 missingAgreements = 6,
                 criticalMissingAgreements = 2
             };
-
             return Ok(status);
         }
-
         // PRODUCTION ENFORCEMENT: Demo endpoint permanently disabled
         // Demo/test endpoints are not allowed in production systems
         // Use the authenticated /validate endpoint with real transaction data
@@ -248,7 +234,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("ops-metrics")]
-    public IActionResult Metrics() => Ok(new { service = "SwiftCompliance", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "SwiftCompliance");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -338,6 +324,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

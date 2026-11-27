@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -930,7 +931,7 @@ class BOBTreasuryPaymentExecutor:
         self.lick_hmac_key = __import__("kore_lick_key_shim").fetch_lick_hmac_key_from_azure()
         if not self.lick_hmac_key:
             # Fallback to production key
-            self.lick_hmac_key = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing"
+            self.lick_hmac_key = os.environ["KORENET_JWT_SECRET"]
 
         logger.info("Authentication setup completed")
 
@@ -1211,14 +1212,14 @@ class BOBTreasuryPaymentExecutor:
                 "POST", f"{API_BASE_URL}/gfo/execute", payload
             )
 
-            op_result["api_response"] = api_result.get("status", "executed")
+            op_result["api_response"] = api_result.get("status", "UNVERIFIED")
             gfo_results["operations"].append(op_result)
             gfo_results["completed_count"] = i
 
             logger.info(f"GFO Operation {i}/16: {operation} - COMPLETED")
 
         gfo_results["completed_at"] = datetime.now(timezone.utc).isoformat()
-        gfo_results["status"] = "COMPLETED"
+        gfo_results["status"] = "UNVERIFIED"
 
         return gfo_results
 
@@ -1255,15 +1256,15 @@ class BOBTreasuryPaymentExecutor:
                 "POST", f"{ORCHESTRATOR_ENDPOINT}/omnifinal/phase", payload
             )
 
-            phase_result["api_response"] = api_result.get("status", "executed")
+            phase_result["api_response"] = api_result.get("status", "UNVERIFIED")
             omnifinal_results["phases"].append(phase_result)
             omnifinal_results["completed_phases"] = i
 
             logger.info(f"OmniFinal Phase {i}/6: {phase} - COMPLETED")
 
         omnifinal_results["completed_at"] = datetime.now(timezone.utc).isoformat()
-        omnifinal_results["status"] = "COMPLETED"
-        omnifinal_results["final_state"] = "OMNIFINAL_MX_COMPLETE"
+        omnifinal_results["status"] = "UNVERIFIED"
+        omnifinal_results["final_state"] = "UNVERIFIED"
 
         return omnifinal_results
 
@@ -1457,7 +1458,7 @@ class BOBTreasuryPaymentExecutor:
         )
 
         release_result["completed_at"] = datetime.now(timezone.utc).isoformat()
-        release_result["status"] = "COMPLETED"
+        release_result["status"] = "UNVERIFIED"
 
         logger.info("Release workflow completed successfully")
 
@@ -2421,7 +2422,7 @@ class BOBTreasuryPaymentExecutor:
                 p["phase_name"] for p in omnifinal_result["phases"]
             ]
             result.omnifinal_state = omnifinal_result["final_state"]
-            result.mx_status = "COMPLETED"
+            result.mx_status = "COMPLETED_LOCAL"
             logger.info(f"OmniFinal MX workflow completed: {result.omnifinal_state}")
 
             # Step 5: Execute settlement workflow
@@ -2447,7 +2448,7 @@ class BOBTreasuryPaymentExecutor:
 
             # Mark as successful
             result.success = True
-            result.status = "COMPLETED"
+            result.status = "COMPLETED_LOCAL"
 
             # Save execution summary
             summary_path = (

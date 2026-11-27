@@ -2580,7 +2580,7 @@ items:
           - name: MCP_HTTP_STATELESS
             value: "true"
           - name: KORE_LICK_HMAC_KEY
-            value: base64:Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk
+            value: ""  # W26-REDACTED: inject via secretKeyRef / ExternalSecret
           - name: PNR_PREFLIGHT_URL
             value: http://koreops-pnr.korenet.svc
           - name: LIFE_USE_IN_CLUSTER_GOVERNANCE

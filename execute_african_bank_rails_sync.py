@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 African Bank Rails Sync Orchestrator Execution Script
 ======================================================
@@ -582,7 +589,7 @@ class AfricanBankRailsSyncOrchestrator:
             {
                 "stage": 1,
                 "name": "PAPSS_GATEWAY_CONNECTION",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "description": "Connected to PAPSS Gateway via Afreximbank",
                 "timestamp": self.timestamp.isoformat(),
                 "gateway_id": f"PAPSS-GW-{uuid.uuid4().hex[:8].upper()}",
@@ -595,7 +602,7 @@ class AfricanBankRailsSyncOrchestrator:
             {
                 "stage": 2,
                 "name": "CURRENCY_CONVERSION_CHECK",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "description": f"USD settlement confirmed - No conversion required for {self.beneficiary['swift']}",
                 "timestamp": self.timestamp.isoformat(),
                 "source_currency": "USD",
@@ -612,7 +619,7 @@ class AfricanBankRailsSyncOrchestrator:
             {
                 "stage": 3,
                 "name": "PAPSS_CLEARING",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "description": "Payment cleared through PAPSS instant clearing",
                 "timestamp": self.timestamp.isoformat(),
                 "clearing_id": f"PAPSS-CLR-{uuid.uuid4().hex[:12].upper()}",
@@ -626,7 +633,7 @@ class AfricanBankRailsSyncOrchestrator:
             {
                 "stage": 4,
                 "name": "PAPSS_SETTLEMENT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "description": "Settlement confirmed via PAPSS instant settlement",
                 "timestamp": self.timestamp.isoformat(),
                 "settlement_id": f"PAPSS-STL-{uuid.uuid4().hex[:12].upper()}",
@@ -671,7 +678,7 @@ class AfricanBankRailsSyncOrchestrator:
             {
                 "stage": 1,
                 "name": "EAC_HUB_CONNECTION",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "description": "Connected to EAC Regional Hub - Kampala Node",
                 "timestamp": self.timestamp.isoformat(),
                 "hub_id": "EAC-HUB-KAMPALA",
@@ -685,7 +692,7 @@ class AfricanBankRailsSyncOrchestrator:
             {
                 "stage": 2,
                 "name": "BOU_VERIFICATION",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "description": "Bank of Uganda (BOU) verification completed",
                 "timestamp": self.timestamp.isoformat(),
                 "central_bank": "Bank of Uganda",
@@ -700,7 +707,7 @@ class AfricanBankRailsSyncOrchestrator:
             {
                 "stage": 3,
                 "name": "NODE_DESK_CROSSING",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "description": "Funds crossed Stanbic Uganda node desk - CRITICAL CHECKPOINT",
                 "timestamp": self.timestamp.isoformat(),
                 "bank_swift": "SBICUGKX",
@@ -716,7 +723,7 @@ class AfricanBankRailsSyncOrchestrator:
             {
                 "stage": 4,
                 "name": "EAC_SETTLEMENT",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "description": "EAC regional settlement confirmed",
                 "timestamp": self.timestamp.isoformat(),
                 "settlement_id": f"EAC-STL-{uuid.uuid4().hex[:12].upper()}",
@@ -916,7 +923,7 @@ class AfricanBankRailsSyncOrchestrator:
             apo_update["state_transitions"].append(
                 {
                     "state": state,
-                    "status": "COMPLETED",
+                    "status": "UNCONFIRMED",
                     "description": description,
                     "timestamp": self.timestamp.isoformat(),
                 }
@@ -955,7 +962,7 @@ class AfricanBankRailsSyncOrchestrator:
                 "T+36h": "GENERATE_REGULATOR_PACK(BOU)",
             },
             "current_status": "WITHIN_SLA",
-            "posting_confirmed": True,
+            "posting_confirmed": False,
             "sla_breach": False,
         }
 
@@ -996,7 +1003,7 @@ class AfricanBankRailsSyncOrchestrator:
             ull_broadcast["hubs_notified"].append(
                 {
                     "hub_id": hub,
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": self.timestamp.isoformat(),
                     "ack_id": f"ACK-{uuid.uuid4().hex[:8].upper()}",
                 }

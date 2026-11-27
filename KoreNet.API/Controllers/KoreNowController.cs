@@ -11,6 +11,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public partial class KoreNowController : ControllerBase
     {
         private readonly IKoreNowGlobalPatchService _koreNowService;

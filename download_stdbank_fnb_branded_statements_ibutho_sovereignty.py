@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1806,7 +1814,7 @@ class BrandedStatementPDF:
                             f"{h.get('bop_code', '')} "
                             f"— {account.get('bop_description', '')}",
                         ],
-                        ["Status:", h.get("status", "SETTLED")],
+                        ["Status:", h.get("status", "UNCONFIRMED_NOT_EVIDENCED")],
                     ]
                     story.append(self._kv_table(h_data, font_size=7))
                     story.append(Spacer(1, 4))
@@ -2900,7 +2908,7 @@ class BrandedStatementPDF:
                         "SARB BoP Code:",
                         f"{d.get('bop_code', '')} — " f"{m.get('bop_description', '')}",
                     ],
-                    ["Status:", d.get("status", "SETTLED")],
+                    ["Status:", d.get("status", "UNCONFIRMED_NOT_EVIDENCED")],
                 ]
                 story.append(self._kv_table(h_data, font_size=7))
                 story.append(Spacer(1, 4))

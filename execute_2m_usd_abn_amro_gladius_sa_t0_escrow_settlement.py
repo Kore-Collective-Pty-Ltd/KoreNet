@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -225,7 +226,7 @@ class ABNAmroGladiusT0EscrowSettlement:
         except Exception as e:
             logger.warning(f"Azure Key Vault authentication failed: {e}")
             # Fallback: Generate with default secret
-            default_secret = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+            default_secret = os.environ["KORENET_JWT_SECRET"]
             self.hmac_key_bytes = default_secret.encode("utf-8")
             self.jwt_token = self._generate_superadmin_jwt(default_secret)
             logger.info("Using fallback credentials")
@@ -955,7 +956,7 @@ NETHERLANDS
                     },
                 ],
                 "settlement_rail": "SWIFT",
-                "estimated_settlement": "T+0",
+                "estimated_settlement": "UNVERIFIED",
             },
         }
 
@@ -1134,7 +1135,7 @@ NETHERLANDS
                 BENEFICIARY["bank_name"], self.uetr
             ),
             "ull_anchor": {
-                "anchored": True,
+                "anchored": False,
                 "anchor_hash": f"0x{hashlib.sha256(f'KIP-{self.kore_id}'.encode()).hexdigest()}",
             },
         }
@@ -1248,9 +1249,9 @@ NETHERLANDS
                 "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "settlement_confirmation": {
-                "confirmed": True,
+                "confirmed": False,
                 "confirmation_id": f"SCONF-{self.timestamp_str}",
-                "final_status": "SETTLED_AND_RELEASED",
+                "final_status": "UNCONFIRMED",
             },
         }
 
@@ -1705,7 +1706,7 @@ NETHERLANDS
             results["pdf_documentation"] = str(pdf_path)
 
             results["final_status"] = "COMPLETED"
-            results["settlement_status"] = "SETTLED_AND_RELEASED"
+            results["settlement_status"] = "UNCONFIRMED"
             # Whether funds are visible and spendable is a fact only the account-holding
             # bank can state. This was hardcoded; it now carries the counterparty's own
             # release reference, which the guard above refuses to invent.

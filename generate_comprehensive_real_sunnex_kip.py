@@ -272,7 +272,7 @@ class ComprehensiveRealSunnexKIPGenerator:
                     ],
                     "compliance_status": "FULLY_COMPLIANT",
                     "risk_assessment": "LOW_RISK",
-                    "settlement_finality": "IRREVOCABLE",
+                    "settlement_finality": "UNVERIFIED",
                     "aml_status": "UNVERIFIED",
                     "kyc_status": "UNVERIFIED",
                     "sanctions_check": "PASSED",
@@ -424,7 +424,7 @@ class ComprehensiveRealSunnexKIPGenerator:
                 ],
                 "complianceStatus": "FULLY_COMPLIANT",
                 "riskAssessment": "LOW_RISK",
-                "settlementFinality": "IRREVOCABLE",
+                "settlementFinality": "UNVERIFIED",
                 "amlStatus": "UNVERIFIED",
                 "sanctionsCheck": "PASSED",
                 "antiTamperingFeatures": [

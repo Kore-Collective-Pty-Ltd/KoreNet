@@ -38,6 +38,8 @@ namespace KoreNet.API.Controllers;
 
 [Route("api/[controller]")]
 
+[Authorize]
+
 public class KoreBridgeRelayController : ControllerBase
 
 {
@@ -51,6 +53,8 @@ public class KoreBridgeRelayController : ControllerBase
     private readonly ILogger<KoreBridgeRelayController> _logger;
 
     private readonly IConfiguration _configuration;
+
+    private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
 
 
 
@@ -116,13 +120,17 @@ public class KoreBridgeRelayController : ControllerBase
 
             global::Common.Fabric.Services.IUniversalLickService lickService,
 
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+
+            global::Common.Fabric.Services.IKoreIdService koreIdService)
 
     {
 
             _lickService = lickService;
 
             _visibilityService = visibilityService;
+
+            _koreIdService = koreIdService;
 
         _httpClientFactory = httpClientFactory;
 
@@ -168,7 +176,7 @@ public class KoreBridgeRelayController : ControllerBase
 
             var lickAuthResult = AuthenticateWithAllLickVariants(request);
 
-            steps.Add(new KoreBridgeStep(1, "LICK_ALL_VARIANTS_AUTH", 
+            steps.Add(new KoreBridgeStep(1, "LICK_ALL_VARIANTS_AUTH",
 
                 $"Authenticated with {AllLickVariants.Length}/{AllLickVariants.Length} LICK variants",
 
@@ -848,7 +856,7 @@ public class KoreBridgeRelayController : ControllerBase
 
 
 
-                railRef ??= $"KORE-INT-SWIFT-{submissionId}";
+                railRef ??= _koreIdService.GenerateSpecialKoreId("INT-SWIFT", submissionId);
 
                 return (true, railRef, null);
 
@@ -1272,7 +1280,7 @@ public class KoreBridgeRelayController : ControllerBase
 
         [AllowAnonymous]
 
-        public IActionResult Metrics() => Ok(new { service = "KoreBridgeRelay", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "KoreBridgeRelay");
 
         /// <summary>
 
@@ -1532,4 +1540,3 @@ public record KoreBridgeStep(
     string? Detail = null
 
 );
-

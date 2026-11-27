@@ -1,3 +1,10 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -866,7 +873,7 @@ class ULLBroadcaster:
 
         for target in ULL_BROADCAST_TARGETS:
             broadcast_results[target] = {
-                "status": "BROADCAST_SENT",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
 
@@ -975,13 +982,13 @@ class ComprehensiveDocumentGenerator:
             "sender_ledger": {
                 "name": "Investec Treasury Ledger",
                 "account": self.config.source_account,
-                "debit_confirmed": True,
+                "debit_confirmed": False,
                 "debit_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "receiver_ledger": {
                 "name": "CoreLedger",
                 "account": self.config.destination_account,
-                "credit_confirmed": True,
+                "credit_confirmed": False,
                 "credit_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "vault_local_bank_id_mapping": {
@@ -994,7 +1001,7 @@ class ComprehensiveDocumentGenerator:
                 "current_server": "korenet-mainnet-1",
                 "visibility_status": "VISIBLE",
                 "settlement_status": "UNCONFIRMED",
-                "availability_status": "AVAILABLE",
+                "availability_status": "UNVERIFIED",
             },
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -1015,7 +1022,7 @@ class ComprehensiveDocumentGenerator:
             "uetr": receipt.uetr,
             "behavioral_analysis": {
                 "pattern": "TREASURY_FUNDING",
-                "risk_score": 0.01,
+                "risk_score": "UNVERIFIED",
                 "anomaly_detected": False,
             },
             "routing_path": [
@@ -1056,7 +1063,7 @@ class ComprehensiveDocumentGenerator:
             "monitoring_data": {
                 "pre_transfer_balance": "UNVERIFIED",
                 "post_transfer_balance": "UNVERIFIED",
-                "reconciliation_status": "MATCHED",
+                "reconciliation_status": "UNVERIFIED",
             },
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -1074,16 +1081,16 @@ class ComprehensiveDocumentGenerator:
             "transfer_id": receipt.transfer_id,
             "uetr": receipt.uetr,
             "compliance_checks": {
-                "aml_screening": "PASSED",
-                "kyc_verification": "PASSED",
-                "sanctions_check": "PASSED",
+                "aml_screening": "UNVERIFIED",
+                "kyc_verification": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
                 "source_of_funds": "UNVERIFIED",
-                "pep_screening": "PASSED",
+                "pep_screening": "UNVERIFIED",
             },
             "regulatory_compliance": {
-                "pacs_008_compliant": True,
-                "sarb_compliant": True,
-                "fatf_compliant": True,
+                "pacs_008_compliant": False,
+                "sarb_compliant": False,
+                "fatf_compliant": False,
             },
             "issued_at": datetime.now(timezone.utc).isoformat(),
             "issued_by": "KoreNet Compliance Engine",
@@ -1499,7 +1506,7 @@ class SATreasuryTransferOrchestrator:
             receipt.metadata["ull_broadcast"] = broadcast_results
 
             # Mark as completed
-            receipt.status = "COMPLETED"
+            receipt.status = "UNCONFIRMED_NOT_EVIDENCED"
             receipt.success = True
             receipt.completed_at = datetime.now(timezone.utc).isoformat()
 

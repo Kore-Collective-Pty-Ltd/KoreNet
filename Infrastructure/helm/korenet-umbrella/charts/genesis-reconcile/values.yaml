@@ -539,3 +539,9 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+# Guard defaults restored — templates reference these keys; disabled by default.
+evidence:
+  enabled: false
+
+staticPV:
+  enabled: false

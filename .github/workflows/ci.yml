@@ -56,6 +56,35 @@ jobs:
           git fetch origin "${BASE_REF}"
           pre-commit run --from-ref="origin/${BASE_REF}" --to-ref=HEAD
 
+      - name: Pre-commit formatter patch diagnostics (read-only)
+        if: failure()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import difflib
+          import json
+          import subprocess
+          from pathlib import Path
+
+          # Emit exact formatter changes for modified tracked Python files only.
+          # Never print environment values, credentials or unrelated files.
+          paths = subprocess.check_output(
+              ["git", "diff", "--name-only", "-z", "--", "*.py"]
+          ).decode("utf-8").split("\0")
+          for path in filter(None, paths):
+              previous = subprocess.check_output(["git", "show", "HEAD:" + path], text=True)
+              current = Path(path).read_text(encoding="utf-8")
+              before = previous.splitlines(keepends=True)
+              after = current.splitlines(keepends=True)
+              for op, a, b, c, d in difflib.SequenceMatcher(
+                      None, before, after, autojunk=False).get_opcodes():
+                  if op != "equal":
+                      print("GENPATCH " + json.dumps({
+                          "path": path, "start": a, "end": b,
+                          "text": "".join(after[c:d]),
+                      }, ensure_ascii=True, separators=(",", ":")))
+          PY
+
   register-audit:
     name: Register Audit
     runs-on: ubuntu-latest
@@ -129,7 +158,7 @@ jobs:
     permissions:
       contents: read
     env:
-      KORENET_PG_CONNECTION_STRING: ""
+      KORENET_SQL_CONNECTION_STRING: ""
       SERVICE_BUS_NAMESPACE_FQDN: ""
     defaults:
       run:
@@ -234,7 +263,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl || true
+          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 || true
           pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.
@@ -323,6 +352,10 @@ jobs:
             context: services/ncd-portal
             dockerfile: services/ncd-portal/Dockerfile
             image: ncd-portal
+          - service: wise-portal
+            context: .
+            dockerfile: services/wise-portal/Dockerfile
+            image: wise-portal
           - service: korenet-api
             context: .
             dockerfile: KoreNet.API/Dockerfile
@@ -465,7 +498,7 @@ jobs:
             dockerfile: services/sentinel-krpt-api/Dockerfile
             image: sentinel-krpt-api
           - service: sentinel-omniview
-            context: services/sentinel-omniview
+            context: .
             dockerfile: services/sentinel-omniview/Dockerfile
             image: sentinel-omniview
           - service: external-integrations
@@ -1368,6 +1401,30 @@ jobs:
             context: portals/card-pairing-portal
             dockerfile: portals/card-pairing-portal/Dockerfile
             image: korenet/card-pairing-portal
+          - service: korenet-omegaengine-host
+            context: .
+            dockerfile: KoreNet.OmegaEngine.Host/Dockerfile
+            image: korenet/omegaengine-host
+          - service: korenet-quantum-v13-dashboard
+            context: KoreNet.QuantumV13/dashboard
+            dockerfile: KoreNet.QuantumV13/dashboard/Dockerfile
+            image: korenet/quantum-v13-dashboard
+          - service: mcp-quantum-v13-server
+            context: Tools/mcp-quantum-v13-server
+            dockerfile: Tools/mcp-quantum-v13-server/Dockerfile
+            image: mcp/quantum-v13
+          - service: mcp-sovereign-gateway-server
+            context: Tools/mcp-sovereign-gateway-server
+            dockerfile: Tools/mcp-sovereign-gateway-server/Dockerfile
+            image: mcp/sovereign-gateway
+          - service: mcp-sql-server
+            context: Tools/mcp-sql-server
+            dockerfile: Tools/mcp-sql-server/Dockerfile
+            image: mcp/sql
+          - service: korenet-executor-historical-copy
+            context: .
+            dockerfile: Tools/mssql-migration/executor-persistence-copy/Dockerfile
+            image: korenet/executor-historical-copy
 
     steps:
       - name: Checkout repository
@@ -1384,6 +1441,18 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Setup Python (sentinel-omniview snapshot)
+        if: matrix.service == 'sentinel-omniview'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Generate SuperNode command-center snapshot
+        if: matrix.service == 'sentinel-omniview'
+        run: |
+          pip install "pyyaml>=6.0"
+          python Scripts/build_supernode_command_center.py --source-revision "${{ github.sha }}"
 
       - name: Build and push ${{ matrix.service }} to ACR
         run: |

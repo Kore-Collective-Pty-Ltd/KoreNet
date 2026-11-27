@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -430,10 +431,10 @@ def execute_account_orchestrator_override_auth_ack(
                 "KoreGuard",
                 "KoreNetwork",
             ]
-            op_result["broadcast_status"] = "DELIVERED"
+            op_result["broadcast_status"] = "UNVERIFIED"
         elif op["name"] == "ACCOUNT_GLOBAL_FINALIZE":
-            op_result["finalization_status"] = "LOCKED_IN"
-            op_result["all_systems_synchronized"] = True
+            op_result["finalization_status"] = "UNVERIFIED"
+            op_result["all_systems_synchronized"] = False
 
         operations.append(op_result)
         time.sleep(0.02)

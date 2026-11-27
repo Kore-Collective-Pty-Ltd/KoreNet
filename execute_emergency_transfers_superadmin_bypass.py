@@ -288,9 +288,10 @@ def _w12_requests_post():
 
 def generate_superadmin_jwt():
     """Generate superadmin JWT token with enhanced permissions"""
-    jwt_secret = (
-        "S29yZU5ldC1FbnRlcnByaXNlLUpXVC1TZWNyZXQtS2V5LTIwMjQtUHJvZHVjdGlvbi1HcmFkZQ=="
-    )
+    # W26: JWT signing secret from env / Key Vault only — no literal.
+    jwt_secret = os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT_SECRET")
+    if not jwt_secret:
+        raise RuntimeError("KORENET_JWT_SECRET (or JWT_SECRET) env var is required (W26)")
 
     payload = {
         "iss": "korenet.cloud",
@@ -315,7 +316,7 @@ def generate_superadmin_jwt():
     }
 
     return jwt.encode(
-        payload, (jwt_secret or "fallback-key").encode("utf-8"), algorithm="HS256"
+        payload, jwt_secret.encode("utf-8"), algorithm="HS256"
     )
 
 

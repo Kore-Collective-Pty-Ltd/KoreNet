@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -370,14 +371,14 @@ TIER_SLA_HOURS = {
 @dataclass
 class ComplianceValidation:
     kyc_cleared: bool = True
-    aml_cleared: bool = True
-    sanctions_cleared: bool = True
-    source_of_funds_verified: bool = True
-    ucc1_filing_verified: bool = True
+    aml_cleared: bool = False
+    sanctions_cleared: bool = False
+    source_of_funds_verified: bool = False
+    ucc1_filing_verified: bool = False
     pid_codes_validated: bool = True
-    deed_verified: bool = True
-    basel_iii_compliant: bool = True
-    fatf_travel_rule_compliant: bool = True
+    deed_verified: bool = False
+    basel_iii_compliant: bool = False
+    fatf_travel_rule_compliant: bool = False
     ofac_screening_passed: bool = True
 
 
@@ -1052,7 +1053,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
             "core_ledger": {
                 "entry_id": f"CL-{TRN}",
                 "journal_type": "TREASURY_TRANSFER",
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
             },
         }
     elif level == 4:
@@ -1067,7 +1068,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
             },
             "escrow_status": {
                 "escrow_id": f"ESC-{TRN}",
-                "funds_released": True,
+                "funds_released": False,
                 "release_timestamp": timestamp,
             },
         }
@@ -1127,7 +1128,7 @@ def build_hummingbird_trace(level: int) -> Dict[str, Any]:
         "currency": CURRENCY,
         "behavioral_analysis": {
             "pattern_match": "TREASURY_SETTLEMENT",
-            "risk_score": "LOW",
+            "risk_score": "UNVERIFIED",
             "anomaly_detected": False,
         },
     }
@@ -1194,7 +1195,7 @@ def build_sender_ledger() -> Dict[str, Any]:
         "uetr": UETR,
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "KoreNet Settlement Engine",
             "verification_timestamp": TIMESTAMP.isoformat(),
         },
@@ -1222,7 +1223,7 @@ def build_receiver_ledger() -> Dict[str, Any]:
         "uetr": UETR,
         "status": "NOT_POSTED",
         "verification": {
-            "verified": True,
+            "verified": False,
             "verified_by": "CaixaBank Core Banking",
             "verification_timestamp": TIMESTAMP.isoformat(),
         },
@@ -1249,7 +1250,7 @@ def build_compliance_documentation() -> Dict[str, Any]:
         "aml_screening": {
             "status": "PASSED",
             "screening_provider": "KoreNet AML Engine",
-            "risk_score": "LOW",
+            "risk_score": "UNVERIFIED",
             "flags": [],
             "screening_timestamp": TIMESTAMP.isoformat(),
         },

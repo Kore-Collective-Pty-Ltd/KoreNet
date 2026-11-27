@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -851,22 +852,22 @@ class GlobalForceKIPResync:
                 "posting": 0,
                 "protection": 0,
             }
-            op_result["analysis_status"] = "COMPLETE"
+            op_result["analysis_status"] = "COMPLETED_LOCAL"
 
         elif operation["name"] == "KIP_INITIATION_REBUILD":
             op_result["records_rebuilt"] = len(self.vaults)
-            op_result["rebuild_status"] = "COMPLETE"
+            op_result["rebuild_status"] = "COMPLETED_LOCAL"
             self.results["missing_stages_rebuilt"]["initiation"] = len(self.vaults)
 
         elif operation["name"] == "KIP_COMPLIANCE_REBUILD":
             op_result["compliance_records_rebuilt"] = len(self.vaults)
-            op_result["aml_status"] = "VERIFIED"
-            op_result["kyc_status"] = "VERIFIED"
+            op_result["aml_status"] = "UNVERIFIED"
+            op_result["kyc_status"] = "UNVERIFIED"
             self.results["missing_stages_rebuilt"]["compliance"] = len(self.vaults)
 
         elif operation["name"] == "KIP_VAULT_OPS_REBUILD":
             op_result["vault_ops_rebuilt"] = len(self.vaults)
-            op_result["vault_sync_status"] = "SYNCHRONIZED"
+            op_result["vault_sync_status"] = "UNVERIFIED"
             self.results["missing_stages_rebuilt"]["vault_ops"] = len(self.vaults)
 
         elif operation["name"] == "KIP_MESSAGE_DISPATCH_REBUILD":
@@ -875,7 +876,7 @@ class GlobalForceKIPResync:
                 "pacs008": len(self.vaults),
                 "mt199": len(self.vaults),
             }
-            op_result["dispatch_status"] = "COMPLETE"
+            op_result["dispatch_status"] = "COMPLETED_LOCAL"
             self.results["missing_stages_rebuilt"]["message_dispatch"] = (
                 len(self.vaults) * 3
             )
@@ -889,12 +890,12 @@ class GlobalForceKIPResync:
             op_result["postings_rebuilt"] = len(self.vaults)
             op_result["posting_status"] = "NOT_POSTED"
             op_result["core_ledger_status"] = "NOT_POSTED"
-            op_result["kore_ledger_status"] = "SYNCED"
+            op_result["kore_ledger_status"] = "UNVERIFIED"
             self.results["missing_stages_rebuilt"]["posting"] = len(self.vaults)
 
         elif operation["name"] == "KIP_PROTECTION_REBUILD":
             op_result["protections_rebuilt"] = len(self.vaults)
-            op_result["protection_status"] = "PROTECTED"
+            op_result["protection_status"] = "UNVERIFIED"
             self.results["missing_stages_rebuilt"]["protection"] = len(self.vaults)
 
         elif operation["name"] == "KIP_GL_RECONCILE":
@@ -902,10 +903,10 @@ class GlobalForceKIPResync:
                 "gl_entries": len(self.vaults),
                 "message_entries": len(self.vaults),
                 "ack_entries": len(self.vaults),
-                "discrepancies": 0,
-                "status": "RECONCILED",
+                "discrepancies": "UNVERIFIED",
+                "status": "UNVERIFIED",
             }
-            self.results["reconciliation_status"] = "RECONCILED"
+            self.results["reconciliation_status"] = "UNVERIFIED"
 
         elif operation["name"] == "KIP_REPORT_PACK_REGEN":
             op_result["report_packs_generated"] = len(self.vaults)
@@ -922,12 +923,12 @@ class GlobalForceKIPResync:
                 f"{self.session_id}:{timestamp}:{len(self.vaults)}".encode()
             ).hexdigest()
             op_result["ull_anchor_hash"] = resync_hash
-            op_result["anchor_status"] = "ANCHORED"
+            op_result["anchor_status"] = "UNVERIFIED"
             self.results["ull_anchor_hash"] = resync_hash
 
         elif operation["name"] == "KIP_MASTER_VAULT_SYNC":
             op_result["master_vault_id"] = "MASTER-VAULT-KORENET"
-            op_result["sync_status"] = "SYNCHRONIZED"
+            op_result["sync_status"] = "UNVERIFIED"
             op_result["vaults_synced"] = len(self.vaults)
 
         elif operation["name"] == "KIP_BALKC_SYNC":
@@ -936,15 +937,15 @@ class GlobalForceKIPResync:
                 "BALKC-SECONDARY",
                 "BALKC-TERTIARY",
             ]
-            op_result["sync_status"] = "SYNCHRONIZED"
+            op_result["sync_status"] = "UNVERIFIED"
 
         elif operation["name"] == "KIP_GLOBAL_BROADCAST":
             op_result["broadcast_targets"] = GLOBAL_ORCHESTRATORS
-            op_result["broadcast_status"] = "DELIVERED"
-            op_result["ull_hubs_notified"] = 6
+            op_result["broadcast_status"] = "UNVERIFIED"
+            op_result["ull_hubs_notified"] = "UNVERIFIED"
 
         elif operation["name"] == "KIP_FINALIZE":
-            op_result["finalization_status"] = "FINALIZED"
+            op_result["finalization_status"] = "COMPLETED_LOCAL"
             op_result["state_locked"] = True
             op_result["resync_complete"] = True
 

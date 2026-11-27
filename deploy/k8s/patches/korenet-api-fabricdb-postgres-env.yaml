@@ -10,7 +10,7 @@
 # A duplicate uppercase env entry (CONNECTIONSTRINGS__*) overrides the intended
 # secret — last-defined wins. All case variants are repointed to the PG host
 # secret, which was verified to authenticate against
-# korenetprog.postgres.database.azure.com (user bryanadmin) on 2026-11-13.
+# korenetprog.postgres.database.azure.com (PG admin user) on 2026-11-13.
 # Apply: kubectl patch deployment korenet-api -n default --patch-file deploy/k8s/patches/korenet-api-fabricdb-postgres-env.yaml
 apiVersion: apps/v1
 kind: Deployment

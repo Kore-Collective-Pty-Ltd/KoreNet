@@ -15,6 +15,15 @@ namespace Fabric.Data.Data.Models
         public string[] AuthorizedSigners { get; set; } = Array.Empty<string>();
         public JurisdictionType Jurisdiction { get; set; }
         public bool IsActive { get; set; } = true;
+        /// <summary>
+        /// External acceptance: set true only when bank-side confirmation evidence
+        /// (bank acknowledgement, signed acceptance, live credential-bound exchange)
+        /// has been recorded in <see cref="BankAcceptanceEvidence"/>. An internal
+        /// record write must never set this.
+        /// </summary>
+        public bool BankAccepted { get; set; } = false;
+        public DateTime? BankAcceptedAt { get; set; }
+        public string BankAcceptanceEvidence { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime LastModified { get; set; } = DateTime.UtcNow;
 
@@ -29,14 +38,6 @@ namespace Fabric.Data.Data.Models
         public bool STPEnabled { get; set; } = true;
         public bool MoneyCreationEnabled { get; set; } = true;
         public bool GoldCertificatesEnabled { get; set; } = true;
-
-        /// <summary>
-        /// True only after <c>RecordBankAcceptanceAsync</c> has captured real
-        /// bank-side acceptance evidence. Internal provisioning never sets this.
-        /// </summary>
-        public bool BankAccepted { get; set; } = false;
-        public DateTime? BankAcceptedAt { get; set; }
-        public string? BankAcceptanceEvidence { get; set; }
 
         
         public VaultRecord Vault { get; set; }

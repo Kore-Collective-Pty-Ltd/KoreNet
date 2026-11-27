@@ -1,25 +1,17 @@
-using System;
-using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.Inbound.Module.Data;
 
-/// <summary>
-/// Design-time factory — the Sentinel family now shares FabricDbContext
-/// (SQL Server). Used only by EF tooling.
-/// </summary>
-public class DesignTimeSentinelInboundDbContextFactory : IDesignTimeDbContextFactory<FabricDbContext>
+public class DesignTimeSentinelInboundDbContextFactory : IDesignTimeDbContextFactory<SentinelInboundDbContext>
 {
-    public FabricDbContext CreateDbContext(string[] args)
+    public SentinelInboundDbContext CreateDbContext(string[] args)
     {
-        var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
-                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                 ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
-        var opts = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer(cs)
-            .Options;
-        return new FabricDbContext(opts);
+        var optionsBuilder = new DbContextOptionsBuilder<SentinelInboundDbContext>();
+        var connectionString = Environment.GetEnvironmentVariable("SENTINEL_INBOUND_DB_CONNECTION")
+            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+        optionsBuilder.UseKoreDb(connectionString);
+        return new SentinelInboundDbContext(optionsBuilder.Options);
     }
 }

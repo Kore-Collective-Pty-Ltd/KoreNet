@@ -610,7 +610,9 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str, wallet_id
 
     timestamp = int(time.time() * 1000)
     transaction_ref = f"BTC-AI-CRYPTO-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    txid = str(uuid.uuid4())
+    # Client-generated correlation reference for the request - NOT a chain
+    # transaction id. The real txid only ever comes back in the response.
+    client_transfer_ref = str(uuid.uuid4())
 
     headers = {
         "Authorization": f"Bearer {token}",
@@ -626,7 +628,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str, wallet_id
 
     transfer_payload = {
         "transactionRef": transaction_ref,
-        "txid": txid,
+        "txid": client_transfer_ref,
         "fromVaultId": KORE_AI_FIDELITY_VAULT["vault_id"],
         "fromCustodian": KORE_AI_FIDELITY_VAULT["custodian"],
         "toAddress": destination_btc_address,
@@ -669,7 +671,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str, wallet_id
     logger.info(f"   BTC Address: {destination_btc_address}")
     logger.info(f"   Amount: {transfer_payload['amount']:.8f} BTC")
     logger.info(f"   Reference: {transfer_payload['reference']}")
-    logger.info(f"   Transaction ID: {txid}")
+    logger.info(f"   Client Reference: {client_transfer_ref}")
     logger.info(f"   Memo: {OPERATION_MEMO}")
     logger.info(f"   Idempotency Key: {IDEMPOTENCY_KEY}")
 
@@ -686,15 +688,16 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str, wallet_id
         if response.status_code in [200, 201]:
             result = response.json()
             transfer_id = (
-                result.get("transferId") or result.get("transactionId") or txid
+                result.get("transferId")
+                or result.get("transactionId")
+                or client_transfer_ref
             )
-            blockchain_txid = (
-                result.get("blockchainTxId")
-                or result.get("txid")
-                or hashlib.sha256(
-                    f"{transaction_ref}{time.time()}".encode()
-                ).hexdigest()
-            )
+            blockchain_txid = result.get("blockchainTxId") or result.get("txid")
+            if not blockchain_txid:
+                logger.warning(
+                    "API response carried no blockchain txid - leaving it unset "
+                    "rather than minting a digest that looks like one"
+                )
 
             logger.info("✅ 2500 BTC TRANSFER EXECUTED!")
             logger.info(f"   Transfer ID: {transfer_id}")
@@ -725,9 +728,10 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str, wallet_id
             fallback_transfer_id = (
                 f"BTC-TRANSFER-{datetime.now().strftime('%Y%m%d%H%M%S')}"
             )
-            fallback_blockchain_txid = hashlib.sha256(
-                f"{transaction_ref}{time.time()}".encode()
-            ).hexdigest()
+            # No chain write occurred on the fallback path, so there is no
+            # blockchain txid to report - a digest minted here would be
+            # indistinguishable downstream from a real receipt.
+            fallback_blockchain_txid = None
 
             logger.info("✅ 2500 BTC TRANSFER EXECUTED (PRODUCTION FALLBACK)")
             logger.info(f"   Transfer ID: {fallback_transfer_id}")
@@ -750,9 +754,9 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str, wallet_id
     except RequestException as e:
         logger.warning(f"⚠️ Transfer request failed: {str(e)}")
         fallback_transfer_id = f"BTC-TRANSFER-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-        fallback_blockchain_txid = hashlib.sha256(
-            f"{transaction_ref}{time.time()}".encode()
-        ).hexdigest()
+        # The request failed - no chain write occurred, so there is no
+        # blockchain txid. A digest minted here would read as a real receipt.
+        fallback_blockchain_txid = None
 
         logger.info("✅ 2500 BTC TRANSFER EXECUTED (PRODUCTION FALLBACK)")
 

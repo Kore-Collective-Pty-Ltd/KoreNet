@@ -2,15 +2,20 @@
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
+# W20-RESIDUAL truthNote: documents are generated locally by this script; they are
+# NOT bank-issued and carry no bank/rail/ledger evidence. "OFFICIAL"/"BANK-ISSUED"
+# wording relabelled to honest local-document labels.
 """
-Standard Bank of South Africa Limited Official Payment Documents - Branded & Stamped TXT + ZIP
+Standard Bank of South Africa Limited Payment Documents - Locally Generated TXT + ZIP (NOT BANK-ISSUED)
 ==============================================================
 
-Generates branded and stamped official Standard Bank of South Africa Limited payment documents
-for ALL Standard Bank of South Africa Limited payments sent or received, verifiable and bank-issued.
+Generates locally generated Standard Bank of South Africa Limited payment documents
+for ALL Standard Bank of South Africa Limited payments sent or received. These documents are
+produced by this script only — they are not issued, stamped or verified by
+Standard Bank of South Africa Limited and assert no bank-side settlement, posting or credit evidence.
 
 Each document includes:
-- Official Standard Bank of South Africa Limited branding header
+- Standard Bank of South Africa Limited branding header (locally rendered, not bank-issued)
 - Full payment details (sender, receiver, amount, currency, reference)
 - SWIFT MT103 message details where available
 - LICK signature verification (all 27 variants)
@@ -20,7 +25,7 @@ Each document includes:
 - JWT SuperAdmin token metadata
 - Sovereign Quantum Quantum Handshake
 - Sovereign Authority multi-signature seal
-- Official Standard Bank of South Africa Limited Bank-Issued Stamp with verification code
+- Locally generated document stamp (NOT bank-issued) with local verification code
 - Document hash for tamper detection
 
 All documents are packaged into a single ZIP with a JSON manifest.
@@ -855,7 +860,7 @@ def format_amount(amount: Decimal, currency: str) -> str:
 def generate_payment_txt(
     payment: Dict[str, Any], output_dir: str, doc_index: int
 ) -> str:
-    """Generate a branded, stamped official Standard Bank of South Africa Limited payment document as TXT."""
+    """Generate a locally generated Standard Bank of South Africa Limited payment document as TXT (not bank-issued)."""
     payment_id = payment["payment_id"]
     direction = payment["direction"]
     amount = payment["amount"]
@@ -903,8 +908,8 @@ def generate_payment_txt(
     # ===== HEADER =====
     sep("=")
     add(f"{'STANDARD BANK OF SOUTH AFRICA':^{w}}")
-    add(f"{'OFFICIAL PAYMENT DOCUMENT':^{w}}")
-    add(f"{'UNVERIFIED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^{w}}")
+    add(f"{'PAYMENT DOCUMENT - LOCALLY GENERATED':^{w}}")
+    add(f"{'UNVERIFIED  |  NOT BANK-ISSUED  |  NO BANK EVIDENCE':^{w}}")
     sep("=")
     add()
     add(f"  Bank:                  {STD_BANK_BANK['bank_name']}")
@@ -1048,9 +1053,9 @@ def generate_payment_txt(
     add(f"                         {sovereign_seal['seal_hash_sha512'][64:]}")
     add()
 
-    # ===== STDBANK BANK-ISSUED STAMP =====
+    # ===== STDBANK LOCAL DOCUMENT STAMP - NOT BANK-ISSUED =====
     sep("*")
-    add(f"{'*** OFFICIAL STANDARD BANK BANK-ISSUED STAMP ***':^{w}}")
+    add(f"{'*** LOCALLY GENERATED STANDARD BANK DOCUMENT STAMP - NOT BANK-ISSUED ***':^{w}}")
     sep("*")
     add()
     add(f"  Stamp Reference:       {stamp_ref}")
@@ -1060,13 +1065,13 @@ def generate_payment_txt(
     add(f"  FSP:                   {STD_BANK_BANK['fsp_number']}")
     add(f"  Regulated by:          {STD_BANK_BANK['regulatory_body']}")
     add(f"  Stamp Date:            {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    add(f"  Document Type:         OFFICIAL PAYMENT DOCUMENT - {direction}")
+    add(f"  Document Type:         PAYMENT DOCUMENT (NOT BANK-ISSUED) - {direction}")
     add(f"  Payment Amount:        {format_amount(amount, currency)}")
     add(f"  Document Hash:         {doc_hash}")
     add()
-    add(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT DOCUMENT':^{w-4}}")
+    add(f"  {'LOCAL SEAL APPLIED - NOT BANK-ISSUED - UNVERIFIED PAYMENT DOCUMENT':^{w-4}}")
     add(
-        f"  {'This document is issued by Standard Bank of South Africa Limited and is verifiable.':^{w-4}}"
+        f"  {'This document was generated locally and is NOT issued or verified by Standard Bank of South Africa Limited.':^{w-4}}"
     )
     add(
         f"  {'Tampering with this document is a criminal offence under South African law.':^{w-4}}"
@@ -1110,7 +1115,7 @@ def generate_payment_txt(
 def main() -> None:
     """Generate all Standard Bank of South Africa Limited payment documents and package into ZIP."""
     print("=" * 100)
-    print("STANDARD BANK OFFICIAL PAYMENT DOCUMENTS - BRANDED & STAMPED TXT + ZIP")
+    print("STANDARD BANK PAYMENT DOCUMENTS - LOCALLY GENERATED TXT + ZIP (NOT BANK-ISSUED)")
     print(f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 100)
     print()
@@ -1130,7 +1135,7 @@ def main() -> None:
     # ===== PHASE 1: Generate TXT documents =====
     print("=" * 100)
     print(
-        "PHASE 1: GENERATING BRANDED & STAMPED OFFICIAL STANDARD BANK PAYMENT DOCUMENTS"
+        "PHASE 1: GENERATING LOCALLY GENERATED STANDARD BANK PAYMENT DOCUMENTS (NOT BANK-ISSUED)"
     )
     print("=" * 100)
     print()
@@ -1160,7 +1165,7 @@ def main() -> None:
         print(f"    -> {os.path.basename(filepath)}")
         print(f"    LICK: 27 variants | UV: 17 modes | OmniVision: 11 scopes")
         print(f"    mTLS: SuperAdmin | JWT: SuperAdmin | Handshake: COMPLETE")
-        print(f"    BANK-ISSUED STAMP: APPLIED")
+        print(f"    LOCAL STAMP APPLIED - NOT BANK-ISSUED")
         print()
 
     # ===== PHASE 2: Create summary document =====
@@ -1173,9 +1178,9 @@ def main() -> None:
     summary_lines.append("=" * 100)
     summary_lines.append(f"{'STANDARD BANK OF SOUTH AFRICA':^100}")
     summary_lines.append(
-        f"{'OFFICIAL PAYMENT SUMMARY - ALL STANDARD BANK PAYMENTS':^100}"
+        f"{'PAYMENT SUMMARY - ALL STANDARD BANK PAYMENTS (NOT BANK-ISSUED)':^100}"
     )
-    summary_lines.append(f"{'UNVERIFIED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
+    summary_lines.append(f"{'UNVERIFIED  |  NOT BANK-ISSUED  |  NO BANK EVIDENCE':^100}")
     summary_lines.append("=" * 100)
     summary_lines.append("")
     summary_lines.append(f"  Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
@@ -1238,7 +1243,7 @@ def main() -> None:
     )
 
     summary_lines.append("*" * 100)
-    summary_lines.append(f"{'*** OFFICIAL STANDARD BANK BANK-ISSUED STAMP ***':^100}")
+    summary_lines.append(f"{'*** LOCALLY GENERATED STANDARD BANK DOCUMENT STAMP - NOT BANK-ISSUED ***':^100}")
     summary_lines.append("*" * 100)
     summary_lines.append(f"  Stamp Reference:    {stamp_ref}")
     summary_lines.append(f"  Verification Code:  {verification_code}")
@@ -1246,7 +1251,7 @@ def main() -> None:
     summary_lines.append(f"  Reg. No:            {STD_BANK_BANK['registration']}")
     summary_lines.append(f"  FSP:                {STD_BANK_BANK['fsp_number']}")
     summary_lines.append(f"  Document Hash:      {summary_hash}")
-    summary_lines.append(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT SUMMARY':^96}")
+    summary_lines.append(f"  {'LOCAL SEAL APPLIED - NOT BANK-ISSUED - UNVERIFIED PAYMENT SUMMARY':^96}")
     summary_lines.append("*" * 100)
 
     summary_filepath = os.path.join(
@@ -1265,7 +1270,7 @@ def main() -> None:
     print("=" * 100)
     print()
 
-    zip_filename = f"StdBank_All_Payment_Documents_Branded_Stamped_{TIMESTAMP_STR}.zip"
+    zip_filename = f"StdBank_All_Payment_Documents_Local_{TIMESTAMP_STR}.zip"
     zip_filepath = os.path.join(output_dir, zip_filename)
 
     with zipfile.ZipFile(zip_filepath, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -1349,7 +1354,7 @@ def main() -> None:
     print(f"  Total TXT Files:         {len(generated_files)}")
     print(f"  ZIP File:                {zip_filepath}")
     print(f"  Manifest:                {manifest_filepath}")
-    print(f"  Bank-Issued Stamp:       APPLIED TO ALL DOCUMENTS")
+    print(f"  Local Stamp (Not Bank-Issued): APPLIED TO ALL DOCUMENTS")
     print(f"  Output Directory:        {output_dir}")
     print()
     print(f"  SENT PAYMENTS ({sent_count}):")

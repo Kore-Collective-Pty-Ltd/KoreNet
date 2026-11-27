@@ -15,6 +15,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/migration/orchestration")]
+    [Authorize]
     public class MigrationOrchestrationController : ControllerBase
     {
         private readonly IMigrationOrchestrationService _orchestrationService;

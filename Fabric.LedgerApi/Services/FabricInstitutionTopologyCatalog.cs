@@ -67,22 +67,34 @@ public static class FabricInstitutionTopologyCatalog
         foreach (var seed in Seeds)
         {
             var entity = ToEntity(seed, now);
-            await db.Database.ExecuteSqlInterpolatedAsync(
-                $"""
-                INSERT INTO fabric_institution_topologies (
-                    id, institution_key, display_name, bic, evidence_source, identity_status,
-                    topology_registration_status, external_trust_status, credential_status,
-                    fabric_ledger_status, readiness_blocker, transaction_execution_enabled,
-                    execution_mode, created_at, updated_at)
-                VALUES (
-                    {entity.Id}, {entity.InstitutionKey}, {entity.DisplayName}, {entity.Bic},
-                    {entity.EvidenceSource}, {entity.IdentityStatus}, {entity.TopologyRegistrationStatus},
-                    {entity.ExternalTrustStatus}, {entity.CredentialStatus}, {entity.FabricLedgerStatus},
-                    {entity.ReadinessBlocker}, {entity.TransactionExecutionEnabled}, {entity.ExecutionMode},
-                    {entity.CreatedAt}, {entity.UpdatedAt})
-                ON CONFLICT (institution_key) DO NOTHING;
-                """,
-                ct);
+            {
+                await db.Database.ExecuteSqlInterpolatedAsync(
+                    $"""
+                    MERGE fabric.fabric_institution_topologies WITH (HOLDLOCK) AS t
+                    USING (SELECT {entity.Id} AS id, {entity.InstitutionKey} AS institution_key,
+                                  {entity.DisplayName} AS display_name, {entity.Bic} AS bic,
+                                  {entity.EvidenceSource} AS evidence_source, {entity.IdentityStatus} AS identity_status,
+                                  {entity.TopologyRegistrationStatus} AS topology_registration_status,
+                                  {entity.ExternalTrustStatus} AS external_trust_status,
+                                  {entity.CredentialStatus} AS credential_status,
+                                  {entity.FabricLedgerStatus} AS fabric_ledger_status,
+                                  {entity.ReadinessBlocker} AS readiness_blocker,
+                                  {entity.TransactionExecutionEnabled} AS transaction_execution_enabled,
+                                  {entity.ExecutionMode} AS execution_mode,
+                                  {entity.CreatedAt} AS created_at, {entity.UpdatedAt} AS updated_at) AS s
+                    ON t.institution_key = s.institution_key
+                    WHEN NOT MATCHED THEN INSERT (
+                        id, institution_key, display_name, bic, evidence_source, identity_status,
+                        topology_registration_status, external_trust_status, credential_status,
+                        fabric_ledger_status, readiness_blocker, transaction_execution_enabled,
+                        execution_mode, created_at, updated_at)
+                    VALUES (s.id, s.institution_key, s.display_name, s.bic, s.evidence_source,
+                        s.identity_status, s.topology_registration_status, s.external_trust_status,
+                        s.credential_status, s.fabric_ledger_status, s.readiness_blocker,
+                        s.transaction_execution_enabled, s.execution_mode, s.created_at, s.updated_at);
+                    """,
+                    ct);
+            }
         }
     }
 

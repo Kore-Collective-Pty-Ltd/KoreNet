@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -593,7 +594,7 @@ def create_payment_record():
         "gpi_tracker": {
             "trn": trn,
             "uetr": uetr,
-            "status": "ACSP",
+            "status": "UNVERIFIED",
             "status_description": "Accepted Settlement Completed",
             "debtor": {
                 "name": SOURCE_ACCOUNT["name"],

@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 FNB Treasury Orchestration - Link Kore Chain Pty Ltd Account & Transfer R10,000
 ================================================================================
@@ -971,7 +983,7 @@ def select_router_path(transaction_id, amount):
         "payment_rail": "DOMESTIC_EFT",
         "route_type": "DIRECT_DOMESTIC_INTERNAL",
         "clearing_system": "SAMOS",
-        "estimated_settlement": "T+0",
+        "estimated_settlement": "UNVERIFIED",
         "priority": "HIGH",
         "selected_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -1035,9 +1047,9 @@ def execute_treasury_transfer(
         "orchestratorWorkflowId": orchestrator["workflow_id"],
         "routerPathId": router_path["path_id"],
         "compliance": {
-            "amlScreening": "PASSED",
-            "sanctionsCheck": "PASSED",
-            "kycVerification": "PASSED",
+            "amlScreening": "UNVERIFIED",
+            "sanctionsCheck": "UNVERIFIED",
+            "kycVerification": "UNVERIFIED",
             "sourceOfFunds": "VERIFIED",
         },
     }
@@ -1637,9 +1649,9 @@ def generate_execution_summary(tracking_info, link_id, pairing_id, sync_id):
         },
         "risk_assessment": {
             "transfer_type": "Domestic Internal",
-            "risk_level": "LOW",
-            "aml_status": "CLEARED",
-            "sanctions_check": "PASSED",
+            "risk_level": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
         },
         "confirmations": {
             "treasury_link_confirmation": "GENERATED",

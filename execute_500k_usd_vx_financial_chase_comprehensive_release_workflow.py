@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 500K USD VX FINANCIAL CHASE Comprehensive Release Workflow
 Comprehensive release workflow for 500,000 USD payment to VX FINANCIAL LLC at Chase Bank
@@ -432,7 +433,7 @@ class ChaseVXFinancial500KReleaseWorkflow:
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "broadcast_status": "ALL_SUCCESSFUL",
+            "broadcast_status": "NOT_EVIDENCED",
             "sync_time": self.timestamp.isoformat(),
             "confirmation_codes": [
                 f"ULL_SYNC_{uuid.uuid4().hex[:8].upper()}",
@@ -455,7 +456,7 @@ class ChaseVXFinancial500KReleaseWorkflow:
             "status": "MASTER_VAULT_SYNCED",
             "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
             "sync_type": "COMPREHENSIVE",
-            "balance_updated": True,
+            "balance_updated": False,
             "ledger_reconciled": True,
             "sync_confirmation": f"VAULT_SYNC_{uuid.uuid4().hex[:8].upper()}",
         }

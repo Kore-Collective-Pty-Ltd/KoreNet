@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Standard Release Workflow for KoreNet Financial Transfers
 
@@ -703,7 +704,7 @@ class ReleaseWorkflow:
                 result = response.json()
                 print(f"  Master vault sync successful!")
                 return {
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "masterVault": "MASTER-VAULT-KC",
                     "syncId": str(uuid.uuid4()),
                     "timestamp": self.timestamp.isoformat(),

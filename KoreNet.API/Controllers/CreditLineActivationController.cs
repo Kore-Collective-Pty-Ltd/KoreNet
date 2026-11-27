@@ -272,7 +272,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("activate-all-internal")]
 
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
 
         public async Task<IActionResult> ActivateAllCreditLinesInternal()
 
@@ -628,7 +628,7 @@ namespace KoreNet.API.Controllers
 
         [AllowAnonymous]
 
-        public IActionResult Metrics() => Ok(new { service = "CreditLineActivation", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "CreditLineActivation");
 
         /// <summary>
 

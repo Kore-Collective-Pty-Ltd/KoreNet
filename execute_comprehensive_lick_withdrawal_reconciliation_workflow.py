@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Comprehensive LICK Withdrawal and Reconciliation Workflow
 Execute withdrawal to company account with LICK authentication, release code sign-off,
@@ -283,7 +284,7 @@ def fetch_lick_hmac_key(credential):
     try:
         if not credential:
             print("⚠️ No Azure credential available, using fallback HMAC key")
-            return "KoreNet-LICK-HMAC-Production-Key-2024"
+            raise RuntimeError("LICK HMAC key unavailable from env/Key Vault (W26 — no hardcoded fallback)")
 
         vault_url = "https://koreconfigsa.vault.azure.net/"
         client = SecretClient(vault_url=vault_url, credential=credential)
@@ -300,11 +301,11 @@ def fetch_lick_hmac_key(credential):
                 continue
 
         print("⚠️ Using fallback LICK HMAC key")
-        return "KoreNet-LICK-HMAC-Production-Key-2024"
+        raise RuntimeError("LICK HMAC key unavailable from env/Key Vault (W26 — no hardcoded fallback)")
 
     except Exception as e:
         print(f"❌ Azure Key Vault access failed: {e}")
-        return "KoreNet-LICK-HMAC-Production-Key-2024"
+        raise RuntimeError("LICK HMAC key unavailable from env/Key Vault (W26 — no hardcoded fallback)")
 
 
 def generate_production_jwt_token():
@@ -884,9 +885,9 @@ class ComprehensiveLICKWorkflow:
             "finalAmount": transfer_config["amount"],
             "currency": transfer_config["currency"],
             "closureData": {
-                "settlement_confirmed": True,
-                "funds_released": True,
-                "reconciliation_completed": True,
+                "settlement_confirmed": False,
+                "funds_released": False,
+                "reconciliation_completed": False,
                 "documentation_generated": True,
                 "ull_sync_completed": True,
             },

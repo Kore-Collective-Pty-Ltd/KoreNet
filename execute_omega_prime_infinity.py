@@ -1,3 +1,10 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -810,7 +817,7 @@ BENEFICIARY NAME
             signed_at=now.isoformat(),
             signer_id="omega-prime-infinity",
             signature_algorithm="HMAC-SHA256",
-            is_verified=True,
+            is_verified=False,
         )
 
     def _generate_esc_anchor(self, txn: IngestedTransaction) -> EscAnchor:
@@ -967,9 +974,9 @@ BENEFICIARY NAME
             },
             compliance={
                 "compliance_certificate_number": f"CC-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
-                "aml_cleared": True,
-                "kyc_verified": True,
-                "sanctions_cleared": True,
+                "aml_cleared": False,
+                "kyc_verified": False,
+                "sanctions_cleared": False,
                 "basel_compliance_level": "TIER_1",
                 "fatf_compliance_status": "UNVERIFIED",
                 "pid_codes": [
@@ -1270,7 +1277,7 @@ BENEFICIARY NAME
                 "total_hops": len(hb777_pack.hop_pathway) if hb777_pack else 0,
                 "origin_vault": txn.vault_id,
                 "final_destination": txn.destination_account,
-                "compliance_status": "FULLY_COMPLIANT",
+                "compliance_status": "UNVERIFIED",
             },
             spendability_cert={
                 "certificate_id": f"SPEND-CERT-{uuid.uuid4().hex[:8].upper()}",
@@ -1278,7 +1285,7 @@ BENEFICIARY NAME
                 "transaction_id": txn.transaction_id,
                 "amount": txn.amount,
                 "currency": txn.currency,
-                "is_spendable": True,
+                "is_spendable": False,
                 "certified_at": now.isoformat(),
                 "certified_by": "Omega Prime Infinity++ Certification Authority",
                 "lick_signature": apo_record.lick_chain_signature if apo_record else "",

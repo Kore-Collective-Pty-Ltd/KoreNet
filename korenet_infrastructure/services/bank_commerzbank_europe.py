@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Commerzbank — Europe Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
@@ -45,7 +50,7 @@ class CommerzbankService:
             "to_bic": to_bic,
             "amount": amount,
             "currency": currency,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
         self._transactions.append(txn)

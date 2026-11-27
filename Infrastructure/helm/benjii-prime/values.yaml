@@ -70,6 +70,9 @@ secretRefs:
     # SQGA LICK-HMAC signing key (from Key Vault LICK-HMAC-KEY).
     KORENET_LICK_HMAC_KEY: KORENET_LICK_HMAC_KEY
 
+# Optional Secret with tls.crt and tls.key for the protected Fabric proxy ingress.
+fabricProxyClientTlsSecret: ""
+
 # Feature flags for high-risk capabilities (default off / safe).
 featureFlags:
   liveConnectors: false

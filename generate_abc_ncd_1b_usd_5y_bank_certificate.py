@@ -396,7 +396,7 @@ class ABCNCDBankCertificateGenerator:
         # Generate UV event
         uv_event = self.generate_uv_event("NCD_CERTIFICATE_GENERATED", {
             "ncd_id": ncd_id,
-            "certificate_type": "BANK_ISSUED"
+            "certificate_type": "UNVERIFIED"
         })
         
         # Create PDF
@@ -593,7 +593,7 @@ class ABCNCDBankCertificateGenerator:
             "edition": "Omega Ultra Sovereign Edition",
             "started_at": self.timestamp.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),
-            "certificate_type": "BANK_ISSUED",
+            "certificate_type": "UNVERIFIED",
             "ncd_summary": {
                 "principal": float(self.principal),
                 "currency": self.currency,

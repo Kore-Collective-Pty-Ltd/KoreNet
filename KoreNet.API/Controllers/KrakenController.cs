@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Kraken Exchange Integration Controller
 /// Version: 7.7.7 - Production Grade
@@ -31,7 +29,6 @@ public class KrakenController : ControllerBase
     private readonly IAuditTrail _auditTrail;
     private readonly IKrakenService _krakenService;
     private readonly IKoreIdService _koreIdService;
-
     public KrakenController(
         ILogger<KrakenController> logger,
         IAuditTrail auditTrail,
@@ -47,7 +44,6 @@ public class KrakenController : ControllerBase
         _krakenService = krakenService;
         _koreIdService = koreIdService;
     }
-
     // ──────────── Market Data ────────────
     /// <summary>Get ticker for a trading pair.</summary>
     [HttpGet("ticker/{pair}")]
@@ -65,7 +61,6 @@ public class KrakenController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Account ────────────
     /// <summary>Get Kraken account balances.</summary>
     [HttpGet("balance")]
@@ -82,7 +77,6 @@ public class KrakenController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Trading ────────────
     /// <summary>Place an order on Kraken.</summary>
     [HttpPost("order")]
@@ -133,7 +127,6 @@ public class KrakenController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Standard KoreNet endpoints ────────────
     /// <summary>
     /// Health.
@@ -167,7 +160,7 @@ public class KrakenController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "Kraken", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Kraken");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -258,9 +251,7 @@ public class KrakenController : ControllerBase
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
 // ──────────── Request models ────────────
-
 public class KrakenOrderRequest
 {
     public string Pair { get; set; } = string.Empty;
@@ -269,7 +260,6 @@ public class KrakenOrderRequest
     public decimal Volume { get; set; }
     public decimal? Price { get; set; }
 }
-
 public class KrakenWithdrawalRequest
 {
     public string Asset { get; set; } = string.Empty;

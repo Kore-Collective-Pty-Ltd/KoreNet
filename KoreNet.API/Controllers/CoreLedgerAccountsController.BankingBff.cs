@@ -10,9 +10,9 @@ using KoreNet.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Data.SqlClient;
 using Sentinel.LedgerFinality.Enums;
-
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -24,38 +24,35 @@ namespace KoreNet.API.Controllers
             Request.Headers["X-Correlation-ID"].FirstOrDefault()
             ?? Request.Headers["X-Correlation-Id"].FirstOrDefault()
             ?? Guid.NewGuid().ToString();
-
-        private SqlConnection OpenFabricConnection()
+        private DbConnection OpenFabricConnection()
         {
             // FabricDb is contractually PostgreSQL in this deployment; SQL Server
             // consumers must resolve via the shared helper which prefers FabricSqlDb.
             var cs = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(_configuration)
                      ?? _configuration.GetConnectionString("Default")
                      ?? _configuration["ConnectionStrings:Default"]
+                     ?? _configuration.GetConnectionString("FabricDb")
+                     ?? _configuration["ConnectionStrings:FabricDb"]
+                     ?? Environment.GetEnvironmentVariable("DATABASE_URL")
+                     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                      ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
-
             if (string.IsNullOrWhiteSpace(cs))
-                throw new InvalidOperationException("SQL Server connection string not configured");
-
-            return new SqlConnection(cs);
+                throw new InvalidOperationException("Database connection string not configured (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb)");
+            return KoreDb.CreateResolved(cs);
         }
-
         private static string NormalizeBankingEmail(string? email) =>
             Uri.UnescapeDataString(email ?? string.Empty).Trim().ToLowerInvariant();
-
         private async Task<IActionResult?> RequireBankingAuthAsync(CancellationToken ct = default)
         {
             if (await ValidateLickAuthAsync(ct: ct))
                 return null;
             return LickAuthRequired();
         }
-
         private string BankingModuleBaseUrl =>
             (_configuration["BankingModule:BaseUrl"]
              ?? _configuration["Services:BankingModule:BaseUrl"]
              ?? Environment.GetEnvironmentVariable("BANKING_MODULE_URL")
              ?? "http://banking-module.default.svc.cluster.local").TrimEnd('/');
-
         private async Task<object?> PingBankingModuleHealthAsync(CancellationToken ct)
         {
             try
@@ -64,7 +61,6 @@ namespace KoreNet.API.Controllers
                 using var response = await client.GetAsync($"{BankingModuleBaseUrl}/health", ct);
                 if (!response.IsSuccessStatusCode)
                     return new { status = "unhealthy", httpStatus = (int)response.StatusCode };
-
                 var json = await response.Content.ReadAsStringAsync(ct);
                 // Do not Deserialize<object> — that yields JsonElement and breaks MVC JSON output (empty HTTP 500).
                 return System.Text.Json.Nodes.JsonNode.Parse(json);
@@ -75,9 +71,7 @@ namespace KoreNet.API.Controllers
                 return new { status = "unreachable", error = ex.GetType().Name };
             }
         }
-
         // Health (banking portal + probes)
-
         [HttpGet("banking/health")]
         [HttpGet("api/banking/health")]
         [AllowAnonymous]
@@ -112,16 +106,13 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         // ??? Accounts ?????????????????????????????????????????????????????????
-
         [HttpGet("banking/accounts")]
         [HttpGet("api/banking/accounts")]
         [HttpGet("api/v1/banking/accounts")]
         [AllowAnonymous]
         public Task<IActionResult> BankingAccountsQuery([FromQuery] string? email, CancellationToken ct = default) =>
             BankingAccountsByEmail(email ?? string.Empty, ct);
-
         [HttpGet("banking/accounts/{email}")]
         [HttpGet("api/banking/accounts/{email}")]
         [HttpGet("api/v1/banking/accounts/{email}")]
@@ -130,12 +121,10 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
-
             try
             {
                 await using var conn = OpenFabricConnection();
@@ -148,9 +137,7 @@ namespace KoreNet.API.Controllers
                     WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
                     ORDER BY bank_name, currency
                     """;
-
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
-
                 return Ok(new
                 {
                     status = "success",
@@ -176,9 +163,7 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         // ??? Transactions ?????????????????????????????????????????????????????
-
         [HttpGet("banking/transactions")]
         [HttpGet("api/banking/transactions")]
         [AllowAnonymous]
@@ -187,7 +172,6 @@ namespace KoreNet.API.Controllers
             [FromQuery] int limit = 50,
             CancellationToken ct = default) =>
             BankingTransactionsByEmail(email ?? string.Empty, limit, ct);
-
         [HttpGet("banking/transactions/{email}")]
         [HttpGet("api/banking/transactions/{email}")]
         [AllowAnonymous]
@@ -198,12 +182,10 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
-
             try
             {
                 await using var conn = OpenFabricConnection();
@@ -225,9 +207,7 @@ namespace KoreNet.API.Controllers
                                                      WHERE lower(linked_by) = @email OR lower(kore_id) = @email)
                            OR lt.destination_account IN (SELECT account_number FROM linked_bank_accounts
                                                           WHERE lower(linked_by) = @email OR lower(kore_id) = @email)
-
                         UNION ALL
-
                         SELECT t.id,
                                t.payment_id AS transaction_id,
                                COALESCE(t.current_state, 'SETTLEMENT') AS transaction_type,
@@ -245,9 +225,7 @@ namespace KoreNet.API.Controllers
                     ORDER BY posted_at DESC
                     OFFSET 0 ROWS FETCH NEXT @limit ROWS ONLY
                     """;
-
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail, limit }, commandTimeout: 30)).AsList();
-
                 return Ok(new
                 {
                     status = "success",
@@ -273,15 +251,12 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         // ??? Cards ????????????????????????????????????????????????????????????
-
         [HttpGet("banking/cards")]
         [HttpGet("api/banking/cards")]
         [AllowAnonymous]
         public Task<IActionResult> BankingCardsQuery([FromQuery] string? email, CancellationToken ct = default) =>
             BankingCardsByEmail(email ?? string.Empty, ct);
-
         [HttpGet("banking/cards/{email}")]
         [HttpGet("api/banking/cards/{email}")]
         [AllowAnonymous]
@@ -289,12 +264,10 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
-
             try
             {
                 await using var conn = OpenFabricConnection();
@@ -312,31 +285,29 @@ namespace KoreNet.API.Controllers
                                pending_balance AS credit_limit,
                                vault_id,
                                linked_at,
-                               CAST(NULL AS nvarchar(50)) AS expiry,
+                               CAST(NULL AS nvarchar(16)) AS expiry,
                                'linked_bank_accounts' AS source
                         FROM linked_bank_accounts
                                                 WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
                           AND role IN ('virtual_card', 'card', 'treasury', 'nostro', 'correspondent')
-
                         UNION ALL
-
                         SELECT cr.[Id] AS id,
                                CASE WHEN cr.[IsVirtual] = 1 THEN 'virtual_card'
                                     ELSE lower(COALESCE(cr.[CardType], 'card')) END AS card_type,
                                CASE WHEN lower(COALESCE(cr.[Status], '')) IN ('active', 'activated')
                                          OR lower(COALESCE(cr.[CardBrand], '')) LIKE '%koreone%'
                                     THEN 'active'
-                                    ELSE lower(COALESCE(cr.[Status], 'pending')) END AS card_status,
-                               cr.[Currency] AS currency,
-                               cr.[CardholderName] AS holder_name,
-                               ('**** **** **** ' + COALESCE(cr.[LastFourDigits], '0000')) AS masked_number,
-                               cr.[CardBrand] AS network,
-                               COALESCE(cr.[MonthlyLimit], 0) AS available_credit,
-                               COALESCE(cr.[DailyLimit], 0) AS credit_limit,
-                               cr.[VaultId] AS vault_id,
-                               COALESCE(cr.[ActivatedAt], cr.[CreatedAt]) AS linked_at,
-                               CASE WHEN cr.[ExpiryMonth] IS NOT NULL AND cr.[ExpiryYear] IS NOT NULL
-                                    THEN RIGHT('0' + CAST(cr.[ExpiryMonth] AS nvarchar(2)), 2) + '/' + RIGHT(CAST(cr.[ExpiryYear] AS nvarchar(4)), 2)
+                                    ELSE lower(COALESCE(cr."Status", 'pending')) END AS card_status,
+                               cr."Currency" AS currency,
+                               cr."CardholderName" AS holder_name,
+                               ('**** **** **** ' + COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
+                               cr."CardBrand" AS network,
+                               CAST(COALESCE(cr."MonthlyLimit", 0) AS decimal(18,2)) AS available_credit,
+                               CAST(COALESCE(cr."DailyLimit", 0) AS decimal(18,2)) AS credit_limit,
+                               cr."VaultId" AS vault_id,
+                               COALESCE(cr."ActivatedAt", cr."CreatedAt") AS linked_at,
+                               CASE WHEN cr."ExpiryMonth" IS NOT NULL AND cr."ExpiryYear" IS NOT NULL
+                                    THEN RIGHT('00' + CAST(cr."ExpiryMonth" AS varchar(2)), 2) + '/' + RIGHT(CAST(cr."ExpiryYear" AS varchar(4)), 2)
                                     ELSE NULL END AS expiry,
                                'CardRecords' AS source
                         FROM [CardRecords] cr
@@ -347,12 +318,9 @@ namespace KoreNet.API.Controllers
                         CASE WHEN lower(network) LIKE '%koreone%' THEN 0
                              WHEN card_type = 'virtual_card' THEN 1
                              ELSE 2 END,
-                        CASE WHEN linked_at IS NULL THEN 1 ELSE 0 END,
                         linked_at DESC
                     """;
-
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
-
                 return Ok(new
                 {
                     status = "success",
@@ -371,9 +339,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { success = false, error = "cards_unavailable", correlationId });
             }
         }
-
         // ??? Linked / balances / statements ???????????????????????????????????
-
         [HttpGet("banking/linked")]
         [HttpGet("api/banking/linked")]
         [AllowAnonymous]
@@ -381,12 +347,10 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
-
             try
             {
                 await using var conn = OpenFabricConnection();
@@ -398,9 +362,7 @@ namespace KoreNet.API.Controllers
                     GROUP BY bank_name, swift_code, jurisdiction, currency
                     ORDER BY bank_name
                     """;
-
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
-
                 return Ok(new
                 {
                     status = "success",
@@ -418,7 +380,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { success = false, error = "linked_unavailable", correlationId });
             }
         }
-
         [HttpGet("banking/balances")]
         [HttpGet("api/banking/balances")]
         [AllowAnonymous]
@@ -426,12 +387,10 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
-
             try
             {
                 await using var conn = OpenFabricConnection();
@@ -442,13 +401,11 @@ namespace KoreNet.API.Controllers
                     WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
                     ORDER BY currency, bank_name
                     """;
-
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
                 var totals = rows
                     .GroupBy(r => (string)(r.currency ?? "UNK"))
                     .Select(g => new { currency = g.Key, totalBalance = g.Sum(x => (decimal?)(x.balance ?? 0m) ?? 0m) })
                     .ToList();
-
                 return Ok(new
                 {
                     status = "success",
@@ -467,7 +424,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { success = false, error = "balances_unavailable", correlationId });
             }
         }
-
         [HttpGet("banking/statements")]
         [HttpGet("api/banking/statements")]
         [AllowAnonymous]
@@ -478,14 +434,12 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
             var normalizedEmail = NormalizeBankingEmail(email);
             if (string.IsNullOrWhiteSpace(normalizedEmail))
                 return BadRequest(new { error = "email_required", correlationId });
             return await CustomerLedgerScopeUnavailableAsync("statements", correlationId);
         }
-
         private async Task<IActionResult> CustomerLedgerScopeUnavailableAsync(string resource, string correlationId)
         {
             Response.Headers.CacheControl = "no-store";
@@ -505,9 +459,7 @@ namespace KoreNet.API.Controllers
                 .PublishAsync("korenet-infrastructure-errors", failure);
             return StatusCode(503, new { success = false, error = failure.error, correlationId });
         }
-
         // ??? Payment rails & currencies ???????????????????????????????????????
-
         [HttpGet("api/banking/payment-rails")]
         [HttpGet("api/korepayx/payment-rails")]
         [HttpGet("api/payment-rails")]
@@ -519,9 +471,7 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
-
             try
             {
                 await using var conn = OpenFabricConnection();
@@ -531,7 +481,6 @@ namespace KoreNet.API.Controllers
                     WHERE status IS NULL OR lower(status) = 'active'
                     ORDER BY rail_name
                     """;
-
                 var rows = (await conn.QueryAsync(sql, commandTimeout: 15)).AsList();
                 if (rows.Count == 0)
                 {
@@ -543,7 +492,6 @@ namespace KoreNet.API.Controllers
                         timestamp = DateTime.UtcNow
                     });
                 }
-
                 return Ok(new
                 {
                     status = "success",
@@ -568,7 +516,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         [HttpGet("api/banking/currencies")]
         [HttpGet("api/v1/payments/forumpay/currencies")]
         [HttpGet("api/currencies")]
@@ -577,9 +524,7 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
-
             try
             {
                 await using var conn = OpenFabricConnection();
@@ -589,11 +534,9 @@ namespace KoreNet.API.Controllers
                     WHERE currency IS NOT NULL AND currency <> ''
                     ORDER BY currency
                     """;
-
                 var rows = (await conn.QueryAsync<string>(sql, commandTimeout: 15)).ToList();
                 if (rows.Count == 0)
                     return StatusCode(503, new { success = false, error = "currencies_unavailable", correlationId });
-
                 return Ok(new
                 {
                     status = "success",
@@ -610,9 +553,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { success = false, error = "currencies_unavailable", correlationId });
             }
         }
-
         // ??? FX ???????????????????????????????????????????????????????????????
-
         [HttpGet("api/banking/fx/rates")]
         [HttpGet("api/v1/fx/rates")]
         [AllowAnonymous]
@@ -620,21 +561,17 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             var correlationId = BankingCorrelationId;
             var take = Math.Clamp(limit, 1, 50);
-
             try
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
                     SELECT TOP (@take) from_currency, to_currency, rate, updated_at
                     FROM fx_rates
-                    ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC
+                    ORDER BY updated_at DESC
                     """;
-
                 var rows = (await conn.QueryAsync(sql, new { take }, commandTimeout: 15)).AsList();
-
                 return Ok(new
                 {
                     status = "success",
@@ -646,7 +583,7 @@ namespace KoreNet.API.Controllers
                     source = rows.Count > 0 ? "FabricDb" : "empty"
                 });
             }
-            catch (SqlException ex) when (ex.Number == 208) // invalid object name — table missing
+            catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException { Number: 208 })
             {
                 _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing — returning empty snapshot", correlationId);
                 return Ok(new
@@ -676,7 +613,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         [HttpGet("api/banking/fx/convert")]
         [HttpGet("api/v1/fx/convert")]
         [AllowAnonymous]
@@ -688,31 +624,25 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct);
             if (denied != null) return denied;
-
             if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to))
                 return BadRequest(new { error = "from and to are required", correlationId = BankingCorrelationId });
-
             if (!decimal.TryParse(amount, System.Globalization.NumberStyles.Any,
                     System.Globalization.CultureInfo.InvariantCulture, out var amt) || amt <= 0)
                 return BadRequest(new { error = "amount must be positive", correlationId = BankingCorrelationId });
-
             var correlationId = BankingCorrelationId;
             var fromC = from.ToUpperInvariant();
             var toC = to.ToUpperInvariant();
-
             try
             {
                 await using var conn = OpenFabricConnection();
                 var sql = """
                     SELECT TOP 1 rate FROM fx_rates
                     WHERE upper(from_currency) = @fromC AND upper(to_currency) = @toC
-                    ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC
+                    ORDER BY updated_at DESC
                     """;
-
                 var rate = await conn.QuerySingleOrDefaultAsync<decimal?>(sql, new { fromC, toC }, commandTimeout: 15);
                 if (rate is null or <= 0)
                     return StatusCode(503, new { success = false, error = "fx_pair_unavailable", from = fromC, to = toC, correlationId });
-
                 var converted = Math.Round(amt * rate.Value, 2, MidpointRounding.ToEven);
                 return Ok(new
                 {
@@ -732,7 +662,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { success = false, error = "fx_convert_unavailable", correlationId });
             }
         }
-
         [HttpGet("api/banking/transfer-review/contract")]
         [AllowAnonymous]
         public async Task<IActionResult> BankingTransferReviewContract(CancellationToken ct = default)
@@ -742,7 +671,6 @@ namespace KoreNet.API.Controllers
             return Ok(new { version = 2, sourceAccountValidation = true,
                 financialExecution = false, approvalPolicy = "delegated-authority" });
         }
-
         [HttpPost("api/banking/insurance/record-assessment")]
         public async Task<IActionResult> BankingInsuranceRecordAssessment(
             [FromBody] InsuranceEvidenceRequest request, CancellationToken ct = default)
@@ -753,7 +681,7 @@ namespace KoreNet.API.Controllers
             var correlationId = BankingCorrelationId;
             try
             {
-                var result = await new InsuranceEvidenceService(_configuration).AssessAsync(request, ct);
+                var result = await new InsuranceEvidenceService(_configuration, _dbConnections).AssessAsync(request, ct);
                 if (result is null)
                     return NotFound(new { error = "claim_coverage_not_found_in_tenant_fund", correlationId });
                 await HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Audit.IAuditTrail>()
@@ -799,7 +727,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(503, new { error = "insurance_evidence_unavailable", correlationId });
             }
         }
-
         [HttpPost("api/banking/transfers")]
         [HttpPost("banking/transfers")]
         public async Task<IActionResult> BankingTransfer(
@@ -808,7 +735,6 @@ namespace KoreNet.API.Controllers
         {
             var denied = await RequireBankingAuthAsync(ct: ct);
             if (denied != null) return denied;
-
             payload ??= new Dictionary<string, object?>();
             var correlationId = BankingCorrelationId;
             var reference = payload.TryGetValue("reference", out var refObj) && refObj != null
@@ -816,25 +742,20 @@ namespace KoreNet.API.Controllers
                 : string.Empty;
             if (string.IsNullOrWhiteSpace(reference))
                 reference = $"BP-{DateTime.UtcNow:yyyyMMddHHmmss}-{correlationId[..Math.Min(8, correlationId.Length)]}";
-
             if (!TryParseTransferAmount(payload, out var amount))
                 return BadRequest(new { error = "amount_required", correlationId });
-
             var currency = payload.TryGetValue("currency", out var cur) ? cur?.ToString()?.ToUpperInvariant() : null;
             if (string.IsNullOrWhiteSpace(currency))
                 return BadRequest(new { error = "currency_required", correlationId });
-
             var corridor = payload.TryGetValue("rail", out var rail) ? rail?.ToString() : "internal";
             var beneficiary = payload.TryGetValue("beneficiary", out var ben) ? ben?.ToString() : null;
             var originator = payload.TryGetValue("originator_email", out var org) ? org?.ToString() : null;
             var beneficiaryName = payload.TryGetValue("beneficiary_name", out var benName) ? benName?.ToString() : null;
             var swiftBic = payload.TryGetValue("swift_bic", out var bic) ? bic?.ToString() : null;
             var sourceAccountId = payload.TryGetValue("source_account_id", out var source) ? source?.ToString() : null;
-
             if (string.IsNullOrWhiteSpace(beneficiary) || string.IsNullOrWhiteSpace(beneficiaryName) ||
                 string.IsNullOrWhiteSpace(originator) || string.IsNullOrWhiteSpace(corridor))
                 return BadRequest(new { error = "beneficiary_originator_and_rail_required", correlationId });
-
             try
             {
                 if (sourceAccountId != null)
@@ -844,11 +765,11 @@ namespace KoreNet.API.Controllers
                     await using var sourceConnection = OpenFabricConnection();
                     var authorizedSource = await sourceConnection.QuerySingleAsync<bool>(
                         """
-                        SELECT EXISTS (
+                        SELECT CAST(CASE WHEN EXISTS (
                             SELECT 1 FROM linked_bank_accounts
                             WHERE id = @sourceId AND currency = @currency
                               AND (lower(linked_by) = @originator OR lower(kore_id) = @originator)
-                        )
+                        ) THEN 1 ELSE 0 END AS bit)
                         """,
                         new { sourceId, currency, originator = NormalizeBankingEmail(originator) },
                         commandTimeout: 30);
@@ -872,11 +793,9 @@ namespace KoreNet.API.Controllers
                     Reference = reference,
                     SwiftBic = swiftBic
                 }, ct);
-
                 _logger.LogInformation(
                     "{CorrelationId} KoreBank review requested requestId={RequestId} originator={Originator}",
                     correlationId, review.RequestId, originator);
-
                 return Ok(new
                 {
                     status = "pending_checker",
@@ -915,7 +834,6 @@ namespace KoreNet.API.Controllers
                 });
             }
         }
-
         private async Task<(decimal AmountZar, decimal RateToZar)> ResolveApprovalValueZarAsync(
             decimal amount,
             string currency,
@@ -923,12 +841,11 @@ namespace KoreNet.API.Controllers
         {
             if (string.Equals(currency, "ZAR", StringComparison.OrdinalIgnoreCase))
                 return (amount, 1m);
-
             await using var conn = OpenFabricConnection();
             const string sql = """
                 SELECT TOP 1 rate FROM fx_rates
                 WHERE upper(from_currency) = @currency AND upper(to_currency) = 'ZAR'
-                ORDER BY CASE WHEN updated_at IS NULL THEN 1 ELSE 0 END, updated_at DESC
+                ORDER BY updated_at DESC
                 """;
             var command = new CommandDefinition(
                 sql,
@@ -938,16 +855,13 @@ namespace KoreNet.API.Controllers
             var rate = await conn.QuerySingleOrDefaultAsync<decimal?>(command);
             if (rate is null or <= 0)
                 throw new KeyNotFoundException($"approval_fx_rate_unavailable:{currency.ToUpperInvariant()}-ZAR");
-
             return (amount * rate.Value, rate.Value);
         }
-
         private static bool TryParseTransferAmount(Dictionary<string, object?> payload, out decimal amount)
         {
             amount = 0m;
             if (!payload.TryGetValue("amount", out var raw) || raw is null)
                 return false;
-
             return raw switch
             {
                 decimal d => d > 0 && (amount = d) > 0,

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """Provision Philip Smith's NCBA Uganda + Stanbic Uganda accounts via
 the KoreNet **CoreLedger deposit API** (canonical write path) and persist
 to the entities schema (entity_profiles / entity_accounts /
@@ -807,7 +813,7 @@ def persist_internet_banking_profile(
         "username": bank_spec.ib_profile_username,
         "display_name": display_name,
         "portal_url": "",
-        "mfa_enrolled": True,
+        "mfa_enrolled": False,
         "status": "ACTIVE",
         "created_at": _utcnow_iso(),
         "lick_signature": lick_signature,
@@ -1103,7 +1109,7 @@ def provision(
         "full_name": PHILIP_SMITH_FULL_NAME,
         "email": PHILIP_SMITH_EMAIL,
         "status": "ACTIVE",
-        "kyc_status": "VERIFIED",
+        "kyc_status": "UNVERIFIED",
         "country": "ZA",
         "region": "AFRICA",
         "created_at": _utcnow_iso(),

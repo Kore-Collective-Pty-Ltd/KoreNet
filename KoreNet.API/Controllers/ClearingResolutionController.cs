@@ -462,7 +462,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("execute-auto")]
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
         [ProducesResponseType(typeof(ClearingResolutionResult), 200)]
         [ProducesResponseType(typeof(ClearingResolutionErrorResponse), 400)]
         [ProducesResponseType(typeof(ClearingResolutionErrorResponse), 500)]
@@ -615,7 +615,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "ClearingResolution", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ClearingResolution");
 
 }
 

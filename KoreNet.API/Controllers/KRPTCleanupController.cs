@@ -4,7 +4,6 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Fabric.Data.Services;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -22,7 +21,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<KRPTCleanupController> _logger;
-
         public KRPTCleanupController(
             IKRPTCleanupService krptCleanupService,
             ISentinelOperatorPruneService sentinelPruneService,
@@ -48,7 +46,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             _logger.LogInformation("KRPT cleanup preview requested by {User}", User.Identity?.Name);
-
             var cleanupRequest = new KRPTCleanupRequest
             {
                 StaleDays = request.StaleDays,
@@ -58,7 +55,6 @@ namespace KoreNet.API.Controllers
                 IncludeDecommissionedVaults = request.IncludeDecommissionedVaults,
                 IncludeOrphanedOperators = request.IncludeOrphanedOperators
             };
-
             var result = await _krptCleanupService.PreviewCleanupAsync(cleanupRequest, ct);
             return Ok(result);
         }
@@ -76,10 +72,8 @@ namespace KoreNet.API.Controllers
         {
             var userName = User.Identity?.Name ?? "anonymous";
             var userRole = GetUserRole();
-
             _logger.LogInformation("KRPT cleanup execution requested by {User} ({Role}). DryRun: {DryRun}",
                 userName, userRole, request.DryRun);
-
             var cleanupRequest = new KRPTCleanupRequest
             {
                 StaleDays = request.StaleDays,
@@ -89,14 +83,11 @@ namespace KoreNet.API.Controllers
                 IncludeDecommissionedVaults = request.IncludeDecommissionedVaults,
                 IncludeOrphanedOperators = request.IncludeOrphanedOperators
             };
-
             var result = await _krptCleanupService.ExecuteCleanupAsync(cleanupRequest, ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -111,7 +102,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             _logger.LogInformation("KRPT export requested by {User}", User.Identity?.Name);
-
             var cleanupJobId = request.CleanupJobId ?? $"KRPT-EXPORT-{DateTime.UtcNow:yyyyMMddHHmmss}";
             var result = await _krptCleanupService.ExportBeforeArchivalAsync(cleanupJobId, ct);
             return Ok(result);
@@ -165,7 +155,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             _logger.LogInformation("Sentinel operator prune preview requested by {User}", User.Identity?.Name);
-
             var pruneRequest = new SentinelPruneRequest
             {
                 DryRun = false,
@@ -173,7 +162,6 @@ namespace KoreNet.API.Controllers
                 RequestedByRole = GetUserRole(),
                 ReviewKRPTActions = request.ReviewKRPTActions
             };
-
             var result = await _sentinelPruneService.PreviewPruneAsync(pruneRequest, ct);
             return Ok(result);
         }
@@ -191,10 +179,8 @@ namespace KoreNet.API.Controllers
         {
             var userName = User.Identity?.Name ?? "anonymous";
             var userRole = GetUserRole();
-
             _logger.LogInformation("Sentinel operator prune execution requested by {User} ({Role}). DryRun: {DryRun}",
                 userName, userRole, request.DryRun);
-
             var pruneRequest = new SentinelPruneRequest
             {
                 DryRun = request.DryRun,
@@ -202,14 +188,11 @@ namespace KoreNet.API.Controllers
                 RequestedByRole = userRole,
                 ReviewKRPTActions = request.ReviewKRPTActions
             };
-
             var result = await _sentinelPruneService.ExecutePruneAsync(pruneRequest, ct);
-
             if (!result.Success)
             {
                 return BadRequest(result);
             }
-
             return Ok(result);
         }
         /// <summary>
@@ -249,10 +232,8 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             var authorizedBy = User.Identity?.Name ?? "anonymous";
-
             _logger.LogInformation("Sentinel operator authorization requested for {OperatorId} by {AuthorizedBy}",
                 request.OperatorId, authorizedBy);
-
             try
             {
                 var op = await _sentinelPruneService.AuthorizeOperatorAsync(
@@ -276,25 +257,21 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             _logger.LogInformation("KRPT anomaly review requested for operator {OperatorId}", operatorId);
-
             var result = await _sentinelPruneService.ReviewKRPTActionsForOperatorAsync(operatorId, ct);
             return Ok(result);
         }
-
         private string GetUserRole()
         {
             var roleClaims = User.Claims
                 .Where(c => c.Type == System.Security.Claims.ClaimTypes.Role)
                 .Select(c => c.Value)
                 .ToList();
-
             if (roleClaims.Contains("CEO")) return "CEO";
             if (roleClaims.Contains("CTO")) return "CTO";
             if (roleClaims.Contains("SentinelSupervisor")) return "SentinelSupervisor";
             if (roleClaims.Contains("SentinelAdmin")) return "SentinelAdmin";
             if (roleClaims.Contains("SystemAdministrator")) return "SystemAdministrator";
             if (roleClaims.Contains("ComplianceOfficer")) return "ComplianceOfficer";
-
             return roleClaims.FirstOrDefault() ?? "Unknown";
         }
         /// <summary>
@@ -418,12 +395,9 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "KRPTCleanup", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "KRPTCleanup");
 }
-
     #region API Request Models
-
     public class KRPTCleanupApiRequest
     {
         public int StaleDays { get; set; } = 90;
@@ -431,18 +405,15 @@ namespace KoreNet.API.Controllers
         public bool IncludeDecommissionedVaults { get; set; } = true;
         public bool IncludeOrphanedOperators { get; set; } = true;
     }
-
     public class KRPTExportApiRequest
     {
         public string? CleanupJobId { get; set; }
     }
-
     public class SentinelPruneApiRequest
     {
         public bool DryRun { get; set; } = false;
         public bool ReviewKRPTActions { get; set; } = true;
     }
-
     public class AuthorizeOperatorRequest
     {
         public string OperatorId { get; set; } = string.Empty;

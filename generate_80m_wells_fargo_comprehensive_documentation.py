@@ -311,7 +311,7 @@ class WellsFargo80MDocumentationGenerator:
                 },
             },
             "downstream_analysis": {
-                "settlement_finality": "IRREVOCABLE",
+                "settlement_finality": "UNVERIFIED",
                 "liquidity_impact": f"Wells Fargo vault reduced by USD {self.transfer_amount:,.2f}",
                 "correspondent_banking": f"Routing via {self.source_account['swift_code']} to {self.destination_account['swift_code']}",
                 "regulatory_notifications": ["Federal Reserve", "OCC", "FinCEN"],

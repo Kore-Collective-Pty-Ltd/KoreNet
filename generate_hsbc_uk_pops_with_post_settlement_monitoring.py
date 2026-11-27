@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -410,7 +418,7 @@ def build_bank_ack(deal):
         "swift_code": HSBC_UK['swift_code'],
         "uetr": deal['uetr'],
         "gpi_tracker": {
-            "status": deal.get('gpi_status', 'ACCC'),
+            "status": deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED'),
             "status_description": "Settlement Completed",
             "last_update": datetime.now(timezone.utc).isoformat(),
             "tracker_url": f"https://tracker.swift.com/gpi/{deal['uetr']}",
@@ -492,8 +500,8 @@ def generate_pop_pdf(deal):
         ["Amount:", format_amount(deal['amount'], deal['currency'])],
         ["Value Date:", deal['value_date']],
         ["Status:", deal['status']],
-        ["Settlement Status:", deal.get('settlement_status', 'SETTLED')],
-        ["GPI Status:", deal.get('gpi_status', 'ACCC')],
+        ["Settlement Status:", deal.get('settlement_status', 'UNCONFIRMED_NOT_EVIDENCED')],
+        ["GPI Status:", deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED')],
     ]
     summary_table = Table(summary_data, colWidths=[45*mm, 135*mm])
     summary_table.setStyle(TableStyle([
@@ -567,7 +575,7 @@ def generate_pop_pdf(deal):
         ["CLSL (Lock Status):", "LOCKED"],
         ["LCR (Commitment):", "COMMITTED"],
         ["APO State:", "NOT_EVIDENCED"],
-        ["GPI Status:", deal.get('gpi_status', 'ACCC')],
+        ["GPI Status:", deal.get('gpi_status', 'UNCONFIRMED_NOT_EVIDENCED')],
         ["Settlement Method:", "T+0"],
     ]
     settlement_table = Table(settlement_data, colWidths=[45*mm, 135*mm])

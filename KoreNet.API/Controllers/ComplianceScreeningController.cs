@@ -8,7 +8,6 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -19,13 +18,13 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/compliance")]
+    [Authorize]
     public class ComplianceScreeningController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly global::Common.Fabric.Services.IVisibilityMetricsDataService _visibilityMetrics;
         private readonly ILogger<ComplianceScreeningController> _logger;
-
         public ComplianceScreeningController(
             ILogger<ComplianceScreeningController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -124,7 +123,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "ComplianceScreening", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ComplianceScreening");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -135,7 +134,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("lick/authenticate")]
-        [AllowAnonymous]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
@@ -163,7 +161,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("uv/visibility")]
-        [AllowAnonymous]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
@@ -190,7 +187,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("gfo/execute")]
-        [AllowAnonymous]
     public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "gfo/execute", request, ct);
         /// <summary>
@@ -203,7 +199,6 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("cross-integration/sync")]
-        [AllowAnonymous]
     public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "cross-integration/sync", request, ct);
         /// <summary>
@@ -216,12 +211,9 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("orchestrator/execute")]
-        [AllowAnonymous]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     public class OfacScreeningRequest
     {
         public string? EntityName { get; set; }
@@ -229,7 +221,6 @@ namespace KoreNet.API.Controllers
         public string? Country { get; set; }
         public double? Threshold { get; set; }
     }
-
     public class ComplianceCheckRequest
     {
         public string? RequestType { get; set; }

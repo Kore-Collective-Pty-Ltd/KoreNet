@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 # Triple Seven Capital LLC - Bank of America BOFAUS3N account onboarding initiation.
 from __future__ import annotations
 
@@ -117,11 +121,11 @@ def _institutional_body() -> Dict[str, Any]:
             "technicalContactEmail": "bryan@korecollective.co.za",
         },
         "complianceStack": {
-            "kycAml": True,
-            "fatfCompliant": True,
-            "baselIii": True,
-            "pciDss": True,
-            "gdpr": True,
+            "kycAml": False,
+            "fatfCompliant": False,
+            "baselIii": False,
+            "pciDss": False,
+            "gdpr": False,
         },
         "requestedModules": [
             "treasury",

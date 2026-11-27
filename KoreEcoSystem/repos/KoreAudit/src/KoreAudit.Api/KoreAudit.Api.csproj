@@ -14,4 +14,8 @@
     <ProjectReference Include="../KoreAudit.Core/KoreAudit.Core.csproj" />
     <ProjectReference Include="../KoreAudit.Infrastructure/KoreAudit.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../../../KoreNet.Common/KoreNet.Common.csproj" />
+  </ItemGroup>
+
 </Project>

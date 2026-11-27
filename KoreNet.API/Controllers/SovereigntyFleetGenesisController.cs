@@ -28,19 +28,22 @@ namespace KoreNet.API.Controllers
         private readonly IFleetCommunicationHealthService _fleetHealth;
         private readonly IHttpClientFactory _httpClientFactory;
         private readonly IConfiguration _configuration;
+        private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
 
         public SovereigntyFleetGenesisController(
             ILogger<SovereigntyFleetGenesisController> logger,
             ISentinelSovereignOrchestrator orchestrator,
             IFleetCommunicationHealthService fleetHealth,
             IHttpClientFactory httpClientFactory,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            global::Common.Fabric.Services.IKoreIdService koreIdService)
         {
             _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
             _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
             _fleetHealth  = fleetHealth  ?? throw new ArgumentNullException(nameof(fleetHealth));
             _httpClientFactory = httpClientFactory ?? throw new ArgumentNullException(nameof(httpClientFactory));
             _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+            _koreIdService = koreIdService ?? throw new ArgumentNullException(nameof(koreIdService));
         }
 
         #region Sovereignty
@@ -431,7 +434,7 @@ namespace KoreNet.API.Controllers
         {
             _logger.LogInformation("[UETR] Repair: Permanent={Permanent}", request.Permanent);
 
-            var repairId = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var repairId = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
             var timestamp = DateTime.UtcNow;
 
             IActionResult result = Ok(new

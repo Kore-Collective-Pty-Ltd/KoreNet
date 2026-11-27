@@ -20,7 +20,7 @@ from payment_idempotency import (
 )
 
 API_BASE_URL = "https://api.korenet.cloud/api"
-JWT_SECRET = "Notmycircus_NotmyMonkeys"
+JWT_SECRET = os.environ["KORENET_CARDS_JWT_SECRET"]
 
 PREMIERE_ACCOUNT = {
     "sort_code": "400516",

@@ -8,7 +8,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.GBCC;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -25,7 +24,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<GBCCOperationalAuthorityController> _logger;
-
         public GBCCOperationalAuthorityController(
             IGBCCOperationalAuthorityService authorityService,
             ILogger<GBCCOperationalAuthorityController> logger,
@@ -55,20 +53,16 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "GBCC AUTHORITY API: Activation requested by {RequestedBy} - Scope: {Scope}",
                     request.RequestedBy, request.Scope);
-
                 if (string.IsNullOrEmpty(request.RequestId))
                 {
                     request.RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.ActivateFullOperationalAuthorityAsync(request, ct);
-
                 if (result.Success)
                 {
                     _logger.LogInformation(
                         "GBCC AUTHORITY API: Activation successful - {ActivationId} | Hash: {Hash}",
                         result.ActivationId, result.ConfirmationHash);
-
                     return Ok(new
                     {
                         success = true,
@@ -81,7 +75,6 @@ namespace KoreNet.API.Controllers
                     _logger.LogWarning(
                         "GBCC AUTHORITY API: Activation failed - Errors: {Errors}",
                         string.Join(", ", result.Errors));
-
                     return BadRequest(new
                     {
                         success = false,
@@ -112,10 +105,8 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "GBCC AUTHORITY API: Deactivation requested by {RequestedBy} - Reason: {Reason}",
                     request.RequestedBy, request.Reason);
-
                 var result = await _authorityService.DeactivateOperationalAuthorityAsync(
                     request.RequestedBy, request.Reason, ct);
-
                 return Ok(new
                 {
                     success = result.Success,
@@ -140,7 +131,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var mode = await _authorityService.GetCurrentModeAsync(ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -154,7 +144,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #region Treasury Ops Escalation Bus (TOEB)
         /// <summary>
         /// Restart the Treasury Ops Escalation Bus with updated configuration
@@ -173,10 +162,8 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "TOEB API: Restart requested by {RequestedBy}",
                     request.RequestedBy);
-
                 var result = await _authorityService.RestartTreasuryEscalationBusAsync(
                     request.RequestedBy, ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -207,14 +194,11 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "TOEB API: Escalation requested for transaction {TransactionId}",
                     request.TransactionId);
-
                 if (string.IsNullOrEmpty(request.RequestId))
                 {
                     request.RequestId = $"ESC-API-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.EscalateTransactionAsync(request, ct);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -240,9 +224,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #endregion
-
         #region Forced Posting Authority (FPA)
         /// <summary>
         /// Issue manual credit confirmation via Forced Posting Authority
@@ -261,14 +243,11 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "FPA API: Manual credit confirmation requested for transaction {TransactionId}",
                     request.TransactionId);
-
                 if (string.IsNullOrEmpty(request.RequestId))
                 {
                     request.RequestId = $"MCC-API-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.IssueManualCreditConfirmationAsync(request, ct);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -310,14 +289,11 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "FPA API: Ledger override requested for entry {EntryId}",
                     request.EntryId);
-
                 if (string.IsNullOrEmpty(request.RequestId))
                 {
                     request.RequestId = $"LOR-API-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.RequestLedgerOverrideAsync(request, ct);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -343,9 +319,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #endregion
-
         #region Downstream Visibility Monitor (DVM)
         /// <summary>
         /// Trace downstream visibility for a transaction
@@ -363,14 +337,11 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "DVM API: Visibility trace requested for transaction {TransactionId}",
                     request.TransactionId);
-
                 if (string.IsNullOrEmpty(request.TraceId))
                 {
                     request.TraceId = $"VT-API-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.TraceDownstreamVisibilityAsync(request, ct);
-
                 return Ok(new
                 {
                     success = result.AllCheckpointsVisible,
@@ -386,9 +357,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #endregion
-
         #region Correspondent Bank Trace Orchestrator (CBTO)
         /// <summary>
         /// Trace correspondent bank chain for a transaction
@@ -406,14 +375,11 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "CBTO API: Correspondent trace requested for UETR {UETR}",
                     request.UETR);
-
                 if (string.IsNullOrEmpty(request.TraceRequestId))
                 {
                     request.TraceRequestId = $"CTR-API-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.TraceCorrespondentBankAsync(request, ct);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -439,9 +405,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #endregion
-
         #region Sentinel-Bound Authority
         /// <summary>
         /// Execute a Sentinel action
@@ -459,14 +423,11 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "SENTINEL API: Action {ActionType} requested for transaction {TransactionId}",
                     request.ActionType, request.TargetTransactionId);
-
                 if (string.IsNullOrEmpty(request.RequestId))
                 {
                     request.RequestId = $"SEX-API-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.ExecuteSentinelActionAsync(request, ct);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -492,9 +453,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #endregion
-
         #region Ops Contact Resolver
         /// <summary>
         /// Resolve ops contacts for escalation
@@ -512,14 +471,11 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "OCR API: Contact resolution requested for BIC {BIC}",
                     request.InstitutionBIC);
-
                 if (string.IsNullOrEmpty(request.RequestId))
                 {
                     request.RequestId = $"CR-API-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.ResolveOpsContactsAsync(request, ct);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -546,9 +502,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #endregion
-
         #region Certificate-to-Cash Verifier
         /// <summary>
         /// Verify certificate-to-cash linkage
@@ -566,14 +520,11 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "C2C API: Verification requested for certificate {CertificateId}",
                     request.CertificateId);
-
                 if (string.IsNullOrEmpty(request.RequestId))
                 {
                     request.RequestId = $"C2CV-API-{DateTime.UtcNow:yyyyMMddHHmmss}";
                 }
-
                 var result = await _authorityService.VerifyCertificateToCashAsync(request, ct);
-
                 return Ok(new
                 {
                     success = result.FundsCallable,
@@ -589,9 +540,7 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #endregion
-
         #region Auto-Arming
         /// <summary>
         /// Check and auto-arm GBCC based on trigger conditions
@@ -608,7 +557,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "AUTO-ARM API: Check requested for transaction {TransactionId}",
                     request.TransactionId);
-
                 var armed = await _authorityService.CheckAndAutoArmAsync(
                     request.TransactionId,
                     request.UETR,
@@ -619,7 +567,6 @@ namespace KoreNet.API.Controllers
                     request.FundsCallable,
                     request.ElapsedMinutes,
                     ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -636,7 +583,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         #endregion
         /// <summary>
         /// Lick Authenticate.
@@ -759,18 +705,14 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GBCCOperationalAuthority", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "GBCCOperationalAuthority");
 }
-
     #region Request Models
-
     public class DeactivationRequest
     {
         public string RequestedBy { get; set; } = string.Empty;
         public string Reason { get; set; } = string.Empty;
     }
-
     public class AutoArmCheckRequest
     {
         public string TransactionId { get; set; } = string.Empty;
@@ -782,7 +724,6 @@ namespace KoreNet.API.Controllers
         public bool FundsCallable { get; set; }
         public int ElapsedMinutes { get; set; }
     }
-
     public class RestartTOEBRequest
     {
         public string RequestedBy { get; set; } = string.Empty;
