@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Digital Signature Service for Document Notarization
 Implements 4-signatory digital signatures
@@ -92,25 +95,25 @@ class DigitalSignatureService:
                 "Bryan Kore",
                 f"SHA256:{str(uuid.uuid4()).replace('-', '')[:16]}",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             [
                 "BW Maiden",
                 f"SHA256:{str(uuid.uuid4()).replace('-', '')[:16]}",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             [
                 "General Benjii",
                 f"SHA256:{str(uuid.uuid4()).replace('-', '')[:16]}",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             [
                 "Governor Kore Society",
                 f"SHA256:{str(uuid.uuid4()).replace('-', '')[:16]}",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
         ]
 

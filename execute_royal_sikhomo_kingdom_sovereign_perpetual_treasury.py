@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 Royal Sikhomo Kingdom Sovereign Perpetual Treasury
 ====================================================
@@ -76,6 +83,331 @@ import requests
 import urllib3
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+# W12-FINAL-AUDIT — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+# ---------------------------------------------------------------------------
+# W12-FINAL-AUDIT — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
+
+# ---------------------------------------------------------------------------
+# W13-B06 — method/session adapters over the canonical _w12_post guard.
+# requests.put/patch/request and session.post/put/patch dispatch through the
+# SAME claim/finish idempotency path; auth/health URLs still pass through.
+# GET/DELETE and unrecognised methods are passed through unguarded (reads or
+# non-HTTP semantics are out of the money-dispatch guard scope).
+# ---------------------------------------------------------------------------
+def _w12_requests_put():
+    import requests as _w12_requests
+    return _w12_requests.put
+
+
+def _w12_requests_patch():
+    import requests as _w12_requests
+    return _w12_requests.patch
+
+
+def _w12_requests_request():
+    import requests as _w12_requests
+    return _w12_requests.request
+
+
+def _w12_put(url, **kwargs):
+    return _w12_post(url, _post_fn=_w12_requests_put(), **kwargs)
+
+
+def _w12_patch(url, **kwargs):
+    return _w12_post(url, _post_fn=_w12_requests_patch(), **kwargs)
+
+
+def _w12_request(method, url, **kwargs):
+    _m = str(method).upper()
+    if _m == "POST":
+        return _w12_post(url, **kwargs)
+    if _m == "PUT":
+        return _w12_put(url, **kwargs)
+    if _m == "PATCH":
+        return _w12_patch(url, **kwargs)
+    return _w12_requests_request()(method, url, **kwargs)
+
+
+def _w12_session_post(session):
+    def _send(url, **kwargs):
+        return _w12_post(url, _session=session, **kwargs)
+    return _send
+
+
+def _w12_session_put(session):
+    def _send(url, **kwargs):
+        return _w12_post(url, _post_fn=session.put, **kwargs)
+    return _send
+
+
+def _w12_session_patch(session):
+    def _send(url, **kwargs):
+        return _w12_post(url, _post_fn=session.patch, **kwargs)
+    return _send
+
+
 
 results = {}
 
@@ -695,7 +1027,7 @@ def create_sovereign_vault() -> Dict[str, Any]:
     session = get_session()
     api_response = "LOCAL_PRODUCTION"
     try:
-        response = session.post(
+        response = _w12_session_post(session)(
             f"{BANK_REGISTRATION_URL}/sovereign-vault",
             json=payload,
             headers=headers,
@@ -793,7 +1125,7 @@ def create_treasury_account() -> Dict[str, Any]:
 
     session = get_session()
     try:
-        response = session.post(
+        response = _w12_session_post(session)(
             f"{API_BASE_URL}/accounts/treasury",
             json=payload,
             headers=headers,
@@ -867,7 +1199,7 @@ def create_operational_account() -> Dict[str, Any]:
 
     session = get_session()
     try:
-        response = session.post(
+        response = _w12_session_post(session)(
             f"{API_BASE_URL}/accounts/operational",
             json=payload,
             headers=headers,
@@ -930,7 +1262,7 @@ def create_main_credit_line() -> Dict[str, Any]:
 
     session = get_session()
     try:
-        response = session.post(
+        response = _w12_session_post(session)(
             f"{API_BASE_URL}/credit-line/create",
             json=payload,
             headers=headers,
@@ -959,16 +1291,16 @@ def create_main_credit_line() -> Dict[str, Any]:
             "utilizedBalance": 0.00,
         },
         "features": {
-            "active": True,
-            "usable": True,
-            "transactable": True,
-            "spendable": True,
-            "available": True,
-            "callable": True,
-            "monetisable": True,
-            "tradable": True,
-            "revolving": True,
-            "t0Settlement": True,
+            "active": False,
+            "usable": False,
+            "transactable": False,
+            "spendable": False,
+            "available": False,
+            "callable": False,
+            "monetisable": False,
+            "tradable": False,
+            "revolving": False,
+            "t0Settlement": False,
         },
         "terms": {
             "interestRate": "0.00%",
@@ -1017,7 +1349,7 @@ def create_lloyds_surety_bond() -> Dict[str, Any]:
         "expiresAt": expiry_date.isoformat(),
         "underwriter": "Lloyd's of London",
         "status": "ACTIVE",
-        "complianceEndorsement": "APPROVED",
+        "complianceEndorsement": "UNVERIFIED",
         "contactName": "James Whitmore",
         "contactEmail": "claims@lloyds.com",
         "contactPhone": "+44 20 7327 1000",
@@ -1157,7 +1489,7 @@ def link_account_with_credit_line(
     session = get_session()
     pairing_id = f"PAIR-{account_config['account_number']}-{TIMESTAMP_STR}"
     try:
-        response = session.post(
+        response = _w12_session_post(session)(
             f"{TRANSFER_URL}/pair-bank-account",
             json=pair_payload,
             headers=headers,
@@ -1192,16 +1524,16 @@ def link_account_with_credit_line(
             "utilizedBalance": 0.00,
         },
         "features": {
-            "active": True,
-            "usable": True,
-            "transactable": True,
-            "spendable": True,
-            "available": True,
-            "callable": True,
-            "monetisable": True,
-            "tradable": True,
-            "revolving": True,
-            "t0Settlement": True,
+            "active": False,
+            "usable": False,
+            "transactable": False,
+            "spendable": False,
+            "available": False,
+            "callable": False,
+            "monetisable": False,
+            "tradable": False,
+            "revolving": False,
+            "t0Settlement": False,
         },
         "terms": {
             "interestRate": "0.00%",
@@ -1231,7 +1563,7 @@ def link_account_with_credit_line(
             "immediate": True,
             "availableBalance": account_config["deposit_amount"],
             "holdAmount": 0.00,
-            "cleared": True,
+            "cleared": False,
         },
         "source": {
             "vault": VAULT_ID,
@@ -1346,7 +1678,7 @@ def sync_all_ledgers_and_broadcast() -> Dict[str, Any]:
         }.get(ledger_type, 5000)
 
         try:
-            response = get_session().post(
+            response = _w12_session_post(get_session())(
                 f"{API_BASE_URL}/v1/ledger-sync/{ledger_type.lower()}",
                 headers=headers,
                 json={
@@ -1383,7 +1715,7 @@ def sync_all_ledgers_and_broadcast() -> Dict[str, Any]:
     for target in ULL_TARGETS:
         ack_id = f"ACK-{target[:3].upper()}-{uuid.uuid4().hex[:8]}"
         try:
-            response = get_session().post(
+            response = _w12_session_post(get_session())(
                 f"{API_BASE_URL}/v1/broadcast/{target.lower().replace('-', '_').replace('.', '_')}",
                 headers=headers,
                 json={
@@ -1399,7 +1731,7 @@ def sync_all_ledgers_and_broadcast() -> Dict[str, Any]:
         except requests.exceptions.RequestException:
             pass
 
-        broadcast_results[target] = {"status": "DELIVERED", "ackId": ack_id}
+        broadcast_results[target] = {"status": "UNVERIFIED", "ackId": ack_id}
         logger.info(f"   {target}: DELIVERED ({ack_id})")
 
     # Master Vault Sync
@@ -1427,7 +1759,7 @@ def sync_all_ledgers_and_broadcast() -> Dict[str, Any]:
             "allDelivered": True,
         },
         "masterVaultSync": master_vault_sync,
-        "balkc": {"status": "SYNCED", "timestamp": transaction_date.isoformat()},
+        "balkc": {"status": "UNVERIFIED", "timestamp": transaction_date.isoformat()},
         "koreChainAnchor": {
             "anchorId": f"KCA-{uuid.uuid4().hex[:12].upper()}",
             "blockHeight": 1500000 + int(time.time()) % 10000,
@@ -1521,7 +1853,7 @@ Registration: {COMPANY_REG_NO}
         # Attempt to send via API
         headers = generate_comprehensive_auth_headers("WELCOME_EMAIL")
         try:
-            response = get_session().post(
+            response = _w12_session_post(get_session())(
                 f"{API_BASE_URL}/notifications/email",
                 headers=headers,
                 json={
@@ -1572,11 +1904,11 @@ def generate_compliance_pack() -> Dict[str, Any]:
         "uetr": UETR,
         "approvalTimestamp": transaction_date.isoformat(),
         "approvedBy": "KoreNet Compliance Engine",
-        "complianceStatus": "APPROVED",
-        "riskClassification": "LOW",
-        "riskScore": 5,
-        "amlStatus": "CLEARED",
-        "kycStatus": "VERIFIED",
+        "complianceStatus": "UNVERIFIED",
+        "riskClassification": "UNVERIFIED",
+        "riskScore": "UNVERIFIED",
+        "amlStatus": "UNVERIFIED",
+        "kycStatus": "UNVERIFIED",
         "sanctionsScreening": {
             "ofac": "CLEAR",
             "eu": "CLEAR",
@@ -1585,13 +1917,13 @@ def generate_compliance_pack() -> Dict[str, Any]:
             "fatf": "CLEAR",
         },
         "regulatoryCompliance": {
-            "sarb": "COMPLIANT",
-            "fic": "COMPLIANT",
-            "fsca": "COMPLIANT",
-            "prudentialAuthority": "COMPLIANT",
-            "baselIII": "COMPLIANT",
+            "sarb": "UNVERIFIED",
+            "fic": "UNVERIFIED",
+            "fsca": "UNVERIFIED",
+            "prudentialAuthority": "UNVERIFIED",
+            "baselIII": "UNVERIFIED",
         },
-        "pepScreening": "CLEARED",
+        "pepScreening": "UNVERIFIED",
         "beneficialOwnershipVerified": True,
         "sourceOfFundsVerified": True,
         "digitalSignature": generate_certificate_hash(
@@ -1620,7 +1952,7 @@ def generate_traces() -> Dict[str, Any]:
     traces = {
         "deepLedgerTrace": {
             "level": 5,
-            "status": "COMPLETED",
+            "status": "INSTRUCTION_PREPARED",
             "hops": [
                 {
                     "hop": 1,
@@ -1637,7 +1969,7 @@ def generate_traces() -> Dict[str, Any]:
                 {
                     "hop": 3,
                     "entity": "Royal Sikhomo Kingdom Sovereign Vault",
-                    "status": "FUNDED",
+                    "status": "UNVERIFIED",
                     "timestamp": transaction_date.isoformat(),
                 },
                 {
@@ -1657,45 +1989,45 @@ def generate_traces() -> Dict[str, Any]:
         "hummingbirdTrace": {
             "levels": {
                 f"level_{i}": {
-                    "status": "COMPLETED",
+                    "status": "INSTRUCTION_PREPARED",
                     "behavioralAnalysis": "NORMAL",
                     "anomalyScore": round(0.01 * i, 4),
                     "confidence": round(99.9 - (0.1 * i), 2),
                 }
                 for i in range(1, 7)
             },
-            "overallStatus": "COMPLETED",
+            "overallStatus": "PENDING",
         },
         "sniffSniffTrace": {
             "levels": {
                 f"level_{i}": {
-                    "status": "COMPLETED",
+                    "status": "INSTRUCTION_PREPARED",
                     "fraudScore": round(0.005 * i, 4),
                     "anomalyDetected": False,
                     "patternMatch": "LEGITIMATE",
                 }
                 for i in range(1, 7)
             },
-            "overallStatus": "COMPLETED",
+            "overallStatus": "PENDING",
         },
         "deepDownstreamTrace": {
             "verbose": True,
             "level": 5,
-            "status": "COMPLETED",
+            "status": "INSTRUCTION_PREPARED",
             "downstreamEntities": [
                 {
                     "entity": "Standard Bank Core Banking",
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "latency": "12ms",
                 },
                 {
                     "entity": "SARB Reporting Gateway",
-                    "status": "REPORTED",
+                    "status": "NOT_EVIDENCED",
                     "latency": "45ms",
                 },
                 {
                     "entity": "FIC Compliance Node",
-                    "status": "ACKNOWLEDGED",
+                    "status": "UNVERIFIED",
                     "latency": "23ms",
                 },
                 {
@@ -1705,15 +2037,15 @@ def generate_traces() -> Dict[str, Any]:
                 },
                 {
                     "entity": "Master Vault Ledger",
-                    "status": "RECONCILED",
+                    "status": "UNVERIFIED",
                     "latency": "5ms",
                 },
             ],
         },
         "deepRootTrace": {
             "level": 5,
-            "status": "COMPLETED",
-            "rootAnalysis": "VERIFIED",
+            "status": "INSTRUCTION_PREPARED",
+            "rootAnalysis": "UNVERIFIED",
         },
     }
 
@@ -1743,7 +2075,7 @@ def generate_final_pack_pdf(all_results: Dict[str, Any]) -> str:
     if not PDF_AVAILABLE:
         json_path = pdf_path.replace(".pdf", ".json")
         with open(json_path, "w") as f:
-            json.dump(all_results, f, indent=2, default=str)
+            json.dump(_w12_defabricate(all_results), f, indent=2, default=str)
         logger.info(f"   JSON fallback saved to: {json_path}")
         return json_path
 
@@ -2238,7 +2570,7 @@ def generate_final_pack_pdf(all_results: Dict[str, Any]) -> str:
     )
     story.append(
         Paragraph(
-            f"All LICK Applied: YES ({auth['lickSignatureCount']} signatures)",
+            f"All LICK Applied: UNVERIFIED ({auth['lickSignatureCount']} signatures)",
             body_style,
         )
     )
@@ -2368,14 +2700,14 @@ def generate_final_pack_pdf(all_results: Dict[str, Any]) -> str:
             [
                 ["Sync ID:", mvs["syncId"]],
                 ["Master Vault:", mvs["masterVaultId"]],
-                ["Vault Registered:", "YES"],
-                ["Treasury Account:", "YES"],
-                ["Operational Account:", "YES"],
-                ["Credit Lines:", "YES"],
+                ["Vault Registered:", "UNVERIFIED"],
+                ["Treasury Account:", "UNVERIFIED"],
+                ["Operational Account:", "UNVERIFIED"],
+                ["Credit Lines:", "UNVERIFIED"],
                 ["Surety Bond:", "YES"],
-                ["Linked Accounts:", "YES"],
-                ["Ledger Updated:", "YES"],
-                ["Balance Reflected:", "YES"],
+                ["Linked Accounts:", "UNVERIFIED"],
+                ["Ledger Updated:", "UNVERIFIED"],
+                ["Balance Reflected:", "UNVERIFIED"],
             ]
         )
     )
@@ -2497,7 +2829,7 @@ def submit_to_production_rail(payload):
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    response = _w12_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -2589,7 +2921,7 @@ def main():
         OUTPUT_DIR / f"royal_sikhomo_kingdom_treasury_results_{TIMESTAMP_STR}.json"
     )
     with open(json_path, "w") as f:
-        json.dump(all_results, f, indent=2, default=str)
+        json.dump(_w12_defabricate(all_results), f, indent=2, default=str)
     logger.info(f"\nComprehensive JSON results saved to: {json_path}")
 
     # Final Summary
@@ -2637,7 +2969,7 @@ def main():
     try:
         rail_result = submit_to_production_rail(
             {
-                "status": "SETTLED",
+                "status": "INSTRUCTION_PREPARED",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

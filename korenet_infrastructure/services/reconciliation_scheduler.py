@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Payment Reconciliation Scheduler
 
@@ -394,7 +397,7 @@ class ReconciliationSchedulerManager:
             "total_schedules": len(self._schedules),
             "active_schedules": sum(1 for s in self._schedules.values() if s.enabled),
             "total_runs": len(all_runs),
-            "completed_runs": sum(1 for r in all_runs if r.status in (RunStatus.COMPLETED, RunStatus.COMPLETED_WITH_DISCREPANCIES)),
+            "completed_runs": sum(1 for r in all_runs if r.status in (RunStatus.NOT_EVIDENCED, RunStatus.COMPLETED_WITH_DISCREPANCIES)),
             "failed_runs": sum(1 for r in all_runs if r.status == RunStatus.FAILED),
             "total_discrepancies": len(all_discs),
             "pending_review": sum(1 for d in all_discs if d.status == DiscrepancyStatus.PENDING_REVIEW),

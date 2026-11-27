@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Deep Ledger Downstream Trace Generator for Othile Ltd 50M USD Payment
 Generate comprehensive traces at levels 3, 4, and 5 with UETR and bank references
@@ -216,14 +219,14 @@ Transaction Hash: {hashlib.sha256(f"{self.uetr}-L3".encode()).hexdigest()[:32]}
                 "1",
                 "KoreNet Vault",
                 f"Debit ${self.payment_data['amount']:,.2f}",
-                "✓ COMPLETED",
+                "✓ NOT_EVIDENCED",
             ],
-            ["2", "KoreNet Settlement", "Process PACS.008", "✓ COMPLETED"],
+            ["2", "KoreNet Settlement", "Process PACS.008", "✓ NOT_EVIDENCED"],
             [
                 "3",
                 self.payment_data["debtor_swift_code"],
                 "SWIFT MT103 Generation",
-                "✓ COMPLETED",
+                "✓ NOT_EVIDENCED",
             ],
             ["4", "SWIFT Network", "Message Routing", "🔄 IN PROGRESS"],
             [
@@ -308,7 +311,7 @@ Lattice Encryption: ACTIVE
             ],
             ["AML Screening", "✓ CLEAN", "No suspicious activity detected"],
             ["Sanctions Check", "✓ CLEAR", "No matches in global databases"],
-            ["Regulatory Compliance", "✓ COMPLIANT", "SARB notification sent"],
+            ["Regulatory Compliance", "✓ UNVERIFIED", "SARB notification sent"],
             [
                 "Fund Location Tracker",
                 "✓ ACTIVE",
@@ -393,7 +396,7 @@ Settlement Finality: T+0 GUARANTEED
             [
                 "Distributed Consensus",
                 "100%",
-                "✓ VERIFIED",
+                "✓ UNVERIFIED",
                 "50/50 nodes unanimous agreement",
             ],
             [
@@ -402,11 +405,11 @@ Settlement Finality: T+0 GUARANTEED
                 "✓ SECURED",
                 "Bitcoin, Ethereum, KoreChain",
             ],
-            ["AI Risk Assessment", "DEEP", "✓ CLEARED", "0.001% risk probability"],
+            ["AI Risk Assessment", "DEEP", "✓ UNVERIFIED", "0.001% risk probability"],
             [
                 "Regulatory Compliance",
                 "FULL",
-                "✓ APPROVED",
+                "✓ UNVERIFIED",
                 "All jurisdictions notified",
             ],
             [

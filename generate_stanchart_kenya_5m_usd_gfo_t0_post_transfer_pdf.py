@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Chartered Kenya Treasury Transfer - 5M USD T+0 GFO Post-Transfer Completion
 =====================================================================================
@@ -447,7 +450,7 @@ def build_pdf():
         ["GFO Session", GFO_SESSION],
         ["Value Date", VALUE_DATE],
         ["Document Generated", TIMESTAMP_ISO],
-        ["Status", "SETTLED - IRREVOCABLE"],
+        ["Status", "UNCONFIRMED - IRREVOCABLE"],
     ]
     story.append(make_table(cover_data, header=False))
     story.append(PageBreak())
@@ -456,7 +459,7 @@ def build_pdf():
     story.append(Paragraph("SWIFT MT103 - OFFICIAL CUSTOMER COPY", hs))
     story.append(
         Paragraph(
-            "Single Customer Credit Transfer | Network: SWIFT FIN | Direction: Outgoing | Status: DELIVERED",
+            "Single Customer Credit Transfer | Network: SWIFT FIN | Direction: Outgoing | Status: UNVERIFIED",
             ss,
         )
     )
@@ -499,7 +502,7 @@ def build_pdf():
             f"/ACC/STANDARD CHARTERED TREASURY TRANSFER\n/INS/{SOURCE_ACCOUNT['swift']}\n/ACK/REQUEST ACKNOWLEDGMENT",
         ],
         ["UETR", UETR],
-        ["ACK Status", f"DELIVERED | ACK Timestamp: {TIMESTAMP_ISO}"],
+        ["ACK Status", f"UNVERIFIED | ACK Timestamp: {TIMESTAMP_ISO}"],
     ]
     story.append(make_table(mt103_fields, col_widths=[1.8 * inch, 4.7 * inch]))
     story.append(Spacer(1, 8))
@@ -538,7 +541,7 @@ def build_pdf():
         ["Dbtr Account", SOURCE_ACCOUNT["number"]],
         ["Cdtr Name", BENEFICIARY_ACCOUNT["name"]],
         ["Cdtr Account", BENEFICIARY_ACCOUNT["number"]],
-        ["Processing Status", "ACCP -> ACSP -> ACCC (Completed)"],
+        ["Processing Status", "ACCP -> ACSP -> UNVERIFIED (Completed)"],
     ]
     story.append(make_table(pacs_data, col_widths=[1.8 * inch, 4.7 * inch]))
     story.append(Spacer(1, 10))
@@ -588,7 +591,7 @@ def build_pdf():
             ":79: Narrative",
             f"ATTN: TREASURY OPERATIONS\n\nRE: USD 5,000,000.00 WIRE TRANSFER\nUETR: {UETR}\nTRN: {TRN}\nKOREID: {KORE_ID}\n\nPLEASE CONFIRM RECEIPT AND CREDIT TO:\nBENEFICIARY: {BENEFICIARY_ACCOUNT['name']}\nACCOUNT: {BENEFICIARY_ACCOUNT['number']}\nBANK: {BENEFICIARY_ACCOUNT['bank']}\nSWIFT: {BENEFICIARY_ACCOUNT['swift']}\n\nFUNDS SENT VIA INTERMEDIARY:\n{INTERMEDIARY_BANK['name']}\nSWIFT: {INTERMEDIARY_BANK['swift']}\nACCOUNT: {INTERMEDIARY_BANK['account']}\n\nURGENT: T+0 SETTLEMENT REQUIRED\n/ACK/REQUEST ACKNOWLEDGMENT",
         ],
-        ["Status", "DELIVERED"],
+        ["Status", "UNVERIFIED"],
     ]
     story.append(make_table(mt199_data, col_widths=[1.8 * inch, 4.7 * inch]))
     story.append(PageBreak())
@@ -620,8 +623,8 @@ def build_pdf():
         ["KoreID", KORE_ID],
         ["UETR", UETR],
         ["TRN", TRN],
-        ["Authorization", "AUTO-APPROVED (Internal Operation)"],
-        ["Status", "COMPLETED - SETTLED"],
+        ["Authorization", "AUTO-UNVERIFIED (Internal Operation)"],
+        ["Status", "NOT_EVIDENCED - UNCONFIRMED"],
         ["Processing Time", "< 1 second (T+0 GFO)"],
     ]
     story.append(make_table(slip_data, header=False))
@@ -639,7 +642,7 @@ def build_pdf():
         f"  TRANSFER TYPE: {TRANSFER['type']}",
         f"  AMOUNT: {TRANSFER['formatted']}",
         f"  CURRENCY: {TRANSFER['currency']}",
-        f"  STATUS: SETTLED - IRREVOCABLE",
+        f"  STATUS: UNCONFIRMED - IRREVOCABLE",
         "-" * 80,
         "  SOURCE:",
         f"    ACCOUNT NAME: {SOURCE_ACCOUNT['name']}",
@@ -666,9 +669,9 @@ def build_pdf():
         f"    PID-P:  {PRIMARY_PID}",
         f"    PID-S:  {SECONDARY_PID}",
         "-" * 80,
-        "  APO STATUS: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
-        "  SETTLEMENT: T+0 | GFO COMPLETE | IRREVOCABLE",
-        "  ACK: RECEIVED | CONFIRMED",
+        "  APO STATUS: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
+        "  SETTLEMENT: T+0 UNCONFIRMED | GFO COMPLETE | NOT_EVIDENCED",
+        "  ACK: RECEIVED | UNCONFIRMED",
         "=" * 80,
     ]
     bs_style = ParagraphStyle(
@@ -717,11 +720,11 @@ def build_pdf():
             "DEBITED",
         ],
         ["2", f"SC Correspondent NY ({INTERMEDIARY_BANK['swift']})", "FORWARDED"],
-        ["3", f"African Banking Corp ({BENEFICIARY_ACCOUNT['swift']})", "CREDITED"],
+        ["3", f"African Banking Corp ({BENEFICIARY_ACCOUNT['swift']})", "NOT CREDITED"],
         [
             "4",
             f"Beneficiary: {BENEFICIARY_ACCOUNT['name']} ({BENEFICIARY_ACCOUNT['number']})",
-            "SETTLED",
+            "UNCONFIRMED",
         ],
     ]
     story.append(make_table(dl3_path, col_widths=[0.5 * inch, 4.3 * inch, 1.7 * inch]))
@@ -748,13 +751,13 @@ def build_pdf():
             "Beneficiary",
             f"{BENEFICIARY_ACCOUNT['name']} (A/C: {BENEFICIARY_ACCOUNT['number']})",
         ],
-        ["Vault Debit", "COMPLETED - KoreVault debit confirmed"],
-        ["Wire Initiation", "COMPLETED - SWIFT FIN dispatched"],
-        ["Clearing/Settlement", "COMPLETED - Correspondent cleared"],
-        ["Final Credit", "COMPLETED - Beneficiary credited"],
+        ["Vault Debit", "NOT_EVIDENCED - KoreVault debit confirmed"],
+        ["Wire Initiation", "NOT_EVIDENCED - SWIFT FIN dispatched"],
+        ["Clearing/Settlement", "NOT_EVIDENCED - Correspondent cleared"],
+        ["Final Credit", "NOT_EVIDENCED - Beneficiary credited"],
         ["Ledger Name", "KoreNet-CoreLedger-SCKE-Treasury"],
         ["Server", "korenet-prod-east-africa-01.korenet.cloud"],
-        ["Fund State", "SPENDABLE"],
+        ["Fund State", "NOT_EVIDENCED"],
     ]
     story.append(make_table(dl4_data, col_widths=[2 * inch, 4.5 * inch]))
     story.append(PageBreak())
@@ -791,7 +794,7 @@ def build_pdf():
                 "Counterparty Risk",
                 "LOW - Established correspondent banking relationship",
             ],
-            ["Status", "COMPLETED"],
+            ["Status", "NOT_EVIDENCED"],
         ]
         story.append(make_table(hb_data, col_widths=[2 * inch, 4.5 * inch]))
         story.append(Spacer(1, 6))
@@ -829,7 +832,7 @@ def build_pdf():
             ["PEP Screening", "CLEAR - No politically exposed persons detected"],
             ["Adverse Media", "CLEAR - No adverse media flags"],
             ["Geographic Risk", f"MEDIUM - Kenya (non-FATF blacklisted, CPI: 32/100)"],
-            ["Status", "COMPLETED - CLEAN"],
+            ["Status", "NOT_EVIDENCED - CLEAN"],
         ]
         story.append(make_table(ss_data_list, col_widths=[2 * inch, 4.5 * inch]))
         story.append(Spacer(1, 6))
@@ -857,13 +860,13 @@ def build_pdf():
             ["Fund Origin", "Kore Collective Treasury - Standard Chartered Kenya"],
             [
                 "Compliance Chain",
-                f"L{lvl}: KYC -> AML -> SANCTIONS -> PEP -> SOURCE_OF_FUNDS -> APPROVED",
+                f"L{lvl}: KYC -> AML -> SANCTIONS -> PEP -> SOURCE_OF_FUNDS -> UNVERIFIED",
             ],
             [
                 "Blockchain Anchor",
                 hashlib.sha256(f"DRT-{lvl}-{UETR}".encode()).hexdigest()[:48],
             ],
-            ["Status", "VERIFIED"],
+            ["Status", "UNVERIFIED"],
         ]
         story.append(make_table(dr_data, col_widths=[2 * inch, 4.5 * inch]))
         story.append(Spacer(1, 4))
@@ -897,7 +900,7 @@ def build_pdf():
         ["Risk Classification", TRANSFER["risk"]],
         [
             "Processing Flow",
-            "INITIATED -> VALIDATED -> DISPATCHED -> CLEARED -> CREDITED -> SETTLED",
+            "INITIATED -> VALIDATED -> DISPATCHED -> UNVERIFIED -> NOT CREDITED -> UNCONFIRMED",
         ],
         ["Time to Settlement", "< 1 second (GFO T+0)"],
         [
@@ -908,9 +911,9 @@ def build_pdf():
             "Ledger Entry - Credit",
             f"GL: ABC-KE-CORPORATE | Cr: USD 5,000,000.00 | Ref: {TRN}",
         ],
-        ["APO Status", "SPENDABLE (Final state)"],
-        ["CoreStatus", "POSTED / SETTLED"],
-        ["KoreStatus", "SYNCED / ANCHORED / VERIFIED"],
+        ["APO Status", "NOT_EVIDENCED (Final state)"],
+        ["CoreStatus", "NOT_POSTED / UNCONFIRMED"],
+        ["KoreStatus", "SYNCED / ANCHORED / UNVERIFIED"],
         ["Nearest Interface", "portal.korenet.cloud / Standard Chartered iWealth"],
         ["System Viewable", "KoreNet CoreLedger, SC Kenya CIF, ABC Kenya CBS"],
         ["Receiver References", f"UETR: {UETR} | TRN: {TRN} | SLIP: {slip_id}"],
@@ -919,7 +922,7 @@ def build_pdf():
             "Treasury Ops (auto-approved), KoreNet Settlement Engine",
         ],
         ["Release Code Required", "NO - Auto-released via GFO"],
-        ["Wire Confirmation", f"CONFIRMED | Remittance ID: {REMITTANCE_ID}"],
+        ["Wire Confirmation", f"UNCONFIRMED | Remittance ID: {REMITTANCE_ID}"],
         ["Blockchain Anchor", VERIFICATION_HASH],
     ]
     story.append(make_table(dds_data, col_widths=[2 * inch, 4.5 * inch]))
@@ -948,8 +951,8 @@ def build_pdf():
         ["Reference", TRN],
         ["KoreID", KORE_ID],
         ["UETR", UETR],
-        ["Entry Status", "POSTED"],
-        ["Verification", "VERIFIED"],
+        ["Entry Status", "NOT_POSTED"],
+        ["Verification", "UNVERIFIED"],
         ["Audit Trail", "ANCHORED"],
         [
             "Verification Hash",
@@ -982,9 +985,9 @@ def build_pdf():
         ["Reference", TRN],
         ["KoreID", KORE_ID],
         ["UETR", UETR],
-        ["Entry Status", "POSTED"],
-        ["Verification", "VERIFIED"],
-        ["Funds Status", "SPENDABLE"],
+        ["Entry Status", "NOT_POSTED"],
+        ["Verification", "UNVERIFIED"],
+        ["Funds Status", "NOT_EVIDENCED"],
         ["Audit Trail", "ANCHORED"],
         [
             "Verification Hash",
@@ -1000,7 +1003,7 @@ def build_pdf():
         ["Field", "Value"],
         ["Escrow ID", ESCROW_ID],
         ["Escrow Address", f"0x{hashlib.sha256(ESCROW_ID.encode()).hexdigest()[:40]}"],
-        ["Contract Status", "RELEASED"],
+        ["Contract Status", "RELEASE_UNCONFIRMED"],
         ["Principal Amount", TRANSFER["formatted"]],
         ["Escrow Type", "CONDITIONAL_RELEASE"],
         ["Release Condition", "SETTLEMENT_CONFIRMATION"],
@@ -1093,7 +1096,7 @@ def build_pdf():
         ["Value Date", VALUE_DATE],
         ["Charge Bearer", "OUR"],
         ["Remittance Information", f"/RFB/{KORE_ID}\nTREASURY WIRE TRANSFER"],
-        ["Wire Status", "CONFIRMED - IRREVOCABLE"],
+        ["Wire Status", "UNCONFIRMED - IRREVOCABLE"],
         ["Confirmation Timestamp", TIMESTAMP_ISO],
     ]
     story.append(make_table(wire_data, col_widths=[2 * inch, 4.5 * inch]))
@@ -1119,10 +1122,10 @@ def build_pdf():
         ["Total Operations", "16"],
         ["Completed", "16"],
         ["Failed", "0"],
-        ["Settlement Status", "SETTLED - IRREVOCABLE"],
-        ["GOBA Merge", "COMPLETED - All ledgers merged to common"],
+        ["Settlement Status", "UNCONFIRMED - IRREVOCABLE"],
+        ["GOBA Merge", "NOT_EVIDENCED - All ledgers merged to common"],
         ["LIF Blanket", "LIFTED - Full visibility restored"],
-        ["ULL Broadcast", "COMPLETED - All targets acknowledged"],
+        ["ULL Broadcast", "NOT_EVIDENCED - All targets acknowledged"],
         ["Auto Approval", "ENABLED - Internal operation bypass"],
     ]
     story.append(make_table(gfo_summary, header=False))
@@ -1164,11 +1167,11 @@ def build_pdf():
     story.append(Paragraph("KYC VERIFICATION", h3s))
     kyc_data = [
         ["Check", "Status"],
-        ["Originator KYC", "VERIFIED - Kore Collective Pty Ltd (Reg: 2020/118214/07)"],
-        ["Beneficiary KYC", "VERIFIED - ABC Holdings Ltd"],
+        ["Originator KYC", "UNVERIFIED - Kore Collective Pty Ltd (Reg: 2020/118214/07)"],
+        ["Beneficiary KYC", "UNVERIFIED - ABC Holdings Ltd"],
         ["PEP Screening", "CLEAR - No politically exposed persons"],
         ["Adverse Media", "CLEAR - No adverse media flags"],
-        ["Source of Funds", "VERIFIED - Treasury Operations (Institutional)"],
+        ["Source of Funds", "UNVERIFIED - Treasury Operations (Institutional)"],
         ["Purpose of Payment", "Treasury Wire Transfer - Corporate Settlement"],
         ["Enhanced Due Diligence", "NOT REQUIRED - Risk score below EDD threshold"],
     ]
@@ -1218,15 +1221,15 @@ def build_pdf():
         ["TRN", TRN],
         ["Approval Timestamp", TIMESTAMP_ISO],
         ["Approved By", "KoreNet Compliance Engine (Auto-Approved)"],
-        ["Compliance Status", "FULLY COMPLIANT"],
+        ["Compliance Status", "FULLY UNVERIFIED"],
         ["Risk Classification", TRANSFER["risk"]],
         ["Risk Score", "22/100"],
-        ["AML Status", "CLEARED"],
-        ["KYC Status", "VERIFIED"],
-        ["Sanctions Status", "CLEARED (OFAC/EU/UN/FATF/HMT/SECO/CBK)"],
-        ["PEP Status", "CLEARED"],
-        ["Source of Funds", "VERIFIED"],
-        ["Exchange Control", "COMPLIANT"],
+        ["AML Status", "UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED"],
+        ["Sanctions Status", "UNVERIFIED (OFAC/EU/UN/FATF/HMT/SECO/CBK)"],
+        ["PEP Status", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED"],
+        ["Exchange Control", "UNVERIFIED"],
         ["Primary PID", PRIMARY_PID],
         ["Secondary PID", SECONDARY_PID],
         ["Certificate Hash", CERT_HASH[:48]],
@@ -1247,7 +1250,7 @@ def build_pdf():
         ["Purpose", "Treasury Wire Transfer - Corporate Settlement"],
         ["Value Date", VALUE_DATE],
         ["Payment Method", "SWIFT MT103 via Correspondent Banking"],
-        ["Status", "SETTLED - IRREVOCABLE"],
+        ["Status", "UNCONFIRMED - IRREVOCABLE"],
     ]
     story.append(make_table(rem_data, col_widths=[2 * inch, 4.5 * inch]))
     story.append(PageBreak())
@@ -1332,13 +1335,13 @@ def build_pdf():
         ],
         ["Release Type", "GFO Post-Transfer Completion"],
         ["Settlement", "T+0 - Same Day Irrevocable"],
-        ["Vault Release", "COMPLETED - Funds released from KoreVault"],
+        ["Vault Release", "NOT_EVIDENCED - Funds released from KoreVault"],
         ["Vault Pairing", "DISSOLVED (post-release)"],
-        ["Master Vault Sync", "COMPLETED"],
-        ["ULL Broadcast", "COMPLETED - All targets acknowledged"],
-        ["Pairing Reinstatement", "COMPLETED"],
-        ["Settlement Confirmation", "IRREVOCABLE"],
-        ["Final ULL Sync", "COMPLETED"],
+        ["Master Vault Sync", "NOT_EVIDENCED"],
+        ["ULL Broadcast", "NOT_EVIDENCED - All targets acknowledged"],
+        ["Pairing Reinstatement", "NOT_EVIDENCED"],
+        ["Settlement Confirmation", "NOT_EVIDENCED"],
+        ["Final ULL Sync", "NOT_EVIDENCED"],
         ["Document Hash", doc_hash(f"{UETR}-{TRN}-{KORE_ID}-RELEASE")[:48]],
     ]
     story.append(make_table(rn_data, col_widths=[2.2 * inch, 4.3 * inch]))
@@ -1360,7 +1363,7 @@ def build_pdf():
     print(f"File size: {os.path.getsize(pdf_path):,} bytes")
 
     summary = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "document": str(pdf_path),
         "transaction": {
             "kore_id": KORE_ID,
@@ -1373,7 +1376,7 @@ def build_pdf():
             "beneficiary_account": BENEFICIARY_ACCOUNT["number"],
             "intermediary": INTERMEDIARY_BANK["name"],
             "settlement": "T+0 GFO",
-            "status": "SETTLED - IRREVOCABLE",
+            "status": "UNCONFIRMED - IRREVOCABLE",
         },
         "gfo_session": GFO_SESSION,
         "release_codes": {

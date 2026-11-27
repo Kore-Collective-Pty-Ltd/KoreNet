@@ -1,12 +1,9 @@
 global:
-  postgresql:
-    auth:
-      postgresPassword: ""
   database:
-    host: korenetprog.postgres.database.azure.com
-    port: 5432
-    name: korenet_fabric
-    username: bryanadmin
+    # Production Azure SQL (KoreNetProd)
+    host: korenet-sql-san-prod.database.windows.net
+    port: 1433
+    name: KoreNetProd
     sslMode: Require
   messageBus:
     type: azureServiceBus
@@ -17,10 +14,8 @@ global:
     port: 6380
     ssl: true
 
-# In-cluster PostgreSQL disabled - using Azure PostgreSQL Flexible Server (korenetprog.postgres.database.azure.com)
-# Password sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
-postgresql:
-  enabled: false
+# In-cluster PostgreSQL removed - using Azure SQL (korenet-sql-san-prod.database.windows.net / KoreNetProd)
+# Connection string sourced from Azure Key Vault: koreconfigsa/FabricDb-ConnectionString
 
 # In-cluster Redis disabled - using Azure Cache for Redis (korenet-redis.redis.cache.windows.net:6380)
 # Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString

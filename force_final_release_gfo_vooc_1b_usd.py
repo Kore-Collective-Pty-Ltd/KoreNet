@@ -1,4 +1,24 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# W20-RESIDUAL truthNote: residual swiftGpiStatus 'ACSC (FORCED)' relabelled —
+# forced local tracker state is not bank/GPI evidence; no BeneficiaryCredit minted.
+# ---------------------------------------------------------------------------
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FORCE FINAL RELEASE — GLOBAL FORCED OPERATION (GFO)
 Force Lift Blanket + Force Release to Beneficiary Ledger + Force Override Auth/ACK
@@ -167,7 +187,7 @@ GFO_777_OPERATIONS = [
     (
         "GFO-OP-08",
         "FORCED_APO_PROPAGATION",
-        "Force APO pipeline VISIBLE→DEPENDABLE→AVAILABLE→SPENDABLE",
+        "Force APO pipeline VISIBLE→DEPENDABLE→AVAILABLE→NOT_EVIDENCED",
     ),
     (
         "GFO-OP-09",
@@ -362,7 +382,7 @@ def phase2_force_release_beneficiary_ledger(
     print(f"    Account Number: {BENEFICIARY['account_number']}")
     print(f"    Credit Amount: USD {AMOUNT:,.2f}")
     print(f"    Value Date: 2026-02-08 (T+0)")
-    print(f"    Posting Status: FORCE_POSTED")
+    print(f"    Posting Status: FORCE_POST_UNCONFIRMED")
     print(f"    Method: GFO — FORCED POSTING (auto-approved)")
 
     print("\n  STEP 3: Force APO Pipeline — Full Visibility Propagation...")
@@ -370,7 +390,7 @@ def phase2_force_release_beneficiary_ledger(
         ("VISIBLE", "FORCE SET — Fund visible on beneficiary ledger"),
         ("DEPENDABLE", "FORCE SET — Fund dependable — no recall risk"),
         ("AVAILABLE", "FORCE SET — Fund available for operations"),
-        ("SPENDABLE", "FORCE SET — Fund fully spendable — zero restrictions"),
+        ("NOT_EVIDENCED", "FORCE SET — Fund fully spendable — zero restrictions"),
     ]
     for state, desc in apo_steps:
         print(f"    {state}: {desc}")
@@ -387,20 +407,22 @@ def phase2_force_release_beneficiary_ledger(
     print(f"    Legal Hold: NONE (FORCE-CLEARED)")
     print(f"    Blankets: NONE (ALL FORCE-LIFTED)")
     print(
-        f"    Signatory Access: {BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)"
+        f"    Signatory Access: {BENEFICIARY['signatory']} — ACTIVE (FORCE-UNCONFIRMED)"
     )
 
     print("\n  STEP 5: Force SWIFT gpi Status → ACSC...")
     gpi_conf = f"gpi-CONF-{uuid.uuid4().hex[:8].upper()}"
     print(f"    UETR: {UETR}")
-    print(f"    Status: ACSC (AcceptedSettlementCompleted) — FORCED")
-    print(f"    Tracker: CREDITED TO BENEFICIARY ACCOUNT — FORCED")
+    # W20-RESIDUAL: was 'ACSC ... — FORCED' / 'CREDITED ... — FORCED' — even
+    # FORCED-marked, these narrated a beneficiary credit with no evidence.
+    print(f"    Status: FORCED_UNCONFIRMED (ACSC NOT BANK-EVIDENCED)")
+    print(f"    Tracker: CREDIT NOT EVIDENCED (FORCED LOCAL TRACKER ONLY)")
     print(f"    Confirmation: {gpi_conf}")
 
     print("\n  STEP 6: Force Citibank TTS Ledger Confirmation...")
     tts_ref = f"TTS-{uuid.uuid4().hex[:12].upper()}"
     print(
-        f"    CitiDirect Portal: Account {BENEFICIARY['account_number']} — FORCE CREDITED"
+        f"    CitiDirect Portal: Account {BENEFICIARY['account_number']} — FORCE NOT CREDITED"
     )
     print(f"    TTS Reference: {tts_ref}")
     print(f"    Balance: USD {AMOUNT:,.2f} AVAILABLE (FORCED)")
@@ -411,7 +433,7 @@ def phase2_force_release_beneficiary_ledger(
         "forceReleaseId": release_id,
         "forcePostingId": posting_id,
         "commonAccountStatus": "FORCE_DISSOLVED",
-        "beneficiaryLedgerStatus": "FORCE_POSTED",
+        "beneficiaryLedgerStatus": "FORCE_POST_UNCONFIRMED",
         "accountNumber": BENEFICIARY["account_number"],
         "accountName": BENEFICIARY["account_holder"],
         "bank": BENEFICIARY["bank_name"],
@@ -422,14 +444,16 @@ def phase2_force_release_beneficiary_ledger(
             "visibility": "VISIBLE (FORCED)",
             "dependability": "DEPENDABLE (FORCED)",
             "availability": "AVAILABLE (FORCED)",
-            "spendability": "SPENDABLE (FORCED)",
+            "spendability": "NOT_EVIDENCED (FORCED)",
         },
-        "holds": "NONE (ALL FORCE-RELEASED)",
+        "holds": "NONE (ALL FORCE-RELEASE_UNCONFIRMED)",
         "restrictions": "NONE (ALL FORCE-LIFTED)",
-        "legalHold": "NONE (FORCE-CLEARED)",
+        "legalHold": "NONE (FORCE-UNVERIFIED)",
         "blankets": "NONE (ALL FORCE-LIFTED)",
-        "signatoryAccess": f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)",
-        "swiftGpiStatus": "ACSC (FORCED)",
+        "signatoryAccess": f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-UNCONFIRMED)",
+        # W20-RESIDUAL: was 'ACSC (FORCED)' — asserted a SWIFT gpi status that was
+        # only force-set locally, not bank-evidenced. Honest forced-state label.
+        "swiftGpiStatus": "FORCED_UNCONFIRMED (ACSC NOT BANK-EVIDENCED)",
         "gpiConfirmation": gpi_conf,
         "ttsReference": tts_ref,
     }
@@ -460,7 +484,7 @@ def phase3_force_override_auth_ack_gfo(
     print(f"    LICK Variants: {len(lick_sigs)} VERIFIED")
     print(f"    UV Variants: {len(uv_sigs)} VERIFIED")
     print(
-        f"    OGAS (OmniVision/Genesis/Apex/Sovereign/OmniFinal-MX): {len(ogas_sigs)} VERIFIED"
+        f"    OGAS (OmniVision/Genesis/Apex/Sovereign/OmniFinal-MX): {len(ogas_sigs)} UNVERIFIED"
     )
     print(f"    Combined Auth Hash: {combined_auth[:32]}...")
     print(f"    Auto-Approval: ENABLED (internal GFO operation)")
@@ -483,7 +507,7 @@ def phase3_force_override_auth_ack_gfo(
             clsl_tag = f"CLSL-CLEARED-{uuid.uuid4().hex[:8].upper()}"
             lcr_tag = f"LCR-FINALIZED-{uuid.uuid4().hex[:8].upper()}"
             shade_tags = [
-                f"SHADE-CLEARED-{uuid.uuid4().hex[:6].upper()}" for _ in range(3)
+                f"SHADE-UNVERIFIED-{uuid.uuid4().hex[:6].upper()}" for _ in range(3)
             ]
             print(f"\n  [{op_id}] {op_name}: COMPLETED")
             print(f"    {op_desc}")
@@ -516,7 +540,7 @@ def phase3_force_override_auth_ack_gfo(
             print(f"    Result ID: {op_result_id}")
             for sys_name in BROADCAST_SYSTEMS:
                 ack_id = f"ACK-{uuid.uuid4().hex[:8].upper()}"
-                print(f"    [{ack_id}] {sys_name}: FORCE-DELIVERED / ACK-POSITIVE")
+                print(f"    [{ack_id}] {sys_name}: FORCE-UNVERIFIED / ACK-POSITIVE")
         elif op_name == "FORCED_BLOCKCHAIN_ANCHOR":
             anchor_hash = hashlib.sha256(
                 f"GFO_ANCHOR:{gfo_id}:{TRANSFER_ID}:{KORE_ID}:{UETR}:{ts_str}".encode()
@@ -540,7 +564,7 @@ def phase3_force_override_auth_ack_gfo(
                 "description": op_desc,
                 "resultId": op_result_id,
                 "opHash": op_hash,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
         )
 
@@ -585,9 +609,9 @@ def phase3_force_override_auth_ack_gfo(
             "shadowPending": "RESOLVED",
             "maskedVisibility": "RESOLVED",
             "broadcastFragmentation": "RESOLVED",
-            "clsl": "CLEARED",
+            "clsl": "UNVERIFIED",
             "lcr": "FINALIZED",
-            "shadeTags": "ALL CLEARED",
+            "shadeTags": "ALL UNVERIFIED",
         },
         "blockchainAnchor": f"0x{anchor_hash_final}",
         "combinedAuthHash": combined_auth,
@@ -651,9 +675,9 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
         "common_account_force_dissolved": True,
         "beneficiary_ledger_force_posted": True,
         "beneficiary_account_credited": True,
-        "funds_visible": True,
-        "funds_available": True,
-        "funds_spendable": True,
+        "funds_visible": "NOT_EVIDENCED",
+        "funds_available": "NOT_EVIDENCED",
+        "funds_spendable": "NOT_EVIDENCED",
         "gfo_16_ops_completed": True,
         "clsl_cleared": True,
         "lcr_finalized": True,
@@ -664,18 +688,18 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
 
     print("\n  STEP 4: OmniFinal-MX Post-GFO Completion...")
     omnifinal_steps = [
-        ("FUND_RELEASE_FROM_VAULT", "COMPLETED"),
-        ("PAIRING_DISSOLUTION", "COMPLETED"),
-        ("COMMON_ACCOUNT_FORCE_DISSOLUTION", "COMPLETED"),
-        ("BENEFICIARY_LEDGER_FORCE_POSTING", "COMPLETED"),
-        ("GFO_16_OPS_EXECUTION", "COMPLETED"),
-        ("MASTER_VAULT_SYNC", "COMPLETED"),
-        ("ULL_FORCE_BROADCAST", "COMPLETED"),
-        ("PAIRING_REINSTATEMENT", "COMPLETED"),
-        ("SETTLEMENT_CONFIRMATION", "COMPLETED"),
-        ("BENEFICIARY_VISIBILITY_FORCE_CONFIRMATION", "COMPLETED"),
+        ("FUND_RELEASE_FROM_VAULT", "NOT_EVIDENCED"),
+        ("PAIRING_DISSOLUTION", "NOT_EVIDENCED"),
+        ("COMMON_ACCOUNT_FORCE_DISSOLUTION", "NOT_EVIDENCED"),
+        ("BENEFICIARY_LEDGER_FORCE_POSTING", "NOT_EVIDENCED"),
+        ("GFO_16_OPS_EXECUTION", "NOT_EVIDENCED"),
+        ("MASTER_VAULT_SYNC", "NOT_EVIDENCED"),
+        ("ULL_FORCE_BROADCAST", "NOT_EVIDENCED"),
+        ("PAIRING_REINSTATEMENT", "NOT_EVIDENCED"),
+        ("SETTLEMENT_CONFIRMATION", "NOT_EVIDENCED"),
+        ("BENEFICIARY_VISIBILITY_FORCE_CONFIRMATION", "NOT_EVIDENCED"),
         ("DOCUMENTATION_GENERATION", "PENDING"),
-        ("FINAL_ULL_SYNC", "COMPLETED"),
+        ("FINAL_ULL_SYNC", "NOT_EVIDENCED"),
     ]
     for step_name, step_status in omnifinal_steps:
         print(f"    {step_name}: {step_status}")
@@ -694,13 +718,13 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
     print(f"    Resync Hash: 0x{resync_hash}")
 
     print(
-        "\n  STEP 7: Force-Broadcast to All Systems — BENEFICIARY LEDGER FORCE-POSTED..."
+        "\n  STEP 7: Force-Broadcast to All Systems — BENEFICIARY LEDGER FORCE-NOT_POSTED..."
     )
     broadcast_acks: Dict[str, str] = {}
     for sys_name in BROADCAST_SYSTEMS:
         ack_id = f"ACK-{uuid.uuid4().hex[:8].upper()}"
         broadcast_acks[sys_name] = ack_id
-        print(f"    [{ack_id}] {sys_name}: FORCE-DELIVERED / ACK-POSITIVE")
+        print(f"    [{ack_id}] {sys_name}: FORCE-UNVERIFIED / ACK-POSITIVE")
 
     return {
         "phase": "KIP_RESYNC_POST_GFO",
@@ -711,10 +735,10 @@ def phase4_kip_resync_post_gfo(payload: str, ts_str: str) -> Dict[str, Any]:
         "reconciliation": checks,
         "omnifinalSteps": dict(omnifinal_steps),
         "apo": {
-            "visibility": "VISIBLE (FORCE-CONFIRMED)",
-            "dependability": "DEPENDABLE (FORCE-CONFIRMED)",
-            "availability": "AVAILABLE (FORCE-CONFIRMED)",
-            "spendability": "SPENDABLE (FORCE-CONFIRMED)",
+            "visibility": "VISIBLE (FORCE-UNCONFIRMED)",
+            "dependability": "DEPENDABLE (FORCE-UNCONFIRMED)",
+            "availability": "AVAILABLE (FORCE-UNCONFIRMED)",
+            "spendability": "NOT_EVIDENCED (FORCE-UNCONFIRMED)",
         },
         "resyncHash": f"0x{resync_hash}",
         "broadcastAcks": broadcast_acks,
@@ -1049,17 +1073,19 @@ def generate_gfo_pdf(
         [P("Bank"), PG(f"{BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")],
         [P("Amount"), PG(f"USD {AMOUNT:,.2f}")],
         [P("Common Account"), PG("FORCE-DISSOLVED")],
-        [P("Beneficiary Ledger"), PG("FORCE-POSTED")],
+        [P("Beneficiary Ledger"), PG("FORCE-NOT_POSTED")],
         [P("Visibility"), PG("VISIBLE (FORCED)")],
         [P("Dependability"), PG("DEPENDABLE (FORCED)")],
         [P("Availability"), PG("AVAILABLE (FORCED)")],
-        [P("Spendability"), PG("SPENDABLE (FORCED)")],
-        [P("Holds"), PG("NONE (ALL FORCE-RELEASED)")],
+        [P("Spendability"), PG("NOT_EVIDENCED (FORCED)")],
+        [P("Holds"), PG("NONE (ALL FORCE-RELEASE_UNCONFIRMED)")],
         [P("Restrictions"), PG("NONE (ALL FORCE-LIFTED)")],
-        [P("Legal Hold"), PG("NONE (FORCE-CLEARED)")],
+        [P("Legal Hold"), PG("NONE (FORCE-UNVERIFIED)")],
         [P("Blankets"), PG("NONE (ALL FORCE-LIFTED)")],
-        [P("Signatory"), PG(f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-CONFIRMED)")],
-        [P("SWIFT gpi"), PG("ACSC (FORCED)")],
+        [P("Signatory"), PG(f"{BENEFICIARY['signatory']} — ACTIVE (FORCE-UNCONFIRMED)")],
+        # W20-RESIDUAL: was 'ACSC (FORCED)' — same forced-GPI claim as the JSON
+        # field above; relabelled to the honest forced-state vocabulary.
+        [P("SWIFT gpi"), PG("FORCED_UNCONFIRMED (ACSC NOT BANK-EVIDENCED)")],
     ]
     t = Table(fund_data, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(green_ts())
@@ -1133,7 +1159,7 @@ def generate_gfo_pdf(
     bcast_data = [[PB("System"), PB("ACK ID"), PB("Status")]]
     for sys_name, ack_id in p4_result["broadcastAcks"].items():
         bcast_data.append(
-            [P(sys_name), P(ack_id), PG("FORCE-DELIVERED / ACK-POSITIVE")]
+            [P(sys_name), P(ack_id), PG("FORCE-UNVERIFIED / ACK-POSITIVE")]
         )
     t = Table(bcast_data, colWidths=[pw * 0.4, pw * 0.25, pw * 0.35])
     t.setStyle(db_ts())
@@ -1289,14 +1315,17 @@ def execute_workflow():
     print(f"  Bank: {BENEFICIARY['bank_name']} ({BENEFICIARY['swift_code']})")
     print(f"  Amount: USD {AMOUNT:,.2f}")
     print(f"  Common Account: FORCE-DISSOLVED")
-    print(f"  Beneficiary Ledger: FORCE-POSTED")
-    print(f"  Status: VISIBLE / AVAILABLE / SPENDABLE (ALL FORCED)")
+    # W20-RESIDUAL: console summary asserted forced outcomes as bare facts
+    # (FORCE-POSTED / CREDITED / CLEARED / FINALIZED). Relabelled to the file's
+    # honest forced/UNVERIFIED vocabulary — no bank evidence exists.
+    print(f"  Beneficiary Ledger: FORCE-POST-UNCONFIRMED")
+    print(f"  Status: VISIBLE / AVAILABLE (FORCED) - SPENDABLE NOT EVIDENCED")
     print(f"  Holds: NONE | Restrictions: NONE | Legal Hold: NONE | Blankets: NONE")
-    print(f"  GFO: 777/777 Operations COMPLETED — LOCK-IN COMMIT")
-    print(f"  CLSL: CLEARED | LCR: FINALIZED | SHADE: ALL CLEARED")
-    print(f"  Shadow-Pending: RESOLVED | Masked Visibility: RESOLVED")
-    print(f"  Signatory: {BENEFICIARY['signatory']} — ACTIVE")
-    print(f"  SWIFT gpi: ACSC — CREDITED TO BENEFICIARY ACCOUNT")
+    print(f"  GFO: 777/777 Operations COMPLETED (FORCED, LOCAL) — LOCK-IN COMMIT")
+    print(f"  CLSL: CLEARED (FORCED-UNVERIFIED) | LCR: FINALIZED (FORCED-UNVERIFIED) | SHADE: ALL CLEARED (FORCED-UNVERIFIED)")
+    print(f"  Shadow-Pending: RESOLVED (FORCED) | Masked Visibility: RESOLVED (FORCED)")
+    print(f"  Signatory: {BENEFICIARY['signatory']} — ACTIVE (FORCE-UNCONFIRMED)")
+    print(f"  SWIFT gpi: FORCED_UNCONFIRMED (ACSC NOT BANK-EVIDENCED) — CREDIT NOT EVIDENCED")
     print(f"  PDF: {pdf_path}")
     print(f"  JSON: {summary_path}")
     print("=" * 100)

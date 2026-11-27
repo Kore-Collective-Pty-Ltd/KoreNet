@@ -38,6 +38,7 @@ from bank_agent.forward import post_statement  # noqa: E402
 from bank_agent.pairing import PairingGuard  # noqa: E402
 from bank_agent import rtn  # noqa: E402
 from bank_agent import e2e  # noqa: E402
+from bank_agent import heartbeat  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("bank-agent")
@@ -86,6 +87,8 @@ class _State:
         self.rtn_early_acks_failed = 0
         # instructionId/endToEndId -> latest observed RTN class
         self.instructions: Dict[str, Dict[str, str]] = {}
+        # outbound blocking calls currently holding a worker thread
+        self.forwards_in_flight = 0
         # holdId -> hold record. Node-side claims only; each is forwarded to
         # the ingestor as evidence and a hold that cannot be evidenced is
         # never persisted.
@@ -95,6 +98,37 @@ class _State:
 
 _state = _State()
 app = FastAPI(title="KoreNet Bank Agent Node", version=__version__)
+
+# Bound on simultaneous blocking outbound HTTP work. A push burst must not
+# pile an unbounded number of stalled forwards (upstream timeout × retries)
+# onto worker threads — each holds request memory and CPU-quota share until
+# it resolves. Excess requests wait cheaply on the event loop instead of
+# starving it, which is what tripped the 1s liveness probe.
+_FORWARD_MAX_CONCURRENT = max(
+    1, int(os.environ.get("FORWARD_MAX_CONCURRENT", "8"))
+)
+_outbound_sem: Optional[asyncio.Semaphore] = None
+
+
+def _outbound_sem_get() -> asyncio.Semaphore:
+    """Lazily create the semaphore on the serving loop. Never call this from
+    the SB consumer thread — it owns a different event loop (and is serial
+    anyway, so it needs no bound)."""
+    global _outbound_sem
+    if _outbound_sem is None:
+        _outbound_sem = asyncio.Semaphore(_FORWARD_MAX_CONCURRENT)
+    return _outbound_sem
+
+
+async def _run_outbound(fn, *args):
+    """Run a blocking outbound call (ingestor forward / RTN callback) under
+    the concurrency bound, off the serving loop."""
+    async with _outbound_sem_get():
+        _state.forwards_in_flight += 1
+        try:
+            return await asyncio.to_thread(fn, *args)
+        finally:
+            _state.forwards_in_flight -= 1
 
 
 def _emit_rtn_evidence(
@@ -143,6 +177,12 @@ def _emit_rtn_evidence(
     if not cfg.rtn_callback_enabled or not cfg.universal_settlement_url:
         outcome["callback"] = "DISABLED"
         return outcome
+    # Delivered-once: an identical replayed observation must not emit a
+    # second callback. Only a counterparty-accepted (2xx) delivery is marked;
+    # failures and refusals leave the key unmarked so retries still flow.
+    if rtn.envelope_already_delivered(envelope):
+        outcome["callback"] = "DUPLICATE"
+        return outcome
     try:
         result = rtn.post_rtn_evidence(
             cfg.universal_settlement_url, cfg.rtn_evidence_path, envelope
@@ -157,6 +197,7 @@ def _emit_rtn_evidence(
     _state.rtn_last_callback_at = datetime.now(timezone.utc).isoformat()
     if result["httpStatus"] in (200, 201, 202):
         _state.rtn_callbacks_ok += 1
+        rtn.mark_envelope_delivered(envelope)
         outcome["callback"] = "DELIVERED"
     else:
         _state.rtn_callbacks_failed += 1
@@ -186,6 +227,9 @@ def _emit_rtn_evidence(
                 cfg.bank_key, cfg.bank_slug, cfg.bank_bic, cfg.node_id, cid,
                 provenance=provenance,
             )
+            if rtn.envelope_already_delivered(ack_env):
+                outcome["earlyAck"] = "DUPLICATE"
+                return outcome
             try:
                 result = rtn.post_rtn_evidence(
                     cfg.universal_settlement_url, cfg.rtn_evidence_path, ack_env
@@ -204,6 +248,7 @@ def _emit_rtn_evidence(
             )
             if result["httpStatus"] in (200, 201, 202):
                 _state.rtn_early_acks_emitted += 1
+                rtn.mark_envelope_delivered(ack_env)
                 outcome["earlyAck"] = "DELIVERED"
             else:
                 _state.rtn_early_acks_failed += 1
@@ -218,7 +263,7 @@ def _emit_rtn_evidence(
 
 @app.get("/health")
 @app.get("/health/live")
-def health() -> Dict[str, Any]:
+async def health() -> Dict[str, Any]:
     cfg = _cfg()
     return {
         "status": "ok",
@@ -234,7 +279,7 @@ def health() -> Dict[str, Any]:
 
 @app.get("/readyz")
 @app.get("/health/ready")
-def readyz() -> JSONResponse:
+async def readyz() -> JSONResponse:
     """Local wiring only — never does outbound I/O on a probe path."""
     cfg = _cfg()
     gaps = cfg.unmet_requirements()
@@ -301,6 +346,8 @@ def status() -> Dict[str, Any]:
             "eventsReceived": _state.events_received,
             "eventsForwarded": _state.events_forwarded,
             "eventsRejected": _state.events_rejected,
+            "forwardsInFlight": _state.forwards_in_flight,
+            "forwardMaxConcurrent": _FORWARD_MAX_CONCURRENT,
             "lastEventAt": _state.last_event_at,
             "lastError": _state.last_error,
         },
@@ -386,7 +433,7 @@ async def receive_event(
     decision = guard.check(
         cfg.node_id,
         claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
-        operation="payment_receive",
+        operation="PAYMENT_INSTRUCTION",
         message_class=request.headers.get("X-KoreNet-Message-Class"),
     )
     if not decision.allowed:
@@ -409,7 +456,7 @@ async def receive_event(
     _state.events_received += 1
     _state.last_event_at = datetime.now(timezone.utc).isoformat()
     try:
-        result = await asyncio.to_thread(
+        result = await _run_outbound(
             post_statement,
             cfg.ingestor_url, event, cfg.bank_key, cfg.node_id,
         )
@@ -432,7 +479,7 @@ async def receive_event(
         _state.events_rejected += 1
         _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
     rtn_outcome = (
-        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        await _run_outbound(_emit_rtn_evidence, cfg, event, cid)
         if ok else None
     )
     return JSONResponse(
@@ -460,7 +507,7 @@ async def ingest_ledger_event(
     decision = _guard().check(
         cfg.node_id,
         claimed_pairing_id=request.headers.get("X-KoreNet-Pairing-Id"),
-        operation="ledger_observation",
+        operation="LEDGER_SYNC",
         message_class=request.headers.get("X-KoreNet-Message-Class"),
     )
     if not decision.allowed:
@@ -502,7 +549,7 @@ async def ingest_ledger_event(
         "pairing": _guard().provenance(),
     }
     try:
-        result = await asyncio.to_thread(
+        result = await _run_outbound(
             post_statement, cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
         )
     except Exception as exc:
@@ -519,7 +566,7 @@ async def ingest_ledger_event(
         _state.events_rejected += 1
         _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
     rtn_outcome = (
-        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        await _run_outbound(_emit_rtn_evidence, cfg, event, cid)
         if ok else None
     )
     return JSONResponse(
@@ -584,7 +631,7 @@ async def receive_e2e(
     _state.events_received += 1
     _state.last_event_at = datetime.now(timezone.utc).isoformat()
     try:
-        result = await asyncio.to_thread(
+        result = await _run_outbound(
             post_statement,
             cfg.ingestor_url, event, cfg.bank_key, cfg.node_id,
         )
@@ -606,7 +653,7 @@ async def receive_e2e(
             f"ingestor {result['httpStatus']}: "
             f"{result['ingestorResponse'][:120]}")
     rtn_outcome = (
-        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        await _run_outbound(_emit_rtn_evidence, cfg, event, cid)
         if ok else None
     )
     return JSONResponse(
@@ -1052,6 +1099,11 @@ async def _startup() -> None:
             name="sb-consumer",
             daemon=True,
         ).start()
+
+    # Observer-tier self-report: emits NodeHeartbeat evidence to
+    # OBS_EVIDENCE_URL when configured — no-op otherwise. The agent's own
+    # claim of liveness, correctly AgentSelfReport-provenanced.
+    heartbeat.schedule_from_environment(__version__)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Enhanced Comprehensive PDF for 20B Fund Release Operations (895M ZAR)
 Creates comprehensive documentation with full trace details, bank-side references, and compliance verification
@@ -140,35 +143,35 @@ def create_enhanced_20b_comprehensive_pdf():
         [
             "HB-1",
             "Behavioral Pattern Analysis",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Fund flow patterns analyzed across 5 institutions",
             "HB1-20B-895M-001",
         ],
         [
             "HB-2",
             "Datalogic Verification",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Cross-institutional data validation successful",
             "HB2-20B-895M-002",
         ],
         [
             "HB-3",
             "Network Topology Mapping",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "SWIFT network routing optimized for ZAR transfers",
             "HB3-20B-895M-003",
         ],
         [
             "HB-4",
             "Risk Assessment Matrix",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "All transfers classified as LOW risk domestic",
             "HB4-20B-895M-004",
         ],
         [
             "HB-5",
             "Compliance Verification",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "SARB, Basel III, FATF compliance verified",
             "HB5-20B-895M-005",
         ],
@@ -202,35 +205,35 @@ def create_enhanced_20b_comprehensive_pdf():
         [
             "SS-1",
             "Network Traffic Analysis",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "All SWIFT messages processed successfully",
             "SS1-20B-895M-001",
         ],
         [
             "SS-2",
             "Downstream Monitoring",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Settlement propagation tracked in real-time",
             "SS2-20B-895M-002",
         ],
         [
             "SS-3",
             "Cross-Ledger Validation",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Blockchain anchoring verified for all transfers",
             "SS3-20B-895M-003",
         ],
         [
             "SS-4",
             "Anomaly Detection",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "No anomalies detected in fund flow patterns",
             "SS4-20B-895M-004",
         ],
         [
             "SS-5",
             "Deep Packet Inspection",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "All network packets validated and secured",
             "SS5-20B-895M-005",
         ],
@@ -403,14 +406,14 @@ def create_enhanced_20b_comprehensive_pdf():
             "Multi-Signature Authorization",
             "MSA-20B-895M-20250909-001",
             "Bryan Maiden & General Benjii",
-            "APPROVED",
+            "UNVERIFIED",
             "2025-12-31",
         ],
         [
             "AML/KYC Compliance",
             "AML-20B-895M-20250909-002",
             "Sarah Chen (Compliance)",
-            "VERIFIED",
+            "UNVERIFIED",
             "2025-12-31",
         ],
         [
@@ -424,7 +427,7 @@ def create_enhanced_20b_comprehensive_pdf():
             "SARB Regulatory Approval",
             "SARB-20B-895M-20250909-004",
             "South African Reserve Bank",
-            "APPROVED",
+            "UNVERIFIED",
             "2025-12-31",
         ],
         [
@@ -438,7 +441,7 @@ def create_enhanced_20b_comprehensive_pdf():
             "Digital Signature Verification",
             "DSV-20B-895M-20250909-006",
             "KoreNet Security",
-            "VERIFIED",
+            "UNVERIFIED",
             "2025-12-31",
         ],
         [

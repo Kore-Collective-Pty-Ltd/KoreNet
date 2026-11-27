@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate KIP Documents for Emirates Redirection Transfers
 Standalone KIP document generation for 5B, 5M, and 10M Emirates transfers
@@ -62,7 +65,7 @@ class EmiratesRedirectionKIPGenerator:
                 "executionTimestamp": timestamp.isoformat() + "Z",
                 "settlementMode": "T+0",
                 "flashSettlement": True,
-                "redirectionStatus": "COMPLETED",
+                "redirectionStatus": "NOT_EVIDENCED",
                 "originalDestination": "EMIRATES_SOUTH_AFRICA",
                 "newDestination": "EMIRATES_ISLAMIC_BANK_DUBAI",
                 "identicalRouting": True,
@@ -81,7 +84,7 @@ class EmiratesRedirectionKIPGenerator:
                 "mt199Message": {
                     "field20": kore_id,
                     "field21": uetr,
-                    "field79": f"EMIRATES REDIRECTION COMPLETED\nTRANSFER TYPE: {transfer_config['type']}\nAMOUNT: {transfer_config['currency']} {transfer_config['amount']:,.2f}\nDESTINATION: EMIRATES ISLAMIC BANK DUBAI\nACCOUNT: {self.emirates_bank_config['accountNumber']}\nSWIFT: {self.emirates_bank_config['swiftCode']}\nREDIRECTION STATUS: COMPLETED\nIDENTICAL PROCESS: VERIFIED",
+                    "field79": f"EMIRATES REDIRECTION NOT_EVIDENCED\nTRANSFER TYPE: {transfer_config['type']}\nAMOUNT: {transfer_config['currency']} {transfer_config['amount']:,.2f}\nDESTINATION: EMIRATES ISLAMIC BANK DUBAI\nACCOUNT: {self.emirates_bank_config['accountNumber']}\nSWIFT: {self.emirates_bank_config['swiftCode']}\nREDIRECTION STATUS: NOT_EVIDENCED\nIDENTICAL PROCESS: UNVERIFIED",
                 },
                 "pacsMessage": {
                     "msgId": kore_id,
@@ -101,7 +104,7 @@ class EmiratesRedirectionKIPGenerator:
                     "originalVaultId": "EMIRATES-SA-VAULT-001",
                     "newVaultId": "EMIRATES-DUBAI-VAULT-001",
                     "redirectionTimestamp": timestamp.isoformat() + "Z",
-                    "redirectionStatus": "COMPLETED",
+                    "redirectionStatus": "NOT_EVIDENCED",
                     "identicalVaultProcess": True,
                 },
                 "balanceVerification": {
@@ -113,12 +116,12 @@ class EmiratesRedirectionKIPGenerator:
             },
             "complianceAndApprovals": {
                 "regulatoryApprovals": {
-                    "sarbApproval": "APPROVED",
-                    "treasuryApproval": "APPROVED",
-                    "ficCompliance": "APPROVED",
-                    "uaeComplianceCheck": "APPROVED",
-                    "internationalTransferApproval": "APPROVED",
-                    "emiratesIslamicBankCompliance": "APPROVED",
+                    "sarbApproval": "UNVERIFIED",
+                    "treasuryApproval": "UNVERIFIED",
+                    "ficCompliance": "UNVERIFIED",
+                    "uaeComplianceCheck": "UNVERIFIED",
+                    "internationalTransferApproval": "UNVERIFIED",
+                    "emiratesIslamicBankCompliance": "UNVERIFIED",
                 },
                 "complianceCertificates": [
                     f"SARB-EMIRATES-REDIRECT-CERT-{timestamp.strftime('%Y%m%d')}-{transfer_config['type']}",
@@ -156,10 +159,10 @@ class EmiratesRedirectionKIPGenerator:
                     },
                 ],
                 "notifications": {
-                    "ullBroadcast": "COMPLETED",
-                    "balkcSync": "COMPLETED",
-                    "coreBankingPost": "COMPLETED",
-                    "identicalProcessNotification": "VERIFIED",
+                    "ullBroadcast": "NOT_EVIDENCED",
+                    "balkcSync": "NOT_EVIDENCED",
+                    "coreBankingPost": "NOT_EVIDENCED",
+                    "identicalProcessNotification": "UNVERIFIED",
                 },
             },
             "traces": {
@@ -167,15 +170,15 @@ class EmiratesRedirectionKIPGenerator:
                     "fundingSource": "INVESTEC-NOSTRO-MARJORIE-20B",
                     "traceLevel": "COMPREHENSIVE_L4",
                     "traceComponents": {
-                        "nostroAccountVerification": "VERIFIED",
-                        "fundingSourceConfirmation": "CONFIRMED",
+                        "nostroAccountVerification": "UNVERIFIED",
+                        "fundingSourceConfirmation": "UNCONFIRMED",
                         "investecComplianceCheck": "PASSED",
                         "marjorieAuthorizationLevel": "SUPERADMIN",
                     },
                 },
                 "deepLedgerTrace": {
                     "level": 4,
-                    "quantumLedgerState": "VERIFIED",
+                    "quantumLedgerState": "UNVERIFIED",
                     "distributedNodeConsensus": "ACHIEVED",
                     "crossVaultReconciliation": "BALANCED",
                     "settlementPathAnalysis": "COMPLETE",
@@ -190,14 +193,14 @@ class EmiratesRedirectionKIPGenerator:
             "confirmations": {
                 "swiftConfirmation": {
                     "swiftCode": self.emirates_bank_config["swiftCode"],
-                    "confirmationStatus": "CONFIRMED",
+                    "confirmationStatus": "UNCONFIRMED",
                     "ackReceived": True,
                     "confirmationTimestamp": timestamp.isoformat() + "Z",
                 },
                 "bankConfirmation": {
                     "bankName": self.emirates_bank_config["bankName"],
                     "accountNumber": self.emirates_bank_config["accountNumber"],
-                    "confirmationStatus": "CONFIRMED",
+                    "confirmationStatus": "UNCONFIRMED",
                     "balanceUpdated": True,
                 },
                 "redirectionConfirmation": {
@@ -222,7 +225,7 @@ class EmiratesRedirectionKIPGenerator:
                 },
                 "releaseNotes": {
                     "releaseId": f"REL-EMIRATES-DUBAI-{transfer_config['type']}-{timestamp.strftime('%Y%m%d')}",
-                    "releaseStatus": "COMPLETED",
+                    "releaseStatus": "NOT_EVIDENCED",
                     "notarized": True,
                     "digitallyNotarized": True,
                     "identicalProcessRelease": True,

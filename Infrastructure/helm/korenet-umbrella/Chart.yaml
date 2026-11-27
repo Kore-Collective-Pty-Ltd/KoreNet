@@ -1217,6 +1217,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/omega-engine
   condition: omega-engine.enabled
+- name: omega777
+  version: 7.7.7
+  repository: file://./charts/omega777
+  condition: omega777.enabled
 - name: network-token-service
   version: 7.7.7
   repository: file://./charts/network-token-service

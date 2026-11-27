@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
 using MLG.AnomalyHunt.Module.Services;
@@ -20,17 +20,17 @@ namespace MLG.AnomalyHunt.Module.Tests
     /// </summary>
     public class CorrelationEngineTests : IDisposable
     {
-        private readonly MLGAnomalyHuntDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly CorrelationEngine _correlationEngine;
         private readonly MLGAnomalyHuntConfig _config;
 
         public CorrelationEngineTests()
         {
-            var options = new DbContextOptionsBuilder<MLGAnomalyHuntDbContext>()
+            var options = new DbContextOptionsBuilder<FabricDbContext>()
                 .UseInMemoryDatabase(databaseName: $"CorrelationTests_{Guid.NewGuid()}")
                 .Options;
 
-            _dbContext = new MLGAnomalyHuntDbContext(options);
+            _dbContext = new FabricDbContext(options);
             _config = CreateTestConfig();
 
             var logger = new Mock<ILogger<CorrelationEngine>>();
@@ -85,7 +85,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.Transactions.AddRange(txn1, txn2);
+            _dbContext.MlgTransactions.AddRange(txn1, txn2);
             await _dbContext.SaveChangesAsync();
 
             var results = await _correlationEngine.CorrelateTransactionsAsync();
@@ -124,7 +124,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.Transactions.AddRange(txn1, txn2);
+            _dbContext.MlgTransactions.AddRange(txn1, txn2);
             await _dbContext.SaveChangesAsync();
 
             var results = await _correlationEngine.CorrelateTransactionsAsync();
@@ -163,7 +163,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.Transactions.AddRange(txn1, txn2);
+            _dbContext.MlgTransactions.AddRange(txn1, txn2);
             await _dbContext.SaveChangesAsync();
 
             var results = await _correlationEngine.CorrelateTransactionsAsync();
@@ -200,7 +200,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.Transactions.AddRange(txn1, txn2);
+            _dbContext.MlgTransactions.AddRange(txn1, txn2);
             await _dbContext.SaveChangesAsync();
 
             var results = await _correlationEngine.CorrelateTransactionsAsync();
@@ -236,7 +236,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.Transactions.AddRange(txn1, txn2);
+            _dbContext.MlgTransactions.AddRange(txn1, txn2);
             await _dbContext.SaveChangesAsync();
 
             var results = await _correlationEngine.CorrelateTransactionsAsync();
@@ -269,7 +269,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.Transactions.AddRange(txn1, txn2);
+            _dbContext.MlgTransactions.AddRange(txn1, txn2);
             await _dbContext.SaveChangesAsync();
 
             var results = await _correlationEngine.CorrelateTransactionsAsync();
@@ -306,7 +306,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.Transactions.AddRange(txn1, txn2);
+            _dbContext.MlgTransactions.AddRange(txn1, txn2);
             await _dbContext.SaveChangesAsync();
 
             var results = await _correlationEngine.CorrelateTransactionsAsync();
@@ -344,7 +344,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 CreatedAt = DateTime.UtcNow
             };
 
-            _dbContext.Transactions.AddRange(txn1, txn2);
+            _dbContext.MlgTransactions.AddRange(txn1, txn2);
             await _dbContext.SaveChangesAsync();
 
             await _correlationEngine.CorrelateTransactionsAsync();

@@ -1,4 +1,4 @@
-# FNB OAuth credentials — Key Vault ? KoreNet API
+# FNB OAuth credentials â€” Key Vault ? KoreNet API
 
 ## Symptom
 
@@ -13,7 +13,10 @@ Sovereign stack and superadmin JWT **do not** replace FNB-issued OAuth; they onl
 
 1. Register at [FNB Integration Channel](https://www.fnb.co.za/integration-channel/index.html).
 2. Obtain **client_id**, **client_secret**, and confirm API base URL (typically `https://api.fnb.co.za`).
-3. Request scopes aligned with your product (chart default: `cross_border_payment iso20022` — confirm with FNB for **domestic RTC** if needed).
+3. Request scopes aligned with your product (chart default: `cross_border_payment iso20022` â€” confirm with FNB for **domestic RTC** if needed).
+   *(mandatory: external counterparty scope confirmation â€” only FNB can confirm which
+   API product covers domestic ZAR RTC; role: onboarding operator; resume automation:
+   none â€” this is a bank-side fact, not a KoreNet-verifiable state.)*
 
 **Never** commit credentials, paste them in chat, or log them in CI output.
 
@@ -21,14 +24,14 @@ Sovereign stack and superadmin JWT **do not** replace FNB-issued OAuth; they onl
 
 | Store | Secret names | K8s keys (fallback) |
 |-------|----------------|---------------------|
-| Key Vault `koreconfigsa` | `FNB-CLIENT-ID`, `FNB-CLIENT-SECRET`, optional `FNB-API-BASE-URL` | — |
-| Kubernetes `korenet-secrets` (ns `korenet`) | — | `bank-fnb-client-id`, `bank-fnb-client-secret` |
+| Key Vault `koreconfigsa` | `FNB-CLIENT-ID`, `FNB-CLIENT-SECRET`, optional `FNB-API-BASE-URL` | â€” |
+| Kubernetes `korenet-secrets` (ns `korenet`) | â€” | `bank-fnb-client-id`, `bank-fnb-client-secret` |
 | CSI sync secret | `korenet-api-fnb-credentials` | keys `FnbApi__ClientId`, `FnbApi__ClientSecret` |
 
 Resolver: `KoreNet.API/Services/Fnb/FnbApiCredentialResolver.cs`  
 Helm: `Infrastructure/helm/KoreNet-umbrella/charts/korenet-api/values.yaml` ? `fnbBankCredentials`
 
-## Path 0 — FNB portal secure upload (relationship team)
+## Path 0 â€” FNB portal secure upload (relationship team)
 
 1. Operator generates an upload token (shown once):
 
@@ -59,7 +62,7 @@ API endpoints:
 
 Auth: header `X-Fnb-Portal-Credential-Token: <token>`, superadmin JWT, or elite-bank internal service token.
 
-## Path A — Key Vault (recommended)
+## Path A â€” Key Vault (recommended)
 
 ### 1. Store secrets (operator workstation)
 
@@ -94,7 +97,7 @@ This applies `Infrastructure/k8s/fnb-korenet-api-credentials-spc.yaml` and adds 
 
 Expect: `FnbApi__ClientId: SET`, `FnbApi__ClientSecret: SET`.
 
-## Path B — Kubernetes secret only (fastest)
+## Path B â€” Kubernetes secret only (fastest)
 
 Use when Key Vault access is blocked but you have FNB credentials locally:
 
@@ -112,7 +115,7 @@ kubectl rollout restart deployment/korenet-akskoreneet-korenet-api -n korenet
 kubectl rollout status deployment/korenet-akskoreneet-korenet-api -n korenet --timeout=180s
 ```
 
-## Path C — Helm (full chart alignment)
+## Path C â€” Helm (full chart alignment)
 
 On next safe `helm upgrade` (fix `swiftGpi.enabled` nil if needed):
 
@@ -158,3 +161,4 @@ Body: `{ "includeBankRail": true, "koreId": "...", "uetr": "..." }`
 | OAuth token (from pod) | Call internal health only; do not log token response bodies in tickets |
 
 If OAuth succeeds but rail still fails, confirm with FNB which API product applies to **domestic ZAR RTC** (ISO20022 cross-border path may be the wrong subscription).
+*(mandatory: same external counterparty scope rule as step 3 â€” role: onboarding operator; resume automation: none.)*

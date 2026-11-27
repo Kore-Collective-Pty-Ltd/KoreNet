@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Comprehensive KIP Resync for All KoreNet Payments
 Resyncs all payment records with KIP (KoreNet Interbank Protocol) documentation
@@ -57,7 +60,7 @@ class KoreNetKIPResyncProcessor:
                 "swift_code": "FIRNZAJJ",
                 "branch_code": "250655",
                 "payment_type": "KIP_ENABLED",
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "execution_date": "2025-09-24T11:36:03Z",
             }
         )
@@ -75,7 +78,7 @@ class KoreNetKIPResyncProcessor:
                     "swift_code": "ABSAZAJJ",
                     "branch_code": "632005",
                     "payment_type": "INSTITUTIONAL",
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "execution_date": "2025-09-08T08:10:42Z",
                 },
                 {
@@ -88,7 +91,7 @@ class KoreNetKIPResyncProcessor:
                     "swift_code": "CABLZAJJ",
                     "branch_code": "470010",
                     "payment_type": "VAULT_TRANSFER",
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "execution_date": "2025-09-01T00:00:00Z",
                 },
                 {
@@ -101,7 +104,7 @@ class KoreNetKIPResyncProcessor:
                     "swift_code": "FIRNZAJJ",
                     "branch_code": "250655",
                     "payment_type": "NOSTRO_TRANSFER",
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "execution_date": "2025-09-15T00:00:00Z",
                 },
                 {
@@ -114,7 +117,7 @@ class KoreNetKIPResyncProcessor:
                     "swift_code": "FIRNZAJJ",
                     "branch_code": "210835",
                     "payment_type": "VAULT_TRANSFER",
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "execution_date": "2025-08-25T00:00:00Z",
                 },
                 {
@@ -127,7 +130,7 @@ class KoreNetKIPResyncProcessor:
                     "swift_code": "TRWIGB2L",
                     "branch_code": "N/A",
                     "payment_type": "INTERNATIONAL",
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "execution_date": "2025-09-03T18:41:22Z",
                 },
                 {
@@ -140,7 +143,7 @@ class KoreNetKIPResyncProcessor:
                     "swift_code": "CITIUS33",
                     "branch_code": "N/A",
                     "payment_type": "NOSTRO_RELEASE",
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "execution_date": "2025-09-10T14:11:19Z",
                 },
                 {
@@ -153,7 +156,7 @@ class KoreNetKIPResyncProcessor:
                     "swift_code": "SETTLXXX",
                     "branch_code": "N/A",
                     "payment_type": "FLASH_SETTLEMENT",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "execution_date": "2025-09-12T07:32:25Z",
                 },
             ]

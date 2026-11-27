@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Pack PDFs with Black Screen SWIFT for Metrobank Manila payments:
 1. Metrobank Philippines 15M USD - First Fideliter Holdings Inc
@@ -184,7 +187,7 @@ class FinalPackPDFGenerator:
             "uetr": uetr,
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "settlement_method": payment["payment_type"],
             "value_date": timestamp.strftime("%Y-%m-%d"),
             "confirmation": {
@@ -214,28 +217,28 @@ class FinalPackPDFGenerator:
             "kore_id": kore_id,
             "stages": {
                 "fund_release": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "vault_pairing_dissolve": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "preserved_accounts": ["KORENET-VAULT-ZAR-001"],
                 },
                 "master_vault_sync": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
-                "ull_broadcast": {"status": "COMPLETED", "targets": len(ULL_TARGETS)},
+                "ull_broadcast": {"status": "NOT_EVIDENCED", "targets": len(ULL_TARGETS)},
                 "pairing_reinstatement": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
                 "settlement_confirmation": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": timestamp.isoformat(),
                 },
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         source_bank = payment["source_bank"]
@@ -528,7 +531,7 @@ class FinalPackPDFGenerator:
 
         # Footer with CHK and PKI
         story.append(Paragraph(f"CHK: {chk_code}", mono_style))
-        story.append(Paragraph(f"PKI: SIGNATURE VERIFIED - RSA-SHA256", mono_style))
+        story.append(Paragraph(f"PKI: SIGNATURE UNVERIFIED - RSA-SHA256", mono_style))
         story.append(Paragraph(f"UETR: {uetr}", mono_style))
         story.append(Paragraph(f"TRANSMITTED: {datetime_str}", mono_style))
 
@@ -687,11 +690,11 @@ SETTLEMENT: PhilPaSS RTGS
         story.append(Paragraph("COMPLIANCE VERIFICATION", section_title))
 
         compliance_data = [
-            ["AML/KYC Screening:", "COMPLETED - CLEARED"],
-            ["OFAC Sanctions Check:", "CLEARED"],
+            ["AML/KYC Screening:", "NOT_EVIDENCED - UNVERIFIED"],
+            ["OFAC Sanctions Check:", "UNVERIFIED"],
             ["BSP Notification:", "FILED"],
-            ["Purpose Code Validation:", "VERIFIED"],
-            ["KoreID Embedding:", "CONFIRMED"],
+            ["Purpose Code Validation:", "UNVERIFIED"],
+            ["KoreID Embedding:", "UNCONFIRMED"],
         ]
 
         compliance_table = Table(compliance_data, colWidths=[180, 350])
@@ -846,11 +849,11 @@ SETTLEMENT: PhilPaSS RTGS
         story.append(Paragraph("COMPLIANCE CERTIFICATION", section_title))
 
         cert_data = [
-            ["OFAC Screening:", "CLEARED"],
-            ["FATF Compliance:", "VERIFIED"],
+            ["OFAC Screening:", "UNVERIFIED"],
+            ["FATF Compliance:", "UNVERIFIED"],
             ["BSP Regulations:", "COMPLIANT"],
-            ["AMLA Philippines:", "VERIFIED"],
-            ["KYC Verification:", "COMPLETED"],
+            ["AMLA Philippines:", "UNVERIFIED"],
+            ["KYC Verification:", "NOT_EVIDENCED"],
             ["Purpose Code:", f"{payment.get('purpose_code', '6110')} - VERIFIED"],
         ]
 

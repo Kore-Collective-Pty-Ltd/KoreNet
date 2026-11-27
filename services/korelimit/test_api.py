@@ -33,6 +33,21 @@ def _new_limit(hard: bool = True) -> str:
     return r.json()["limitId"]
 
 
+_move_seq = [0]
+
+
+def _move(path: str, payload: dict):
+    """POST a draw/repay with the now-required idempotency key + reference."""
+    _move_seq[0] += 1
+    body = dict(payload)
+    body.setdefault("reference", f"REF-{_move_seq[0]}")
+    return client.post(
+        path,
+        json=body,
+        headers={"X-Idempotency-Key": f"idem-{_move_seq[0]}"},
+    )
+
+
 # --------------------------------------------------------------------- health
 
 
@@ -52,33 +67,33 @@ def test_readyz_propose_only():
 
 def test_limit_create_draw_repay_classify():
     lid = _new_limit()
-    r = client.post(f"/api/v1/limits/{lid}/draw", json={"amount": _usd("300.00")})
+    r = _move(f"/api/v1/limits/{lid}/draw", {"amount": _usd("300.00")})
     assert r.json()["used"] == _usd("300.00")
     assert r.json()["status"] == "OK"
     r = client.get(f"/api/v1/limits/{lid}/classify")
     assert r.json()["utilizationPct"] == "30.0000"
-    r = client.post(f"/api/v1/limits/{lid}/repay", json={"amount": _usd("100.00")})
+    r = _move(f"/api/v1/limits/{lid}/repay", {"amount": _usd("100.00")})
     assert r.json()["used"] == _usd("200.00")
 
 
 def test_draw_hard_breach_declined():
     lid = _new_limit(hard=True)
-    r = client.post(f"/api/v1/limits/{lid}/draw", json={"amount": _usd("1100.00")})
+    r = _move(f"/api/v1/limits/{lid}/draw", {"amount": _usd("1100.00")})
     assert r.status_code == 409
     assert client.get(f"/api/v1/limits/{lid}").json()["used"] == _usd("0.00")
 
 
 def test_draw_soft_breach_warns():
     lid = _new_limit()
-    r = client.post(f"/api/v1/limits/{lid}/draw", json={"amount": _usd("850.00")})
+    r = _move(f"/api/v1/limits/{lid}/draw", {"amount": _usd("850.00")})
     assert r.json()["status"] == "SOFT_BREACH"
 
 
 def test_close_requires_zero_used():
     lid = _new_limit()
-    client.post(f"/api/v1/limits/{lid}/draw", json={"amount": _usd("100.00")})
+    _move(f"/api/v1/limits/{lid}/draw", {"amount": _usd("100.00")})
     assert client.post(f"/api/v1/limits/{lid}/close", json={}).status_code == 409
-    client.post(f"/api/v1/limits/{lid}/repay", json={"amount": _usd("100.00")})
+    _move(f"/api/v1/limits/{lid}/repay", {"amount": _usd("100.00")})
     assert (
         client.post(f"/api/v1/limits/{lid}/close", json={}).json()["state"] == "closed"
     )
@@ -88,15 +103,11 @@ def test_suspend_blocks_draw():
     lid = _new_limit()
     client.post(f"/api/v1/limits/{lid}/suspend", json={"reason": "review"})
     assert (
-        client.post(
-            f"/api/v1/limits/{lid}/draw", json={"amount": _usd("1.00")}
-        ).status_code
+        _move(f"/api/v1/limits/{lid}/draw", {"amount": _usd("1.00")}).status_code
         == 409
     )
     client.post(f"/api/v1/limits/{lid}/reactivate")
-    assert client.post(
-        f"/api/v1/limits/{lid}/draw", json={"amount": _usd("1.00")}
-    ).json()["used"] == _usd("1.00")
+    assert _move(f"/api/v1/limits/{lid}/draw", {"amount": _usd("1.00")}).json()["used"] == _usd("1.00")
 
 
 def test_limit_not_found():
