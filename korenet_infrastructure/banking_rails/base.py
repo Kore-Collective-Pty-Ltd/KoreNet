@@ -88,6 +88,7 @@ class BankingRailType(Enum):
     ETH_ONCHAIN = "ETH_ONCHAIN"  # Ethereum on-chain
     BNB_BSC = "BNB_BSC"  # BNB on Binance Smart Chain
     SOL_ONCHAIN = "SOL_ONCHAIN"  # Solana on-chain
+    AKOPAY = "AKOPAY"  # AkoPay payout rail
 
     @property
     def is_domestic_sa(self) -> bool:
