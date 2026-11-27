@@ -81,6 +81,12 @@ spec:
               value: "Production"
             - name: ASPNETCORE_HTTP_PORTS
               value: "8080"
+            # Image generation: vantis-foundry Foundry account, gpt-image-2
+            # deployment (dall-e-3 retired on Azure OpenAI).
+            - name: AZURE_IMAGE_ENDPOINT
+              value: "https://vantis-foundry.cognitiveservices.azure.com"
+            - name: AZURE_IMAGE_DEPLOYMENT
+              value: "gpt-image-2"
           resources:
             requests:
               cpu: "200m"
