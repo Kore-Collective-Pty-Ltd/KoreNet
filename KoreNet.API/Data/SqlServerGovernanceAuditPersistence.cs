@@ -6,25 +6,10 @@ using System.Threading.Tasks;
 using KoreNet.Governance.Contracts;
 using KoreNet.Governance.Models;
 using Microsoft.Extensions.Logging;
-<<<<<<<< HEAD:KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs
-using Microsoft.Data.SqlClient;
-========
->>>>>>>> origin/main:KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
 
 namespace KoreNet.API.Data;
 
 /// <summary>
-<<<<<<<< HEAD:KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs
-/// SQL Server-backed governance audit record persistence.
-/// Direct SqlClient operations against the shared Azure SQL store.
-/// </summary>
-public sealed class SqlGovernanceAuditPersistence : IGovernanceAuditPersistence
-{
-    private readonly string _connectionString;
-    private readonly ILogger<SqlGovernanceAuditPersistence> _logger;
-
-    public SqlGovernanceAuditPersistence(string connectionString, ILogger<SqlGovernanceAuditPersistence> logger)
-========
 /// Azure SQL twin of <c>KoreNet.Governance.Audit.SqlGovernanceAuditPersistence</c>.
 /// Same <c>governance_audit_records</c> schema; T-SQL dialect: JSON columns are
 /// NVARCHAR(MAX) (no ::jsonb casts), idempotent insert via NOT EXISTS guard,
@@ -36,7 +21,6 @@ public sealed class SqlServerGovernanceAuditPersistence : IGovernanceAuditPersis
     private readonly ILogger<SqlServerGovernanceAuditPersistence> _logger;
 
     public SqlServerGovernanceAuditPersistence(string connectionString, ILogger<SqlServerGovernanceAuditPersistence> logger)
->>>>>>>> origin/main:KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -47,7 +31,6 @@ public sealed class SqlServerGovernanceAuditPersistence : IGovernanceAuditPersis
         const string sql = """
             IF NOT EXISTS (SELECT 1 FROM governance_audit_records WHERE evaluation_id = @EvaluationId)
             INSERT INTO governance_audit_records (
-
                 evaluation_id, transaction_id, correlation_id, operation_type,
                 decision, allowed, reason_code, severity,
                 banking_layer_results_json, omega_layer_results_json, conditions_json,
@@ -55,23 +38,14 @@ public sealed class SqlServerGovernanceAuditPersistence : IGovernanceAuditPersis
                 evaluation_duration_ms, currency, amount, is_revalidation,
                 actor_user_id, actor_service_id, evaluated_by,
                 evaluated_at_utc, created_at_utc
-            )
-            SELECT @EvaluationId, @TransactionId, @CorrelationId, @OperationType,
+            ) VALUES (
+                @EvaluationId, @TransactionId, @CorrelationId, @OperationType,
                 @Decision, @Allowed, @ReasonCode, @Severity,
                 @BankingLayerResultsJson, @OmegaLayerResultsJson, @ConditionsJson,
                 @TransactionContextJson, @PayloadHash, @MerkleRoot,
                 @EvaluationDurationMs, @Currency, @Amount, @IsRevalidation,
                 @ActorUserId, @ActorServiceId, @EvaluatedBy,
                 @EvaluatedAtUtc, @CreatedAtUtc
-<<<<<<<< HEAD:KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs
-            WHERE NOT EXISTS (SELECT 1 FROM governance_audit_records WHERE evaluation_id = @EvaluationId)
-            """;
-
-        await using var conn = new SqlConnection(_connectionString);
-        await conn.OpenAsync(cancellationToken);
-
-        await using var cmd = new SqlCommand(sql, conn);
-========
             )
             """;
 
@@ -79,7 +53,6 @@ public sealed class SqlServerGovernanceAuditPersistence : IGovernanceAuditPersis
         await conn.OpenAsync(cancellationToken);
 
         await using var cmd = new Microsoft.Data.SqlClient.SqlCommand(sql, conn);
->>>>>>>> origin/main:KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
         cmd.Parameters.AddWithValue("@EvaluationId", record.EvaluationId);
         cmd.Parameters.AddWithValue("@TransactionId", record.TransactionId);
         cmd.Parameters.AddWithValue("@CorrelationId", record.CorrelationId);
@@ -118,17 +91,10 @@ public sealed class SqlServerGovernanceAuditPersistence : IGovernanceAuditPersis
             ORDER BY evaluated_at_utc DESC
             """;
 
-<<<<<<<< HEAD:KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs
-        await using var conn = new SqlConnection(_connectionString);
-        await conn.OpenAsync(cancellationToken);
-
-        await using var cmd = new SqlCommand(sql, conn);
-========
         await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(cancellationToken);
 
         await using var cmd = new Microsoft.Data.SqlClient.SqlCommand(sql, conn);
->>>>>>>> origin/main:KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
         cmd.Parameters.AddWithValue("@TransactionId", transactionId);
 
         return await ReadRecordsAsync(cmd, cancellationToken);
@@ -138,17 +104,10 @@ public sealed class SqlServerGovernanceAuditPersistence : IGovernanceAuditPersis
     {
         const string sql = "SELECT * FROM governance_audit_records WHERE evaluation_id = @EvaluationId";
 
-<<<<<<<< HEAD:KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs
-        await using var conn = new SqlConnection(_connectionString);
-        await conn.OpenAsync(cancellationToken);
-
-        await using var cmd = new SqlCommand(sql, conn);
-========
         await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(cancellationToken);
 
         await using var cmd = new Microsoft.Data.SqlClient.SqlCommand(sql, conn);
->>>>>>>> origin/main:KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
         cmd.Parameters.AddWithValue("@EvaluationId", evaluationId);
 
         var records = await ReadRecordsAsync(cmd, cancellationToken);
@@ -162,27 +121,16 @@ public sealed class SqlServerGovernanceAuditPersistence : IGovernanceAuditPersis
             ORDER BY evaluated_at_utc DESC
             """;
 
-<<<<<<<< HEAD:KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs
-        await using var conn = new SqlConnection(_connectionString);
-        await conn.OpenAsync(cancellationToken);
-
-        await using var cmd = new SqlCommand(sql, conn);
-========
         await using var conn = new Microsoft.Data.SqlClient.SqlConnection(_connectionString);
         await conn.OpenAsync(cancellationToken);
 
         await using var cmd = new Microsoft.Data.SqlClient.SqlCommand(sql, conn);
->>>>>>>> origin/main:KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
         cmd.Parameters.AddWithValue("@Count", count);
 
         return await ReadRecordsAsync(cmd, cancellationToken);
     }
 
-<<<<<<<< HEAD:KoreNet.Governance/Audit/SqlGovernanceAuditPersistence.cs
-    private static async Task<List<GovernanceAuditRecord>> ReadRecordsAsync(SqlCommand cmd, CancellationToken ct)
-========
     private static async Task<List<GovernanceAuditRecord>> ReadRecordsAsync(Microsoft.Data.SqlClient.SqlCommand cmd, CancellationToken ct)
->>>>>>>> origin/main:KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
     {
         var records = new List<GovernanceAuditRecord>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
