@@ -361,7 +361,7 @@ secrets:
   data: {}
 persistence:
   enabled: true
-  storageClass: managed-premium
+  storageClass: managed
   accessModes:
   - ReadWriteOnce
   size: 50Gi
