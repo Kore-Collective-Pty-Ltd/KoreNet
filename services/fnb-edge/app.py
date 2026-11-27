@@ -233,6 +233,22 @@ async def oauth_token_passthrough(
 
 
 @app.api_route(
+    "/v1/{path:path}",
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+)
+async def proxy_v1(
+    path: str,
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> Response:
+    """KoreNet.API's FnbApiService calls FNB-native ``/v1/...`` paths when
+    ``FnbApi:UseSovereignStack`` is on (leading-slash request URIs drop any
+    base-address path, so ``/api/v1/fnb`` prefixing cannot carry them). Map
+    them onto the same conduit: upstream sees ``{api_base}/v1/...``."""
+    return await proxy(f"v1/{path}", request, x_correlation_id)
+
+
+@app.api_route(
     "/api/v1/fnb/{path:path}",
     methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
 )

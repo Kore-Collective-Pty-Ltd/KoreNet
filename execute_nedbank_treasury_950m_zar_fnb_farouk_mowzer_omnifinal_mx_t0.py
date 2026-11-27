@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1035,8 +1036,8 @@ class NedbankTreasuryFNB950mExecutor:
             "kore_id": kore_id,
             "uetr": uetr,
             "eft_reference": eft_ref,
-            "node_desk_status": NodeDeskStatus.FINAL.name,
-            "node_desk_crossed": True,
+            "node_desk_status": NodeDeskStatus.NOT_SUBMITTED.name,
+            "node_desk_crossed": False,
             "settlement_timestamp": datetime.now(timezone.utc).isoformat(),
             "samos_reference": f"SAMOS-{uuid.uuid4().hex[:12].upper()}",
             "clearing_status": "UNVERIFIED",
@@ -1125,7 +1126,7 @@ class NedbankTreasuryFNB950mExecutor:
                     "signatory_role": signatory["role"],
                     "signature_hash": signature_hash,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "verified": True,
+                    "verified": False,
                 }
             )
         return signatures
@@ -1529,7 +1530,7 @@ class NedbankTreasuryFNB950mExecutor:
 
         ull_data = [["Target", "Status"]]
         for target in ULL_BROADCAST_TARGETS:
-            ull_data.append([target, "DELIVERED"])
+            ull_data.append([target, "UNVERIFIED"])
 
         ull_table = Table(ull_data, colWidths=[250, 200])
         ull_table.setStyle(
@@ -2111,7 +2112,7 @@ class NedbankTreasuryFNB950mExecutor:
             "funds_credited": require_verified_bank_acknowledgement(
                 BENEFICIARY["bank_name"], uetr
             )["reference"],
-            "node_desk_crossed": True,
+            "node_desk_crossed": False,
             "timestamp": self.timestamp.isoformat(),
             "gbcc_config": GBCC_CONFIG,
         }

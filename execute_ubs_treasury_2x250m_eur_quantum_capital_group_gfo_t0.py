@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1014,7 +1020,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             "status": "NODE_DESK_CROSSED",
             "node_desk_status": "UNVERIFIED",
             "node_desk_crossed_at": self.timestamp.isoformat(),
-            "beneficiary_bank_confirmed": True,
+            "beneficiary_bank_confirmed": False,
             "beneficiary_bank_posted": True,
             "steps": [
                 {"step": 1, "name": "INITIATED", "status": "UNVERIFIED"},
@@ -1163,7 +1169,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
                     "name": signatory["name"],
                     "role": signatory["role"],
                     "signature": sig_hash,
-                    "status": "SIGNED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -2178,7 +2184,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
                 "kyc_status": "UNVERIFIED",
                 "aml_status": "UNVERIFIED",
                 "sanctions_status": "UNVERIFIED",
-                "risk_assessment": "INTERNATIONAL",
+                "risk_assessment": "UNVERIFIED",
             },
             "status": "UNCONFIRMED",
             "apo_state": "NOT_EVIDENCED",

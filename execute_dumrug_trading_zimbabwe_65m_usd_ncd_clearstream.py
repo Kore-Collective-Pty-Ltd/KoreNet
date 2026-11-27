@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -714,7 +715,7 @@ def execute_ledger_sync(ncd_data: Dict) -> Dict:
         ledgers.append(
             {
                 "name": ledger_name,
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "blockHeight": 1000000 + hash(ledger_name) % 100000,
                 "transactionHash": hashlib.sha256(
                     f"{ledger_name}:{ncd_data['ncdNumber']}:{now.isoformat()}".encode()
@@ -824,7 +825,7 @@ def generate_hummingbird_trace(ncd_data: Dict, level: int = 5) -> Dict:
             "behavioralAnalysis": "NORMAL",
             "patternRecognition": "UNVERIFIED",
             "anomalyDetection": "NONE_DETECTED",
-            "riskScore": 0.01,
+            "riskScore": "UNVERIFIED",
         },
         "monitoring": {
             "realTimeTracking": True,
@@ -854,7 +855,7 @@ def generate_sniffsniff_trace(ncd_data: Dict, level: int = 5) -> Dict:
             "anomalies": 0,
         },
         "ledgerLevel": {
-            "verified": True,
+            "verified": False,
             "consistency": "100%",
             "integrity": "UNVERIFIED",
         },

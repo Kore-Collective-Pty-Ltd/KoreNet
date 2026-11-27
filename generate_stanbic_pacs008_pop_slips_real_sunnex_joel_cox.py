@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+# ============================================================================
+# W24 FENCE — FABRICATED BANK-DOCUMENT GENERATOR (owner "remediate all": FENCE,
+# do NOT delete). This script mints look-alike bank documents — raw pacs.008
+# "customer copy" XML, Proof-of-Payment (POP) PDFs and deposit slips — for
+# USD 50M/30M payments that carry NO rail, ledger, bank or settlement
+# evidence. Output is NOT bank-issued and must never be presented as
+# evidence of payment, credit, delivery or settlement.
+# Runtime guard: refuses to run unless KORENET_ALLOW_DOC_GENERATOR=1 is set.
+# ============================================================================
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -330,8 +347,8 @@ def build_raw_pacs008_xml(beneficiary: Dict[str, Any]) -> str:
     SubElement(splmtry_data, "PlcAndNm").text = "TransactionStatus"
     envlp = SubElement(splmtry_data, "Envlp")
     tx_sts = SubElement(envlp, "TxSts")
-    SubElement(tx_sts, "Sts").text = "ACSC"
-    SubElement(tx_sts, "StsRsnInf").text = "Accepted Settlement Completed"
+    SubElement(tx_sts, "Sts").text = "PDNG"
+    SubElement(tx_sts, "StsRsnInf").text = "Pending - settlement not evidenced"
     SubElement(tx_sts, "SttlmDt").text = "2026-03-19"
     SubElement(tx_sts, "SttlmTp").text = "T+0"
     SubElement(tx_sts, "CdtDtTm").text = "2026-03-19T22:53:21Z"
@@ -956,7 +973,28 @@ def generate_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: Path) -> 
 # ============================================================================
 
 
+def _w24_require_doc_generator_flag() -> None:
+    """W24 fence: these outputs are non-evidenced document look-alikes.
+
+    Refuse to run unless the operator explicitly acknowledges by setting
+    ``KORENET_ALLOW_DOC_GENERATOR=1``. Even then, every generated document
+    remains a locally generated template — NOT bank-issued, NOT evidence.
+    """
+    if os.environ.get("KORENET_ALLOW_DOC_GENERATOR", "").strip() != "1":
+        raise SystemExit(
+            "REFUSING TO RUN: this script generates bank-document LOOK-ALIKES "
+            "(pacs.008 customer-copy XML, Proof-of-Payment PDFs, deposit "
+            "slips) for payments with NO rail/ledger/bank/settlement "
+            "evidence. The output is NOT bank-issued and must not be "
+            "presented as evidence. Set KORENET_ALLOW_DOC_GENERATOR=1 to "
+            "acknowledge and generate non-evidenced documents anyway."
+        )
+
+
 def main():
+    _w24_require_doc_generator_flag()
+    print("WARNING (W24): generating NON-EVIDENCED document look-alikes — "
+          "output is NOT bank-issued and is NOT payment evidence.")
     print("=" * 80)
     print("STANBIC BANK UGANDA - OFFICIAL CUSTOMER COPY DOCUMENTS")
     print("=" * 80)

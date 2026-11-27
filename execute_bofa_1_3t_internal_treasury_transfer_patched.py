@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1041,11 +1042,11 @@ def broadcast_to_ull_internal(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
             "acknowledgment": ack_id,
             "timestamp": broadcast_timestamp.isoformat(),
             "apoVisibility": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
-                "spendable": True,
-                "globalVisibility": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
+                "spendable": False,
+                "globalVisibility": False,
             },
         }
 

@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Global Ledger Merge - Lift All Soft Locks
 With LICK + UV + OmniVision + Celestial Apex + Quantum Authentication
@@ -437,7 +451,7 @@ class GlobalLedgerMerge:
             "timestamp": timestamp,
             "timestamp_iso": datetime.now(timezone.utc).isoformat(),
             "validated": True,
-            "compliance_level": "CELESTIAL_APEX_SOVEREIGN_QUANTUM",
+            "compliance_level": "UNVERIFIED",
         }
 
         self.lick_signatures[variant] = signature
@@ -676,7 +690,7 @@ class GlobalLedgerMerge:
 
         self.phase_results["phase_1"] = {
             "phase": "AUTHENTICATE_ALL_PROTOCOLS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "lick_signatures": len(all_signatures),
             "uv_event": uv_event["event_id"],
             "omnivision_report": omnivision_report["report_id"],
@@ -717,7 +731,7 @@ class GlobalLedgerMerge:
 
         self.phase_results["phase_2"] = {
             "phase": "EXECUTE_GFO_OPERATIONS",
-            "status": "COMPLETED" if completed_ops == 16 else "PARTIAL",
+            "status": "COMPLETED_LOCAL" if completed_ops == 16 else "PARTIAL",
             "total_operations": 16,
             "completed_operations": completed_ops,
             "gfo_results": [r["operation_id"] for r in gfo_results],
@@ -980,7 +994,7 @@ class GlobalLedgerMerge:
 
         self.phase_results["phase_5"] = {
             "phase": "BROADCAST_TO_ULL_HUBS",
-            "status": "COMPLETED" if successful_broadcasts == 6 else "PARTIAL",
+            "status": "COMPLETED_LOCAL" if successful_broadcasts == 6 else "PARTIAL",
             "total_hubs": 6,
             "successful_broadcasts": successful_broadcasts,
             "broadcast_ids": [b["broadcast_id"] for b in broadcasts],
@@ -1033,7 +1047,7 @@ class GlobalLedgerMerge:
 
         self.phase_results["phase_6"] = {
             "phase": "DEEP_LEDGER_TRACE",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "ledgers_traced": len(ledger_traces),
             "trace_ids": [t["trace_id"] for t in ledger_traces],
             "all_verified": all(t["status"] == "VERIFIED" for t in ledger_traces),
@@ -1162,7 +1176,7 @@ class GlobalLedgerMerge:
 
         self.phase_results["phase_7"] = {
             "phase": "GENERATE_COMPREHENSIVE_REPORT",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "report_path": str(report_path),
             "blockchain_anchor": blockchain_anchor,
         }

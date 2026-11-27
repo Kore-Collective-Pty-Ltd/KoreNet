@@ -74,9 +74,26 @@ Known drift is recorded, not asserted:
 
 | File | Scope | Contents |
 |---|---|---|
-| `cluster-sa-southafricanorth.korenet.json` | Region | 231 deployments in `korenet` ns (23 Required) |
-| `cluster-sa-southafricanorth.banks.json` | Bank | 27 bank-* namespaces: per-bank `<bank>-agent-node` + `korenet-edge`/`korenet-edge-bank-server`/`korenet-edge-gateway` trio where deployed |
+| `cluster-sa-southafricanorth.korenet.json` | Region | 237 components: 236 Deployments + 1 CronJob across `korenet` (232) and `korenet-umbrella` (5) namespaces; includes the `fnb-agent-node` desk |
+| `cluster-sa-southafricanorth.banks.json` | Bank | 31 `bank-*` namespaces: 31 `*-agent-node` desks + `korenet-edge`/`korenet-edge-bank-server`/`korenet-edge-gateway` trio in 7 namespaces (52 components) |
+| `cluster-australiasoutheast.banks.json` | Bank | 4 `bank-*` namespaces, `*-agent-node` desks only (4) |
+| `cluster-canadacentral.banks.json` | Bank | 2 `bank-*` namespaces (`rbc`, `td-bank` @ `bank-tdomcatt`), agent-node desks only (2) |
+| `cluster-eastasia.banks.json` | Bank | 3 `bank-*` namespaces, agent-node desks only (3) |
+| `cluster-eastus.banks.json` | Bank | 16 `bank-*` namespaces, agent-node desks only (16) |
+| `cluster-japanwest.banks.json` | Bank | 4 `bank-*` namespaces, agent-node desks only (4) |
+| `cluster-sea-southeastasia.banks.json` | Bank | 7 `bank-*` namespaces, agent-node desks only (7) |
+| `cluster-uaenorth.banks.json` | Bank | 6 `bank-*` namespaces, agent-node desks only (6) |
+| `cluster-ukwest.banks.json` | Bank | 5 `bank-*` namespaces, agent-node desks only (5) |
+| `cluster-westeurope.banks.json` | Bank | 13 `bank-*` namespaces, agent-node desks only (13) |
+| `cluster-akskoreneet.korenet.json` | Region | 8 Deployments in `default` ns on akskoreneet |
 | `global.core.json` | Global | Seed: `omega-engine` + omega10/20/30 header set on `akskoreneet` `default` ns (verified live) |
+
+Totals: 13 manifests, 362 components; 92 `bank-agent-node` desk Deployments
+in the DSM corpus + `fnb-agent-node` in `korenet` ns = 93 live bank desks per
+`RB-RTN-GLOBAL-DESKS-001.yaml` (2026-11-26). Three observer
+artifacts also live here (`omega-engine-dsm-observer-sea-southeastasia.yaml`,
+`omega-engine-kubeconfig-sea-southeastasia.yaml`,
+`omega-engine-livefeed-patch.yaml`) — operational inputs, not manifests.
 
 ## Adding a manifest
 

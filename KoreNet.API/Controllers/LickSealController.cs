@@ -14,7 +14,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/lick")]
-    [AllowAnonymous]
+    [Authorize]
     public partial class LickSealController : ControllerBase
     {
         private readonly ILogger<LickSealController> _logger;

@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class PasaBridgeController : ControllerBase
     {
         private readonly IPasaBridgeService _pasaBridgeService;
@@ -100,6 +101,7 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetHealth(CancellationToken ct)
         {
             var result = await _pasaBridgeService.GetBridgeHealthAsync(ct);

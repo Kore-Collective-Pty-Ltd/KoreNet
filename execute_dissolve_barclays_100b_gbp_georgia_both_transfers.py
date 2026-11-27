@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1228,7 +1234,7 @@ def submit_to_production_rail(self, payload):
         txt_path = self._generate_text_summary(result)
         docs.append(str(txt_path))
 
-        return {"status": "COMPLETED", "documents_generated": docs}
+        return {"status": "COMPLETED_LOCAL", "documents_generated": docs}
 
     def _generate_dissolution_certificate_pdf(self, diss: Dict[str, Any]) -> str:
         if not PDF_AVAILABLE:

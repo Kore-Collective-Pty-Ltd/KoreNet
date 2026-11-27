@@ -6,3 +6,5 @@ pyodbc==5.2.0
 # Optional Azure Service Bus event sink + Workload Identity auth.
 azure-servicebus==7.12.3
 azure-identity==1.19.0
+uamqp==1.6.11
+websocket-client==1.9.0

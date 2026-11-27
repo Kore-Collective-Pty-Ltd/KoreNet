@@ -52,18 +52,11 @@ public sealed record AutonomyLatch(
     // the caller's transaction, so a write cannot commit alongside a stop thrown while it
     // was in flight. Callers without an ambient transaction still get the state check, but
     // not that hold - open a transaction to gate a write.
-    // PostgreSQL dialect; SQL Server uses HOLDLOCK for the same shared-lock semantic.
-    private const string ReadSqlPostgres = """
+    private const string ReadSql = """
         SELECT state, changed_at_utc, changed_by, reason
         FROM kore_control.autonomy_latch
         WHERE id = 1
         FOR SHARE
-        """;
-
-    private const string ReadSqlSqlServer = """
-        SELECT [state], changed_at_utc, changed_by, reason
-        FROM kore_control.autonomy_latch WITH (HOLDLOCK)
-        WHERE id = 1
         """;
 
     public static async Task<AutonomyLatch> ReadAsync(
@@ -80,10 +73,13 @@ public sealed record AutonomyLatch(
         try
         {
             await using var command = connection.CreateCommand();
-            var providerName = context.Database.ProviderName ?? string.Empty;
-            command.CommandText = providerName.Contains("SqlServer", StringComparison.OrdinalIgnoreCase)
-                ? ReadSqlSqlServer
-                : ReadSqlPostgres;
+            command.CommandText = context.Database.IsSqlServer()
+                ? """
+                    SELECT state, changed_at_utc, changed_by, reason
+                    FROM kore_control.autonomy_latch WITH (UPDLOCK, HOLDLOCK)
+                    WHERE id = 1
+                    """
+                : ReadSql;
             if (context.Database.CurrentTransaction is IDbContextTransaction ambient)
             {
                 command.Transaction = ambient.GetDbTransaction();
@@ -97,16 +93,9 @@ public sealed record AutonomyLatch(
                 throw new AutonomyHaltedException(LatchState.Activated, "read_latch");
             }
 
-            // datetimeoffset on SQL Server, timestamptz on PostgreSQL — neither maps cleanly
-            // through GetDateTime, so read the raw value and normalize to UTC DateTime.
-            var changedAtRaw = reader.GetValue(1);
-            var changedAtUtc = changedAtRaw is DateTimeOffset dto
-                ? dto.UtcDateTime
-                : Convert.ToDateTime(changedAtRaw);
-
             return new AutonomyLatch(
                 ParseState(reader.GetString(0)),
-                changedAtUtc,
+                reader.GetDateTime(1),
                 reader.GetString(2),
                 await reader.IsDBNullAsync(3, cancellationToken) ? null : reader.GetString(3));
         }

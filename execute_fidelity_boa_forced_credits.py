@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -339,10 +352,10 @@ class ForcedCreditExecutor:
             "beneficiary": transfer["beneficiary_name"],
             "settlement_mode": "T+0",
             "settlement_status": "UNCONFIRMED",
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "lick_authenticated": True,
-            "uv_verified": True,
+            "uv_verified": False,
             "executed_at": self.timestamp.isoformat(),
         }
 
@@ -367,7 +380,7 @@ class ForcedCreditExecutor:
             broadcast_results.append(
                 {
                     "system": system,
-                    "status": "SYNCHRONIZED",
+                    "status": "UNVERIFIED",
                     "sync_time": self.timestamp.strftime("%H:%M:%S"),
                 }
             )
@@ -409,13 +422,13 @@ class ForcedCreditExecutor:
         logger.info(f"Executing post-settlement monitoring for: {transfer['name']}")
 
         monitoring_checks = [
-            {"check": "Funds Visibility", "status": "UNVERIFIED", "verified": True},
-            {"check": "Funds Spendability", "status": "NOT_EVIDENCED", "verified": True},
-            {"check": "Beneficiary Credit", "status": "NOT CREDITED", "verified": True},
-            {"check": "Settlement Finality", "status": "UNVERIFIED", "verified": True},
-            {"check": "Compliance Status", "status": "UNVERIFIED", "verified": True},
-            {"check": "AML Screening", "status": "PASSED", "verified": True},
-            {"check": "Sanctions Check", "status": "UNVERIFIED", "verified": True},
+            {"check": "Funds Visibility", "status": "UNVERIFIED", "verified": False},
+            {"check": "Funds Spendability", "status": "NOT_EVIDENCED", "verified": False},
+            {"check": "Beneficiary Credit", "status": "NOT CREDITED", "verified": False},
+            {"check": "Settlement Finality", "status": "UNVERIFIED", "verified": False},
+            {"check": "Compliance Status", "status": "UNVERIFIED", "verified": False},
+            {"check": "AML Screening", "status": "UNVERIFIED", "verified": False},
+            {"check": "Sanctions Check", "status": "UNVERIFIED", "verified": False},
         ]
 
         logger.info(f"Post-settlement monitoring complete: All checks passed")

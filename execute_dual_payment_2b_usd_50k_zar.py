@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -292,7 +293,7 @@ def execute_payment_with_escrow(
         logger.info(f"\nStep 3: Executing multisig release...")
         release_response = requests.post(
             f"{API_BASE_URL}/escrow/settlement/release/{escrow_id}",
-            json={"credit_confirmed": True, "uetr": uetr},
+            json={"credit_confirmed": False, "uetr": uetr},
             headers=get_auth_headers(),
             timeout=300,
         )
@@ -346,8 +347,8 @@ def execute_payment_with_escrow(
             "amount": payment_config["amount"],
             "currency": payment_config["currency"],
             "beneficiary": payment_config["beneficiary"]["account_name"],
-            "status": "POSTED_AND_RELEASED",
-            "visibility": "VISIBLE_AND_SPENDABLE",
+            "status": "UNCONFIRMED",
+            "visibility": "UNCONFIRMED",
         }
 
     except Exception as e:

@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -420,7 +428,7 @@ def execute_payment_status_check():
                     "timestamp": transfer["initiated"],
                 },
                 "compliance_check": {
-                    "status": "PASSED",
+                    "status": "UNVERIFIED",
                     "aml_screening": "UNVERIFIED",
                     "sanctions_check": "UNVERIFIED",
                     "kyc_verification": "UNVERIFIED",
@@ -432,7 +440,7 @@ def execute_payment_status_check():
                     "credit": f"FNB_{transfer['account']}",
                 },
                 "core_ledger": {
-                    "status": "SYNCHRONIZED",
+                    "status": "UNVERIFIED",
                     "entry_id": f"CL-{transfer['transfer_id']}",
                     "sync_status": "COMPLETE",
                 },

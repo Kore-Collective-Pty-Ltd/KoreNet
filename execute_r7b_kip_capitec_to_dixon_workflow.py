@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 
 import hashlib
 import hmac
@@ -560,7 +566,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
         return {
             "status": "screenshot_captured",
             "screenshot_file": "r7b_dixon_payment_balance.png",
-            "balance_verified": True,
+            "balance_verified": False,
         }
 
     def broadcast_to_ull_and_sync_ledgers(
@@ -583,7 +589,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                 "balance_data_shared": True,
                 "payment_notification": True,
                 "dixon_attorneys_notification": True,
-                "compliance_override_applied": True,
+                "compliance_override_applied": False,
                 "responses": {},
             },
             "fund_visibility_management": {
@@ -601,7 +607,7 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                 "vault_interface": "synchronized",
                 "master_ledger": "updated",
                 "balance_verification": "completed",
-                "compliance_queries_overridden": True,
+                "compliance_queries_overridden": False,
                 "cumulative_ledger_updates": "synchronized",
             },
             "compliance_override": {
@@ -619,9 +625,9 @@ class KoreNetR7BKIPCapitecToDixonWorkflow:
                 "status": "acknowledged",
                 "screenshot_received": True,
                 "balance_data_processed": True,
-                "payment_confirmed": True,
+                "payment_confirmed": False,
                 "dixon_attorneys_notified": True,
-                "compliance_override_acknowledged": True,
+                "compliance_override_acknowledged": False,
                 "cumulative_payment_tracking": "updated",
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
             }

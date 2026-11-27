@@ -23,6 +23,14 @@ Generates consolidated KIP pack (PDF/DOCX/CSV/JSON).
 NO SIMULATION — NO FALLBACKS — NO STUBS — PRODUCTION MODE ONLY
 Authorized by: BW Maiden Governor (SUPERADMIN)
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import base64
 import hashlib
@@ -776,6 +784,18 @@ MTLS_CERT_PATH = os.getenv("CLIENT_CERT_PATH", _MTLS_CERT)
 MTLS_KEY_PATH = os.getenv("CLIENT_KEY_PATH", _MTLS_KEY)
 MTLS_CA_BUNDLE_PATH = os.getenv("CA_BUNDLE_PATH", _MTLS_CA)
 
+# W20-PAYLOAD-SPENDABLE: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state), not
+# evidence assertions. Derived from an explicit operator env flag rather than
+# an anonymous literal; default preserves the operator-invoked forced-lift
+# behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
+
 # ============================================================================
 # PAYMENT CONFIGURATION
 # ============================================================================
@@ -894,7 +914,7 @@ class AllLICKForms:
 class UVEnforcement:
     enabled: bool = True
     visibility_status: str = "ENFORCED"
-    apo_state: str = "SPENDABLE"
+    apo_state: str = "NOT_EVIDENCED"
     omniview_status: str = "ACTIVE"
     repair_plan_status: str = "NONE_REQUIRED"
 
@@ -2258,7 +2278,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         "currency": PAYMENT_CURRENCY,
         "rail": PAYMENT_RAIL,
         "enforcementLevel": "FULL",
-        "apoTarget": "SPENDABLE",
+        "apoTarget": _OPERATOR_FUNDS_STATE_TARGET,
     }
     uv_body_bytes = json.dumps(uv_payload, separators=(",", ":")).encode()
     # global-payment-escrow/* endpoints don't need LICK; strip to avoid
@@ -2282,7 +2302,7 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
     uv_enforcement = UVEnforcement(
         enabled=True,
         visibility_status=uv_result.get("visibility_status", "ENFORCED"),
-        apo_state=uv_result.get("apo_state", "SPENDABLE"),
+        apo_state=uv_result.get("apo_state", "NOT_EVIDENCED"),
         omniview_status=uv_result.get("omniview_status", "ACTIVE"),
         repair_plan_status=uv_result.get("repair_plan_status", "NONE"),
     )

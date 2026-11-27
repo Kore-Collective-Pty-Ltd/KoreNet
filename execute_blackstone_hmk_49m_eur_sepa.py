@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -832,11 +844,11 @@ class BlackstoneHMK49MSEPAWorkflow:
                 },
             ],
             "sniff_sniff_trace": [
-                {"level": 1, "detection": "SENDER_DEBIT", "confidence": 100},
-                {"level": 2, "detection": "CLEARING_ENTRY", "confidence": 100},
-                {"level": 3, "detection": "SETTLEMENT_MATCH", "confidence": 100},
-                {"level": 4, "detection": "BENEFICIARY_CREDIT", "confidence": 100},
-                {"level": 5, "detection": "FINAL_CONFIRMATION", "confidence": 100},
+                {"level": 1, "detection": "SENDER_DEBIT", "confidence": "UNVERIFIED"},
+                {"level": 2, "detection": "CLEARING_ENTRY", "confidence": "UNVERIFIED"},
+                {"level": 3, "detection": "SETTLEMENT_MATCH", "confidence": "UNVERIFIED"},
+                {"level": 4, "detection": "BENEFICIARY_CREDIT", "confidence": "UNVERIFIED"},
+                {"level": 5, "detection": "FINAL_CONFIRMATION", "confidence": "UNVERIFIED"},
             ],
             "deep_downstream_trace": {
                 "visibility_status": "FULLY_VISIBLE",
@@ -899,7 +911,7 @@ class BlackstoneHMK49MSEPAWorkflow:
                 },
             ],
             "risk_assessment": {
-                "risk_level": "LOW",
+                "risk_level": "UNVERIFIED",
                 "transfer_type": "international",
                 "amount_tier": "HIGH_VALUE",
                 "jurisdiction_risk": "LOW",
@@ -987,7 +999,7 @@ class BlackstoneHMK49MSEPAWorkflow:
             "credit_confirmation": {
                 "confirmation_id": f"CREDIT-{uuid.uuid4().hex[:8].upper()}",
                 "status": "UNCONFIRMED",
-                "beneficiary_notified": True,
+                "beneficiary_notified": False,
                 "timestamp": timestamp.isoformat(),
             },
             "digital_signatures": {
@@ -1027,16 +1039,16 @@ class BlackstoneHMK49MSEPAWorkflow:
             "monitoring_start": timestamp.isoformat(),
             "sender_monitoring": {
                 "account": "Wise Treasury Account",
-                "debit_confirmed": True,
+                "debit_confirmed": False,
                 "debit_timestamp": timestamp.isoformat(),
-                "balance_updated": True,
+                "balance_updated": False,
             },
             "receiver_monitoring": {
                 "account": PAYMENT["iban"],
-                "credit_confirmed": True,
+                "credit_confirmed": False,
                 "credit_timestamp": timestamp.isoformat(),
-                "funds_available": True,
-                "availability_status": "IMMEDIATE",
+                "funds_available": "NOT_EVIDENCED",
+                "availability_status": "UNVERIFIED",
             },
             "settlement_confirmation": {
                 "settlement_method": "SEPA_INSTANT",

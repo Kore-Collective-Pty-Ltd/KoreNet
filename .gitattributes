@@ -32,3 +32,8 @@
 
 # PDFs are binary artifacts; never normalize line endings or apply text diffs.
 *.pdf binary
+
+# Pinned reviewed artifact: byte-exact CRLF content is the pinned sha256
+# (fabricAmountMigration FABRIC_AMOUNT_MIGRATION_SHA256). -text disables EOL
+# normalization so the reviewed bytes survive commit and checkout.
+Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql -text

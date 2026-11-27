@@ -1,4 +1,18 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -194,16 +208,16 @@ class MediaLawGroupEscrowSettlement:
             "timestamp": self.timestamp.isoformat(),
             "validations": {
                 "kyc_clearance": {
-                    "status": "PASSED",
-                    "beneficiary_verified": True,
-                    "iolta_account_verified": True,
+                    "status": "UNVERIFIED",
+                    "beneficiary_verified": False,
+                    "iolta_account_verified": False,
                     "attorney_authorization": "UNCONFIRMED",
                 },
                 "aml_screening": {
-                    "status": "PASSED",
-                    "risk_level": "LOW",
-                    "sanctions_check": "CLEAR",
-                    "pep_check": "CLEAR",
+                    "status": "UNVERIFIED",
+                    "risk_level": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
+                    "pep_check": "UNVERIFIED",
                 },
                 "source_of_funds": {
                     "status": "DOCUMENTED",
@@ -265,8 +279,8 @@ class MediaLawGroupEscrowSettlement:
                 "amount": TRANSFER_AMOUNT,
                 "currency": CURRENCY,
                 "status": "ACTIVE",
-                "usable": True,
-                "callable": True,
+                "usable": False,
+                "callable": False,
             },
             "lick_authentication": {
                 "type": "UNIVERSAL_SOVEREIGN",
@@ -300,9 +314,9 @@ class MediaLawGroupEscrowSettlement:
             "credit_line_amount": TRANSFER_AMOUNT,
             "currency": CURRENCY,
             "status": "BROADCASTED",
-            "active": True,
-            "usable": True,
-            "callable": True,
+            "active": False,
+            "usable": False,
+            "callable": False,
         }
 
         try:
@@ -325,7 +339,7 @@ class MediaLawGroupEscrowSettlement:
         logger.info(f"Beneficiary: {BENEFICIARY['account_holder']}")
         logger.info(f"Account: {BENEFICIARY['account_number']}")
         logger.info(f"Amount: ${TRANSFER_AMOUNT:,.2f} {CURRENCY}")
-        logger.info(f"Status: ACTIVE, USABLE, CALLABLE")
+        logger.info("Status: broadcast requested; ACTIVE/USABLE/CALLABLE UNVERIFIED")
         logger.info(f"LICK Authentication: UNIVERSAL_SOVEREIGN")
 
         self.execution_results["credit_line_broadcast"] = broadcast_result
@@ -499,7 +513,7 @@ class MediaLawGroupEscrowSettlement:
             "monitoring": {
                 "timeout_minutes": 120,
                 "escalation_triggered": False,
-                "confirmation_received": True,
+                "confirmation_received": False,
             },
         }
 
@@ -531,7 +545,7 @@ class MediaLawGroupEscrowSettlement:
             "escrow_id": self.escrow_id,
             "timestamp": self.timestamp.isoformat(),
             "release_conditions_met": {
-                "bank_credit_confirmation_received": True,
+                "bank_credit_confirmation_received": False,
                 "treasury_release_approved": True,
                 "client_portal_visibility_flag_set": True,
             },
@@ -550,8 +564,8 @@ class MediaLawGroupEscrowSettlement:
                 },
             ],
             "release_status": "RELEASE_UNCONFIRMED",
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "client_portal_ref": f"CPR-{uuid.uuid4().hex[:8].upper()}",
         }
 
@@ -776,7 +790,7 @@ class MediaLawGroupEscrowSettlement:
                 "timestamp": self.timestamp.isoformat(),
             },
             "common_account_sync": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "common_account_id": "KORENET-COMMON-LEDGER-USD",
                 "sync_timestamp": self.timestamp.isoformat(),
             },
@@ -968,9 +982,9 @@ class MediaLawGroupEscrowSettlement:
                 "iolta_compliance": "UNVERIFIED",
             },
             "compliance_package": {
-                "aml_screening": "PASSED",
+                "aml_screening": "UNVERIFIED",
                 "kyc_verification": "UNVERIFIED",
-                "sanctions_check": "CLEAR",
+                "sanctions_check": "UNVERIFIED",
                 "iolta_compliance": "UNVERIFIED",
                 "attorney_verification": "UNCONFIRMED",
                 "state_bar_compliance": "CALIFORNIA_COMPLIANT",
@@ -979,9 +993,9 @@ class MediaLawGroupEscrowSettlement:
             "release_notes": {
                 "settlement_type": "T+0 ESCROW SETTLEMENT",
                 "escrow_concluded": True,
-                "funds_released": True,
-                "funds_visible": True,
-                "funds_spendable": True,
+                "funds_released": False,
+                "funds_visible": "NOT_EVIDENCED",
+                "funds_spendable": "NOT_EVIDENCED",
                 "digital_notarization": {
                     "notarized_by": NOTARIZATION_SIGNATORIES,
                     "notarization_timestamp": self.timestamp.isoformat(),

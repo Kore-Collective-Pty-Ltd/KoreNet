@@ -9,7 +9,6 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -21,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<TenantProvisioningController> _logger;
-
         public TenantProvisioningController(ITenantProvisioningService tenantService, ILogger<TenantProvisioningController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -44,14 +42,12 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> ProvisionTenant([FromBody] TenantProvisionRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-
             var tenant = await _tenantService.ProvisionTenantAsync(
                 request.ApplicationId,
                 request.InstitutionName,
                 request.BankSlug,
                 request.OperatorEmail
             );
-
             return Ok(new TenantProvisionResponse
             {
                 Success = true,
@@ -77,7 +73,6 @@ namespace KoreNet.API.Controllers
         {
             var tenant = await _tenantService.GetTenantAsync(tenantId);
             if (tenant == null) return NotFound(new { message = $"Tenant {tenantId} not found" });
-
             return Ok(new TenantDetailResponse
             {
                 TenantId = tenant.TenantId,
@@ -179,7 +174,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "TenantProvisioning", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TenantProvisioning");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -269,6 +264,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

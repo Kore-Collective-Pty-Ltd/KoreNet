@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 """
 Enhanced ITT (Inter-bank Transfer Transaction) Framework
@@ -706,7 +710,7 @@ class ITTOrchestrationEngine:
             },
             {
                 "timestamp": transfer_data.get("ittPosting", {}).get("postedAt"),
-                "action": "LEDGER_POSTED",
+                "action": "LEDGER_POST_UNCONFIRMED",
                 "actor": "ITT_POSTING_ENGINE",
             },
             {

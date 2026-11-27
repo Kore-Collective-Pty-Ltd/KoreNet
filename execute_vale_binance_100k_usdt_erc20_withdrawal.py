@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Vale Liquidity Bridge - Binance Wallet Pairing & 100k USDT ERC20 Withdrawal
 Pairs Binance wallet with Vale liquidity bridge and executes 100k USDT ERC20 withdrawal
@@ -917,7 +923,7 @@ class ValeBinanceUSDTWithdrawal:
                 "currency": self.currency,
                 "network": self.network,
                 "settlement": "T+0",
-                "status": "COMPLETED",
+                "status": "UNCONFIRMED",
                 "productionMode": True,
             },
             "valeBridgeConfiguration": {

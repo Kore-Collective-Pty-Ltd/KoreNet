@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -952,7 +953,7 @@ def phase_1_install_omnivision_on_bank_ledgers():
         print(f"  Installed OmniVision: {bank['name']} ({bank['swift']})")
 
     result["total_banks"] = len(BANKS)
-    result["status"] = "COMPLETED"
+    result["status"] = "COMPLETED_LOCAL"
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["install_omnivision_bank_ledgers"] = result
@@ -991,7 +992,7 @@ def phase_2_enable_omnivision_on_vaults():
         print(f"  Enabled OmniVision: {vault['name']} ({vault['type']})")
 
     result["total_vaults"] = len(VAULTS)
-    result["status"] = "COMPLETED"
+    result["status"] = "COMPLETED_LOCAL"
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["enable_omnivision_vaults"] = result
@@ -1034,7 +1035,7 @@ def phase_3_enable_ledger_sync_overdraft_on_accounts():
         )
 
     result["total_accounts"] = len(PAIRED_ACCOUNTS)
-    result["status"] = "COMPLETED"
+    result["status"] = "COMPLETED_LOCAL"
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["enable_ledger_sync_overdraft_accounts"] = result
@@ -1069,7 +1070,7 @@ def phase_4_enable_ull_on_all_systems():
         print(f"  ULL Enabled: {system}")
 
     result["total_systems"] = len(ULL_SYSTEMS)
-    result["status"] = "COMPLETED"
+    result["status"] = "COMPLETED_LOCAL"
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["enable_ull_all_systems"] = result
@@ -1097,7 +1098,7 @@ def phase_5_sync_all_ledgers():
             "entity": bank["name"],
             "type": "bank_ledger",
             "sync_id": f"SYNC-BANK-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now().isoformat(),
         }
         result["sync_operations"].append(sync_result)
@@ -1108,7 +1109,7 @@ def phase_5_sync_all_ledgers():
             "entity": vault["name"],
             "type": "vault_ledger",
             "sync_id": f"SYNC-VAULT-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now().isoformat(),
         }
         result["sync_operations"].append(sync_result)
@@ -1119,13 +1120,13 @@ def phase_5_sync_all_ledgers():
             "entity": f"{account['holder']} - {account['account']}",
             "type": "account_ledger",
             "sync_id": f"SYNC-ACC-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now().isoformat(),
         }
         result["sync_operations"].append(sync_result)
 
     result["total_syncs"] = len(result["sync_operations"])
-    result["status"] = "COMPLETED"
+    result["status"] = "COMPLETED_LOCAL"
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["sync_all_ledgers"] = result
@@ -1174,7 +1175,7 @@ def phase_6_broadcast_to_ull():
         print(f"  Broadcast to: {system}")
 
     result["total_broadcasts"] = len(ULL_SYSTEMS)
-    result["status"] = "COMPLETED"
+    result["status"] = "COMPLETED_LOCAL"
     result["end_time"] = datetime.now().isoformat()
 
     OPERATION_RESULTS["phases"]["broadcast_ull"] = result
@@ -1533,7 +1534,7 @@ def main():
     phase_7_lick_authentication()
 
     # Update final status
-    OPERATION_RESULTS["status"] = "COMPLETED"
+    OPERATION_RESULTS["status"] = "COMPLETED_LOCAL"
     OPERATION_RESULTS["completion_time"] = datetime.now().isoformat()
     OPERATION_RESULTS["summary"] = {
         "banks_processed": len(BANKS),

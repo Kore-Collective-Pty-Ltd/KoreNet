@@ -1,4 +1,11 @@
 {
+  "standardBankOnUs": {
+    "routes": {
+      "STANDARD_BANK_DLT_BROADCAST": false,
+      "STANDARD_BANK_DLT_NATIVE": false,
+      "STANDARD_BANK_H2H": false
+    }
+  },
   "schemaVersion": "1.2.0",
   "fixId": "ISO20022-DLT-UNIFIED-SETTLEMENT-001",
   "name": "ISO 20022 and DLT Unified Beneficiary Routing and Settlement Fix",

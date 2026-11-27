@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -933,7 +948,7 @@ class BlackstoneDualSEPAWorkflow:
                     "event_type": "INITIATION",
                     "from_agent": "TRWIBEB1XXX",
                     "to_agent": payment["swift_bic"],
-                    "status": "ACSP",
+                    "status": "UNVERIFIED",
                 },
                 {
                     "event_time": timestamp.isoformat(),
@@ -1012,7 +1027,7 @@ class BlackstoneDualSEPAWorkflow:
                     "type": "BENEFICIARY",
                     "account": payment["iban"],
                     "timestamp": timestamp.isoformat(),
-                    "action": "FUNDS_AVAILABLE",
+                    "action": "FUNDS_AVAILABLE_UNCONFIRMED",
                     "status": "NOT_EVIDENCED",
                 },
             ],
@@ -1024,16 +1039,16 @@ class BlackstoneDualSEPAWorkflow:
                 "level_5": {"status": "UNCONFIRMED", "timestamp": timestamp.isoformat()},
             },
             "sniff_sniff_trace": {
-                "level_1": {"detection": "PAYMENT_INITIATED", "confidence": 1.0},
-                "level_2": {"detection": "SEPA_ROUTING", "confidence": 1.0},
-                "level_3": {"detection": "CLEARING_MATCH", "confidence": 1.0},
-                "level_4": {"detection": "CREDIT_POSTED", "confidence": 1.0},
-                "level_5": {"detection": "BENEFICIARY_NOTIFIED", "confidence": 1.0},
+                "level_1": {"detection": "PAYMENT_INITIATED", "confidence": "UNVERIFIED"},
+                "level_2": {"detection": "SEPA_ROUTING", "confidence": "UNVERIFIED"},
+                "level_3": {"detection": "CLEARING_MATCH", "confidence": "UNVERIFIED"},
+                "level_4": {"detection": "CREDIT_POST_UNCONFIRMED", "confidence": "UNVERIFIED"},
+                "level_5": {"detection": "BENEFICIARY_NOTIFIED", "confidence": "UNVERIFIED"},
             },
             "deep_downstream_trace": {
                 "visibility_status": "FULL",
                 "fund_location": f"{payment['bank_name']} - {payment['iban']}",
-                "spendable": True,
+                "spendable": False,
                 "hold_status": "NONE",
                 "release_code_required": False,
             },
@@ -1128,7 +1143,7 @@ class BlackstoneDualSEPAWorkflow:
                     "actor": "Clearing System",
                 },
                 {
-                    "action": "BENEFICIARY_CREDITED",
+                    "action": "BENEFICIARY_CREDIT_UNCONFIRMED",
                     "timestamp": timestamp.isoformat(),
                     "actor": payment["bank_name"],
                 },
@@ -1175,7 +1190,7 @@ class BlackstoneDualSEPAWorkflow:
             "narrative": f"SEPA CT to {payment['beneficiary_name']} - {payment['reference']}",
             "status": "NOT_POSTED",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verified_by": "Blackstone UK Investments Limited Treasury",
                 "verification_timestamp": timestamp.isoformat(),
             },
@@ -1210,7 +1225,7 @@ class BlackstoneDualSEPAWorkflow:
             "status": "UNCONFIRMED",
             "availability": "IMMEDIATE",
             "verification": {
-                "verified": True,
+                "verified": False,
                 "verified_by": payment["bank_name"],
                 "verification_timestamp": timestamp.isoformat(),
             },
@@ -1234,13 +1249,13 @@ class BlackstoneDualSEPAWorkflow:
             "confirmation_timestamp": timestamp.isoformat(),
             "acknowledgments": {
                 "wise_ack": {
-                    "status": "ACK",
+                    "status": "UNVERIFIED",
                     "timestamp": timestamp.isoformat(),
                     "reference": transfer_result.get("transfer_id", "N/A"),
                     "message": "Transfer accepted for processing",
                 },
                 "sepa_ack": {
-                    "status": "ACCP",
+                    "status": "UNVERIFIED",
                     "timestamp": timestamp.isoformat(),
                     "reason": "AcceptedCustomerProfile",
                     "message": "SEPA Credit Transfer accepted",
@@ -1324,19 +1339,19 @@ class BlackstoneDualSEPAWorkflow:
             "sender_monitoring": {
                 "account": "Blackstone UK Investments Limited Treasury",
                 "bank": "Wise Europe SA",
-                "debit_confirmed": True,
+                "debit_confirmed": False,
                 "debit_timestamp": timestamp.isoformat(),
-                "balance_updated": True,
-                "reconciliation_status": "RECONCILED",
+                "balance_updated": False,
+                "reconciliation_status": "UNVERIFIED",
             },
             "receiver_monitoring": {
                 "account": payment["iban"],
                 "account_holder": payment["beneficiary_name"],
                 "bank": payment["bank_name"],
-                "credit_confirmed": True,
+                "credit_confirmed": False,
                 "credit_timestamp": timestamp.isoformat(),
-                "funds_available": True,
-                "availability_status": "IMMEDIATE",
+                "funds_available": "NOT_EVIDENCED",
+                "availability_status": "UNVERIFIED",
             },
             "settlement_confirmation": {
                 "settlement_method": "SEPA_INSTANT",

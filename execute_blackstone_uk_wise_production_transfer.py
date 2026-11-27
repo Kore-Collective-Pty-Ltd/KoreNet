@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """
 Execute £390K GBP dual routing transfer to Blackstone UK via Wise API
 £140K via SEPA + £250K via IBAN with T+0 immediate settlement
@@ -532,7 +538,7 @@ def generate_production_transfer_report(result):
             "currency": "GBP",
             "settlement_type": "T+0 Immediate",
             "execution_timestamp": result.get("processedAt"),
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
         "transaction_details": {
             "sepa_transfer_id": result.get("sepaTransferId"),

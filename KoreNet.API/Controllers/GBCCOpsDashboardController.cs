@@ -10,11 +10,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/gbcc/ops")]
+    [Authorize]
     public partial class GBCCOpsDashboardController : ControllerBase
     {
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -26,7 +26,6 @@ namespace KoreNet.API.Controllers
         private static readonly string SentinelConfigPath = Path.Combine(
             Environment.GetEnvironmentVariable("KORENET_DATA_PATH") ?? "/home/ubuntu/repos/KoreNet",
             "Sentinel.Core/Config/gbcc-final-handover-posture.json");
-
         public GBCCOpsDashboardController(ILogger<GBCCOpsDashboardController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -44,6 +43,8 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
+        // TODO(owner): ops-dashboard tile/status GETs remain anonymous for status-page consumers;
+        // they expose GBCC handover/certificate posture — review if they should require auth.
         [HttpGet("tile")]
         [AllowAnonymous]
         public async Task<IActionResult> GetOpsDashboardTile(CancellationToken ct)
@@ -51,9 +52,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("GBCCOpsDashboardController: Fetching ops dashboard tile");
-
                 var tile = await LoadOpsDashboardTileAsync(ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -83,11 +82,9 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("GBCCOpsDashboardController: Fetching GBCC status");
-
                 var handoverData = await LoadLatestHandoverDataAsync(ct);
                 var sentinelPosture = await LoadSentinelPostureAsync(ct);
                 var certificate = await LoadLatestCertificateAsync(ct);
-
                 return Ok(new
                 {
                     success = true,
@@ -153,10 +150,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("GBCCOpsDashboardController: Generating bank one-pager for {BankCode}", bankCode);
-
                 var certificate = await LoadLatestCertificateAsync(ct);
                 var documentId = $"GBCC-ONEPAGER-{bankCode}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-
                 var onePager = new
                 {
                     documentId,
@@ -209,7 +204,6 @@ namespace KoreNet.API.Controllers
                         new { name = "General Benjii", role = "Operations Authority" }
                     }
                 };
-
                 return Ok(new
                 {
                     success = true,
@@ -237,7 +231,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("GBCCOpsDashboardController: Fetching active escalations");
-
                 return Ok(new
                 {
                     success = true,
@@ -298,8 +291,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogWarning(
                     "GBCCOpsDashboardController: Creating escalation - Type: {Type}, Bank: {Bank}",
                     request.TriggerType, request.AffectedBank);
-
-
                 var triggerId = $"TRIGGER-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
                 return Ok(new
                 {
@@ -349,7 +340,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "GBCCOpsDashboardController: Acknowledging escalation {TriggerId} by {AcknowledgedBy}",
                     triggerId, request.AcknowledgedBy);
-
                 return Ok(new
                 {
                     success = true,
@@ -383,7 +373,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "GBCCOpsDashboardController: Resolving escalation {TriggerId} by {ResolvedBy}",
                     triggerId, request.ResolvedBy);
-
                 return Ok(new
                 {
                     success = true,
@@ -400,12 +389,10 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         private async Task<GBCCOpsTile> LoadOpsDashboardTileAsync(CancellationToken ct)
         {
             var sentinelPosture = await LoadSentinelPostureAsync(ct);
             var certificate = await LoadLatestCertificateAsync(ct);
-
             return new GBCCOpsTile
             {
                 TileId = $"GBCC-TILE-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -432,19 +419,15 @@ namespace KoreNet.API.Controllers
                 LastUpdated = DateTime.UtcNow
             };
         }
-
         private async Task<JsonElement?> LoadLatestHandoverDataAsync(CancellationToken ct)
         {
             try
             {
                 if (!Directory.Exists(AuditDirectory)) return null;
-
                 var files = Directory.GetFiles(AuditDirectory, "gbcc_final_handover_*.json");
                 if (files.Length == 0) return null;
-
                 Array.Sort(files);
                 var latestFile = files[^1];
-
                 var json = await System.IO.File.ReadAllTextAsync(latestFile, ct);
                 return JsonDocument.Parse(json).RootElement;
             }
@@ -453,13 +436,11 @@ namespace KoreNet.API.Controllers
                 return null;
             }
         }
-
         private async Task<JsonElement?> LoadSentinelPostureAsync(CancellationToken ct)
         {
             try
             {
                 if (!System.IO.File.Exists(SentinelConfigPath)) return null;
-
                 var json = await System.IO.File.ReadAllTextAsync(SentinelConfigPath, ct);
                 return JsonDocument.Parse(json).RootElement;
             }
@@ -468,19 +449,15 @@ namespace KoreNet.API.Controllers
                 return null;
             }
         }
-
         private async Task<JsonElement?> LoadLatestCertificateAsync(CancellationToken ct)
         {
             try
             {
                 if (!Directory.Exists(AuditDirectory)) return null;
-
                 var files = Directory.GetFiles(AuditDirectory, "gbcc_tier_a_certificate_*.json");
                 if (files.Length == 0) return null;
-
                 Array.Sort(files);
                 var latestFile = files[^1];
-
                 var json = await System.IO.File.ReadAllTextAsync(latestFile, ct);
                 return JsonDocument.Parse(json).RootElement;
             }
@@ -610,10 +587,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "GBCCOpsDashboard", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "GBCCOpsDashboard");
 }
-
     public class GBCCOpsTile
     {
         public string TileId { get; set; } = string.Empty;
@@ -623,14 +598,12 @@ namespace KoreNet.API.Controllers
         public string CertificateHash { get; set; } = string.Empty;
         public DateTime LastUpdated { get; set; }
     }
-
     public class TierStatus
     {
         public string Status { get; set; } = "OPERATIONAL";
         public string StatusColor { get; set; } = "green";
         public string DisplayText { get; set; } = "Tier A = OPERATIONAL";
     }
-
     public class SentinelStatus
     {
         public string Mode { get; set; } = "EXECUTE_WITH_HUMAN_ACK";
@@ -638,14 +611,12 @@ namespace KoreNet.API.Controllers
         public string StatusColor { get; set; } = "amber";
         public string DisplayText { get; set; } = "Sentinel = ARMED";
     }
-
     public class HAMStatus
     {
         public string State { get; set; } = "ACCEPTED";
         public string StatusColor { get; set; } = "green";
         public string DisplayText { get; set; } = "HAM = ACCEPTED";
     }
-
     public class EscalationCreateRequest
     {
         public string TriggerType { get; set; } = string.Empty;
@@ -653,12 +624,10 @@ namespace KoreNet.API.Controllers
         public string Description { get; set; } = string.Empty;
         public string AffectedBank { get; set; } = string.Empty;
     }
-
     public class EscalationAckRequest
     {
         public string AcknowledgedBy { get; set; } = string.Empty;
     }
-
     public class EscalationResolveRequest
     {
         public string ResolvedBy { get; set; } = string.Empty;

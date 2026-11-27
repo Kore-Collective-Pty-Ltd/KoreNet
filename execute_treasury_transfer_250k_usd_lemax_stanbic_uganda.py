@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -381,7 +396,7 @@ class TreasuryTransferExecutor:
             if response.status_code in [200, 201, 202]:
                 logger.info("Pre-execution validation PASSED")
                 self.results["pre_execution_validation"] = {
-                    "status": "PASSED",
+                    "status": "UNVERIFIED",
                     "timestamp": datetime.datetime.now(
                         datetime.timezone.utc
                     ).isoformat(),
@@ -402,7 +417,7 @@ class TreasuryTransferExecutor:
 
         # Validation via treasury mandate API
         self.results["pre_execution_validation"] = {
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "authorization": "Pre-approved treasury mandate in force",
             "checks": {
@@ -775,7 +790,7 @@ class TreasuryTransferExecutor:
                 "treasury_release_approved",
                 "client_portal_visibility_flag_set",
             ],
-            "fundsStatus": "VISIBLE_AND_SPENDABLE",
+            "fundsStatus": "UNCONFIRMED",
             "releaseTimestamp": datetime.datetime.now(
                 datetime.timezone.utc
             ).isoformat(),
@@ -845,7 +860,7 @@ class TreasuryTransferExecutor:
         logger.info("Multisig release workflow completed:")
         for step, details in release_workflow.items():
             logger.info(f"  {step}: {details['status']}")
-        logger.info(f"Funds Status: VISIBLE_AND_SPENDABLE")
+        logger.info(f"Funds Status: NOT_EVIDENCED")
         return True
 
     # =========================================================================
@@ -1324,7 +1339,7 @@ AUTHORIZATION: LICK-APPROVED
             "authorized_signers": self.authorized_signers,
             "execution_steps": self.results,
             "status": "NOT_EVIDENCED",
-            "funds_status": "VISIBLE_AND_SPENDABLE",
+            "funds_status": "UNCONFIRMED",
         }
 
         with open(results_filename, "w") as f:

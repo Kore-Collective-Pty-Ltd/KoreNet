@@ -275,7 +275,7 @@ afri-commodity-nexus:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -555,7 +555,7 @@ afri-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -1128,7 +1128,7 @@ alie:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '2'
@@ -1729,7 +1729,7 @@ benjii-allocation:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 benjii-commandcenter:
   enabled: true
   env:
@@ -1856,7 +1856,7 @@ benjii-commandcenter:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 benjii-dashboard:
   enabled: true
   env:
@@ -2304,7 +2304,7 @@ binance:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 bitcoin-service:
   enabled: true
 bitcoinservice:
@@ -2588,7 +2588,7 @@ bitcoinservice:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '2'
@@ -2873,7 +2873,7 @@ bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -3275,7 +3275,7 @@ bridge-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 bridge-eth-btc:
   enabled: true
   env:
@@ -3547,7 +3547,7 @@ bridge-eth-btc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -3827,7 +3827,7 @@ bridge-tron-eth:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -4107,7 +4107,7 @@ bullion-backed-carbon:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -4387,7 +4387,7 @@ carbon-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -4652,7 +4652,7 @@ cardcorrespondence:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
 cardprocessor:
   enabled: true
@@ -4929,7 +4929,7 @@ cardprocessor:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -5213,7 +5213,7 @@ cardtokenvault:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -5499,7 +5499,7 @@ certifications:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -5633,7 +5633,7 @@ chain-deployment:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 command-dashboard:
   enabled: true
   env:
@@ -6176,7 +6176,7 @@ community-projects-tax:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -6456,7 +6456,7 @@ deploy-job:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -6867,7 +6867,7 @@ diamond-certification:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -7153,7 +7153,7 @@ digitalbridge:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -7437,7 +7437,7 @@ emirates-islamic-bank-module:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 energy-credits:
   enabled: true
   env:
@@ -7708,7 +7708,7 @@ energy-credits:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -8015,7 +8015,7 @@ ethereum-node-api:
   fullnameOverride: korenet-akskoreneet-ethereum-node
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   ingress:
     backendProtocol: HTTP
     enabled: true
@@ -8412,8 +8412,8 @@ flashloan-service:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
-  replicaCount: 1
+    tag: "20261121-6da4594dbf"
+  replicaCount: 0
 flashmint:
   enabled: true
   env:
@@ -8666,7 +8666,7 @@ flashmint:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   service:
     http:
       targetPort: 80
@@ -8942,7 +8942,7 @@ form-43-101:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -9228,7 +9228,7 @@ frontliners:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -9507,7 +9507,7 @@ fux-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -9791,7 +9791,7 @@ gfv-tokens:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -10050,7 +10050,7 @@ globalmesh-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -10335,7 +10335,7 @@ globalpassport:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -10614,7 +10614,7 @@ gold-tourism:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -10734,7 +10734,7 @@ governance-dashboard:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 grafana-dashboard:
   enabled: true
   env:
@@ -11006,7 +11006,7 @@ grafana-dashboard:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -11307,7 +11307,7 @@ green-bonds:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -11690,7 +11690,7 @@ help-token:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -12500,7 +12500,7 @@ iot-rfid-tracking:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -12786,7 +12786,7 @@ itt:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -13348,7 +13348,7 @@ jurist:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -13651,7 +13651,7 @@ kcsa:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -14180,7 +14180,7 @@ kip:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -14360,21 +14360,6 @@ kore-jpm-simulator-multiverse:
       secretKeyRef:
         key: ConnectionStrings__SentinelDb
         name: korenet-secrets
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        key: ConnectionStrings__PostgresConnection
-        name: korenet-secrets
-  resources:
-    limits:
-      cpu: '2'
-      memory: 8Gi
-    requests:
-      cpu: 250m
-      memory: 1Gi
-kore-praetor:
-  enabled: true
-  env:
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
@@ -14515,6 +14500,12 @@ korebtc-node:
   image:
     repository: korenetsacr.azurecr.io/korebtc-node
     tag: 77.7.7
+korehq:
+  serviceAccount:
+    create: false
+    name: default
+kbtcnode:
+  replicaCount: 0
 korecardgateway:
   enabled: true
   env:
@@ -14771,7 +14762,7 @@ korecardgateway:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -14788,6 +14779,7 @@ korecardorchestrator:
     repository: korenetsacr.azurecr.io/korecardorchestrator
 korechain-besu:
   enabled: true
+  replicaCount: 0
   keyVault:
     userAssignedIdentityID: 71ab2b92-a0c1-4c66-a3c7-868df99a822b
 korecrm:
@@ -15315,7 +15307,7 @@ koredex:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -15600,7 +15592,7 @@ koreexchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -15885,7 +15877,7 @@ korefleet:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -16399,7 +16391,7 @@ korevirtualcardmanager:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
 kraken:
   enabled: true
@@ -16527,7 +16519,7 @@ kraken:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 morrison:
   enabled: true
   env:
@@ -16799,7 +16791,7 @@ morrison:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -17080,7 +17072,7 @@ nft:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 nomfc-community:
   enabled: true
   env:
@@ -17351,7 +17343,7 @@ nomfc-community:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -17640,7 +17632,7 @@ nvidiaaifoundry-integration:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -17773,7 +17765,7 @@ okx:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 onofframp:
   enabled: true
   env:
@@ -18314,7 +18306,7 @@ payblockx:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -18837,7 +18829,7 @@ paystack:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -19116,7 +19108,7 @@ physical-storage-network:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -19402,7 +19394,7 @@ rememberme:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -19687,7 +19679,7 @@ revolut:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -19983,7 +19975,7 @@ rrr:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -20268,7 +20260,7 @@ sahara:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -20546,7 +20538,7 @@ skr-issuance:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -20831,7 +20823,7 @@ smartcity:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   resources:
     limits:
       cpu: '1'
@@ -21110,7 +21102,7 @@ spot-commodity-exchange:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -21398,7 +21390,7 @@ stablecoin:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -21682,7 +21674,7 @@ sustainable-gold:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 1
   resources:
     limits:
@@ -21788,7 +21780,7 @@ toggle-management:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 token-launch:
   enabled: true
   env:
@@ -21915,7 +21907,7 @@ token-launch:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 tokenization:
   enabled: true
   env:
@@ -22197,7 +22189,7 @@ tokenization:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -22599,7 +22591,7 @@ ucc:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -22889,7 +22881,7 @@ ufg:
         name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
   replicaCount: 10
   resources:
     limits:
@@ -23024,7 +23016,7 @@ usa:
     value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: pattern-hotfix-7.9.35
+    tag: "20261121-6da4594dbf"
 vale:
   enabled: true
   env:
@@ -23663,8 +23655,32 @@ wise:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
+  - name: APP_ENV
+    value: production
+  - name: APP_VERSION
+    value: '7.7.7'
+  - name: PUBLIC_BASE_URL
+    value: https://wise.korenet.cloud/
+  - name: REQUIRE_EXTERNAL_FINALITY
+    value: 'true'
+  - name: REQUIRE_ZERO_VARIANCE
+    value: 'true'
+  - name: ENABLE_EVIDENCE_CAPTURE
+    value: 'true'
+  - name: UK_MODULUS_RULESET_PATH
+    value: /app/uk_modulus_ruleset.json
+  - name: WISE_API_TOKEN_SECRET_REF
+    value: korenet-secrets/wise-api-token
+  - name: KORENET_JWT_SECRET_REF
+    value: korenet-secrets/jwt-secret-key
+  - name: LICK_HMAC_KEY_SECRET_REF
+    value: agents/copilot-prime/lick-hmac-key
+  - name: EVENTBUS_CONNECTION_SECRET_REF
+    value: korenet-secrets/service-bus-connection
+  - name: FABRIC_GATEWAY_CREDENTIAL_SECRET_REF
+    value: korenet-secrets/fabric-gateway-credential
   image:
-    digest: sha256:c6b17440f329907398c54e31313a5953b250be63bbef683947a8901953f264e9
+    digest: sha256:4ce7ad9685d5a505710e82a19563e42dd9a32ccbfb363d50bf1266bc78adcbe3
     repository: korenetsacr.azurecr.io/wise-portal
   readinessProbe:
     failureThreshold: 3
@@ -23683,3 +23699,28 @@ wise:
     requests:
       cpu: 250m
       memory: 256Mi
+korenet-api:
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: 8080
+      scheme: HTTP
+    initialDelaySeconds: 3
+    periodSeconds: 5
+    timeoutSeconds: 10
+    failureThreshold: 6
+koreops:
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 10
+    failureThreshold: 6
+quest-dashboard:
+  image:
+    tag: "817f4a243a"
+  serviceAccount:
+    create: false
+    name: default

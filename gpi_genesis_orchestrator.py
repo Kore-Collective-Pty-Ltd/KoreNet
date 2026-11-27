@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -865,7 +866,7 @@ class GPIGenesisOrchestrator:
             targets_reached = 0
 
             for target in ULL_BROADCAST_TARGETS:
-                logger.info(f"  [ULL] {target}: DELIVERED")
+                logger.info(f"  [ULL] {target}: UNVERIFIED")
                 targets_reached += 1
 
             logger.info(f"\n  Total Targets: {len(ULL_BROADCAST_TARGETS)}")

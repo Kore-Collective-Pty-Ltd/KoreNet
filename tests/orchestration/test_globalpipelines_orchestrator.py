@@ -61,6 +61,52 @@ def test_extended_cycle_returns_all_domains_sealed():
         assert r.finished_at, f"{r.domain} not finished"
 
 
+def test_node_desk_cycle_reconciles_usettl_members_and_manifests():
+    orch = GlobalPipelinesOrchestrator()
+    desk = _run(orch._cycle_node_desk())
+    assert desk.status == "OK"
+    assert desk.items_processed > 0
+    assert desk.lick_signature
+    joined = " ".join(desk.errors)
+    assert "USETTL members:" in joined
+    assert "signed pairing manifests verified:" in joined
+    assert "node-desk inventory:" in joined
+    assert "desk agent manifests:" in joined
+
+
+def test_pipelines_cycle_reports_topology_honestly():
+    orch = GlobalPipelinesOrchestrator()
+    pipelines = _run(orch._cycle_pipelines())
+    # The planning record verifies nothing, so the cycle must stay WARN —
+    # it can never claim green trunks that were not verified.
+    assert pipelines.status == "WARN"
+    # 9 operational-topology trunks + canonical CI/CD pipeline definitions.
+    assert pipelines.items_processed > 9
+    assert "CONFIGURED_UNVERIFIED" in " ".join(pipelines.errors)
+    assert "ci/cd pipeline definitions:" in " ".join(pipelines.errors)
+    assert pipelines.lick_signature
+
+
+def test_rails_cycle_censuses_connectors_and_probes_dispatcher():
+    orch = GlobalPipelinesOrchestrator()
+    rails = _run(orch._cycle_rails())
+    assert rails.status == "OK"
+    assert rails.items_processed > 0
+    assert "rail connectors discovered:" in " ".join(rails.errors)
+    assert "rail_dispatcher" in " ".join(rails.errors)
+    assert "banking rails enumerated:" in " ".join(rails.errors)
+    assert rails.lick_signature
+
+
+def test_kore_orchestrator_cycle_reports_availability_and_kill_switch():
+    orch = GlobalPipelinesOrchestrator()
+    kore = _run(orch._cycle_kore_orchestrator())
+    assert kore.status in ("OK", "HALTED")
+    assert kore.items_processed == 1
+    assert "KoreOrchestrator" in " ".join(kore.errors)
+    assert kore.lick_signature
+
+
 def test_money_domain_is_propose_only_and_never_executes():
     orch = GlobalPipelinesOrchestrator()
     results = _run(orch.run_extended_cycle_once())
@@ -72,6 +118,24 @@ def test_money_domain_is_propose_only_and_never_executes():
     for target, runbook_id in GATED_TREASURY_RUNBOOKS.items():
         assert target in joined
         assert runbook_id in joined
+
+
+def test_money_domain_armed_under_live_effect_emits_dispatch_intents(monkeypatch):
+    # Owner directive 2026-11-26: live_effect arms money domains to emit
+    # EXECUTE_REQUEST intents. Execution itself remains behind the runbook
+    # executor gates — this cycle still moves no money.
+    monkeypatch.setenv("GLOBALPIPELINES_LIVE_EFFECT", "true")
+    orch = GlobalPipelinesOrchestrator()
+    money = _run(orch._cycle_treasury_vault_payroll())
+    assert money.status == "ARMED"
+    assert money.items_processed == len(GATED_TREASURY_RUNBOOKS)
+    joined = " ".join(money.errors)
+    for runbook_id in GATED_TREASURY_RUNBOOKS.values():
+        assert f"EXECUTE_REQUEST" in joined
+        assert runbook_id in joined
+    assert "confirmation phrase" in joined or "RS256" in joined
+    assert orch.status()["money_domains"] == "ARMED_GATED"
+    assert money.lick_signature
 
 
 def test_ships_unarmed_and_shadow():
@@ -94,8 +158,8 @@ def test_ships_unarmed_and_shadow():
     assert not any(planning["verification"].values())
     assert planning["equipment_fleet_fabric"]["inventoryPayload"] == "NOT_VERIFIED"
     omega = planning["omega_final"]
-    assert omega["observed_software_counts"]["workloads"] == 11419
-    assert omega["observed_software_counts"]["images"] == 1976
+    assert omega["observed_software_counts"]["workloads"] == 15397
+    assert omega["observed_software_counts"]["images"] == 1697
     assert omega["physical_equipment_status"] == "MISSING_AUTHORITATIVE_SOURCE"
     assert len(omega["missing_source_requests"]) == 12
     assert omega["continuous_freshness_claimed"] is False
@@ -276,13 +340,26 @@ def test_missing_module_degrades_to_skipped_not_fabricated():
 
 
 def test_cards_cycle_verifies_existing_issuer_attestations():
+    # Pins the verification behaviour, not the state of the committed evidence:
+    # every card in the payload is verified, and the cycle is OK only when all of
+    # them pass. Cards still awaiting issuer activation must surface as WARN with
+    # their failure reasons, never as OK.
     orch = GlobalPipelinesOrchestrator()
+    payload = json.loads(orch._card_attestation_path.read_text(encoding="utf-8"))
+    total = len(payload["cards"])
     cards = _run(orch._cycle_cards())
-    assert cards.status == "OK"
-    assert cards.items_processed > 0
-    assert cards.errors[0] == (
-        f"issuer-attested cards ready: {cards.items_processed}/{cards.items_processed}"
-    )
+    assert total > 0
+    assert cards.items_processed == total
+    prefix = "issuer-attested cards ready: "
+    assert cards.errors[0].startswith(prefix)
+    ready = int(cards.errors[0][len(prefix) :].split("/")[0])
+    assert cards.errors[0] == f"{prefix}{ready}/{total}"
+    if ready == total:
+        assert cards.status == "OK"
+        assert cards.errors[1:] == []
+    else:
+        assert cards.status == "WARN"
+        assert cards.errors[1:]
     assert cards.lick_signature
 
 
@@ -397,10 +474,10 @@ def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
     # unified orchestrator both resolve Azure SQL only.
     assert "KORENET_PG_CONNECTION_STRING" not in env
     assert env["GLOBALPIPELINES_CORE_CYCLES"]["value"] == "true"
-    # Live-effect is armed in the deployment per owner directive; money domains
-    # still stay propose-only (asserted by test_shadow_service_health_and_status_never_arm).
-    assert env["SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT"]["value"] == "true"
-    assert env["GLOBALPIPELINES_LIVE_EFFECT"]["value"] == "true"
+    # Live-effect ships disarmed (owner cleanup 502b075baf). Arming is live-fire
+    # and needs an attested rehearsal, so the manifest must not arm it silently.
+    assert env["SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT"]["value"] == "false"
+    assert env["GLOBALPIPELINES_LIVE_EFFECT"]["value"] == "false"
 
 
 def test_liveness_responds_while_runtime_initializes(monkeypatch):

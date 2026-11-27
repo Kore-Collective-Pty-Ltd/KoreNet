@@ -1,8 +1,9 @@
-"""Backfill embeddings into the VectorMesh brain-layer pgvector corpus.
+"""Backfill embeddings into the VectorMesh brain-layer corpus on Azure SQL.
 
-Populates ``public.vectormesh_embeddings`` (see
-``db/migrations/20260719_vectormesh_brain_embeddings.sql``) from a text corpus so
-the read-only ``mcp-vectormesh-server`` semantic-search surface returns results.
+Populates ``fabric.vectormesh_embeddings`` in KoreNetProd (see
+``db/azure-sql/010_consolidated.sql``) from a text corpus so the read-only
+``mcp-vectormesh-server`` semantic-search surface returns results. The
+``embedding`` column is ``nvarchar(max)`` holding a JSON float array.
 
 Doctrine:
   * FAIL-CLOSED — dry-run by default; you must opt in with ``--apply``. If no
@@ -12,7 +13,7 @@ Doctrine:
   * NO SECRETS — connection string + Azure OpenAI credentials come from the
     environment / Workload Identity only, never hardcoded, never logged.
   * IDEMPOTENT — every row id is a stable hash of ``{relpath}#{chunk}`` and writes
-    are ``INSERT ... ON CONFLICT (id) DO UPDATE``. Re-running updates in place.
+    are an UPDATE-or-INSERT upsert keyed on ``id``. Re-running updates in place.
   * AUDITABLE — structured JSON logs with a correlationId; each row records its
     provider/model/dim/sha256 in ``metadata`` so deterministic-dev rows are
     identifiable and can be re-embedded later.
@@ -51,7 +52,7 @@ from typing import Iterable, List, Optional, Sequence, Tuple
 
 SERVICE_NAME = "vectormesh-backfill"
 DEFAULT_DIM = int(os.getenv("VECTORMESH_EMBED_DIM", "1536"))
-DEFAULT_SCHEMA = os.getenv("VECTORMESH_SCHEMA", "public")
+DEFAULT_SCHEMA = os.getenv("VECTORMESH_SCHEMA", "fabric")
 DEFAULT_TABLE = os.getenv("VECTORMESH_TABLE", "vectormesh_embeddings")
 DEFAULT_ID_COLUMN = os.getenv("VECTORMESH_ID_COLUMN", "id")
 DEFAULT_CONTENT_COLUMN = os.getenv("VECTORMESH_CONTENT_COLUMN", "content")
@@ -85,60 +86,46 @@ def _assert_identifier(name: str, value: str) -> str:
 
 
 def parse_connection_string(raw: str) -> str:
-    """Return a psycopg2-compatible connection string.
+    """Validate and return an ADO-style SQL Server connection string.
 
-    Accepts either a URI (``postgresql://...``) or a .NET/ADO keyword string
-    (``Host=...;Database=...;Username=...;Password=...;SSL Mode=Require;``) and
-    normalises the latter to libpq keyword=value form. Never logs the password.
+    Accepts ``Server=...;Database=...;User ID=...;Password=...;`` form.
+    PostgreSQL URIs are retired and rejected. Never logs the password.
     """
     raw = (raw or "").strip()
     if not raw:
         raise ValueError("empty connection string")
     if raw.startswith("postgresql://") or raw.startswith("postgres://"):
-        return raw
-    mapping = {
-        "host": "host",
-        "server": "host",
-        "database": "dbname",
-        "port": "port",
-        "username": "user",
-        "user id": "user",
-        "userid": "user",
-        "user": "user",
-        "password": "password",
-        "ssl mode": "sslmode",
-        "sslmode": "sslmode",
-    }
-    parts: dict[str, str] = {}
+        raise ValueError(
+            "PostgreSQL connection strings are retired; supply an ADO/ODBC "
+            "SQL Server connection string (Server=tcp:host,1433;Database=...)"
+        )
+    keys = set()
     for seg in raw.split(";"):
         seg = seg.strip()
         if not seg or "=" not in seg:
             continue
-        key, val = seg.split("=", 1)
-        libpq = mapping.get(key.strip().lower())
-        if libpq:
-            v = val.strip()
-            if libpq == "sslmode":
-                v = v.lower()  # "Require" -> "require"
-            parts[libpq] = v
-    if "host" not in parts or "dbname" not in parts:
-        raise ValueError("connection string missing Host/Database")
-    return " ".join(f"{k}={v}" for k, v in parts.items())
+        key, _, _ = seg.partition("=")
+        keys.add(key.strip().lower())
+    if not ({"server", "data source"} & keys):
+        raise ValueError("connection string missing Server")
+    if "database" not in keys:
+        raise ValueError("connection string missing Database")
+    return raw
 
 
 def resolve_connection_string() -> str:
     for env in (
-        "VECTORMESH_PG_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-        "PG_CONNECTION_STRING",
+        "VECTORMESH_SQL_CONNECTION_STRING",
+        "KORENET_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
         "DATABASE_URL",
     ):
         val = os.getenv(env)
         if val:
             return parse_connection_string(val)
     raise ValueError(
-        "no connection string in VECTORMESH_PG_CONNECTION_STRING / "
-        "POSTGRES_CONNECTION_STRING / PG_CONNECTION_STRING / DATABASE_URL"
+        "no connection string in VECTORMESH_SQL_CONNECTION_STRING / "
+        "KORENET_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING / DATABASE_URL"
     )
 
 
@@ -191,10 +178,7 @@ class EmbeddingProvider:
                 api_version=self._api_version,
             )
         else:
-            from azure.identity import (
-                DefaultAzureCredential,
-                get_bearer_token_provider,
-            )
+            from azure.identity import DefaultAzureCredential, get_bearer_token_provider
 
             token_provider = get_bearer_token_provider(
                 DefaultAzureCredential(),
@@ -365,20 +349,23 @@ def run(args: argparse.Namespace) -> int:
         )
         return 0
 
-    import psycopg2  # local import so dry-run/tests don't need the driver
+    repo_scripts = Path(__file__).resolve().parents[2] / "Scripts"
+    sys.path.insert(0, str(repo_scripts))
+    from _sql_env import connect  # local import so dry-run/tests don't need the driver
 
-    conn = psycopg2.connect(resolve_connection_string())
+    conn = connect(resolve_connection_string())
     written = 0
     try:
         conn.autocommit = False
         upsert = (
-            f'INSERT INTO "{schema}"."{table}" '
-            f'("{id_col}", "{content_col}", "{emb_col}", metadata, updated_at) '
-            f"VALUES (%s, %s, %s::vector, %s::jsonb, now()) "
-            f'ON CONFLICT ("{id_col}") DO UPDATE SET '
-            f'"{content_col}" = EXCLUDED."{content_col}", '
-            f'"{emb_col}" = EXCLUDED."{emb_col}", '
-            f"metadata = EXCLUDED.metadata, updated_at = now()"
+            f"UPDATE [{schema}].[{table}] SET "
+            f"[{content_col}] = ?, [{emb_col}] = ?, "
+            f"metadata = ?, updated_at = sysutcdatetime() "
+            f"WHERE [{id_col}] = ?;"
+            f"IF @@ROWCOUNT = 0 "
+            f"INSERT INTO [{schema}].[{table}] "
+            f"([{id_col}], [{content_col}], [{emb_col}], metadata, created_at, updated_at) "
+            f"VALUES (?, ?, ?, ?, sysutcdatetime(), sysutcdatetime())"
         )
         with conn.cursor() as cur:
             for row_id, content, meta in rows:
@@ -391,9 +378,20 @@ def run(args: argparse.Namespace) -> int:
                     "backfill": "vectormesh-brain",
                     "correlationId": correlation_id,
                 }
+                vec_lit = vector_literal(vec)
+                meta_json = json.dumps(meta)
                 cur.execute(
                     upsert,
-                    (row_id, content, vector_literal(vec), json.dumps(meta)),
+                    (
+                        content,
+                        vec_lit,
+                        meta_json,
+                        row_id,
+                        row_id,
+                        content,
+                        vec_lit,
+                        meta_json,
+                    ),
                 )
                 written += 1
                 if written % 50 == 0:

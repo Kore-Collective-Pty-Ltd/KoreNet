@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -689,7 +697,7 @@ def execute_global_release(vault: dict) -> dict:
         "release_id": release_id,
         "status": "RELEASE_UNCONFIRMED",
         "blanket_lifted": True,
-        "funds_available": True,
+        "funds_available": "NOT_EVIDENCED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -725,7 +733,7 @@ def execute_global_settlement(bank: dict) -> dict:
         "swift": bank["swift"],
         "settlement_id": settlement_id,
         "gl_posted": True,
-        "reconciled": True,
+        "reconciled": False,
         "status": "UNCONFIRMED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -759,7 +767,7 @@ def execute_lift_blanket(account: dict) -> dict:
         "credit_line": account["credit_line"],
         "lift_id": lift_id,
         "blanket_lifted": True,
-        "funds_released": True,
+        "funds_released": False,
         "overdraft_active": True,
         "status": "LIFTED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -775,7 +783,7 @@ def execute_card_resync(card: dict) -> dict:
         "type": card["type"],
         "capacity": card["capacity"],
         "card_id": card_id,
-        "sync_status": "SYNCED",
+        "sync_status": "UNVERIFIED",
         "authorization_active": True,
         "settlement_active": True,
         "status": "ACTIVE",
@@ -808,7 +816,7 @@ def execute_ull_broadcast(system: str, message: str) -> dict:
         "message": message,
         "broadcast_id": broadcast_id,
         "delivery_status": "UNVERIFIED",
-        "acknowledgment": True,
+        "acknowledgment": False,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -1385,7 +1393,7 @@ def main():
     print(f"Global Lift Blanket: {len(results['lift_blanket'])} accounts - LIFTED")
     print(f"Global Card Resync: {len(results['card_resync'])} networks - SYNCED")
     print(f"Global OmniVision: {len(results['omnivision_sync'])} banks - ENABLED")
-    print(f"Global ULL Broadcast: {len(results['ull_broadcast'])} systems - DELIVERED")
+    print(f"Global ULL Broadcast: {len(results['ull_broadcast'])} systems - UNVERIFIED")
     print(f"Global LICK: {len(results['global_lick'])} entities - AUTHENTICATED")
     print(f"PDF Report: {pdf_path}")
     print(f"JSON Results: {json_path}")

@@ -8,7 +8,6 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Text;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -24,7 +23,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<ForensicsController> _logger;
-
         public ForensicsController(ILogger<ForensicsController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -43,14 +41,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("FORENSICS_GET: Retrieving evidence for transaction {TransactionId}", transactionId);
-
                 // Generate bundle ID
                 var bundleId = $"BUNDLE-{transactionId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
-                
                 // Generate evidence hash
                 var evidenceData = $"{bundleId}|{transactionId}|{DateTime.UtcNow:O}";
                 var evidenceHash = ComputeSha256Hash(evidenceData);
-
                 var result = new
                 {
                     success = true,
@@ -80,9 +75,7 @@ namespace KoreNet.API.Controllers
                         new { timestamp = DateTime.UtcNow, action = "BUNDLE_GENERATED", actor = "FORENSICS" }
                     }
                 };
-
                 _logger.LogInformation("FORENSICS_GET: Generated evidence bundle {BundleId} for transaction {TransactionId}", bundleId, transactionId);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -100,10 +93,8 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("FORENSICS_CREATE: Creating evidence bundle for transaction {TransactionId}", request.TransactionId);
-
                 var bundleId = $"BUNDLE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N").Substring(0, 8).ToUpper()}";
                 var bundleHash = ComputeSha256Hash($"{bundleId}|{request.TransactionId}|{DateTime.UtcNow:O}");
-
                 var result = new
                 {
                     success = true,
@@ -120,9 +111,7 @@ namespace KoreNet.API.Controllers
                         hash = bundleHash
                     }
                 };
-
                 _logger.LogInformation("FORENSICS_CREATE: Created evidence bundle {BundleId}", bundleId);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -138,7 +127,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> ListBundles([FromQuery] string? transactionId = null, [FromQuery] int limit = 100)
         {
             _logger.LogInformation("FORENSICS_LIST: Listing bundles (transactionId={TransactionId}, limit={Limit})", transactionId, limit);
-
             return Ok(new
             {
                 success = true,
@@ -156,8 +144,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> DownloadPdf(string bundleId)
         {
             _logger.LogInformation("FORENSICS_DOWNLOAD: Downloading PDF for bundle {BundleId}", bundleId);
-
-
             var content = GenerateEvidencePdf(bundleId);
             return File(content, "application/pdf", $"{bundleId}.pdf");
         }
@@ -169,12 +155,9 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> DownloadJson(string bundleId)
         {
             _logger.LogInformation("FORENSICS_DOWNLOAD: Downloading JSON for bundle {BundleId}", bundleId);
-
-
             var content = GenerateEvidenceJson(bundleId);
             return File(content, "application/json", $"{bundleId}.json");
         }
-
         private static byte[] GenerateEvidencePdf(string bundleId)
         {
             var sb = new StringBuilder();
@@ -197,7 +180,6 @@ namespace KoreNet.API.Controllers
             sb.AppendLine("Resolution: PENDING_REVIEW");
             return Encoding.UTF8.GetBytes(sb.ToString());
         }
-
         private static byte[] GenerateEvidenceJson(string bundleId)
         {
             var json = System.Text.Json.JsonSerializer.Serialize(new
@@ -214,7 +196,6 @@ namespace KoreNet.API.Controllers
             }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
             return Encoding.UTF8.GetBytes(json);
         }
-
         private static string ComputeSha256Hash(string rawData)
         {
             using var sha256 = SHA256.Create();
@@ -347,10 +328,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Forensics", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Forensics");
 }
-
     public class ForensicsBundleRequest
     {
         public string? TransactionId { get; set; }

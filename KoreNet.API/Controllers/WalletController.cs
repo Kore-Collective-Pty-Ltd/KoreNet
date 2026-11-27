@@ -13,6 +13,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("wallets")]
+    [Authorize]
     public partial class WalletController : ControllerBase
     {
     private readonly ILogger<WalletController> _logger;

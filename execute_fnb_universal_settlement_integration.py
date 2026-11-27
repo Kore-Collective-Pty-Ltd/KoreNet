@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 FNB Universal Settlement Integration
 Comprehensive integration of First National Bank with all universal settlement components:
@@ -456,7 +468,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "currency": self.fnb_config["currency"],
             "hashVerification": True,
             "ullIntegration": True,
-            "sarbCompliance": True,
+            "sarbCompliance": False,
             "t0Settlement": True,
         }
 
@@ -486,7 +498,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "reconciliation_id": f"RECON-FNB-{uuid.uuid4().hex[:8].upper()}",
             "hash_verification": {
                 "transaction_hash": transaction_hash,
-                "verification_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
                 "hash_algorithm": "SHA256",
             },
             "reconciliation_summary": {
@@ -497,7 +509,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
                 "variance": 0.0,
             },
             "ull_integration": "COMPLETED",
-            "sarb_compliance": "VERIFIED",
+            "sarb_compliance": "UNVERIFIED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -637,8 +649,8 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "status": "completed" if success else "failed",
             "bank_final_id": f"FINAL-FNB-{uuid.uuid4().hex[:8].upper()}",
             "finality_status": "UNCONFIRMED_NOT_EVIDENCED",
-            "irrevocable": True,
-            "settlement_complete": True,
+            "irrevocable": False,
+            "settlement_complete": False,
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -724,7 +736,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "update_id": f"UPDATE-FNB-{uuid.uuid4().hex[:8].upper()}",
             "apps_updated": ["KoreNetMobile", "KoreNetWeb", "KoreNetAPI"],
             "balance_visible": True,
-            "funds_spendable": True,
+            "funds_spendable": "NOT_EVIDENCED",
             "timestamp": self.timestamp.isoformat(),
         }
 

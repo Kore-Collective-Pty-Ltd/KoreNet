@@ -10,7 +10,6 @@ using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Models;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Audit;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -30,7 +29,6 @@ namespace KoreNet.API.Controllers
         private readonly IOmegaUltraVisibilityService _visibilityService;
         private readonly IUniversalVisibilityService _universalVisibilityService;
         private readonly IAuditTrail _auditTrail;
-
         public CelestialController(
             ILogger<CelestialController> logger,
             ICelestialLayerService celestialService,
@@ -59,14 +57,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("CELESTIAL.PRIME.INFINITY+++: Initiating global authority layer");
-
                 await _auditTrail.LogAsync("CelestialPrimeInfinityStarted", new
                 {
                     request.RequestedBy,
                     request.Authority,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Step 1: Initialize Celestial Layer with full alignment
                 var initResult = await _celestialService.InitializeCelestialLayerAsync(new CelestialInitRequest
                 {
@@ -76,7 +72,6 @@ namespace KoreNet.API.Controllers
                     AlignNostroMap = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.PRIME.INFINITY+++"
                 }, ct);
-
                 // Step 2: Activate Omega-Celestial with posting authority and visibility sync
                 var primeResult = await _celestialService.ActivateOmegaCelestialAsync(new CelestialPrimeRequest
                 {
@@ -84,7 +79,6 @@ namespace KoreNet.API.Controllers
                     EnforceVisibilitySync = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.PRIME.INFINITY+++"
                 }, ct);
-
                 // Step 3: Engage Celestial Totality for full scope coverage
                 var totalityResult = await _celestialService.EngageCelestialTotalityAsync(new CelestialTotalityRequest
                 {
@@ -96,7 +90,6 @@ namespace KoreNet.API.Controllers
                     EnableCorrectMasking = request.DissolveAll,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.PRIME.INFINITY+++"
                 }, ct);
-
                 var response = new CelestialPrimeInfinityResponse
                 {
                     Success = initResult.Success && primeResult.Success && totalityResult.Success,
@@ -116,7 +109,6 @@ namespace KoreNet.API.Controllers
                     Output = "Celestial Prime Infinity+++ engaged.",
                     ExecutedAt = DateTime.UtcNow
                 };
-
                 await _auditTrail.LogAsync("CelestialPrimeInfinityCompleted", new
                 {
                     response.Success,
@@ -125,9 +117,7 @@ namespace KoreNet.API.Controllers
                     response.TotalityId,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("CELESTIAL.PRIME.INFINITY+++: {Output}", response.Output);
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -148,14 +138,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("CELESTIAL.SYNC.INFINITY+++: Executing sync operations");
-
                 await _auditTrail.LogAsync("CelestialSyncInfinityStarted", new
                 {
                     request.RequestedBy,
                     request.Scope,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Execute Celestial Sync with full operations
                 var syncResult = await _celestialService.ExecuteCelestialSyncAsync(new CelestialSyncRequest
                 {
@@ -165,7 +153,6 @@ namespace KoreNet.API.Controllers
                     RepairVisibility = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.SYNC.INFINITY+++"
                 }, ct);
-
                 // Run Omega Ultra visibility sweep
                 var visibilityReport = await _visibilityService.RunVisibilitySweepAsync(new OmegaUltraVisibilityRequest
                 {
@@ -173,7 +160,6 @@ namespace KoreNet.API.Controllers
                     CorrelationId = syncResult.SyncId,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.SYNC.INFINITY+++"
                 }, ct);
-
                 var response = new CelestialSyncInfinityResponse
                 {
                     Success = syncResult.Success,
@@ -187,16 +173,13 @@ namespace KoreNet.API.Controllers
                     OutputFile = syncResult.OutputFile,
                     ExecutedAt = DateTime.UtcNow
                 };
-
                 await _auditTrail.LogAsync("CelestialSyncInfinityCompleted", new
                 {
                     response.Success,
                     response.SyncId,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("CELESTIAL.SYNC.INFINITY+++: Completed. Output: {OutputFile}", response.OutputFile);
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -218,13 +201,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("CELESTIAL.NOSTRO.DOMINUS+++: Executing nostro operations");
-
                 await _auditTrail.LogAsync("CelestialNostroDominusStarted", new
                 {
                     request.RequestedBy,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Execute Celestial Unmask for nostro scanning
                 var unmaskResult = await _celestialService.ExecuteCelestialUnmaskAsync(new CelestialUnmaskRequest
                 {
@@ -235,7 +216,6 @@ namespace KoreNet.API.Controllers
                     RepairPostingToCustomerLedger = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.NOSTRO.DOMINUS+++"
                 }, ct);
-
                 // Execute Celestial Nostro operations
                 var nostroResult = await _celestialService.ExecuteCelestialNostroAsync(new CelestialNostroRequest
                 {
@@ -246,7 +226,6 @@ namespace KoreNet.API.Controllers
                     EnforceVisibility = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.NOSTRO.DOMINUS+++"
                 }, ct);
-
                 var response = new CelestialNostroDominusResponse
                 {
                     Success = unmaskResult.Success && nostroResult.Success,
@@ -264,7 +243,6 @@ namespace KoreNet.API.Controllers
                     LickUniversalSignature = nostroResult.LickUniversalSignature?.Signature,
                     ExecutedAt = DateTime.UtcNow
                 };
-
                 await _auditTrail.LogAsync("CelestialNostroDominusCompleted", new
                 {
                     response.Success,
@@ -272,9 +250,7 @@ namespace KoreNet.API.Controllers
                     response.NostroId,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("CELESTIAL.NOSTRO.DOMINUS+++: Completed successfully");
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -296,14 +272,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("CELESTIAL.MOBILISE.DOMINION+++: Executing mobilisation operations");
-
                 await _auditTrail.LogAsync("CelestialMobiliseDominionStarted", new
                 {
                     request.RequestedBy,
                     request.SourceVaults,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Execute Celestial Mobilise
                 var mobiliseResult = await _celestialService.ExecuteCelestialMobiliseAsync(new CelestialMobiliseRequest
                 {
@@ -315,7 +289,6 @@ namespace KoreNet.API.Controllers
                     SettleImmediate = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.MOBILISE.DOMINION+++"
                 }, ct);
-
                 var response = new CelestialMobiliseDominionResponse
                 {
                     Success = mobiliseResult.Success,
@@ -327,7 +300,6 @@ namespace KoreNet.API.Controllers
                     OutputFile = "vault_mobilisation_certificate.pdf",
                     ExecutedAt = DateTime.UtcNow
                 };
-
                 await _auditTrail.LogAsync("CelestialMobiliseDominionCompleted", new
                 {
                     response.Success,
@@ -335,9 +307,7 @@ namespace KoreNet.API.Controllers
                     totalMobilised = mobiliseResult.MobilisationSources?.Count ?? 0,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("CELESTIAL.MOBILISE.DOMINION+++: Completed. Output: {OutputFile}", response.OutputFile);
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -358,14 +328,12 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("CELESTIAL.POST.INFINITY++: Executing posting operations");
-
                 await _auditTrail.LogAsync("CelestialPostInfinityStarted", new
                 {
                     request.RequestedBy,
                     request.EnforcePosting,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Execute Celestial Post
                 var postResult = await _celestialService.ExecuteCelestialPostAsync(new CelestialPostRequest
                 {
@@ -376,7 +344,6 @@ namespace KoreNet.API.Controllers
                     NotifyBankOfficer = request.NotifyBankOfficer ?? true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.POST.INFINITY++"
                 }, ct);
-
                 var response = new CelestialPostInfinityResponse
                 {
                     Success = postResult.Success,
@@ -389,16 +356,13 @@ namespace KoreNet.API.Controllers
                     LickStandardSignature = postResult.LickStandardSignature?.Signature,
                     ExecutedAt = DateTime.UtcNow
                 };
-
                 await _auditTrail.LogAsync("CelestialPostInfinityCompleted", new
                 {
                     response.Success,
                     response.PostId,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("CELESTIAL.POST.INFINITY++: Completed successfully");
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -420,13 +384,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("CELESTIAL.DISSOLVE.INFINITY++: Executing dissolution operations");
-
                 await _auditTrail.LogAsync("CelestialDissolveInfinityStarted", new
                 {
                     request.RequestedBy,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Execute Celestial Dissolve
                 var dissolveResult = await _celestialService.ExecuteCelestialDissolveAsync(new CelestialDissolveRequest
                 {
@@ -436,7 +398,6 @@ namespace KoreNet.API.Controllers
                     ReconstituteCustomerLedger = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DISSOLVE.INFINITY++"
                 }, ct);
-
                 var response = new CelestialDissolveInfinityResponse
                 {
                     Success = dissolveResult.Success,
@@ -449,16 +410,13 @@ namespace KoreNet.API.Controllers
                     OutputFile = dissolveResult.OutputFile,
                     ExecutedAt = DateTime.UtcNow
                 };
-
                 await _auditTrail.LogAsync("CelestialDissolveInfinityCompleted", new
                 {
                     response.Success,
                     response.DissolveId,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("CELESTIAL.DISSOLVE.INFINITY++: Completed. Output: {OutputFile}", response.OutputFile);
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -480,20 +438,17 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("SENTINEL.GODMODE.INFINITY+++: Activating autonomous correction");
-
                 await _auditTrail.LogAsync("SentinelGodmodeStarted", new
                 {
                     request.RequestedBy,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Execute all CELESTIAL operations in sequence for full system correction
                 var results = new SentinelGodmodeResponse
                 {
                     GodmodeId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     StartedAt = DateTime.UtcNow
                 };
-
                 // 1. Prime Infinity
                 var primeResult = await _celestialService.ActivateOmegaCelestialAsync(new CelestialPrimeRequest
                 {
@@ -502,7 +457,6 @@ namespace KoreNet.API.Controllers
                     RequestedBy = "SENTINEL.GODMODE.INFINITY+++"
                 }, ct);
                 results.PrimeResult = primeResult;
-
                 // 2. Sync Infinity
                 var syncResult = await _celestialService.ExecuteCelestialSyncAsync(new CelestialSyncRequest
                 {
@@ -513,7 +467,6 @@ namespace KoreNet.API.Controllers
                     RequestedBy = "SENTINEL.GODMODE.INFINITY+++"
                 }, ct);
                 results.SyncResult = syncResult;
-
                 // 3. Unmask all
                 var unmaskResult = await _celestialService.ExecuteCelestialUnmaskAsync(new CelestialUnmaskRequest
                 {
@@ -525,7 +478,6 @@ namespace KoreNet.API.Controllers
                     RequestedBy = "SENTINEL.GODMODE.INFINITY+++"
                 }, ct);
                 results.UnmaskResult = unmaskResult;
-
                 // 4. Post enforcement
                 var postResult = await _celestialService.ExecuteCelestialPostAsync(new CelestialPostRequest
                 {
@@ -537,7 +489,6 @@ namespace KoreNet.API.Controllers
                     RequestedBy = "SENTINEL.GODMODE.INFINITY+++"
                 }, ct);
                 results.PostResult = postResult;
-
                 // 5. Mobilise
                 var mobiliseResult = await _celestialService.ExecuteCelestialMobiliseAsync(new CelestialMobiliseRequest
                 {
@@ -550,7 +501,6 @@ namespace KoreNet.API.Controllers
                     RequestedBy = "SENTINEL.GODMODE.INFINITY+++"
                 }, ct);
                 results.MobiliseResult = mobiliseResult;
-
                 // 6. Dissolve and reconstitute
                 var dissolveResult = await _celestialService.ExecuteCelestialDissolveAsync(new CelestialDissolveRequest
                 {
@@ -561,13 +511,11 @@ namespace KoreNet.API.Controllers
                     RequestedBy = "SENTINEL.GODMODE.INFINITY+++"
                 }, ct);
                 results.DissolveResult = dissolveResult;
-
                 results.Success = primeResult.Success && syncResult.Success && unmaskResult.Success &&
                                   postResult.Success && mobiliseResult.Success && dissolveResult.Success;
                 results.CompletedAt = DateTime.UtcNow;
                 results.Duration = results.CompletedAt - results.StartedAt;
                 results.Output = "System fully corrected under Infinity+++ authority.";
-
                 await _auditTrail.LogAsync("SentinelGodmodeCompleted", new
                 {
                     results.GodmodeId,
@@ -575,9 +523,7 @@ namespace KoreNet.API.Controllers
                     results.Duration,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("SENTINEL.GODMODE.INFINITY+++: {Output}", results.Output);
-
                 return Ok(results);
             }
             catch (Exception ex)
@@ -598,22 +544,18 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("CELESTIAL.DEPLOY.INFINITY+++: Deploying across entire KoreNet ecosystem");
-
-
                 await _auditTrail.LogAsync("CelestialDeployInfinityStarted", new
                 {
                     deploymentId,
                     request.RequestedBy,
                     timestamp = DateTime.UtcNow
                 });
-
                 var response = new CelestialDeployInfinityResponse
                 {
                     DeploymentId = deploymentId,
                     StartedAt = DateTime.UtcNow,
                     Phases = new List<CelestialDeploymentPhase>()
                 };
-
                 // Phase 1: CELESTIAL.PRIME.INFINITY+++
                 _logger.LogInformation("Phase 1: CELESTIAL.PRIME.INFINITY+++");
                 var initResult = await _celestialService.InitializeCelestialLayerAsync(new CelestialInitRequest
@@ -624,14 +566,12 @@ namespace KoreNet.API.Controllers
                     AlignNostroMap = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 var primeResult = await _celestialService.ActivateOmegaCelestialAsync(new CelestialPrimeRequest
                 {
                     EnforcePostingAuthority = true,
                     EnforceVisibilitySync = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 response.Phases.Add(new CelestialDeploymentPhase
                 {
                     PhaseNumber = 1,
@@ -640,7 +580,6 @@ namespace KoreNet.API.Controllers
                     OperationIds = new List<string> { initResult.InitId, primeResult.PrimeId },
                     CompletedAt = DateTime.UtcNow
                 });
-
                 // Phase 2: CELESTIAL.SYNC.INFINITY+++
                 _logger.LogInformation("Phase 2: CELESTIAL.SYNC.INFINITY+++");
                 var syncResult = await _celestialService.ExecuteCelestialSyncAsync(new CelestialSyncRequest
@@ -651,7 +590,6 @@ namespace KoreNet.API.Controllers
                     RepairVisibility = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 response.Phases.Add(new CelestialDeploymentPhase
                 {
                     PhaseNumber = 2,
@@ -660,7 +598,6 @@ namespace KoreNet.API.Controllers
                     OperationIds = new List<string> { syncResult.SyncId },
                     CompletedAt = DateTime.UtcNow
                 });
-
                 // Phase 3: CELESTIAL.NOSTRO.DOMINUS+++
                 _logger.LogInformation("Phase 3: CELESTIAL.NOSTRO.DOMINUS+++");
                 var unmaskResult = await _celestialService.ExecuteCelestialUnmaskAsync(new CelestialUnmaskRequest
@@ -672,7 +609,6 @@ namespace KoreNet.API.Controllers
                     RepairPostingToCustomerLedger = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 var nostroResult = await _celestialService.ExecuteCelestialNostroAsync(new CelestialNostroRequest
                 {
                     TraceIncomingCredits = true,
@@ -682,7 +618,6 @@ namespace KoreNet.API.Controllers
                     EnforceVisibility = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 response.Phases.Add(new CelestialDeploymentPhase
                 {
                     PhaseNumber = 3,
@@ -691,7 +626,6 @@ namespace KoreNet.API.Controllers
                     OperationIds = new List<string> { unmaskResult.UnmaskId, nostroResult.NostroId },
                     CompletedAt = DateTime.UtcNow
                 });
-
                 // Phase 4: CELESTIAL.MOBILISE.DOMINION+++
                 _logger.LogInformation("Phase 4: CELESTIAL.MOBILISE.DOMINION+++");
                 var mobiliseResult = await _celestialService.ExecuteCelestialMobiliseAsync(new CelestialMobiliseRequest
@@ -704,7 +638,6 @@ namespace KoreNet.API.Controllers
                     SettleImmediate = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 response.Phases.Add(new CelestialDeploymentPhase
                 {
                     PhaseNumber = 4,
@@ -713,7 +646,6 @@ namespace KoreNet.API.Controllers
                     OperationIds = new List<string> { mobiliseResult.MobiliseId },
                     CompletedAt = DateTime.UtcNow
                 });
-
                 // Phase 5: CELESTIAL.POST.INFINITY++
                 _logger.LogInformation("Phase 5: CELESTIAL.POST.INFINITY++");
                 var postResult = await _celestialService.ExecuteCelestialPostAsync(new CelestialPostRequest
@@ -725,7 +657,6 @@ namespace KoreNet.API.Controllers
                     NotifyBankOfficer = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 response.Phases.Add(new CelestialDeploymentPhase
                 {
                     PhaseNumber = 5,
@@ -734,7 +665,6 @@ namespace KoreNet.API.Controllers
                     OperationIds = new List<string> { postResult.PostId },
                     CompletedAt = DateTime.UtcNow
                 });
-
                 // Phase 6: CELESTIAL.DISSOLVE.INFINITY++
                 _logger.LogInformation("Phase 6: CELESTIAL.DISSOLVE.INFINITY++");
                 var dissolveResult = await _celestialService.ExecuteCelestialDissolveAsync(new CelestialDissolveRequest
@@ -745,7 +675,6 @@ namespace KoreNet.API.Controllers
                     ReconstituteCustomerLedger = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 response.Phases.Add(new CelestialDeploymentPhase
                 {
                     PhaseNumber = 6,
@@ -754,7 +683,6 @@ namespace KoreNet.API.Controllers
                     OperationIds = new List<string> { dissolveResult.DissolveId },
                     CompletedAt = DateTime.UtcNow
                 });
-
                 // Phase 7: SENTINEL.GODMODE.INFINITY+++
                 _logger.LogInformation("Phase 7: SENTINEL.GODMODE.INFINITY+++");
                 var totalityResult = await _celestialService.EngageCelestialTotalityAsync(new CelestialTotalityRequest
@@ -767,7 +695,6 @@ namespace KoreNet.API.Controllers
                     EnableCorrectMasking = true,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 response.Phases.Add(new CelestialDeploymentPhase
                 {
                     PhaseNumber = 7,
@@ -776,7 +703,6 @@ namespace KoreNet.API.Controllers
                     OperationIds = new List<string> { totalityResult.TotalityId },
                     CompletedAt = DateTime.UtcNow
                 });
-
                 // Generate visibility report
                 var visibilityReport = await _visibilityService.RunFinalVisibilitySweepAsync(new OmegaUltraVisibilityRequest
                 {
@@ -784,7 +710,6 @@ namespace KoreNet.API.Controllers
                     CorrelationId = deploymentId,
                     RequestedBy = request.RequestedBy ?? "CELESTIAL.DEPLOY.INFINITY+++"
                 }, ct);
-
                 response.Success = response.Phases.TrueForAll(p => p.Success);
                 response.CompletedAt = DateTime.UtcNow;
                 response.Duration = response.CompletedAt - response.StartedAt;
@@ -803,7 +728,6 @@ namespace KoreNet.API.Controllers
                     ["LICK.OmegaCelestial"] = totalityResult.LickTotalitySignature?.Signature ?? "",
                     ["LICK.SovereignPrime+++"] = mobiliseResult.LickSovereignSignature?.Signature ?? ""
                 };
-
                 await _auditTrail.LogAsync("CelestialDeployInfinityCompleted", new
                 {
                     response.DeploymentId,
@@ -812,9 +736,7 @@ namespace KoreNet.API.Controllers
                     phasesCompleted = response.Phases.Count,
                     timestamp = DateTime.UtcNow
                 });
-
                 _logger.LogInformation("CELESTIAL.DEPLOY.INFINITY+++: Deployment completed. Success: {Success}", response.Success);
-
                 return Ok(response);
             }
             catch (Exception ex)
@@ -873,7 +795,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Celestial", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Celestial");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -963,11 +885,8 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     #region Request/Response Models
-
     public class CelestialPrimeInfinityRequest
     {
         public string? RequestedBy { get; set; }
@@ -976,7 +895,6 @@ namespace KoreNet.API.Controllers
         public bool DissolveAll { get; set; } = true;
         public bool ReconstituteAll { get; set; } = true;
     }
-
     public class CelestialPrimeInfinityResponse
     {
         public bool Success { get; set; }
@@ -991,13 +909,11 @@ namespace KoreNet.API.Controllers
         public string Output { get; set; } = string.Empty;
         public DateTime ExecutedAt { get; set; }
     }
-
     public class CelestialSyncInfinityRequest
     {
         public string? RequestedBy { get; set; }
         public List<string>? Scope { get; set; }
     }
-
     public class CelestialSyncInfinityResponse
     {
         public bool Success { get; set; }
@@ -1011,12 +927,10 @@ namespace KoreNet.API.Controllers
         public string? OutputFile { get; set; }
         public DateTime ExecutedAt { get; set; }
     }
-
     public class CelestialNostroDominusRequest
     {
         public string? RequestedBy { get; set; }
     }
-
     public class CelestialNostroDominusResponse
     {
         public bool Success { get; set; }
@@ -1034,13 +948,11 @@ namespace KoreNet.API.Controllers
         public string? LickUniversalSignature { get; set; }
         public DateTime ExecutedAt { get; set; }
     }
-
     public class CelestialMobiliseDominionRequest
     {
         public string? RequestedBy { get; set; }
         public List<string>? SourceVaults { get; set; }
     }
-
     public class CelestialMobiliseDominionResponse
     {
         public bool Success { get; set; }
@@ -1052,14 +964,12 @@ namespace KoreNet.API.Controllers
         public string? OutputFile { get; set; }
         public DateTime ExecutedAt { get; set; }
     }
-
     public class CelestialPostInfinityRequest
     {
         public string? RequestedBy { get; set; }
         public bool? EnforcePosting { get; set; }
         public bool? NotifyBankOfficer { get; set; }
     }
-
     public class CelestialPostInfinityResponse
     {
         public bool Success { get; set; }
@@ -1072,12 +982,10 @@ namespace KoreNet.API.Controllers
         public string? LickStandardSignature { get; set; }
         public DateTime ExecutedAt { get; set; }
     }
-
     public class CelestialDissolveInfinityRequest
     {
         public string? RequestedBy { get; set; }
     }
-
     public class CelestialDissolveInfinityResponse
     {
         public bool Success { get; set; }
@@ -1090,12 +998,10 @@ namespace KoreNet.API.Controllers
         public string? OutputFile { get; set; }
         public DateTime ExecutedAt { get; set; }
     }
-
     public class SentinelGodmodeRequest
     {
         public string? RequestedBy { get; set; }
     }
-
     public class SentinelGodmodeResponse
     {
         public string GodmodeId { get; set; } = string.Empty;
@@ -1111,12 +1017,10 @@ namespace KoreNet.API.Controllers
         public CelestialDissolveResult? DissolveResult { get; set; }
         public string Output { get; set; } = string.Empty;
     }
-
     public class CelestialDeployInfinityRequest
     {
         public string? RequestedBy { get; set; }
     }
-
     public class CelestialDeployInfinityResponse
     {
         public string DeploymentId { get; set; } = string.Empty;
@@ -1129,7 +1033,6 @@ namespace KoreNet.API.Controllers
         public List<string> OutputFiles { get; set; } = new();
         public Dictionary<string, string> LickSignatures { get; set; } = new();
     }
-
     public class CelestialDeploymentPhase
     {
         public int PhaseNumber { get; set; }

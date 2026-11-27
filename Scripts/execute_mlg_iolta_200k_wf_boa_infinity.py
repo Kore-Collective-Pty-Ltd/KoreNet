@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 """
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  KORENET MLG IOLTA TRANSFER ORCHESTRATOR                                     ║
@@ -502,12 +506,12 @@ def _build_ach_payload(leg: int, beneficiary: Dict[str, Any],
             "remittanceInfo": beneficiary["remittance"],
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "iotlaAccountVerified": True,
-            "trustAccountProtection": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "iotlaAccountVerified": False,
+            "trustAccountProtection": False,
         },
         "infinityFunds": {
             "enabled": True,
@@ -524,7 +528,7 @@ def _build_ach_payload(leg: int, beneficiary: Dict[str, Any],
             "uvVariants": UV_VARIANTS,
         },
         "humanGate": {
-            "passed": True,
+            "passed": bool(gate),
             "acknowledgedBy": gate.acknowledged_by,
             "timestamp": gate.timestamp,
             "method": gate.method,
@@ -538,8 +542,8 @@ def _build_ach_payload(leg: int, beneficiary: Dict[str, Any],
         "postSettlementMonitoring": {
             "enabled": True,
             "durationHours": 48,
-            "eventBusNotification": True,
-            "teamsNotification": True,
+            "eventBusNotification": False,
+            "teamsNotification": False,
             "monitorUetr": True,
         },
         "documentRetrieval": {

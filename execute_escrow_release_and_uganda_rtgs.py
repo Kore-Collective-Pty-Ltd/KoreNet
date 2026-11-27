@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute 500K USD escrow release and RTGS transfer to Uganda from #NotOnMyF!@kingContinent (#NOMFC) vault [registered: The 4one7 Movement NPO]
 Complete workflow: Escrow Release → Bank Account Pairing → RTGS Transfer
@@ -611,7 +616,7 @@ def generate_comprehensive_confirmation(
                 "escrow_release_authorized": True,
                 "quantum_postman_processed": True,
                 "swift_compliant": True,
-                "aml_status": "COMPLIANT",
+                "aml_status": "UNVERIFIED",
                 "regulatory_jurisdiction": "International",
                 "authorized_signers": [
                     "Julius Divinigracia",

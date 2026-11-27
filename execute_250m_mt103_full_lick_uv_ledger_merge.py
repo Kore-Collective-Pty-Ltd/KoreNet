@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute 250M USD MT103 SWIFT GPI with Full LICK Authentication
 OmniView UV for visibility on KoreLedger AND CoreLedger
@@ -398,7 +404,7 @@ def generate_lick_signature(payload: dict, lick_type: str) -> dict:
         "domain": config["domain"],
         "expires_at": timestamp.replace(hour=(timestamp.hour + 24) % 24).isoformat(),
         "status": "VALID",
-        "verified": True,
+        "verified": False,
     }
 
 
@@ -559,8 +565,8 @@ def generate_validation_documents() -> List[dict]:
         "document_id": f"UIL-{TRN}-{ts_str}",
         "issuer": SOURCE_ACCOUNT_NAME,
         "instruction": "POST_AND_CREDIT",
-        "irrevocable": True,
-        "effective_immediately": True,
+        "irrevocable": False,
+        "effective_immediately": False,
         "payment": {
             "trn": TRN,
             "uetr": UETR,
@@ -607,8 +613,8 @@ def generate_validation_documents() -> List[dict]:
         "document_type": "KYC_AML_CERTIFICATES",
         "document_id": f"KYC-AML-{TRN}-{ts_str}",
         "entity": SOURCE_ACCOUNT_NAME,
-        "kyc_status": "VERIFIED",
-        "aml_status": "CLEARED",
+        "kyc_status": "UNVERIFIED",
+        "aml_status": "UNVERIFIED",
         "sanctions_screening": {
             "ofac": "NO_MATCH",
             "eu": "NO_MATCH",
@@ -739,7 +745,7 @@ def execute_ledger_operations() -> dict:
             "kore_ledger_entry": kore_ledger_entry["entry_id"],
             "core_ledger_entry": core_ledger_entry["entry_id"],
         },
-        "status": "MERGED",
+        "status": "UNVERIFIED",
         "timestamp": timestamp.isoformat(),
     }
 
@@ -808,7 +814,7 @@ def execute_swift_send() -> dict:
         },
         "receiver": {"swift": BENEFICIARY_SWIFT, "name": BENEFICIARY_BANK},
         "acknowledgment": {
-            "ack_received": True,
+            "ack_received": False,
             "ack_timestamp": timestamp.isoformat(),
             "ack_reference": f"ACK-{UETR[:8]}",
         },

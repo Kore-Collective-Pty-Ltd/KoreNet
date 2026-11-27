@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Create Botswana Central Bank Sovereign Perpetual Vault
 Comprehensive automation script for vault creation, fund transfer from Investec nostro,
@@ -134,11 +140,11 @@ def create_vault_record(vault_id: str, account_number: str) -> Dict[str, Any]:
         "status": "ACTIVE",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "compliance": {
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
-            "ofac_status": "CLEARED",
-            "fica_status": "SUPPLIED_VIA_ULL",
-            "universal_lick": "SIGNED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
+            "ofac_status": "UNVERIFIED",
+            "fica_status": "UNVERIFIED",
+            "universal_lick": "NOT_EVIDENCED",
         },
     }
 
@@ -276,9 +282,9 @@ def execute_investec_transfer(vault_id: str, account_number: str) -> Dict[str, A
             "value_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "risk_classification": "INTERNATIONAL",
             "compliance": {
-                "aml_screening": "PASSED",
-                "sanctions_check": "PASSED",
-                "kyc_verification": "VERIFIED",
+                "aml_screening": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
+                "kyc_verification": "UNVERIFIED",
                 "regulatory_compliance": "PACS.008.001.08",
             },
             "api_response": api_result,

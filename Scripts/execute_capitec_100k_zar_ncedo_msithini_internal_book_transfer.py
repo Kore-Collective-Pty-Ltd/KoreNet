@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Execute R100,000 ZAR Internal Book Transfer - Capitec to Capitec
 ================================================================================
@@ -446,7 +463,7 @@ def build_credit_confirmation(
             "currency": currency,
             "formattedAmount": f"{currency} {amount:,.2f}",
             "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "creditStatus": "CONFIRMED",
+            "creditStatus": "NOT_EVIDENCED",
             "creditTimestamp": timestamp.isoformat(),
         },
         "beneficiaryDetails": {
@@ -472,7 +489,7 @@ def build_credit_confirmation(
             .hexdigest()
             .upper(),
             "variant": "UNIVERSAL",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         },
     }
 
@@ -494,27 +511,27 @@ def build_deep_ledger_trace(
         "traceTimestamp": timestamp.isoformat(),
         "level3": {
             "name": "CORELEDGER_DEBIT_POSTING",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Debit posted to Capitec Business Ops Treasury | {currency} {amount:,.2f}",
+            "details": f"Debit posting UNCONFIRMED | Capitec Business Ops Treasury | {currency} {amount:,.2f}",
             "hash": hashlib.sha256(f"L3-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
         },
         "level4": {
             "name": "INTERNAL_BOOK_SETTLEMENT",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Internal book transfer executed within Capitec Bank | Account: {BENEFICIARY['account_number']}",
+            "details": f"Internal book transfer UNCONFIRMED within Capitec Bank | Account: {BENEFICIARY['account_number']}",
             "hash": hashlib.sha256(f"L4-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
         },
         "level5": {
             "name": "BENEFICIARY_CREDIT_POSTING",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Credit posted to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
+            "details": f"Credit posting UNCONFIRMED to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
             "hash": hashlib.sha256(f"L5-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
@@ -598,7 +615,7 @@ def execute_capitec_api_transfer(
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/INTERNAL/BOOK/TRANSFER",
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "internalBookConfig": {
             "enabled": True,
@@ -609,12 +626,12 @@ def execute_capitec_api_transfer(
             "instantSettlement": True,
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "sarbCompliance": True,
-            "ficaCompliance": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "sarbCompliance": False,
+            "ficaCompliance": False,
         },
         "gbccMonitoring": GBCC_CONFIG,
     }

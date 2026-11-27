@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1000,8 +1001,8 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
         for hub in ULL_BROADCAST_HUBS:
             result = {
                 "hub": hub,
-                "status": "BROADCAST_SENT",
-                "ack_received": True,
+                "status": "NOT_EVIDENCED",
+                "ack_received": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             broadcast_results.append(result)
@@ -1354,7 +1355,7 @@ class ChrisVisser250KZARCapitecOmniFinalMXExecutor:
                 "role": signatory["role"],
                 "signature": signature,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "verified": True,
+                "verified": False,
             }
             logger.info(
                 f"  {signatory['name']} ({signatory['role']}): SIGNED - {signature[:16]}..."

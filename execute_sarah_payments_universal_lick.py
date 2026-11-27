@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Sarah Thompson Emergency Payments - Universal LICK Authentication
 Routes all transfers through KoreNet internal services using LICK authentication
@@ -603,7 +604,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
                     print(f"Response data: {json.dumps(response_data, indent=2)[:500]}")
                     return {
                         "payment_id": payment.get("payment_id", None),
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "http_status": response.status_code,
                         "response": response_data,
                         "endpoint": endpoint,
@@ -612,7 +613,7 @@ def execute_bitcoin_transfer_lick(payment, jwt_token):
                 except:
                     return {
                         "payment_id": payment.get("payment_id", None),
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "http_status": response.status_code,
                         "response": response.text,
                         "endpoint": endpoint,
@@ -687,7 +688,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
                     response_data = response.json()
                     return {
                         "payment_id": payment.get("payment_id", None),
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "http_status": response.status_code,
                         "response": response_data,
                         "endpoint": endpoint,
@@ -696,7 +697,7 @@ def execute_wise_transfer_lick(payment, jwt_token):
                 except:
                     return {
                         "payment_id": payment.get("payment_id", None),
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "http_status": response.status_code,
                         "response": response.text,
                         "endpoint": endpoint,
@@ -777,7 +778,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
                     response_data = response.json()
                     return {
                         "payment_id": payment.get("payment_id", None),
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "http_status": response.status_code,
                         "response": response_data,
                         "endpoint": endpoint,
@@ -786,7 +787,7 @@ def execute_treasury_transfer_lick(payment, jwt_token):
                 except:
                     return {
                         "payment_id": payment.get("payment_id", None),
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "http_status": response.status_code,
                         "response": response.text,
                         "endpoint": endpoint,

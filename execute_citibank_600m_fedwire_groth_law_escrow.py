@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -641,7 +654,7 @@ class CitibankFedwireTransfer:
             "uetr": self.uetr,
             "dispatch_timestamp": self.timestamp.isoformat(),
             "dispatch_channel": "FEDWIRE",
-            "dispatch_status": "DISPATCHED",
+            "dispatch_status": "UNVERIFIED",
             "fedwire_reference": self.imad,
             "audit_log_entry": f"FEDWIRE dispatch initiated for ${self.amount_formatted} USD to {self.beneficiary['account_name']}",
         }
@@ -664,7 +677,7 @@ class CitibankFedwireTransfer:
             ).isoformat(),
             "bank_reference": self.omad,
             "credit_posted": True,
-            "beneficiary_notified": True,
+            "beneficiary_notified": False,
             "timeout_minutes": 120,
             "escalation_triggered": False,
         }
@@ -683,8 +696,8 @@ class CitibankFedwireTransfer:
         release = {
             "release_status": "RELEASE_UNCONFIRMED",
             "release_timestamp": self.timestamp.isoformat(),
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "client_portal_updated": True,
             "release_id": f"REL-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:8].upper()}",
             "final_status": "NOT_EVIDENCED",
@@ -717,7 +730,7 @@ class CitibankFedwireTransfer:
             "timestamp": self.timestamp.isoformat(),
         }
         for target in ull_targets:
-            logger.info(f"  Broadcasting to {target}... DELIVERED")
+            logger.info(f"  Broadcasting to {target}... UNVERIFIED")
         return broadcast_result
 
     def generate_mt103(self) -> str:

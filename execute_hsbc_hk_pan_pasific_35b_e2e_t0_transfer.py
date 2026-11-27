@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute E2E T+0 Transfer: ETRANZUSA (BofA) -> PAN PASIFIC MARITIME CO., LIMITED (HSBC HK)
 
@@ -448,7 +449,7 @@ def execute_lick_operation(
         "operation": operation,
         "operation_id": operation_id,
         "timestamp": timestamp,
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "lick_applied": ["STANDARD", "UNIVERSAL", "SOVEREIGN", "OMEGA-FORCE"],
     }
 

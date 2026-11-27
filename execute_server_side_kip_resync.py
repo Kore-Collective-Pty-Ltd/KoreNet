@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 """
 Server-side KIP resync execution using kubectl/AKS access
 Bypasses broken API infrastructure and executes comprehensive KIP operations
@@ -514,8 +515,8 @@ def execute_server_side_release_workflow():
             "amount": "1000000.00",  # 1M EUR sample
             "currency": "EUR",
             "status": "INSTRUCTION_PREPARED",
-            "spendable_balance": True,
-            "visible_balance": True,
+            "spendable_balance": False,
+            "visible_balance": False,
             "funding_source": "INVESTEC-NOSTRO-MARJORIE-20B",
         }
 

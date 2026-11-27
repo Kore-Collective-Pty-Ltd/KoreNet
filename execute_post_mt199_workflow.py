@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -616,7 +622,7 @@ def execute_final_reconciliation(
         "post_transfer_balance": 1000000000,  # Production post-balance
         "beneficiary_account": payment_data["beneficiary"]["account_number"],
         "beneficiary_balance_increase": payment_data["amount"],
-        "balance_verified": True,
+        "balance_verified": False,
         "verification_timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

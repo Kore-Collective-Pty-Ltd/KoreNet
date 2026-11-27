@@ -1,17 +1,17 @@
 # invisible-force
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-03T01:01:30.595824+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00132 |
+| Module ID | KORE-MOD-00235 |
 | Kind | fleet-agent |
 | Category | platform |
 | Family | unclassified |
 | Path | `.github/agents/invisible-force.agent.md` |
-| Files / size | 1 / 8015 B |
+| Files / size | 1 / 8020 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/invisible-force.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00132` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00235` for the full
 evidence map backing every truth state above.

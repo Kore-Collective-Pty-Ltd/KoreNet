@@ -190,12 +190,14 @@ jobs:
             --set-string image.digest=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
             --set-string bankServer.image.digest=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
             --set-string gateway.image.digest=sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc \
+            --set-string bankAgent.image.digest=sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd \
+            --set-string bankAgent.ingestorSecret=ci-ingestor-webhook \
             --set-string 'serviceAccount.annotations.azure\.workload\.identity/client-id=11111111-1111-4111-8111-111111111111' \
             --set-string bankServer.workloadIdentityClientId=22222222-2222-4222-8222-222222222222 \
             --set-string bankServer.apiTokenSecret=ci-bankserver-token \
             --set-string bankServer.serviceBusNamespaceFqdn=ci-schema-test.servicebus.windows.net \
             --set-string bank.sarbLicense=CI-SCHEMA-TEST-NONPRODUCTION \
-            --set-string database.host=ci-schema-test.postgres.database.azure.com \
+            --set-string database.host=ci-schema-test.database.windows.net \
             --set-string database.username=ci_observer \
             --set-string auth.authority=https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0 \
             --set-string ingress.mtls.clientCaSecret=ci-schema-test-client-ca

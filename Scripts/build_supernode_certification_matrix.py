@@ -23,6 +23,12 @@ _spec = importlib.util.spec_from_file_location(
 )
 registry_validator = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(registry_validator)
+_omega_spec = importlib.util.spec_from_file_location(
+    "build_omega_capability_certification",
+    ROOT / "Scripts" / "build_omega_capability_certification.py",
+)
+omega_certification = importlib.util.module_from_spec(_omega_spec)
+_omega_spec.loader.exec_module(omega_certification)
 
 JSON_OUT = ROOT / "config" / "supernodes" / "certification-matrix.v1.json"
 MD_OUT = ROOT / "docs" / "omegafinal" / "SUPERNODE-CERTIFICATION-MATRIX.md"
@@ -107,7 +113,7 @@ def _uses_memory(node: dict) -> bool:
     return any(caps.get(c, "NONE") != "NONE" for c in ("memoryRead", "memoryWrite"))
 
 
-def evaluate(node: dict) -> dict[str, str]:
+def evaluate(node: dict, omega_uncertified: int = 0) -> dict[str, str]:
     status = node.get("status")
     category = node.get("category")
     institutional = category == "INSTITUTIONAL"
@@ -220,9 +226,107 @@ def evaluate(node: dict) -> dict[str, str]:
         node.get("blockers")
     )
     cells["Omega"] = (
-        PASS if not blocked and all(v == PASS for v in applicable) else FAIL
+        PASS
+        if not blocked and not omega_uncertified and all(v == PASS for v in applicable)
+        else FAIL
     )
     return {d: cells[d] for d in DIMENSIONS}
+
+
+def mqsga_audit_requirement(node: dict, registry: dict) -> dict:
+    """Prepare the 16 gate audit request without issuing an audit verdict.
+
+    A static registry cannot verify a harmonic seal or an independent auditor's
+    permissions. Only the authenticated MQSGA audit store can supply a durable
+    and independently verified outcome. Any absence stays NOT_EVIDENCED.
+    """
+    policy = (registry.get("remediationPolicy") or {}).get("mqsga") or {}
+    gates = policy.get("gates") or []
+    return {
+        "subjectId": node["id"],
+        "status": "NOT_EVIDENCED",
+        "auditId": None,
+        "outcome": None,
+        "auditComplete": False,
+        "sealVerified": False,
+        "independentAuditorVerified": False,
+        "deployedDigestVerified": False,
+        "persistenceVerified": False,
+        "requiredKinds": [
+            policy.get("auditKind"),
+            policy.get("afterDeploymentAuditKind"),
+        ],
+        "requiredGateCount": len(gates),
+        "gateVerdicts": {gate: "NOT_RUN" for gate in gates},
+        "acceptance": (
+            "Verify all 16 gates with independently authenticated source receipts, "
+            "auditor != owner/implementer/signers, durable immutable MQSGA record, "
+            "seal verification and exact deployed digest; require ControlsVerified "
+            "and independently signed production acceptance."
+        ),
+    }
+
+
+def remediation_queue(registry: dict, rows: list[dict]) -> dict:
+    """Derive evidence collection lanes; never infer permissions or acceptance.
+
+    External integrations are operator-controlled even when the record has
+    source files or reachable endpoints. Internal nodes may gather engineering
+    receipts, but bank finality, federation rights and approvals require their
+    independent authorities.
+    """
+    policy = registry.get("remediationPolicy") or {}
+    engineering = set(policy.get("engineeringEvidenceDimensions") or [])
+    by_id = {n["id"]: n for n in registry["nodes"]}
+    items = []
+    for row in rows:
+        if row["certification"] == "CERTIFIED":
+            continue
+        node = by_id[row["id"]]
+        hosting = node["hosting"]
+        external = hosting == "EXTERNAL_OPERATOR"
+        track = (
+            "EXTERNAL_OPERATOR"
+            if external
+            else (
+                "BANK_FACING"
+                if hosting == "KORENET_HOSTED_BANK_FACING"
+                else "KORENET_INTERNAL"
+            )
+        )
+        internal_dims = (
+            sorted(d for d in row["outstandingDimensions"] if d in engineering)
+            if not external
+            else []
+        )
+        independent_dims = sorted(
+            d for d in row["outstandingDimensions"] if d not in internal_dims
+        )
+        items.append(
+            {
+                "id": row["id"],
+                "track": track,
+                "engineeringEvidenceDimensions": internal_dims,
+                "independentEvidenceDimensions": independent_dims,
+                "blockerOwners": sorted(
+                    {
+                        str(b.get("owner") or "UNKNOWN")
+                        for b in node.get("blockers") or []
+                    }
+                ),
+                "evidenceState": "REQUIRES_INDEPENDENT_VERIFICATION",
+            }
+        )
+    return {
+        "mode": policy.get("mode", "EVIDENCE_ONLY"),
+        "acceptance": policy.get("acceptance", "INDEPENDENT_REVIEW_REQUIRED"),
+        "summary": {
+            "pending": len(items),
+            "internal": sum(x["track"] != "EXTERNAL_OPERATOR" for x in items),
+            "externalOperator": sum(x["track"] == "EXTERNAL_OPERATOR" for x in items),
+        },
+        "nodes": items,
+    }
 
 
 def build(registry: dict) -> dict:
@@ -230,8 +334,9 @@ def build(registry: dict) -> dict:
     if errors:
         raise ValueError("registry is invalid: " + "; ".join(errors))
     rows, blockers = [], []
+    omega_gaps = omega_certification.uncertified_by_node(registry)
     for node in registry["nodes"]:
-        cells = evaluate(node)
+        cells = evaluate(node, omega_gaps.get(node["id"], 0))
         missing = [d for d, v in cells.items() if v not in (PASS, NA)]
         rows.append(
             {
@@ -242,9 +347,14 @@ def build(registry: dict) -> dict:
                 "status": node["status"],
                 "federationGroup": node.get("federationGroup"),
                 "bic": (node.get("institution") or {}).get("bic"),
-                "certification": "CERTIFIED" if not missing else "NOT_CERTIFIED",
+                # MQSGA is an additional independent release criterion.
+                # The offline generator never converts a registry assertion
+                # into a verified sealed audit, even if all Part XXI dimensions
+                # were made PASS by submitted registry entries.
+                "certification": "NOT_CERTIFIED",
                 "outstandingDimensions": missing,
                 "dimensions": cells,
+                "mqsga": mqsga_audit_requirement(node, registry),
             }
         )
         for b in node.get("blockers") or []:
@@ -269,6 +379,23 @@ def build(registry: dict) -> dict:
         },
         "nodes": rows,
         "blockers": blockers,
+        "remediation": remediation_queue(registry, rows),
+        "mqsga": {
+            "schema": "korenet.supernode-mqsga-requirements/v1",
+            "gates": list((registry["remediationPolicy"]["mqsga"])["gates"]),
+            "summary": {
+                "required": len(rows),
+                "notEvidenced": sum(
+                    r["mqsga"]["status"] == "NOT_EVIDENCED" for r in rows
+                ),
+                "independentlyVerified": 0,
+            },
+            "authoritativeSource": (
+                "KoreNet.OmegaEngine/Mqsga/IMqsgaAuditStore.cs; "
+                "KoreNet.OmegaEngine/Mqsga/MqsgaAuditEngine.cs"
+            ),
+            "offlineVerification": "NOT_POSSIBLE: requires authenticated durable audit store",
+        },
     }
 
 
@@ -292,6 +419,8 @@ def render_markdown(matrix: dict, registry: dict) -> str:
         "A cell is `PASS` only when the registry carries evidence of the required",
         "kind and authority; `INTERNAL_ASSERTION` marks internal ledger figures",
         "that are not bank-authoritative settlement evidence (rule XX.4).",
+        "`Omega` also requires every applicable Omega capability to be CERTIFIED",
+        "(see `docs/omegafinal/OMEGA-CAPABILITY-CERTIFICATION.md`).",
         "",
         f"**Nodes:** {matrix['summary']['nodes']}. "
         + ", ".join(
@@ -299,6 +428,10 @@ def render_markdown(matrix: dict, registry: dict) -> str:
         ),
         "",
         "## Full matrix",
+        "",
+        "MQSGA certification requires an independently verified, seal-valid,",
+        "durably stored audit with all 16 gates passing and the verified deployed",
+        "image digest. Registry or HTTP evidence alone never satisfies MQSGA.",
         "",
     ]
     dims = matrix["dimensions"]
@@ -385,6 +518,77 @@ def render_markdown(matrix: dict, registry: dict) -> str:
     lines += _table(
         matrix["blockers"],
         [("Node", "node"), ("Owner", "owner"), ("Requirement", "requirement")],
+    )
+    plan = matrix["remediation"]
+    summary = plan["summary"]
+    lines += [
+        "",
+        "## Evidence-only remediation queue",
+        "",
+        "Engineering items are proposals for collecting and validating evidence,",
+        "not authority to change production, accept settlement or certify a node.",
+        "External operator and bank claims need independent source receipts.",
+        "",
+        f"**Pending:** {summary['pending']}; **Internal:** {summary['internal']}; "
+        f"**External operator:** {summary['externalOperator']}.",
+        "",
+    ]
+    queue_rows = [
+        {
+            "id": item["id"],
+            "track": item["track"],
+            "engineering": ", ".join(item["engineeringEvidenceDimensions"]) or "none",
+            "independent": ", ".join(item["independentEvidenceDimensions"]) or "none",
+            "owners": ", ".join(item["blockerOwners"]) or "none",
+        }
+        for item in plan["nodes"]
+    ]
+    lines += _table(
+        queue_rows,
+        [
+            ("Node", "id"),
+            ("Track", "track"),
+            ("Engineering evidence to collect", "engineering"),
+            ("Independent evidence needed", "independent"),
+            ("Existing blocker owner(s)", "owners"),
+        ],
+    )
+    lines += [
+        "",
+        "## MQSGA — independent 16-gate audit and remediation",
+        "",
+        "All records below are audit **requirements**, not completed audits.",
+        "The offline generator has no authority to seal, approve or certify.",
+        "Auditor identity must differ from the subject's owner and signers.",
+        "The accepted audit requires every gate PASS, ControlsVerified, seal",
+        "verification against the durable store, an exact deployed digest,",
+        "and independently evidenced production acceptance.",
+        "",
+        f"**Audit required:** {matrix['mqsga']['summary']['required']}; "
+        f"**Not evidenced:** {matrix['mqsga']['summary']['notEvidenced']}; "
+        f"**Independently verified:** {matrix['mqsga']['summary']['independentlyVerified']}.",
+        "",
+        "**Required gates:** " + ", ".join(matrix["mqsga"]["gates"]),
+        "",
+    ]
+    lines += _table(
+        [
+            {
+                "id": row["id"],
+                "status": row["mqsga"]["status"],
+                "auditId": row["mqsga"]["auditId"] or "none",
+                "gates": f"{row['mqsga']['requiredGateCount']} NOT_RUN",
+                "next": "Independent PreDeployment/PostDeployment MQSGA verification",
+            }
+            for row in matrix["nodes"]
+        ],
+        [
+            ("Supernode", "id"),
+            ("MQSGA status", "status"),
+            ("Verified audit ID", "auditId"),
+            ("Gate backlog", "gates"),
+            ("Acceptance", "next"),
+        ],
     )
     return "\n".join(lines) + "\n"
 
