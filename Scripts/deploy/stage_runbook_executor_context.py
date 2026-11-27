@@ -87,9 +87,7 @@ def stage_payload_context(repo_root: Path, stage_root: Path) -> None:
         src_value = raw_line.split("|", 1)[0].strip()
         source = repo_root / safe_relative_path(src_value)
         if not source.is_file():
-            raise StagingError(
-                f"Payload manifest source is not a file: {src_value}"
-            )
+            raise StagingError(f"Payload manifest source is not a file: {src_value}")
         copy_path(source, payload_root / src_value)
 
 
@@ -127,7 +125,7 @@ def stage_context(repo_root: Path, stage_root: Path, dockerfile_relative: Path) 
     copy_path(dockerfile, stage_root / dockerfile_relative)
 
     for source_pattern in copy_sources(dockerfile):
-        if source_pattern.rstrip('/') == 'payload-context':
+        if source_pattern.rstrip("/") == "payload-context":
             continue
         relative_pattern = safe_relative_path(source_pattern)
         matches = [
