@@ -613,8 +613,8 @@ class RailDispatcher:
             "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
             "LOYDZA2X": "discovery",
             "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
-            "LISAZAJJ": "mercantile", "SARBZAJP": "sarb", "SASFZAJJ": "sasfin",
-            "UBANZAJJ": "ubank",
+            "LISAZAJJ": "mercantile", "POSKZAJJ": "postbank", "SARBZAJP": "sarb",
+            "SASFZAJJ": "sasfin", "UBANZAJJ": "ubank",
             # Uganda
             "BARCUGKX": "absa-uganda", "UGBAUGKA": "bank-of-uganda",
             "CITIUGKA": "citibank-uganda", "DFCUUGKA": "dfcu-uganda",
