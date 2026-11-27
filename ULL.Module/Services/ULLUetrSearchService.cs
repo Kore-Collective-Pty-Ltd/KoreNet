@@ -56,7 +56,41 @@ public class ULLUetrSearchService : IULLUetrSearchService
         _korePayUetrSearch = korePayUetrSearch;
     }
 
-    public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+    /// <summary>
+    /// Returns the caller's correlation id when it is a safe token (<=128 chars of
+    /// [A-Za-z0-9-_.:]); otherwise mints a new one so every event still carries one.
+    /// </summary>
+    public static string NormalizeCorrelationId(string? candidate) =>
+        !string.IsNullOrWhiteSpace(candidate)
+        && candidate.Length <= 128
+        && candidate.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or ':')
+            ? candidate
+            : Guid.NewGuid().ToString();
+
+    /// <summary>
+    /// SWIFT gpi UETR: an RFC 4122 UUID version 4 (variant 10xx). Accepts any
+    /// casing and dashed or undashed input, and returns the canonical lowercase
+    /// 8-4-4-4-12 form so receiving banks can look it up whichever way they send it.
+    /// </summary>
+    public static bool TryCanonicalizeUetr(string? candidate, out string canonical)
+    {
+        canonical = string.Empty;
+        if (string.IsNullOrWhiteSpace(candidate)
+            || !Guid.TryParseExact(candidate.Trim(), candidate.Trim().Length == 32 ? "N" : "D", out var guid))
+            return false;
+
+        var text = guid.ToString("D");
+        if (text[14] != '4' || text[19] is not ('8' or '9' or 'a' or 'b'))
+            return false;
+
+        canonical = text;
+        return true;
+    }
+
+    public Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+        => SearchByUetrAsync(uetr, null, cancellationToken);
+
+    public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, string? correlationId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("ULL SearchByUetr: searching for UETR {Uetr}", uetr);
 
@@ -68,7 +102,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
             SearchStatus = "Initiated",
             TransactionStoreQueried = true,
             GraphApiQueried = true,
-            CorrelationId = Guid.NewGuid().ToString(),
+            CorrelationId = NormalizeCorrelationId(correlationId),
             Source = "ULL"
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);

@@ -701,6 +701,14 @@ if (string.IsNullOrWhiteSpace(koreNetDbCs))
 // Npgsql→SQL Server migration; koreNetDbCs now carries the SQL Server
 // FabricDb string for the KoreNet.Governance providers and topology discovery.
 
+// Connection source for direct-ADO call sites (internal fabric execute path,
+// core-ledger and insurance-evidence reads). Azure SQL is authoritative.
+builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
+    new KoreNet.API.Data.KoreDbConnectionSource(koreNetDbCs, builder.Configuration));
+
+builder.Services.AddSingleton<System.Data.Common.DbDataSource>(
+    KoreNet.Common.Persistence.KoreDb.CreateDataSource(koreNetDbCs, KoreNet.Common.Persistence.KoreDb.Provider(builder.Configuration)));
+
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLLiquidityEngine, LICK.Module.Services.ULLLiquidityEngine>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IULLAggregationOperators, LICK.Module.Services.ULLAggregationOperators>();
 builder.Services.AddSingleton<LICK.Module.Abstractions.IGyroRebalancer, LICK.Module.Services.GyroRebalancer>();
@@ -2053,6 +2061,12 @@ builder.Services.AddScoped<KoreNet.API.Services.ISettlementRelayService, KoreNet
 builder.Services.AddScoped<KoreNet.API.Services.IBarclaysQuantumService, KoreNet.API.Services.BarclaysQuantumService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStripeWebhookService, KoreNet.API.Services.StripeWebhookService>();
 builder.Services.AddScoped<KoreNet.API.Services.IWiseWebhookService, KoreNet.API.Services.WiseWebhookService>();
+// Wise webhooks: RSA verification against Wise's public key, durable receipt before 2xx, async apply.
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.WiseWebhookSignatureVerifier>();
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseWebhookReceiptStore, KoreNet.API.Services.Wise.SqlWiseWebhookReceiptStore>();
+builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseTransferCorrelationResolver, KoreNet.API.Services.Wise.TreasuryTransferWiseCorrelationResolver>();
+builder.Services.AddScoped<KoreNet.API.Services.Wise.WiseWebhookIngress>();
+builder.Services.AddHostedService<KoreNet.API.Services.Wise.WiseWebhookProcessingWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
 // PRODUCTION: Use real WiseBusinessService - requires WiseBusiness:ApiToken, WiseBusiness:ProfileId, WiseBusiness:EuroAccountId configuration
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();

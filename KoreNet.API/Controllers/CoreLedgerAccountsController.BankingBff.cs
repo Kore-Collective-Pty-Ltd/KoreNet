@@ -753,7 +753,7 @@ namespace KoreNet.API.Controllers
             var correlationId = BankingCorrelationId;
             try
             {
-                var result = await new InsuranceEvidenceService(_configuration).AssessAsync(request, ct);
+                var result = await new InsuranceEvidenceService(_configuration, HttpContext.RequestServices.GetRequiredService<KoreNet.API.Data.IDbConnectionSource>()).AssessAsync(request, ct);
                 if (result is null)
                     return NotFound(new { error = "claim_coverage_not_found_in_tenant_fund", correlationId });
                 await HttpContext.RequestServices.GetRequiredService<global::Common.Fabric.Audit.IAuditTrail>()
