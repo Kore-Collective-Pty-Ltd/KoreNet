@@ -4880,3 +4880,4 @@ services/shared/benjii_runtime_domain.py|services/shared/benjii_runtime_domain.p
 services/shared/omegafinal_product_fabric.v1.json|services/shared/omegafinal_product_fabric.v1.json
 services/swift-gpi-oracle/k8s.yaml|services/swift-gpi-oracle/k8s.yaml
 symbolic/core/koreid_display_service.py|symbolic/core/koreid_display_service.py
+config/portal/visibility_settlements.json|config/portal/visibility_settlements.json

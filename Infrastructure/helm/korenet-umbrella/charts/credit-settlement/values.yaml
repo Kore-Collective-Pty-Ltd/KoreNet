@@ -269,17 +269,21 @@ env:
   - name: KORELEDGER_ENDPOINT
     value: http://koreledger.korenet.svc:80
   - name: KORECHAIN_ENDPOINT
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
+    value: http://cryptohostservice.korenet.svc:80
+  - name: CRYPTOWITHDRAWAL_ENDPOINT
     value: http://cryptohostservice.korenet.svc:80
   - name: KOREDEX_ENDPOINT
     value: http://koredex.korenet.svc:80
   - name: KOREEXCHANGE_ENDPOINT
     value: http://koreexchange.korenet.svc:80
   - name: GBCC_ENDPOINT
-    value: http://gbcc.korenet.svc:80
+    value: http://gbcc.korenet.svc:8080
+  - name: BITCOIN_SERVICE_URL
+    value: http://bitcoinservice.korenet.svc:80
   - name: QUANTUM_HANDSHAKE_ENDPOINT
     value: http://quantum-handshake.korenet.svc:80
   - name: GLOBALPASSPORT_ENDPOINT

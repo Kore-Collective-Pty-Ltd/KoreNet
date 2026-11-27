@@ -44,9 +44,9 @@ public class PnrKillSwitchController : ControllerBase
     }
 
     [HttpGet("status")]
-    public IActionResult Status()
+    public async Task<IActionResult> Status(CancellationToken ct)
     {
-        var status = _gates.GetStatus();
+        var status = await _gates.GetStatusAsync(ct);
         return Ok(new
         {
             killSwitchArmed = status.KillSwitchArmed,

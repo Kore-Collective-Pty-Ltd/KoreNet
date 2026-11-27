@@ -684,6 +684,10 @@ spec:
                   optional: true
             - name: FABRIC_DATA_API_ENDPOINT
               value: "http://localhost:8080/api/v1"
+            {{- if (.Values.pnrStatePersistence | default dict).enabled }}
+            - name: PNR_GOLIVE_STATE_PATH
+              value: {{ printf "%s/%s" (.Values.pnrStatePersistence.mountPath | default "/app/state/pnr") (.Values.pnrStatePersistence.stateFileName | default "golive-state.json") | quote }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
@@ -762,6 +766,10 @@ spec:
             - name: truelayer-credentials-store
               mountPath: /mnt/truelayer-credentials
               readOnly: true
+            {{- end }}
+            {{- if (.Values.pnrStatePersistence | default dict).enabled }}
+            - name: pnr-golive-state
+              mountPath: {{ .Values.pnrStatePersistence.mountPath | default "/app/state/pnr" }}
             {{- end }}
       volumes:
         - name: krpt-config
@@ -850,6 +858,11 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-truelayer-credentials
+        {{- end }}
+        {{- if (.Values.pnrStatePersistence | default dict).enabled }}
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: {{ .Values.pnrStatePersistence.claimName | default (printf "%s-pnr-state" (include "korenet-api.fullname" .)) | quote }}
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
