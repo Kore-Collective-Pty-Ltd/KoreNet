@@ -119,7 +119,19 @@ jobs:
           shard2_status=$?
           set -e
           cat pytest-report-shard1.txt pytest-report-shard2.txt > pytest-report.txt
-          printf '\nPYTEST_EXIT=%s\n' "$(( shard1_status != 0 ? shard1_status : shard2_status ))" >> pytest-report.txt
+          # An incomplete shard (124/137/etc.) must dominate ordinary test
+          # failures: a truncated shard emits fewer FAILED lines and must never
+          # be reported as a completed pytest run.
+          if [ "$shard1_status" -ne 0 ] && [ "$shard1_status" -ne 1 ]; then
+            pytest_status=$shard1_status
+          elif [ "$shard2_status" -ne 0 ] && [ "$shard2_status" -ne 1 ]; then
+            pytest_status=$shard2_status
+          elif [ "$shard1_status" -ne 0 ] || [ "$shard2_status" -ne 0 ]; then
+            pytest_status=1
+          else
+            pytest_status=0
+          fi
+          printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
           tail -n 40 pytest-report.txt
           python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
 
