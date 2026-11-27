@@ -59,7 +59,6 @@ class BankingRailType(Enum):
     ACH = "ACH"  # Automated Clearing House (US domestic)
     FEDWIRE = "FEDWIRE"  # Fedwire Funds Service (US RTGS)
     CHIPS = "CHIPS"  # Clearing House Interbank Payments (US large-value)
-    AKOPAY = "AKOPAY"  # Akopay US real-time rail
 
     # Canada
     LYNX = "LYNX"  # Bank of Canada Lynx high-value RTGS (ex-LVTS)
@@ -519,7 +518,9 @@ def _connector_leg_instruction(connector: Any, request: Any) -> Dict[str, Any]:
     return {
         "rail": f"banking_rails.connector:{type(connector).__name__}",
         "rail_type": _rail_enum_value(getattr(request, "rail_type", "")),
-        "bic": str(getattr(connector, "bic", "") or getattr(connector, "_bic", "") or ""),
+        "bic": str(
+            getattr(connector, "bic", "") or getattr(connector, "_bic", "") or ""
+        ),
         "sender_bic": str(getattr(request, "sender_bic", "") or ""),
         "sender_account": str(getattr(request, "sender_account", "") or ""),
         "sender_name": str(getattr(request, "sender_name", "") or ""),
@@ -552,9 +553,9 @@ def _connector_refusal_response(
         status_message=status_message,
         error_code=error_code,
         error_message=error_message,
-        rail_type=rail
-        if isinstance(rail, BankingRailType)
-        else BankingRailType.PASA_EFT,
+        rail_type=(
+            rail if isinstance(rail, BankingRailType) else BankingRailType.PASA_EFT
+        ),
     )
 
 
@@ -588,9 +589,7 @@ def _guarded_connector_initiate(
         guard, payment_id, instruction, channel="rail_connector"
     )
     if claim is None or getattr(claim, "status", None) != "proceed":
-        cstatus = (
-            getattr(claim, "status", "error") if claim is not None else "error"
-        )
+        cstatus = getattr(claim, "status", "error") if claim is not None else "error"
         detail = (
             (getattr(claim, "detail", "") or claim_err or "")
             if claim is not None
@@ -645,8 +644,7 @@ def _guarded_connector_initiate(
         instruction,
         outcome,
         detail=(
-            f"status={status_v} "
-            f"rail_status={getattr(response, 'rail_status', '')}"
+            f"status={status_v} " f"rail_status={getattr(response, 'rail_status', '')}"
         ),
     )
     return response
@@ -682,9 +680,7 @@ class BankingRailConnector(ABC):
 
         @functools.wraps(impl)
         def _wrapped_initiate_payment(self, request, *args, **kwargs):
-            return _guarded_connector_initiate(
-                self, impl, request, args, kwargs
-            )
+            return _guarded_connector_initiate(self, impl, request, args, kwargs)
 
         _wrapped_initiate_payment._korenet_idem_wrapped = True  # type: ignore[attr-defined]
         cls.initiate_payment = _wrapped_initiate_payment
@@ -833,9 +829,7 @@ class BankingRailConnector(ABC):
         out-of-band on non-Azure infrastructure (see
         config/banking/bank-egress-relay.v1.yaml).
         """
-        bic_env = "".join(
-            c for c in self._bic.upper() if c.isalnum()
-        )[:8]
+        bic_env = "".join(c for c in self._bic.upper() if c.isalnum())[:8]
         bank_env = "".join(
             c if c.isalnum() else "_" for c in self._bank_name.upper()
         ).strip("_")
@@ -1226,9 +1220,10 @@ class BankingRailConnector(ABC):
         if basic_auth:
             import base64 as _b64
 
-            headers["Authorization"] = "Basic " + _b64.b64encode(
-                f"{basic_auth[0]}:{basic_auth[1]}".encode()
-            ).decode()
+            headers["Authorization"] = (
+                "Basic "
+                + _b64.b64encode(f"{basic_auth[0]}:{basic_auth[1]}".encode()).decode()
+            )
         mtls_cert = self._resolve_mtls_cert()
         _proxies = self._resolve_egress_proxy()
         try:
