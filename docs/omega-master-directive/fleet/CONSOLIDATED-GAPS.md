@@ -920,3 +920,11 @@ Five streams; reports `W20-*.md`.
 - **verification-portal** rebuilt + rolled, 3/3 healthy.
 - **Truth-DB**: 0 SPENDABLE rows live; controller column mismatch fixed (`7b05a24674`); kubectl arg-order DSM bug fixed.
 - **Residual**: standalone module images in-flight (DEPLOY-MODULES), ArgoCD appset targetRevision bump needs conflict-resolved merge to main (documented in DEPLOY-CODEFIXES.md), truth-store post-rollout write recheck, PayLockX assembly-in-monolith anomaly (owner confirm).
+
+## Deploy completion — wave30 fleet convergence (2026-11-27)
+
+- **Standalone module images**: all 7 rebuilt net10 + rolled (paylocksx, onofframp, stablecoin, koretunnel, globalmesh, treasury, omniview); 20/20 rollouts, 29/29 pods healthy, JWT secret refs patched. Report: `DEPLOY-MODULES.md`.
+- **EF migration-lock convoy RESOLVED**: `__EFMigrationsLock` drained (GRANT1/WAIT532 → empty). Required 3 fix iterations: protobuf pin (Quest.Module floating 3.*), FabricDbContext generic-options ctor for module shims, and a fleet-wide sentinel-config normalization (heterogeneous `/config` vs `/app/config` vs missing mounts — uniform `/korenet-cfg` layout patched into all 337 deployments). Final: **337/337 on wave30 (`sha256:b8262b12`), 0 CrashLoopBackOff**, primary korenet-api never lost availability. Report: `DEPLOY-MIGRATION-GATE.md`.
+- **IMPORTANT — future rebuilds** must include: `KORENET_STARTUP_MIGRATIONS` gate in Program.cs, protobuf pin, FabricDbContext ctor, dotnet-10 base images. The committed tree now has all of these (`9210fdb1ac`, `1d90ecd713`, `e801ad5f3b`) but ALSO includes the parallel session's Capitec-H2H hot-reload block which was swept into `9210fdb1ac` — parallel session should verify completeness.
+- **Watch items**: ArgoCD/autoheal could reintroduce config heterogeneity (charts should adopt `/korenet-cfg` layout); `sentinel.SentinelTimers` table missing (pre-existing, non-fatal noise); `korenet/dbg-api-img` leftover debug pod safe to delete; OmniView degraded runtime (Ethereum ExpectedChainId config + ServiceBus disposal); GitOps targetRevision still pinned — needs conflict-resolved merge to main then appset patch (DEPLOY-CODEFIXES.md chain).
+- **Owner externals remaining**: credential rotation + history scrub, CSRB ZAR 1B re-attestation, `sentinel.SentinelTimers` migration, chart-level adoption of normalized config.
