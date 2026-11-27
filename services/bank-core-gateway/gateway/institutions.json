@@ -457,7 +457,28 @@
   },
   "tymebank": {
     "tenantVaultId": "CBZAZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "TYME-TREASURY-ZAR": {
+        "vaultId": "CBZAZAJJ-TENANT-ACC-TYME-TREASURY-ZAR",
+        "accountName": "TymeBank Limited Treasury Account",
+        "accountType": "TREASURY"
+      },
+      "TYME-SETTLEMENT-ZAR": {
+        "vaultId": "CBZAZAJJ-TENANT-ACC-TYME-SETTLEMENT-ZAR",
+        "accountName": "TymeBank Limited Settlement Account",
+        "accountType": "NOSTRO"
+      },
+      "TYME-NOSTRO-ZAR": {
+        "vaultId": "CBZAZAJJ-TENANT-ACC-TYME-NOSTRO-ZAR",
+        "accountName": "TymeBank Limited Nostro Account",
+        "accountType": "OPERATING"
+      },
+      "TYME-ESCROW-ZAR": {
+        "vaultId": "CBZAZAJJ-TENANT-ACC-TYME-ESCROW-ZAR",
+        "accountName": "TymeBank Limited Escrow Account",
+        "accountType": "OPERATING"
+      }
+    }
   },
   "ubank": {
     "tenantVaultId": "UBANZAJJ-TENANT",
@@ -775,6 +796,106 @@
       "9110006589602": {
         "vaultId": "SBICSZMX-TENANT-ACC-9110006589602",
         "accountName": "Standard Bank Eswatini Limited Operating 9110006589602",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "goldman-sachs": {
+    "tenantVaultId": "GOLDMANSACHS",
+    "accounts": {
+      "GS-TREASURY-USD": {
+        "vaultId": "GOLDMANSACHS-ACC-GS-TREASURY-USD",
+        "accountName": "Goldman Sachs Group, Inc. Treasury Account",
+        "accountType": "TREASURY"
+      },
+      "GS-SETTLEMENT-USD": {
+        "vaultId": "GOLDMANSACHS-ACC-GS-SETTLEMENT-USD",
+        "accountName": "Goldman Sachs Group, Inc. Settlement Account",
+        "accountType": "NOSTRO"
+      },
+      "GS-NOSTRO-USD": {
+        "vaultId": "GOLDMANSACHS-ACC-GS-NOSTRO-USD",
+        "accountName": "Goldman Sachs Group, Inc. Nostro Account",
+        "accountType": "OPERATING"
+      },
+      "GS-ESCROW-USD": {
+        "vaultId": "GOLDMANSACHS-ACC-GS-ESCROW-USD",
+        "accountName": "Goldman Sachs Group, Inc. Escrow Account",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "morgan-stanley": {
+    "tenantVaultId": "MORGANSTANLEY",
+    "accounts": {
+      "9401238847": {
+        "vaultId": "MORGANSTANLEY-ACC-9401238847",
+        "accountName": "Morgan Stanley Bank, N.A. 9401238847",
+        "accountType": "OPERATING"
+      },
+      "9401238850": {
+        "vaultId": "MORGANSTANLEY-ACC-9401238850",
+        "accountName": "Morgan Stanley Bank, N.A. 9401238850",
+        "accountType": "OPERATING"
+      },
+      "9401238851": {
+        "vaultId": "MORGANSTANLEY-ACC-9401238851",
+        "accountName": "Morgan Stanley Bank, N.A. 9401238851",
+        "accountType": "OPERATING"
+      },
+      "9401238801": {
+        "vaultId": "MORGANSTANLEY-ACC-9401238801",
+        "accountName": "Morgan Stanley Bank, N.A. 9401238801",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "td-bank": {
+    "tenantVaultId": "TDBANK",
+    "accounts": {
+      "TD-TREASURY-CAD": {
+        "vaultId": "TDBANK-ACC-TD-TREASURY-CAD",
+        "accountName": "Toronto-Dominion Bank Treasury Account",
+        "accountType": "TREASURY"
+      },
+      "TD-SETTLEMENT-CAD": {
+        "vaultId": "TDBANK-ACC-TD-SETTLEMENT-CAD",
+        "accountName": "Toronto-Dominion Bank Settlement Account",
+        "accountType": "NOSTRO"
+      },
+      "TD-NOSTRO-CAD": {
+        "vaultId": "TDBANK-ACC-TD-NOSTRO-CAD",
+        "accountName": "Toronto-Dominion Bank Nostro Account",
+        "accountType": "OPERATING"
+      },
+      "TD-ESCROW-CAD": {
+        "vaultId": "TDBANK-ACC-TD-ESCROW-CAD",
+        "accountName": "Toronto-Dominion Bank Escrow Account",
+        "accountType": "OPERATING"
+      }
+    }
+  },
+  "emirates-nbd": {
+    "tenantVaultId": "EMIRATESNBD",
+    "accounts": {
+      "ENBD-TREASURY-AED": {
+        "vaultId": "EMIRATESNBD-ACC-ENBD-TREASURY-AED",
+        "accountName": "Emirates NBD Bank Treasury Account",
+        "accountType": "TREASURY"
+      },
+      "ENBD-SETTLEMENT-AED": {
+        "vaultId": "EMIRATESNBD-ACC-ENBD-SETTLEMENT-AED",
+        "accountName": "Emirates NBD Bank Settlement Account",
+        "accountType": "NOSTRO"
+      },
+      "ENBD-NOSTRO-AED": {
+        "vaultId": "EMIRATESNBD-ACC-ENBD-NOSTRO-AED",
+        "accountName": "Emirates NBD Bank Nostro Account",
+        "accountType": "OPERATING"
+      },
+      "ENBD-ESCROW-AED": {
+        "vaultId": "EMIRATESNBD-ACC-ENBD-ESCROW-AED",
+        "accountName": "Emirates NBD Bank Escrow Account",
         "accountType": "OPERATING"
       }
     }
