@@ -1,0 +1,338 @@
+{{- if (.Values.migrationRunnerCron | default dict).enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: migration-runner
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: migration-runner
+spec:
+  schedule: {{ (.Values.migrationRunnerCron.schedule | default "0 2 * * *") | quote }}
+  concurrencyPolicy: Forbid
+  failedJobsHistoryLimit: 3
+  successfulJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 21600
+      backoffLimit: 0
+      template:
+        metadata:
+          labels:
+            app: migration-runner
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: migration-runner
+              image: {{ (.Values.migrationRunnerCron.image.repository | default "korenetsacr.azurecr.io/korenet/migration-runner") }}:{{ (.Values.migrationRunnerCron.image.tag | default "77.7.11") }}
+              imagePullPolicy: Always
+              ports:
+                - name: health
+                  containerPort: 8080
+                  protocol: TCP
+                - name: metrics
+                  containerPort: 9090
+                  protocol: TCP
+              envFrom:
+                - configMapRef:
+                    name: migration-runner-config
+              env:
+                - name: DATABASE_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: fabric-pg-connection
+                      key: connectionString
+                - name: KORENET_SQL_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: KORENET_SQL_SERVER_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: AZURE_SQL_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: FABRIC_SQL_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SQL_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SQLSERVER_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: FABRIC_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: KORENET_SQL_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ACCOUNTS_ORCHESTRATOR_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: LEDGER_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: LEDGER_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SAPaymentVisibility_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SOVEREIGN_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SOVEREIGN_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: RECONCILE_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: CREDIT_RECONCILIATION_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: MLG_ANOMALY_HUNT_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: PAYMENT_FINALITY_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SENTINEL_CORE_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SENTINEL_ESCALATION_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SENTINEL_INBOUND_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SENTINEL_MODULE_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SENTINEL_WORKER_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: SENTINEL_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: WATCHDOG_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: WATCHDOG_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: KORENET_LEDGER_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Approvals_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Bankserv_SA_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Cases_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Channel_SA_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Clearing_SA_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Compliance_SA_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: GLControl_SA_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Genesis_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Payments_SA_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: Treasury_SA_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: VisibilityEngine_SA_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: CARD_ORCHESTRATOR_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: CARD_ORCHESTRATOR_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: KORENET_API_DB_CONNECTION
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: BLOCKCHAINMONITOR_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ESCROW_DB_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ConnectionStrings__FabricSqlDb
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ConnectionStrings__SqlServer
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ConnectionStrings__FabricDbSqlServer
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ConnectionStrings__FabricDb
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ConnectionStrings__KoreNetDb
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: ConnectionStrings__SentinelDb
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: database-connection-string
+                - name: AZURE_SERVICEBUS_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: servicebus-connection-string
+                      optional: true
+                - name: TEAMS_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: teams-webhook-url
+                      optional: true
+              resources:
+                limits:
+                  cpu: "2"
+                  memory: 4Gi
+                requests:
+                  cpu: 500m
+                  memory: 1Gi
+              livenessProbe:
+                httpGet:
+                  path: /live
+                  port: health
+                  scheme: HTTP
+                initialDelaySeconds: 10
+                periodSeconds: 30
+                timeoutSeconds: 5
+                failureThreshold: 3
+                successThreshold: 1
+              readinessProbe:
+                httpGet:
+                  path: /ready
+                  port: health
+                  scheme: HTTP
+                initialDelaySeconds: 5
+                periodSeconds: 10
+                timeoutSeconds: 5
+                failureThreshold: 3
+                successThreshold: 1
+{{- end }}
