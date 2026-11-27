@@ -1,12 +1,12 @@
 # UniversalBridges.Service
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00632 |
+| Module ID | KORE-MOD-00642 |
 | Kind | module |
 | Category | bridge |
 | Family | KoreBridge |
@@ -26,5 +26,5 @@ Implementation lives at `UniversalBridges.Service`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00632` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00642` for the full
 evidence map backing every truth state above.
