@@ -14,6 +14,7 @@ All connectors implement the BankingRailConnector interface.
 """
 
 from .absa_connector import ABSAConnector
+from .akopay_connector import AkoPayConnector
 from .bank_profiles import (
     CSOB_SK_PROFILE,
     FNB_PROFILE,
@@ -108,6 +109,7 @@ __all__ = [
     "LedgerSyncResult",
     "InvestecConnector",
     "ABSAConnector",
+    "AkoPayConnector",
     "FNBConnector",
     "NedbankConnector",
     "JPMorganConnector",
