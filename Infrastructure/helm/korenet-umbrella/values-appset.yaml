@@ -1889,6 +1889,9 @@ koreone-card-issuance:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
 koresettlement:
+  serviceAccountName: korenet-akskoreneet-korenet-api
+  workloadIdentity:
+    enabled: true
   env:
   - name: Teams__ApprovalPersistence__ExpectedDatabase
     value: KoreNetProd
@@ -13077,6 +13080,9 @@ korevault-credit-reconciliation:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
 paymentreconciliation:
+  serviceAccountName: korenet-akskoreneet-korenet-api
+  workloadIdentity:
+    enabled: true
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "20261122-853bffc4f7"
