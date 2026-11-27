@@ -291,11 +291,19 @@ flags:
     (Lloyds BIC mislabel from corridor stubs) — patched to DISCZAJJ and
     corridor mislabel remediation in progress. Generator scripts
     (generate_usettl_member_packs.py, gen_usettl_bank_pdfs*.py) updated so
-    regeneration won't reintroduce drift. STILL OPEN (unverified either
-    side, bank confirmation required): postbank (POSCZAJJ vs POSKZAJJ vs
-    corrupt SBZAZAJP), ubank (UBANZAJJ vs real YOUBZAJJ; uBank absorbed by
-    African Bank 2022), ithala (ITHLZAJJ vs ITHAZAJJ; entity may be
-    unlicensed). Entity-binding decisions still open: barclays
+    regeneration won't reintroduce drift. WAVE-2 REMEDIATION 2026-11-27
+    (PR #8663 + live sweep): postbank POSCZAJJ, ubank UBANZAJJ, ithala
+    ITHLZAJJ canonicalized in registry/config (SBZAZAJP was postbank-corrupt,
+    not a SARB alias); rail_dispatcher gained POSCZAJJ->postbank. Live
+    akskoreneet/korenet swept: bidvest-agent-node + edge-bidvest env
+    BIDVZAJJ->BIDBZAJJ, edge-discovery env LOYDZA2X->DISCZAJJ (missed in
+    wave-1), postbank-agent-node empty BIC -> POSCZAJJ; bidvest-pairing-
+    manifest secret, korenet-payroll-pairing CM and regional-edge-nginx-sa
+    bidvest.conf patched; all 11 ZA pairing manifests verified canonical;
+    full CM/Secret rescan for 13 stale-BIC patterns clean. STILL OPEN
+    (unverified either side, bank confirmation required): postbank
+    POSCZAJJ vs POSKZAJJ (uBank absorbed by African Bank 2022), ithala
+    entity licensing. Entity-binding decisions still open: barclays
     BARCGB22/BUKBGB22, goldman-sachs GSLTUS33/GOLDUS33/GSCMUS33,
     morgan-stanley MSBKUS5W/MSNYUS33, revolut REVONL22/REVOGB21 (possible
     second desk bank-revogb21 per RB-ONBOARD-REVOGB21-001), bni
