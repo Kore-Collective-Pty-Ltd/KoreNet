@@ -481,6 +481,13 @@ inspectorgadget:
     enabled: false
 koretunnel:
   enabled: true
+korevault:
+  # The migration hook Job runs the full korenet-api image, which never exits
+  # (DbMigratorHostedService migrates at startup, then hosts continue). A Job
+  # pod that never completes blocks the ArgoCD sync indefinitely. Migrations
+  # already run inside the api/worker pods at startup.
+  migration:
+    enabled: false
 korevault-master:
   enabled: true
   service:
