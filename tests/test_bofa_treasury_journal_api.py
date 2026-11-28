@@ -59,33 +59,38 @@ def test_journal_entry_rejects_missing_uetr():
     assert resp.json()["detail"]["mode"] == "api_failclosed"
 
 
-def test_journal_entry_posts_with_valid_payload():
+def test_journal_entry_refuses_unevidenced_posting_with_valid_payload():
+    """Truth-wave: the BoFA connector holds no live bank API, so an intrabank
+    journal cannot be honestly POSTED. The API must fail closed with 422 and
+    report the unverified rail state rather than fabricate a posting reference."""
     client = _client()
     resp = client.post("/api/v1/treasury/journal-entry", json=PAYLOAD)
-    assert resp.status_code == 200, resp.text
-    body = resp.json()
-    assert body["status"] == "POSTED"
-    assert body["mode"] == "api_2xx"
-    assert body["settlementPrimitive"] == "JOURNAL_ENTRY"
-    assert body["postingReference"].startswith("BOFA-GL-")
+    assert resp.status_code == 422, resp.text
+    detail = resp.json()["detail"]
+    assert detail["mode"] == "api_failclosed"
+    assert detail["railStatus"] == "UNVERIFIED"
+    assert detail["koreId"] == PAYLOAD["koreId"]
+    assert detail["uetr"] == PAYLOAD["uetr"]
+    assert detail["journalId"] == PAYLOAD["journalId"]
+    assert "postingReference" not in detail
 
 
-def test_bofa_connector_journal_entry_posts():
+def test_bofa_connector_journal_entry_refuses_unevidenced_posting():
     client = _client()
     resp = client.post("/api/v1/bofa/journal-entry", json=PAYLOAD)
-    assert resp.status_code == 200, resp.text
-    body = resp.json()
-    assert body["connector"] == "BOFA"
-    assert body["mode"] == "api_2xx"
+    assert resp.status_code == 422, resp.text
+    detail = resp.json()["detail"]
+    assert detail["mode"] == "api_failclosed"
+    assert detail["railStatus"] == "UNVERIFIED"
 
 
-def test_orchestrator_transfers_execute_posts():
+def test_orchestrator_transfers_execute_refuses_unevidenced_posting():
     client = _client()
     resp = client.post("/api/v1/transfers/execute", json=PAYLOAD)
-    assert resp.status_code == 200, resp.text
-    body = resp.json()
-    assert body["orchestratorWorkflow"] == "COMPLETE"
-    assert body["gpiStatus"] == "ACSC"
+    assert resp.status_code == 422, resp.text
+    detail = resp.json()["detail"]
+    assert detail["mode"] == "api_failclosed"
+    assert detail["railStatus"] == "UNVERIFIED"
 
 
 def test_journal_log_records_entry():
