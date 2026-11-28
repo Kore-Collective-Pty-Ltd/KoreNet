@@ -71,8 +71,6 @@ MIGRATION_IDS = [
 # Everything held back is listed in DEFERRED_MIGRATIONS below, each with its reason.
 STRUCTURAL_BACKFILL = [
     "20260107_AddDashboardSchema",
-    "20260115_AddTeamsIntegrationSchema",
-    "20260115_AddTeamsIntegrationSchema.mssql",
     "20260613000001_AddFabricCryptoRelayWithdrawals",
     "20260723021000_AddKoreIdForcedSettlementAttempts",
     "20260731000001_AddBusinessSuiteEventStoreIndexes",
