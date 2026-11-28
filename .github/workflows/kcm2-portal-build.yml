@@ -89,6 +89,7 @@ jobs:
           cp -a KoreNet.Common "$CONTEXT/"
           cp -a Fabric.Data "$CONTEXT/"
           cp -a RailSync.Contracts "$CONTEXT/"
+          cp -a KoreNet.Sentinel.Contracts "$CONTEXT/"
           cp config/fleet/kcm-upstream-sources.v1.json "$CONTEXT/config/fleet/"
           find "$CONTEXT" -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
           test -f "$CONTEXT/CardManagementPortal.Module/Dockerfile"
@@ -96,6 +97,7 @@ jobs:
           test -f "$CONTEXT/KoreNet.Common/KoreNet.Common.csproj"
           test -f "$CONTEXT/Fabric.Data/Fabric.Data.csproj"
           test -f "$CONTEXT/RailSync.Contracts/RailSync.Contracts.csproj"
+          test -f "$CONTEXT/KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj"
           test -d "$CONTEXT/Fabric.Data/Protos"
           test -f "$CONTEXT/config/fleet/kcm-upstream-sources.v1.json"
           echo "KCM2_ACR_CONTEXT=$CONTEXT" >> "$GITHUB_ENV"

@@ -1,3 +1,0 @@
-paramiko>=5.0.0,<6
-azure-identity>=1.19.0,<2
-azure-servicebus>=7.14.2,<8

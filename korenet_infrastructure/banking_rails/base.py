@@ -54,6 +54,7 @@ class BankingRailType(Enum):
     SWIFT_GPI = "SWIFT_GPI"  # SWIFT gpi (cross-border)
     SWIFT_MT103 = "SWIFT_MT103"  # SWIFT MT103 single customer credit
     SWIFT_PACS008 = "SWIFT_PACS008"  # ISO 20022 pacs.008
+    AKOPAY = "AKOPAY"  # Provider rail identifier; not a route authorization
 
     # United States
     ACH = "ACH"  # Automated Clearing House (US domestic)
@@ -87,6 +88,7 @@ class BankingRailType(Enum):
     ETH_ONCHAIN = "ETH_ONCHAIN"  # Ethereum on-chain
     BNB_BSC = "BNB_BSC"  # BNB on Binance Smart Chain
     SOL_ONCHAIN = "SOL_ONCHAIN"  # Solana on-chain
+    AKOPAY = "AKOPAY"  # AkoPay payout rail
 
     @property
     def is_domestic_sa(self) -> bool:
@@ -517,7 +519,9 @@ def _connector_leg_instruction(connector: Any, request: Any) -> Dict[str, Any]:
     return {
         "rail": f"banking_rails.connector:{type(connector).__name__}",
         "rail_type": _rail_enum_value(getattr(request, "rail_type", "")),
-        "bic": str(getattr(connector, "bic", "") or getattr(connector, "_bic", "") or ""),
+        "bic": str(
+            getattr(connector, "bic", "") or getattr(connector, "_bic", "") or ""
+        ),
         "sender_bic": str(getattr(request, "sender_bic", "") or ""),
         "sender_account": str(getattr(request, "sender_account", "") or ""),
         "sender_name": str(getattr(request, "sender_name", "") or ""),
@@ -550,9 +554,9 @@ def _connector_refusal_response(
         status_message=status_message,
         error_code=error_code,
         error_message=error_message,
-        rail_type=rail
-        if isinstance(rail, BankingRailType)
-        else BankingRailType.PASA_EFT,
+        rail_type=(
+            rail if isinstance(rail, BankingRailType) else BankingRailType.PASA_EFT
+        ),
     )
 
 
@@ -586,9 +590,7 @@ def _guarded_connector_initiate(
         guard, payment_id, instruction, channel="rail_connector"
     )
     if claim is None or getattr(claim, "status", None) != "proceed":
-        cstatus = (
-            getattr(claim, "status", "error") if claim is not None else "error"
-        )
+        cstatus = getattr(claim, "status", "error") if claim is not None else "error"
         detail = (
             (getattr(claim, "detail", "") or claim_err or "")
             if claim is not None
@@ -643,8 +645,7 @@ def _guarded_connector_initiate(
         instruction,
         outcome,
         detail=(
-            f"status={status_v} "
-            f"rail_status={getattr(response, 'rail_status', '')}"
+            f"status={status_v} " f"rail_status={getattr(response, 'rail_status', '')}"
         ),
     )
     return response
@@ -680,9 +681,7 @@ class BankingRailConnector(ABC):
 
         @functools.wraps(impl)
         def _wrapped_initiate_payment(self, request, *args, **kwargs):
-            return _guarded_connector_initiate(
-                self, impl, request, args, kwargs
-            )
+            return _guarded_connector_initiate(self, impl, request, args, kwargs)
 
         _wrapped_initiate_payment._korenet_idem_wrapped = True  # type: ignore[attr-defined]
         cls.initiate_payment = _wrapped_initiate_payment
@@ -693,6 +692,7 @@ class BankingRailConnector(ABC):
         self._rail_type = rail_type
         self._connected = False
         self._connectivity_status = "INTEGRATION_READY"
+        self._connectivity_error: Optional[str] = None
         logger.info(
             "%s connector initialized (BIC: %s, rail: %s)",
             bank_name,
@@ -719,6 +719,27 @@ class BankingRailConnector(ABC):
     @property
     def connectivity_status(self) -> str:
         return self._connectivity_status
+
+    def _mark_degraded(self, error: Any) -> None:
+        """Record an honest DEGRADED state after a failed live-auth attempt.
+
+        Used on the sovereign-override path: live bank auth (OAuth/token
+        endpoint) failed — DNS, TLS, HTTP error or credential rejection — but
+        the sovereign-override gate permits the rail to stay open in
+        non-production. The connector must NOT report SOVEREIGN_CONNECTED in
+        that state: that label is reserved for a rail whose auth and health
+        actually verified. DEGRADED plus the real error keeps dashboards and
+        the dispatcher truthful while preserving the override behaviour.
+        """
+        self._connectivity_status = "DEGRADED"
+        self._connectivity_error = f"{type(error).__name__}: {error}"
+        logger.warning(
+            "DEGRADED [%s %s]: live bank auth failed (%s); rail remains open "
+            "under sovereign override — not SOVEREIGN_CONNECTED",
+            self._bank_name,
+            self._bic,
+            self._connectivity_error,
+        )
 
     @abstractmethod
     def connect(self, credentials: Dict[str, Any]) -> bool:
@@ -809,9 +830,7 @@ class BankingRailConnector(ABC):
         out-of-band on non-Azure infrastructure (see
         config/banking/bank-egress-relay.v1.yaml).
         """
-        bic_env = "".join(
-            c for c in self._bic.upper() if c.isalnum()
-        )[:8]
+        bic_env = "".join(c for c in self._bic.upper() if c.isalnum())[:8]
         bank_env = "".join(
             c if c.isalnum() else "_" for c in self._bank_name.upper()
         ).strip("_")
@@ -1202,9 +1221,10 @@ class BankingRailConnector(ABC):
         if basic_auth:
             import base64 as _b64
 
-            headers["Authorization"] = "Basic " + _b64.b64encode(
-                f"{basic_auth[0]}:{basic_auth[1]}".encode()
-            ).decode()
+            headers["Authorization"] = (
+                "Basic "
+                + _b64.b64encode(f"{basic_auth[0]}:{basic_auth[1]}".encode()).decode()
+            )
         mtls_cert = self._resolve_mtls_cert()
         _proxies = self._resolve_egress_proxy()
         try:
@@ -1255,6 +1275,7 @@ class BankingRailConnector(ABC):
             "rail_type": self._rail_type.value,
             "connected": self._connected,
             "connectivity_status": self._connectivity_status,
+            "connectivity_error": self._connectivity_error,
         }
 
     def to_dict(self) -> Dict[str, Any]:
