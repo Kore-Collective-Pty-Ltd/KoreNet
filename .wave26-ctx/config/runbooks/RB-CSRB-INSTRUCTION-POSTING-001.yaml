@@ -1,0 +1,69 @@
+runbookId: RB-CSRB-INSTRUCTION-POSTING-001
+title: CSRB Instruction Posting (vault_forced_credits, PENDING)
+version: "1.0.0"
+status: ACTIVE
+risk: CRITICAL
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: true
+  production: true
+  blockedReason: ""
+implementation:
+  script: Scripts/rb_csrb_instruction_posting_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - RB-CSRB-DISBURSEMENT-001 executed (sealed emission exists)
+    - RB-BANK-VAULT-SEEDING-001 executed (receiving vaults seeded)
+    - KORENET_SQL_CONNECTION_STRING connectivity to KoreNetProd (Azure SQL, AAD token auth)
+    - public.vault_forced_credits present with correlation_id UNIQUE
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: true
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject, sourceCorrelationId]
+  properties:
+    execute:
+      type: boolean
+      default: false
+    genesisAnchor:
+      type: string
+      description: sha256 of the sealed Block 07 evidence pack
+    sourceCorrelationId:
+      type: string
+      description: correlationId of the RB-CSRB-DISBURSEMENT-001 emission being posted
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, movesMoney]
+      properties:
+        runbookId:
+          const: RB-CSRB-INSTRUCTION-POSTING-001
+        requestedAction:
+          const: POST_CSRB_INSTRUCTIONS
+        movesMoney:
+          const: true
+notes: >-
+  Re-emits the sealed CSRB plan in-process (fail-closed on seal mismatch) and
+  inserts one row per instruction into public.vault_forced_credits as
+  status=PENDING, classification=CSRB_DISBURSEMENT, is_spendable=false.
+  correlation_id is '<sourceCorrelationId>:<allocationId>' — UNIQUE, so replay
+  is a no-op. Rows are ledger records of emitted instructions: no bank
+  transmission, no spendable balance, settlement remains a downstream stage.
+  Amounts exceeding DECIMAL(18,2) are skipped and reported, never truncated.
+  Posted metadata embeds the full instruction including destination RTN
+  (regional transit node / ONCHAIN rail) resolved at emission.

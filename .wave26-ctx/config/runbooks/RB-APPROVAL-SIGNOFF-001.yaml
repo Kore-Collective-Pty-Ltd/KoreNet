@@ -1,0 +1,106 @@
+runbookId: RB-APPROVAL-SIGNOFF-001
+version: "1.1.0"
+status: PENDING_IMPLEMENTATION
+title: Approval and Sign-off Governance Spine
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-APPROVAL-SIGNOFF-001"
+
+# Governance SPINE, authored INERT. This runbook defines the approval chain that
+# dependent Tier-2 runbooks must satisfy. It binds NO dispatcher, has no
+# executable steps, and moves nothing. It is registered for visibility only and
+# grants NO ability to run. Approval and sign-off remain human-operated per
+# AGENTS.md ("No Benjii control - authorized humans, banks, and operators only").
+proposeOnly: true
+authoredInert: true
+agentMayNotSign: true
+specDoc: docs/runbooks/RB-APPROVAL-SIGNOFF-001.md
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  autoRollbackOnFailure: false
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+authority:
+  tier: 2
+  agentMayExecute: false
+  agentMayApprove: false
+  agentMaySign: false
+  selfApprovalAllowed: false
+  owner: KoreNet Sovereign Governance Board
+  reference: docs/governance/agent-authority-tiers.md
+
+# Write surfaces that must pass the full chain below. None may be reached by a
+# bypass path.
+gatedWriteServers:
+  - fabric-proxy
+  - runbook-executor
+  - eventbus
+
+# ALL gates mandatory, in order. Any gate unverifiable, unreachable, malformed,
+# or unset fails CLOSED. No partial execution, no fast path.
+approvalChain:
+  - id: registration
+    requirement: Runbook registered in the runbook-executor registry with authority provenance.
+  - id: witness-roles
+    requirement: gbcc-chair, sentinel-witness and scribe signed and verified, each bound to the attestation evidence hash.
+  - id: sovereign-quorum
+    requirement: Quorum met and recorded.
+  - id: shadow-rehearsal-attestation
+    requirement: Shadow-mode rehearsal attestation signed and verified.
+  - id: rs256-approval-envelope
+    requirement: Minted by an enabled authority in the trusted registry; fresh, never reused.
+  - id: pnr-preflight
+    requirement: >-
+      GET ${PNR_PREFLIGHT_URL}/api/v1/pnr/go-live/status returns state == "Armed",
+      killSwitchArmed == false, reachable and well-formed. If PNR_PREFLIGHT_URL is
+      unset and PNR_PREFLIGHT_DISABLED != "true", fail CLOSED.
+  - id: kill-switch
+    requirement: Local kill-switch not armed.
+  - id: confirmation-phrase
+    requirement: Exact string match typed by the human operator.
+  - id: executor-dispatch
+    requirement: Only via runbooks.execute(runbookId, params, confirmationPhrase, correlationId) invoked by an authorized human operator.
+
+onRejection:
+  event: RUNBOOK_EXECUTION_REJECTED
+  includes:
+    - failingGate
+    - reason
+    - correlationId
+  topics:
+    default: korenet-infrastructure-errors
+    moneyMovement: korenet-payment-errors
+    complianceGate: korenet-compliance-errors
+  silentSuppression: prohibited
+
+evidence:
+  path: docs/runbooks/evidence/
+  appendOnly: true
+  fields:
+    - runbookId
+    - correlationId
+    - approverIdentity
+    - envelopeId
+    - envelopeIssuedAtUtc
+    - attestationEvidenceHash
+    - pnrStatusSnapshot
+    - confirmationPhraseMatch
+    - dispatchTimestampUtc
+
+implementation:
+  executionPath: none
+  scriptPath: null
+  dispatcherBound: false
+  note: >-
+    No executor dispatcher is bound and none will be added by an agent. This
+    specification is registration-only; execution stays disabled and unsupported
+    until a separate implementation, tests, governance review and executor
+    rollout are complete.
