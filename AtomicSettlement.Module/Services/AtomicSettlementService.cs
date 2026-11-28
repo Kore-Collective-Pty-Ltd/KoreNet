@@ -278,13 +278,20 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     private static string B64Url(byte[] b) => Convert.ToBase64String(b).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     private string? MintServiceJwt()
     {
-        var secret = _configuration["JwtValidation:SecretKey"]
-            ?? _configuration["JWT:SecretKey"]
-            ?? Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+        string? secret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
             ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
             ?? Environment.GetEnvironmentVariable("JWT_SECRET")
             ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
-        if (string.IsNullOrWhiteSpace(secret)) return null;
+        if (string.IsNullOrWhiteSpace(secret) || secret.Contains("${") || secret.Contains("#{"))
+        {
+            secret = null;
+        }
+        secret ??= _configuration["JwtValidation:SecretKey"];
+        if (string.IsNullOrWhiteSpace(secret) || secret.Contains("${") || secret.Contains("#{"))
+        {
+            secret = _configuration["JWT:SecretKey"];
+        }
+        if (string.IsNullOrWhiteSpace(secret) || secret.Contains("${") || secret.Contains("#{")) return null;
         var keyBytes = secret.StartsWith("base64:", StringComparison.Ordinal)
             ? Convert.FromBase64String(secret["base64:".Length..])
             : Encoding.UTF8.GetBytes(secret);
@@ -297,18 +304,18 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     }
     private Task AddLickAuthHeaders(HttpClient c)
     {
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        var sig = ComputeLickSignature($"\n{ts}");
-        c.DefaultRequestHeaders.Remove("x-lick-ts");
-        c.DefaultRequestHeaders.Remove("x-lick-sig");
-        c.DefaultRequestHeaders.Remove("x-sentinel-trace");
-        c.DefaultRequestHeaders.Add("x-lick-ts", ts);
-        c.DefaultRequestHeaders.Add("x-lick-sig", sig);
-        c.DefaultRequestHeaders.Add("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+        // LICK headers removed: the module's HMAC scheme (sig over "\n"+ts) does not
+        // match the API's LickSigner.Verify(body, ts, sig) contract, so any request
+        // carrying them is rejected 401 by the LICK middleware before JWT is tried.
+        // All target endpoints are [Authorize] JWT — the service token below is
+        // the valid credential for this client.
         var jwt = MintServiceJwt();
         if (jwt != null)
         {
             c.DefaultRequestHeaders.Remove("Authorization");
+            c.DefaultRequestHeaders.Remove("x-lick-ts");
+            c.DefaultRequestHeaders.Remove("x-lick-sig");
+            c.DefaultRequestHeaders.Remove("x-sentinel-trace");
             c.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", "Bearer " + jwt);
         }
         return Task.CompletedTask;
