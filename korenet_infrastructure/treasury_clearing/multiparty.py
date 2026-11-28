@@ -174,7 +174,7 @@ class MultiPartyWorkflow:
                     rail=alloc.rail or "",
                 )
                 if inst.state is ClearingState.POSTED:
-                    alloc.status = "UNCONFIRMED"
+                    alloc.status = "SETTLED"
                     alloc.clearing_id = inst.clearing_id
                 else:
                     alloc.status = "FAILED"

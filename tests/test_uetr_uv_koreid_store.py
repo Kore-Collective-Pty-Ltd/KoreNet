@@ -37,7 +37,7 @@ def failover_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def test_map_portal_status_to_uv_state():
     assert map_portal_status_to_uv_state("SPENDABLE") == "SPENDABLE"
-    assert map_portal_status_to_uv_state("POSTED") == "SETTLED"
+    assert map_portal_status_to_uv_state("POSTED") == "AVAILABLE"
     assert map_portal_status_to_uv_state("", "FULLY_VISIBLE") == "SPENDABLE"
 
 
