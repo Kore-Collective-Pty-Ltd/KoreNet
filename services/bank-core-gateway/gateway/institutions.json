@@ -1236,16 +1236,6 @@
         "vaultId": "BOJ-ACC-BOJ-SETTLEMENT-USD",
         "accountName": "Boj Settlement USD Account",
         "accountType": "NOSTRO"
-      },
-      "BOJPJPJT-PAIRED-ALLOC-212": {
-        "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-212",
-        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-212",
-        "accountType": "CENTRAL_BANK_MASTER_VAULT"
-      },
-      "BOJPJPJT-PAIRED-ALLOC-213": {
-        "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-213",
-        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-213",
-        "accountType": "CENTRAL_BANK_MASTER_VAULT"
       }
     }
   },
@@ -1456,16 +1446,6 @@
         "vaultId": "SMBC-ACC-SMBC-SETTLEMENT-USD",
         "accountName": "Smbc Settlement USD Account",
         "accountType": "NOSTRO"
-      },
-      "SMBCJPJT-PAIRED-ALLOC-210": {
-        "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-210",
-        "accountName": "Marine Foundation Account \u2014 CSRB Sovereign Perpetual Grant Vault ALLOC-210",
-        "accountType": "SOVEREIGN_GRANT_VAULT"
-      },
-      "SMBCJPJT-PAIRED-ALLOC-211": {
-        "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
-        "accountName": "Marine Foundation Account \u2014 CSRB Sovereign Perpetual Grant Vault ALLOC-211",
-        "accountType": "SOVEREIGN_GRANT_VAULT"
       }
     }
   },

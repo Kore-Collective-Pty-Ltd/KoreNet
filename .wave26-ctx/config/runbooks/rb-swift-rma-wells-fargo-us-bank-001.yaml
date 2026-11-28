@@ -1,0 +1,92 @@
+# SWIFT RMA (Relationship Management Application) — Wells Fargo & US Bancorp
+# Gated by exact confirmation phrase. Establishes bilateral SWIFT messaging
+# permissions between FIRNZAJJ (KoreNet / FNB corridor BIC) and counterparty BICs.
+
+runbookId: RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001
+title: SWIFT RMA Exchange — Wells Fargo (WFBIUS6S) and US Bancorp (USBKUS44)
+version: "1.0.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001"
+
+description: |
+  Submits bilateral SWIFT RMA (Relationship Management Application) requests to:
+    1. Wells Fargo Bank, N.A.  — BIC WFBIUS6SXXX
+    2. US Bancorp (US Bank)    — BIC USBKUS44XXX
+  
+  Each RMA authorises the counterparty to send the agreed MT/MX message classes
+  to the KoreNet/FNB corridor BIC (FIRNZAJJ). Until RMA is accepted by the
+  counterparty no live SWIFT messages of those types can be exchanged.
+  
+  RMA state is tracked in the KoreNet sovereign registry and emits a
+  rma.exchange.submitted event to korenet-infrastructure-errors (audit).
+
+phases:
+  preflight:
+    name: Gate verification
+    requires:
+      - exact_confirmation_phrase
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - swift_alliance_access_reachable
+  execute:
+    name: Submit RMA requests via SWIFT Alliance / KoreNet SWIFT gateway
+    endpoint: /api/v1/swift/rma/submit
+    note: Skipped when parameters.dryRun is true
+  postflight:
+    name: Emit audit event and update sovereign correspondent registry
+    emits:
+      - rma_submission_receipt
+      - correspondent_registry_update
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  SWIFT_GATEWAY_URL: https://swift-gateway.korenet.cloud
+  auditTopic: korenet-infrastructure-errors
+
+counterparties:
+  - key: wells-fargo
+    displayName: Wells Fargo Bank, N.A.
+    bic: WFBIUS6SXXX
+    aba: "121000248"
+    jurisdiction: US
+    rmaMessageClasses:
+      - MT103
+      - MT202
+      - MT202COV
+      - MT199
+      - MT299
+      - camt.054
+      - pacs.008
+      - pacs.009
+  - key: us-bancorp
+    displayName: US Bancorp (US Bank N.A.)
+    bic: USBKUS44XXX
+    aba: "091000022"
+    jurisdiction: US
+    rmaMessageClasses:
+      - MT103
+      - MT202
+      - MT202COV
+      - MT199
+      - MT299
+      - camt.054
+      - pacs.008
+      - pacs.009
+
+initiator:
+  bic: FIRNZAJJ
+  bankName: First National Bank (FNB) — KoreNet Corridor
+  entity: Kore Collective Pty Ltd
+  registrationNumber: "2020/118214/07"
+  authorisedSignatory: Bryan Wayne Maiden
+
+parameters:
+  required:
+    - correlationId
+  optional:
+    - dryRun
+    - targets        # list: ["wells-fargo", "us-bancorp"] — defaults to both
+    - evidenceTag
+
+scriptPath: Runbooks/RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py

@@ -1,0 +1,290 @@
+runbookId: RB-ONBOARD-CSCHUS33-001
+version: "1.1.0"
+status: IMPLEMENTED
+title: Onboard Charles Schwab & Co., Inc. (CSCHUS6S) - namespace, bank-agent node, edge mTLS gateway, registry rows
+#
+# ENTITY CORRECTION 2026-11-11: the original draft used CSCHUS33, which is the
+# BIC of Charles Schwab BANK (a distinct legal entity). This runbook onboards
+# Charles Schwab & Co., Inc. — BIC CSCHUS6S — matching live payment
+# instructions (bankId SCHWAB_NY, BIC CSCHUS6S) arriving on subscription
+# charles-schwab-ny-ledger-sync and the deployed bank-cschus6s substrate.
+# A future Charles Schwab Bank onboarding needs its own runbook (CSCHUS33).
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ONBOARD-CSCHUS33-001"
+
+# First-time onboarding of CSCHUS6S (Charles Schwab & Co., Inc.) onto the
+# bank-rail substrate. Success is a populated bank-cschus6s namespace
+# running in SHADOW MODE and a registry row set inserted through
+# rails-provisioning. It does NOT move money, does NOT submit bank
+# instructions, and does NOT flip production_enabled.
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  shadowModeOnly: true
+  idempotent: true
+  additiveOnly: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  rollbackOnFailure: true
+  failClosed: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunFirstRequired: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableEdgeImageRequired: true
+  immutableBankAgentImageRequired: true
+  passwordAuthenticationAllowed: false
+  # Owner doctrine (drift report fleet flag): production_enabled stays 0 on
+  # every registry row until per-bank shadow verification completes and the
+  # owner approves the flip. This runbook inserts rows with
+  # production_enabled=false and contains no step that can set it true.
+  productionEnabledFlipForbidden: true
+  exactSingleBankMappingRequired: true
+
+governance:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  dryRunFirstRequired: true
+  productionEnabledInvariant: >-
+    railsync.bank_agent_node.production_enabled remains 0 fleet-wide until
+    per-bank shadow verification plus owner approval; arm != launch.
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-southafricanorth
+  cluster: aks-korenet-banks-southafricanorth
+  oidcIssuer: https://southafricanorth.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/530cd96b-899e-41f6-901b-3a15f50356d9/
+  bank:
+    slug: cschus6s
+    bic: CSCHUS6S
+    bankCode: CSCH_US
+    legalName: "Charles Schwab & Co., Inc."
+    profile: config/banks/charles-schwab.yaml
+    baseCurrency: USD
+  namespaces:
+    - bank-cschus6s
+  workloads:
+    # bank-agent-node image: services/bank-agent-node (generic pull consumer -
+    # Service Bus rail-events/<slug>-ledger-sync subscription + HTTP push from
+    # universal-settlement; evidence signed to inward-confirmation-ingestor via
+    # ICI_WEBHOOK_SECRET). Deployment conventions per deploy/k8s/efg-agent-node.yaml
+    # and Scripts/bank_agent_node_rollout.py.
+    - name: charles-schwab-ny-agent-node
+      kind: Deployment
+      service: charles-schwab-ny-agent-node
+      image: korenetsacr.azurecr.io/bank-agent-node:1.1.7
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8080
+      role: rail-termination-node
+      envIdentity:
+        KORENET_BANK_SLUG: cschus6s
+        KORENET_BANK_KEY: SCHWAB_NY
+        KORENET_BANK_BIC: CSCHUS6S
+        KORENET_EDGE_REGION: southafricanorth
+        BANK_SERVICE_BUS_TOPIC: rail-events
+        BANK_SERVICE_BUS_SUBSCRIPTION: charles-schwab-ny-ledger-sync
+    # edge-gateway image: mTLS termination node presenting the bank-facing
+    # listener; requires TLS cert + client-CA secrets before any external host
+    # is published.
+    - name: edge-cschus6s
+      kind: Deployment
+      service: edge-cschus6s
+      image: korenetsacr.azurecr.io/korenet-edge-gateway:1.1.1-cff79de095
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8443
+      role: mtls-gateway
+  canonicalServices:
+    - edge-cschus6s-southafricanorth
+    - bank-cschus6s-southafricanorth
+  gatewayHosts:
+    - cschus6s.edge.korenet.cloud
+
+prerequisites:
+  namespace:
+    # Edge namespace is created empty first; agents are deployed only after
+    # every prerequisite below verifies (same two-phase pattern as
+    # bank-sbswszmb under RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001).
+    - "namespace bank-cschus6s created on aks-korenet-banks-southafricanorth (edge namespace; additive only)"
+  workloadIdentity:
+    - "CSCHUS6S-scoped Workload Identity (Entra app + federated credential bound to namespace service account bank-cschus6s)"
+    - "least-privilege RBAC scoped to namespace bank-cschus6s only"
+  secrets:
+    # All credential material is Key Vault / korenet-secrets CSI references -
+    # never inline values (AGENTS.md uniform identity posture).
+    - "korenet-secrets CSI SecretProviderClass for bank-cschus6s hydrating signing-key bank-cschus6s-signing-key"
+    - "edge-gateway-secrets keys iciWebhookSecret and serviceBusConnection available to the bank-agent workload"
+    - "korenet-sql-connection keys ConnectionStrings__FabricSqlDb and KORENET_SQL_CONNECTION_STRING available to the bank-agent workload"
+    - "CSCHUS6S-scoped API token Secret for the read-only bank surface (keys: api-token)"
+    - "CSCHUS6S-scoped TLS certificate Secret (keys: tls.crt, tls.key) and client-CA Secret (keys: ca.crt) for the edge mTLS gateway"
+  dataPlane:
+    - "Azure SQL Entra principal bank_cschus6s / r_bank_cschus6s provisioned via the MSSQL bootstrap pattern (see RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001) - Entra-only, password auth forbidden, observer schema append-only"
+    - "Service Bus subscription charles-schwab-ny-ledger-sync on topic rail-events"
+  bankSide:
+    - "bank-confirmed endpoints, credentials and allowlist returned under a KoreNation proposal for CSCHUS6S - PENDING; endpoint_host stays NULL until supplied, never invented"
+    - "FINRA/SEC broker-dealer registration reference DEFERRED pending bank confirmation - shadow-mode rollout renders bank.sarbLicense=UNVERIFIED-DEFERRED; non-shadow promotion blocked until verified"
+
+registryProvisioning:
+  # Governed step: rows are inserted through the rails-provisioning service
+  # (Infrastructure/helm/KoreNet-umbrella/charts/rails-provisioning) as part of
+  # this runbook's approval envelope - NEVER by direct SQL writes
+  # (drift report remediation item 1; FindBankAgentAsync resolves delivery
+  # scope from railsync.bank_agent_node by BIC).
+  channel: rails-provisioning
+  directSqlForbidden: true
+  table: railsync.bank_agent_node
+  environment: production
+  region: southafricanorth
+  rows:
+    - node_id: edge.cschus6s.production.southafricanorth
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+    - node_id: bankface.cschus6s.production.southafricanorth
+      node_side: BANK_FACING
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+      endpoint_host: null # NULL until Charles Schwab issues production coordinates
+    - node_id: korenet.bank-rail.cschus6s.production.southafricanorth
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+  nodeDefaults:
+    bank_id: SDS
+    bank_name: "Charles Schwab & Co., Inc."
+    bank_swift: CSCHUS6S
+    tenant_id: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    cluster: aks-korenet-banks-southafricanorth
+    namespace: bank-cschus6s
+    capabilities:
+      - OBSERVE_TRANSACTION
+      - RETRIEVE_STATEMENT
+      - RETRIEVE_BALANCE
+      - ACKNOWLEDGE_EVENT
+      - RECONCILE
+    schema_versions:
+      - "1.0.0"
+    credential_reference: null # Key Vault NAME only when issued; NULL until then
+    certificate_reference: null
+  vaultBinding:
+    # Least privilege: observe/reconcile only. REQUEST_POSTING and
+    # REQUEST_SETTLEMENT are deliberately NOT granted (register_fnb_agent_nodes.py
+    # doctrine) - money movement stays behind the gated runbook executor.
+    deferred: true
+    reason: "No CSCHUS6S vault exists yet; bind only after vault creation runbook completes, and even then never grant REQUEST_POSTING/REQUEST_SETTLEMENT."
+
+requiredParameters:
+  - image
+  - edgeGatewayImage
+  - serviceBusNamespaceFqdn
+  - dnsZoneResourceId
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ONBOARD_CSCHUS6S_SHADOW
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_onboard_cschus33_001.py
+  helmChart: Infrastructure/edge-nodes/helm/korenet-edge
+  helmVersion: v4.2.3
+  imagePolicy: immutable-acr-digest-only
+  manifestConventions:
+    - deploy/k8s/efg-agent-node.yaml
+    - Scripts/bank_agent_node_rollout.py
+  readinessEvidence:
+    - charles-schwab-ny-agent-node and edge-cschus6s desired and Ready replicas
+    - EndpointSlice ready addresses for both services
+    - bank-agent /health and /readyz green via service proxy
+    - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
+    - gateway LoadBalancer IPv4 address
+    - transactionally published korenet.cloud A record for cschus6s.edge.korenet.cloud
+    - rails-provisioning rows present with enabled=true and production_enabled=false
+
+verification:
+  - manifestSha256Binding
+  - immutableImageDigestBinding
+  - serverSideDryRun
+  - namespaceAndNameScopeBinding
+  - rolloutCompletesWithinTimeout
+  - podRunningWithZeroRestarts
+  - livenessHealthyInCluster
+  - readinessReportsShadowOrDegradedWithUnmetRequirements
+  - registryRowsInsertedViaRailsProvisioningOnly
+  - registryProductionEnabledAllFalse
+  - noIngressCreated
+  - noDirectSqlWrite
+  - exactRollbackOnFailure
+
+# The node becomes a live money route only when bank credentials exist, an
+# ingress publishes it, rails are switched on, AND production_enabled is
+# flipped under a separate approval. All are deliberately outside this runbook.
+forbiddenMutations:
+  - ingress
+  - dnsOutsideDeclaredARecord
+  - credentialValues
+  - vault
+  - paymentRail
+  - financialState
+  - productionEnabled
+  - requestPostingPermission
+  - requestSettlementPermission
+  - directSqlWrite
+
+outOfScope:
+  - moneyMovement
+  - bankInstructionSubmission
+  - productionEnablement
+  - vaultCreationOrBinding
+  - certificateIssuanceValues
+  - corridorActivation
+  - fundingLegs # any funding requires bank-side evidence; replaying internal events is forbidden
+
+blockers:
+  - id: CSCHUS6S-EDGE-CHANNEL-ABSENT
+    impact: >-
+      The agent substrate (namespace bank-cschus6s +
+      charles-schwab-ny-agent-node on fleet 1.1.7 consuming
+      charles-schwab-ny-ledger-sync) was deployed 2026-11-10 to remediate
+      DLQ buildup; edge gateway, SWIFT interface and host-to-host rail
+      still do not exist. Any bank-origin evidence still requires a
+      bank agreement - cannot be self-remediated.
+  - id: BANK-CREDENTIALS-PENDING
+    impact: >-
+      No bank-confirmed endpoints, credentials or allowlist for Charles Schwab.
+      endpoint_host and credential/certificate references stay NULL; the edge
+      reports degraded/unverified until issued.
+  - id: BANK-SIDE-PREREQUISITES-PENDING
+    impact: >-
+      Scripts/rb_onboard_cschus33_001.py is authored (verify/create-only,
+      dry-run by default). Workload Identity, Entra SQL principals, TLS
+      material, the edge gateway, DNS publication and rails-provisioning
+      registry rows remain pending on bank-issued endpoints and
+      credentials; the script reports these as PENDING and refuses to
+      invent values.
