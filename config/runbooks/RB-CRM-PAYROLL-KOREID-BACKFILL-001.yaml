@@ -64,8 +64,8 @@ parameters:
     export is not committed — it carries employee identities — so the approval
     binds the exact file that was reviewed. A changed mapping refuses.
 persistence:
-  database: korenet_crm
-  table: public.crm_payroll_employees
+  database: KoreNetProd
+  table: crm.crm_payroll_employees
   columns:
     - kore_id
     - updated_at
@@ -76,7 +76,7 @@ inputs:
     CSV with header columns email, kore_id and status. Only rows with
     status = ACTIVE are eligible; every other row is ignored.
 implementation:
-  executionPath: fixed-scope-atomic-postgres
+  executionPath: fixed-scope-atomic-sqlserver
   scriptPath: Scripts/rb_crm_payroll_koreid_backfill_001.py
   registrationStatus: PENDING_OWNER_REGISTRATION
   implementationStatus: READY

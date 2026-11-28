@@ -80,7 +80,7 @@ def test_specification_is_not_registered_for_execution() -> None:
 def test_specification_writes_only_the_identity_column() -> None:
     spec = yaml.safe_load(SPEC_PATH.read_text(encoding="utf-8"))
 
-    assert spec["persistence"]["table"] == "public.crm_payroll_employees"
+    assert spec["persistence"]["table"] == "crm.crm_payroll_employees"
     assert spec["persistence"]["columns"] == ["kore_id", "updated_at"]
     assert (
         spec["implementation"]["scriptPath"]
@@ -279,7 +279,7 @@ def test_missing_database_configuration_refuses(monkeypatch) -> None:
         ),
     )
     monkeypatch.setenv("KOREID_ALLOCATION_PATH", "/tmp/whatever.csv")
-    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("KORENET_CRM_SQL_CONNECTION_STRING", raising=False)
 
     with pytest.raises(SystemExit):
         backfill.main()
