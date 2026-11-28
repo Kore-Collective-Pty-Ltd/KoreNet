@@ -102,13 +102,15 @@ SELECT
     {
         // Claims are serialized by an app lock, and a resource with an in-flight receipt is skipped,
         // so two replicas never apply events for the same transfer concurrently (ordering check stays valid).
+        // Every monolith replica can host this worker, so contention is normal. Use a zero-timeout
+        // app-lock attempt and return no rows rather than queueing a lock convoy or throwing.
         await using var conn = await OpenAsync(ct);
         await using var tx = await conn.BeginTransactionAsync(ct);
         var rows = await conn.QueryAsync<WiseWebhookReceipt>(new CommandDefinition($@"
 DECLARE @lock INT;
 EXEC @lock = sp_getapplock @Resource = N'wise_webhook_receipt_claim', @LockMode = 'Exclusive',
-    @LockOwner = 'Transaction', @LockTimeout = 10000;
-IF @lock < 0 THROW 51000, 'wise_webhook_receipt claim lock unavailable', 1;
+    @LockOwner = 'Transaction', @LockTimeout = 0;
+IF @lock < 0 RETURN; -- Another replica is claiming receipts; skip this pass.
 
 DECLARE @cutoff DATETIMEOFFSET = DATEADD(SECOND, -@StaleSeconds, SYSDATETIMEOFFSET());
 DECLARE @ids TABLE (id UNIQUEIDENTIFIER PRIMARY KEY);
