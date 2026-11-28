@@ -276,8 +276,62 @@ bankSidePending: >-
   runbooks. Same posture as all sibling desks.
 
 flags:
-  - "BNI BIC conflict (BNINIDJA vs BRINIDJA) — deployed per registry; owner confirmation pending"
-  - "Regional placement assumptions: LGT->westeurope, dev-bank-maldives/idbi->sea-southeastasia, global-bank-commerce/hamilton-reserve->eastus"
+  - >-
+    BNI BIC RESOLVED 2026-11-28 (ISO 9362 lookup): BNINIDJA is correct —
+    PT Bank Negara Indonesia (Persero) Tbk, Jakarta, LEI 549300HZ8J3MLVXQ8F85,
+    active on Swift. BRINIDJA is Bank Rakyat Indonesia — a DIFFERENT bank.
+    No action; desk remains bound BNINIDJA.
+  - >-
+    PLACEMENTS RESOLVED 2026-11-28 (owner decision: westeurope): desks
+    migrated live — dev-bank-maldives (bank-dmadmvmv) + idbi (bank-ibklinbb)
+    FROM southeastasia, global-bank-commerce (bank-gbclagag) +
+    hamilton-reserve (bank-hamrkn22) FROM eastus, all TO
+    aks-korenet-banks-westeurope; secrets copied cross-cluster, deployments
+    recreated bank-agent-node:1.1.7, all verified 1/1; source namespaces
+    deleted; Service Bus subscriptions are global on rail-events
+    (korenet-servicebus/korenetprod) so no SB change needed; LGT was already
+    westeurope.
+  - >-
+    OWNER DECISIONS 2026-11-28 — BIC/entity resolutions:
+    (1) ubank: KEEP UBANZAJJ live binding (owner decision; African Bank 2022
+    absorption noted, no rebind). (2) ithala: entity licensing CONFIRMED by
+    owner — ITHLZAJJ binding stands. (3) barclays: BARCGB22 canonical
+    (Barclays Bank PLC head office) — registry pairingId corrected
+    BUKBGB22->BARCGB22, korenet-ns pairing manifest IDs rewritten, live envs
+    were already BARCGB22 (ukwest + korenet-ns). (4) goldman-sachs: GOLDUS33
+    canonical (ISO 9362 lookup — Goldman Sachs & Co. LLC head office, Swift
+    GPI live member; GSLTUS33 rejected) — registry bic+pairingId corrected,
+    korenet-ns pairing manifest rewritten, eastus desk env patched and
+    namespace renamed bank-gsltus33->bank-goldus33 (1/1 verified, old ns
+    deleted); config/banks/goldman-sachs.yaml already recorded GOLDUS33.
+    (5) morgan-stanley: MSNYUS33 canonical (ISO 9362 — Morgan Stanley & Co.
+    LLC head office, GPI member; MSBKUS5W = Morgan Stanley Bank N.A. Salt
+    Lake City, valid but not the member entity) — same remediation applied,
+    namespace renamed bank-msbkus5w->bank-msnyus33 (1/1 verified).
+    (6) revolut: REVONL22 KEEP — registry member is jurisdiction NL = Revolut
+    Bank UAB Netherlands branch (TIPS participant); REVOGB21 is Revolut Ltd
+    UK — a distinct entity with its own onboarding runbook
+    (RB-ONBOARD-REVOGB21-001); both valid, no change.
+    (7) BNI: BNINIDJA confirmed correct (see BNI flag) — BRINIDJA is a
+    different bank (BRI). (8) Eswatini: KEEP BOTH — SBICSZMX = Standard Bank
+    Eswatini Limited (member, Swift-connected, LEI 2549000IV408A4RRND84);
+    SBSWSZMB = Swaziland Building Society — a different institution; the
+    sbsw desk is not a duplicate.
+  - >-
+    OWNER DECISIONS 2026-11-28 — infra/operations:
+    (9) eastus desks node pool FORMALIZED in terraform:
+    Infrastructure/banks/terraform/adhoc-clusters/eastus/main.tf codifies
+    the desks user pool (Standard_D2s_v6 x1, maxPods 30, label
+    korenet.io/pool=desks) with import instructions — aks-korenet-banks-eastus
+    is ad-hoc (not module-managed; pools nodepool1/desks vs module
+    systempool/banks). (10) TD VALIDITY LOOKUP: TDOMUS33 = The
+    Toronto-Dominion Bank US head-office BIC (GPI live member, LEI
+    PT3QB789TSUIDF371261) — the valid USETTL member binding, matching
+    registry; TDOMCATT = TD Canada head-office BIC, valid but a distinct
+    corridor entity. SPLIT-CONSUMER ENDED: created tdomcatt-ledger-sync on
+    rail-events, repointed canadacentral bank-tdomcatt/td-bank-agent-node AND
+    korenet-ns td-bank-agent-node (TDOMCATT pairing chain) to it;
+    td-bank-ledger-sync is now single-consumer for the TDOMUS33 member desk.
   - "deutsche-bank-deutdedb is a distinct legal-entity desk (DEUTDEDB) alongside DEUTDEFF"
   - "hsbc (MIDLGB22) desk is distinct from hsbc-uk (HBUKGB4B) member desk"
   - >-
