@@ -1,0 +1,201 @@
+runbookId: RB-KORETRADEX-INGRESS-RECONCILE-001
+title: KoreTradeX Ingress Collision Reconciliation
+version: "1.1.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORETRADEX-INGRESS-RECONCILE-001"
+status: BLOCKED_PENDING_GITOPS_RETIREMENT
+scriptPath: Scripts/rb_koretradex_ingress_reconcile_001.py
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_ONLY
+  movesMoney: false
+  setsCustomerVisible: true
+  forbidden:
+    - payment, settlement, ledger, GL, nostro, treasury, or balance mutation
+    - secret reads, writes, logging, or inline credentials
+    - any change to trading.korenet.cloud, which is a separate domain (tier-one-trading)
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  changeFreezeEvaluation: required
+  dryRunFirst: required
+  ownerBackendDecision: required
+
+# Observed 2026-09-23 via read-only `kubectl get ingress -A`.
+observedState:
+  host: koretradex.korenet.cloud
+  collisionCount: 3
+  resolutionRule: >-
+    ingress-nginx resolves a host+path collision in favour of the OLDEST
+    creationTimestamp, so the winner is incidental rather than declared.
+  ingresses:
+    - name: korenet-koretradex
+      namespace: default
+      createdUtc: "2026-05-07T03:59:34Z"
+      path: /
+      backend: korenet-koretradex:80
+      backingImage: korenetsacr.azurecr.io/koretradex@sha256:3280cd327a022ef1f3839a68165b75a2cc129155d87aba9ce8be5fdf89b4b7e2
+      endpoints: 1
+      currentlyServing: true
+      note: digest-pinned KoreTradeX application; wins on age
+    - name: korenet-akskoreneet-koretradex
+      namespace: korenet
+      managed: true
+      controller: argocd/korenet-akskoreneet
+      source: Infrastructure/helm/korenet-umbrella/charts/koretradex/templates/ingress.yaml
+      createdUtc: "2026-06-21T19:52:37Z"
+      path: /
+      backend: korenet-akskoreneet-koretradex:80
+      backingImage: korenetsacr.azurecr.io/koretradex:77.7.7@sha256:6d821ffaaf76027626b87fa825decb08c75bec5fe86e329411f98cb601d51f87
+      endpoints: 1
+      currentlyServing: false
+      note: ArgoCD-tracked; historical observation had selfHeal=true and prune unset. Not an imperative deletion target.
+    - name: koretradex
+      namespace: default
+      createdUtc: "2026-08-17T05:09:35Z"
+      managed: true
+      source: clients/kcm1-trading/ingress.yaml
+      paths:
+        - path: /auth
+          backend: admin-portal:8080
+        - path: /
+          backend: kcm1-trading-frontend:80
+      endpoints: 2
+      currentlyServing: false
+      note: >-
+        The declared KoreTradeX console. The other two objects also claim its host.
+
+riskIfUnaddressed: >-
+  Removing only the oldest ingress while the Helm-owned ingress remains can
+  promote the wrong backend. An imperative delete of an ingress still present
+  in ArgoCD desired state can be reversed by self-heal.
+
+# Owner decision recorded 2026-09-23 by Bryan Maiden.
+# Supersedes an earlier draft of this block that selected korenet-koretradex.
+# That draft was written before clients/kcm1-trading/ingress.yaml was found and
+# was wrong: it would have deleted the declared, tested console ingress.
+ownerDecision:
+  decidedUtc: "2026-09-23"
+  decidedBy: Bryan Maiden
+  selectedOption: B
+  ruling: >-
+    trading.korenet.cloud and koretradex.korenet.cloud are separate sites.
+    trading.korenet.cloud serves the Tier One Trading Platform.
+    koretradex.korenet.cloud serves the KoreTradeX trade-finance console.
+    Neither host may serve the other's application.
+  keep:
+    ingress: default/koretradex
+    source: clients/kcm1-trading/ingress.yaml
+    backends:
+      - path: /auth
+        service: admin-portal:8080
+      - path: /
+        service: kcm1-trading-frontend:80
+    rationale: >-
+      The selected console ingress, covered by
+      services/tier-one-trading/test_deployment.py::test_koretradex_remains_on_its_separate_host.
+      The kcm1- name prefix is historical; the service is the KoreTradeX console,
+      not a KCM1 payroll surface.
+  retire:
+    - ingress: default/korenet-koretradex
+      reason: >-
+        In-scope retirement target; execution rejects controller ownership
+        markers and any additional host claim.
+  userVisibleCutover: true
+  cutoverEffect: >-
+    Retiring korenet-koretradex changes the served application from the
+    koretradex image to the declared KoreTradeX console (kcm1-trading-frontend,
+    2 replicas). This is the intended end state but it IS a live cutover, not a
+    no-op. Requires a change window, announced downtime tolerance and a tested
+    rollback before execution.
+  unaffected:
+    - host: trading.korenet.cloud
+      ingress: default/korenet-trading
+      backend: tier-one-trading:80
+      note: explicitly out of scope; this runbook must not alter the Trading domain
+
+parameters:
+  specSha256: { required: true, rule: SHA-256 of this reviewed spec }
+  declaredIngressSha256: { required: true, rule: SHA-256 of clients/kcm1-trading/ingress.yaml }
+  retireIngresses:
+    required: true
+    exact: [{ namespace: default, name: korenet-koretradex }]
+  verificationOnly: { required: true, type: boolean }
+
+gitopsPrerequisite:
+  status: NOT_VERIFIED_LIVE
+  ingress: korenet/korenet-akskoreneet-koretradex
+  application: argocd/korenet-akskoreneet
+  candidateAssessment:
+    revision: e0ad76cdf187cda3775e1034129aa7c17e046f50
+    baselineRevision: a710f4442d4acd7912bda6de169037297e12c00f
+    status: REJECTED_FOR_FULL_APPLICATIONSET_RELEASE
+    observedDateUtc: "2026-09-24"
+    comparison: rendered candidate deployment container images versus live deployment spec images in namespace korenet
+    comparedDeployments: 334
+    imageReferenceMismatches: 82
+    independentlyCheckedExample:
+      deployment: korecard
+      liveImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
+      candidateImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
+    limitation: Image-reference comparison only; tag-to-digest equivalence and all other live resource fields were not evaluated.
+    reason: A one-line difference from the pinned Git revision does not preserve workloads changed by a prior partial sync or later deployment.
+    requiredBeforeRelease: Reconcile the candidate against actual live state and review every non-ingress change before requesting a release signature.
+  completedSyncBaselineAssessment:
+    revision: 75604491ae847d73ac06acc48f0d97f8acafb255
+    status: REJECTED_AS_INGRESS_ONLY_LIVE_BASELINE
+    observedAtUtc: "2026-09-24T04:07:19.499997+00:00"
+    liveImageSnapshotStable: true
+    renderedDeployments: 335
+    liveDeployments: 532
+    comparedDeployments: 335
+    imageReferenceMismatches: 79
+    renderedButAbsentLive: []
+    independentlyCheckedExample:
+      deployment: acquisition-bond
+      liveImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
+      renderedImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
+    comparison: Deployment container and init-container image references using observed Argo Helm inputs and stable before/after live snapshots.
+    limitation: No tag-to-digest equivalence or full resource-spec comparison performed. Historical sync success does not establish equivalence to current live state.
+    executionAuthorizedByThisAssessment: false
+  alternativeAssessment:
+    maintenanceRunbook: RB-KORS-ARGO-MAINTENANCE-001
+    implementationSource: Tools/runbook-executor/src/argoMaintenanceRunbook.ts
+    status: NOT_A_DURABLE_INGRESS_RETIREMENT_PATH
+    supportedActions: [ENTER, RESTORE]
+    restorationContract: Original Application and ApplicationSet specs and revision must be restored exactly; a different desired-state override is rejected as a concurrent policy change.
+    consequence: Pausing automatic sync alone neither removes the ingress from desired state nor prevents its recreation after restoration.
+    nextRequiredWork: Review a live-state-preserving release or implement a separately approved scoped GitOps retirement lifecycle that preserves unrelated workload specs and defines its restoration contract.
+    executionAuthorizedByThisAssessment: false
+  sequence:
+    - Review and merge the koretradex ingress.enabled=false chart change.
+    - Advance the owning ApplicationSet revision through its governed path and verify the rendered desired state excludes the ingress.
+    - Verify sync completion at that revision; local chart edits alone are not evidence.
+    - With automatic prune previously unset, retire only that orphan through an approved targeted prune or cleanup, not a fleet-wide prune.
+    - Verify the Helm-owned ingress is absent before running this dispatcher.
+  enforcement: Dispatcher refuses before any delete if any claimant remains outside the retained ingress and its single retirement target.
+  enablement: RUNBOOK_DISABLE_KORETRADEX_INGRESS_RECONCILE defaults to true; enable only after prerequisite evidence is reviewed.
+
+preflight:
+  - capture `kubectl get ingress -A -o yaml` for all three objects as rollback evidence
+  - confirm the retained ingress has >=1 ready endpoint
+  - confirm TLS secret resolves for the retained ingress
+  - confirm no change-freeze window is active
+
+verification:
+  - resolve https://koretradex.korenet.cloud/ and assert HTTP status and served application identity
+  - assert exactly one ingress claims host koretradex.korenet.cloud path /
+  - assert trading.korenet.cloud still resolves to tier-one-trading and is unchanged
+
+rollback:
+  trigger: any verification failure
+  action: re-apply the captured manifests for every retired ingress
+  timeboxSeconds: 300
+
+audit:
+  eventTopic: korenet-infrastructure-errors
+  requiredFields: [correlationId, causationId, timestampUtc, eventType, actor]

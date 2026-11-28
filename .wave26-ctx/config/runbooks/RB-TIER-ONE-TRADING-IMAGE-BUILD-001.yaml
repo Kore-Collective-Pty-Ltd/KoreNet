@@ -1,0 +1,53 @@
+runbookId: RB-TIER-ONE-TRADING-IMAGE-BUILD-001
+version: "1.1.0"
+status: ACTIVE
+title: Tier One Trading Platform Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TIER-ONE-TRADING-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+outputs:
+  - tierOneTradingImageDigest
+  - workflowRunId
+  - workflowRunUrl
+
+verification:
+  - sourceSha is the exact current main commit
+  - complete Tier One test suite passes before build
+  - ACR returns an immutable sha256 digest
+  - receipt is correlated to the approved request
+  - receipt declares deploymentPerformed=false
+
+forbiddenCapabilities:
+  - Kubernetes mutation
+  - deployment rollout
+  - direct trade execution
+  - direct asset mint or burn
+  - direct settlement
+  - payment or ledger mutation
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_tier_one_trading_image_build_001.py
+  workflowPath: .github/workflows/tier-one-trading-image-build.yml

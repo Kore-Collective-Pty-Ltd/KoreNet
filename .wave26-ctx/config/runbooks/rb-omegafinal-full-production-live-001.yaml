@@ -1,0 +1,433 @@
+runbookId: RB-OMEGAFINAL-FULL-PRODUCTION-LIVE-001
+title: OmegaFinal Full Production Live Runbook
+version: "1.1.0"
+amendment:
+  id: AMENDMENT-DATA-CONVERGENCE-A1-A42
+  title: "Production data convergence: PostgreSQL → SQL, authority cutover, reconciliation, Genesis rebase"
+  mandatoryBefore:
+    - GENESIS_FINALISED
+    - GENESIS_SEALED
+    - ETERNAL_SEAL_VERIFIED
+    - OMEGAFINAL_READY
+    - OMEGAFINAL_PRODUCTION_VERIFIED
+  rule: >-
+    The runbook must NOT finalise or seal Genesis against a datastore
+    architecture that is scheduled to be replaced before production.
+  masterExecutionOrder:
+    - AUTOMATIC DISCOVERY
+    - ACTUAL-STATE INVENTORY
+    - GAP ANALYSIS
+    - E15-E21 REMEDIATION
+    - DATASTORE DISCOVERY
+    - DATA AUTHORITY CLASSIFICATION
+    - SQL TARGET VALIDATION
+    - POSTGRESQL → SQL MIGRATION
+    - SQL RECONCILIATION
+    - APPLICATION CUTOVER
+    - SQL-ONLY VALIDATION
+    - POSTGRESQL READ-ONLY QUARANTINE
+    - OMEGAFINAL RECONCILIATION
+    - GENESIS REDISCOVERY
+    - GENESIS RECONCILIATION
+    - GENESIS FINALISATION
+    - GENESIS SEAL
+    - ETERNAL SEAL
+    - REGIONAL/BANK READINESS
+    - PRE-LIVE ASSURANCE
+    - GO/NO-GO
+    - AUTHORISED PRODUCTION ACTIVATION
+    - POST-LIVE WATCH
+    - FINAL ASSURANCE
+status: ACTIVE_SOURCE_REGISTRATION
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-OMEGAFINAL-FULL-PRODUCTION-LIVE-001"
+verificationOnly: true
+executable: true
+launchExecutionSupported: false
+movesMoney: false
+setsCustomerVisible: false
+directExecutionSupported: false
+
+sourceDocument:
+  fileName: omegafinal-full-production-live-runbook.md
+  repositoryPath: OMEGAFINAL-LIBRARY/01_RUNBOOKS/omegafinal-full-production-live-runbook.md
+  sha256: 785037a5a978bca3c83ce641f9dae476de26f6c1f1dbea54827b02157e676338
+  sizeBytes: 40841
+  lastModifiedUtc: "2026-10-02T18:47:23.3900298Z"
+  documentCorrelationId: omegafinal-full-production-live-runbook-20261002
+  storedInRepository: true
+
+requiredParameters:
+  - executionIntentObject
+  - documentEvidence
+
+optionalParameters:
+  - terminalEvidence   # Record<terminalFlag, sha256> — sealed artifact per flag
+  - phaseEvidence      # Record<phaseId, sha256> — sealed artifact per phase
+
+evidenceEvaluation:
+  store: KORENET_EVIDENCE_DIR                 # <digest>.json or <label>-<digest16>.json
+  integrity: byte-exact sha256 re-hash        # mismatch fails closed (throw)
+  terminalFlagContract:
+    requiredFields: { terminalFlag: "<flag name>", verdict: "VERIFIED" }
+    result: VERIFIED                          # else NOT_CLAIMED
+  phaseContract:
+    requiredFields: { phaseId: "<phase id>", verdict: "PASS|PASSED|COMPLETED|VERIFIED" }
+    result: EVIDENCED                         # else CONTROL_REGISTERED
+  claimRule: >-
+    OMEGAFINAL_PRODUCTION_VERIFIED is reported claimed only when all fifteen
+    terminal flags carry attesting byte-exact sealed evidence. Nothing is
+    manufactured: absent, non-attesting, or unreadable evidence leaves the
+    flag NOT_CLAIMED with its evidenceStatus recorded.
+  auditFanOut:
+    perPhase: OMEGAFINAL_PHASE_CONTROL_REGISTERED / OMEGAFINAL_PHASE_EVIDENCED
+    perFlag: OMEGAFINAL_TERMINAL_FLAG_EVALUATED
+    verdict: OMEGAFINAL_CONTROL_REGISTER_VERDICT
+    topic: korenet-infrastructure-events
+
+executionIntent:
+  requestedAction: EXECUTE_OMEGAFINAL_PRODUCTION_CONTROL_REGISTER
+  verificationOnly: true
+
+approval:
+  model: SIGNED_ENVELOPE
+  signedEnvelopeRequired: true
+
+governanceGates:
+  trustedAuthorityRequired: true
+  nonceReplayProtectionRequired: true
+  exactConfirmationPhraseRequired: true
+  pnrArmedRequired: true
+  killSwitchClearRequired: true
+  auditEventRequired: true
+
+absoluteOperatingRule:
+  stateVocabulary:
+    - EXISTS_IN_CODE
+    - DEPLOYED
+    - RUNNING
+    - CONNECTED
+    - AUTHENTICATED
+    - AUTHORISED
+    - OBSERVABLE
+    - RECONCILED
+    - VERIFIED
+    - PRODUCTION_READY
+    - BANK_SIDE_VERIFIED
+    - LIVE
+  statesAreNotSynonyms: true
+  internalStateMustNeverSubstituteForBankEvidence: true
+
+terminalState:
+  target: OMEGAFINAL_PRODUCTION_VERIFIED
+  neverManufacture: true
+  separatelyEvidenced:
+    - GENESIS_FINALISED
+    - GENESIS_SEALED
+    - ETERNAL_SEAL_VERIFIED
+    - CORE_VERIFIED
+    - REGIONS_VERIFIED
+    - BANKS_INDEPENDENTLY_CLASSIFIED
+    - LEDGERS_RECONCILED
+    - EVIDENCE_VERIFIED
+    - FLIGHT_RECORDER_VERIFIED
+    - DELIVERY_FINALITY_READY
+    - OBSERVABILITY_READY
+    - SECURITY_VERIFIED
+    - DR_VERIFIED
+    - PRODUCTION_DATA_AUTHORITY_VERIFIED  # amendment A36
+
+phaseCount: 142
+phases:
+  - { id: "0",  title: "Mandatory automatic discovery",              class: DISCOVERY }
+  - { id: "0A", title: "Repository inventory",                        class: DISCOVERY }
+  - { id: "0B", title: "Infrastructure-as-code discovery",            class: DISCOVERY }
+  - { id: "0C", title: "Azure actual-state inventory",                class: DISCOVERY }
+  - { id: "0D", title: "AKS / Kubernetes discovery",                  class: DISCOVERY }
+  - { id: "0E", title: "Messaging discovery",                         class: DISCOVERY }
+  - { id: "0F", title: "Data estate discovery",                       class: DISCOVERY }
+  - { id: "0G", title: "Identity / Key Vault discovery",              class: DISCOVERY }
+  - { id: "0H", title: "Network discovery",                           class: DISCOVERY }
+  - { id: "0I", title: "Bank Agent discovery",                        class: DISCOVERY }
+  - { id: "0J", title: "Bank capability discovery",                   class: DISCOVERY }
+  - { id: "0K", title: "Bank evidence discovery",                     class: DISCOVERY }
+  - { id: "0L", title: "Bank operations discovery",                   class: DISCOVERY }
+  - { id: "0M", title: "Ledger discovery",                            class: DISCOVERY }
+  - { id: "0N", title: "Identifier graph",                            class: DISCOVERY }
+  - { id: "0O", title: "Genesis Block 07 discovery",                  class: DISCOVERY }
+  - { id: "0P", title: "Eternal Seal discovery",                      class: DISCOVERY }
+  - { id: "0Q", title: "Regional discovery",                          class: DISCOVERY }
+  - { id: "0R", title: "Observability discovery",                     class: DISCOVERY }
+  - { id: "0S", title: "Delivery finality discovery",                 class: DISCOVERY }
+  - { id: "0T", title: "Security discovery",                          class: DISCOVERY }
+  - { id: "0U", title: "DR discovery",                                class: DISCOVERY }
+  - { id: "0V", title: "Legacy / duplication discovery",              class: DISCOVERY }
+  - { id: "0W", title: "Discovery output",                            class: DISCOVERY }
+  - { id: "0X", title: "Discovery snapshot",                          class: DISCOVERY }
+  - { id: "0Y", title: "Existing discovery reuse",                    class: DISCOVERY }
+  - { id: "0Z", title: "Discovery failure handling",                  class: DISCOVERY }
+  - { id: "1",  title: "Actual-to-target gap analysis",               class: ANALYSIS }
+  - { id: "2",  title: "Dependency graph",                            class: ANALYSIS }
+  - { id: "3",  title: "Production blocker gate",                     class: GATE }
+  - { id: "4",  title: "Freeze baseline",                             class: BASELINE }
+  - { id: "5",  title: "Backup / recovery checkpoint",                class: BASELINE }
+  - { id: "6",  title: "Code convergence",                            class: CONVERGENCE }
+  - { id: "7",  title: "Infrastructure convergence",                  class: CONVERGENCE }
+  - { id: "8",  title: "Security / identity convergence",             class: CONVERGENCE }
+  - { id: "9",  title: "Deploy core OmegaFinal services",             class: DEPLOYMENT }
+  - { id: "10", title: "Service Bus / event fabric",                  class: DEPLOYMENT }
+  - { id: "11", title: "Bank operations messaging",                   class: DEPLOYMENT }
+  - { id: "12", title: "Bank evidence gateway",                       class: DEPLOYMENT }
+  - { id: "13", title: "Evidence access onboarding",                  class: DEPLOYMENT }
+  - { id: "14", title: "Read-only evidence validation",               class: DEPLOYMENT }
+  - { id: "15", title: "Ledger convergence",                          class: LEDGER_EVIDENCE }
+  - { id: "16", title: "Flight recorder",                             class: LEDGER_EVIDENCE }
+  - { id: "17", title: "Transaction twin",                            class: LEDGER_EVIDENCE }
+  - { id: "18", title: "Evidence authority",                          class: LEDGER_EVIDENCE }
+  - { id: "19", title: "Delivery finality",                           class: LEDGER_EVIDENCE }
+  - { id: "20", title: "Balance / hold awareness",                    class: LEDGER_EVIDENCE }
+  - { id: "21", title: "Missing evidence resolver",                   class: LEDGER_EVIDENCE }
+  - { id: "22", title: "Evidence vault",                              class: LEDGER_EVIDENCE }
+  - { id: "DC0",  title: "Datastore discovery (OmegaFinalDataEstateInventory)", class: DATA_CONVERGENCE }
+  - { id: "DC1",  title: "Production data dependency graph",          class: DATA_CONVERGENCE }
+  - { id: "DC2",  title: "Data authority classification",             class: DATA_CONVERGENCE }
+  - { id: "DC3",  title: "ProductionDataAuthorityRegistry",           class: DATA_CONVERGENCE }
+  - { id: "DC4",  title: "SQL target readiness validation",           class: DATA_CONVERGENCE }
+  - { id: "DC5",  title: "Schema compatibility + identifier immutability", class: DATA_CONVERGENCE }
+  - { id: "DC6",  title: "Pre-migration data quality + proof",        class: DATA_CONVERGENCE }
+  - { id: "DC7",  title: "Verified PostgreSQL backup",                class: DATA_CONVERGENCE }
+  - { id: "DC8",  title: "PostgreSQL → SQL migration",                class: DATA_CONVERGENCE }
+  - { id: "DC9",  title: "Source/target + financial reconciliation",  class: DATA_CONVERGENCE }
+  - { id: "DC10", title: "Application cutover",                       class: DATA_CONVERGENCE }
+  - { id: "DC11", title: "SQL-only validation",                       class: DATA_CONVERGENCE }
+  - { id: "DC12", title: "Postgres quarantine + dependency watcher",  class: DATA_CONVERGENCE }
+  - { id: "DC13", title: "OmegaFinal post-SQL reconciliation",        class: DATA_CONVERGENCE }
+  - { id: "DC14", title: "PRODUCTION_DATA_AUTHORITY_VERIFIED gate",   class: GATE }
+  - { id: "DC15", title: "Genesis rediscovery + SQL reconciliation",  class: DATA_CONVERGENCE }
+  - { id: "23", title: "Genesis pre-finality audit",                  class: GENESIS }
+  - { id: "24", title: "Genesis reconciliation",                      class: GENESIS }
+  - { id: "25", title: "Genesis finalisation",                        class: GENESIS }
+  - { id: "26", title: "Genesis seal",                                class: GENESIS }
+  - { id: "27", title: "Eternal Seal",                                class: GENESIS }
+  - { id: "28", title: "Genesis / seal immutability watch",           class: GENESIS }
+  - { id: "29", title: "Bank Agent deployment",                       class: BANK }
+  - { id: "30", title: "Bank Agent readiness",                        class: BANK }
+  - { id: "31", title: "Bank execution capability",                   class: BANK }
+  - { id: "32", title: "Bank evidence validation",                    class: BANK }
+  - { id: "33", title: "Bank ops validation",                         class: BANK }
+  - { id: "34", title: "Bank readiness vector",                       class: BANK }
+  - { id: "35", title: "Bank classification",                         class: BANK }
+  - { id: "36", title: "Regional deployment plan",                    class: REGIONAL }
+  - { id: "37", title: "Regional deployment",                         class: REGIONAL }
+  - { id: "38", title: "Global service discovery",                    class: REGIONAL }
+  - { id: "39", title: "Data replication",                            class: REGIONAL }
+  - { id: "40", title: "Multi-region failover",                       class: REGIONAL }
+  - { id: "41", title: "DR validation",                               class: RESILIENCE }
+  - { id: "42", title: "Correspondent observability",                 class: ASSURANCE }
+  - { id: "43", title: "Suspense / repair",                           class: ASSURANCE }
+  - { id: "44", title: "Push + pull evidence",                        class: ASSURANCE }
+  - { id: "45", title: "Evidence freshness",                          class: ASSURANCE }
+  - { id: "46", title: "Data quality",                                class: ASSURANCE }
+  - { id: "47", title: "Value conservation",                          class: ASSURANCE }
+  - { id: "48", title: "Decimal / currency safety",                   class: ASSURANCE }
+  - { id: "49", title: "Time integrity",                              class: ASSURANCE }
+  - { id: "50", title: "Event ordering",                              class: ASSURANCE }
+  - { id: "51", title: "Idempotency",                                 class: ASSURANCE }
+  - { id: "52", title: "Financial effect ID",                         class: ASSURANCE }
+  - { id: "53", title: "Duplicate value guard",                       class: ASSURANCE }
+  - { id: "54", title: "Financial effect lock",                       class: ASSURANCE }
+  - { id: "55", title: "Return / reversal model",                     class: ASSURANCE }
+  - { id: "56", title: "Safe mode",                                   class: ASSURANCE }
+  - { id: "57", title: "Bank circuit breaker",                        class: ASSURANCE }
+  - { id: "58", title: "Monitor the monitors",                        class: ASSURANCE }
+  - { id: "59", title: "Assurance observer",                          class: ASSURANCE }
+  - { id: "60", title: "Assurance supervisor",                        class: ASSURANCE }
+  - { id: "61", title: "KRPT triggers",                               class: ASSURANCE }
+  - { id: "62", title: "Non-value test matrix",                       class: ASSURANCE }
+  - { id: "63", title: "Delivery finality tests",                     class: ASSURANCE }
+  - { id: "64", title: "Failure testing",                             class: ASSURANCE }
+  - { id: "65", title: "Replay verification",                         class: ASSURANCE }
+  - { id: "66", title: "Security gate",                               class: GATE }
+  - { id: "67", title: "Observability gate",                          class: GATE }
+  - { id: "68", title: "Pre-live reconciliation",                     class: GATE }
+  - { id: "69", title: "Pre-live assurance",                          class: GATE }
+  - { id: "70", title: "Fresh discovery before live",                 class: GATE }
+  - { id: "71", title: "Final go / no-go",                            class: GATE }
+  - { id: "72", title: "Production activation",                       class: ACTIVATION }
+  - { id: "73", title: "Bank-by-bank activation",                     class: ACTIVATION }
+  - { id: "74", title: "Regional activation",                         class: ACTIVATION }
+  - { id: "75", title: "Protected transaction assurance",             class: ACTIVATION }
+  - { id: "76", title: "Bank case management",                        class: OPERATIONS }
+  - { id: "77", title: "Bank-reported resolution",                    class: OPERATIONS }
+  - { id: "78", title: "Post-live watch",                             class: OPERATIONS }
+  - { id: "79", title: "Zero silent failure",                         class: OPERATIONS }
+  - { id: "80", title: "Production transaction observation",          class: OPERATIONS }
+  - { id: "81", title: "Continuous reconciliation",                   class: OPERATIONS }
+  - { id: "82", title: "Evidence access attestation",                 class: OPERATIONS }
+  - { id: "83", title: "Bank capability change watch",                class: OPERATIONS }
+  - { id: "84", title: "Evidence source health",                      class: OPERATIONS }
+  - { id: "85", title: "Rate-limit governor",                         class: OPERATIONS }
+  - { id: "86", title: "Data minimisation",                           class: OPERATIONS }
+  - { id: "87", title: "Operational ownership",                       class: OPERATIONS }
+  - { id: "88", title: "No orphaned exceptions",                      class: OPERATIONS }
+  - { id: "89", title: "Delivery finality certificate",               class: REPORTING }
+  - { id: "90", title: "Production evidence package",                 class: REPORTING }
+  - { id: "91", title: "Machine-readable manifest",                   class: REPORTING }
+  - { id: "92", title: "Bank status report",                          class: REPORTING }
+  - { id: "93", title: "Region status report",                        class: REPORTING }
+  - { id: "94", title: "Global status",                               class: REPORTING }
+  - { id: "95", title: "Final self-audit",                            class: REPORTING }
+  - { id: "96", title: "Final production report",                     class: REPORTING }
+  - { id: "97", title: "Terminal state",                              class: REPORTING }
+  - { id: "98", title: "Blocked completion",                          class: REPORTING }
+  - { id: "99", title: "Continuous OmegaFinal",                       class: CONTINUOUS }
+
+bankScope:
+  minimumBanks:
+    - FNB / FirstRand
+    - Standard Bank
+    - ABSA
+    - Investec
+    - JPMorgan
+    - Wells Fargo
+    - Bank of America
+  classificationModel:
+    - VERIFIED_PRODUCTION
+    - VERIFIED_SANDBOX
+    - CONFIGURED_UNVERIFIED
+    - CREDENTIAL_REQUIRED
+    - BANK_APPROVAL_REQUIRED
+    - NETWORK_REQUIRED
+    - NOT_SUPPORTED
+    - UNKNOWN
+  perBankReadinessRequired: true
+  noGlobalAllBanksLive: true
+
+genesisGate:  # amendment A34
+  requires:
+    - PRODUCTION_DATA_AUTHORITY_VERIFIED
+    - "OMEGAFINAL_POST_SQL_RECONCILIATION = PASS"
+    - "GENESIS_SQL_RECONCILIATION = PASS"
+  eternalSealMustReferenceFinalArchitecture: true  # A35 — recompute hashes
+                                                   # against SQL-authoritative
+                                                   # deployment; never reuse a
+                                                   # PostgreSQL-era seal
+
+goLiveGate:  # amendment A41 — revised final GO
+  requires:
+    - E15_E21_REQUIRED_REMEDIATION_COMPLETE
+    - PRODUCTION_DATA_AUTHORITY_VERIFIED
+    - OMEGAFINAL_RECONCILIATION_PASS
+    - GENESIS_RECONCILIATION_PASS
+    - GENESIS_FINALISED
+    - GENESIS_SEALED
+    - ETERNAL_SEAL_VERIFIED
+    - SECURITY_GATE_PASS
+    - DR_GATE_PASS
+    - OBSERVABILITY_GATE_PASS
+  perBankAndRegionGates: true
+  externalBankDependenciesAreBlockers: true
+
+postgresDecommissionGate:  # amendment A28
+  requires:
+    - "SQL_RECONCILIATION = PASS"
+    - "SQL_ONLY_VALIDATION = PASS"
+    - "NO_POSTGRES_DEPENDENCIES = TRUE"
+    - "DR_VALIDATED = TRUE"
+    - "ROLLBACK_WINDOW_COMPLETE = TRUE"
+    - "RETENTION_REQUIREMENTS_SATISFIED = TRUE"
+  untilThen: "POSTGRES remains READ_ONLY_QUARANTINE, non-authoritative"
+
+productionReport:  # amendment A40
+  include:
+    - PostgresDatabasesDiscovered
+    - DatasetsMigrated
+    - DatasetsIntentionallyRetained
+    - SQLAuthoritativeDomains
+    - RemainingPostgresDependencies
+    - MigrationProof
+    - ReconciliationProof
+    - SQLOnlyValidation
+    - PostgresQuarantineStatus
+    - SQLDRStatus
+
+absoluteDataMigrationRules:  # amendment A42
+  - DO NOT SEAL A DATA ARCHITECTURE THAT IS ABOUT TO BE REPLACED
+  - DO NOT RUN TWO ACCIDENTAL AUTHORITATIVE DATABASES
+  - DO NOT DELETE POSTGRES BEFORE SQL IS PROVEN
+  - DO NOT DECLARE SQL AUTHORITATIVE MERELY BECAUSE THE COPY COMPLETED
+  - DO NOT SILENTLY REPAIR FINANCIAL DATA DURING MIGRATION
+  - DO NOT REGENERATE PAYMENT IDENTIFIERS
+  - DO NOT USE FLOATING POINT FOR MONEY
+  - DO NOT ALLOW POSTGRES WRITES AFTER AUTHORITY CUTOVER
+  - DO NOT FINALISE GENESIS UNTIL THE FINAL PRODUCTION DATA AUTHORITY HAS BEEN RECONCILED
+
+absoluteFinalRules:
+  - DISCOVER BEFORE CHANGING
+  - VERIFY BEFORE TRUSTING
+  - BACK UP BEFORE MIGRATING
+  - RECONCILE BEFORE FINALISING
+  - RECONCILE GENESIS BEFORE SEALING
+  - VERIFY THE SEAL AFTER SEALING
+  - NEVER SUBSTITUTE INTERNAL LEDGER STATE FOR BANK TRUTH
+  - NEVER SUBSTITUTE A SERVICE BUS MESSAGE FOR FINANCIAL ACCEPTANCE
+  - NEVER RETRY VALUE BECAUSE OBSERVABILITY FAILED
+  - NEVER CREATE DUPLICATE VALUE TO SOLVE A CONFIRMATION PROBLEM
+  - NEVER BYPASS A LEGITIMATE BANK, COMPLIANCE, RISK OR REGULATORY CONTROL
+  - NEVER FABRICATE CREDENTIALS, ENDPOINTS, APPROVALS, BALANCES, GL ENTRIES, SETTLEMENT, RECONCILIATION OR FINALITY
+  - NEVER MARK A BANK LIVE MERELY BECAUSE ITS AGENT IS RUNNING
+  - NEVER MARK ALL BANKS LIVE BECAUSE ONE BANK IS READY
+  - NEVER MARK ALL REGIONS LIVE BECAUSE ONE REGION IS HEALTHY
+  - NEVER MARK OMEGAFINAL VERIFIED BECAUSE DEPLOYMENT COMPLETED
+
+safetyBoundary:
+  documentClaimsAreOperationalProof: false
+  discoversAzureEstate: false
+  deploysServices: false
+  movesMoney: false
+  settlesPayments: false
+  finalisesGenesis: false
+  sealsGenesis: false
+  executesEternalSeal: false
+  activatesBanks: false
+  activatesRegions: false
+  signsOrApproves: false
+  grantsAuthority: false
+  bypassesApprovalEnvelope: false
+  claimsTerminalState: false
+  migratesData: false            # amendment — migration delegated to gated runbooks
+  cutsOverAuthority: false
+  quarantinesOrDecommissions: false
+
+implementation:
+  controller: Tools/runbook-executor/src/omegaFinalProductionLiveRunbookController.ts
+  handler: Tools/runbook-executor/src/omegaFinalProductionLiveRunbookHandler.ts
+  executionPath: in-process-complete-runbook-controller
+  liveDeploymentVerified: false
+
+delegatedPhaseExecution:
+  note: >-
+    This runbook registers the complete OmegaFinal production-live control
+    register. Executing it emits a per-phase CONTROL_REGISTER receipt and the
+    honest blocker surface; it does not itself perform discovery against Azure,
+    deploy services, finalise or seal Genesis, execute the Eternal Seal, or
+    activate banks or regions. Those state-changing steps remain delegated to
+    their own gated runbooks and approved deployment processes, each retaining
+    confirmation phrase, RS256 approval envelope, PNR preflight and kill-switch.
+  discoveryRunbookExamples:
+    - RB-PREGENESIS-READINESS-ROLLOUT-001
+    - RB-BLOCK07-CANONICAL-VERIFY-001
+    - RB-BLOCK07-SOVEREIGN-CEREMONY-001
+    - RB-GENESIS-MASTER-SEQUENCE-001
+    - RB-GENESIS-RECONCILE-BANK-001
+    - RB-KORENET-OMEGAFINAL-MIGRATION-001
+    - RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001
+    - RB-OMEGA-CONTROL-PLANE-ROLLOUT-001
+    - RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  executionApproved: true
+  production: true
