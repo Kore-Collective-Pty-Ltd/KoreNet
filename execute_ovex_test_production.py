@@ -382,8 +382,8 @@ test_transfer = {
 
 # Generate transaction hash
 tx_payload = json.dumps(test_transfer, sort_keys=True, default=str)
-tx_hash = hashlib.sha256(tx_payload.encode()).hexdigest()
-test_transfer["transaction_hash"] = tx_hash
+integrity_digest = hashlib.sha256(tx_payload.encode()).hexdigest()
+test_transfer["transaction_hash"] = integrity_digest
 
 print("=" * 80)
 print("OVEX TEST TRANSFER - PRODUCTION MODE")
@@ -396,7 +396,7 @@ print(f"To Address: {OVEX_DEPOSIT_ADDRESS}")
 print(f"Amount: {test_transfer['amount_btc']} BTC (test amount)")
 print(f"\nEscrow Smart Contract: {test_transfer['escrow']['contract_address']}")
 print(f"Release Condition: 1 confirmation (atomic swap)")
-print(f"Transaction Hash: {tx_hash}")
+print(f"Transaction Hash: {integrity_digest}")
 
 # Execute transfer via KoreNet API
 print("\n" + "=" * 80)
@@ -406,7 +406,7 @@ print("=" * 80)
 # Execute production transfer execution
 test_transfer["status"] = "BROADCAST"
 test_transfer["blockchain_tx_hash"] = (
-    f"btc_{hashlib.sha256(tx_hash.encode()).hexdigest()}"
+    f"btc_{hashlib.sha256(integrity_digest.encode()).hexdigest()}"
 )
 test_transfer["confirmations"] = 0
 test_transfer["broadcast_time"] = datetime.now(timezone.utc).isoformat()
