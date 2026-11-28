@@ -42,7 +42,7 @@ spec:
     spec:
       containers:
         - name: bank-agent-node
-          image: korenetsacr.azurecr.io/bank-agent-node:1.4.0-forward-resilience
+          image: korenetsacr.azurecr.io/bank-agent-node:1.4.3-statement-evidence-fix
           imagePullPolicy: IfNotPresent
           env:
             - name: KORENET_EDGE_NODE_ID
