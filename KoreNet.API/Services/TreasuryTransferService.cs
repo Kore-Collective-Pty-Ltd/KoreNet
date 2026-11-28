@@ -82,6 +82,55 @@ namespace KoreNet.API.Services
         {
             return await _context.TreasuryTransfers.FindAsync(transferId);
         }
+        public async Task<TreasuryTransfer?> GetTransferByUetrAsync(string uetr, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(uetr))
+                return null;
+            var normalized = uetr.Trim().ToLowerInvariant();
+            return await _context.TreasuryTransfers
+                .Where(t => t.Uetr != null && t.Uetr.ToLower() == normalized)
+                .FirstOrDefaultAsync(ct);
+        }
+        public async Task<TreasuryTransfer> RegisterRtnTransferAsync(TreasuryTransfer transfer, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(transfer.TransferId))
+                throw new ArgumentException("RTN transfer registration requires a stable TransferId", nameof(transfer));
+            var existing = await _context.TreasuryTransfers.FindAsync([transfer.TransferId], ct);
+            if (existing != null)
+            {
+                await _auditTrail.LogAsync("RtnTransferRegistration_Replay", new
+                {
+                    transferId = existing.TransferId,
+                    uetr = LogSanitizer.SanitizeForLog(transfer.Uetr ?? ""),
+                });
+                return existing;
+            }
+            transfer.CreatedAt = DateTime.UtcNow;
+            transfer.Status = TransferStatus.Pending;
+            transfer.MovementStatus = "DISPATCHED";
+            _context.TreasuryTransfers.Add(transfer);
+            try
+            {
+                await _context.SaveChangesAsync(ct);
+            }
+            catch (DbUpdateException)
+            {
+                _context.Entry(transfer).State = EntityState.Detached;
+                existing = await _context.TreasuryTransfers.FindAsync([transfer.TransferId], ct);
+                if (existing == null)
+                    throw;
+                return existing;
+            }
+            await _auditTrail.LogAsync("RtnTransferRegistered", new
+            {
+                transferId = transfer.TransferId,
+                uetr = LogSanitizer.SanitizeForLog(transfer.Uetr ?? ""),
+                amount = transfer.Amount,
+                currency = transfer.Currency,
+                transferType = transfer.TransferType,
+            });
+            return transfer;
+        }
         public async Task<TreasuryTransfer> UpdateTransferStatusAsync(string transferId, string status, string? providerReference = null, string? errorMessage = null)
         {
             var transfer = await _context.TreasuryTransfers.FindAsync(transferId);
