@@ -31,3 +31,7 @@ evidence adapters, Sentinel and MQSGA evidence. Add synthetic integration
 tests, immutable deployment digest, gateway authentication and authenticated
 read-only discovery. Require independent review before enabling any writes.
 Do not create or widen agent grants in this PR. No production deployment claimed.
+
+## Phase 2 — statutory draft reconciliation
+
+`payroll_reconcile_statutory_draft` reconciles externally calculated ZAR gross, PAYE, employee/employer UIF, SDL and benefits per employee and month, checks a complete duplicate-free matrix, and returns aggregate net pay and employer cost plus a deterministic draft digest. It does not validate tax rates or calculation provenance. `payroll_evidence_checklist` inventories opaque reference IDs for employment, bank ownership, tax, benefits, CARB, FastPass, Eternal Gateway, treaty eligibility, funding and approval. All supplied references remain unverified, and no data is persisted or dispatched. Use synthetic fixtures for tests; real payroll inputs require authorized HR handling. No live binding or remote connector deployment is claimed.
