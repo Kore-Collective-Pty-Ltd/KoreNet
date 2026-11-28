@@ -790,6 +790,107 @@ def test_release777_module_evidence_must_match_requested_environment(
     )
 
 
+def _write_discovered_receipt(root: Path, relative: str, receipt: dict):
+    target = root / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(receipt), encoding="utf-8")
+
+
+def test_release777_evidence_auto_discovery_reports_precise_failure_stage(
+    tmp_path, monkeypatch
+):
+    _write_registry(tmp_path)
+    _write_artifacts(tmp_path)
+    monkeypatch.setattr(release777, "_REPO_ROOT", tmp_path)
+    monkeypatch.setattr(release777, "_persist_best_effort", lambda response: None)
+    _write_discovered_receipt(
+        tmp_path,
+        "deliverables/wise-portal/golive-receipt.json",
+        {
+            "receiptType": "wise-portal-golive-evidence",
+            "service": "wise-portal",
+            "environment": "production",
+            "status": "PASS",
+            "verification": "historical rollout receipt without release scope",
+        },
+    )
+
+    result = release777._evaluate_release777(
+        _base_payload(
+            modules="wise", siteTargets={"wise": "https://wise.korenet.cloud/"}
+        ),
+        {"auth_method": "jwt", "user_id": ACTOR},
+    )
+
+    wise = next(gate for gate in result["moduleGates"] if gate["module"] == "wise")
+    assert wise["status"] == "HOLD"
+    assert wise["discoverySource"] == "repository-auto-load"
+    assert wise["failureStage"] == "releaseScope"
+    assert "not explicitly scoped to Release 777" in wise["reason"]
+    assert wise["autoDiscoveredCandidates"] >= 1
+
+
+def test_release777_discovered_valid_receipt_passes_without_caller_reference(
+    tmp_path, monkeypatch
+):
+    _write_registry(tmp_path)
+    _write_artifacts(tmp_path)
+    monkeypatch.setattr(release777, "_REPO_ROOT", tmp_path)
+    monkeypatch.setattr(release777, "_persist_best_effort", lambda response: None)
+    _write_discovered_receipt(
+        tmp_path,
+        "receipts/crm-release777-readiness-receipt.json",
+        {
+            "receiptType": "release777-module-evidence",
+            "releaseClass": "777",
+            "module": "crm",
+            "environment": "production",
+            "status": "PASS",
+            "verification": "authoritative verification receipt",
+        },
+    )
+
+    result = release777._evaluate_release777(
+        _base_payload(modules="crm", siteTargets={"crm": "https://crm.korenet.cloud/"}),
+        {"auth_method": "jwt", "user_id": ACTOR},
+    )
+
+    crm = next(gate for gate in result["moduleGates"] if gate["module"] == "crm")
+    assert crm["status"] == "PASS"
+    assert crm["discoverySource"] == "repository-auto-load"
+    assert crm["sha256"]
+
+
+def test_release777_discovered_blocked_receipt_never_becomes_pass(
+    tmp_path, monkeypatch
+):
+    _write_registry(tmp_path)
+    _write_artifacts(tmp_path)
+    monkeypatch.setattr(release777, "_REPO_ROOT", tmp_path)
+    monkeypatch.setattr(release777, "_persist_best_effort", lambda response: None)
+    _write_discovered_receipt(
+        tmp_path,
+        "receipts/ncd-release777-readiness-receipt.json",
+        {
+            "receiptType": "release777-module-evidence",
+            "releaseClass": "777",
+            "module": "ncd",
+            "environment": "production",
+            "verdict": "BLOCKED",
+        },
+    )
+
+    result = release777._evaluate_release777(
+        _base_payload(modules="ncd", siteTargets={"ncd": "https://ncd.korenet.cloud/"}),
+        {"auth_method": "jwt", "user_id": ACTOR},
+    )
+
+    ncd = next(gate for gate in result["moduleGates"] if gate["module"] == "ncd")
+    assert ncd["status"] == "HOLD"
+    assert "negative/blocked outcome" in ncd["reason"]
+    assert result["executionBoundary"]["executed"] is False
+
+
 def test_release777_bot_handler_javascript_contract():
     handler = Path("config/releases/777/777_bot_handler.js")
     assert handler.is_file()
