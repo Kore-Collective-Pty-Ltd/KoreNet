@@ -66,7 +66,7 @@ public sealed class JurisdictionRouter : IJurisdictionRouter
         if (corridor is null)
         {
             _logger.LogWarning(
-                "No corridor found for {Source} → {Dest}, falling back to SWIFT_GPI",
+                "No corridor found for {Source} → {Dest}; routing blocked",
                 sourceCountry, destinationCountry);
 
             decision = BuildFallbackDecision(sourceCountry, destinationCountry,
@@ -74,14 +74,16 @@ public sealed class JurisdictionRouter : IJurisdictionRouter
         }
         else
         {
-
-        var selectedRail = SelectRail(corridor, currency, amount);
-
         var entryNode = ResolveEntryNode(sourceCountry, corridor);
         var exitNode = ResolveExitNode(destinationCountry, corridor);
 
         var jurisdictionCompliant = ValidateJurisdictionCompliance(
             sourceCountry, destinationCountry, entryNode, exitNode, corridor);
+        var selectedRail = SelectRail(corridor, currency, amount);
+        if (string.Equals(selectedRail, "UNROUTABLE", StringComparison.OrdinalIgnoreCase))
+        {
+            jurisdictionCompliant = false;
+        }
 
         _logger.LogInformation(
             "Routing {TxId}: {Source} → {Dest} via {Rail} corridor={CorridorId} " +
@@ -191,20 +193,59 @@ public sealed class JurisdictionRouter : IJurisdictionRouter
     private string SelectRail(PaymentCorridor corridor, string currency, decimal amount)
     {
         var preferredRail = _railRegistry.GetRail(corridor.PreferredRail);
-        if (preferredRail is not null)
+        if (preferredRail is not null && IsRailEligible(preferredRail, currency, amount, corridor))
         {
-            if (preferredRail.MaxTransactionLimit is null || amount <= preferredRail.MaxTransactionLimit)
-                return corridor.PreferredRail;
+            return corridor.PreferredRail;
         }
 
         foreach (var fallback in corridor.FallbackRails)
         {
             var rail = _railRegistry.GetRail(fallback);
-            if (rail is not null && (rail.MaxTransactionLimit is null || amount <= rail.MaxTransactionLimit))
+            if (rail is not null && IsRailEligible(rail, currency, amount, corridor))
                 return fallback;
         }
 
-        return "SWIFT_GPI";
+        _logger.LogWarning(
+            "No eligible verified rail for corridor {CorridorId}: source={Source}, destination={Destination}, currency={Currency}, amount={Amount}",
+            corridor.CorridorId,
+            corridor.SourceJurisdiction,
+            corridor.DestinationJurisdiction,
+            currency,
+            amount);
+        return "UNROUTABLE";
+    }
+
+    private bool IsRailEligible(
+        PaymentRail rail,
+        string currency,
+        decimal amount,
+        PaymentCorridor corridor)
+    {
+        if (rail.MaxTransactionLimit is not null && amount > rail.MaxTransactionLimit)
+            return false;
+
+        if (!string.Equals(rail.Currency, "MULTI", StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(rail.Currency, currency, StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (rail.Code == "SWIFT_GPI")
+        {
+            _logger.LogWarning(
+                "SWIFT_GPI is transport metadata only for corridor {CorridorId}; external bank/SWIFT entitlement and receipt are required",
+                corridor.CorridorId);
+            return false;
+        }
+
+        var sourceJurisdiction = _jurisdictions.GetValueOrDefault(corridor.SourceJurisdiction);
+        var destinationJurisdiction = _jurisdictions.GetValueOrDefault(corridor.DestinationJurisdiction);
+        if (sourceJurisdiction is not null
+            && !sourceJurisdiction.SupportedRails.Contains(rail.Code, StringComparer.OrdinalIgnoreCase))
+            return false;
+        if (destinationJurisdiction is not null
+            && !destinationJurisdiction.SupportedRails.Contains(rail.Code, StringComparer.OrdinalIgnoreCase))
+            return false;
+
+        return true;
     }
 
     private string ResolveEntryNode(string sourceCountry, PaymentCorridor corridor)
@@ -293,13 +334,13 @@ public sealed class JurisdictionRouter : IJurisdictionRouter
         {
             TransactionId = transactionId,
             SelectedCorridor = $"FALLBACK-{sourceCountry}-{destinationCountry}",
-            SelectedRail = "SWIFT_GPI",
+            SelectedRail = "UNROUTABLE",
             EntryNode = sourceJurisdiction?.PrimaryRegion ?? "southafricanorth",
             ExitNode = destJurisdiction?.PrimaryRegion ?? "southafricanorth",
             SourceJurisdiction = sourceCountry,
             DestinationJurisdiction = destinationCountry,
             JurisdictionCompliant = false,
-            Reason = $"No defined corridor for {sourceCountry} → {destinationCountry}; using SWIFT_GPI fallback",
+            Reason = $"No verified corridor or eligible local rail for {sourceCountry} → {destinationCountry}; routing blocked",
             DecidedAt = DateTimeOffset.UtcNow,
             EstimatedFee = amount * 0.50m / 100m,
             SettlementCurrency = _config.DefaultSettlementCurrency
