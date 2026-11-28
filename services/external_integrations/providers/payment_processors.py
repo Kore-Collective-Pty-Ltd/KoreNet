@@ -508,9 +508,14 @@ class PaymentProcessorManager:
         """Process Razorpay refund"""
 
         try:
-            session = self.sessions.get("razorpay")
+            session = await self._ensure_session("razorpay")
             if not session:
-                return {"success": False, "error": "Razorpay session not initialized"}
+                return {
+                    "success": False,
+                    "error": "Razorpay session unavailable — credentials or connectivity missing",
+                    "status": "NOT_EVIDENCED",
+                    "processor": "razorpay",
+                }
 
             refund_data: Dict[str, Any] = {}
             if amount is not None:
@@ -723,86 +728,547 @@ class PaymentProcessorManager:
                     "processor": "vertofx",
                 }
 
-    # -- W16 stub fail-close -------------------------------------------------
+    # -- W25 real provider dispatch ------------------------------------------
     #
-    # These three transaction types previously returned a FABRICATED
-    # ``success: True`` + minted ``{processor}-PAYOUT/REFUND/TRANSFER-
-    # <timestamp>`` id with NO provider dispatch — a downstream caller could
-    # treat that shape as a settled payout/refund/transfer (W15-VAULT-RELEASE
-    # flag). Per the repo anti-fabrication convention
-    # (services/shared/fabricated_write_guard.py: an outcome may only be
-    # reported by the system that produced it), they now fail closed:
-    # ``success: False`` + ``status: "NOT_IMPLEMENTED"`` naming the missing
-    # provider endpoint. ``process_transaction`` still logs the attempt to
-    # Fabric as "completed" with this refusal payload — the log records what
-    # was requested and refused, not a settlement.
+    # W16 made payout/refund/transfer fail closed ``NOT_IMPLEMENTED`` because
+    # the previous code returned a FABRICATED ``success: True`` + minted id
+    # with no provider dispatch. W25 implements the real dispatch legs: every
+    # money-moving POST below goes through ``_guarded_post`` (durable
+    # PaymentGuard claim -> dispatch -> finish), mirrors the request/response
+    # conventions of the payment legs above, and reports honest outcomes —
+    # an HTTP 4xx/5xx, a transport exception, or a missing provider session
+    # all surface as ``success: False`` with the real error, never a
+    # fabricated success.
     #
-    # The one real provider call that exists in this file for these shapes —
-    # Razorpay refunds (``razorpay_refund``, already idempotency-guarded) —
-    # is wired through when the caller supplies ``original_payment_id``.
+    # Endpoint map (real provider APIs, relative to each processor's
+    # ``api_base``):
+    #   razorpay    payout/transfer -> /transfers      (Razorpay Route transfer)
+    #               refund          -> razorpay_refund (/payments/{id}/refund)
+    #   stripe      payout          -> /payouts        refund -> /refunds
+    #               transfer        -> /transfers      (Connect destination)
+    #   paystack    payout/transfer -> /transfer       (balance -> recipient;
+    #                                     auto-creates /transferrecipient when
+    #                                     account details are supplied)
+    #               refund          -> /refund
+    #   flutterwave payout/transfer -> /transfers      refund ->
+    #                                     /transactions/{id}/refund
+    #   vertofx     payout/transfer -> /transfers      refund -> NOT_EVIDENCED
+    #                                     (no evidenced refund endpoint in
+    #                                     this integration's contract)
+    #
+    # Credentials remain an external dependency: ``_get_api_key`` reads env
+    # vars (RAZORPAY_*, STRIPE_SECRET_KEY, PAYSTACK_SECRET_KEY,
+    # FLUTTERWAVE_SECRET_KEY, VERTOFX_API_KEY). With no credentials the
+    # provider returns 401/403 and the leg reports the real rejection — the
+    # dispatch path itself is fully implemented.
+
+    def _session_for(self, processor_id: str) -> Optional[aiohttp.ClientSession]:
+        return self.sessions.get(processor_id)
+
+    async def _ensure_session(self, processor_id: str) -> Optional[aiohttp.ClientSession]:
+        """Return the live session, lazily initialising the provider."""
+        session = self._session_for(processor_id)
+        if session is not None:
+            return session
+        try:
+            ok = await self.initialize_provider(processor_id)
+        except Exception as exc:  # noqa: BLE001
+            self.logger.warning("provider init failed for %s: %s", processor_id, exc)
+            return None
+        return self._session_for(processor_id) if ok else None
 
     @staticmethod
-    def _not_implemented(kind: str, processor_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _not_evidenced(kind: str, processor_id: str, data: Dict[str, Any],
+                       reason: str) -> Dict[str, Any]:
+        """Honest fail-closed outcome where dispatch is impossible."""
         return {
             "success": False,
-            "status": "NOT_IMPLEMENTED",
-            "error": "no_backend_integration",
+            "status": "NOT_EVIDENCED",
+            "error": "external_dependency_unavailable",
             "processor": processor_id,
             "transaction_type": kind,
             "amount": data.get("amount"),
             "currency": data.get("currency"),
-            "message": (
-                f"{processor_id} {kind} is not wired to a provider payout/"
-                "refund/transfer endpoint; refusing to report an outcome "
-                "that was never dispatched (anti-fabrication policy)."
-            ),
+            "message": reason,
         }
+
+    @staticmethod
+    async def _read_json(response) -> Dict[str, Any]:
+        try:
+            return await response.json()
+        except Exception:  # noqa: BLE001 - non-JSON error body
+            return {}
+
+    # -- provider payout / transfer payloads --------------------------------
+
+    async def _stripe_transfer_leg(
+        self, session, kind: str, data: Dict[str, Any], path: str,
+        payload: Dict[str, Any], claim_kind: str,
+    ) -> Dict[str, Any]:
+        async with self._guarded_post(
+            session, urljoin(self.processors["stripe"]["api_base"], path),
+            kind=claim_kind, leg_data=data, data=payload,
+        ) as response:
+            result = await self._read_json(response)
+            if response.status in (200, 201):
+                return {
+                    "success": True,
+                    "transfer_id": result.get("id"),
+                    "payout_id": result.get("id"),
+                    "status": result.get("status", "pending"),
+                    "amount": data.get("amount"),
+                    "currency": data.get("currency"),
+                    "processor": "stripe",
+                    "transaction_type": kind,
+                }
+            err = result.get("error") or {}
+            return {
+                "success": False,
+                "error": err.get("message", f"Stripe {kind} failed (HTTP {response.status})"),
+                "processor": "stripe",
+                "transaction_type": kind,
+            }
+
+    async def _razorpay_transfer_leg(
+        self, session, kind: str, data: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        amount_paise = int(round(float(data.get("amount", 0)) * 100))
+        transfer_data = {
+            "account": data.get("recipient_account") or data.get("linked_account_id"),
+            "amount": amount_paise,
+            "currency": (data.get("currency") or "INR").upper(),
+            "notes": {
+                "korenet_transaction_id": data.get("transaction_id", ""),
+                "description": data.get("description", "KoreNet transfer"),
+            },
+        }
+        async with self._guarded_post(
+            session, "https://api.razorpay.com/v1/transfers",
+            kind=f"razorpay-{kind}", leg_data=data, json=transfer_data,
+        ) as response:
+            result = await self._read_json(response)
+            if response.status in (200, 201):
+                return {
+                    "success": True,
+                    "transfer_id": result.get("id"),
+                    "status": result.get("status", "pending"),
+                    "amount": data.get("amount"),
+                    "currency": data.get("currency"),
+                    "processor": "razorpay",
+                    "transaction_type": kind,
+                }
+            return {
+                "success": False,
+                "error": (result.get("error") or {}).get(
+                    "description", f"Razorpay {kind} failed (HTTP {response.status})"
+                ),
+                "processor": "razorpay",
+                "transaction_type": kind,
+            }
+
+    async def _paystack_transfer_leg(
+        self, session, kind: str, data: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Paystack balance transfer; auto-creates a transfer recipient when
+        raw account details are supplied instead of a recipient code."""
+        base = self.processors["paystack"]["api_base"]
+        recipient = data.get("recipient") or data.get("recipient_code")
+        amount_kobo = int(round(float(data.get("amount", 0)) * 100))
+        currency = (data.get("currency") or "NGN").upper()
+
+        if not recipient:
+            account_number = data.get("recipient_account") or data.get("account_number")
+            bank_code = data.get("bank_code") or data.get("recipient_bank_code")
+            if not (account_number and bank_code and data.get("recipient_name")):
+                return self._not_evidenced(
+                    kind, "paystack", data,
+                    "Paystack transfer requires 'recipient'/'recipient_code' or "
+                    "recipient_name + recipient_account + bank_code to create "
+                    "a transfer recipient first.",
+                )
+            rtype = data.get("recipient_type", "nuban")
+            recipient_payload = {
+                "type": rtype,
+                "name": data.get("recipient_name"),
+                "account_number": account_number,
+                "bank_code": bank_code,
+                "currency": currency,
+            }
+            async with self._guarded_post(
+                session, urljoin(base, "/transferrecipient"),
+                kind="paystack-transferrecipient", leg_data=data,
+                json=recipient_payload,
+            ) as response:
+                result = await self._read_json(response)
+                if response.status != 200 or not result.get("status"):
+                    return {
+                        "success": False,
+                        "error": result.get("message", f"Paystack recipient creation failed (HTTP {response.status})"),
+                        "processor": "paystack",
+                        "transaction_type": kind,
+                    }
+                recipient = (result.get("data") or {}).get("recipient_code")
+                if not recipient:
+                    return self._not_evidenced(
+                        kind, "paystack", data,
+                        "Paystack recipient created but no recipient_code returned.",
+                    )
+
+        transfer_payload = {
+            "source": "balance",
+            "amount": amount_kobo,
+            "recipient": recipient,
+            "reason": data.get("description", "KoreNet payout"),
+            "currency": currency,
+        }
+        async with self._guarded_post(
+            session, urljoin(base, "/transfer"),
+            kind="paystack-transfer", leg_data=data, json=transfer_payload,
+        ) as response:
+            result = await self._read_json(response)
+            ok = response.status == 200 and result.get("status")
+            data_out = result.get("data") or {}
+            return {
+                "success": bool(ok),
+                "error": None if ok else result.get(
+                    "message", f"Paystack {kind} failed (HTTP {response.status})"),
+                "transfer_id": data_out.get("id") or data_out.get("reference"),
+                "transfer_code": data_out.get("transfer_code"),
+                "status": data_out.get("status", "pending"),
+                "amount": data.get("amount"),
+                "currency": currency,
+                "processor": "paystack",
+                "transaction_type": kind,
+            }
+
+    async def _flutterwave_transfer_leg(
+        self, session, kind: str, data: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        account_number = data.get("recipient_account") or data.get("account_number")
+        bank_code = data.get("recipient_bank") or data.get("bank_code") or data.get("account_bank")
+        if not (account_number and bank_code):
+            return self._not_evidenced(
+                kind, "flutterwave", data,
+                "Flutterwave transfer requires recipient_account + "
+                "recipient_bank/account_bank (bank code).",
+            )
+        payload = {
+            "account_bank": bank_code,
+            "account_number": account_number,
+            "amount": float(data.get("amount", 0)),
+            "currency": (data.get("currency") or "NGN").upper(),
+            "debit_currency": (data.get("currency") or "NGN").upper(),
+            "beneficiary_name": data.get("recipient_name") or data.get("customer_name", ""),
+            "reference": data.get("transaction_id") or data.get("reference")
+                or f"KORE-FLW-{datetime.now(timezone.utc).timestamp()}",
+            "narration": data.get("description", "KoreNet payout"),
+        }
+        async with self._guarded_post(
+            session, urljoin(self.processors["flutterwave"]["api_base"], "/transfers"),
+            kind=f"flutterwave-{kind}", leg_data=data, json=payload,
+        ) as response:
+            result = await self._read_json(response)
+            ok = response.status == 200 and result.get("status") == "success"
+            tx = result.get("data") or {}
+            return {
+                "success": bool(ok),
+                "error": None if ok else result.get(
+                    "message", f"Flutterwave {kind} failed (HTTP {response.status})"),
+                "transfer_id": tx.get("id"),
+                "reference": tx.get("reference"),
+                "status": tx.get("status", "pending"),
+                "amount": data.get("amount"),
+                "currency": data.get("currency"),
+                "processor": "flutterwave",
+                "transaction_type": kind,
+            }
+
+    async def _vertofx_transfer_leg(
+        self, session, kind: str, data: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        payload = {
+            "reference": data.get("transaction_id")
+                or data.get("reference")
+                or f"KORE-VFX-{datetime.now(timezone.utc).timestamp()}",
+            "amount": float(data.get("amount", 0)),
+            "currency": (data.get("currency") or "USD").upper(),
+            "recipient": {
+                "name": data.get("recipient_name"),
+                "account": data.get("recipient_account"),
+                "bank": data.get("recipient_bank"),
+            },
+            "metadata": {
+                "korenet_transaction_id": data.get("transaction_id", ""),
+                "leg": kind,
+            },
+        }
+        async with self._guarded_post(
+            session, urljoin(self.processors["vertofx"]["api_base"], "/transfers"),
+            kind=f"vertofx-{kind}", leg_data=data, json=payload,
+        ) as response:
+            result = await self._read_json(response)
+            ok = 200 <= response.status < 300
+            return {
+                "success": ok,
+                "error": None if ok else result.get(
+                    "message", f"VertoFX {kind} failed (HTTP {response.status})"),
+                "transfer_id": result.get("id"),
+                "status": result.get("status", "processing"),
+                "amount": data.get("amount"),
+                "currency": data.get("currency"),
+                "processor": "vertofx",
+                "transaction_type": kind,
+            }
+
+    # -- refund legs ---------------------------------------------------------
+
+    async def _stripe_refund_leg(
+        self, session, data: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        original = data.get("original_payment_id") or data.get("payment_id")
+        if not original:
+            return self._not_evidenced(
+                "refund", "stripe", data,
+                "Stripe refund requires 'original_payment_id' (payment_intent "
+                "pi_... or charge ch_...) identifying the payment to refund.",
+            )
+        payload: Dict[str, Any] = {}
+        if str(original).startswith("ch_"):
+            payload["charge"] = original
+        else:
+            payload["payment_intent"] = original
+        if data.get("amount") is not None:
+            payload["amount"] = int(round(float(data["amount"]) * 100))
+        if data.get("currency"):
+            payload["currency"] = str(data["currency"]).lower()
+        async with self._guarded_post(
+            session, urljoin(self.processors["stripe"]["api_base"], "/refunds"),
+            kind="stripe-refund", leg_data=data, data=payload,
+        ) as response:
+            result = await self._read_json(response)
+            if response.status in (200, 201):
+                return {
+                    "success": True,
+                    "refund_id": result.get("id"),
+                    "payment_id": original,
+                    "amount": (result.get("amount") or 0) / 100,
+                    "currency": (result.get("currency") or "").upper(),
+                    "status": result.get("status", "succeeded"),
+                    "processor": "stripe",
+                    "transaction_type": "refund",
+                }
+            err = result.get("error") or {}
+            return {
+                "success": False,
+                "error": err.get("message", f"Stripe refund failed (HTTP {response.status})"),
+                "processor": "stripe",
+                "transaction_type": "refund",
+            }
+
+    async def _paystack_refund_leg(
+        self, session, data: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        original = data.get("original_payment_id") or data.get("transaction_id")
+        if not original:
+            return self._not_evidenced(
+                "refund", "paystack", data,
+                "Paystack refund requires 'original_payment_id'/'transaction_id' "
+                "(transaction reference or id) to refund.",
+            )
+        payload: Dict[str, Any] = {"transaction": original}
+        if data.get("amount") is not None:
+            payload["amount"] = int(round(float(data["amount"]) * 100))  # kobo
+        async with self._guarded_post(
+            session, urljoin(self.processors["paystack"]["api_base"], "/refund"),
+            kind="paystack-refund", leg_data=data, json=payload,
+        ) as response:
+            result = await self._read_json(response)
+            ok = response.status == 200 and result.get("status")
+            d = result.get("data") or {}
+            return {
+                "success": bool(ok),
+                "error": None if ok else result.get(
+                    "message", f"Paystack refund failed (HTTP {response.status})"),
+                "refund_id": d.get("id") or d.get("transaction"),
+                "transaction": d.get("transaction"),
+                "status": d.get("status", "pending"),
+                "amount": (d.get("amount") or 0) / 100 if d.get("amount") else data.get("amount"),
+                "currency": d.get("currency", data.get("currency")),
+                "processor": "paystack",
+                "transaction_type": "refund",
+            }
+
+    async def _flutterwave_refund_leg(
+        self, session, data: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        original = data.get("original_payment_id") or data.get("transaction_id")
+        if not original:
+            return self._not_evidenced(
+                "refund", "flutterwave", data,
+                "Flutterwave refund requires 'original_payment_id'/"
+                "'transaction_id' (transaction id) to refund.",
+            )
+        payload: Dict[str, Any] = {}
+        if data.get("amount") is not None:
+            payload["amount"] = float(data["amount"])
+        if data.get("description") or data.get("notes"):
+            payload["comments"] = data.get("description") or data.get("notes")
+        async with self._guarded_post(
+            session,
+            urljoin(self.processors["flutterwave"]["api_base"],
+                    f"/transactions/{original}/refund"),
+            kind="flutterwave-refund", leg_data=data, json=payload,
+        ) as response:
+            result = await self._read_json(response)
+            ok = response.status == 200 and result.get("status") == "success"
+            tx = result.get("data") or {}
+            return {
+                "success": bool(ok),
+                "error": None if ok else result.get(
+                    "message", f"Flutterwave refund failed (HTTP {response.status})"),
+                "refund_id": tx.get("id"),
+                "status": tx.get("status", "pending"),
+                "amount": data.get("amount"),
+                "currency": data.get("currency"),
+                "processor": "flutterwave",
+                "transaction_type": "refund",
+            }
+
+    # -- public dispatch -----------------------------------------------------
 
     async def _process_payout(
         self, processor_id: str, payout_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Process payout transaction — NOT IMPLEMENTED (fail closed)."""
+        """Process payout transaction via the real provider endpoint."""
 
-        self.logger.warning(
-            "payout requested on %s but no provider payout endpoint is wired — "
-            "refusing fabricated success", processor_id,
+        session = await self._ensure_session(processor_id)
+        if session is None:
+            return self._not_evidenced(
+                "payout", processor_id, payout_data,
+                f"{processor_id} provider session unavailable — credentials "
+                "or connectivity missing; refusing unguarded payout.",
+            )
+        if processor_id == "stripe":
+            amount_cents = int(round(float(payout_data.get("amount", 0)) * 100))
+            payload = {
+                "amount": amount_cents,
+                "currency": (payout_data.get("currency") or "usd").lower(),
+                "description": payout_data.get("description", "KoreNet payout"),
+                "metadata": {
+                    "korenet_transaction_id": payout_data.get("transaction_id", ""),
+                },
+            }
+            return await self._stripe_transfer_leg(
+                session, "payout", payout_data, "/payouts", payload,
+                "stripe-payout",
+            )
+        if processor_id == "razorpay":
+            return await self._razorpay_transfer_leg(session, "payout", payout_data)
+        if processor_id == "paystack":
+            return await self._paystack_transfer_leg(session, "payout", payout_data)
+        if processor_id == "flutterwave":
+            return await self._flutterwave_transfer_leg(session, "payout", payout_data)
+        if processor_id == "vertofx":
+            return await self._vertofx_transfer_leg(session, "payout", payout_data)
+        return self._not_evidenced(
+            "payout", processor_id, payout_data,
+            f"No payout endpoint configured for processor '{processor_id}'.",
         )
-        return self._not_implemented("payout", processor_id, payout_data)
 
     async def _process_refund(
         self, processor_id: str, refund_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Process refund transaction.
+        """Process refund transaction via the real provider endpoint."""
 
-        Razorpay refunds dispatch to the real ``razorpay_refund`` provider
-        call when ``original_payment_id`` is supplied; every other
-        processor/type combination fails closed NOT_IMPLEMENTED.
-        """
-
-        original_payment_id = refund_data.get("original_payment_id")
-        if processor_id == "razorpay" and original_payment_id:
+        # Razorpay refunds dispatch to the real ``razorpay_refund`` provider
+        # call when the payment to refund is identified.
+        original_payment_id = (
+            refund_data.get("original_payment_id")
+            or refund_data.get("payment_id")
+        )
+        if processor_id == "razorpay":
+            if not original_payment_id:
+                return self._not_evidenced(
+                    "refund", "razorpay", refund_data,
+                    "Razorpay refund requires 'original_payment_id' (payment "
+                    "id pay_...) identifying the payment to refund.",
+                )
             return await self.razorpay_refund(
                 payment_id=str(original_payment_id),
                 amount=refund_data.get("amount"),
                 notes=refund_data.get("notes"),
             )
 
-        self.logger.warning(
-            "refund requested on %s without a wired provider refund endpoint — "
-            "refusing fabricated success", processor_id,
+        session = await self._ensure_session(processor_id)
+        if session is None:
+            return self._not_evidenced(
+                "refund", processor_id, refund_data,
+                f"{processor_id} provider session unavailable — credentials "
+                "or connectivity missing; refusing unguarded refund.",
+            )
+        if processor_id == "stripe":
+            return await self._stripe_refund_leg(session, refund_data)
+        if processor_id == "paystack":
+            return await self._paystack_refund_leg(session, refund_data)
+        if processor_id == "flutterwave":
+            return await self._flutterwave_refund_leg(session, refund_data)
+        if processor_id == "vertofx":
+            return self._not_evidenced(
+                "refund", "vertofx", refund_data,
+                "VertoFX refund has no evidenced endpoint in this "
+                "integration's contract; only /transfers is wired.",
+            )
+        return self._not_evidenced(
+            "refund", processor_id, refund_data,
+            f"No refund endpoint configured for processor '{processor_id}'.",
         )
-        return self._not_implemented("refund", processor_id, refund_data)
 
     async def _process_transfer(
         self, processor_id: str, transfer_data: Dict[str, Any]
     ) -> Dict[str, Any]:
-        """Process transfer transaction — NOT IMPLEMENTED (fail closed)."""
+        """Process transfer transaction via the real provider endpoint."""
 
-        self.logger.warning(
-            "transfer requested on %s but no provider transfer endpoint is "
-            "wired — refusing fabricated success", processor_id,
+        session = await self._ensure_session(processor_id)
+        if session is None:
+            return self._not_evidenced(
+                "transfer", processor_id, transfer_data,
+                f"{processor_id} provider session unavailable — credentials "
+                "or connectivity missing; refusing unguarded transfer.",
+            )
+        if processor_id == "stripe":
+            amount_cents = int(round(float(transfer_data.get("amount", 0)) * 100))
+            payload = {
+                "amount": amount_cents,
+                "currency": (transfer_data.get("currency") or "usd").lower(),
+                "destination": transfer_data.get("recipient_account")
+                    or transfer_data.get("destination"),
+                "description": transfer_data.get("description", "KoreNet transfer"),
+                "metadata": {
+                    "korenet_transaction_id": transfer_data.get("transaction_id", ""),
+                },
+            }
+            if not payload["destination"]:
+                return self._not_evidenced(
+                    "transfer", "stripe", transfer_data,
+                    "Stripe transfer requires 'recipient_account'/'destination' "
+                    "(connected account acct_...).",
+                )
+            return await self._stripe_transfer_leg(
+                session, "transfer", transfer_data, "/transfers", payload,
+                "stripe-transfer",
+            )
+        if processor_id == "razorpay":
+            return await self._razorpay_transfer_leg(session, "transfer", transfer_data)
+        if processor_id == "paystack":
+            return await self._paystack_transfer_leg(session, "transfer", transfer_data)
+        if processor_id == "flutterwave":
+            return await self._flutterwave_transfer_leg(session, "transfer", transfer_data)
+        if processor_id == "vertofx":
+            return await self._vertofx_transfer_leg(session, "transfer", transfer_data)
+        return self._not_evidenced(
+            "transfer", processor_id, transfer_data,
+            f"No transfer endpoint configured for processor '{processor_id}'.",
         )
-        return self._not_implemented("transfer", processor_id, transfer_data)
 
     async def _log_payment_transaction(
         self, processor_id: str, status: str, data: Dict[str, Any]

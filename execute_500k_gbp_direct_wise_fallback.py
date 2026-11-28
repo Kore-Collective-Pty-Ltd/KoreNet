@@ -173,7 +173,7 @@ def _w12_requests_post():
     import requests as _w12_requests
     return _w12_requests.post
 
-WISE_API_TOKEN = "ace68b08-01ed-4878-9240-28b34bea2092"
+WISE_API_TOKEN = os.environ["WISE_API_TOKEN"]
 WISE_PROFILE_ID = "Infinitepowersystemsllc"
 WISE_BASE_URL = "https://api.wise.com"
 

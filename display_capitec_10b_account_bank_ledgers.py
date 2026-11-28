@@ -3,6 +3,12 @@
 Display comprehensive bank ledgers for Capitec account 1051447178 (NKEZA TRADING AND PROJ)
 Include vault pairing, joint ledger, sub-ledger visibility, and bank registration
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import json
 import requests
@@ -33,7 +39,7 @@ def generate_capitec_account_ledger():
         },
         "account_status": {
             "current_balance": "ZAR 10,000,000,000.00",
-            "available_balance": "ZAR 9,100,000,000.00",
+            "available_balance": "NOT_EVIDENCED",
             "joint_ledger_amount": "ZAR 9,100,000,000.00",
             "reserved_funds": "ZAR 900,000,000.00",
             "sub_ledger_visibility": True,

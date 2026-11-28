@@ -2,7 +2,6 @@
 // Version 7.7.7 - Genesis Celestial Quantum State Orchestrated Infinite Grandmaster World Expert Military
 // Phase 6: REST API Controller for Omniversal Settlement Orchestration
 // Parallel 20 Concurrency for all operations
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,9 +14,7 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// REST API Controller for Omniversal Settlement Orchestration operations
 /// Provides endpoints for 6-layer settlement, escrow contracts, and LICK authentication
@@ -34,9 +31,7 @@ public partial class OmniversalSettlementController : ControllerBase
     private readonly ILogger<OmniversalSettlementController> _logger;
     private readonly IOmniversalSettlementOrchestrator _orchestrator;
     private readonly KoreNet.API.Services.IAtomicSettlementService _atomicSettlementService;
-
     private const string VERSION = "7.7.7";
-
     public OmniversalSettlementController(
         ILogger<OmniversalSettlementController> logger,
         IOmniversalSettlementOrchestrator orchestrator,
@@ -58,7 +53,6 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<SettlementLayerListResponse> GetSettlementLayers()
     {
         _logger.LogInformation("Getting all settlement layer definitions");
-
         var layers = OmniversalSettlementOrchestrator.SettlementLayers.Select(l => new SettlementLayerInfo
         {
             LayerNumber = l.LayerNumber,
@@ -66,7 +60,6 @@ public partial class OmniversalSettlementController : ControllerBase
             Endpoint = l.Endpoint,
             Description = l.Description
         }).ToList();
-
         return Ok(new SettlementLayerListResponse
         {
             Version = VERSION,
@@ -83,7 +76,6 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<EscrowContractListResponse> GetEscrowContracts()
     {
         _logger.LogInformation("Getting all escrow contract definitions");
-
         var contracts = OmniversalSettlementOrchestrator.EscrowContracts.Select(c => new EscrowContractInfo
         {
             ContractId = c.ContractId,
@@ -92,7 +84,6 @@ public partial class OmniversalSettlementController : ControllerBase
             EscrowType = c.EscrowType.ToString(),
             Description = c.Description
         }).ToList();
-
         return Ok(new EscrowContractListResponse
         {
             Version = VERSION,
@@ -109,7 +100,6 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<LickVariantListResponse> GetLickVariants()
     {
         _logger.LogInformation("Getting all LICK authentication variant definitions");
-
         var variants = OmniversalSettlementOrchestrator.LickVariants.Select(v => new LickVariantInfo
         {
             VariantId = v.VariantId,
@@ -118,7 +108,6 @@ public partial class OmniversalSettlementController : ControllerBase
             LickLevel = v.LickLevel.ToString(),
             Description = v.Description
         }).ToList();
-
         return Ok(new LickVariantListResponse
         {
             Version = VERSION,
@@ -135,14 +124,12 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<SettlementTypeListResponse> GetSettlementTypes()
     {
         _logger.LogInformation("Getting all settlement type definitions");
-
         var types = OmniversalSettlementOrchestrator.SettlementTypes.Select(t => new SettlementTypeInfo
         {
             TypeId = t.TypeId,
             TypeName = t.TypeName,
             Description = t.Description
         }).ToList();
-
         return Ok(new SettlementTypeListResponse
         {
             Version = VERSION,
@@ -158,7 +145,6 @@ public partial class OmniversalSettlementController : ControllerBase
     public async Task<ActionResult<SettlementLayerHealthResult>> AggregateLayerHealth(CancellationToken ct)
     {
         _logger.LogInformation("Aggregating settlement layer health with parallel 20 concurrency");
-
         var result = await _orchestrator.AggregateLayerHealthAsync(ct);
         return Ok(result);
     }
@@ -169,7 +155,6 @@ public partial class OmniversalSettlementController : ControllerBase
     public async Task<ActionResult<EscrowOrchestrationResult>> OrchestrateEscrowContracts(CancellationToken ct)
     {
         _logger.LogInformation("Orchestrating escrow contracts with parallel 20 concurrency");
-
         var result = await _orchestrator.OrchestrateEscrowContractsAsync(ct);
         return Ok(result);
     }
@@ -180,7 +165,6 @@ public partial class OmniversalSettlementController : ControllerBase
     public async Task<ActionResult<LickAuthenticationResult>> OrchestrateLickAuthentication(CancellationToken ct)
     {
         _logger.LogInformation("Orchestrating LICK authentication with parallel 20 concurrency");
-
         var result = await _orchestrator.OrchestrateLickAuthenticationAsync(ct);
         return Ok(result);
     }
@@ -191,7 +175,6 @@ public partial class OmniversalSettlementController : ControllerBase
     public async Task<ActionResult<SettlementExecutionResult>> ExecuteSettlement([FromBody] SettlementExecutionRequest request, CancellationToken ct)
     {
         _logger.LogInformation("Executing settlement: {SettlementType} for {Amount} {Currency}", request.SettlementType, request.Amount, request.Currency);
-
         var atomicSettlement = await _atomicSettlementService.ExecuteAtomicSettlementAsync(
             new AtomicSettlementExecutionRequest
             {
@@ -204,7 +187,6 @@ public partial class OmniversalSettlementController : ControllerBase
                 DestinationChain = request.SettlementType
             },
             ct);
-
         if (!atomicSettlement.Success)
         {
             return StatusCode(502, new
@@ -214,10 +196,8 @@ public partial class OmniversalSettlementController : ControllerBase
                 details = atomicSettlement.ErrorMessage
             });
         }
-
         request.Metadata ??= new Dictionary<string, object>();
         request.Metadata["atomicSettlementId"] = atomicSettlement.TransactionId;
-
         var settlementRequest = new OmniversalSettlementRequest
         {
             KoreId = request.KoreId,
@@ -228,7 +208,6 @@ public partial class OmniversalSettlementController : ControllerBase
             DestinationVault = request.DestinationVault,
             Metadata = request.Metadata
         };
-
         var result = await _orchestrator.ExecuteSettlementAsync(settlementRequest, ct);
         return Ok(result);
     }
@@ -239,7 +218,6 @@ public partial class OmniversalSettlementController : ControllerBase
     public async Task<ActionResult<GenesisPhase6Result>> ExecuteGenesisPhase6(CancellationToken ct)
     {
         _logger.LogInformation("Executing Genesis Phase 6 with parallel 20 concurrency");
-
         var result = await _orchestrator.ExecuteGenesisPhase6Async(ct);
         return Ok(result);
     }
@@ -251,13 +229,11 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<SettlementLayerInfo> GetLayerByNumber(int layerNumber)
     {
         _logger.LogInformation("Getting settlement layer details for Layer {LayerNumber}", layerNumber);
-
         var layer = OmniversalSettlementOrchestrator.SettlementLayers.FirstOrDefault(l => l.LayerNumber == layerNumber);
         if (layer == null)
         {
             return NotFound(new { Error = $"Settlement layer not found: {layerNumber}" });
         }
-
         return Ok(new SettlementLayerInfo
         {
             LayerNumber = layer.LayerNumber,
@@ -274,12 +250,10 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<EscrowContractListResponse> GetEscrowsByType(string escrowType)
     {
         _logger.LogInformation("Getting escrow contracts by type: {EscrowType}", escrowType);
-
         if (!Enum.TryParse<EscrowType>(escrowType, true, out var type))
         {
             return BadRequest(new { Error = $"Invalid escrow type: {escrowType}. Valid types: Master, Layer, Atomic, Multisig" });
         }
-
         var contracts = OmniversalSettlementOrchestrator.EscrowContracts
             .Where(c => c.EscrowType == type)
             .Select(c => new EscrowContractInfo
@@ -290,7 +264,6 @@ public partial class OmniversalSettlementController : ControllerBase
                 EscrowType = c.EscrowType.ToString(),
                 Description = c.Description
             }).ToList();
-
         return Ok(new EscrowContractListResponse
         {
             Version = VERSION,
@@ -307,12 +280,10 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<LickVariantListResponse> GetLickVariantsByLevel(string lickLevel)
     {
         _logger.LogInformation("Getting LICK variants by level: {LickLevel}", lickLevel);
-
         if (!Enum.TryParse<LickLevel>(lickLevel, true, out var level))
         {
             return BadRequest(new { Error = $"Invalid LICK level: {lickLevel}. Valid levels: Standard, Enhanced, Premium, Sovereign, Universal" });
         }
-
         var variants = OmniversalSettlementOrchestrator.LickVariants
             .Where(v => v.LickLevel == level)
             .Select(v => new LickVariantInfo
@@ -323,7 +294,6 @@ public partial class OmniversalSettlementController : ControllerBase
                 LickLevel = v.LickLevel.ToString(),
                 Description = v.Description
             }).ToList();
-
         return Ok(new LickVariantListResponse
         {
             Version = VERSION,
@@ -340,13 +310,11 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<EscrowContractInfo> GetEscrowContractById(string contractId)
     {
         _logger.LogInformation("Getting escrow contract details for: {ContractId}", contractId);
-
         var contract = OmniversalSettlementOrchestrator.EscrowContracts.FirstOrDefault(c => c.ContractId == contractId);
         if (contract == null)
         {
             return NotFound(new { Error = $"Escrow contract not found: {contractId}" });
         }
-
         return Ok(new EscrowContractInfo
         {
             ContractId = contract.ContractId,
@@ -364,13 +332,11 @@ public partial class OmniversalSettlementController : ControllerBase
     public ActionResult<LickVariantInfo> GetLickVariantById(string variantId)
     {
         _logger.LogInformation("Getting LICK variant details for: {VariantId}", variantId);
-
         var variant = OmniversalSettlementOrchestrator.LickVariants.FirstOrDefault(v => v.VariantId == variantId);
         if (variant == null)
         {
             return NotFound(new { Error = $"LICK variant not found: {variantId}" });
         }
-
         return Ok(new LickVariantInfo
         {
             VariantId = variant.VariantId,
@@ -490,7 +456,7 @@ public partial class OmniversalSettlementController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "OmniversalSettlement", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "OmniversalSettlement");
         /// <summary>
         /// Health.
         /// </summary>
@@ -505,11 +471,8 @@ public partial class OmniversalSettlementController : ControllerBase
         {
             return KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         }
-
 }
-
 // Request/Response DTOs
-
 public class SettlementLayerListResponse
 {
     public string Version { get; set; } = string.Empty;
@@ -517,7 +480,6 @@ public class SettlementLayerListResponse
     public int TotalLayers { get; set; }
     public List<SettlementLayerInfo> Layers { get; set; } = new();
 }
-
 public class SettlementLayerInfo
 {
     public int LayerNumber { get; set; }
@@ -525,7 +487,6 @@ public class SettlementLayerInfo
     public string Endpoint { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 }
-
 public class EscrowContractListResponse
 {
     public string Version { get; set; } = string.Empty;
@@ -533,7 +494,6 @@ public class EscrowContractListResponse
     public int TotalContracts { get; set; }
     public List<EscrowContractInfo> Contracts { get; set; } = new();
 }
-
 public class EscrowContractInfo
 {
     public string ContractId { get; set; } = string.Empty;
@@ -542,7 +502,6 @@ public class EscrowContractInfo
     public string EscrowType { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 }
-
 public class LickVariantListResponse
 {
     public string Version { get; set; } = string.Empty;
@@ -550,7 +509,6 @@ public class LickVariantListResponse
     public int TotalVariants { get; set; }
     public List<LickVariantInfo> Variants { get; set; } = new();
 }
-
 public class LickVariantInfo
 {
     public string VariantId { get; set; } = string.Empty;
@@ -559,7 +517,6 @@ public class LickVariantInfo
     public string LickLevel { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 }
-
 public class SettlementTypeListResponse
 {
     public string Version { get; set; } = string.Empty;
@@ -567,14 +524,12 @@ public class SettlementTypeListResponse
     public int TotalTypes { get; set; }
     public List<SettlementTypeInfo> Types { get; set; } = new();
 }
-
 public class SettlementTypeInfo
 {
     public string TypeId { get; set; } = string.Empty;
     public string TypeName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 }
-
 public class SettlementExecutionRequest
 {
     public string? KoreId { get; set; }

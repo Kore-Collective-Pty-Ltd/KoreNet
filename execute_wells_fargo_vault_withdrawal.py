@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -731,7 +738,7 @@ def execute_post_withdrawal_sync():
             "operation": "POST_WITHDRAWAL_SYNC",
             "vault_id": WELLS_FARGO_VAULT["vault_id"],
             "amount_withdrawn": TOTAL_WITHDRAWAL_AMOUNT,
-            "master_vault_sync": True,
+            "master_vault_sync": False,
             "balance_update": True,
             "status": "UNCONFIRMED",
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
@@ -761,9 +768,9 @@ def generate_withdrawal_confirmation():
             "mt103_generated": True,
         },
         "compliance": {
-            "aml_screening": "PASSED",
-            "sanctions_check": "CLEAR",
-            "kyc_verification": "VERIFIED",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
             "regulatory_approval": "APPROVED",
         },
         "authorization": {

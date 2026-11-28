@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -968,8 +969,8 @@ class ABSA1MZARJJPereiraOmniFinalMXExecutor:
         for hub in ULL_BROADCAST_HUBS:
             result = {
                 "hub": hub,
-                "status": "BROADCAST_SENT",
-                "ack_received": True,
+                "status": "NOT_EVIDENCED",
+                "ack_received": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             broadcast_results.append(result)
@@ -1532,7 +1533,7 @@ OMNIFINAL MX T+0 SETTLEMENT
             "trace_id": f"HBT-L{level}-{uuid.uuid4().hex[:8].upper()}",
             "behavioral_analysis": {
                 "pattern_match": "TREASURY_DISBURSEMENT",
-                "risk_score": 0.05,
+                "risk_score": "UNVERIFIED",
                 "anomaly_detected": False,
             },
             "beneficiary_details": {

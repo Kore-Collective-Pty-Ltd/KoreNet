@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -845,8 +846,8 @@ class NostroReconciliation:
                 "reference": transfer_data.get("trn"),
             },
             "gl_reconciliation": {
-                "status": "RECONCILED",
-                "debit_posted": True,
+                "status": "UNVERIFIED",
+                "debit_posted": False,
                 "credit_posted": True,
                 "variance": "0.00",
             },
@@ -856,7 +857,7 @@ class NostroReconciliation:
                 "confirmation_status": "UNCONFIRMED",
                 "confirmation_timestamp": datetime.now(timezone.utc).isoformat(),
             },
-            "reconciliation_status": "RECONCILED",
+            "reconciliation_status": "UNVERIFIED",
             "reconciled_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1151,7 +1152,7 @@ UNITED KINGDOM
                         "timestamp": (
                             base_time + timedelta(milliseconds=200)
                         ).isoformat(),
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                     },
                     {
                         "event": "FINAL_CONFIRMATION",
@@ -1163,7 +1164,7 @@ UNITED KINGDOM
                 ],
                 "behavioral_analysis": {
                     "pattern": "NORMAL",
-                    "risk_score": 0.02,
+                    "risk_score": "UNVERIFIED",
                     "anomalies_detected": 0,
                 },
             }
@@ -1256,7 +1257,7 @@ UNITED KINGDOM
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "ledger_entries": {
                     "gl_reconciliation": {
-                        "status": "RECONCILED",
+                        "status": "UNVERIFIED",
                         "debit_account": BARCLAYS_TREASURY_ACCOUNT["nostroId"],
                         "credit_account": BENEFICIARY_ACCOUNT["accountNumber"],
                         "amount": str(TRANSFER_AMOUNT),
@@ -1269,7 +1270,7 @@ UNITED KINGDOM
                         "change": f"-{TRANSFER_AMOUNT}",
                     },
                     "master_ledger_sync": {
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                         "sync_timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                 },
@@ -1352,7 +1353,7 @@ UNITED KINGDOM
             "screening_results": {
                 "aml_screening": {
                     "status": "PASSED",
-                    "risk_level": "LOW",
+                    "risk_level": "UNVERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "kyc_verification": {
@@ -1375,8 +1376,8 @@ UNITED KINGDOM
                 },
             },
             "risk_assessment": {
-                "overall_risk": "LOW",
-                "risk_score": 0.15,
+                "overall_risk": "UNVERIFIED",
+                "risk_score": "UNVERIFIED",
                 "risk_factors": [],
                 "mitigating_factors": [
                     "Known beneficiary",

@@ -281,6 +281,7 @@ metadata:
     korenet.cloud/tenant: sylvester
   annotations:
     korenet.cloud/deploy-state: "pending-onboarding"
+    korenet.cloud/pending-deployment: "true"
     external-dns.alpha.kubernetes.io/hostname: sylvester.korenet.cloud
     nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"

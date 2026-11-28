@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 GLOBAL RELEASE AND GLOBAL LIFT INVISIBILITY BLANKET
 WITH ALL LICK VARIANTS AND ALL UV VARIANTS
@@ -690,7 +691,7 @@ class GlobalReleaseLiftBlanketOrchestrator:
                 "visibility_status": "FULL_VISIBILITY",
                 "spendability_status": "ENABLED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
             }
 
             self.results["uv_variants_applied"].append(
@@ -858,7 +859,7 @@ class GlobalReleaseLiftBlanketOrchestrator:
                 result = {
                     "broadcast_id": broadcast_id,
                     "target_system": target_system,
-                    "status": "BROADCAST_SENT",
+                    "status": "NOT_EVIDENCED",
                     "lick_variants_applied": len(lick_signatures),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }

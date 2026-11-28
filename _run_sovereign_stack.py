@@ -257,7 +257,7 @@ async def main():
 
 if __name__ == "__main__":
     os.environ.setdefault("KORENET_API_BASE_URL", "https://api.korenet.cloud")
-    os.environ.setdefault("LICK_HMAC_KEY", "korenet-sovereign-lick-hmac-2026")
+    os.environ.setdefault("LICK_HMAC_KEY", os.environ["KORE_LICK_HMAC_KEY"])
     os.environ.setdefault("KORECHAIN_RPC_URL", "http://korechain-besu.default.svc.cluster.local:8545")
     os.environ.setdefault("KORECHAIN_CHAIN_ID", "7777")
     asyncio.run(main())

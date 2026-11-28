@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -361,7 +362,7 @@ class ValeWiseTransferOrchestrator:
                 "settlement_type": "T+0",
                 "purpose": "GIFT",
             },
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -387,7 +388,7 @@ class ValeWiseTransferOrchestrator:
         self.log_operation(
             "E2E_ESCROW_CREATION",
             "SUCCESS",
-            {"escrow_id": self.escrow_id, "status": "FUNDED"},
+            {"escrow_id": self.escrow_id, "status": "UNVERIFIED"},
         )
         return escrow_contract
 
@@ -578,7 +579,7 @@ class ValeWiseTransferOrchestrator:
         }
 
         for stage in kip_stages:
-            kip_record["stages"][stage] = {"status": "SYNCED"}
+            kip_record["stages"][stage] = {"status": "UNVERIFIED"}
             self.log_operation(f"KIP_STAGE_{stage}", "SYNCED")
 
         anchor_data = (

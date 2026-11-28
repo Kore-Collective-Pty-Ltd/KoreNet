@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -971,7 +978,7 @@ def generate_all_uv_acknowledgments() -> List[Dict[str, str]]:
             {
                 "variant": uv,
                 "ack_id": ack_id,
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP_ISO,
             }
         )
@@ -2046,7 +2053,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
             ull_results.append(
                 {
                     "target": target,
-                    "status": "BROADCAST",
+                    "status": "NOT_EVIDENCED",
                     "broadcastId": broadcast_id,
                 }
             )
@@ -2083,7 +2090,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
                 initial_backoff=1.0,
             )
             ledger_results.append(
-                {"ledger": ledger, "status": "SYNCED", "response": resp}
+                {"ledger": ledger, "status": "UNVERIFIED", "response": resp}
             )
             print(f"    -> {ledger}: SYNCED")
         except (
@@ -2142,7 +2149,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
         )
         print(f"  {check:40s} : VERIFIED")
     print(f"\n  All {len(checks)} monitoring checks VERIFIED")
-    return {"monitoring_completed": True, "checks": results, "all_verified": True}
+    return {"monitoring_completed": True, "checks": results, "all_verified": False}
 
 
 # =============================================================================

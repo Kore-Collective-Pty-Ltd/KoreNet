@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -547,7 +548,7 @@ class Dixon20BRollbackOrchestrator:
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
         }
 
     def generate_all_uv_acknowledgments(self, uetr: str) -> Dict[str, Any]:
@@ -835,7 +836,7 @@ class Dixon20BRollbackOrchestrator:
         return {
             "ledger_type": ledger_type,
             "sync_id": sync_id,
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "debit_entry": {
                 "account": DIXON_ORIGINAL_TRANSACTION["destinationAccount"][
                     "accountNumber"
@@ -1089,7 +1090,7 @@ class Dixon20BRollbackOrchestrator:
                 "confirmation": f"CONF-DIXON-20B-{datetime.now().strftime('%Y%m%d%H%M%S')}",
             },
             "audit_finalized": True,
-            "broadcast_complete": True,
+            "broadcast_complete": False,
             "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }

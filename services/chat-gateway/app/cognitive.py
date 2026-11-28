@@ -6,7 +6,8 @@ audio / text / images.
 
   * TTS   — gpt-4o-mini-tts  -> /audio/speech          (returns MP3 bytes)
   * STT   — whisper          -> /audio/transcriptions   (returns text)
-  * image — dall-e-3         -> /images/generations      (returns b64 PNG)
+  * image — gpt-image-2       -> /images/generations      (returns b64 PNG)
+                                on the vantis-foundry account (dall-e-3 retired)
   * embed — text-embedding-3-large -> /embeddings        (returns vector)
 """
 from __future__ import annotations
@@ -27,10 +28,11 @@ class CognitiveClient:
     def __init__(self, settings: Settings) -> None:
         self._s = settings
 
-    def _url(self, deployment: str, verb: str) -> str:
+    def _url(self, deployment: str, verb: str, endpoint: str | None = None) -> str:
         s = self._s
+        base = endpoint or s.azure_openai_endpoint
         return (
-            f"{s.azure_openai_endpoint}/openai/deployments/{deployment}/{verb}"
+            f"{base}/openai/deployments/{deployment}/{verb}"
             f"?api-version={s.azure_openai_api_version}"
         )
 
@@ -76,15 +78,23 @@ class CognitiveClient:
         if not clean:
             raise CognitiveError("image: empty prompt")
         s = self._s
-        url = self._url(s.image_deployment, "images/generations")
-        headers = {**azure_openai_headers(s), "Content-Type": "application/json"}
+        url = self._url(
+            s.image_deployment, "images/generations", endpoint=s.azure_image_endpoint
+        )
+        if s.azure_image_api_key:
+            headers = {"api-key": s.azure_image_api_key, "Content-Type": "application/json"}
+        else:
+            headers = {**azure_openai_headers(s), "Content-Type": "application/json"}
+        # gpt-image accepts low|medium|high|auto; legacy dall-e "standard" maps
+        # to auto. response_format is not a gpt-image parameter (it always
+        # returns b64_json), so it is intentionally omitted.
+        gpt_image_quality = quality if quality in {"low", "medium", "high", "auto"} else "auto"
         body = {
             "model": s.image_deployment,
             "prompt": clean[:4000],
             "size": size,
             "n": 1,
-            "quality": quality,
-            "response_format": "b64_json",
+            "quality": gpt_image_quality,
         }
         resp = await client.post(url, headers=headers, json=body, timeout=180.0)
         if resp.status_code >= 400:

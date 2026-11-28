@@ -1,3 +1,10 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -437,11 +444,11 @@ def execute_kore_orchestrator_workflow():
                 "status": "UNCONFIRMED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
-                    "aml_screening": "PASSED",
-                    "kyc_verification": "PASSED",
-                    "sanctions_check": "PASSED",
-                    "pep_screening": "PASSED",
-                    "special_instructions_verified": True,
+                    "aml_screening": "UNVERIFIED",
+                    "kyc_verification": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
+                    "pep_screening": "UNVERIFIED",
+                    "special_instructions_verified": False,
                     "clean_funds_certification": "VERIFIED",
                 },
             },
@@ -485,7 +492,7 @@ def execute_kore_orchestrator_workflow():
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "settlement_type": "T+0",
-                    "settlement_status": "SUCCESSFULLY_EXECUTED",
+                    "settlement_status": "UNVERIFIED",
                     "debit_account": PAYMENT_CONFIG["source_account"],
                     "credit_account": PAYMENT_CONFIG["beneficiary_account"],
                     "settlement_timestamp": transaction_date.isoformat(),
@@ -503,7 +510,7 @@ def execute_kore_orchestrator_workflow():
                         "KoreRouter",
                         "KoreSettlement",
                     ],
-                    "broadcast_status": "SUCCESS",
+                    "broadcast_status": "NOT_EVIDENCED",
                     "ledger_sync": "NOT_EVIDENCED",
                 },
             },
@@ -590,7 +597,7 @@ def execute_kore_router():
             "routing_time_ms": 145,
             "path_optimization": "DIRECT_ROUTE",
             "cost_optimization": "MINIMAL_FEES",
-            "compliance_verified": True,
+            "compliance_verified": False,
         },
     }
     return router
@@ -634,17 +641,17 @@ def generate_comprehensive_documentation():
             "signature_timestamp": transaction_date.isoformat(),
         },
         "compliance": {
-            "aml_screening": "PASSED",
-            "kyc_verification": "PASSED",
-            "sanctions_check": "PASSED",
-            "pep_screening": "PASSED",
-            "risk_assessment": "INTERNATIONAL",
+            "aml_screening": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
+            "risk_assessment": "UNVERIFIED",
             "clean_funds_certification": "VERIFIED",
             "special_instructions": PAYMENT_CONFIG["special_instructions"],
         },
         "settlement": {
             "settlement_type": "T+0",
-            "settlement_status": "SUCCESSFULLY_EXECUTED",
+            "settlement_status": "UNVERIFIED",
             "settlement_timestamp": transaction_date.isoformat(),
             "debit_ledger": f"{PAYMENT_CONFIG['source_bank']} - Account {PAYMENT_CONFIG['source_account']}",
             "credit_ledger": f"{PAYMENT_CONFIG['beneficiary_bank']} - Account {PAYMENT_CONFIG['beneficiary_account']}",
@@ -658,7 +665,7 @@ def generate_comprehensive_documentation():
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "broadcast_status": "SUCCESS",
+            "broadcast_status": "NOT_EVIDENCED",
             "broadcast_timestamp": transaction_date.isoformat(),
             "ledger_sync": "NOT_EVIDENCED",
         },

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 250M ZAR T+0 Settlement to Awan Prop Pty LTD at Capitec Bank
 Reference: Vertex Aerospace investment
@@ -464,7 +465,7 @@ class AwanPropCapitecT0Settlement:
                 logger.info(
                     f"   Escrow initialized: {result.get('escrowId', self.escrow['escrow_id'])}"
                 )
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
             else:
                 raise RuntimeError(
                     "KoreNet production enforcement (fail-closed): "
@@ -490,7 +491,7 @@ class AwanPropCapitecT0Settlement:
             "escrow initialize",
         )
         logger.info(f"   Escrow contract hash: {result['contractHash'][:16]}...")
-        return {"status": "SUCCESS", "result": result}
+        return {"status": "NOT_EVIDENCED", "result": result}
 
     def step_2_route_payment(self):
         """Route payment via Kore Router for optimal settlement path"""
@@ -523,7 +524,7 @@ class AwanPropCapitecT0Settlement:
             if response.status_code == 200:
                 result = response.json()
                 logger.info(f"   Route selected: {result.get('selectedRail', 'SWIFT')}")
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except Exception as e:
             logger.info(f"   Router API not available: {e}, using default SWIFT route")
 
@@ -539,7 +540,7 @@ class AwanPropCapitecT0Settlement:
             "router route selection",
         )
         logger.info(f"   Route: SWIFT direct to {self.payment['swift_code']}")
-        return {"status": "SUCCESS", "result": result}
+        return {"status": "NOT_EVIDENCED", "result": result}
 
     def step_3_execute_settlement(self):
         """Execute T+0 flash settlement via PACS webhook"""
@@ -663,7 +664,7 @@ class AwanPropCapitecT0Settlement:
             _end(guard, pid, inst, channel, f"pacs-webhook:{http_status}")
             logger.info("   pacs.008 dispatch acknowledged by webhook")
             return {
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "result": result,
                 "response_code": 200,
                 "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
@@ -780,7 +781,7 @@ class AwanPropCapitecT0Settlement:
             _end(guard, pid, inst, channel, f"vault-release-funds:{http_status}")
             logger.info(f"   Funds release acknowledged: {result.get('releaseId', 'N/A')} (dispatch-level only)")
             return {
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "result": result,
                 "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
                 "truthNote": (
@@ -850,7 +851,7 @@ class AwanPropCapitecT0Settlement:
             if response.status_code == 200:
                 result = response.json()
                 logger.info(f"   Pairings dissolved: {result.get('dissolvedCount', 0)}")
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except Exception as e:
             logger.info(f"   Vault API not available: {e}")
 
@@ -866,7 +867,7 @@ class AwanPropCapitecT0Settlement:
         logger.info(
             f"   Dissolved: {result['dissolvedCount']}, Preserved: {result['preservedCount']}"
         )
-        return {"status": "SUCCESS", "result": result}
+        return {"status": "NOT_EVIDENCED", "result": result}
 
     def step_6_sync_master_vault(self):
         """Sync with master vault"""
@@ -894,21 +895,21 @@ class AwanPropCapitecT0Settlement:
             if response.status_code == 200:
                 result = response.json()
                 logger.info(f"   Master vault synced: {result.get('syncId', 'N/A')}")
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except Exception as e:
             logger.info(f"   Vault API not available: {e}")
 
         result = _local_fallback(
             {
                 "syncId": f"SYNC-{int(time.time())}",
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
                 "broadcastTargets": 8,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "master vault sync",
         )
         logger.info(f"   Sync ID: {result['syncId']}")
-        return {"status": "SUCCESS", "result": result}
+        return {"status": "NOT_EVIDENCED", "result": result}
 
     def step_7_broadcast_ull(self):
         """Broadcast to Universal Ledger Layer"""
@@ -954,7 +955,7 @@ class AwanPropCapitecT0Settlement:
                 logger.info(
                     f"   ULL broadcast complete: {len(result.get('targetResults', []))} systems"
                 )
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except Exception as e:
             logger.info(f"   Vault API not available: {e}")
 
@@ -968,7 +969,7 @@ class AwanPropCapitecT0Settlement:
             "ULL broadcast",
         )
         logger.info(f"   Broadcast to {len(ull_targets)} ULL systems")
-        return {"status": "SUCCESS", "result": result}
+        return {"status": "NOT_EVIDENCED", "result": result}
 
     def step_8_reinstate_pairings(self):
         """Reinstate vault pairings after broadcast"""
@@ -998,7 +999,7 @@ class AwanPropCapitecT0Settlement:
                 logger.info(
                     f"   Pairings reinstated: {result.get('reinstatedCount', 0)}"
                 )
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except Exception as e:
             logger.info(f"   Vault API not available: {e}")
 
@@ -1011,7 +1012,7 @@ class AwanPropCapitecT0Settlement:
             "vault reinstate-pairings",
         )
         logger.info(f"   Reinstated: {result['reinstatedCount']} pairings")
-        return {"status": "SUCCESS", "result": result}
+        return {"status": "NOT_EVIDENCED", "result": result}
 
     def step_9_generate_documentation(self, workflow_results):
         """Generate comprehensive PDF documentation"""
@@ -1117,7 +1118,7 @@ class AwanPropCapitecT0Settlement:
                 logger.info(
                     f"   Documentation generated: {result.get('documentId', 'N/A')}"
                 )
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except Exception as e:
             logger.info(f"   Documentation API not available: {e}")
 
@@ -1155,7 +1156,7 @@ class AwanPropCapitecT0Settlement:
         logger.info(f"   Document ID: {result['documentId']}")
         logger.info(f"   PDF: {result['pdfFilename']}")
         logger.info(f"   Sections: {len(result['sections'])}")
-        return {"status": "SUCCESS", "result": result}
+        return {"status": "NOT_EVIDENCED", "result": result}
 
     def _settle_rail_body(self) -> dict:
         """Real payment instruction for the optional /v1/payments/settle leg.

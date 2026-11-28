@@ -56,11 +56,11 @@
   },
   {
    "bankNodeId": "african-bank",
-   "bic": "AFRIZA21",
+   "bic": "AFRCZAJJ",
    "bankName": "African Bank",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-AFRIZA21-KORE-ZA-001",
+   "pairingId": "BAP-AFRCZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -371,11 +371,11 @@
   },
   {
    "bankNodeId": "discovery",
-   "bic": "DISCZAJ2",
+   "bic": "DISCZAJJ",
    "bankName": "Discovery",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-DISCZAJ2-KORE-ZA-001",
+   "pairingId": "BAP-DISCZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -476,11 +476,11 @@
   },
   {
    "bankNodeId": "grindrod",
-   "bic": "GRIDZAJ1",
+   "bic": "GRIDZAJJ",
    "bankName": "Grindrod",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-GRIDZAJ1-KORE-ZA-001",
+   "pairingId": "BAP-GRIDZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -567,11 +567,11 @@
   },
   {
    "bankNodeId": "ithala",
-   "bic": "ITHAZAJJ",
+   "bic": "ITHLZAJJ",
    "bankName": "Ithala",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-ITHAZAJJ-KORE-ZA-001",
+   "pairingId": "BAP-ITHLZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -710,11 +710,11 @@
   },
   {
    "bankNodeId": "postbank",
-   "bic": "SBZAZAJP",
+   "bic": "POSKZAJJ",
    "bankName": "Postbank",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-SBZAZAJP-KORE-ZA-001",
+   "pairingId": "BAP-POSKZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -776,11 +776,11 @@
   },
   {
    "bankNodeId": "sarb",
-   "bic": "SRBPZAJP",
+   "bic": "SARBZAJP",
    "bankName": "Sarb",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-SRBPZAJP-KORE-ZA-001",
+   "pairingId": "BAP-SARBZAJP-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -789,11 +789,11 @@
   },
   {
    "bankNodeId": "sasfin",
-   "bic": "SASFZAJ1",
+   "bic": "SASFZAJJ",
    "bankName": "Sasfin",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-SASFZAJ1-KORE-ZA-001",
+   "pairingId": "BAP-SASFZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -906,11 +906,11 @@
   },
   {
    "bankNodeId": "tymebank",
-   "bic": "TYMEZAJ1",
+   "bic": "CBZAZAJJ",
    "bankName": "Tymebank",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-TYMEZAJ1-KORE-ZA-001",
+   "pairingId": "BAP-CBZAZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -919,11 +919,11 @@
   },
   {
    "bankNodeId": "ubank",
-   "bic": "UBANZAJ1",
+   "bic": "UBANZAJJ",
    "bankName": "Ubank",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-UBANZAJ1-KORE-ZA-001",
+   "pairingId": "BAP-UBANZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -958,11 +958,11 @@
   },
   {
    "bankNodeId": "zerobank",
-   "bic": "ZERBZAJJ",
+   "bic": "ZERMZAJJ",
    "bankName": "Zerobank",
    "jurisdiction": "ZA",
    "membership": "ADMITTED",
-   "pairingId": "BAP-ZERBZAJJ-KORE-ZA-001",
+   "pairingId": "BAP-ZERMZAJJ-KORE-ZA-001",
    "routes": [
     "SWIFT",
     "RTGS"

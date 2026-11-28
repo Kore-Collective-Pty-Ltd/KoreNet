@@ -8,7 +8,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.ULL;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -20,7 +19,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<ULLComplianceBroadcastController> _logger;
-
         public ULLComplianceBroadcastController(
             IULLComplianceBroadcastService broadcastService,
             ILogger<ULLComplianceBroadcastController> logger,
@@ -52,18 +50,14 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Broadcasting compliance status for entity {EntityId} via ULL", entityId);
-
                 if (string.IsNullOrWhiteSpace(entityId))
                 {
                     return BadRequest(new { error = "Entity ID is required" });
                 }
-
                 var broadcast = await _broadcastService.BroadcastComplianceStatusAsync(entityId, ct);
-
                 _logger.LogInformation(
                     "Successfully broadcast compliance status for {EntityId}. Broadcast ID: {BroadcastId}, Recipients: {RecipientCount}",
                     entityId, broadcast.BroadcastId, broadcast.Recipients.Count);
-
                 return Ok(new
                 {
                     success = true,
@@ -183,19 +177,15 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Retrieving latest compliance broadcast for entity {EntityId}", entityId);
-
                 if (string.IsNullOrWhiteSpace(entityId))
                 {
                     return BadRequest(new { error = "Entity ID is required" });
                 }
-
                 var broadcast = await _broadcastService.GetLatestComplianceBroadcastAsync(entityId, ct);
-
                 if (broadcast == null)
                 {
                     return NotFound(new { error = $"No compliance broadcast found for entity {entityId}" });
                 }
-
                 return Ok(broadcast);
             }
             catch (Exception ex)
@@ -229,19 +219,15 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Retrieving compliance broadcast history for entity {EntityId} (limit: {Limit})", entityId, limit);
-
                 if (string.IsNullOrWhiteSpace(entityId))
                 {
                     return BadRequest(new { error = "Entity ID is required" });
                 }
-
                 if (limit < 1 || limit > 100)
                 {
                     return BadRequest(new { error = "Limit must be between 1 and 100" });
                 }
-
                 var broadcasts = await _broadcastService.GetComplianceBroadcastHistoryAsync(entityId, limit, ct);
-
                 return Ok(new
                 {
                     entityId,
@@ -277,15 +263,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Broadcasting Kore Collective compliance status via ULL");
-
                 const string koreCollectiveId = "2020/118214/07";
-
                 var broadcast = await _broadcastService.BroadcastComplianceStatusAsync(koreCollectiveId, ct);
-
                 _logger.LogInformation(
                     "Successfully broadcast Kore Collective compliance status. Broadcast ID: {BroadcastId}, Recipients: {RecipientCount}",
                     broadcast.BroadcastId, broadcast.Recipients.Count);
-
                 return Ok(new
                 {
                     success = true,
@@ -352,7 +334,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "ULLComplianceBroadcast", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ULLComplianceBroadcast");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -442,6 +424,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

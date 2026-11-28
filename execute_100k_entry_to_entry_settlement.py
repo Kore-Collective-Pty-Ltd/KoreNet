@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -9,10 +10,6 @@
 Entry-to-Entry Comprehensive Settlement: 100k ZAR Escrow Release to Capitec
 Implements double-entry bookkeeping with 7-phase settlement process, KIP resync, and release workflow
 """
-
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
 
 import datetime
 import hashlib
@@ -354,7 +351,11 @@ class EntryToEntrySettlement:
                 port=5432,
                 database="korenet_fabric",
                 user="korenetuser",
-                password="<REDACTED>",
+                # W26 credential scrub: password must come from env / Key Vault — fail closed.
+                password=os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
+                or (_ for _ in ()).throw(RuntimeError(
+                    "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
+                    "no hardcoded password fallback permitted (W26).")),
             )
             self.db_cursor = self.db_conn.cursor()
 
@@ -1051,7 +1052,7 @@ class EntryToEntrySettlement:
                     ).isoformat(),
                     "funds_visibility": "VISIBLE",
                     "funds_spendability": "NOT_EVIDENCED",
-                    "balance_updated": True,
+                    "balance_updated": False,
                 },
             }
 

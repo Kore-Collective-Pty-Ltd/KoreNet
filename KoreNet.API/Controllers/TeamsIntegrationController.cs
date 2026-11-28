@@ -8,9 +8,7 @@ using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Shared.Teams.Interfaces;
 using System.Security.Cryptography;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Controller for Microsoft Teams integration endpoints.
 /// Handles events, bot messages, actions, and commands.
@@ -35,7 +33,6 @@ public class TeamsIntegrationController : ControllerBase
     private readonly IAdaptiveCardFactory _cardFactory;
     private readonly ICaseStateMachine _stateMachine;
     private readonly IConfiguration _configuration;
-
     public TeamsIntegrationController(
         ILogger<TeamsIntegrationController> logger,
         ICaseService caseService,
@@ -78,12 +75,10 @@ public class TeamsIntegrationController : ControllerBase
         var correlationId = eventDto.CorrelationId != Guid.Empty ? eventDto.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing Teams event {EventType} for KoreId {KoreId}, correlation {CorrelationId}",
             eventDto.EventType, eventDto.KoreId, correlationId);
-
         try
         {
             // Find or create case
             var caseDto = await _caseService.FindOrCreateCaseAsync(eventDto);
-
             // Compute next state based on event
             var nextState = _stateMachine.ComputeNextState(caseDto.State, eventDto.EventType);
             if (nextState != caseDto.State)
@@ -94,7 +89,6 @@ public class TeamsIntegrationController : ControllerBase
                     eventDto.HumanSummary,
                     eventDto.NextAction);
             }
-
             await _auditWriter.WriteCaseActionAsync(
                 caseDto.Id,
                 "SYSTEM",
@@ -104,7 +98,6 @@ public class TeamsIntegrationController : ControllerBase
                 eventDto,
                 correlationId,
                 true);
-
             return Ok(new
             {
                 success = true,
@@ -129,7 +122,6 @@ public class TeamsIntegrationController : ControllerBase
         var correlationId = Guid.NewGuid();
         _logger.LogInformation("Processing bot message from {Actor}, correlation {CorrelationId}",
             message.ActorDisplayName, correlationId);
-
         try
         {
             if (string.IsNullOrWhiteSpace(message.Text) && message.Attachments.Count > 0)
@@ -141,14 +133,12 @@ public class TeamsIntegrationController : ControllerBase
                     attachmentCount = message.Attachments.Count
                 });
             }
-
             // Parse command from message text
             var command = ParseCommand(message.Text);
             if (command == null)
             {
                 return Ok(new { success = true, message = "Message received but no command detected" });
             }
-
             // Route to appropriate handler
             return command.Name.ToUpperInvariant() switch
             {
@@ -174,7 +164,6 @@ public class TeamsIntegrationController : ControllerBase
         var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing approval for case {CaseId}, approval {ApprovalId}, correlation {CorrelationId}",
             action.CaseId, action.ApprovalId, correlationId);
-
         try
         {
             // Validate card token
@@ -191,17 +180,14 @@ public class TeamsIntegrationController : ControllerBase
                     correlationId,
                     false,
                     tokenValidation.Error);
-
                 return BadRequest(new { success = false, error = tokenValidation.Error, correlationId });
             }
-
             // Validate RBAC
             var rbacResult = await _rbacEvaluator.EvaluateAsync(
                 action.ActorAadId,
                 action.ActorGroups,
                 "APPROVER_TREASURY",
                 "approve");
-
             if (!rbacResult.IsAuthorized && !await _rbacEvaluator.EvaluateAsync(
                 action.ActorAadId,
                 action.ActorGroups,
@@ -215,13 +201,10 @@ public class TeamsIntegrationController : ControllerBase
                     false,
                     "actions/approve",
                     correlationId);
-
                 return Forbid();
             }
-
             // Determine actor group
             var actorGroup = rbacResult.IsAuthorized ? rbacResult.MatchedRole : "APPROVER_COMPLIANCE";
-
             // Record decision
             var decision = await _approvalService.RecordDecisionAsync(
                 action.ApprovalId,
@@ -231,10 +214,8 @@ public class TeamsIntegrationController : ControllerBase
                 1, // APPROVE
                 action.Reason,
                 HttpContext.RequestAborted);
-
             // Get updated approval status
             var approval = await _approvalService.GetApprovalAsync(action.ApprovalId);
-
             await _auditWriter.WriteApprovalActionAsync(
                 action.CaseId,
                 action.ApprovalId,
@@ -246,7 +227,6 @@ public class TeamsIntegrationController : ControllerBase
                 action.Reason,
                 correlationId,
                 true);
-
             // Post update to Teams thread
             var caseDto = await _caseService.GetCaseAsync(action.CaseId);
             if (caseDto != null && !string.IsNullOrEmpty(caseDto.TeamsMessageId))
@@ -258,7 +238,6 @@ public class TeamsIntegrationController : ControllerBase
                     caseDto.TeamsMessageId,
                     updateMessage);
             }
-
             return Ok(new
             {
                 success = true,
@@ -285,7 +264,6 @@ public class TeamsIntegrationController : ControllerBase
         var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing rejection for case {CaseId}, approval {ApprovalId}, correlation {CorrelationId}",
             action.CaseId, action.ApprovalId, correlationId);
-
         try
         {
             // Validate card token
@@ -294,14 +272,12 @@ public class TeamsIntegrationController : ControllerBase
             {
                 return BadRequest(new { success = false, error = tokenValidation.Error, correlationId });
             }
-
             // Validate RBAC
             var rbacResult = await _rbacEvaluator.EvaluateAsync(
                 action.ActorAadId,
                 action.ActorGroups,
                 "APPROVER_TREASURY",
                 "reject");
-
             if (!rbacResult.IsAuthorized && !await _rbacEvaluator.EvaluateAsync(
                 action.ActorAadId,
                 action.ActorGroups,
@@ -310,9 +286,7 @@ public class TeamsIntegrationController : ControllerBase
             {
                 return Forbid();
             }
-
             var actorGroup = rbacResult.IsAuthorized ? rbacResult.MatchedRole : "APPROVER_COMPLIANCE";
-
             // Record decision
             var decision = await _approvalService.RecordDecisionAsync(
                 action.ApprovalId,
@@ -322,9 +296,7 @@ public class TeamsIntegrationController : ControllerBase
                 2, // REJECT
                 action.Reason,
                 HttpContext.RequestAborted);
-
             var approval = await _approvalService.GetApprovalAsync(action.ApprovalId);
-
             await _auditWriter.WriteApprovalActionAsync(
                 action.CaseId,
                 action.ApprovalId,
@@ -336,14 +308,12 @@ public class TeamsIntegrationController : ControllerBase
                 action.Reason,
                 correlationId,
                 true);
-
             // Update case state to REJECTED
             await _caseService.UpdateCaseStateAsync(
                 action.CaseId,
                 6, // REJECTED
                 $"Rejected by {action.ActorDisplayName}: {action.Reason}",
                 "Case closed - rejected");
-
             return Ok(new
             {
                 success = true,
@@ -369,7 +339,6 @@ public class TeamsIntegrationController : ControllerBase
         var correlationId = action.CorrelationId != Guid.Empty ? action.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing execution for case {CaseId}, correlation {CorrelationId}",
             action.CaseId, correlationId);
-
         try
         {
             // Validate card token
@@ -378,14 +347,12 @@ public class TeamsIntegrationController : ControllerBase
             {
                 return BadRequest(new { success = false, error = tokenValidation.Error, correlationId });
             }
-
             // Validate RBAC - must be SENTINEL_EXECUTOR
             var rbacResult = await _rbacEvaluator.EvaluateAsync(
                 action.ActorAadId,
                 action.ActorGroups,
                 "SENTINEL_EXECUTOR",
                 "execute");
-
             if (!rbacResult.IsAuthorized)
             {
                 await _auditWriter.WriteRbacActionAsync(
@@ -395,10 +362,8 @@ public class TeamsIntegrationController : ControllerBase
                     false,
                     "actions/execute",
                     correlationId);
-
                 return Forbid();
             }
-
             // Check approval status
             var approval = await _approvalService.GetApprovalByCaseAsync(action.CaseId);
             if (approval == null || approval.Status != 1) // Not APPROVED
@@ -410,7 +375,6 @@ public class TeamsIntegrationController : ControllerBase
                     correlationId
                 });
             }
-
             // Verify LICK signature
             var lickResult = await _lickSignatureVerifier.VerifySignatureAsync(
                 action.LickSignature,
@@ -421,7 +385,6 @@ public class TeamsIntegrationController : ControllerBase
                 DateTimeOffset.UtcNow,
                 action.ActorAadId,
                 HttpContext.RequestAborted);
-
             if (!lickResult.IsValid)
             {
                 await _auditWriter.WriteExecutionActionAsync(
@@ -435,7 +398,6 @@ public class TeamsIntegrationController : ControllerBase
                     correlationId,
                     false,
                     "LICK verification failed");
-
                 // Post failure to Teams thread
                 var caseDto = await _caseService.GetCaseAsync(action.CaseId);
                 if (caseDto != null && !string.IsNullOrEmpty(caseDto.TeamsMessageId))
@@ -446,7 +408,6 @@ public class TeamsIntegrationController : ControllerBase
                         caseDto.TeamsMessageId,
                         $"[{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}] EXECUTION DENIED - LICK verification failed. Reason: {lickResult.Error}");
                 }
-
                 return BadRequest(new
                 {
                     success = false,
@@ -455,14 +416,12 @@ public class TeamsIntegrationController : ControllerBase
                     correlationId
                 });
             }
-
             // Update case state to EXECUTING
             await _caseService.UpdateCaseStateAsync(
                 action.CaseId,
                 4, // EXECUTING
                 $"Execution started by {action.ActorDisplayName}",
                 "Sentinel action in progress");
-
             await _auditWriter.WriteExecutionActionAsync(
                 action.CaseId,
                 action.ActorAadId,
@@ -473,7 +432,6 @@ public class TeamsIntegrationController : ControllerBase
                 null,
                 correlationId,
                 true);
-
             // Post execution message to Teams
             var executingCase = await _caseService.GetCaseAsync(action.CaseId);
             if (executingCase != null && !string.IsNullOrEmpty(executingCase.TeamsMessageId))
@@ -484,14 +442,12 @@ public class TeamsIntegrationController : ControllerBase
                     true,
                     action.ActionName,
                     correlationId);
-
                 await _teamsClient.ReplyToThreadAsync(
                     executingCase.TeamsTeamId,
                     executingCase.TeamsChannelId,
                     executingCase.TeamsMessageId,
                     executionMessage);
             }
-
             return Ok(new
             {
                 success = true,
@@ -515,7 +471,6 @@ public class TeamsIntegrationController : ControllerBase
     public async Task<IActionResult> GetPack(Guid caseId)
     {
         _logger.LogInformation("Getting escalation pack for case {CaseId}", caseId);
-
         try
         {
             var pack = await _escalationPackService.GetPackByCaseAsync(caseId);
@@ -523,13 +478,10 @@ public class TeamsIntegrationController : ControllerBase
             {
                 return NotFound(new { success = false, error = "Pack not found for case" });
             }
-
             // Record download
             var actorAadId = User.FindFirst("oid")?.Value ?? User.FindFirst("sub")?.Value ?? "unknown";
             await _escalationPackService.RecordDownloadAsync(pack.Id, actorAadId);
-
             var downloadUrl = await _escalationPackService.GetPackDownloadUrlAsync(pack.Id);
-
             return Ok(new
             {
                 success = true,
@@ -556,7 +508,6 @@ public class TeamsIntegrationController : ControllerBase
     public async Task<IActionResult> GetCase(Guid caseId)
     {
         _logger.LogInformation("Getting case {CaseId}", caseId);
-
         try
         {
             var caseDto = await _caseService.GetCaseAsync(caseId);
@@ -564,7 +515,6 @@ public class TeamsIntegrationController : ControllerBase
             {
                 return NotFound(new { success = false, error = "Case not found" });
             }
-
             return Ok(new
             {
                 success = true,
@@ -603,7 +553,6 @@ public class TeamsIntegrationController : ControllerBase
         var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing trace command for case {CaseId}, correlation {CorrelationId}",
             command.CaseId, correlationId);
-
         try
         {
             // Validate card token if provided
@@ -615,19 +564,16 @@ public class TeamsIntegrationController : ControllerBase
                     return BadRequest(new { success = false, error = tokenValidation.Error, correlationId });
                 }
             }
-
             // Validate RBAC - must be OPERATOR or higher
             var rbacResult = await _rbacEvaluator.EvaluateAsync(
                 command.ActorAadId,
                 command.ActorGroups,
                 "OPERATOR",
                 "trace");
-
             if (!rbacResult.IsAuthorized)
             {
                 return Forbid();
             }
-
             // Generate escalation pack
             var pack = await _escalationPackService.GeneratePackAsync(
                 command.CaseId,
@@ -639,7 +585,6 @@ public class TeamsIntegrationController : ControllerBase
                 command.ActorDisplayName,
                 correlationId,
                 HttpContext.RequestAborted);
-
             await _auditWriter.WriteTraceActionAsync(
                 command.CaseId,
                 command.ActorAadId,
@@ -650,14 +595,12 @@ public class TeamsIntegrationController : ControllerBase
                 correlationId,
                 true,
                 pack.StorageUri);
-
             // Update case state
             await _caseService.UpdateCaseStateAsync(
                 command.CaseId,
                 1, // AWAITING_TRACE -> completed
                 "Trace pack generated",
                 "Review pack and escalate if needed");
-
             // Post pack link to Teams thread
             var caseDto = await _caseService.GetCaseAsync(command.CaseId);
             if (caseDto != null && !string.IsNullOrEmpty(caseDto.TeamsMessageId))
@@ -671,7 +614,6 @@ public class TeamsIntegrationController : ControllerBase
                     $"Download: {packUrl}\n" +
                     $"Hash: {pack.HashSha256.Substring(0, 16)}...");
             }
-
             return Ok(new
             {
                 success = true,
@@ -697,7 +639,6 @@ public class TeamsIntegrationController : ControllerBase
         var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing escalate command for case {CaseId} to bank {Bank}, correlation {CorrelationId}",
             command.CaseId, command.BankTarget, correlationId);
-
         try
         {
             // Validate card token if provided
@@ -709,19 +650,16 @@ public class TeamsIntegrationController : ControllerBase
                     return BadRequest(new { success = false, error = tokenValidation.Error, correlationId });
                 }
             }
-
             // Validate RBAC
             var rbacResult = await _rbacEvaluator.EvaluateAsync(
                 command.ActorAadId,
                 command.ActorGroups,
                 "OPERATOR",
                 "escalate");
-
             if (!rbacResult.IsAuthorized)
             {
                 return Forbid();
             }
-
             // Get or generate pack
             var pack = await _escalationPackService.GetPackByCaseAsync(command.CaseId);
             if (pack == null)
@@ -737,10 +675,8 @@ public class TeamsIntegrationController : ControllerBase
                     correlationId,
                     HttpContext.RequestAborted);
             }
-
             // Get bank-specific channel
             var bankChannel = GetBankEscalationChannel(command.BankTarget);
-
             await _auditWriter.WriteEscalationActionAsync(
                 command.CaseId,
                 command.ActorAadId,
@@ -750,7 +686,6 @@ public class TeamsIntegrationController : ControllerBase
                 correlationId,
                 true,
                 pack.StorageUri);
-
             // Post to bank escalation channel
             var escalationMessage = $"ESCALATION - Case {command.CaseId}\n" +
                 $"Bank: {command.BankTarget}\n" +
@@ -759,13 +694,11 @@ public class TeamsIntegrationController : ControllerBase
                 $"Pack: {_escalationPackService.GetPackUrl(pack.Id)}\n" +
                 $"Note: {command.EscalationNote ?? "N/A"}\n" +
                 $"Escalated by: {command.ActorDisplayName}";
-
             // Post escalation message to bank-specific Teams channel
             var teamId = _configuration["Teams:TeamId"];
             var bankKey = command.BankTarget.ToUpperInvariant().Replace(" ", "");
             var channelId = _configuration[$"Teams:ChannelRouting:BankChannels:{bankKey}"]
                          ?? _configuration["Teams:ChannelRouting:BankEscalationsChannelId"];
-
             if (!string.IsNullOrEmpty(teamId) && !string.IsNullOrEmpty(channelId))
             {
                 await _teamsClient.PostMessageAsync(
@@ -780,10 +713,8 @@ public class TeamsIntegrationController : ControllerBase
                 _logger.LogWarning("Teams escalation channel not configured for bank {Bank} — message not posted (Teams:TeamId or Teams:ChannelRouting:BankChannels:{BankKey} missing)",
                     command.BankTarget, bankKey);
             }
-
             _logger.LogInformation("Escalation posted to channel {Channel} for bank {Bank}",
                 bankChannel, command.BankTarget);
-
             return Ok(new
             {
                 success = true,
@@ -810,7 +741,6 @@ public class TeamsIntegrationController : ControllerBase
         var correlationId = command.CorrelationId != Guid.Empty ? command.CorrelationId : Guid.NewGuid();
         _logger.LogInformation("Processing release command for case {CaseId}, correlation {CorrelationId}",
             command.CaseId, correlationId);
-
         try
         {
             // Validate card token if provided
@@ -822,19 +752,16 @@ public class TeamsIntegrationController : ControllerBase
                     return BadRequest(new { success = false, error = tokenValidation.Error, correlationId });
                 }
             }
-
             // Validate RBAC
             var rbacResult = await _rbacEvaluator.EvaluateAsync(
                 command.ActorAadId,
                 command.ActorGroups,
                 "OPERATOR",
                 "release");
-
             if (!rbacResult.IsAuthorized)
             {
                 return Forbid();
             }
-
             // Create approval request
             var approval = await _approvalService.CreateApprovalAsync(
                 command.CaseId,
@@ -843,14 +770,12 @@ public class TeamsIntegrationController : ControllerBase
                 command.ActorDisplayName,
                 correlationId,
                 HttpContext.RequestAborted);
-
             // Update case state
             await _caseService.UpdateCaseStateAsync(
                 command.CaseId,
                 2, // AWAITING_APPROVAL
                 "Release workflow initiated",
                 "Awaiting Treasury + Compliance approval");
-
             await _auditWriter.WriteCaseActionAsync(
                 command.CaseId,
                 command.ActorAadId,
@@ -860,7 +785,6 @@ public class TeamsIntegrationController : ControllerBase
                 new { ApprovalId = approval.Id },
                 correlationId,
                 true);
-
             // Post approval request to Teams
             var caseDto = await _caseService.GetCaseAsync(command.CaseId);
             if (caseDto != null && !string.IsNullOrEmpty(caseDto.TeamsMessageId))
@@ -869,13 +793,11 @@ public class TeamsIntegrationController : ControllerBase
                     caseDto,
                     approval,
                     command.ActorDisplayName);
-
                 await _teamsClient.ReplyToThreadAsync(
                     caseDto.TeamsTeamId,
                     caseDto.TeamsChannelId,
                     caseDto.TeamsMessageId,
                     approvalMessage);
-
                 // Post approval card
                 var approvalCard = _cardFactory.CreateApprovalCard(
                     caseDto,
@@ -885,14 +807,12 @@ public class TeamsIntegrationController : ControllerBase
                         "approve",
                         correlationId),
                     correlationId);
-
                 await _teamsClient.PostAdaptiveCardAsync(
                     caseDto.TeamsTeamId,
                     caseDto.TeamsChannelId,
                     caseDto.TeamsMessageId,
                     approvalCard);
             }
-
             return Ok(new
             {
                 success = true,
@@ -917,11 +837,9 @@ public class TeamsIntegrationController : ControllerBase
     public async Task<IActionResult> GetCaseAuditLogs(Guid caseId)
     {
         _logger.LogInformation("Getting audit logs for case {CaseId}", caseId);
-
         try
         {
             var logs = await _auditWriter.GetAuditLogsByCaseAsync(caseId);
-
             return Ok(new
             {
                 success = true,
@@ -946,35 +864,29 @@ public class TeamsIntegrationController : ControllerBase
             throw;
         }
     }
-
     private static BotCommand? ParseCommand(string text)
     {
         if (string.IsNullOrWhiteSpace(text))
             return null;
-
         var parts = text.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length == 0 || !parts[0].StartsWith('/'))
             return null;
-
         return new BotCommand
         {
             Name = parts[0].TrimStart('/'),
             Arguments = parts.Skip(1).ToArray()
         };
     }
-
     private async Task<IActionResult> HandleTraceCommand(BotCommand command, TeamsBotMessageDto message, Guid correlationId)
     {
         if (command.Arguments.Length == 0)
         {
             return BadRequest(new { success = false, error = "Usage: /trace <kore_id|uetr|trn>", correlationId });
         }
-
         var identifier = command.Arguments[0];
         Guid? koreId = null;
         Guid? uetr = null;
         string? trn = null;
-
         if (Guid.TryParse(identifier, out var parsedGuid))
         {
             koreId = parsedGuid;
@@ -983,7 +895,6 @@ public class TeamsIntegrationController : ControllerBase
         {
             trn = identifier;
         }
-
         var traceCommand = new TeamsTraceCommandDto
         {
             CaseId = Guid.NewGuid(), // Would be looked up in production
@@ -996,20 +907,16 @@ public class TeamsIntegrationController : ControllerBase
             ActorGroups = message.ActorGroups,
             CorrelationId = correlationId
         };
-
         return await TraceCommand(traceCommand);
     }
-
     private async Task<IActionResult> HandleEscalateCommand(BotCommand command, TeamsBotMessageDto message, Guid correlationId)
     {
         if (command.Arguments.Length < 2)
         {
             return BadRequest(new { success = false, error = "Usage: /escalate <bank> <kore_id|uetr|trn>", correlationId });
         }
-
         var bank = command.Arguments[0].ToUpperInvariant();
         var identifier = command.Arguments[1];
-
         var escalateCommand = new TeamsEscalateCommandDto
         {
             CaseId = Guid.NewGuid(), // Would be looked up in production
@@ -1021,19 +928,15 @@ public class TeamsIntegrationController : ControllerBase
             ActorGroups = message.ActorGroups,
             CorrelationId = correlationId
         };
-
         return await EscalateCommand(escalateCommand);
     }
-
     private async Task<IActionResult> HandleReleaseCommand(BotCommand command, TeamsBotMessageDto message, Guid correlationId)
     {
         if (command.Arguments.Length == 0)
         {
             return BadRequest(new { success = false, error = "Usage: /release <kore_id|uetr|trn>", correlationId });
         }
-
         var identifier = command.Arguments[0];
-
         var releaseCommand = new TeamsReleaseCommandDto
         {
             CaseId = Guid.NewGuid(), // Would be looked up in production
@@ -1044,25 +947,20 @@ public class TeamsIntegrationController : ControllerBase
             ActorGroups = message.ActorGroups,
             CorrelationId = correlationId
         };
-
         return await ReleaseCommand(releaseCommand);
     }
-
     private async Task<IActionResult> HandleCaseCommand(BotCommand command, TeamsBotMessageDto message, Guid correlationId)
     {
         if (command.Arguments.Length == 0)
         {
             return BadRequest(new { success = false, error = "Usage: /case <case_id>", correlationId });
         }
-
         if (!Guid.TryParse(command.Arguments[0], out var caseId))
         {
             return BadRequest(new { success = false, error = "Invalid case ID format", correlationId });
         }
-
         return await GetCase(caseId);
     }
-
     private static string GetBankEscalationChannel(string bank)
     {
         return bank.ToUpperInvariant() switch
@@ -1075,7 +973,6 @@ public class TeamsIntegrationController : ControllerBase
             _ => "#bank-escalations"
         };
     }
-
     private class BotCommand
     {
         public string Name { get; set; } = string.Empty;
@@ -1110,7 +1007,7 @@ public class TeamsIntegrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "TeamsIntegration", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TeamsIntegration");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -1200,5 +1097,4 @@ public class TeamsIntegrationController : ControllerBase
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }

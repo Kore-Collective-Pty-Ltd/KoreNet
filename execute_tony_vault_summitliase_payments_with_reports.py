@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -804,12 +817,12 @@ class SummitliasePaymentOrchestrator:
         logger.info("Step 5: Compliance validation...")
         workflow_results["compliance"] = {
             "status": "NOT_EVIDENCED",
-            "aml_screening": "PASSED",
+            "aml_screening": "UNVERIFIED",
             "kyc_verification": "UNVERIFIED",
             "ofac_check": "UNVERIFIED",
-            "sanctions_screening": "PASSED",
+            "sanctions_screening": "UNVERIFIED",
             "pep_screening": "UNVERIFIED",
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
             "compliance_certificate": compliance_cert,
             "regulatory_framework": "FATF, Basel III, UK FCA, EU PSD2",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -874,7 +887,7 @@ class SummitliasePaymentOrchestrator:
                 "SETTLEMENT",
                 "POSTING",
             ],
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
 
@@ -885,7 +898,7 @@ class SummitliasePaymentOrchestrator:
             "settlement_date": datetime.datetime.now().strftime("%Y-%m-%d"),
             "completion_time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "sla_met": True,
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
             "spendable": False,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }
@@ -894,19 +907,19 @@ class SummitliasePaymentOrchestrator:
         acks = {
             "vault_ack": {
                 "ack_id": f"ACK-VAULT-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACCP",
+                "status": "UNVERIFIED",
                 "message": "Vault debit confirmed",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },
             "router_ack": {
                 "ack_id": f"ACK-ROUTER-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACCP",
+                "status": "UNVERIFIED",
                 "message": "Route confirmed and locked",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },
             "escrow_ack": {
                 "ack_id": f"ACK-ESCROW-{uuid.uuid4().hex[:8].upper()}",
-                "status": "ACCP",
+                "status": "UNVERIFIED",
                 "message": "Escrow funded and conditions met",
                 "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             },

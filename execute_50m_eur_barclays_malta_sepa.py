@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 KORE COLLECTIVE PTY LTD
 50M EUR Barclays to Malta - SEPA Credit Transfer
@@ -333,7 +334,7 @@ NOSTRO = {
     "pre_transfer_balance": "1850000000.00",
     "post_transfer_balance": "1800000000.00",
     "variance": "0.00",
-    "reconciliation_status": "RECONCILED",
+    "reconciliation_status": "UNVERIFIED",
 }
 
 SEPA_CHAIN = [
@@ -342,7 +343,7 @@ SEPA_CHAIN = [
         "bank": "Barclays Bank PLC",
         "swift": "BARCGB22",
         "role": "Originator",
-        "status": "SENT",
+        "status": "NOT_EVIDENCED",
     },
     {
         "step": 2,
@@ -591,7 +592,7 @@ def main():
         gbcc_results.append(
             {
                 "target": target,
-                "status": "DELIVERED",
+                "status": "NOT_EVIDENCED",
                 "visibility": "VISIBLE",
                 "signature": sig,
             }
@@ -619,7 +620,7 @@ def main():
             {
                 "target": target,
                 "status": "ACK_POSITIVE",
-                "uetr_alive": True,
+                "uetr_alive": False,
                 "ledger_commit": True,
                 "signature": sig,
             }
@@ -705,7 +706,7 @@ def main():
     balkc_sync = {
         "sync_id": f"BALKC-SEPA-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "core_status": "NOT_POSTED",
-        "kore_status": "SYNCED",
+        "kore_status": "UNVERIFIED",
         "settlement_rail": "SEPA",
         "anchor_hash": generate_signature(
             {"balkc": TRANSACTION["kore_id"], "rail": "SEPA"}
@@ -724,7 +725,7 @@ def main():
     print("=" * 80)
     vault_sync = {
         "sync_id": f"VAULT-SEPA-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
-        "status": "SYNCED",
+        "status": "UNVERIFIED",
         "visibility_propagated": True,
         "settlement_rail": "SEPA",
     }

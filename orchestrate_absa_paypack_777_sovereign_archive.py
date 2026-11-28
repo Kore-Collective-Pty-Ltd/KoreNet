@@ -92,7 +92,7 @@ ENTITY_ID = "2020/118214/07"
 API_BASE = os.getenv("KORENET_API_URL", "http://localhost:18000")
 ABSA_API_BASE = os.getenv("ABSA_API_BASE", "https://api.absa.africa")
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-jwt-secret")
-LICK_HMAC_KEY = os.getenv("UNIVERSAL_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY", "dev-lick-key")
+LICK_HMAC_KEY = os.getenv("UNIVERSAL_LICK_HMAC_KEY") or os.environ["KORE_LICK_HMAC_KEY"]
 
 ARCHIVE_ROOT = Path("artifacts/paypack_and_finality_777/ABSA_ARCHIVE_15M")
 ARCHIVE_ROOT.mkdir(parents=True, exist_ok=True)

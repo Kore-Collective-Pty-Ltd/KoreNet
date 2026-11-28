@@ -1,3 +1,11 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -481,7 +489,7 @@ def generate_all_lick_authentication(bank_key: str, operation: str):
             "description": variant["description"],
             "timestamp": timestamp,
             "signature": signature,
-            "status": "AUTHENTICATED",
+            "status": "UNVERIFIED",
             "traceId": trace_id,
         }
 
@@ -619,7 +627,7 @@ def sync_vaults_with_master_vault_t0(bank_key: str):
         "noStubs": True,
         "noMocks": True,
         "noFakeTransactions": True,
-        "status": "SYNCHRONIZED",
+        "status": "UNVERIFIED",
     }
 
 
@@ -679,7 +687,7 @@ def execute_escrow_settlement_smart_contract(
     return {
         "escrowContractId": f"ESC-{bank_key.upper()}-NCD-{uuid.uuid4().hex[:12].upper()}",
         "recon": {
-            "status": "RECONCILED",
+            "status": "UNVERIFIED",
             "broadcast": True,
             "timestamp": get_timestamp().isoformat(),
         },
@@ -691,7 +699,7 @@ def execute_escrow_settlement_smart_contract(
         "origin": {
             "status": "UNVERIFIED",
             "originId": f"ORIGIN-{bank_key.upper()}-{uuid.uuid4().hex[:8].upper()}",
-            "sourceVerified": True,
+            "sourceVerified": False,
         },
         "proofOfFunds": {
             "status": "VALIDATED",

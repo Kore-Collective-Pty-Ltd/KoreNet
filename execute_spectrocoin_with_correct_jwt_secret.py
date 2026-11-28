@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Execute 5M USDT and 5M USD transfers to SpectroCoin using the correct JWT secret provided by user
-Final execution with proper authentication using KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+Final execution with proper authentication using ${KORENET_JWT_SECRET}
 """
 
 import requests
@@ -480,7 +480,7 @@ def main():
     """Execute both 5M USDT and 5M USD transfers to SpectroCoin with correct authentication"""
     print("🏦 KoreNet SpectroCoin Transfer Execution - CORRECT JWT SECRET")
     print(
-        "🔑 Using correct JWT secret provided by user: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        "🔑 Using correct JWT secret provided by user: ${KORENET_JWT_SECRET}"
     )
     print(
         "💰 Executing 5M USDT and 5M USD transfers to SpectroCoin via Vale liquidity bridge"

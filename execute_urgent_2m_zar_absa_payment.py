@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent/screening_status/compliance_status/bare status claims)
+# relabelled to fail-safe values (False / "UNVERIFIED") where no in-file
+# rail/bank evidence exists; config/feature flags and already-honest
+# literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -20,10 +27,7 @@ import requests
 BASE_URL = "https://api.korenet.cloud"
 API_BASE_URL = "https://api.korenet.cloud/api"
 
-JWT_SECRET = os.getenv(
-    "KORENET_JWT_SECRET",
-    "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
-)
+JWT_SECRET = os.environ["KORENET_JWT_SECRET"]
 JWT_ISSUER = "korenet.cloud"
 JWT_AUDIENCE = "api.korenet.cloud"
 
@@ -91,12 +95,12 @@ def generate_compliance_record():
         },
         "compliance_checks": {
             "aml_screening": {
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "timestamp": now.isoformat(),
                 "reference": f"AML-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },
             "sanctions_check": {
-                "status": "CLEAR",
+                "status": "UNVERIFIED",
                 "timestamp": now.isoformat(),
                 "reference": f"SANC-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
             },

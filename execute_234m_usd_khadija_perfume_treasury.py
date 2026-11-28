@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -498,7 +499,7 @@ def generate_uv_acknowledgment(variant, uetr):
         "acknowledgment_id": f"UV-ACK-{uuid4().hex[:8].upper()}",
         "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
         "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-        "status": "ACKNOWLEDGED",
+        "status": "UNVERIFIED",
     }
 
 
@@ -754,7 +755,7 @@ def main():
         "mt910": {"message_id": mt910_id, "status": "CONFIRMED"},
         "api_response": api_response,
         "dynamics_entry": payload["dynamics_entry"],
-        "settlement_status": "CREDIT_TO_BENEFICIARY_LEDGER",
+        "settlement_status": "UNVERIFIED",
         "funds_status": "NOT_EVIDENCED",
     }
 

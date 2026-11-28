@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -305,9 +311,9 @@ class Barclays5BKIPResyncWorkflow:
                     "resync_workflow": resync_data,
                     "post_verification": verification_data,
                     "integration_status": "FULLY_SYNCHRONIZED",
-                    "spendable_confirmation": "ACTIVE",
-                    "funds_visible": True,
-                    "funds_spendable": True,
+                    "spendable_confirmation": "UNCONFIRMED",
+                    "funds_visible": "NOT_EVIDENCED",
+                    "funds_spendable": "NOT_EVIDENCED",
                 },
                 "lick_authentication": {
                     "timestamp": lick_headers["X-LICK-Timestamp"],

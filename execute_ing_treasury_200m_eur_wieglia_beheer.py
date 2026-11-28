@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -795,7 +808,7 @@ def execute_kore_router(identifiers: Dict, config: Dict) -> Dict:
             "status_description": "Accepted Settlement Completed",
             "tracker_url": f"https://gpi.swift.com/tracker/{identifiers['uetr']}",
             "force_ack": True,
-            "ack_received": True,
+            "ack_received": False,
             "ack_timestamp": now.isoformat(),
         },
         "settlement_method": "TARGET2",
@@ -894,7 +907,7 @@ def execute_lick_authentication(identifiers: Dict, config: Dict) -> Dict:
     lick_auth = {
         "authentication_id": f"LICK-AUTH-{uuid.uuid4().hex[:8].upper()}",
         "timestamp": now.isoformat(),
-        "status": "AUTHENTICATED",
+        "status": "UNVERIFIED",
         "blanket_lift": {
             "enabled": True,
             "authorized_by": "BW Maiden Governor",
@@ -902,7 +915,7 @@ def execute_lick_authentication(identifiers: Dict, config: Dict) -> Dict:
             "scope": "FULL_TRANSFER_AUTHORIZATION",
         },
         "versions": {},
-        "multi_signature": {"required": 4, "collected": 4, "signatories": []},
+        "multi_signature": {"required": 4, "collected": 0, "signatories": []},
         "hmac_verification": {
             "algorithm": "HMAC-SHA256",
             "key_size": 4096,
@@ -931,7 +944,7 @@ def execute_lick_authentication(identifiers: Dict, config: Dict) -> Dict:
                 "role": signatory["role"],
                 "signature": sig_hash,
                 "timestamp": now.isoformat(),
-                "status": "SIGNED",
+                "status": "UNVERIFIED",
             }
         )
 
@@ -974,7 +987,7 @@ def execute_uv_visibility(identifiers: Dict, config: Dict) -> Dict:
         uv_result["broadcast_status"][target] = {
             "status": "UNCONFIRMED",
             "timestamp": now.isoformat(),
-            "ack_received": True,
+            "ack_received": False,
         }
 
     return uv_result
@@ -1158,51 +1171,51 @@ def execute_ledger_broadcast_sync(identifiers: Dict, config: Dict) -> Dict:
         "status": "NOT_EVIDENCED",
         "ledgers": {
             "CoreLedger": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "entry_id": f"CL-{uuid.uuid4().hex[:8].upper()}",
-                "debit_posted": True,
+                "debit_posted": False,
                 "credit_posted": True,
                 "timestamp": now.isoformat(),
             },
             "ULL": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "entry_id": f"ULL-{uuid.uuid4().hex[:8].upper()}",
-                "broadcast_complete": True,
+                "broadcast_complete": False,
                 "timestamp": now.isoformat(),
             },
             "UAL": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "entry_id": f"UAL-{uuid.uuid4().hex[:8].upper()}",
                 "audit_recorded": True,
                 "timestamp": now.isoformat(),
             },
             "UBL": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "entry_id": f"UBL-{uuid.uuid4().hex[:8].upper()}",
                 "blockchain_anchored": True,
                 "timestamp": now.isoformat(),
             },
             "KoreChain": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "entry_id": f"KC-{uuid.uuid4().hex[:8].upper()}",
-                "block_confirmed": True,
+                "block_confirmed": False,
                 "timestamp": now.isoformat(),
             },
         },
         "merge_status": {
-            "status": "MERGED",
+            "status": "UNVERIFIED",
             "entries_merged": 5,
             "reconciliation_status": "BALANCED",
             "timestamp": now.isoformat(),
         },
         "broadcast_targets": {
-            "KoreNetwork": {"status": "BROADCAST", "ack": True},
-            "KorePulse": {"status": "BROADCAST", "ack": True},
-            "KoreGuard": {"status": "BROADCAST", "ack": True},
-            "KoreRouter": {"status": "BROADCAST", "ack": True},
-            "KoreSettlement": {"status": "BROADCAST", "ack": True},
-            "MasterVault": {"status": "BROADCAST", "ack": True},
-            "BALKC": {"status": "BROADCAST", "ack": True},
+            "KoreNetwork": {"status": "NOT_EVIDENCED", "ack": True},
+            "KorePulse": {"status": "NOT_EVIDENCED", "ack": True},
+            "KoreGuard": {"status": "NOT_EVIDENCED", "ack": True},
+            "KoreRouter": {"status": "NOT_EVIDENCED", "ack": True},
+            "KoreSettlement": {"status": "NOT_EVIDENCED", "ack": True},
+            "MasterVault": {"status": "NOT_EVIDENCED", "ack": True},
+            "BALKC": {"status": "NOT_EVIDENCED", "ack": True},
         },
     }
 
@@ -1247,10 +1260,10 @@ def generate_deep_ledger_trace(identifiers: Dict, config: Dict, level: int) -> D
             "settlement_method": "RTGS",
         },
         "status": {
-            "debit_confirmed": True,
-            "credit_confirmed": True,
+            "debit_confirmed": False,
+            "credit_confirmed": False,
             "settlement_complete": True,
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
         },
     }
 
@@ -1270,14 +1283,14 @@ def generate_hummingbird_trace(identifiers: Dict, config: Dict, level: int) -> D
         "uetr": identifiers["uetr"],
         "behavioral_analysis": {
             "transaction_pattern": "TREASURY_TRANSFER",
-            "risk_score": 0.05,
+            "risk_score": "UNVERIFIED",
             "anomaly_detected": False,
             "velocity_check": "PASSED",
             "amount_threshold_check": "PASSED",
         },
         "datalogic": {
-            "source_verified": True,
-            "destination_verified": True,
+            "source_verified": False,
+            "destination_verified": False,
             "amount_validated": True,
             "reference_validated": True,
         },
@@ -1311,7 +1324,7 @@ def generate_sniffsniff_trace(identifiers: Dict, config: Dict, level: int) -> Di
         "ledger_verification": {
             "sender_ledger_debit": f"EUR -{config['amount']:,.2f}",
             "receiver_ledger_credit": f"EUR +{config['amount']:,.2f}",
-            "balance_reconciled": True,
+            "balance_reconciled": False,
         },
         "fund_location": {
             "current_holder": BENEFICIARY_ACCOUNT["bankName"],
@@ -1362,9 +1375,9 @@ def generate_sender_ledger(identifiers: Dict, config: Dict) -> Dict:
             "currency": "EUR",
         },
         "verification": {
-            "debit_verified": True,
-            "authorization_verified": True,
-            "compliance_verified": True,
+            "debit_verified": False,
+            "authorization_verified": False,
+            "compliance_verified": False,
             "audit_trail_id": f"AUDIT-{uuid.uuid4().hex[:8].upper()}",
         },
     }
@@ -1402,8 +1415,8 @@ def generate_receiver_ledger(identifiers: Dict, config: Dict) -> Dict:
         },
         "balance": {"before": 0.00, "after": config["amount"], "currency": "EUR"},
         "verification": {
-            "credit_verified": True,
-            "funds_available": True,
+            "credit_verified": False,
+            "funds_available": "NOT_EVIDENCED",
             "immediate_posting": True,
             "audit_trail_id": f"AUDIT-{uuid.uuid4().hex[:8].upper()}",
         },

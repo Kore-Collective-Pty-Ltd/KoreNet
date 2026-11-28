@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -488,7 +494,7 @@ def execute_sasfi_usd_payment():
         "authorizedSigners": ["bryan@korenet.cloud", "general-benjii"],
         "generateSwiftMT103": True,
         "enableAuditTrail": True,
-        "complianceLevel": "ENHANCED",
+        "complianceLevel": "UNVERIFIED",
     }
 
     session = get_session()
@@ -609,9 +615,9 @@ def generate_evidence_pack(payment_result):
             },
         },
         "compliance_verification": {
-            "aml_screening": "PASSED",
-            "sanctions_check": "CLEARED",
-            "risk_assessment": "INTERNATIONAL",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "risk_assessment": "UNVERIFIED",
             "compliance_status": payment_result.get("compliance_status", "VERIFIED"),
             "regulatory_framework": "FATF, FINCEN, SARB",
             "kyc_status": "UNVERIFIED",

@@ -330,10 +330,12 @@ def is_payment_bank_ack_satisfied(
     # W19-MICRO truthNote: when the caller can supply the dispatch API
     # response, the ACK must be PROVENANCED from it — syntax alone is not
     # evidence (any fabricated "ACK*" string used to pass this gate).
-    # dispatch_response=None keeps the legacy syntax-only check for callers
-    # that genuinely have no response object (documented residual).
-    if dispatch_response is not None and not ack_reference_in_dispatch_response(
-        ack, dispatch_response
-    ):
+    # W24: bypass CLOSED — a bank ACK is only satisfiable when it appears in
+    # a real dispatch response. dispatch_response=None means there is no
+    # provenance to verify, so the gate fails closed (was: legacy
+    # syntax-only pass for callers with no response object).
+    if dispatch_response is None:
+        return False
+    if not ack_reference_in_dispatch_response(ack, dispatch_response):
         return False
     return is_valid_ack_reference(ack)

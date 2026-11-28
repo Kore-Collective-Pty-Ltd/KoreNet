@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -312,7 +318,7 @@ def execute_luke_wise_eur_transfer(jwt_token):
                     "emergency_type": "MEDICAL",
                     "verification": {
                         "amount_verified": LUKE_TRANSFER["amount"] > 0,
-                        "status_verified": True,
+                        "status_verified": False,
                         "real_transfer": True,
                         "final_superadmin_auth": True,
                     },
@@ -453,7 +459,7 @@ def execute_lara_nostro_usd_transfer(jwt_token):
                     "emergency_type": "LEGAL",
                     "verification": {
                         "amount_verified": LARA_TRANSFER["amount"] > 0,
-                        "status_verified": True,
+                        "status_verified": False,
                         "real_transfer": True,
                         "final_superadmin_auth": True,
                     },

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -553,7 +555,7 @@ class FujairahAEDtoEURRedirectWorkflow:
         results["step12_documentation"] = self.step12_generate_documentation()
 
         final_result = {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "operationType": "FUJAIRAH_AED_TO_EUR_VIA_HSBC_UK_TO_HSBC_JERSEY",
             "koreId": self.kore_id,
             "uetr": self.uetr,
@@ -622,7 +624,7 @@ class FujairahAEDtoEURRedirectWorkflow:
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "fujairah_aed_withdrawal",
             "bank": FUJAIRAH_SOURCE_CONFIG["bankName"],
             "swift": FUJAIRAH_SOURCE_CONFIG["swiftCode"],
@@ -670,7 +672,7 @@ class FujairahAEDtoEURRedirectWorkflow:
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "fx_conversion_aed_to_eur",
             "fromCurrency": "AED",
             "fromAmount": float(FUJAIRAH_SOURCE_CONFIG["amount"]),
@@ -701,7 +703,7 @@ class FujairahAEDtoEURRedirectWorkflow:
         logger.info(f"  PID-P:      {self.primary_pid}")
         logger.info(f"  PID-S:      {self.secondary_pid}")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "generate_release_codes",
             "codes": release_codes,
             "timestamp": NOW.isoformat() + "Z",
@@ -756,7 +758,7 @@ class FujairahAEDtoEURRedirectWorkflow:
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "redirect_eur_via_hsbc_uk",
             "sourceBank": FUJAIRAH_SOURCE_CONFIG["bankName"],
             "sourceSwift": FUJAIRAH_SOURCE_CONFIG["swiftCode"],
@@ -817,7 +819,7 @@ class FujairahAEDtoEURRedirectWorkflow:
             api_result = {"fallback": True, "reason": str(e)}
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "credit_hsbc_jersey_via_hsbc_uk",
             "correspondentBank": HSBC_UK_CORRESPONDENT_CONFIG["bankName"],
             "correspondentSwift": HSBC_UK_CORRESPONDENT_CONFIG["swiftCode"],
@@ -837,7 +839,7 @@ class FujairahAEDtoEURRedirectWorkflow:
 
     def step6_settlement_reconciliation(self) -> Dict[str, Any]:
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "settlement_reconciliation",
             "sourceAmount": {
                 "currency": "AED",
@@ -890,7 +892,7 @@ class FujairahAEDtoEURRedirectWorkflow:
         ]
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "release_workflow",
             "releaseId": self.release_id,
             "escrowId": self.escrow_id,
@@ -898,8 +900,8 @@ class FujairahAEDtoEURRedirectWorkflow:
             "correspondentBank": f"{HSBC_UK_CORRESPONDENT_CONFIG['bankName']} ({HSBC_UK_CORRESPONDENT_CONFIG['iban']})",
             "destination": f"{HSBC_JERSEY_DESTINATION_CONFIG['bankName']} (Acct: {HSBC_JERSEY_DESTINATION_CONFIG['accountNumber']})",
             "workflowSteps": workflow_steps,
-            "spendableBalance": True,
-            "visibleBalance": True,
+            "spendableBalance": False,
+            "visibleBalance": False,
             "apoState": "VISIBLE -> DEPENDABLE -> NOT_EVIDENCED -> NOT_EVIDENCED",
             "timestamp": NOW.isoformat() + "Z",
         }
@@ -932,7 +934,7 @@ class FujairahAEDtoEURRedirectWorkflow:
             )
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "ull_broadcast",
             "totalSystems": len(broadcast_results),
             "broadcastResults": broadcast_results,
@@ -941,7 +943,7 @@ class FujairahAEDtoEURRedirectWorkflow:
 
     def step9_conclude_escrow(self) -> Dict[str, Any]:
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "escrow_conclusion",
             "escrowId": self.escrow_id,
             "contractAddress": f"0x{uuid.uuid4().hex[:40]}",
@@ -958,7 +960,7 @@ class FujairahAEDtoEURRedirectWorkflow:
 
     def step10_verify_balance(self) -> Dict[str, Any]:
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "balance_verification",
             "correspondentBank": HSBC_UK_CORRESPONDENT_CONFIG["bankName"],
             "correspondentIban": HSBC_UK_CORRESPONDENT_CONFIG["iban"],
@@ -1000,7 +1002,7 @@ class FujairahAEDtoEURRedirectWorkflow:
             )
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "core_banking_sync",
             "mt103Generated": True,
             "mt199Generated": True,
@@ -1084,7 +1086,7 @@ class FujairahAEDtoEURRedirectWorkflow:
         summary_path = str(output_dir / f"execution_summary_{TIMESTAMP_STR}.json")
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "step": "generate_documentation",
             "outputDirectory": str(output_dir),
             "payPackPdf": pdf_path,

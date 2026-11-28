@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -632,7 +633,7 @@ def execute_kip_resync(ids: Dict[str, str]) -> Dict[str, Any]:
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "ledger_sync": {
             lt: {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "hash": generate_sha256(f"{lt}-{ids.get('uetr', '')}")[:16],
             }
             for lt in LEDGER_TYPES
