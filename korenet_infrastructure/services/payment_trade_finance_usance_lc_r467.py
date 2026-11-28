@@ -179,7 +179,7 @@ class TradeFinanceUsanceLCR467:
         if not reason.strip():
             raise ValueError("Discrepancy reason is required")
         record = self._require_record(record_id)
-        if record.status not in {"ISSUED", "DOCUMENTS_ACCEPTED"}:
+        if record.status not in {"ISSUED", "UNVERIFIED"}:
             raise ValueError(f"Cannot mark discrepancy from status {record.status}")
 
         record.status = "DISCREPANT"
@@ -200,7 +200,7 @@ class TradeFinanceUsanceLCR467:
         audit_context: Dict[str, Any] | None = None,
     ) -> TradeFinanceUsanceLCRecordR467:
         record = self._require_record(record_id)
-        if record.status != "DOCUMENTS_ACCEPTED":
+        if record.status != "UNVERIFIED":
             raise ValueError(f"Cannot mature LC from status {record.status}")
 
         matured_dt = _parse_datetime(matured_at) if matured_at else _utc_now()
@@ -222,7 +222,7 @@ class TradeFinanceUsanceLCR467:
         audit_context: Dict[str, Any] | None = None,
     ) -> TradeFinanceUsanceLCRecordR467:
         record = self._require_record(record_id)
-        if record.status not in {"DOCUMENTS_ACCEPTED", "MATURED"}:
+        if record.status not in {"UNVERIFIED", "MATURED"}:
             raise ValueError(f"Cannot settle LC from status {record.status}")
 
         settlement_dt = _parse_datetime(settled_at) if settled_at else _utc_now()
@@ -246,7 +246,7 @@ class TradeFinanceUsanceLCR467:
         for record in self._records.values():
             status_breakdown[record.status] = status_breakdown.get(record.status, 0) + 1
             total_exposure += record.amount
-            if record.status != "SETTLED":
+            if record.status not in {"SETTLED", "UNCONFIRMED"}:
                 pending_settlement += record.amount
         return {
             "service": "TradeFinanceUsanceLCR467",

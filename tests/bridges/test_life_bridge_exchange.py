@@ -225,7 +225,7 @@ def test_vale_exchange_lane_settles(monkeypatch):
     monkeypatch.setattr(escrow, "anchor_to_korechain", anchors)
     orch = _orch(monkeypatch)
     receipt = orch.execute(_req())
-    assert receipt.status == "SETTLED"
+    assert receipt.status == "UNCONFIRMED"  # truth-wave: honest status, no rail evidence
     assert receipt.lane == BridgeLane.VALE_EXCHANGE
     assert receipt.exchange_evidence
     assert receipt.transfer_record is not None
