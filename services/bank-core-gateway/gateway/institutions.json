@@ -106,7 +106,18 @@
   },
   "metrobank": {
     "tenantVaultId": "MBTCPHMM-TENANT",
-    "accounts": {}
+    "accounts": {
+      "METROBANK-TREASURY-USD": {
+        "vaultId": "MBTCPHMM-TENANT-ACC-METROBANK-TREASURY-USD",
+        "accountName": "Metrobank Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "METROBANK-SETTLEMENT-USD": {
+        "vaultId": "MBTCPHMM-TENANT-ACC-METROBANK-SETTLEMENT-USD",
+        "accountName": "Metrobank Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "modhumoti": {
     "tenantVaultId": "MODHBDDH-TENANT",
@@ -140,7 +151,18 @@
   },
   "emirates-islamic": {
     "tenantVaultId": "emirates-islamic",
-    "accounts": {}
+    "accounts": {
+      "EMIRATESISLAMIC-TREASURY-USD": {
+        "vaultId": "emirates-islamic-ACC-EMIRATESISLAMIC-TREASURY-USD",
+        "accountName": "Emirates Islamic Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "EMIRATESISLAMIC-SETTLEMENT-USD": {
+        "vaultId": "emirates-islamic-ACC-EMIRATESISLAMIC-SETTLEMENT-USD",
+        "accountName": "Emirates Islamic Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "ubs": {
     "tenantVaultId": "ubs",
@@ -194,19 +216,63 @@
   },
   "bangladesh-bank": {
     "tenantVaultId": "BBLBBDDH-TENANT",
-    "accounts": {}
+    "accounts": {
+      "BANGLADESHBANK-TREASURY-USD": {
+        "vaultId": "BBLBBDDH-TENANT-ACC-BANGLADESHBANK-TREASURY-USD",
+        "accountName": "Bangladesh Bank Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "BANGLADESHBANK-SETTLEMENT-USD": {
+        "vaultId": "BBLBBDDH-TENANT-ACC-BANGLADESHBANK-SETTLEMENT-USD",
+        "accountName": "Bangladesh Bank Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "dev-bank-maldives": {
     "tenantVaultId": "DMADMVMV-TENANT",
-    "accounts": {}
+    "accounts": {
+      "DEVBANKMALDIVES-TREASURY-USD": {
+        "vaultId": "DMADMVMV-TENANT-ACC-DEVBANKMALDIVES-TREASURY-USD",
+        "accountName": "Dev Bank Maldives Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "DEVBANKMALDIVES-SETTLEMENT-USD": {
+        "vaultId": "DMADMVMV-TENANT-ACC-DEVBANKMALDIVES-SETTLEMENT-USD",
+        "accountName": "Dev Bank Maldives Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "bank-of-ceylon-london": {
     "tenantVaultId": "BCEYGB2L-TENANT",
-    "accounts": {}
+    "accounts": {
+      "BANKOFCEYLONLONDON-TREASURY-GBP": {
+        "vaultId": "BCEYGB2L-TENANT-ACC-BANKOFCEYLONLONDON-TREASURY-GBP",
+        "accountName": "Bank Of Ceylon London Treasury GBP Account",
+        "accountType": "TREASURY"
+      },
+      "BANKOFCEYLONLONDON-SETTLEMENT-GBP": {
+        "vaultId": "BCEYGB2L-TENANT-ACC-BANKOFCEYLONLONDON-SETTLEMENT-GBP",
+        "accountName": "Bank Of Ceylon London Settlement GBP Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "global-bank-commerce": {
     "tenantVaultId": "GBCLAGAG-TENANT",
-    "accounts": {}
+    "accounts": {
+      "GLOBALBANKCOMMERCE-TREASURY-USD": {
+        "vaultId": "GBCLAGAG-TENANT-ACC-GLOBALBANKCOMMERCE-TREASURY-USD",
+        "accountName": "Global Bank Commerce Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "GLOBALBANKCOMMERCE-SETTLEMENT-USD": {
+        "vaultId": "GBCLAGAG-TENANT-ACC-GLOBALBANKCOMMERCE-SETTLEMENT-USD",
+        "accountName": "Global Bank Commerce Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "idbi": {
     "tenantVaultId": "IBKLINBB-TENANT",
@@ -230,11 +296,33 @@
   },
   "african-bank": {
     "tenantVaultId": "AFRCZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "AFRICANBANK-TREASURY-ZAR": {
+        "vaultId": "AFRCZAJJ-TENANT-ACC-AFRICANBANK-TREASURY-ZAR",
+        "accountName": "African Bank Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "AFRICANBANK-SETTLEMENT-ZAR": {
+        "vaultId": "AFRCZAJJ-TENANT-ACC-AFRICANBANK-SETTLEMENT-ZAR",
+        "accountName": "African Bank Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "bidvest": {
     "tenantVaultId": "BIDBZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "BIDVEST-TREASURY-ZAR": {
+        "vaultId": "BIDBZAJJ-TENANT-ACC-BIDVEST-TREASURY-ZAR",
+        "accountName": "Bidvest Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "BIDVEST-SETTLEMENT-ZAR": {
+        "vaultId": "BIDBZAJJ-TENANT-ACC-BIDVEST-SETTLEMENT-ZAR",
+        "accountName": "Bidvest Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "capitec": {
     "tenantVaultId": "CABLZAJJ-TENANT",
@@ -263,7 +351,18 @@
   },
   "discovery": {
     "tenantVaultId": "DISCZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "DISCOVERY-TREASURY-ZAR": {
+        "vaultId": "DISCZAJJ-TENANT-ACC-DISCOVERY-TREASURY-ZAR",
+        "accountName": "Discovery Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "DISCOVERY-SETTLEMENT-ZAR": {
+        "vaultId": "DISCZAJJ-TENANT-ACC-DISCOVERY-SETTLEMENT-ZAR",
+        "accountName": "Discovery Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "fnb": {
     "tenantVaultId": "FIRNZAJJ-TENANT",
@@ -327,7 +426,18 @@
   },
   "grindrod": {
     "tenantVaultId": "GRIDZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "GRINDROD-TREASURY-ZAR": {
+        "vaultId": "GRIDZAJJ-TENANT-ACC-GRINDROD-TREASURY-ZAR",
+        "accountName": "Grindrod Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "GRINDROD-SETTLEMENT-ZAR": {
+        "vaultId": "GRIDZAJJ-TENANT-ACC-GRINDROD-SETTLEMENT-ZAR",
+        "accountName": "Grindrod Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "investec": {
     "tenantVaultId": "IVESZAJJ-TENANT",
@@ -356,7 +466,18 @@
   },
   "ithala": {
     "tenantVaultId": "ITHLZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "ITHALA-TREASURY-ZAR": {
+        "vaultId": "ITHLZAJJ-TENANT-ACC-ITHALA-TREASURY-ZAR",
+        "accountName": "Ithala Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "ITHALA-SETTLEMENT-ZAR": {
+        "vaultId": "ITHLZAJJ-TENANT-ACC-ITHALA-SETTLEMENT-ZAR",
+        "accountName": "Ithala Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "mercantile": {
     "tenantVaultId": "LISAZAJJ-TENANT",
@@ -419,8 +540,19 @@
     }
   },
   "postbank": {
-    "tenantVaultId": "POSKZAJJ-TENANT",
-    "accounts": {}
+    "tenantVaultId": "POSCZAJJ-TENANT",
+    "accounts": {
+      "POSTBANK-TREASURY-ZAR": {
+        "vaultId": "POSCZAJJ-TENANT-ACC-POSTBANK-TREASURY-ZAR",
+        "accountName": "Postbank Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "POSTBANK-SETTLEMENT-ZAR": {
+        "vaultId": "POSCZAJJ-TENANT-ACC-POSTBANK-SETTLEMENT-ZAR",
+        "accountName": "Postbank Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "rmb": {
     "tenantVaultId": "FIRNZAJJ-TENANT",
@@ -449,11 +581,33 @@
   },
   "sarb": {
     "tenantVaultId": "SARBZAJP-TENANT",
-    "accounts": {}
+    "accounts": {
+      "SARB-TREASURY-ZAR": {
+        "vaultId": "SARBZAJP-TENANT-ACC-SARB-TREASURY-ZAR",
+        "accountName": "Sarb Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "SARB-SETTLEMENT-ZAR": {
+        "vaultId": "SARBZAJP-TENANT-ACC-SARB-SETTLEMENT-ZAR",
+        "accountName": "Sarb Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "sasfin": {
     "tenantVaultId": "SASFZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "SASFIN-TREASURY-ZAR": {
+        "vaultId": "SASFZAJJ-TENANT-ACC-SASFIN-TREASURY-ZAR",
+        "accountName": "Sasfin Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "SASFIN-SETTLEMENT-ZAR": {
+        "vaultId": "SASFZAJJ-TENANT-ACC-SASFIN-SETTLEMENT-ZAR",
+        "accountName": "Sasfin Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "tymebank": {
     "tenantVaultId": "CBZAZAJJ-TENANT",
@@ -482,15 +636,48 @@
   },
   "ubank": {
     "tenantVaultId": "UBANZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "UBANK-TREASURY-ZAR": {
+        "vaultId": "UBANZAJJ-TENANT-ACC-UBANK-TREASURY-ZAR",
+        "accountName": "Ubank Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "UBANK-SETTLEMENT-ZAR": {
+        "vaultId": "UBANZAJJ-TENANT-ACC-UBANK-SETTLEMENT-ZAR",
+        "accountName": "Ubank Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "zerobank": {
     "tenantVaultId": "ZERMZAJJ-TENANT",
-    "accounts": {}
+    "accounts": {
+      "ZEROBANK-TREASURY-ZAR": {
+        "vaultId": "ZERMZAJJ-TENANT-ACC-ZEROBANK-TREASURY-ZAR",
+        "accountName": "Zerobank Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "ZEROBANK-SETTLEMENT-ZAR": {
+        "vaultId": "ZERMZAJJ-TENANT-ACC-ZEROBANK-SETTLEMENT-ZAR",
+        "accountName": "Zerobank Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "hsbc": {
     "tenantVaultId": "MIDLGB22-TENANT",
-    "accounts": {}
+    "accounts": {
+      "HSBC-TREASURY-GBP": {
+        "vaultId": "MIDLGB22-TENANT-ACC-HSBC-TREASURY-GBP",
+        "accountName": "Hsbc Treasury GBP Account",
+        "accountType": "TREASURY"
+      },
+      "HSBC-SETTLEMENT-GBP": {
+        "vaultId": "MIDLGB22-TENANT-ACC-HSBC-SETTLEMENT-GBP",
+        "accountName": "Hsbc Settlement GBP Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "hsbc-uk": {
     "tenantVaultId": "HBUKGB4B-TENANT",
@@ -644,7 +831,18 @@
   },
   "us-bancorp": {
     "tenantVaultId": "USBKUS44-TENANT",
-    "accounts": {}
+    "accounts": {
+      "USBANCORP-TREASURY-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-USBANCORP-TREASURY-USD",
+        "accountName": "Us Bancorp Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "USBANCORP-SETTLEMENT-USD": {
+        "vaultId": "USBKUS44-TENANT-ACC-USBANCORP-SETTLEMENT-USD",
+        "accountName": "Us Bancorp Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "wells-fargo": {
     "tenantVaultId": "WFBIUS6S-TENANT",
@@ -668,7 +866,18 @@
   },
   "hamilton-reserve": {
     "tenantVaultId": "HAMRKN22-TENANT",
-    "accounts": {}
+    "accounts": {
+      "HAMILTONRESERVE-TREASURY-USD": {
+        "vaultId": "HAMRKN22-TENANT-ACC-HAMILTONRESERVE-TREASURY-USD",
+        "accountName": "Hamilton Reserve Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "HAMILTONRESERVE-SETTLEMENT-USD": {
+        "vaultId": "HAMRKN22-TENANT-ACC-HAMILTONRESERVE-SETTLEMENT-USD",
+        "accountName": "Hamilton Reserve Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "deutsche-bank": {
     "tenantVaultId": "DEUTDEDB-TENANT",
@@ -682,7 +891,18 @@
   },
   "deutsche-bank-deutdeff": {
     "tenantVaultId": "DEUTDEFF-TENANT",
-    "accounts": {}
+    "accounts": {
+      "DEUTSCHEBANKDEUTDEFF-TREASURY-EUR": {
+        "vaultId": "DEUTDEFF-TENANT-ACC-DEUTSCHEBANKDEUTDEFF-TREASURY-EUR",
+        "accountName": "Deutsche Bank Deutdeff Treasury EUR Account",
+        "accountType": "TREASURY"
+      },
+      "DEUTSCHEBANKDEUTDEFF-SETTLEMENT-EUR": {
+        "vaultId": "DEUTDEFF-TENANT-ACC-DEUTSCHEBANKDEUTDEFF-SETTLEMENT-EUR",
+        "accountName": "Deutsche Bank Deutdeff Settlement EUR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "ing": {
     "tenantVaultId": "INGBNL2A-TENANT",
@@ -706,7 +926,18 @@
   },
   "lgt": {
     "tenantVaultId": "LGTBLI22-TENANT",
-    "accounts": {}
+    "accounts": {
+      "LGT-TREASURY-EUR": {
+        "vaultId": "LGTBLI22-TENANT-ACC-LGT-TREASURY-EUR",
+        "accountName": "Lgt Treasury EUR Account",
+        "accountType": "TREASURY"
+      },
+      "LGT-SETTLEMENT-EUR": {
+        "vaultId": "LGTBLI22-TENANT-ACC-LGT-SETTLEMENT-EUR",
+        "accountName": "Lgt Settlement EUR Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "lloyds-uk": {
     "tenantVaultId": "LOYDGB2L-TENANT",
@@ -770,15 +1001,48 @@
   },
   "bni": {
     "tenantVaultId": "BNINIDJA-TENANT",
-    "accounts": {}
+    "accounts": {
+      "BNI-TREASURY-USD": {
+        "vaultId": "BNINIDJA-TENANT-ACC-BNI-TREASURY-USD",
+        "accountName": "Bni Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "BNI-SETTLEMENT-USD": {
+        "vaultId": "BNINIDJA-TENANT-ACC-BNI-SETTLEMENT-USD",
+        "accountName": "Bni Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "bochk": {
     "tenantVaultId": "BKCHHKHH-TENANT",
-    "accounts": {}
+    "accounts": {
+      "BOCHK-TREASURY-USD": {
+        "vaultId": "BKCHHKHH-TENANT-ACC-BOCHK-TREASURY-USD",
+        "accountName": "Bochk Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "BOCHK-SETTLEMENT-USD": {
+        "vaultId": "BKCHHKHH-TENANT-ACC-BOCHK-SETTLEMENT-USD",
+        "accountName": "Bochk Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "macquarie": {
     "tenantVaultId": "MACQAU2S-TENANT",
-    "accounts": {}
+    "accounts": {
+      "MACQUARIE-TREASURY-USD": {
+        "vaultId": "MACQAU2S-TENANT-ACC-MACQUARIE-TREASURY-USD",
+        "accountName": "Macquarie Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "MACQUARIE-SETTLEMENT-USD": {
+        "vaultId": "MACQAU2S-TENANT-ACC-MACQUARIE-SETTLEMENT-USD",
+        "accountName": "Macquarie Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
   },
   "revolut": {
     "tenantVaultId": "REVONL22-TENANT",
@@ -897,6 +1161,356 @@
         "vaultId": "EMIRATESNBD-ACC-ENBD-ESCROW-AED",
         "accountName": "Emirates NBD Bank Escrow Account",
         "accountType": "OPERATING"
+      }
+    }
+  },
+  "absa-uganda": {
+    "tenantVaultId": "ABSAUGANDA",
+    "accounts": {
+      "ABSAUGANDA-TREASURY-USD": {
+        "vaultId": "ABSAUGANDA-ACC-ABSAUGANDA-TREASURY-USD",
+        "accountName": "Absa Uganda Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "ABSAUGANDA-SETTLEMENT-USD": {
+        "vaultId": "ABSAUGANDA-ACC-ABSAUGANDA-SETTLEMENT-USD",
+        "accountName": "Absa Uganda Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "adcb": {
+    "tenantVaultId": "ADCB",
+    "accounts": {
+      "ADCB-TREASURY-USD": {
+        "vaultId": "ADCB-ACC-ADCB-TREASURY-USD",
+        "accountName": "Adcb Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "ADCB-SETTLEMENT-USD": {
+        "vaultId": "ADCB-ACC-ADCB-SETTLEMENT-USD",
+        "accountName": "Adcb Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "bank-of-japan": {
+    "tenantVaultId": "BANKOFJAPAN",
+    "accounts": {
+      "BANKOFJAPAN-TREASURY-USD": {
+        "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-TREASURY-USD",
+        "accountName": "Bank Of Japan Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "BANKOFJAPAN-SETTLEMENT-USD": {
+        "vaultId": "BANKOFJAPAN-ACC-BANKOFJAPAN-SETTLEMENT-USD",
+        "accountName": "Bank Of Japan Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "bank-of-uganda": {
+    "tenantVaultId": "BANKOFUGANDA",
+    "accounts": {
+      "BANKOFUGANDA-TREASURY-USD": {
+        "vaultId": "BANKOFUGANDA-ACC-BANKOFUGANDA-TREASURY-USD",
+        "accountName": "Bank Of Uganda Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "BANKOFUGANDA-SETTLEMENT-USD": {
+        "vaultId": "BANKOFUGANDA-ACC-BANKOFUGANDA-SETTLEMENT-USD",
+        "accountName": "Bank Of Uganda Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "boj": {
+    "tenantVaultId": "BOJ",
+    "accounts": {
+      "BOJ-TREASURY-USD": {
+        "vaultId": "BOJ-ACC-BOJ-TREASURY-USD",
+        "accountName": "Boj Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "BOJ-SETTLEMENT-USD": {
+        "vaultId": "BOJ-ACC-BOJ-SETTLEMENT-USD",
+        "accountName": "Boj Settlement USD Account",
+        "accountType": "NOSTRO"
+      },
+      "BOJPJPJT-PAIRED-ALLOC-212": {
+        "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-212",
+        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-212",
+        "accountType": "CENTRAL_BANK_MASTER_VAULT"
+      },
+      "BOJPJPJT-PAIRED-ALLOC-213": {
+        "vaultId": "BOJ-ACC-BOJPJPJT-PAIRED-ALLOC-213",
+        "accountName": "Bank of Japan Central Bank Master Vault \u2014 CSRB Sovereign Perpetual Grant ALLOC-213",
+        "accountType": "CENTRAL_BANK_MASTER_VAULT"
+      }
+    }
+  },
+  "bundesbank": {
+    "tenantVaultId": "BUNDESBANK",
+    "accounts": {
+      "BUNDESBANK-TREASURY-EUR": {
+        "vaultId": "BUNDESBANK-ACC-BUNDESBANK-TREASURY-EUR",
+        "accountName": "Bundesbank Treasury EUR Account",
+        "accountType": "TREASURY"
+      },
+      "BUNDESBANK-SETTLEMENT-EUR": {
+        "vaultId": "BUNDESBANK-ACC-BUNDESBANK-SETTLEMENT-EUR",
+        "accountName": "Bundesbank Settlement EUR Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "capital-one": {
+    "tenantVaultId": "CAPITALONE",
+    "accounts": {
+      "CAPITALONE-TREASURY-USD": {
+        "vaultId": "CAPITALONE-ACC-CAPITALONE-TREASURY-USD",
+        "accountName": "Capital One Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "CAPITALONE-SETTLEMENT-USD": {
+        "vaultId": "CAPITALONE-ACC-CAPITALONE-SETTLEMENT-USD",
+        "accountName": "Capital One Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "central-bank-eswatini": {
+    "tenantVaultId": "CENTRALBANKESWATINI",
+    "accounts": {
+      "CENTRALBANKESWATINI-TREASURY-ZAR": {
+        "vaultId": "CENTRALBANKESWATINI-ACC-CENTRALBANKESWATINI-TREASURY-ZAR",
+        "accountName": "Central Bank Eswatini Treasury ZAR Account",
+        "accountType": "TREASURY"
+      },
+      "CENTRALBANKESWATINI-SETTLEMENT-ZAR": {
+        "vaultId": "CENTRALBANKESWATINI-ACC-CENTRALBANKESWATINI-SETTLEMENT-ZAR",
+        "accountName": "Central Bank Eswatini Settlement ZAR Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "central-bank-oman": {
+    "tenantVaultId": "CENTRALBANKOMAN",
+    "accounts": {
+      "CENTRALBANKOMAN-TREASURY-USD": {
+        "vaultId": "CENTRALBANKOMAN-ACC-CENTRALBANKOMAN-TREASURY-USD",
+        "accountName": "Central Bank Oman Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "CENTRALBANKOMAN-SETTLEMENT-USD": {
+        "vaultId": "CENTRALBANKOMAN-ACC-CENTRALBANKOMAN-SETTLEMENT-USD",
+        "accountName": "Central Bank Oman Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "central-bank-uae": {
+    "tenantVaultId": "CENTRALBANKUAE",
+    "accounts": {
+      "CENTRALBANKUAE-TREASURY-USD": {
+        "vaultId": "CENTRALBANKUAE-ACC-CENTRALBANKUAE-TREASURY-USD",
+        "accountName": "Central Bank Uae Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "CENTRALBANKUAE-SETTLEMENT-USD": {
+        "vaultId": "CENTRALBANKUAE-ACC-CENTRALBANKUAE-SETTLEMENT-USD",
+        "accountName": "Central Bank Uae Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "charles-schwab": {
+    "tenantVaultId": "CHARLESSCHWAB",
+    "accounts": {
+      "CHARLESSCHWAB-TREASURY-USD": {
+        "vaultId": "CHARLESSCHWAB-ACC-CHARLESSCHWAB-TREASURY-USD",
+        "accountName": "Charles Schwab Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "CHARLESSCHWAB-SETTLEMENT-USD": {
+        "vaultId": "CHARLESSCHWAB-ACC-CHARLESSCHWAB-SETTLEMENT-USD",
+        "accountName": "Charles Schwab Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "clearbank-europe": {
+    "tenantVaultId": "CLEARBANKEUROPE",
+    "accounts": {
+      "CLEARBANKEUROPE-TREASURY-EUR": {
+        "vaultId": "CLEARBANKEUROPE-ACC-CLEARBANKEUROPE-TREASURY-EUR",
+        "accountName": "Clearbank Europe Treasury EUR Account",
+        "accountType": "TREASURY"
+      },
+      "CLEARBANKEUROPE-SETTLEMENT-EUR": {
+        "vaultId": "CLEARBANKEUROPE-ACC-CLEARBANKEUROPE-SETTLEMENT-EUR",
+        "accountName": "Clearbank Europe Settlement EUR Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "de-nederlandse-bank": {
+    "tenantVaultId": "DENEDERLANDSEBANK",
+    "accounts": {
+      "DENEDERLANDSEBANK-TREASURY-EUR": {
+        "vaultId": "DENEDERLANDSEBANK-ACC-DENEDERLANDSEBANK-TREASURY-EUR",
+        "accountName": "De Nederlandse Bank Treasury EUR Account",
+        "accountType": "TREASURY"
+      },
+      "DENEDERLANDSEBANK-SETTLEMENT-EUR": {
+        "vaultId": "DENEDERLANDSEBANK-ACC-DENEDERLANDSEBANK-SETTLEMENT-EUR",
+        "accountName": "De Nederlandse Bank Settlement EUR Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "deutsche-bundesbank": {
+    "tenantVaultId": "DEUTSCHEBUNDESBANK",
+    "accounts": {
+      "DEUTSCHEBUNDESBANK-TREASURY-EUR": {
+        "vaultId": "DEUTSCHEBUNDESBANK-ACC-DEUTSCHEBUNDESBANK-TREASURY-EUR",
+        "accountName": "Deutsche Bundesbank Treasury EUR Account",
+        "accountType": "TREASURY"
+      },
+      "DEUTSCHEBUNDESBANK-SETTLEMENT-EUR": {
+        "vaultId": "DEUTSCHEBUNDESBANK-ACC-DEUTSCHEBUNDESBANK-SETTLEMENT-EUR",
+        "accountName": "Deutsche Bundesbank Settlement EUR Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "ecb": {
+    "tenantVaultId": "ECB",
+    "accounts": {
+      "ECB-TREASURY-EUR": {
+        "vaultId": "ECB-ACC-ECB-TREASURY-EUR",
+        "accountName": "Ecb Treasury EUR Account",
+        "accountType": "TREASURY"
+      },
+      "ECB-SETTLEMENT-EUR": {
+        "vaultId": "ECB-ACC-ECB-SETTLEMENT-EUR",
+        "accountName": "Ecb Settlement EUR Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "federal-reserve": {
+    "tenantVaultId": "FEDERALRESERVE",
+    "accounts": {
+      "FEDERALRESERVE-TREASURY-USD": {
+        "vaultId": "FEDERALRESERVE-ACC-FEDERALRESERVE-TREASURY-USD",
+        "accountName": "Federal Reserve Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "FEDERALRESERVE-SETTLEMENT-USD": {
+        "vaultId": "FEDERALRESERVE-ACC-FEDERALRESERVE-SETTLEMENT-USD",
+        "accountName": "Federal Reserve Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "first-abu-dhabi": {
+    "tenantVaultId": "FIRSTABUDHABI",
+    "accounts": {
+      "FIRSTABUDHABI-TREASURY-USD": {
+        "vaultId": "FIRSTABUDHABI-ACC-FIRSTABUDHABI-TREASURY-USD",
+        "accountName": "First Abu Dhabi Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "FIRSTABUDHABI-SETTLEMENT-USD": {
+        "vaultId": "FIRSTABUDHABI-ACC-FIRSTABUDHABI-SETTLEMENT-USD",
+        "accountName": "First Abu Dhabi Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "pnc": {
+    "tenantVaultId": "PNC",
+    "accounts": {
+      "PNC-TREASURY-USD": {
+        "vaultId": "PNC-ACC-PNC-TREASURY-USD",
+        "accountName": "Pnc Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "PNC-SETTLEMENT-USD": {
+        "vaultId": "PNC-ACC-PNC-SETTLEMENT-USD",
+        "accountName": "Pnc Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "smbc": {
+    "tenantVaultId": "SMBC",
+    "accounts": {
+      "SMBC-TREASURY-USD": {
+        "vaultId": "SMBC-ACC-SMBC-TREASURY-USD",
+        "accountName": "Smbc Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "SMBC-SETTLEMENT-USD": {
+        "vaultId": "SMBC-ACC-SMBC-SETTLEMENT-USD",
+        "accountName": "Smbc Settlement USD Account",
+        "accountType": "NOSTRO"
+      },
+      "SMBCJPJT-PAIRED-ALLOC-210": {
+        "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-210",
+        "accountName": "Marine Foundation Account \u2014 CSRB Sovereign Perpetual Grant Vault ALLOC-210",
+        "accountType": "SOVEREIGN_GRANT_VAULT"
+      },
+      "SMBCJPJT-PAIRED-ALLOC-211": {
+        "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
+        "accountName": "Marine Foundation Account \u2014 CSRB Sovereign Perpetual Grant Vault ALLOC-211",
+        "accountType": "SOVEREIGN_GRANT_VAULT"
+      }
+    }
+  },
+  "sohar-international": {
+    "tenantVaultId": "SOHARINTERNATIONAL",
+    "accounts": {
+      "SOHARINTERNATIONAL-TREASURY-USD": {
+        "vaultId": "SOHARINTERNATIONAL-ACC-SOHARINTERNATIONAL-TREASURY-USD",
+        "accountName": "Sohar International Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "SOHARINTERNATIONAL-SETTLEMENT-USD": {
+        "vaultId": "SOHARINTERNATIONAL-ACC-SOHARINTERNATIONAL-SETTLEMENT-USD",
+        "accountName": "Sohar International Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "stanbic-uganda": {
+    "tenantVaultId": "STANBICUGANDA",
+    "accounts": {
+      "STANBICUGANDA-TREASURY-USD": {
+        "vaultId": "STANBICUGANDA-ACC-STANBICUGANDA-TREASURY-USD",
+        "accountName": "Stanbic Uganda Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "STANBICUGANDA-SETTLEMENT-USD": {
+        "vaultId": "STANBICUGANDA-ACC-STANBICUGANDA-SETTLEMENT-USD",
+        "accountName": "Stanbic Uganda Settlement USD Account",
+        "accountType": "NOSTRO"
+      }
+    }
+  },
+  "state-street": {
+    "tenantVaultId": "STATESTREET",
+    "accounts": {
+      "STATESTREET-TREASURY-USD": {
+        "vaultId": "STATESTREET-ACC-STATESTREET-TREASURY-USD",
+        "accountName": "State Street Treasury USD Account",
+        "accountType": "TREASURY"
+      },
+      "STATESTREET-SETTLEMENT-USD": {
+        "vaultId": "STATESTREET-ACC-STATESTREET-SETTLEMENT-USD",
+        "accountName": "State Street Settlement USD Account",
+        "accountType": "NOSTRO"
       }
     }
   }
