@@ -1,0 +1,55 @@
+{
+  "schema": "korenet.pipeline-project-runtime-evidence/v1",
+  "evidenceId": "PIPELINE-PROJECT-RUNTIME-EVIDENCE-20260828-001",
+  "manifestId": "PIPELINE-PROJECT-ONE-INSTALL-001",
+  "manifestVersion": "1.0.0-draft",
+  "capturedDate": "2026-08-28",
+  "evidenceBoundary": {
+    "registrationVerified": true,
+    "readinessBindingsVerified": true,
+    "verificationExecutionsComplete": true,
+    "productionDeploymentVerified": false,
+    "authorizedWritePathVerified": false,
+    "operationalCertificationVerified": false,
+    "financialExecutionVerified": false
+  },
+  "executionContract": {
+    "requestedAction": "VALIDATE_PIPELINE_PROJECT_READINESS",
+    "verificationOnly": true,
+    "expectedStatus": "COMPLETED",
+    "expectedExecutionStatus": "BLOCKED_MISSING_EVIDENCE",
+    "stateChanged": false,
+    "moneyMoved": false,
+    "transmissionPerformed": false
+  },
+  "executions": [
+    {"runbookId": "RB-PIPELINE-MASTER-001", "correlationId": "991cbe9a-cd34-4f05-80bb-24fc0ab23ef3"},
+    {"runbookId": "RB-REGISTRATION-VERSION-001", "correlationId": "7d861b5e-3e76-4cff-90e7-910d37e8ae00"},
+    {"runbookId": "RB-STATUS-PRECEDENCE-001", "correlationId": "36960be9-e992-46c7-bd04-5864881e70ec"},
+    {"runbookId": "RB-ORCHESTRATOR-BINDINGS-001", "correlationId": "cda5cd04-d717-4e12-b88b-2838748329c9"},
+    {"runbookId": "RB-FLEET-DELEGATION-001", "correlationId": "9901d61c-bedd-4d61-83a0-84ab6d97b849"},
+    {"runbookId": "RB-FABRIC-WRITE-001", "correlationId": "d9c8f29c-4896-4754-bd70-6588c845f175"},
+    {"runbookId": "RB-TEAMS-GRAPH-001", "correlationId": "a698e70d-103d-4286-95b2-89fdccf0b34e"},
+    {"runbookId": "RB-EVENT-ROUTING-001", "correlationId": "12a3b5ef-797e-42c3-ba39-29aea00c5e23"},
+    {"runbookId": "RB-MONITORING-HEALTH-001", "correlationId": "747e996a-5b81-4edd-accd-24331fada87c"},
+    {"runbookId": "RB-INCIDENT-RECOVERY-001", "correlationId": "7757ff78-b10e-42f4-a33e-05b2cea18e74"},
+    {"runbookId": "RB-CONTINUITY-DR-001", "correlationId": "4bf95b42-4c07-4327-88d4-1277287789d8"},
+    {"runbookId": "RB-KOREBANK-INTEGRATION-001", "correlationId": "ce5ea67e-9c5d-4eca-9b58-162640931d0b"},
+    {"runbookId": "RB-TENANT-PROVENANCE-001", "correlationId": "d96ce7dd-4325-4c4f-a50b-3dd4e2fd6e06"},
+    {"runbookId": "RB-VECTOR-ZULU-H2H-EXECUTE-V1", "correlationId": "65b72c56-6a10-442f-a85f-ac5245cda954"},
+    {"runbookId": "RB-OPEN-ITEMS-001", "correlationId": "1d8f36cb-6793-4da5-9f43-e7de416a2499"},
+    {"runbookId": "RB-ACCEPTANCE-CERTIFICATION-001", "correlationId": "9b9cb3ae-0404-4595-8c82-b8c010c4d88c"},
+    {"runbookId": "RB-AI-SUPPORT-BOUNDARY-001", "correlationId": "af6ae577-c601-4d8b-bfbd-50042cc17dd2"},
+    {"runbookId": "RB-FLEET-MCP-GOVERNANCE-001", "correlationId": "67946994-340d-49d5-92f4-2e07c6af037e"},
+    {"runbookId": "RB-OPERATIONAL-DEPLOYMENT-001", "correlationId": "ef1a7771-0953-4a0e-8886-766be2985644"},
+    {"runbookId": "RB-ONE-INSTALL-MANIFEST-001", "correlationId": "07746c22-b9b7-4879-84cf-ecfc3efc9a6d"}
+  ],
+  "unresolved": [
+    "production deployment confirmation",
+    "authorized Fabric or registry write path",
+    "operational acceptance certification",
+    "status precedence conflict",
+    "domain-specific monitoring and recovery evidence",
+    "Vector Zulu H2H rail, authentication, idempotency, ACK/NACK, settlement-evidence, and recovery contracts"
+  ]
+}

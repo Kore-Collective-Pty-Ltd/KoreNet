@@ -1,0 +1,18 @@
+# Lloyds UK - account profile (GBP correspondent)
+bankCode: LLOYDS
+bankName: "Lloyds Bank PLC"
+swiftCode: "LOYDGB2L"
+baseCurrency: "GBP"
+ledgerModelType: "NOSTRO_VOSTRO"
+edgeNodeId: edge-lloyds-westeurope
+accounts:
+  - accountId: "SOV-LOYDGB2L-309634689012"
+    accountName: "Lloyds UK Treasury Corridor"
+    accountClass: "TREASURY"
+    currency: "GBP"
+    corridorVaultId: "LOYDGB2L_CORRIDOR"
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"

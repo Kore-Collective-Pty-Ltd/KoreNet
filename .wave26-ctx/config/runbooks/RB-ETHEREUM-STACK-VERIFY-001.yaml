@@ -1,0 +1,67 @@
+runbookId: RB-ETHEREUM-STACK-VERIFY-001
+title: Ethereum Stack Verify — KoreChain EVM core, Geth execution, Lighthouse consensus, Alchemy gateway
+version: "1.0.0"
+status: ACTIVE
+risk: LOW
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: true
+  production: true
+  blockedReason: ""
+implementation:
+  script: Scripts/rb_ethereum_stack_verify_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - korechain-besu.korenet.svc.cluster.local:8545 JSON-RPC reachable from executor pod
+    - ethereum-node.default.svc.cluster.local:8545 (Geth) reachable
+    - ethereum-beacon.default.svc.cluster.local:5052 (Lighthouse REST) reachable
+    - alchemy-node.default.svc.cluster.local /status reachable (fail-closed without key is an expected state)
+    - KORENET_EVIDENCE_DIR writable for the evidence pack
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: false
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    requireAlchemyConfigured:
+      type: boolean
+      default: false
+      description: when true the run fails closed unless the alchemy-node gateway has a working upstream key bound
+    minKorechainBlock:
+      type: integer
+      description: optional minimum korechain-besu block height for the core leg
+    evidenceDir:
+      type: string
+      description: optional override for the evidence output directory
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, verificationOnly]
+      properties:
+        runbookId:
+          type: string
+          const: RB-ETHEREUM-STACK-VERIFY-001
+        requestedAction:
+          type: string
+          const: VERIFY_ETHEREUM_STACK
+        verificationOnly:
+          type: boolean
+          const: true
+notes:
+  - Verification-only runbook. No financial execution, no chain mutation, no secrets logged.
+  - The alchemy leg is fail-closed by design: unconfigured gateway must return -32001/503 and never proxy an upstream result without a key.

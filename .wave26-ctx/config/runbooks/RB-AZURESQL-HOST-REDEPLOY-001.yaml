@@ -1,0 +1,82 @@
+runbookId: RB-AZURESQL-HOST-REDEPLOY-001
+version: "1.1.0"
+status: ACTIVE
+title: AzureSql Host (Omega certification registry) digest-pinned redeploy
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-AZURESQL-HOST-REDEPLOY-001"
+
+# Re-images the Omega certification registry host with an immutable ACR digest.
+# This unit is LIVE, not dormant: it serves the certification gRPC/HTTP surface
+# and runs the continuous evaluation worker. It was deliberately excluded from
+# RB-ESTATE-DEPLOY-WAVE-001 (dormant wave rejects endpoint-publishing units);
+# this runbook is its governed vehicle.
+
+governance:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  dryRunFirstRequired: true
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  idempotent: true
+  additiveOnly: false      # a redeploy replaces pod spec image, by design
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  rollbackOnFailure: true
+  failClosed: true
+  expectsDormantNotReady: false
+
+fixedScope:
+  namespace: default
+  manifest: src/KoreNet.AzureSql.Host/k8s/deployment.yaml
+  secretProviderClass: src/KoreNet.AzureSql.Host/k8s/secretproviderclass.yaml
+  serviceAccount: azuresql-host-sa
+  deployment: korenet-azuresql-host
+  service: korenet-azuresql-host
+  servicePort: 8080
+  grpcPort: 8081
+  image: korenetsacr.azurecr.io/korenet-azuresql-host
+  imageDigest: sha256:f1fc78c02e6e47ae798ce4c42bb22491557491ff1a3c75a130bee3a08d8c3630
+
+requiredParameters:
+  - manifestSha256
+  - imageDigest
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: REDEPLOY_AZURESQL_HOST_DIGEST
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
+# The unit mounts Omega seal + MQSGA signer material from kip-vault-seal via
+# CSI. Vault contents are never mutated; signer rotation is a separate
+# governed change.
+forbiddenMutations:
+  - secret
+  - credential
+  - vault
+  - keyVaultObject
+  - paymentRail
+  - financialState
+  - korenetApiDeployment
+
+verification:
+  - manifestSha256Binding
+  - immutableImageDigestBinding
+  - serverSideDryRun
+  - namespaceAndNameScopeBinding
+  - rolloutCompletesWithinTimeout
+  - podRunningWithZeroRestarts
+  - livenessHealthyInCluster
+  - readyzReturnsREADY
