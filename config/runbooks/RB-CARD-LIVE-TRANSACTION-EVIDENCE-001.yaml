@@ -6,6 +6,7 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-LIVE-TRANSACTION-EVIDENCE-001"
 
 contract:
+  observeOnly: false
   movesMoney: true
   createsNonZeroBalance: true
   unlocksVault: false
@@ -13,7 +14,7 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   humanCrossRequired: true
   rollbackOnFailure: true
 

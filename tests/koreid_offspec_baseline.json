@@ -28,7 +28,6 @@
     "KoreNet.API/Controllers/ReconcileController.cs",
     "KoreNet.API/Controllers/SentinelForceLocalPostingController.cs",
     "KoreNet.API/Controllers/TransferExecutionController.cs",
-    "KoreNet.API/Controllers/TreasuryCryptoController.cs",
     "KoreNet.API/Handlers/MorrisonHandler.cs",
     "KoreNet.API/Handlers/TransferHandler.cs",
     "KoreNet.API/Handlers/VaultHandler.cs",
