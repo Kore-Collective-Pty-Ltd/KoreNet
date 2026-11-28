@@ -235,6 +235,7 @@ class SARailConnector(BankingRailConnector):
             self._oauth_token = self._authenticate(token_url)
             self._connected = True
             self._connectivity_status = "CONNECTED"
+            self._connectivity_error = None
             logger.info(
                 "Connected to SA rail: %s via %s",
                 self._bank_name,
@@ -261,7 +262,7 @@ class SARailConnector(BankingRailConnector):
             require_live_oauth_or_raise(self._bank_name, exc)
             self._oauth_token = "SOVEREIGN_OVERRIDE"
             self._connected = True
-            self._connectivity_status = "SOVEREIGN_CONNECTED"
+            self._mark_degraded(exc)
             return True
 
     def _authenticate(self, token_url: str) -> str:

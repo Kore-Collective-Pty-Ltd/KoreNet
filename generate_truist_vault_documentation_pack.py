@@ -762,7 +762,7 @@ AUTHORIZED SIGNATORIES
 
         # Generate verification hashes
         vault_config_str = f"{TRUIST_ACCOUNT['vault_id']}-{self.timestamp.isoformat()}-{TRUIST_ACCOUNT['account_balance']}"
-        tx_hash = hashlib.sha256(vault_config_str.encode()).hexdigest()
+        integrity_digest = hashlib.sha256(vault_config_str.encode()).hexdigest()
         merkle_root = hashlib.sha256(f"KORENET-{self.kore_id}".encode()).hexdigest()
         blockchain_anchor = hashlib.sha256(f"ETH-{self.kore_id}".encode()).hexdigest()[
             :32
@@ -819,7 +819,7 @@ AUTHORIZED SIGNATORIES
                 },
             ],
             "cryptographic_verification": {
-                "transaction_hash": tx_hash,
+                "transaction_hash": integrity_digest,
                 "merkle_root": merkle_root,
                 "blockchain_anchor": blockchain_anchor,
             },
