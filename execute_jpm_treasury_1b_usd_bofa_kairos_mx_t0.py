@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -452,7 +459,7 @@ BENEFICIARY = {
     "beneficiary_address": "29 Strathmore, Ladera Ranch, CA 92694",
     "bank_address": "Bank of America, N.A., 100 North Tryon Street, Charlotte, NC 28255, USA",
     "account_type": "Corporate",
-    "kyc_status": "PRE-UNVERIFIED",
+    "kyc_status": "UNVERIFIED",
     "compliance_status": "UNVERIFIED",
 }
 
@@ -786,7 +793,7 @@ def step2_pre_execution_validation() -> Dict[str, Any]:
 
     validation = {
         "kyc_clearance": "UNVERIFIED",
-        "aml_screening": "PASSED",
+        "aml_screening": "UNVERIFIED",
         "sanctions_check": "UNVERIFIED",
         "source_of_funds": f"UNVERIFIED - {SOURCE_ACCOUNT['name']}",
         "treasury_balance": "UNCONFIRMED",
@@ -794,7 +801,7 @@ def step2_pre_execution_validation() -> Dict[str, Any]:
         "beneficiary_verification": f"UNVERIFIED - {BENEFICIARY['account_holder']}",
         "account_validation": "UNCONFIRMED",
         "high_value_check": "UNVERIFIED - $1B USD",
-        "compliance_level": "ULTRA_HIGH_VALUE",
+        "compliance_level": "UNVERIFIED",
         "validation_timestamp": TIMESTAMP.isoformat(),
     }
 
@@ -1208,7 +1215,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
             "core_ledger": {
                 "entry_id": f"CL-{TRN}",
                 "journal_type": "TREASURY_TRANSFER",
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
             },
         }
     elif level == 4:
@@ -1223,7 +1230,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
             },
             "escrow_status": {
                 "escrow_id": f"ESC-{TRN}",
-                "funds_released": True,
+                "funds_released": False,
                 "release_timestamp": timestamp,
             },
         }
@@ -1283,7 +1290,7 @@ def build_hummingbird_trace(level: int) -> Dict[str, Any]:
         "currency": CURRENCY,
         "behavioral_analysis": {
             "pattern_match": "TREASURY_SETTLEMENT",
-            "risk_score": "LOW",
+            "risk_score": "UNVERIFIED",
             "anomaly_detected": False,
         },
     }
@@ -1400,17 +1407,17 @@ def build_compliance_documentation() -> Dict[str, Any]:
             "verification_date": TIMESTAMP.strftime("%Y-%m-%d"),
         },
         "aml_screening": {
-            "status": "PASSED",
+            "status": "UNVERIFIED",
             "screening_provider": "KoreNet AML Engine",
-            "risk_score": "LOW",
+            "risk_score": "UNVERIFIED",
             "flags": [],
             "screening_timestamp": TIMESTAMP.isoformat(),
         },
         "sanctions_check": {
             "status": "UNVERIFIED",
-            "ofac_check": "PASSED",
-            "eu_sanctions": "PASSED",
-            "un_sanctions": "PASSED",
+            "ofac_check": "UNVERIFIED",
+            "eu_sanctions": "UNVERIFIED",
+            "un_sanctions": "UNVERIFIED",
             "check_timestamp": TIMESTAMP.isoformat(),
         },
         "source_of_funds": {

@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Binance Exchange Integration Controller
 /// Version: 7.7.7 - Production Grade
@@ -31,7 +29,6 @@ public class BinanceExchangeController : ControllerBase
     private readonly IAuditTrail _auditTrail;
     private readonly IBinanceExchangeService _binanceService;
     private readonly IKoreIdService _koreIdService;
-
     public BinanceExchangeController(
         ILogger<BinanceExchangeController> logger,
         IAuditTrail auditTrail,
@@ -47,7 +44,6 @@ public class BinanceExchangeController : ControllerBase
         _binanceService = binanceService;
         _koreIdService = koreIdService;
     }
-
     // ──────────── Market Data ────────────
     /// <summary>Get current spot price for a trading pair.</summary>
     [HttpGet("price/{symbol}")]
@@ -65,7 +61,6 @@ public class BinanceExchangeController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Account ────────────
     /// <summary>Get Binance account balances.</summary>
     [HttpGet("balance")]
@@ -82,7 +77,6 @@ public class BinanceExchangeController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Trading ────────────
     /// <summary>Place a spot order on Binance.</summary>
     [HttpPost("order/spot")]
@@ -133,7 +127,6 @@ public class BinanceExchangeController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Standard KoreNet endpoints ────────────
     /// <summary>
     /// Health.
@@ -258,9 +251,7 @@ public class BinanceExchangeController : ControllerBase
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
 // ──────────── Request models ────────────
-
 public class BinanceSpotOrderRequest
 {
     public string Symbol { get; set; } = string.Empty;
@@ -269,7 +260,6 @@ public class BinanceSpotOrderRequest
     public decimal Quantity { get; set; }
     public decimal? Price { get; set; }
 }
-
 public class BinanceWithdrawalRequest
 {
     public string Asset { get; set; } = string.Empty;

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -537,7 +538,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "visibility": "FULL_SPECTRUM",
             "apo_state": "NOT_EVIDENCED",
         }
@@ -782,7 +783,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
         for ledger_type in LEDGER_TYPES:
             merge_result = {
                 "ledger_type": ledger_type,
-                "merge_status": "MERGED",
+                "merge_status": "UNVERIFIED",
                 "entries_merged": 1,
                 "hash": hashlib.sha256(
                     f"MERGE:{ledger_type}:{self.kore_id}".encode()
@@ -839,10 +840,10 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             "kore_id": self.kore_id,
             "workflow_id": self.workflow_id,
             "broadcast_status": status,
-            "ack_positive": True,
-            "uetr_alive": True,
-            "common_ledger_commit": True,
-            "vault_release_ack": True,
+            "ack_positive": False,
+            "uetr_alive": False,
+            "common_ledger_commit": False,
+            "vault_release_ack": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -985,7 +986,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
         for ledger_type in LEDGER_TYPES:
             ledger_recon = {
                 "ledger_type": ledger_type,
-                "status": "RECONCILED",
+                "status": "UNVERIFIED",
                 "entries_reconciled": 1,
                 "discrepancies": 0,
                 "hash": hashlib.sha256(
@@ -1042,7 +1043,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
             account_result = {
                 "account_type": account_type,
                 "status": "ORCHESTRATED",
-                "sync_status": "SYNCED",
+                "sync_status": "UNVERIFIED",
                 "visibility": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -1051,7 +1052,7 @@ class GlobalOverrideAuthAckReleaseOrchestrator:
         # Sync with master vault
         master_vault_sync = {
             "master_vault_id": "KV-MASTER-EUR-500B",
-            "sync_status": "SYNCED",
+            "sync_status": "UNVERIFIED",
             "broadcast_status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }

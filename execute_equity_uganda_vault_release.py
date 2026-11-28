@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Equity Uganda 10M USD Vault Fund Release Workflow
 Complete vault release using identified Equity Uganda vault codes
@@ -1115,7 +1116,7 @@ class EquityUgandaVaultReleaseWorkflow:
             "components_included": len(doc_data["documentation_components"]),
             "digital_signatures": len(doc_data["digital_signatures"]),
             "blockchain_anchored": doc_data["blockchain_anchoring"]["enabled"],
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.datetime.now().isoformat(),
         }
 

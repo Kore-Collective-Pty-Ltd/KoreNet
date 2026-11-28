@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -589,7 +590,7 @@ def execute_post_settlement_monitoring(
         clsl_status="LOCKED",
         lcr_status="COMMITTED",
         apo_state="NOT_EVIDENCED",
-        bank_ack_received=True,
+        bank_ack_received=False,
         gpi_tracker=create_gpi_tracker(uetr),
         timestamp=datetime.now(timezone.utc).isoformat(),
     )
@@ -1052,7 +1053,7 @@ BLOCKCHAIN ANCHOR: {hashlib.sha256(self.kore_id.encode()).hexdigest()}
                 "lcr": "COMMITTED",
                 "apo_state": "NOT_EVIDENCED",
             },
-            "gpi_tracker": {"status": "UNCONFIRMED_NOT_EVIDENCED", "bank_ack_received": True},
+            "gpi_tracker": {"status": "UNCONFIRMED_NOT_EVIDENCED", "bank_ack_received": False},
             "documents_generated": [Path(d).name for d in self.documents],
             "blockchain_anchor": hashlib.sha256(self.kore_id.encode()).hexdigest(),
         }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 5,000,000 ZAR Standard Bank to Mqwayi Holdings - T+0 Payment with Bank-Issued POP
 ==================================================================================
@@ -425,7 +426,7 @@ def generate_lick_signature(payload_str: str) -> str:
             hmac_key = secret_value.encode("utf-8")
     except Exception as e:
         print(f"Warning: Could not fetch LICK key from Key Vault: {e}")
-        hmac_key = b"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        hmac_key = os.environ["KORENET_JWT_SECRET"].encode()
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     message = f"{payload_str}\n{timestamp}".encode("utf-8")
@@ -740,7 +741,7 @@ def execute_payment():
 
     result = {
         "payment_execution": {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "kore_id": PAYMENT_CONFIG["kore_id"],
             "uetr": PAYMENT_CONFIG["uetr"],

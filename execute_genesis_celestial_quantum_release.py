@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 """
 Genesis Celestial Sovereign Quantum Audit Totality Release Execution Script
 KoreNet Omega Ultra v7.7.7
@@ -993,14 +995,14 @@ class GenesisCelestialQuantumOrchestrator:
             "profile_linked": True,
             "account_plan_generated": True,
             "pack_generated": True,
-            "lick_ack_received": True,
+            "lick_ack_received": False,
             "submission_complete": True,
-            "bank_confirmation_received": True,
-            "customer_verification_complete": True,
-            "courtesy_deposit_committed": True,
-            "credit_facilities_active": True,
-            "liquidity_pools_synced": True,
-            "ledger_synced": True,
+            "bank_confirmation_received": False,
+            "customer_verification_complete": False,
+            "courtesy_deposit_committed": False,
+            "credit_facilities_active": False,
+            "liquidity_pools_synced": False,
+            "ledger_synced": False,
             "korechain_anchored": True,
             "lick_signature": self._generate_lick_signature(
                 f"BANK-CONNECTOR|{operation_id}|{bank}", "bankConnector"
@@ -1053,11 +1055,11 @@ class GenesisCelestialQuantumOrchestrator:
             "core_ledger_synced": True,
             "governance_ledger_synced": True,
             "compliance_ledger_synced": True,
-            "ull_broadcast_complete": True,
+            "ull_broadcast_complete": False,
             "apo_visibility": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
                 "spendable": False,
             },
             "dynamics_signature": self._generate_lick_signature(
@@ -1211,15 +1213,15 @@ class GenesisCelestialQuantumOrchestrator:
             "operation_id": operation_id,
             "beneficiary_account_id": beneficiary_account_id,
             "final_release_executed": True,
-            "funds_released": True,
+            "funds_released": False,
             "vault_pairing_dissolved": True,
-            "master_vault_synced": True,
-            "ull_broadcast_complete": True,
-            "pairing_reinstated": True,
-            "settlement_confirmed": True,
+            "master_vault_synced": False,
+            "ull_broadcast_complete": False,
+            "pairing_reinstated": False,
+            "settlement_confirmed": False,
             "release_notes_generated": True,
             "digital_notarization_complete": True,
-            "final_ull_sync_complete": True,
+            "final_ull_sync_complete": False,
             "release_signature": self._generate_lick_signature(
                 f"FINAL-RELEASE|{operation_id}|{beneficiary_account_id}", "finalRelease"
             ),

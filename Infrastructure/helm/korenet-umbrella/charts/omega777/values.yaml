@@ -11,7 +11,7 @@ fullnameOverride: ''
 image:
   repository: korenetsacr.azurecr.io/omega777-api
   pullPolicy: Always
-  tag: "7.7.7"
+  tag: "77.7.7"
 
 # ServiceAccount used by the API and bots (matches deploy/k8s-omega777.yaml).
 serviceAccount:

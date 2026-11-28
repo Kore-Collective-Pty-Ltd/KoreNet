@@ -12,7 +12,6 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Services;
 using KoreNet.API.Models;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -39,14 +38,12 @@ namespace KoreNet.API.Controllers
         {
             var logger = HttpContext.RequestServices.GetService<ILoggerFactory>()
                 ?.CreateLogger("PaymentOps.Settlement");
-
             var koreId = "";
             decimal amount = 0;
             var currency = "EUR";
             string? settlementId = null;
             string? sourceAccount = null;
             string? destinationAccount = null;
-
             try
             {
                 if (body.TryGetProperty("koreId", out var kid) || body.TryGetProperty("KoreId", out kid))
@@ -66,10 +63,8 @@ namespace KoreNet.API.Controllers
             {
                 logger?.LogWarning(ex, "Error parsing settlement request body");
             }
-
             logger?.LogInformation("Universal settlement for KoreID: {KoreId}, Amount: {Amount} {Currency}",
                 koreId, amount, currency);
-
             var repo = HttpContext.RequestServices.GetService<ISettlementTransactionRepository>();
             if (repo == null)
             {
@@ -82,7 +77,6 @@ namespace KoreNet.API.Controllers
                     retryAfter = 30
                 });
             }
-
             try
             {
                 var paymentId = settlementId ?? koreId;
@@ -99,7 +93,6 @@ namespace KoreNet.API.Controllers
                         createdAt = existing.CreatedAt
                     });
                 }
-
                 var atomicSettlementService = HttpContext.RequestServices.GetService<IAtomicSettlementService>();
                 if (atomicSettlementService == null)
                 {
@@ -112,7 +105,6 @@ namespace KoreNet.API.Controllers
                         retryAfter = 30
                     });
                 }
-
                 var atomicSettlement = await atomicSettlementService.ExecuteAtomicSettlementAsync(new AtomicSettlementExecutionRequest
                 {
                     SettlementId = paymentId,
@@ -123,7 +115,6 @@ namespace KoreNet.API.Controllers
                     ObligeeAddress = destinationAccount,
                     DestinationChain = "KoreSettlement"
                 }, ct);
-
                 if (!atomicSettlement.Success)
                 {
                     logger?.LogWarning("Atomic settlement preflight failed for {PaymentId}: {Status}", paymentId, atomicSettlement.Status);
@@ -134,7 +125,6 @@ namespace KoreNet.API.Controllers
                         details = atomicSettlement.ErrorMessage
                     });
                 }
-
                 var entity = new SettlementTransactionEntity
                 {
                     PaymentId = paymentId,
@@ -154,12 +144,9 @@ namespace KoreNet.API.Controllers
                         initiatedAt = DateTime.UtcNow
                     })
                 };
-
                 var created = await repo.CreateAsync(entity, ct);
-
                 logger?.LogInformation("Settlement initiated: {SettlementId} for KoreID: {KoreId}",
                     created.Id, koreId);
-
                 return Ok(new
                 {
                     settlementId = created.Id,
@@ -193,13 +180,11 @@ namespace KoreNet.API.Controllers
         {
             var logger = HttpContext.RequestServices.GetService<ILoggerFactory>()
                 ?.CreateLogger("PaymentOps.KipResync");
-
             var mode = "omnifinal-mx";
             string? bankStyle = null;
             string? idempotencyKey = null;
             string? koreId = null;
             string? uetr = null;
-
             try
             {
                 if (body.TryGetProperty("mode", out var m) || body.TryGetProperty("Mode", out m))
@@ -217,12 +202,9 @@ namespace KoreNet.API.Controllers
             {
                 logger?.LogWarning(ex, "Error parsing KIP resync request body");
             }
-
             if (string.IsNullOrEmpty(mode))
                 return BadRequest(new { error = "ValidationError", message = "mode is required" });
-
             logger?.LogInformation("KIP resync in mode: {Mode}, bankStyle: {BankStyle}, koreId: {KoreId}", mode, bankStyle, koreId);
-
             var repo = HttpContext.RequestServices.GetService<ISettlementTransactionRepository>();
             if (repo == null)
             {
@@ -235,7 +217,6 @@ namespace KoreNet.API.Controllers
                     retryAfter = 30
                 });
             }
-
             try
             {
                 var paymentId = idempotencyKey ?? koreId ?? Guid.NewGuid().ToString();
@@ -252,7 +233,6 @@ namespace KoreNet.API.Controllers
                         createdAt = existing.CreatedAt
                     });
                 }
-
                 var entity = new SettlementTransactionEntity
                 {
                     PaymentId = $"KIPR-{paymentId}",
@@ -272,12 +252,9 @@ namespace KoreNet.API.Controllers
                         initiatedAt = DateTime.UtcNow
                     })
                 };
-
                 var created = await repo.CreateAsync(entity, ct);
                 var opId = $"KIPR-{created.Id}";
-
                 logger?.LogInformation("KIP resync operation created: {OpId} for KoreID: {KoreId}", opId, koreId);
-
                 return Accepted(new
                 {
                     operationId = opId,
@@ -316,7 +293,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/payment-ops/metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "PaymentOps", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PaymentOps");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -406,6 +383,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

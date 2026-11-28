@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 
 import hashlib
 import hmac
@@ -562,7 +568,7 @@ class KoreNetR3BKIPCapitecToDixonWorkflow:
         return {
             "status": "screenshot_captured",
             "screenshot_file": "r3b_dixon_payment_balance.png",
-            "balance_verified": True,
+            "balance_verified": False,
         }
 
     def broadcast_to_ull_and_sync_ledgers(
@@ -612,7 +618,7 @@ class KoreNetR3BKIPCapitecToDixonWorkflow:
                 "status": "acknowledged",
                 "screenshot_received": True,
                 "balance_data_processed": True,
-                "payment_confirmed": True,
+                "payment_confirmed": False,
                 "capitec_notified": True,
                 "dixon_notified": True,
                 "timestamp": datetime.now(timezone.utc).isoformat() + "Z",

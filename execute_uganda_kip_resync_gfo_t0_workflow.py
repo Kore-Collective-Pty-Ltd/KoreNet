@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -865,11 +872,11 @@ class UgandaKIPResyncGFOWorkflow:
                     "stage": 4,
                     "name": "NODE_DESK_FINAL_CROSSING",
                     "status": "CROSSED",
-                    "funds_available": True,
+                    "funds_available": "NOT_EVIDENCED",
                 },
             ],
             "node_desk_crossed": True,
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
             "crossing_timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1097,10 +1104,10 @@ class UgandaKIPResyncGFOWorkflow:
             system_status = {
                 "system": target,
                 "status": "UNVERIFIED",
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             ull_result["systems_notified"].append(system_status)
@@ -1135,7 +1142,7 @@ class UgandaKIPResyncGFOWorkflow:
             "risk_classification": self.bank["risk_class"],
             "sla_posting_max_hours": self.bank["sla_hours"],
             "current_status": "WITHIN_SLA",
-            "posting_confirmed": True,
+            "posting_confirmed": False,
             "sla_breach": False,
             "escalation_timeline": {
                 "T+6h": "Treasury reconciliation",

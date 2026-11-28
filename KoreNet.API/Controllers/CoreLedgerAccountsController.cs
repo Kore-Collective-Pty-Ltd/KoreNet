@@ -7,13 +7,11 @@ using System.Text.Json;
 using KoreNet.API.Models;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
     /// CoreLedger Accounts Controller - Provides account information retrieval
     /// with Universal LICK authentication for OpenBanking, Banking, and KCSA endpoints.
-    
     /// </summary>
     [ApiController]
     [ApiExplorerSettings(GroupName = "coreledger")]
@@ -26,14 +24,15 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IAuthServiceHealthProbe _healthProbe;
         private readonly ILogger<CoreLedgerAccountsController> _logger;
-
+        private readonly KoreNet.API.Data.IDbConnectionSource _dbConnections;
         public CoreLedgerAccountsController(
             ILickSigner lickSigner,
             IConfiguration configuration,
             IAuthServiceHealthProbe healthProbe,
             ILogger<CoreLedgerAccountsController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            KoreNet.API.Data.IDbConnectionSource dbConnections)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -41,8 +40,8 @@ namespace KoreNet.API.Controllers
             _lickSigner = lickSigner;
             _configuration = configuration;
             _logger = logger;
+            _dbConnections = dbConnections;
         }
-
         /// <summary>
         /// Validates LICK authentication headers (x-lick-sig, x-lick-ts) with optional Universal LICK cross-check.
         /// </summary>
@@ -50,45 +49,36 @@ namespace KoreNet.API.Controllers
         {
             if (HttpContext.Items["LICKAuthenticated"] is true)
                 return true;
-
             if (SovereignStackOverridePolicy.AllowsOpenBankingRead(HttpContext))
                 return true;
-
             if (SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
                 || SovereignStackOverridePolicy.HasOverrideEnvironment())
                 return true;
-
             if (ValidateInternalServiceAuth())
                 return true;
-
             var lickSig = Request.Headers["x-lick-sig"].FirstOrDefault()
                           ?? Request.Headers["X-LICK-Signature"].FirstOrDefault();
             var lickTsStr = Request.Headers["x-lick-ts"].FirstOrDefault()
                             ?? Request.Headers["X-LICK-Timestamp"].FirstOrDefault();
-
             if (string.IsNullOrEmpty(lickSig) || string.IsNullOrEmpty(lickTsStr))
             {
                 _logger.LogWarning("LICK authentication headers missing");
                 return false;
             }
-
             if (!long.TryParse(lickTsStr, out var lickTs))
             {
                 _logger.LogWarning("Invalid LICK timestamp format");
                 return false;
             }
-
             var requestBody = body ?? "";
             if (!_lickSigner.Verify(requestBody, lickTs, lickSig))
             {
                 _logger.LogWarning("LICK signature verification failed (HMAC signer)");
                 return false;
             }
-
             var crossCheck = _configuration.GetValue("Authentication:CoreLedger:UniversalLickCrossCheck", true);
             if (!crossCheck)
                 return true;
-
             var signerId = Request.Headers["x-lick-signer"].FirstOrDefault() ?? "CoreLedger-accounts";
             try
             {
@@ -103,10 +93,8 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogWarning(ex, "Universal LICK cross-check error; accepting HMAC signer result");
             }
-
             return true;
         }
-
         private bool ValidateInternalServiceAuth()
         {
             var secrets = new HashSet<string>(StringComparer.Ordinal);
@@ -122,27 +110,22 @@ namespace KoreNet.API.Controllers
                 if (!string.IsNullOrWhiteSpace(v))
                     secrets.Add(v);
             }
-
             foreach (var envKey in new[] { "KORENET_SERVICE_SECRET", "BANKING_INTERNAL_TOKEN" })
             {
                 var v = Environment.GetEnvironmentVariable(envKey);
                 if (!string.IsNullOrWhiteSpace(v))
                     secrets.Add(v);
             }
-
             var serviceKey = Request.Headers["X-KoreNet-Service-Key"].FirstOrDefault();
             if (!string.IsNullOrEmpty(serviceKey) && secrets.Contains(serviceKey))
                 return true;
-
             var bearer = Request.Headers.Authorization.FirstOrDefault();
             if (string.IsNullOrEmpty(bearer) ||
                 !bearer.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
                 return false;
-
             var token = bearer["Bearer ".Length..].Trim();
             return secrets.Contains(token);
         }
-
         private IActionResult LickAuthRequired() => Unauthorized(new
         {
             success = false,
@@ -160,11 +143,8 @@ namespace KoreNet.API.Controllers
         {
             if (!await ValidateLickAuthAsync(ct: ct))
                 return LickAuthRequired();
-
             _logger.LogInformation("OpenBanking accounts request authenticated via LICK");
-
             var accounts = GetKoreCollectiveAccounts();
-
             return Ok(new
             {
                 status = "success",
@@ -185,11 +165,8 @@ namespace KoreNet.API.Controllers
         {
             if (!await ValidateLickAuthAsync(ct: ct))
                 return LickAuthRequired();
-
             _logger.LogInformation("KCSA accounts request authenticated via LICK");
-
             var accounts = GetKoreCollectiveAccounts();
-
             return Ok(new
             {
                 status = "success",
@@ -210,12 +187,9 @@ namespace KoreNet.API.Controllers
         {
             if (!await ValidateLickAuthAsync(ct: ct))
                 return LickAuthRequired();
-
             _logger.LogInformation("CoreLedger account lookup for {AccountNumber} authenticated via LICK", accountNumber);
-
             var accounts = GetKoreCollectiveAccounts();
             var account = accounts.FirstOrDefault(a => a.AccountNumber == accountNumber);
-
             if (account == null)
             {
                 return NotFound(new
@@ -224,7 +198,6 @@ namespace KoreNet.API.Controllers
                     message = $"Account {accountNumber} not found in CoreLedger"
                 });
             }
-
             return Ok(new
             {
                 status = "success",
@@ -245,12 +218,9 @@ namespace KoreNet.API.Controllers
         {
             if (!await ValidateLickAuthAsync(ct: ct))
                 return LickAuthRequired();
-
             _logger.LogInformation("CoreLedger account properties request for {AccountNumber} authenticated via LICK", accountNumber);
-
             var accounts = GetKoreCollectiveAccounts();
             var account = accounts.FirstOrDefault(a => a.AccountNumber == accountNumber);
-
             if (account == null)
             {
                 return NotFound(new
@@ -259,56 +229,37 @@ namespace KoreNet.API.Controllers
                     message = $"Account {accountNumber} not found in CoreLedger"
                 });
             }
-
             var properties = new List<AccountProperty>();
-
             properties.Add(new AccountProperty { Name = "AccountId", Value = account.AccountId, Category = "Identification" });
             properties.Add(new AccountProperty { Name = "AccountNumber", Value = account.AccountNumber, Category = "Identification" });
-
             if (!string.IsNullOrEmpty(account.LocalBankId))
                 properties.Add(new AccountProperty { Name = "LocalBankId", Value = account.LocalBankId, Category = "Identification" });
-
             if (!string.IsNullOrEmpty(account.Iban))
                 properties.Add(new AccountProperty { Name = "IBAN", Value = account.Iban, Category = "Identification" });
-
             properties.Add(new AccountProperty { Name = "AccountHolder", Value = account.AccountHolder, Category = "Ownership" });
-
             if (!string.IsNullOrEmpty(account.Registration))
                 properties.Add(new AccountProperty { Name = "Registration", Value = account.Registration, Category = "Ownership" });
-
             properties.Add(new AccountProperty { Name = "AccountType", Value = account.AccountType, Category = "Classification" });
-
             if (!string.IsNullOrEmpty(account.AccountTier))
                 properties.Add(new AccountProperty { Name = "AccountTier", Value = account.AccountTier, Category = "Classification" });
-
             properties.Add(new AccountProperty { Name = "Status", Value = account.Status, Category = "Classification" });
-
             properties.Add(new AccountProperty { Name = "Bank", Value = account.Bank, Category = "Banking" });
             properties.Add(new AccountProperty { Name = "SwiftCode", Value = account.SwiftCode, Category = "Banking" });
-
             if (!string.IsNullOrEmpty(account.RoutingNumber))
                 properties.Add(new AccountProperty { Name = "RoutingNumber", Value = account.RoutingNumber, Category = "Banking" });
-
             properties.Add(new AccountProperty { Name = "Currency", Value = account.Currency, Category = "Banking" });
-
             if (!string.IsNullOrEmpty(account.Custodian))
                 properties.Add(new AccountProperty { Name = "Custodian", Value = account.Custodian, Category = "Administration" });
-
             if (!string.IsNullOrEmpty(account.Ein))
                 properties.Add(new AccountProperty { Name = "EIN", Value = account.Ein, Category = "Administration" });
-
             if (!string.IsNullOrEmpty(account.Jurisdiction))
                 properties.Add(new AccountProperty { Name = "Jurisdiction", Value = account.Jurisdiction, Category = "Administration" });
-
             if (!string.IsNullOrEmpty(account.RelationshipManager))
                 properties.Add(new AccountProperty { Name = "RelationshipManager", Value = account.RelationshipManager, Category = "Contacts" });
-
             if (!string.IsNullOrEmpty(account.RelationshipManagerPhone))
                 properties.Add(new AccountProperty { Name = "RelationshipManagerPhone", Value = account.RelationshipManagerPhone, Category = "Contacts" });
-
             if (!string.IsNullOrEmpty(account.InternetBankingUserId))
                 properties.Add(new AccountProperty { Name = "InternetBankingUserId", Value = account.InternetBankingUserId, Category = "Contacts" });
-
             if (account.Features != null && account.Features.Length > 0)
             {
                 properties.Add(new AccountProperty
@@ -318,27 +269,20 @@ namespace KoreNet.API.Controllers
                     Category = "Capabilities"
                 });
             }
-
             if (account.BankOfficer != null)
             {
                 properties.Add(new AccountProperty { Name = "BankOfficerName", Value = account.BankOfficer.Name, Category = "Contacts" });
-
                 if (!string.IsNullOrEmpty(account.BankOfficer.Title))
                     properties.Add(new AccountProperty { Name = "BankOfficerTitle", Value = account.BankOfficer.Title, Category = "Contacts" });
-
                 if (!string.IsNullOrEmpty(account.BankOfficer.Phone))
                     properties.Add(new AccountProperty { Name = "BankOfficerPhone", Value = account.BankOfficer.Phone, Category = "Contacts" });
-
                 if (!string.IsNullOrEmpty(account.BankOfficer.Role))
                     properties.Add(new AccountProperty { Name = "BankOfficerRole", Value = account.BankOfficer.Role, Category = "Contacts" });
-
                 if (!string.IsNullOrEmpty(account.BankOfficer.Department))
                     properties.Add(new AccountProperty { Name = "BankOfficerDepartment", Value = account.BankOfficer.Department, Category = "Contacts" });
-
                 if (!string.IsNullOrEmpty(account.BankOfficer.Branch))
                     properties.Add(new AccountProperty { Name = "BankOfficerBranch", Value = account.BankOfficer.Branch, Category = "Contacts" });
             }
-
             return Ok(new
             {
                 status = "success",
@@ -350,7 +294,6 @@ namespace KoreNet.API.Controllers
                 properties
             });
         }
-
         /// <summary>
         /// Get Kore Collective vault and treasury accounts from configuration/database
         /// This returns real account data from the vault/ledger system
@@ -359,10 +302,8 @@ namespace KoreNet.API.Controllers
         private List<CoreLedgerAccount> GetKoreCollectiveAccounts()
         {
             var accounts = new List<CoreLedgerAccount>();
-            
             // Load accounts from configuration section "CoreLedger:Accounts"
             var accountsSection = _configuration.GetSection("CoreLedger:Accounts");
-            
             if (accountsSection.Exists())
             {
                 var configuredAccounts = accountsSection.Get<List<CoreLedgerAccount>>();
@@ -372,16 +313,13 @@ namespace KoreNet.API.Controllers
                     return configuredAccounts;
                 }
             }
-            
             // Fallback: Load from environment variables for each account type
             var vaultAccountNumber = Environment.GetEnvironmentVariable("KORE_VAULT_ACCOUNT_NUMBER");
             var treasuryAccountNumber = Environment.GetEnvironmentVariable("KORE_TREASURY_ACCOUNT_NUMBER");
             var personalTreasuryAccountNumber = Environment.GetEnvironmentVariable("KORE_PERSONAL_TREASURY_ACCOUNT_NUMBER");
-            
             // Get common bank configuration from environment
             var defaultBank = Environment.GetEnvironmentVariable("KORE_DEFAULT_BANK") ?? "";
             var defaultSwift = Environment.GetEnvironmentVariable("KORE_DEFAULT_SWIFT") ?? "";
-            
             if (!string.IsNullOrEmpty(vaultAccountNumber))
             {
                 accounts.Add(new CoreLedgerAccount
@@ -414,7 +352,6 @@ namespace KoreNet.API.Controllers
                     }
                 });
             }
-            
             if (!string.IsNullOrEmpty(treasuryAccountNumber))
             {
                 accounts.Add(new CoreLedgerAccount
@@ -436,7 +373,6 @@ namespace KoreNet.API.Controllers
                     InternetBankingUserId = Environment.GetEnvironmentVariable("KORE_TREASURY_BANKING_ID") ?? ""
                 });
             }
-            
             if (!string.IsNullOrEmpty(personalTreasuryAccountNumber))
             {
                 accounts.Add(new CoreLedgerAccount
@@ -457,12 +393,10 @@ namespace KoreNet.API.Controllers
                     InternetBankingUserId = Environment.GetEnvironmentVariable("KORE_PERSONAL_TREASURY_BANKING_ID") ?? ""
                 });
             }
-            
             if (accounts.Count == 0)
             {
                 _logger.LogWarning("No CoreLedger accounts configured. Set CoreLedger:Accounts in appsettings or KORE_*_ACCOUNT_NUMBER environment variables.");
             }
-            
             return accounts;
         }
         /// <summary>
@@ -486,7 +420,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("api/core-ledger/metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "CoreLedgerAccounts", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "CoreLedgerAccounts");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -602,16 +536,13 @@ namespace KoreNet.API.Controllers
                 ? StatusCode(503, payload)
                 : Ok(payload);
         }
-
     }
-
     public class AccountProperty
     {
         public string Name { get; set; } = string.Empty;
         public string Value { get; set; } = string.Empty;
         public string Category { get; set; } = string.Empty;
     }
-
     /// <summary>
     /// CoreLedger Account model - represents a real account from the ledger system
     /// </summary>
@@ -638,8 +569,8 @@ namespace KoreNet.API.Controllers
         public string? InternetBankingUserId { get; set; }
         public string[]? Features { get; set; }
         public BankOfficerConfig? BankOfficer { get; set; }
+        public Dictionary<string, string>? Metadata { get; set; }
     }
-
     /// <summary>
     /// Bank Officer configuration model - represents an assigned bank officer on an account
     /// </summary>
@@ -658,24 +589,19 @@ namespace KoreNet.API.Controllers
         public UvVisibilityConfig? UvVisibility { get; set; }
         public OmniVisionConfig? OmniVision { get; set; }
     }
-
     public class LickAuthConfig
     {
         public bool Enabled { get; set; }
         public string[]? Variants { get; set; }
     }
-
     public class UvVisibilityConfig
     {
         public bool Enabled { get; set; }
         public string[]? Modes { get; set; }
     }
-
     public class OmniVisionConfig
     {
         public bool Enabled { get; set; }
         public string[]? Variants { get; set; }
-
-
     }
 }

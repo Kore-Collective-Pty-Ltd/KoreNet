@@ -49,5 +49,10 @@ resources:
     cpu: 4000m
     memory: 8Gi
   requests:
-    cpu: 1000m
-    memory: 2Gi
+    cpu: 50m
+    memory: 256Mi
+
+bankAgent:
+  serviceBusConnectionSecret: edge-gateway-secrets
+  serviceBusConnectionSecretKey: serviceBusConnection
+  serviceBusSubscription: standardbank-ledger-sync

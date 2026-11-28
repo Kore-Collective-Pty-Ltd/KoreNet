@@ -9,9 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// TranscendentUniversalController - Phase 8 Genesis Celestial Quantum State
 /// Version 7.7.7 - Orchestrated Infinite Grandmaster World Expert Military
@@ -35,7 +33,6 @@ public class TranscendentUniversalController : ControllerBase
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly ILogger<TranscendentUniversalController> _logger;
-
     public TranscendentUniversalController(
         ITranscendentUniversalOrchestrator orchestrator,
         ILogger<TranscendentUniversalController> logger,
@@ -47,7 +44,6 @@ public class TranscendentUniversalController : ControllerBase
         _orchestrator = orchestrator;
         _logger = logger;
     }
-
     #region Liquidity Dimension Endpoints
     /// <summary>
     /// Get all liquidity dimensions
@@ -66,10 +62,8 @@ public class TranscendentUniversalController : ControllerBase
     {
         var dimension = TranscendentUniversalOrchestrator.GetLiquidityDimensions()
             .FirstOrDefault(d => d.Id == id);
-        
         if (dimension == null)
             return NotFound($"Liquidity dimension with ID {id} not found");
-        
         return Ok(dimension);
     }
     /// <summary>
@@ -80,7 +74,6 @@ public class TranscendentUniversalController : ControllerBase
     {
         var dimensions = TranscendentUniversalOrchestrator.GetLiquidityDimensions()
             .Where(d => d.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
-        
         return Ok(dimensions);
     }
     /// <summary>
@@ -93,9 +86,7 @@ public class TranscendentUniversalController : ControllerBase
         var result = await _orchestrator.OrchestrateLiquidityDimensionsAsync(cancellationToken);
         return Ok(result);
     }
-
     #endregion
-
     #region Sovereign Treasury Endpoints
     /// <summary>
     /// Get all sovereign treasuries
@@ -114,10 +105,8 @@ public class TranscendentUniversalController : ControllerBase
     {
         var treasury = TranscendentUniversalOrchestrator.GetSovereignTreasuries()
             .FirstOrDefault(t => t.Id == id);
-        
         if (treasury == null)
             return NotFound($"Sovereign treasury with ID {id} not found");
-        
         return Ok(treasury);
     }
     /// <summary>
@@ -128,7 +117,6 @@ public class TranscendentUniversalController : ControllerBase
     {
         var treasuries = TranscendentUniversalOrchestrator.GetSovereignTreasuries()
             .Where(t => t.Country.Equals(country, StringComparison.OrdinalIgnoreCase));
-        
         return Ok(treasuries);
     }
     /// <summary>
@@ -139,7 +127,6 @@ public class TranscendentUniversalController : ControllerBase
     {
         var treasuries = TranscendentUniversalOrchestrator.GetSovereignTreasuries()
             .Where(t => t.Currency.Equals(currency, StringComparison.OrdinalIgnoreCase));
-        
         return Ok(treasuries);
     }
     /// <summary>
@@ -152,9 +139,7 @@ public class TranscendentUniversalController : ControllerBase
         var result = await _orchestrator.IntegrateSovereignTreasuriesAsync(cancellationToken);
         return Ok(result);
     }
-
     #endregion
-
     #region Infinite Scaling Endpoints
     /// <summary>
     /// Get all infinite scaling tiers
@@ -173,10 +158,8 @@ public class TranscendentUniversalController : ControllerBase
     {
         var tier = TranscendentUniversalOrchestrator.GetInfiniteScalingTiers()
             .FirstOrDefault(t => t.Id == id);
-        
         if (tier == null)
             return NotFound($"Infinite scaling tier with ID {id} not found");
-        
         return Ok(tier);
     }
     /// <summary>
@@ -187,10 +170,8 @@ public class TranscendentUniversalController : ControllerBase
     {
         var tier = TranscendentUniversalOrchestrator.GetInfiniteScalingTiers()
             .FirstOrDefault(t => t.Level == level);
-        
         if (tier == null)
             return NotFound($"Infinite scaling tier with level {level} not found");
-        
         return Ok(tier);
     }
     /// <summary>
@@ -203,9 +184,7 @@ public class TranscendentUniversalController : ControllerBase
         var result = await _orchestrator.ExecuteInfiniteScalingAsync(cancellationToken);
         return Ok(result);
     }
-
     #endregion
-
     #region Universal Bridge Endpoints
     /// <summary>
     /// Get all universal bridge protocols
@@ -224,10 +203,8 @@ public class TranscendentUniversalController : ControllerBase
     {
         var protocol = TranscendentUniversalOrchestrator.GetUniversalBridgeProtocols()
             .FirstOrDefault(p => p.Id == id);
-        
         if (protocol == null)
             return NotFound($"Universal bridge protocol with ID {id} not found");
-        
         return Ok(protocol);
     }
     /// <summary>
@@ -238,7 +215,6 @@ public class TranscendentUniversalController : ControllerBase
     {
         var protocols = TranscendentUniversalOrchestrator.GetUniversalBridgeProtocols()
             .Where(p => p.Type.Equals(type, StringComparison.OrdinalIgnoreCase));
-        
         return Ok(protocols);
     }
     /// <summary>
@@ -251,9 +227,7 @@ public class TranscendentUniversalController : ControllerBase
         var result = await _orchestrator.OrchestrateUniversalBridgesAsync(cancellationToken);
         return Ok(result);
     }
-
     #endregion
-
     #region Transcendent Mode Endpoints
     /// <summary>
     /// Get all transcendent modes
@@ -272,10 +246,8 @@ public class TranscendentUniversalController : ControllerBase
     {
         var mode = TranscendentUniversalOrchestrator.GetTranscendentModes()
             .FirstOrDefault(m => m.Id == id);
-        
         if (mode == null)
             return NotFound($"Transcendent mode with ID {id} not found");
-        
         return Ok(mode);
     }
     /// <summary>
@@ -286,10 +258,8 @@ public class TranscendentUniversalController : ControllerBase
     {
         var mode = TranscendentUniversalOrchestrator.GetTranscendentModes()
             .FirstOrDefault(m => m.PowerLevel == powerLevel);
-        
         if (mode == null)
             return NotFound($"Transcendent mode with power level {powerLevel} not found");
-        
         return Ok(mode);
     }
     /// <summary>
@@ -300,7 +270,6 @@ public class TranscendentUniversalController : ControllerBase
     {
         var modes = TranscendentUniversalOrchestrator.GetTranscendentModes()
             .Where(m => m.Level.Equals(level, StringComparison.OrdinalIgnoreCase));
-        
         return Ok(modes);
     }
     /// <summary>
@@ -313,9 +282,7 @@ public class TranscendentUniversalController : ControllerBase
         var result = await _orchestrator.ExecuteTranscendentModesAsync(cancellationToken);
         return Ok(result);
     }
-
     #endregion
-
     #region Genesis Phase 8 Endpoints
     /// <summary>
     /// Execute Genesis Phase 8 with 12-step orchestration workflow
@@ -442,7 +409,7 @@ public class TranscendentUniversalController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "TranscendentUniversal", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TranscendentUniversal");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -532,7 +499,5 @@ public class TranscendentUniversalController : ControllerBase
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
-
     #endregion

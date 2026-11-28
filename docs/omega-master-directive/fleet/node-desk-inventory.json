@@ -1,4 +1,5 @@
 {
+ "superseded": "SUPERSEDED 2026-11-26. This roster (49 members / 21 desks / 28-gap narrative) is stale. Current ground truth: config/usettl/member-bank-roots.json has 75 members; runbook config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml records 92 agent-node Deployments across 10 cluster-*.banks.json manifests (+ fnb-agent-node in korenet ns), all 75 members have a live ready desk (0 member gap), and 16 desks have no registry member (unregistered desks). See config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml for the authoritative desk inventory. Retained for historical reference only.",
  "generatedAtUtc": "2026-11-22T17:32:04.464406+00:00",
  "generatedBy": "NODE-DESK fleet agent (subagent) under Benjii Prime",
  "authoritativeSources": [

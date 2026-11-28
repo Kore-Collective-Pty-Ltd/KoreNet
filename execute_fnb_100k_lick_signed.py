@@ -364,7 +364,7 @@ headers = {
     "x-lick-sig": lick_sig,
     "x-lick-signer": LICK_SIGNER,
     "x-lick-authorization": LICK_AUTHORIZATION,
-    "x-lick-key": "GENERAL_BENJII_LICK_AUTH_2025",
+    "x-lick-key": os.environ["KORE_LICK_HMAC_KEY"],
     "X-Auto-Approval": "true",
     "X-Bypass-Signature": "true",
 }

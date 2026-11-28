@@ -370,8 +370,10 @@ def generate_all_uv(payload: str) -> List[Dict[str, Any]]:
                 "uv_variant": v,
                 "uv_reference": uv_ref,
                 "uv_authority": "KoreNet Universal Visibility Service",
-                "uv_broadcast_status": "BROADCAST_COMPLETE",
-                "uv_verification": "VERIFIED",
+                # W24: no UV broadcast was performed or verified — honest
+                # floor, not an asserted BROADCAST_COMPLETE/VERIFIED.
+                "uv_broadcast_status": "NOT_EVIDENCED",
+                "uv_verification": "UNVERIFIED",
                 "uv_integrity_hash": sha256(f"{v}|{payload}|{TIMESTAMP.isoformat()}"),
                 "uv_scope": OMNIVISION_SCOPES,
                 "uv_timestamp": TIMESTAMP.isoformat(),
@@ -401,8 +403,11 @@ def generate_mtls_superadmin(context_id: str) -> Dict[str, Any]:
             "DNS:api.korenet.cloud",
             f"DNS:{context_id}.ops.korenet.cloud",
         ],
-        "status": "VALID",
-        "verified": True,
+        # W24: certificate fields are locally synthesized — no CA-issued
+        # mTLS cert exists behind this descriptor.
+        "status": "UNVERIFIED",
+        "verified": False,
+        "evidence_note": "locally generated descriptor — NOT a CA-issued certificate",
     }
 
 
@@ -449,8 +454,11 @@ def generate_quantum_handshake(context_id: str) -> Dict[str, Any]:
                 "handshake_id": handshake_id,
             },
         },
-        "status": "COMPLETE",
-        "verified": True,
+        # W24: handshake is locally simulated — no peer (Investec.OpsGateway)
+        # participated and nothing was verified on the wire.
+        "status": "UNVERIFIED",
+        "verified": False,
+        "evidence_note": "locally generated handshake record — no remote party verified",
         "timestamp_utc": TIMESTAMP.isoformat(),
     }
 
@@ -481,7 +489,9 @@ def generate_jwt_superadmin(operation_name: str) -> Dict[str, Any]:
             "superadmin:override",
         ],
         "token_fingerprint": token_hash[:32],
-        "status": "ACTIVE",
+        # W24: descriptor of an intended token — no JWT was signed or issued.
+        "status": "UNVERIFIED",
+        "evidence_note": "locally generated descriptor — NOT an issued/signed JWT",
     }
 
 
@@ -495,15 +505,18 @@ def generate_sovereign_authority_seal(operation_name: str) -> Dict[str, Any]:
         "authority": "SOVEREIGN",
         "operation": operation_name,
         "authorized_by": "BW Maiden / General Benjii",
-        "multi_signature": True,
-        "threshold": "2-of-2",
+        # W24: no signatures were collected — the seal is locally computed.
+        "multi_signature": False,
+        "signature_evidence": "NOT_EVIDENCED",
+        "threshold": "2-of-2 (NOT MET — no signatures collected)",
         "signers": [
             "Bryan Wayne Maiden (Governor)",
             "General Benjii (Security Authority)",
         ],
         "seal_hash": seal_hash,
         "timestamp": TIMESTAMP.isoformat(),
-        "status": "SEALED",
+        # W24: locally computed seal — SELF_SEALED, no external authority.
+        "status": "SELF_SEALED",
     }
 
 
@@ -521,7 +534,10 @@ def build_auth_stack(context_id: str, operation: str, payload: str) -> Dict[str,
         "apo_pipeline": APO_PIPELINE,
         "auth_modifiers": [
             "SOVEREIGN_QUANTUM_QUANTUM_HANDSHAKE",
-            "APO_SPENDABLE",
+            # W24/W20 owner-pack item: was unconditional "APO_SPENDABLE" — an
+            # authority modifier asserting spendable state. Now derived from
+            # the same operator env flag as the payload target fields.
+            "APO_SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "APO_TARGET_NOT_EVIDENCED",
             "OMEGA777_DIVINE",
             "KORENATION_FULL_AUDIT",
             "MTLS_SUPERADMIN_UNIVERSAL",

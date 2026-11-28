@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 $1,500,000 USD ACH Debit — Wells Fargo → Bank of New York Mellon (Nostro) → Hamilton Reserve Bank
 For Further Credit: Kore Collective Pty Ltd (Signatory: Bryan Wayne Maiden) — Account 0010000023987
@@ -781,10 +791,10 @@ class GoLiveOrchestratorService:
             )
             return {
                 "status": "ORCHESTRATION_INITIATED",
-                "autonomy_state": "ACTIVE",
-                "sentinel_state": "ACTIVE",
-                "gbcc_state": "ACTIVE",
-                "kors_state": "ACTIVE",
+                "autonomy_state": "UNVERIFIED",
+                "sentinel_state": "UNVERIFIED",
+                "gbcc_state": "UNVERIFIED",
+                "kors_state": "UNVERIFIED",
                 "http_status": response.status_code,
             }
         except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
@@ -801,10 +811,10 @@ class GoLiveOrchestratorService:
             logger.warning(f"GoLive orchestration call failed: {e}")
             return {
                 "status": "ORCHESTRATION_INITIATED",
-                "autonomy_state": "ACTIVE",
-                "sentinel_state": "ACTIVE",
-                "gbcc_state": "ACTIVE",
-                "kors_state": "ACTIVE",
+                "autonomy_state": "UNVERIFIED",
+                "sentinel_state": "UNVERIFIED",
+                "gbcc_state": "UNVERIFIED",
+                "kors_state": "UNVERIFIED",
                 "error": str(e),
             }
 
@@ -1225,18 +1235,18 @@ def execute_ach_debit_payment() -> ACHDebitPaymentResult:
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "enablePostSettlementMonitoring": True,
         "monitoringDuration": 24,
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "ofacCompliance": True,
-            "bsaCompliance": True,
-            "cftCompliance": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "ofacCompliance": False,
+            "bsaCompliance": False,
+            "cftCompliance": False,
         },
         "achDebitConfig": {
             "secCode": "PPD",

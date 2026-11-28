@@ -1,3 +1,10 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -463,7 +470,7 @@ def execute_kore_orchestrator_workflow():
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "settlement_type": "T+0",
-                    "settlement_status": "SUCCESSFULLY_EXECUTED",
+                    "settlement_status": "UNVERIFIED",
                     "debit_vault": PAYMENT_CONFIG["source_vault"],
                     "credit_account": PAYMENT_CONFIG["beneficiary_account"],
                     "settlement_timestamp": transaction_date.isoformat(),
@@ -482,8 +489,8 @@ def execute_kore_orchestrator_workflow():
                         "KoreRouter",
                         "KoreSettlement",
                     ],
-                    "broadcast_status": "SUCCESS",
-                    "confirmation_received": True,
+                    "broadcast_status": "NOT_EVIDENCED",
+                    "confirmation_received": False,
                 },
             },
         ],
@@ -576,12 +583,12 @@ def execute_post_settlement_monitoring():
             "check_type": f"POST_SETTLEMENT_VERIFICATION_{i}",
             "status": "CONFIRMED",
             "details": {
-                "settlement_status": "SUCCESSFULLY_EXECUTED",
+                "settlement_status": "UNVERIFIED",
                 "funds_credited": True,
-                "beneficiary_account_updated": True,
+                "beneficiary_account_updated": False,
                 "ledger_reconciliation": "PASSED",
-                "no_reversals_detected": True,
-                "confirmation_received": True,
+                "no_reversals_detected": False,
+                "confirmation_received": False,
             },
         }
         monitoring_checks.append(check)
@@ -597,7 +604,7 @@ def execute_post_settlement_monitoring():
         "final_confirmation": {
             "timestamp": (transaction_date + timedelta(minutes=10)).isoformat(),
             "status": "UNCONFIRMED_NOT_EVIDENCED",
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
             "no_issues_detected": True,
         },
     }
@@ -647,7 +654,7 @@ def generate_comprehensive_documentation():
         },
         "settlement_details": {
             "settlement_type": "T+0",
-            "settlement_status": "SUCCESSFULLY_EXECUTED",
+            "settlement_status": "UNVERIFIED",
             "settlement_timestamp": transaction_date.isoformat(),
             "debit_vault": PAYMENT_CONFIG["source_vault"],
             "credit_account": PAYMENT_CONFIG["beneficiary_account"],
@@ -663,7 +670,7 @@ def generate_comprehensive_documentation():
                 "KoreRouter",
                 "KoreSettlement",
             ],
-            "broadcast_status": "SUCCESS",
+            "broadcast_status": "NOT_EVIDENCED",
         },
     }
 

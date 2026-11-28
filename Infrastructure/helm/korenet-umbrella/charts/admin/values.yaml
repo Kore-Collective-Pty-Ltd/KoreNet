@@ -64,6 +64,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

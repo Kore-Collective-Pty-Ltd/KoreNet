@@ -4,6 +4,9 @@
 # surface holds no rail/ledger/bank evidence. truthNote: read/report
 # surface; status fields emitted here are claims, not evidence, unless
 # explicitly evidenced upstream.
+# W23-ARTIFACT truthNote: sweep_status no longer asserts "SWEPT" and the
+# SA pasa_post_sequence no longer asserts PASA_CROSSED/SPENDABLE — both
+# are unverified outcomes; emitted values are UNCONFIRMED/NOT_EVIDENCED.
 """
 KORENET FULL RESYNC — Force Local Post + GFO After Repair + Last Mile Closing
 ------------------------------------------------------------------------------
@@ -15,7 +18,8 @@ resync pass. Applies:
 3. INTL payments: resync through truthful pipeline (no PASA)
 4. Repair all broken/missing fields
 5. GFO (Global Force Operations) after repair
-6. Last mile closing — mark all as FORCE_POSTED + CLOSED
+6. Last mile closing — mark all as local-post NOT_POSTED + UNCONFIRMED
+   (W23-ARTIFACT: outcomes are unverified; no post/close is evidenced)
 7. Sweep everything through truthful pipeline
 
 Production only. No dry runs. All at once. Parallel 40.
@@ -404,7 +408,9 @@ def force_local_post(record):
     if record.get("category") == "SA":
         data["pasa_rail_crossed"] = False
         data["pasa_crossing_confirmed"] = None
-        data["pasa_post_sequence"] = "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE"
+        data["pasa_post_sequence"] = (
+            "PASA_NOT_EVIDENCED -> LOCAL_POST_NOT_EVIDENCED -> NOT_SPENDABLE"
+        )
 
 
 def gfo_after_repair(record):
@@ -441,7 +447,7 @@ def sweep_truthful_pipeline(record):
 
     data["truthful_pipeline"] = True
     data["truthful_pipeline_timestamp"] = now
-    data["sweep_status"] = "SWEPT"
+    data["sweep_status"] = "UNCONFIRMED"
     data["sweep_timestamp"] = now
     # Preserve existing structured ledger_merge objects (reconciliation data)
     if not isinstance(data.get("ledger_merge"), dict):

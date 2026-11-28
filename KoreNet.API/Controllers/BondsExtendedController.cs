@@ -244,13 +244,64 @@ namespace KoreNet.API.Controllers
         [HttpPost("{bondId}/coupon-payment")]
         public async Task<IActionResult> CouponPayment(string bondId)
         {
-            // Truthful blocked: no coupon payment execution service is wired into this controller; the previous stub returned a fabricated PAID coupon payment with no funds movement.
-            return StatusCode(501, new
+            // W25: real dispatch to the korenet-bonds cluster service via the
+            // registered IBondsExtendedService proxy; honest failure when the
+            // service is unreachable — never a fabricated PAID status.
+            var bond = await _dbContext.BondRecords.FirstOrDefaultAsync(b => b.BondId == bondId);
+            if (bond == null)
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Bond coupon payment is not implemented on this surface.",
-                missingDependency = "Bond coupon payment service",
+                return NotFound(new { error = "Bond not found" });
+            }
+            var metadata = ParseBondMetadata(bond.Metadata);
+            var parameters = new Dictionary<string, object>
+            {
+                ["bondId"] = bond.BondId,
+                ["faceValue"] = bond.FaceValue,
+                ["currency"] = bond.Currency,
+                ["couponRate"] = metadata.CouponRate,
+                ["beneficiary"] = bond.Beneficiary,
+                ["counterparty"] = bond.Counterparty,
+                ["maturityDate"] = bond.MaturityDate.ToString("O"),
+                ["requestedAt"] = DateTime.UtcNow.ToString("O")
+            };
+            var result = await _bondsExtendedService.ExecuteAsync("coupon-payment", parameters);
+            var json = JsonSerializer.Serialize(result);
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            var success = root.TryGetProperty("success", out var s) && s.ValueKind == JsonValueKind.True;
+            var status = root.TryGetProperty("status", out var st) ? st.GetString() : null;
+            if (status == "UNKNOWN" || (!success && status == null))
+            {
+                return StatusCode(503, new
+                {
+                    success = false,
+                    status = "UNAVAILABLE",
+                    error = "Bond coupon payment service unreachable",
+                    bondId,
+                    processor = "korenet-bonds",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            if (!success)
+            {
+                return StatusCode(502, new
+                {
+                    success = false,
+                    status = "REJECTED",
+                    error = root.TryGetProperty("error", out var e) ? e.GetString() : "Coupon payment rejected by bonds service",
+                    bondId,
+                    processor = "korenet-bonds",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            return Ok(new
+            {
+                success = true,
+                status = status ?? "DISPATCHED",
+                bondId,
+                payment = root,
+                processor = "korenet-bonds",
+                fundsMovement = "NOT_EVIDENCED — external bond paying agent rail",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

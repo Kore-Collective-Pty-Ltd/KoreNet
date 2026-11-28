@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -212,13 +213,13 @@ class RealSunnexComprehensiveResyncWithKIP:
                     "regulatory_framework": "UGANDA_BANKING_ACT",
                     "authorization": "LICK-UNVERIFIED",
                     "approved_by": ["General Benjii", "BW Maiden"],
-                    "compliance_status": "FULLY_COMPLIANT",
-                    "risk_assessment": "LOW_RISK",
+                    "compliance_status": "UNVERIFIED",
+                    "risk_assessment": "UNVERIFIED",
                     "settlement_finality": "UNVERIFIED",
                 },
                 "traces_and_confirmations": {
                     "payment_trace": f"REAL-SUNNEX-{payment_result['payment_name']}-TRACE",
-                    "settlement_confirmation": "T+0_IMMEDIATE",
+                    "settlement_confirmation": "UNVERIFIED",
                     "beneficiary_confirmation": "UNCONFIRMED",
                     "amount_verification": "UNVERIFIED",
                     "routing_path": f"KORENETXX -> {self.real_sunnex_config['intermediary_swift']} -> {self.real_sunnex_config['swift_code']}",
@@ -268,7 +269,7 @@ class RealSunnexComprehensiveResyncWithKIP:
                 "swift_code": self.real_sunnex_config["swift_code"],
                 "payment_results": all_results,
                 "kip_files_generated": kip_files,
-                "compliance_status": "FULLY_COMPLIANT",
+                "compliance_status": "UNVERIFIED",
                 "settlement_type": "T+0_IMMEDIATE",
             }
         }

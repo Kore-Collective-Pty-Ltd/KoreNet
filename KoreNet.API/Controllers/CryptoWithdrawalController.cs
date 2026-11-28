@@ -8,7 +8,6 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Services;
 using Microsoft.AspNetCore.Authorization;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -21,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<CryptoWithdrawalController> _logger;
         private readonly IVaultWithdrawalService _vaultWithdrawalService;
         private readonly IKoreIdService _koreIdService;
-
         public CryptoWithdrawalController(
             ILogger<CryptoWithdrawalController> logger,
             IVaultWithdrawalService vaultWithdrawalService,
@@ -59,22 +57,18 @@ namespace KoreNet.API.Controllers
                     request.Cryptocurrency,
                     request.DestinationAddress
                 );
-
                 if (string.IsNullOrEmpty(request.VaultId))
                 {
                     return BadRequest(new { error = "VaultId is required" });
                 }
-
                 if (string.IsNullOrEmpty(request.DestinationAddress))
                 {
                     return BadRequest(new { error = "DestinationAddress is required" });
                 }
-
                 if (request.Amount <= 0)
                 {
                     return BadRequest(new { error = "Amount must be greater than 0" });
                 }
-
                 var result = await _vaultWithdrawalService.WithdrawCryptoAsync(
                     vaultId: request.VaultId,
                     cryptocurrency: request.Cryptocurrency ?? "BTC",
@@ -87,14 +81,12 @@ namespace KoreNet.API.Controllers
                     bypassBitcoinCore: request.BypassBitcoinCore,
                     useHotWallet: request.UseHotWallet
                 );
-
                 if (result.Success)
                 {
                     _logger.LogInformation(
                         "✅ Crypto withdrawal successful: TX {TxId}",
                         result.TransactionId
                     );
-
                     return Ok(new
                     {
                         success = true,
@@ -113,7 +105,6 @@ namespace KoreNet.API.Controllers
                         "❌ Crypto withdrawal failed: {Error}",
                         result.ErrorMessage
                     );
-
                     return StatusCode(500, new
                     {
                         success = false,
@@ -143,7 +134,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var status = await _vaultWithdrawalService.GetWithdrawalStatusAsync(txId);
-
                 return Ok(new
                 {
                     txid = txId,
@@ -248,7 +238,6 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
         /// <summary>
         /// Health.
         /// </summary>
@@ -262,7 +251,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("crypto-withdrawal/health")]
         [AllowAnonymous]
         public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
-
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -276,7 +264,6 @@ namespace KoreNet.API.Controllers
         [HttpGet("crypto-withdrawal/readiness")]
         [AllowAnonymous]
         public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -289,10 +276,8 @@ namespace KoreNet.API.Controllers
         // Route renamed to avoid AmbiguousMatchException.
         [HttpGet("crypto-withdrawal/metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "CryptoWithdrawal", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "CryptoWithdrawal");
 }
-
     public class CryptoWithdrawalRequest
     {
         public string VaultId { get; set; }

@@ -1,5 +1,10 @@
 # W6-DESK-MANIFESTS — Node Desk coverage gap closure (wave 6)
 
+> **SUPERSEDED 2026-11-26.** "Namespace does not exist" / NEEDS-OWNER-DECISION
+> conclusions below were falsified by the 2026-11-25 deployments documented in
+> `config/runbooks/RB-RTN-GLOBAL-DESKS-001.yaml` — all 75 registry members now
+> have a live ready desk (0 member gap). Retained for historical reference only.
+
 Scope: the 13 USETTL members left NEEDS-OWNER-DECISION after wave-4
 (`W4-DESK-TARGETS.md`) and the ~24 unregistered live bank desks flagged in
 `CONSOLIDATED-GAPS.md` / `W4-DESK-TARGETS.md` §"Additional unregistered

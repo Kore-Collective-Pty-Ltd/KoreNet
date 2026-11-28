@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Investec Universal Ledger Clearance & Funds Release
 ====================================================
@@ -240,7 +246,7 @@ class InvestecUniversalLedgerClearance:
         return {
             "uv_id": f"UV-{uuid.uuid4().hex[:12].upper()}",
             "verification_level": "LEVEL_5_DEEP",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "timestamp": self.timestamp.isoformat(),
             "signature": hashlib.sha256(
                 f"UV:{self.clearance_id}:{self.timestamp.isoformat()}".encode()
@@ -292,7 +298,7 @@ class InvestecUniversalLedgerClearance:
             "quantum_id": f"QUANTUM-{uuid.uuid4().hex[:12].upper()}",
             "verification_type": "POST_QUANTUM_RESISTANT",
             "algorithms": ["KYBER_1024", "DILITHIUM_5", "SPHINCS_256"],
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "timestamp": self.timestamp.isoformat(),
             "signature": hashlib.sha256(
                 f"QUANTUM:{self.clearance_id}:{self.timestamp.isoformat()}".encode()

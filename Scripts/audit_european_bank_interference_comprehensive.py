@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -760,13 +766,13 @@ class EuropeanBankInterferenceAudit:
             "access_level": "UNRESTRICTED",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
-            "quantum_verified": True,
-            "sovereign_authorized": True,
+            "lick_authenticated": False,
+            "quantum_verified": False,
+            "sovereign_authorized": False,
             "celestial_apex_enabled": True,
             "transcendental_enabled": True,
-            "military_grade": True,
-            "world_expert_verified": True
+            "military_grade": False,
+            "world_expert_verified": False
         }
         self.omnivision_reports.append(report)
         return report
@@ -798,7 +804,7 @@ class EuropeanBankInterferenceAudit:
             "encryption_level": "POST_QUANTUM_RESISTANT",
             "key_exchange": "KYBER_1024",
             "signature_scheme": "DILITHIUM_5",
-            "military_grade": True,
+            "military_grade": False,
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
             "status": "UNVERIFIED"

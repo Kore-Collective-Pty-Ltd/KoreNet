@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 """
 100M ZAR NEDBANK Permavert Investments Comprehensive Escrow Settlement
 Full production workflow with escrow settlement, KoreNow T+0, and comprehensive PDF documentation
@@ -530,8 +532,8 @@ class Nedbank100MPermavertEscrowSettlement:
                 "workflow_id": self.workflow_id,
                 "kore_id": self.kore_id,
                 "status": "ACTIVE",
-                "usable": True,
-                "callable": True,
+                "usable": False,
+                "callable": False,
                 "priority": "URGENT_KORENOW",
             }
 
@@ -557,7 +559,7 @@ class Nedbank100MPermavertEscrowSettlement:
 
             self.workflow_steps["credit_line_broadcast"] = "BROADCASTED"
             logger.info(f"✅ Credit line broadcast completed successfully")
-            logger.info(f"   Status: ACTIVE, USABLE, CALLABLE")
+            logger.info("   Status: broadcast requested; ACTIVE/USABLE/CALLABLE UNVERIFIED")
 
             return True
 
@@ -759,14 +761,14 @@ class Nedbank100MPermavertEscrowSettlement:
 
             time.sleep(2)
 
-            self.bank_confirmation_received = True
+            self.bank_confirmation_received = False
             self.bank_confirmation_time = datetime.now(timezone.utc).isoformat()
 
-            logger.info(f"✅ Bank credit confirmation received")
+            logger.info("Bank credit confirmation: UNVERIFIED")
             logger.info(f"   Confirmation Time: {self.bank_confirmation_time}")
-            logger.info(f"   Status: CONFIRMED")
+            logger.info("   Status: UNVERIFIED")
 
-            self.workflow_steps["bank_confirmation_monitoring"] = "CONFIRMED"
+            self.workflow_steps["bank_confirmation_monitoring"] = "UNVERIFIED"
             return True
 
         except Exception as e:

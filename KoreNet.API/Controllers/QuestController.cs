@@ -4,9 +4,10 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -17,14 +18,16 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<QuestController> _logger;
-
+        private readonly Quest.Module.Services.IQuestService _questService;
         public QuestController(ILogger<QuestController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            Quest.Module.Services.IQuestService questService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
             _logger = logger;
+            _questService = questService;
         }
         /// <summary>
         /// Create Quest.
@@ -36,17 +39,32 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("create")]
-        public async Task<IActionResult> CreateQuest([FromBody] QuestCreateRequest request)
+        public async Task<IActionResult> CreateQuest([FromBody] QuestCreateRequest request, CancellationToken ct = default)
         {
-            // Truthful blocked: no quest orchestration service is wired into this API surface; the previous stub fabricated quest lifecycle states.
-            return StatusCode(501, new
+            // W25: real dispatch through Quest.Module IQuestService → Fabric
+            // Data API quest lifecycle.
+            if (string.IsNullOrWhiteSpace(request.Name))
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Quest creation is not implemented on this surface.",
-                missingDependency = "Quest orchestration service (services/quest-console / quest-dashboard)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                return BadRequest(new { success = false, error = "name is required", service = "Quest" });
+            }
+            try
+            {
+                var result = await _questService.CreateQuestAsync(
+                    new Quest.Module.Services.CreateQuestRequest(
+                        request.Name,
+                        request.Description ?? string.Empty,
+                        string.IsNullOrWhiteSpace(request.QuestType) ? "STANDARD" : request.QuestType), ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", error = result.ErrorMessage, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, quest = result, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Quest service failure on create");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Quest service unavailable", service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Get Quest.
@@ -58,17 +76,22 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("{questId}")]
-        public async Task<IActionResult> GetQuest(string questId)
+        public async Task<IActionResult> GetQuest(string questId, CancellationToken ct = default)
         {
-            // Truthful blocked: no quest orchestration service is wired into this API surface; the previous stub fabricated quest lifecycle states.
-            return StatusCode(501, new
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Quest status lookup is not implemented on this surface.",
-                missingDependency = "Quest orchestration service (services/quest-console / quest-dashboard)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var result = await _questService.GetQuestAsync(questId, ct);
+                if (!result.Success)
+                {
+                    return StatusCode(404, new { success = false, status = "NOT_FOUND", questId, error = result.ErrorMessage, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, quest = result, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Quest service failure on get {QuestId}", questId);
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Quest service unavailable", service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Advance Quest.
@@ -80,17 +103,35 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{questId}/advance")]
-        public async Task<IActionResult> AdvanceQuest(string questId)
+        public async Task<IActionResult> AdvanceQuest(string questId, [FromQuery] string? userId = null, [FromQuery] double? progress = null, [FromQuery] string? status = null, CancellationToken ct = default)
         {
-            // Truthful blocked: no quest orchestration service is wired into this API surface; the previous stub fabricated quest lifecycle states.
-            return StatusCode(501, new
+            // W25: advancement maps to UpdateQuestProgressAsync (or StartQuestAsync
+            // when no progress payload is supplied).
+            var uid = userId ?? User?.Identity?.Name ?? "UNAUTHENTICATED";
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Quest advancement is not implemented on this surface.",
-                missingDependency = "Quest orchestration service (services/quest-console / quest-dashboard)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                Quest.Module.Services.QuestResult result;
+                if (progress.HasValue || !string.IsNullOrWhiteSpace(status))
+                {
+                    var prog = await _questService.UpdateQuestProgressAsync(questId, uid,
+                        new Quest.Module.Services.UpdateProgressRequest(progress ?? 0, status, null), ct);
+                    result = new Quest.Module.Services.QuestResult { Success = prog.Success, QuestId = prog.QuestId, Status = prog.Status, ErrorMessage = prog.ErrorMessage };
+                }
+                else
+                {
+                    result = await _questService.StartQuestAsync(questId, uid, ct);
+                }
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", questId, error = result.ErrorMessage, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, quest = result, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Quest service failure on advance {QuestId}", questId);
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Quest service unavailable", service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Complete Quest.
@@ -102,17 +143,23 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("{questId}/complete")]
-        public async Task<IActionResult> CompleteQuest(string questId)
+        public async Task<IActionResult> CompleteQuest(string questId, [FromQuery] string? userId = null, CancellationToken ct = default)
         {
-            // Truthful blocked: no quest orchestration service is wired into this API surface; the previous stub fabricated quest lifecycle states.
-            return StatusCode(501, new
+            var uid = userId ?? User?.Identity?.Name ?? "UNAUTHENTICATED";
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "Quest completion is not implemented on this surface.",
-                missingDependency = "Quest orchestration service (services/quest-console / quest-dashboard)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var result = await _questService.CompleteQuestAsync(questId, uid, ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", questId, error = result.ErrorMessage, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, quest = result, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Quest service failure on complete {QuestId}", questId);
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Quest service unavailable", service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// List Active Quests.
@@ -123,9 +170,24 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("active")]
-        public async Task<IActionResult> ListActiveQuests([FromQuery] int limit = 50)
+        public async Task<IActionResult> ListActiveQuests([FromQuery] int limit = 50, [FromQuery] string? userId = null, CancellationToken ct = default)
         {
-            return Ok(new { success = true, quests = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
+            var uid = userId ?? User?.Identity?.Name ?? "UNAUTHENTICATED";
+            try
+            {
+                var result = await _questService.GetActiveQuestsAsync(uid, ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", error = result.ErrorMessage, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                var quests = result.Quests.Take(Math.Clamp(limit, 1, 500)).ToList();
+                return Ok(new { success = true, quests, totalCount = quests.Count, userId = uid, service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Quest service failure on active list");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "Quest service unavailable", service = "Quest", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Health.
@@ -159,7 +221,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Quest", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Quest");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -250,6 +312,11 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
-    public class QuestCreateRequest { public string Name { get; set; } = string.Empty; public string? QuestType { get; set; } public string[]? Steps { get; set; } }
+    public class QuestCreateRequest
+    {
+        public string Name { get; set; } = string.Empty;
+        public string? QuestType { get; set; }
+        public string? Description { get; set; }
+        public string[]? Steps { get; set; }
+    }
 }

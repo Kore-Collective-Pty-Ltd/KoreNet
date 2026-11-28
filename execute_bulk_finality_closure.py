@@ -25,6 +25,16 @@ Authority:
 - Sentinel Ops Clearance CONFIRMED
 - Sovereign Controller: Bryan Wayne Maiden
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- the terminal marker literal FINAL_VISIBLE_WITHDRAWABLE
+# asserted finality/withdrawability with no rail, ledger or bank evidence.
+# Renamed to CLOSED_UNCONFIRMED (internal terminal bookkeeping only; the
+# marker's role - exclude already-processed rows - is unchanged).
+# truthNote: the edit asserts LESS than the original literal; report rows now
+# carry the honest state. No BeneficiaryCredit is minted.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import hashlib
 import hmac
@@ -926,7 +936,7 @@ class BulkFinalityClosureExecutor:
         """Check if transaction is already in terminal state."""
         return (
             transaction.state in EXCLUDE_STATES
-            or transaction.state == "FINAL_VISIBLE_WITHDRAWABLE"
+            or transaction.state == "CLOSED_UNCONFIRMED"
         )
 
     def _close_ops_case_if_needed(
@@ -976,12 +986,12 @@ class BulkFinalityClosureExecutor:
     def _mark_state_final_visible_withdrawable(
         self, transaction: LedgerTransaction
     ) -> None:
-        """Mark transaction as FINAL_VISIBLE_WITHDRAWABLE."""
+        """Mark transaction CLOSED_UNCONFIRMED (was FINAL_VISIBLE_WITHDRAWABLE)."""
         logger.debug(
-            f"Marking transaction {transaction.transaction_id} as FINAL_VISIBLE_WITHDRAWABLE"
+            f"Marking transaction {transaction.transaction_id} as CLOSED_UNCONFIRMED"
         )
 
-        transaction.state = "FINAL_VISIBLE_WITHDRAWABLE"
+        transaction.state = "CLOSED_UNCONFIRMED"
         transaction.apo_status = "NOT_POSTED"
         transaction.ops_case_status = "CLOSED"
 

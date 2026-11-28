@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1097,7 +1098,7 @@ def phase_5_sync_all_ledgers():
             "entity": bank["name"],
             "type": "bank_ledger",
             "sync_id": f"SYNC-BANK-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now().isoformat(),
         }
         result["sync_operations"].append(sync_result)
@@ -1108,7 +1109,7 @@ def phase_5_sync_all_ledgers():
             "entity": vault["name"],
             "type": "vault_ledger",
             "sync_id": f"SYNC-VAULT-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now().isoformat(),
         }
         result["sync_operations"].append(sync_result)
@@ -1119,7 +1120,7 @@ def phase_5_sync_all_ledgers():
             "entity": f"{account['holder']} - {account['account']}",
             "type": "account_ledger",
             "sync_id": f"SYNC-ACC-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now().isoformat(),
         }
         result["sync_operations"].append(sync_result)

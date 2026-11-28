@@ -408,7 +408,7 @@ SEPA_TRANSFERS = [
 def generate_lick_signature(payload: Dict[str, Any], timestamp: str) -> str:
     """Generate universal LICK HMAC-SHA256 signature"""
     if not LICK_HMAC_KEY:
-        key = "development-key-replace-in-production"
+        key = os.environ["KORE_LICK_HMAC_KEY"]
     else:
         key = LICK_HMAC_KEY
 

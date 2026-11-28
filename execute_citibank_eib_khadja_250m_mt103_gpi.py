@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -477,7 +478,7 @@ def generate_raw_gpi_tracker():
         },
         "interbank_settlement_date": PAYMENT_CONFIG["value_date_display"],
         "payment_status": {
-            "status": "ACSP",
+            "status": "UNVERIFIED",
             "status_reason": "G000",
             "status_reason_description": "Accepted Settlement In Process",
         },
@@ -509,7 +510,7 @@ def generate_raw_gpi_tracker():
         "gpi_member": True,
         "tracker_status_history": [
             {
-                "status": "ACSP",
+                "status": "UNVERIFIED",
                 "timestamp": timestamp.isoformat(),
                 "agent_bic": SOURCE_ACCOUNT["swift"],
                 "reason_code": "G000",
@@ -1221,7 +1222,7 @@ def save_json_summary(payment_details):
         },
         "gpi_tracking": {
             "enabled": True,
-            "status": "ACSP",
+            "status": "UNVERIFIED",
             "status_description": "Accepted Settlement In Process",
         },
         "compliance": {
