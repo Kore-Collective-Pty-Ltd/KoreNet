@@ -7,7 +7,7 @@
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
   "capturedAtUtc": "2026-11-11",
-  "source": "live kubectl inventory â€” 3 bank-* namespaces on aks-korenet-banks-southeastasia (per-bank <bank>-agent-node, no edge trios); bank-modbddh added 2026-11-10 after Modhumoti OBU onboarding (modhumoti-agent-node on fleet tag 1.1.7, KORENET_BANK_BIC=MODHBDDH, subscription modhumoti-ledger-sync); BDO/Metrobank normalized to 1.1.7 on 2026-11-11 to close pre-filter bankId misattribution window; RTN global desks 2026-11-25 (RB-RTN-GLOBAL-DESKS-001): new bank-agent-node desk namespaces added — no korenet-edge trios",
+  "source": "live kubectl inventory â€” 3 bank-* namespaces on aks-korenet-banks-southeastasia (per-bank <bank>-agent-node, no edge trios); bank-modhbddh added 2026-11-10 after Modhumoti OBU onboarding (modhumoti-agent-node on fleet tag 1.1.7, KORENET_BANK_BIC=MODHBDDH, subscription modhumoti-ledger-sync); BDO/Metrobank normalized to 1.1.7 on 2026-11-11 to close pre-filter bankId misattribution window; RTN global desks 2026-11-25 (RB-RTN-GLOBAL-DESKS-001): new bank-agent-node desk namespaces added — no korenet-edge trios",
   "edgeNamespaces": [],
   "edgeAbsentNamespaces": [
    "bank-bblbbddh",
@@ -16,7 +16,7 @@
    "bank-dmadmvmv",
    "bank-ibklinbb",
    "bank-mbtcphmm",
-   "bank-modbddh"
+   "bank-modhbddh"
   ],
   "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
   "provenanceField": "Baseline is documentation only â€” ignored by the deserializer; never asserted by DesiredStateComparator"
@@ -64,7 +64,7 @@
   {
    "Name": "modhumoti-agent-node",
    "Kind": "Deployment",
-   "Namespace": "bank-modbddh",
+   "Namespace": "bank-modhbddh",
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
@@ -78,7 +78,7 @@
     "role": "bank-agent-node",
     "baselineSource": "live-inventory-2026-11-11; onboarded 2026-11-10 under RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001 (MODHUMOTI/MODHBDDH, shadow mode â€” vault 0 balance, ledger sync/STP/escrow off)",
     "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
-    "note": "NOTE (W6-DESK-RECON): BIC is consistent - registry and onboarding record MODHBDDH (RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001); namespace slug 'bank-modbddh' is a live-verified typo (missing H) - renaming the live namespace is an owner action, not a registry fix"
+    "note": "NOTE (W6-DESK-RECON): BIC is consistent - registry and onboarding record MODHBDDH (RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001); namespace slug was 'bank-modbddh' (missing H) - RENAMED live to bank-modhbddh 2026-11-27 per owner instruction; deployment+secret recreated, old ns deleted"
    }
   },
   {
@@ -181,7 +181,7 @@
   {
    "atUtc": "2026-11-25T23:59:00Z",
    "by": "Devin-RTN-global-desks",
-   "change": "TRN global desks wave-3 2026-11-25: BIC-conflict discovery — modhumoti-agent-node already live at bank-modbddh (env BIC MODHBDDH matches registry; namespace name legacy); registry-BIC duplicate deployed then retired pending owner decision; no component changes"
+   "change": "TRN global desks wave-3 2026-11-25: BIC-conflict discovery — modhumoti-agent-node already live at bank-modhbddh (env BIC MODHBDDH matches registry; namespace name legacy); registry-BIC duplicate deployed then retired pending owner decision; no component changes"
   }
  ]
 }

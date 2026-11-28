@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -692,7 +693,7 @@ END OF MT103 SWIFT MESSAGE
             "originator": self.originator,
             "beneficiary": self.beneficiary,
             "transfer_type": "SWIFT_WIRE_MT103",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "settlement": "UNCONFIRMED_NOT_EVIDENCED",
             "documents_generated": [
                 f"1.5m_hamilton_reserve_mt103_swift_blackscreen_{timestamp_str}.txt"

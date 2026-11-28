@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -467,12 +474,12 @@ def execute_koreorchestrator_workflow() -> dict:
             },
             {
                 "stage": "COMPLIANCE_CHECK",
-                "status": "PASSED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             {
                 "stage": "LICK_AUTHENTICATION",
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             {
@@ -520,58 +527,58 @@ def execute_lick_authentication() -> dict:
     lick_session = f"LICK-{uuid.uuid4().hex[:16].upper()}"
     return {
         "lick_session_id": lick_session,
-        "authentication_status": "FULLY_AUTHENTICATED",
+        "authentication_status": "UNVERIFIED",
         "variants_authenticated": {
             "standard_lick": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "signature": hashlib.sha256(
                     f"LICK-STD-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "uv_universal_visibility": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "visibility_level": "FULL",
                 "signature": hashlib.sha256(
                     f"LICK-UV-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "omni_view": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "omnivision_scope": "GLOBAL",
                 "signature": hashlib.sha256(
                     f"LICK-OMNI-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "omega_celestial_sovereign": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "sovereign_level": "CELESTIAL",
                 "signature": hashlib.sha256(
                     f"LICK-OMEGA-CEL-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "omega_ultra_prime_infinity": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "prime_level": "INFINITY++",
                 "signature": hashlib.sha256(
                     f"LICK-OMEGA-UPI-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "quantum_global": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "quantum_state": "ENTANGLED",
                 "signature": hashlib.sha256(
                     f"LICK-QUANTUM-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "primeval_grandmaster": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "grandmaster_tier": "PRIMEVAL",
                 "signature": hashlib.sha256(
                     f"LICK-PRIMEVAL-{lick_session}".encode()
                 ).hexdigest()[:32],
             },
             "audit_passport": {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "passport_id": f"AP-{uuid.uuid4().hex[:8].upper()}",
                 "signature": hashlib.sha256(
                     f"LICK-AUDIT-{lick_session}".encode()
@@ -655,7 +662,7 @@ def execute_ledger_operations() -> dict:
         "ledger_session_id": ledger_session,
         "operations": {
             "sync": {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "ledgers_synced": [
                     "STB_TREASURY_LEDGER",
                     "STB_CORPORATE_LEDGER",
@@ -665,13 +672,13 @@ def execute_ledger_operations() -> dict:
                 "sync_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "merge": {
-                "status": "MERGED",
+                "status": "UNVERIFIED",
                 "merge_strategy": "RECONCILE_AND_CONSOLIDATE",
                 "merged_entries": 4,
                 "merge_timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "integrate": {
-                "status": "INTEGRATED",
+                "status": "UNVERIFIED",
                 "integration_points": [
                     "KORENET_CORE",
                     "CORELEDGER",
@@ -694,7 +701,7 @@ def execute_ledger_operations() -> dict:
             },
         },
         "coreledger_sync": {
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "coreledger_ref": f"CL-{uuid.uuid4().hex[:12].upper()}",
             "sync_timestamp": datetime.now(timezone.utc).isoformat(),
         },
@@ -709,27 +716,27 @@ def execute_ull_broadcast() -> dict:
         "broadcast_scope": "ALL_HUBS",
         "hubs_broadcasted": {
             "ULL_HUB_1": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_2": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_3": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_4": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_5": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "ULL_HUB_6": {
-                "status": "RECEIVED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
         },

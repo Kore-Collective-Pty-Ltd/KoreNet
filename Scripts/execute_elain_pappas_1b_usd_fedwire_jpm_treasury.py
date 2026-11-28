@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
@@ -272,15 +276,15 @@ def execute_fedwire_transfer() -> FedwireTransferResult:
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/INV/DISBURSEMENT",
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "enablePostSettlementMonitoring": True,
         "monitoringDuration": 24,  # hours
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
         },
     }
 

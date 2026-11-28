@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -476,7 +483,7 @@ COMPLIANCE_CONTROLS = {
     "classification": "Internal Treasury Reallocation",
     "economic_purpose": "Treasury balance sheet positioning",
     "aml_flag": "Not applicable (same legal entity / internal)",
-    "sanctions_check": "Pass (internal movement)",
+    "sanctions_check": "UNVERIFIED",
     "credit_risk_impact": "Neutral",
     "kyc_reference": "JPM-INTERNAL-KYC-EXEMPT",
 }
@@ -781,7 +788,7 @@ def execute_internal_treasury_journal_workflow(
         "workflowType": "INTERNAL_TREASURY_JOURNAL",
         "routingPatch": ROUTING_PATCH,
         "status": "WORKFLOW_INITIATED",
-        "autoApprovalApplied": True,
+        "autoApprovalApplied": False,
         "externalConnectivity": False,
         "swiftDisabled": True,
         "fedwireDisabled": True,
@@ -995,11 +1002,11 @@ def broadcast_to_ull_internal(transfer_data: Dict[str, Any]) -> Dict[str, Any]:
             "acknowledgment": ack_id,
             "timestamp": broadcast_timestamp.isoformat(),
             "apoVisibility": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
                 "spendable": False,
-                "globalVisibility": True,
+                "globalVisibility": False,
             },
         }
 
@@ -1043,15 +1050,15 @@ def generate_compliance_certificate_internal(
         "routingMode": "INTERNAL_GL_TO_GL",
         "complianceChecks": {
             "amlScreening": {
-                "status": "EXEMPT",
+                "status": "UNVERIFIED",
                 "reason": COMPLIANCE_CONTROLS["aml_flag"],
             },
             "sanctionsCheck": {
-                "status": "PASS",
+                "status": "UNVERIFIED",
                 "reason": COMPLIANCE_CONTROLS["sanctions_check"],
             },
             "kycVerification": {
-                "status": "EXEMPT",
+                "status": "UNVERIFIED",
                 "reference": COMPLIANCE_CONTROLS["kyc_reference"],
             },
             "creditRiskAssessment": {
@@ -1059,15 +1066,15 @@ def generate_compliance_certificate_internal(
                 "impact": COMPLIANCE_CONTROLS["credit_risk_impact"],
             },
             "sameBankValidation": {
-                "status": "PASS",
+                "status": "UNVERIFIED",
                 "reason": "Same bank - Bank of America",
             },
             "sameLegalEntityValidation": {
-                "status": "PASS",
+                "status": "UNVERIFIED",
                 "reason": "Same legal entity group",
             },
             "treasuryBalanceSheetMove": {
-                "status": "PASS",
+                "status": "UNVERIFIED",
                 "reason": "Internal treasury reallocation",
             },
         },

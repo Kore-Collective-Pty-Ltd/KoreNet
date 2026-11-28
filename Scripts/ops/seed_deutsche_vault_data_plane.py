@@ -30,7 +30,7 @@ CORRELATION_ID = "SOV-SEED-DEUTSCHE-VAULT-20260521"
 
 DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
 DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")
-DB_USER = os.getenv("KORENET_PG_USER", "bryanadmin")
+DB_USER = os.getenv("KORENET_PG_USER")
 DB_PASS = os.getenv("KORENET_PG_PASS", "")
 DB_PORT = int(os.getenv("KORENET_PG_PORT", "5432"))
 
@@ -93,6 +93,8 @@ DEUTSCHE_VAULTS = [
 def seed(dry_run: bool = False) -> dict:
     if not DB_PASS and not dry_run:
         raise SystemExit("KORENET_PG_PASS not set")
+    if not DB_USER and not dry_run:
+        raise SystemExit("KORENET_PG_USER not set (W26 — no hardcoded fallback)")
 
     now = datetime.now(timezone.utc)
     results = {"correlationId": CORRELATION_ID, "vaults": [], "dry_run": dry_run}

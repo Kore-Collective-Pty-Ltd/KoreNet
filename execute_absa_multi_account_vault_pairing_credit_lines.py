@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 ABSA Multi-Account Vault Pairing and Credit Line Initialization
 ================================================================
@@ -677,7 +678,7 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     {
                         "system": system_name,
                         "code": system_code,
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
@@ -687,7 +688,7 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                     {
                         "system": system_name,
                         "code": system_code,
-                        "status": "SYNCED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
@@ -741,7 +742,7 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                 broadcast_result["systems_notified"].append(
                     {
                         "system": system,
-                        "status": "NOTIFIED",
+                        "status": "NOT_EVIDENCED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )
@@ -750,7 +751,7 @@ class ABSAMultiAccountVaultPairingOrchestrator:
                 broadcast_result["systems_notified"].append(
                     {
                         "system": system,
-                        "status": "NOTIFIED",
+                        "status": "NOT_EVIDENCED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
                 )

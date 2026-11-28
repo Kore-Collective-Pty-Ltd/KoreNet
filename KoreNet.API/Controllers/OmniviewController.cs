@@ -4,7 +4,6 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using global::Common.Fabric.Services;
 using System.Text.Json;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -21,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly IUniversalLickService _lickService;
         private readonly ILogger<OmniviewController> _logger;
         private readonly IUniversalVisibilityService _visibilityService;
-
         public OmniviewController(
             IOmniviewVisibilityService omniviewService,
             IUniversalLickService lickService,
@@ -41,7 +39,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetDashboard(CancellationToken ct)
         {
             _logger.LogInformation("OmniView dashboard requested");
-            
             var dashboard = await _omniviewService.GetOmniviewDashboardAsync(ct);
             return Ok(dashboard);
         }
@@ -60,15 +57,12 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "OmniView report requested. Mode: {Mode}, CorrelationId: {CorrelationId}, LICK Auth: {HasLick}",
                 request.Mode, request.CorrelationId, !string.IsNullOrEmpty(lickSignature));
-
             // Set requester from authenticated user if not provided
             if (string.IsNullOrEmpty(request.RequestedBy))
             {
                 request.RequestedBy = User.Identity?.Name ?? "anonymous";
             }
-
             OmniviewReport report;
-
             if (!string.IsNullOrEmpty(lickSignature) && !string.IsNullOrEmpty(lickTimestamp))
             {
                 // LICK-authenticated request
@@ -80,7 +74,6 @@ namespace KoreNet.API.Controllers
                 // Standard authenticated request
                 report = await _omniviewService.GetOmniviewAsync(request, ct);
             }
-
             return Ok(report);
         }
         /// <summary>
@@ -94,12 +87,10 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             _logger.LogInformation("OmniView transaction trace requested: {TransactionId}", transactionId);
-
             if (string.IsNullOrEmpty(transactionId))
             {
                 return BadRequest("Transaction ID is required");
             }
-
             var trace = await _omniviewService.TraceTransactionOmniviewAsync(transactionId, ct);
             return Ok(trace);
         }
@@ -114,12 +105,10 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             _logger.LogInformation("OmniView APO visibility requested for vault: {VaultId}", vaultId);
-
             if (string.IsNullOrEmpty(vaultId))
             {
                 return BadRequest("Vault ID is required");
             }
-
             var apoVisibility = await _omniviewService.GetApoVisibilityAsync(vaultId, ct);
             return Ok(apoVisibility);
         }
@@ -131,7 +120,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GetLickStatus(CancellationToken ct)
         {
             _logger.LogInformation("OmniView LICK status requested");
-
             var lickStatus = await _omniviewService.GetLickStatusAsync(ct);
             return Ok(lickStatus);
         }
@@ -148,20 +136,16 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "OmniView export requested. Format: {Format}",
                 exportRequest.Format);
-
             if (string.IsNullOrEmpty(exportRequest.Format))
             {
                 return BadRequest("Export format is required (JSON or CSV)");
             }
-
             // First get the report
             var report = await _omniviewService.GetOmniviewAsync(exportRequest.Request, ct);
-
             // Then export it
             var outputPath = Path.GetTempPath();
             var filePath = await _omniviewService.ExportOmniviewReportAsync(
                 report, exportRequest.Format, outputPath, ct);
-
             return Ok(new OmniviewExportResponse
             {
                 Success = true,
@@ -182,21 +166,17 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             _logger.LogInformation("OmniView LICK signature generation requested");
-
             if (string.IsNullOrEmpty(signRequest.Payload))
             {
                 return BadRequest("Payload is required for LICK signature generation");
             }
-
             var signerId = User.Identity?.Name ?? signRequest.SignerId;
             if (string.IsNullOrEmpty(signerId))
             {
                 return BadRequest("Signer ID is required");
             }
-
             var result = await _lickService.GenerateLickSignatureAsync(
                 signRequest.Payload, signerId, ct);
-
             return Ok(result);
         }
         /// <summary>
@@ -210,17 +190,14 @@ namespace KoreNet.API.Controllers
             CancellationToken ct)
         {
             _logger.LogInformation("OmniView LICK signature validation requested");
-
             if (string.IsNullOrEmpty(validateRequest.Payload) || 
                 string.IsNullOrEmpty(validateRequest.Signature) ||
                 string.IsNullOrEmpty(validateRequest.SignerId))
             {
                 return BadRequest("Payload, signature, and signer ID are required for validation");
             }
-
             var result = await _lickService.ValidateLickSignatureAsync(
                 validateRequest.Payload, validateRequest.Signature, validateRequest.SignerId, ct);
-
             return Ok(result);
         }
         /// <summary>
@@ -344,18 +321,14 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Omniview", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Omniview");
 }
-
     #region Request/Response Models
-
     public class OmniviewExportRequest
     {
         public OmniviewRequest Request { get; set; } = new();
         public string Format { get; set; } = "JSON";
     }
-
     public class OmniviewExportResponse
     {
         public bool Success { get; set; }
@@ -364,13 +337,11 @@ namespace KoreNet.API.Controllers
         public string ReportId { get; set; } = string.Empty;
         public DateTime GeneratedAt { get; set; }
     }
-
     public class OmniviewLickSignRequest
     {
         public string Payload { get; set; } = string.Empty;
         public string? SignerId { get; set; }
     }
-
     public class OmniviewLickValidateRequest
     {
         public string Payload { get; set; } = string.Empty;

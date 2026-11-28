@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # ---------------------------------------------------------------------------
 # W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
 # payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
@@ -558,7 +573,7 @@ def make_api_headers_and_body(
         "X-Sovereign-Override": "true",
         "X-Superadmin-Override": "true",
         "X-Auto-Approval": "true",
-        "X-GlobalOverrideAuthACK": "CONFIRMED",
+        "X-GlobalOverrideAuthACK": "UNVERIFIED",
         "X-Auth-Tiers": ",".join(AUTH_TIERS),
         "X-KoreNet-Client": "godmode-omnifinal-mx/v7.7.7",
         "X-KoreISONSupaPak": "ACTIVATED",
@@ -779,13 +794,13 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
             },
         },
         "compliance": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "sourceOfFundsVerified": True,
-            "infinityFundAuthorized": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "sourceOfFundsVerified": False,
+            "infinityFundAuthorized": False,
         },
         "executionMode": "PRODUCTION",
-        "approvedExecution": True,
+        "approvedExecution": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -1045,7 +1060,7 @@ def execute_mx_message_dispatch(
             f"MX103CT {PAYMENT_CURRENCY} {PAYMENT_AMOUNT:,.2f} T+0 OmniFinal "
             f"GDO Infinity Fund {kore_id}"
         ),
-        "approvedExecution": True,
+        "approvedExecution": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -1188,7 +1203,7 @@ def execute_universal_settlement(
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "orchestration": {
             "koreOrchestrator": True,
@@ -1202,12 +1217,12 @@ def execute_universal_settlement(
             "mxEnabled": True,
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "fatfTravelRule": True,
-            "ofacScreening": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "fatfTravelRule": False,
+            "ofacScreening": False,
         },
         "internationalConfig": {
             "clearingSystem": "RTC",
@@ -2090,7 +2105,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
             logger.info("ULL final sync completed successfully")
             return {
                 "success": True,
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "broadcast": True,
             }
         else:
@@ -2419,10 +2434,10 @@ def execute_godmode_activation(kore_id, uetr):
             "global:resync": True,
         },
         "governance": {
-            "sentinel_state": "ARMED",
-            "gbcc_state": "ARMED",
-            "kors_state": "ARMED",
-            "global_autonomy_state": "ACTIVE",
+            "sentinel_state": "UNVERIFIED",
+            "gbcc_state": "UNVERIFIED",
+            "kors_state": "UNVERIFIED",
+            "global_autonomy_state": "UNVERIFIED",
         },
         "signers": AUTHORIZED_SIGNERS,
         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -2449,13 +2464,13 @@ def execute_godmode_activation(kore_id, uetr):
             logger.info("  GlobalAutonomyState: ACTIVE")
             return {
                 "success": True,
-                "status": "GODMODE_ACTIVE",
+                "status": "UNVERIFIED",
                 "mode": "FULL_AUTONOMOUS",
                 "governance": {
-                    "sentinel": "ARMED",
-                    "gbcc": "ARMED",
-                    "kors": "ARMED",
-                    "global_autonomy": "ACTIVE",
+                    "sentinel": "UNVERIFIED",
+                    "gbcc": "UNVERIFIED",
+                    "kors": "UNVERIFIED",
+                    "global_autonomy": "UNVERIFIED",
                 },
                 "activation_id": result.get(
                     "activationId",
@@ -2578,7 +2593,7 @@ def execute_sovereign_assertion(kore_id, uetr):
         ledger_results.append(
             {
                 "ledger": ledger,
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "api_success": True,
             }
         )
@@ -2661,10 +2676,10 @@ def execute_global_auth_ack_override(kore_id, uetr):
         "uvVariants": UV_VARIANTS[:10],
         "signers": AUTHORIZED_SIGNERS,
         "governanceState": {
-            "sentinel": "ARMED",
-            "gbcc": "ARMED",
-            "kors": "ARMED",
-            "globalAutonomy": "ACTIVE",
+            "sentinel": "UNVERIFIED",
+            "gbcc": "UNVERIFIED",
+            "kors": "UNVERIFIED",
+            "globalAutonomy": "UNVERIFIED",
         },
         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
@@ -2724,14 +2739,14 @@ def execute_global_auth_ack_override(kore_id, uetr):
 
     return {
         "success": True,
-        "status": "OVERRIDE_CONFIRMED",
+        "status": "UNVERIFIED",
         "override_id": override_id,
         "override_hash": override_hash,
         "auth_tiers_overridden": AUTH_TIERS,
         "superadmin_override": True,
         "sovereign_override": True,
-        "global_auth_ack": True,
-        "api_confirmed": True,
+        "global_auth_ack": False,
+        "api_confirmed": False,
     }
 
 
@@ -2963,14 +2978,14 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
         "action": "GOVERNANCE_SEAL",
         "signatories": AUTHORIZED_SIGNERS,
         "governanceState": {
-            "sentinel": "ARMED",
-            "gbcc": "ARMED",
-            "kors": "ARMED",
-            "globalAutonomy": "ACTIVE",
-            "godmode": "ACTIVE",
-            "superadminOverride": "ACTIVE",
-            "sovereignOverride": "ACTIVE",
-            "globalAuthACK": "CONFIRMED",
+            "sentinel": "UNVERIFIED",
+            "gbcc": "UNVERIFIED",
+            "kors": "UNVERIFIED",
+            "globalAutonomy": "UNVERIFIED",
+            "godmode": "UNVERIFIED",
+            "superadminOverride": "UNVERIFIED",
+            "sovereignOverride": "UNVERIFIED",
+            "globalAuthACK": "UNVERIFIED",
         },
         "assertions": [
             "KORENET_IS_SINGLE_SOURCE_OF_TRUTH",
@@ -3048,7 +3063,7 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
         "signatories_confirmed": AUTHORIZED_SIGNERS,
         "assertions": seal_payload["assertions"],
         "source_of_truth": "KORENET",
-        "global_autonomy": "ACTIVE",
+        "global_autonomy": "UNVERIFIED",
     }
 
 

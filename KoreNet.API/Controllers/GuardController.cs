@@ -8,7 +8,6 @@ using Fabric.Data.Data;
 using Fabric.Data.Entities;
 using Microsoft.EntityFrameworkCore;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -20,7 +19,6 @@ namespace KoreNet.API.Controllers
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly FabricDbContext _dbContext;
-
         public GuardController(FabricDbContext dbContext,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -45,12 +43,10 @@ namespace KoreNet.API.Controllers
             {
                 var transaction = await _dbContext.SettlementTransactions
                     .FirstOrDefaultAsync(t => t.Id.ToString() == request.TransactionId);
-
                 if (transaction == null)
                 {
                     return NotFound(new { error = "Transaction not found" });
                 }
-
                 if (transaction.Metadata == null)
                 {
                     transaction.Metadata = System.Text.Json.JsonSerializer.Serialize(new
@@ -71,9 +67,7 @@ namespace KoreNet.API.Controllers
                     metadata["audit_entry"] = request.AuditEntry;
                     transaction.Metadata = System.Text.Json.JsonSerializer.Serialize(metadata);
                 }
-
                 await _dbContext.SaveChangesAsync();
-
                 return Ok(new
                 {
                     success = true,
@@ -103,12 +97,10 @@ namespace KoreNet.API.Controllers
             {
                 var transaction = await _dbContext.SettlementTransactions
                     .FirstOrDefaultAsync(t => t.Id.ToString() == request.TransactionId);
-
                 if (transaction == null)
                 {
                     return NotFound(new { error = "Transaction not found" });
                 }
-
                 if (transaction.Metadata == null)
                 {
                     transaction.Metadata = System.Text.Json.JsonSerializer.Serialize(new
@@ -127,9 +119,7 @@ namespace KoreNet.API.Controllers
                     metadata["guard_block_timestamp"] = DateTime.UtcNow.ToString("O");
                     transaction.Metadata = System.Text.Json.JsonSerializer.Serialize(metadata);
                 }
-
                 await _dbContext.SaveChangesAsync();
-
                 return Ok(new
                 {
                     success = true,
@@ -158,14 +148,11 @@ namespace KoreNet.API.Controllers
             {
                 var transaction = await _dbContext.SettlementTransactions
                     .FirstOrDefaultAsync(t => t.Id.ToString() == transactionId);
-
                 if (transaction == null)
                 {
                     return NotFound(new { error = "Transaction not found" });
                 }
-
                 var guardBlocked = !transaction.GlPosted && transaction.SettledAt.HasValue;
-
                 return Ok(new
                 {
                     transaction_id = transactionId,
@@ -301,10 +288,8 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Guard", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Guard");
 }
-
     public class UnblockRequest
     {
         public string TransactionId { get; set; }
@@ -312,7 +297,6 @@ namespace KoreNet.API.Controllers
         public string Reason { get; set; }
         public bool AuditEntry { get; set; }
     }
-
     public class BlockRequest
     {
         public string TransactionId { get; set; }

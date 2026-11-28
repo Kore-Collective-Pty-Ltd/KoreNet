@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 """
 Execute N V Group Pty Ltd R1M ZAR Payment
 Comprehensive LICK + UV + OmniVision Authentication
@@ -683,16 +687,16 @@ def execute_nv_group_1m_payment() -> NVGroupPaymentResult:
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/NVGROUP/1M/PAYMENT",
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "enablePostSettlementMonitoring": True,
         "monitoringDuration": 24,
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "sarbCompliance": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "sarbCompliance": False,
         },
         "domesticEftConfig": {
             "clearingSystem": "SAMOS",

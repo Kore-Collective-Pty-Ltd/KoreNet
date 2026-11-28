@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -923,7 +924,7 @@ class NavyFederalCreditLineOrchestrator:
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "visibility": "FULL_SPECTRUM",
             "apo_state": "NOT_EVIDENCED",
         }
@@ -1127,7 +1128,7 @@ class NavyFederalCreditLineOrchestrator:
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "sync_id": f"SYNC-{ledger_type}-{uuid.uuid4().hex[:8].upper()}",
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "hash": hashlib.sha256(
                 f"{ledger_type}:{self.kore_id}:{datetime.now(timezone.utc).isoformat()}".encode()

@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// OKX Exchange Integration Controller
 /// Version: 7.7.7 - Production Grade
@@ -31,7 +29,6 @@ public class OkxController : ControllerBase
     private readonly IAuditTrail _auditTrail;
     private readonly IOkxService _okxService;
     private readonly IKoreIdService _koreIdService;
-
     public OkxController(
         ILogger<OkxController> logger,
         IAuditTrail auditTrail,
@@ -47,7 +44,6 @@ public class OkxController : ControllerBase
         _okxService = okxService;
         _koreIdService = koreIdService;
     }
-
     // ──────────── Market Data ────────────
     /// <summary>Get current ticker for an instrument.</summary>
     [HttpGet("ticker/{instId}")]
@@ -65,7 +61,6 @@ public class OkxController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Account ────────────
     /// <summary>Get OKX account balances.</summary>
     [HttpGet("balance")]
@@ -82,7 +77,6 @@ public class OkxController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Trading ────────────
     /// <summary>Place a spot or derivatives order on OKX.</summary>
     [HttpPost("order")]
@@ -133,7 +127,6 @@ public class OkxController : ControllerBase
             throw;
         }
     }
-
     // ──────────── Standard KoreNet endpoints ────────────
     /// <summary>
     /// Health.
@@ -167,7 +160,7 @@ public class OkxController : ControllerBase
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "OKX", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "OKX");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -258,9 +251,7 @@ public class OkxController : ControllerBase
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
 // ──────────── Request models ────────────
-
 public class OkxPlaceOrderRequest
 {
     public string InstId { get; set; } = string.Empty;
@@ -270,7 +261,6 @@ public class OkxPlaceOrderRequest
     public decimal Sz { get; set; }
     public decimal? Px { get; set; }
 }
-
 public class OkxWithdrawalRequest
 {
     public string Ccy { get; set; } = string.Empty;

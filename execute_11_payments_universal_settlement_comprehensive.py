@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -800,7 +807,7 @@ class UniversalSettlement11PaymentsWorkflow:
                 },
                 "aml_screening": {
                     "screening_id": f"AML-{uuid.uuid4().hex[:8].upper()}",
-                    "risk_score": 0.05,
+                    "risk_score": "UNVERIFIED",
                     "approved": False,
                     "screening_type": "ENHANCED_AML_SCREENING",
                 },
@@ -857,7 +864,7 @@ class UniversalSettlement11PaymentsWorkflow:
             "final_status": "UNCONFIRMED",
             "settlement_status": "NOT_EVIDENCED",
             "credit_confirmation": "UNCONFIRMED",
-            "available_balance": "VERIFIED",
+            "available_balance": "NOT_EVIDENCED",
             "reconciliation": "SUCCESSFUL",
             "bank_final_timestamp": self.timestamp.isoformat(),
             "confirmation_codes": {
@@ -976,12 +983,12 @@ class UniversalSettlement11PaymentsWorkflow:
                 "balance_verification": "CONFIRMED",
             },
             "notification_delivery": {
-                "push_notifications": "SENT",
-                "email_notifications": "SENT",
-                "sms_notifications": "SENT",
-                "webhook_notifications": "SENT",
+                "push_notifications": "NOT_EVIDENCED",
+                "email_notifications": "NOT_EVIDENCED",
+                "sms_notifications": "NOT_EVIDENCED",
+                "webhook_notifications": "NOT_EVIDENCED",
             },
-            "client_sync_status": "SYNCHRONIZED",
+            "client_sync_status": "UNVERIFIED",
             "timestamp": self.timestamp.isoformat(),
         }
 

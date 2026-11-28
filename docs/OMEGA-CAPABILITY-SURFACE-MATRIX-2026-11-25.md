@@ -14,7 +14,7 @@ files; nothing is asserted that a file does not show.
 | Certification seeds | `src/KoreNet.AzureSql/Omega/OmegaSeedProfiles.cs` (`Build()` L173-198 = 20 hand-seeded profiles; `BuildAbif()` L201-226; `BuildCatalogue()` L246-273 = all 77 catalogue entries); consumed by `src/KoreNet.AzureSql/Omega/OmegaEvaluationRunner.cs:54-56` (`EnsureSeededAsync`) |
 | Host endpoints | `KoreNet.OmegaEngine.Host/Program.cs` (`AddOmegaCapabilities` L16, `AddOmegaSubsystems` L17; routes L234-705+) |
 | API controllers | `KoreNet.API/Controllers/` (omega-named surfaces listed per row) |
-| Node Desks / DSM manifests | `config/desired-state/*.json` + `*.yaml`; `config/usettl/member-bank-roots.json` (49 member bank nodes) |
+| Node Desks / DSM manifests | `config/desired-state/*.json` + `*.yaml`; `config/usettl/member-bank-roots.json` (75 member bank nodes) |
 | Tests | `KoreNet.OmegaEngine.Tests/` |
 
 ## Reading rules
@@ -40,7 +40,7 @@ files; nothing is asserted that a file does not show.
   `config/desired-state/cluster-akskoreneet.korenet.json:15`, namespace `default`,
   akskoreneet). No file maps an individual capability to a specific desk; the
   `cluster-*-banks.json` manifests define per-bank agent nodes and
-  `member-bank-roots.json` lists 49 member banks, but neither records a
+  `member-bank-roots.json` lists 75 member banks, but neither records a
   capability-level pairing — recorded honestly as "none identified" beyond the
   shared host where no stronger mapping exists.
 - **Test coverage** — "generic" = the all-capabilities suites in
@@ -189,7 +189,7 @@ files; nothing is asserted that a file does not show.
      (`OmegaEngineServiceCollectionExtensions.cs:186-189`) — DSM evaluation is
      served only through the `/omega/desired-state/*` routes, not through the
      capability probe registry.
-  3. `config/usettl/member-bank-roots.json` defines 49 signed-manifest member
+  3. `config/usettl/member-bank-roots.json` defines 75 signed-manifest member
      bank nodes and `config/desired-state/cluster-*-banks.json` defines
      per-bank agent-node desks, but **no file records which of the 77
      capabilities apply to which desk** — the Desks/nodes column is therefore

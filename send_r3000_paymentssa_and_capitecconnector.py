@@ -64,14 +64,24 @@ BENEFICIARY = {
     "branch":    "250655",
 }
 
-JWT_SECRET  = "t1EfIznzpsE1Vk3WzuW5sV/kOw4VtewjPm/MVgvmBwYK3RVCycPQ0g6ZrW2hK6w87cFay9A/JOoBgTdZ/OUO0g=="
-LICK_KEY    = "KoreVault-HMAC-Key-2024-Production"
+# W26 credential scrub: JWT + LICK secrets come ONLY from env / Key Vault —
+# no literals. Fail closed when unset.
+JWT_SECRET  = os.environ.get("KORENET_JWT_SECRET") or os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError("KORENET_JWT_SECRET (or JWT_SECRET) env var is required (W26)")
+LICK_KEY    = os.getenv("KORE_LICK_HMAC_KEY")
 LICK_ALTS   = [
-    "KoreVault-HMAC-Key-2024-Production",
-    "A8FspHKr4RYzXv4lTOKJzzMPVzhlT8iIuh0q9ydfhX0=",
-    "REDACTED_ROTATED_USE_KEYVAULT",
-    "kore-lick-hmac-production-key-2024",
+    k for k in (
+        os.getenv("KORE_LICK_HMAC_KEY"),
+        os.getenv("UNIVERSAL_LICK_HMAC_KEY"),
+        os.getenv("LICK_SECRET_KEY"),
+    ) if k
 ]
+if not LICK_ALTS:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY / UNIVERSAL_LICK_HMAC_KEY / LICK_SECRET_KEY env "
+        "var is required (W26 — no hardcoded LICK fallback)"
+    )
 
 # ── Auth helpers ──────────────────────────────────────────────────────────────
 
@@ -273,7 +283,7 @@ def send_via_capitec_connector():
 
     credentials = {
         "client_id":     "korenet-capitec-client",
-        "client_secret": "KoreVault-HMAC-Key-2024-Production",
+        "client_secret": os.getenv("CAPITEC_CLIENT_SECRET") or os.environ["KORE_LICK_HMAC_KEY"],
         "api_base_url":  API_BASE,
         "token_url":     f"{API_BASE}/oauth/token",
     }

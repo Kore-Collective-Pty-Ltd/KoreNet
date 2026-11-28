@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -339,7 +345,7 @@ def _w12_defabricate(obj, _path=""):
 
 def get_production_jwt_secret():
     """Get the production JWT secret using the exact same logic as Kubernetes deployment"""
-    base_secret = "korenet-JWT-Secret-Key-2024-Production-Grade"
+    base_secret = os.environ["KORENET_JWT_SECRET"]
     encoded_secret = base64.b64encode(base_secret.encode("utf-8")).decode("utf-8")
 
     try:
@@ -615,10 +621,10 @@ def generate_comprehensive_documentation(
             ],
             "compliance_certification": {
                 "certificate_number": compliance_cert,
-                "aml_kyc_verified": True,
-                "sanctions_screening": "PASSED",
+                "aml_kyc_verified": False,
+                "sanctions_screening": "UNVERIFIED",
                 "regulatory_compliance": ["SARB", "FIC", "FICA"],
-                "risk_assessment": "DOMESTIC_LOW_RISK",
+                "risk_assessment": "UNVERIFIED",
             },
             "blockchain_anchoring": {
                 "anchor_hash": str(uuid.uuid4()),
@@ -671,7 +677,7 @@ def generate_comprehensive_documentation(
         "compliance_certificate": compliance_cert,
         "components": list(documentation.keys()),
         "digital_signatures": 4,
-        "compliance_verified": True,
+        "compliance_verified": False,
     }
 
 

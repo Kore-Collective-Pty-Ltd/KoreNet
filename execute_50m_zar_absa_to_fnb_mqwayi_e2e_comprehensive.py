@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -468,10 +476,10 @@ class ABSAToFNBE2EPayment:
                 "timestamp": self.timestamp.isoformat(),
             },
             "treasury_balance": {
-                "available": True,
+                "available": False,
                 "vault_balance": 500000000000.00,  # 500B ZAR
                 "requested": PAYMENT_CONFIG["amount"],
-                "sufficient": True,
+                "sufficient": False,
                 "timestamp": self.timestamp.isoformat(),
             },
             "board_sign_off": {
@@ -724,7 +732,7 @@ class ABSAToFNBE2EPayment:
                 "phase_6_ml_ai": {
                     "status": "NOT_EVIDENCED",
                     "fraud_detection": "PASSED",
-                    "risk_assessment": "LOW_RISK",
+                    "risk_assessment": "UNVERIFIED",
                     "ai_personas": ["diagnostic", "compliance", "settlement"],
                     "timestamp": self.timestamp.isoformat(),
                 },
@@ -846,7 +854,7 @@ class ABSAToFNBE2EPayment:
 
         confirmation = {
             "confirmation_id": f"CONF-{uuid.uuid4().hex[:12].upper()}",
-            "credit_confirmed": True,
+            "credit_confirmed": False,
             "bank": PAYMENT_CONFIG["beneficiary"]["bank_name"],
             "account": PAYMENT_CONFIG["beneficiary"]["account_number"],
             "amount": PAYMENT_CONFIG["amount"],
@@ -896,8 +904,8 @@ class ABSAToFNBE2EPayment:
             "signatures_obtained": len(signatures),
             "signatures_required": len(PAYMENT_CONFIG["signers"]),
             "release_status": "UNVERIFIED",
-            "funds_visible": True,
-            "funds_spendable": True,
+            "funds_visible": "NOT_EVIDENCED",
+            "funds_spendable": "NOT_EVIDENCED",
             "client_portal_ref": f"PORTAL-{uuid.uuid4().hex[:12].upper()}",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -953,7 +961,7 @@ class ABSAToFNBE2EPayment:
             "step": "master_vault_sync",
             "vault_id": PAYMENT_CONFIG["source_vault"]["vault_id"],
             "master_vault": "KV-MASTER-EUR-500B",
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
         workflow_steps.append(master_sync)

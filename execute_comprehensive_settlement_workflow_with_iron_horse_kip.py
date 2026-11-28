@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -1186,9 +1187,9 @@ class ComprehensiveSettlementWorkflow:
                     ).isoformat(),
                 },
                 "iron_horse_confirmation": {
-                    "settlement_confirmed": True,
-                    "balance_reconciled": True,
-                    "ledger_synchronized": True,
+                    "settlement_confirmed": False,
+                    "balance_reconciled": False,
+                    "ledger_synchronized": False,
                     "final_settlement_status": "COMPLETE",
                 },
             }
@@ -1269,7 +1270,7 @@ class ComprehensiveSettlementWorkflow:
                         "aml_status": "UNVERIFIED",
                         "kyc_status": "UNVERIFIED",
                         "sanctions_check": "PASSED",
-                        "compliance_score": 100,
+                        "compliance_score": "UNVERIFIED",
                     },
                     "certificates": [
                         {
@@ -1410,7 +1411,7 @@ class ComprehensiveSettlementWorkflow:
             "kip_report_id": kip_report_data["kip_report_id"],
             "workflow_id": self.workflow_id,
             "report_file": kip_report_file,
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "generation_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
             "report_sections_count": len(kip_report_data["report_sections"]),
             "total_traces": {

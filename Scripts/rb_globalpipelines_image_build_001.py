@@ -315,29 +315,52 @@ def wait_for_workflow(
     raise RunbookError("Timed out waiting for the build workflow", 13)
 
 
+def wait_for_run_artifact_url(
+    token: str,
+    run_id: int,
+    artifact_name: str,
+    missing_message: str,
+    error_code: int = 14,
+    timeout_seconds: int = 300,
+) -> str:
+    """Return an artifact's archive_download_url, tolerating post-run upload lag."""
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        response = github_json(
+            "GET",
+            f"/repos/{GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts",
+            token,
+        )
+        artifacts = response.get("artifacts") if isinstance(response, dict) else None
+        if not isinstance(artifacts, list):
+            raise RunbookError(
+                "GitHub workflow-artifacts response was malformed", error_code
+            )
+        artifact = next(
+            (
+                item
+                for item in artifacts
+                if isinstance(item, dict)
+                and item.get("name") == artifact_name
+                and item.get("expired") is False
+            ),
+            None,
+        )
+        if artifact is not None and isinstance(
+            artifact.get("archive_download_url"), str
+        ):
+            return artifact["archive_download_url"]
+        if time.monotonic() >= deadline:
+            raise RunbookError(missing_message, error_code)
+        time.sleep(10)
+
+
 def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
-    response = github_json(
-        "GET", f"/repos/{GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts", token
-    )
-    artifacts = response.get("artifacts") if isinstance(response, dict) else None
-    if not isinstance(artifacts, list):
-        raise RunbookError("GitHub workflow-artifacts response was malformed", 14)
     expected_name = f"{RECEIPT_ARTIFACT_PREFIX}-{correlation_id}"
-    artifact = next(
-        (
-            item
-            for item in artifacts
-            if isinstance(item, dict)
-            and item.get("name") == expected_name
-            and item.get("expired") is False
-        ),
-        None,
+    archive_url = wait_for_run_artifact_url(
+        token, run_id, expected_name, "Build workflow receipt artifact is missing"
     )
-    if artifact is None or not isinstance(artifact.get("archive_download_url"), str):
-        raise RunbookError("Build workflow receipt artifact is missing", 14)
-    _, archive = github_request(
-        "GET", artifact["archive_download_url"], token, expected_statuses=(200,)
-    )
+    _, archive = github_request("GET", archive_url, token, expected_statuses=(200,))
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:
             receipt = json.loads(receipt_zip.read(RECEIPT_FILENAME).decode("utf-8"))

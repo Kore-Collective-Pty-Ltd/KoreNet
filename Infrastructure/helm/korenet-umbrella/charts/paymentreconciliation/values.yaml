@@ -1,5 +1,8 @@
 enabled: true
 replicaCount: 1
+serviceAccountName: ""
+workloadIdentity:
+  enabled: false
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: "77.7.7"
@@ -522,3 +525,5 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+workloadIdentity:
+  enabled: false

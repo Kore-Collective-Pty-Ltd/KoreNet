@@ -11,7 +11,11 @@ public interface IPnrCrmGoLiveAnchoringClient
 {
     bool IsConfigured { get; }
     Task<bool> SetGoLiveStatusAsync(string status, Guid correlationId, object? metadata = null, CancellationToken ct = default);
+    Task<PnrCrmGoLiveStatusInfo?> GetStatusAsync(CancellationToken ct = default);
 }
+
+/// <summary>CRM-anchored PNR go-live state as reported by the CRM anchor endpoint.</summary>
+public sealed record PnrCrmGoLiveStatusInfo(string Status, DateTime? UpdatedAtUtc, string? CorrelationId);
 
 public sealed class PnrCrmGoLiveAnchoringClient : IPnrCrmGoLiveAnchoringClient
 {
@@ -85,6 +89,51 @@ public sealed class PnrCrmGoLiveAnchoringClient : IPnrCrmGoLiveAnchoringClient
         {
             _logger.LogWarning(ex, "CRM GoLiveStatus anchor error for {Status}", status);
             return false;
+        }
+    }
+
+    public async Task<PnrCrmGoLiveStatusInfo?> GetStatusAsync(CancellationToken ct = default)
+    {
+        if (!IsConfigured)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{_endpoint!.TrimEnd('/')}/pnr/go-live-status");
+            if (!string.IsNullOrWhiteSpace(_apiKey))
+                request.Headers.Add("X-API-Key", _apiKey);
+
+            using var response = await _httpClient.SendAsync(request, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("CRM GoLiveStatus read failed: http={StatusCode}", (int)response.StatusCode);
+                return null;
+            }
+
+            using var doc = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            var root = doc.RootElement;
+            var status = root.TryGetProperty("goLiveStatus", out var s) ? s.GetString() : null;
+            if (string.IsNullOrWhiteSpace(status))
+            {
+                return null;
+            }
+
+            DateTime? updatedAt = null;
+            if (root.TryGetProperty("updatedAtUtc", out var u)
+                && DateTime.TryParse(u.GetString(), out var parsed))
+            {
+                updatedAt = parsed;
+            }
+
+            var correlationId = root.TryGetProperty("correlationId", out var c) ? c.GetString() : null;
+            return new PnrCrmGoLiveStatusInfo(status, updatedAt, correlationId);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "CRM GoLiveStatus read error");
+            return null;
         }
     }
 }

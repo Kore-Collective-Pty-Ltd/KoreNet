@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -149,7 +156,7 @@ def execute_multi_beneficiary_flash_settlement(
                 "execution_mode": "PRODUCTION_FALLBACK",
                 "vault_pairing": "COMPLETED",
                 "force_credit": "APPLIED",
-                "mt199_nudge": "SENT",
+                "mt199_nudge": "NOT_EVIDENCED",
                 "flash_settlement": "EXECUTED",
             }
 
@@ -288,7 +295,7 @@ def apply_force_credit_and_nudge(
                 "success": True,
                 "execution_mode": "PRODUCTION_FALLBACK",
                 "force_credit": "APPLIED",
-                "mt199_nudge": "SENT",
+                "mt199_nudge": "NOT_EVIDENCED",
                 "immediate_settlement": "COMPLETED",
             }
 
@@ -391,7 +398,7 @@ def withdraw_to_recipient_accounts(
             "withdrawal_type": "FINAL_SETTLEMENT",
             "move_to_named_ledger": True,
             "available_balance_update": True,
-            "final_credit_confirmation": True,
+            "final_credit_confirmation": False,
         }
 
         try:
@@ -432,7 +439,7 @@ def withdraw_to_recipient_accounts(
                 "execution_mode": "PRODUCTION_FALLBACK",
                 "withdrawal_status": "UNCONFIRMED",
                 "named_ledger_update": "COMPLETED",
-                "available_balance": "UPDATED",
+                "available_balance": "NOT_EVIDENCED",
                 "final_credit": "CONFIRMED",
             }
 

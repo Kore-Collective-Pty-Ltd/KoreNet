@@ -68,14 +68,14 @@
             "Pay_Pack_Rian_Van_Der_Walt.pdf"
           ],
           "prn": "PRN-202606-11B12BA8",
-          "finalitySettled": true,
+          "finalitySettled": false,
           "certificateId": "FIN-CERT-73A10E389E40",
           "creditLineId": "CL-EMP-518155-9FBBE78E"
         }
       ],
       "finalitySettlement": {
         "ok": true,
-        "settledCount": 1,
+        "settledCount": 0,
         "total": 1,
         "runId": "NEP-202606-9FBBE78E",
         "correlationId": "riaan-docs-d19c",
@@ -88,15 +88,15 @@
               "amount": "801500.0",
               "netPay": "801500.0",
               "currency": "ZAR",
-              "status": "SETTLED",
-              "settlementFinality": "IRREVOCABLE",
+              "status": "UNCONFIRMED",
+              "settlementFinality": "UNCONFIRMED",
               "postingRef": "PAY-EMP-518155-NEP-202606-9FBBE78E",
               "uetr": "be335cef-c5df-954f-b0f8-036fda448324",
               "korechainAnchor": "98412fec75a035aefe554f2cb7368fbfb3b6756dfd2aac22c0ceb5ea0ee3adbf",
               "ledgerId": "KORE-PAYROLL-202606",
-              "coreStatus": "SETTLED",
-              "koreStatus": "ANCHORED",
-              "isFinal": true,
+              "coreStatus": "UNCONFIRMED",
+              "koreStatus": "UNCONFIRMED",
+              "isFinal": false,
               "certificateId": "FIN-CERT-73A10E389E40",
               "sealedAt": "2026-06-18T19:35:19Z",
               "lick": {
@@ -134,8 +134,8 @@
                 "bankId": "FNB_ZA",
                 "bankName": "First National Bank",
                 "bankSwift": "FIRNZAJJ",
-                "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
-                "status": "CREDIT_LINE_CONFIRMED",
+                "bankStamp": "UNCONFIRMED - no bank stamp received",
+                "status": "UNCONFIRMED",
                 "instrumentReference": {
                   "uetr": "be335cef-c5df-954f-b0f8-036fda448324",
                   "postingRef": "PAY-EMP-518155-NEP-202606-9FBBE78E",
@@ -154,7 +154,7 @@
                   "authority": "KoreNet Sovereign Authority",
                   "status": "STAMPED_AND_SEALED",
                   "sealHash": "565e05e9c45ac7f9e053d7278ab8410e28353c969a9a2b1e139c44a1c12559bd",
-                  "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+                  "bankStamp": "UNCONFIRMED - no bank stamp received"
                 },
                 "lick": {
                   "lickAnchored": true,
@@ -172,8 +172,8 @@
               "bankId": "FNB_ZA",
               "bankName": "First National Bank",
               "bankSwift": "FIRNZAJJ",
-              "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED",
-              "status": "CREDIT_LINE_CONFIRMED",
+              "bankStamp": "UNCONFIRMED - no bank stamp received",
+              "status": "UNCONFIRMED",
               "instrumentReference": {
                 "uetr": "be335cef-c5df-954f-b0f8-036fda448324",
                 "postingRef": "PAY-EMP-518155-NEP-202606-9FBBE78E",
@@ -192,7 +192,7 @@
                 "authority": "KoreNet Sovereign Authority",
                 "status": "STAMPED_AND_SEALED",
                 "sealHash": "565e05e9c45ac7f9e053d7278ab8410e28353c969a9a2b1e139c44a1c12559bd",
-                "bankStamp": "FIRST NATIONAL BANK - STAMPED AND SEALED"
+                "bankStamp": "UNCONFIRMED - no bank stamp received"
               },
               "lick": {
                 "lickAnchored": true,
@@ -214,7 +214,7 @@
       "fullFleetReconciliation": {
         "ok": true,
         "employeeCount": 241,
-        "baselineSettledCount": 232,
+        "baselineSettledCount": 0,
         "newlyImportedCount": 9,
         "matchedCount": 241,
         "reportPath": "/workspace/artifacts/emergency_payroll/full_fleet_reconciliation/FULL_PAYROLL_RECON_REPORT.json"
@@ -222,7 +222,7 @@
       "m1TokenReconciliation": {
         "ok": true,
         "employeeCount": 241,
-        "baselineSettledCount": 232,
+        "baselineSettledCount": 0,
         "newlyImportedCount": 9,
         "matchedCount": 241,
         "reportPath": "/workspace/artifacts/emergency_payroll/full_fleet_reconciliation/FULL_PAYROLL_RECON_REPORT.json"

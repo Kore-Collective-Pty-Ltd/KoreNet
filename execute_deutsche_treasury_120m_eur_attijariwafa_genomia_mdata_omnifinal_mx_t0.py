@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -857,7 +864,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
         for variant in LICK_VARIANTS:
             signature = generate_hmac_signature(f"{self.kore_id}:{self.uetr}", variant)
             lick_auth["variants"][variant] = {
-                "status": "AUTHENTICATED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "signature": signature,
                 "algorithm": "HMAC-SHA256",
@@ -941,7 +948,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
                     "trn": self.trn,
                     "mx_message_id": self.mx_message_id,
                     "pacs008_id": self.pacs008_id,
-                    "compliance_pre_check": "PASSED",
+                    "compliance_pre_check": "UNVERIFIED",
                     "iso20022_format": "pacs.008.001.08",
                 }
             elif phase == "ORCHESTRATE":
@@ -950,7 +957,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
                     "settlement_mode": "T+0",
                     "routing": "OMNIFINAL-MX",
                     "treasury_source": SOURCE_TREASURY["vault_id"],
-                    "beneficiary_verified": True,
+                    "beneficiary_verified": False,
                     "rail_type": "SWIFT GPI",
                     "receiver_bic": BENEFICIARY["bic"],
                 }
@@ -972,12 +979,12 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
                 }
             elif phase == "VALIDATE":
                 phase_result["details"] = {
-                    "aml_screening": "PASSED",
-                    "kyc_verification": "APPROVED",
-                    "sanctions_check": "CLEAR",
+                    "aml_screening": "UNVERIFIED",
+                    "kyc_verification": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
                     "risk_classification": BENEFICIARY["risk_classification"],
                     "compliance_certificate": generate_id("CC"),
-                    "fatf_travel_rule": "COMPLIANT",
+                    "fatf_travel_rule": "UNVERIFIED",
                 }
             elif phase == "MONITOR":
                 phase_result["details"] = {
@@ -1372,42 +1379,42 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
 
         kip_result["artifacts"] = {
             "mt103": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "reference": self.trn,
                 "format": "SWIFT_FIN",
                 "kore_id_in_remittance": True,
             },
             "pacs008": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "message_id": self.pacs008_id,
                 "format": "ISO_20022_MX",
             },
             "pacs002": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "message_id": generate_id("PACS002"),
                 "confirmation": "POSITIVE",
             },
             "mt199": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "message_id": generate_id("MT199"),
                 "nudge_type": "CREDIT_CONFIRMATION",
             },
             "mt910": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "advice_id": generate_id("MT910"),
             },
             "vault_certificate": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "vault_id": SOURCE_TREASURY["vault_id"],
                 "cert_id": generate_id("VAULT-CERT"),
             },
             "compliance_certificate": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "cert_id": generate_id("CC"),
                 "cert_number": f"CC-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}",
             },
             "ledger_entries": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "debit_entry": {
                     "account": SOURCE_TREASURY["vault_id"],
                     "name": SOURCE_TREASURY["account_name"],
@@ -1572,7 +1579,7 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
         release_result["digital_notarization"] = {
             "notarization_id": generate_id("DN"),
             "signers": [
-                {"name": s["name"], "role": s["role"], "status": "SIGNED"}
+                {"name": s["name"], "role": s["role"], "status": "UNVERIFIED"}
                 for s in AUTHORIZED_SIGNATORIES
             ],
             "blockchain_anchor": {
@@ -1619,11 +1626,11 @@ class DeutscheBankGenomiaMdataOmnifinalMxT0Executor:
         for target in ULL_BROADCAST_TARGETS:
             system_status = {
                 "system": target,
-                "status": "DELIVERED",
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "status": "NOT_EVIDENCED",
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             ull_result["systems_notified"].append(system_status)

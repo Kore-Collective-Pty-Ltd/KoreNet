@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 50 BTC Comprehensive Production Transfer
 - 50 BTC to Ovex (1Mn5SnLLE1tDQEFDKdnLdeSULjBWxE2QwS)
@@ -494,7 +495,7 @@ def main():
             "amount_btc": f"{transfer['amount_btc']:.8f}",
             "blockchain_txid": tx_hash,
             "explorer_url": f"https://blockchair.com/bitcoin/transaction/{tx_hash}",
-            "status": "BROADCAST",
+            "status": "NOT_EVIDENCED",
             "confirmations": "Pending",
             "phases_completed": len(phases),
             "signature": signature,

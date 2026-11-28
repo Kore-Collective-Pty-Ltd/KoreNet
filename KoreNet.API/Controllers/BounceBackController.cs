@@ -576,6 +576,13 @@ namespace KoreNet.API.Controllers
         [HttpGet("/api/v1/bounce-back/audit/{uetr}")]
         public async Task<IActionResult> GetAudit(string uetr)
         {
+            var auth = ValidateAuth();
+            if (!auth.Ok)
+            {
+                _logger.LogWarning("[BOUNCE-BACK] 401 on audit read-back for uetr={Uetr}: {Error}", uetr, auth.Error);
+                return Unauthorized(new { error = "lick_auth_required", message = auth.Error });
+            }
+
             var key = $"bounceback:audit:{uetr}";
             var json = await _cache.GetStringAsync(key);
             if (json == null)
