@@ -1,0 +1,72 @@
+runbookId: RB-CRONJOB-SUSPEND-DUPLICATE-001
+version: "1.1.0"
+status: DRAFT
+title: Suspend duplicate CronJobs in the shadow korenetprod namespace
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRONJOB-SUSPEND-DUPLICATE-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  autoRollbackOnFailure: false
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+# Observed live state at authoring time (2026-08-14):
+#   27 CronJobs are defined in more than one of default/korenet/korenetprod, all
+#   unsuspended, firing at identical timestamps. The most acute case is
+#   pay-recon-reconciliation: suspend=true in `default` since 2026-07-16, but
+#   suspend=false in `korenetprod`, where it succeeded at 07:30, 07:45 and 08:00
+#   on 2026-08-14. It POSTs http://pay-recon:5000/api/reconcile with
+#   {"action":"reconcile","mode":"scheduled"} - a mutating call. The duplicate
+#   namespace silently defeated a deliberate operator disable for ~1 month.
+#
+#   Its container command ends in `|| true`, so the Job reports succeeded=1
+#   regardless of the curl result. Job success is NOT evidence the reconcile ran.
+currentState:
+  namespace: korenetprod
+  duplicateCronJobCount: 27
+  primaryCase:
+    name: pay-recon-reconciliation
+    korenetprod: { suspend: false, schedule: "*/15 * * * *", lastSchedule: "2026-08-14T08:00:00Z" }
+    default: { suspend: true, lastSchedule: "2026-07-16T07:15:00Z" }
+
+safety:
+  # The runbook refuses any namespace other than korenetprod, and additionally
+  # hard-blocks default/korenet/kube-system/argocd.
+  allowedNamespace: korenetprod
+  protectedNamespaces: [default, korenet, kube-system, argocd]
+  # A target is only suspended if a same-named CronJob exists in default or
+  # korenet, proving it is a duplicate rather than the sole scheduled instance.
+  requiresCounterpart: true
+  # Suspending does not delete history, in-flight Jobs, or the CronJob itself.
+  reversal: 'kubectl -n korenetprod patch cronjob <name> --type merge -p ''{"spec":{"suspend":false}}'''
+
+parameters:
+  namespace:
+    type: string
+    required: true
+    description: Must be "korenetprod".
+  cronJobs:
+    type: array
+    required: true
+    description: Non-empty list of CronJob names to suspend.
+  execute:
+    type: boolean
+    required: false
+    default: false
+    description: Must be exactly true to mutate; otherwise DRY_RUN.
+
+implementation:
+  scriptPath: Scripts/rb_cronjob_suspend_duplicate_001.py
+  runtime: python3
+
+verification:
+  - Every target is re-read after patching; spec.suspend must be true.
+  - Failure emits the exact rollback command and the list suspended so far.

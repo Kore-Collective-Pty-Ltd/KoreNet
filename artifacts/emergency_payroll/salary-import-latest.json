@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "batchId": "IMP-20261128-7C8F1C1A",
-  "correlationId": "5f5e435e-63c6-4287-a509-9c7e7b4bd2f9",
+  "batchId": "IMP-20261128-82DC9940",
+  "correlationId": "8c64eda0-03cc-4d58-b316-c00321607f56",
   "importedCount": 84,
   "pendingSecondaryNote": "Run again with --secondary when 4 additional employees arrive",
   "probe": {
@@ -652,7 +652,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-110339",
@@ -661,7 +661,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-120067",
@@ -679,7 +679,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-128298",
@@ -688,7 +688,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-135845",
@@ -697,7 +697,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-159347",
@@ -706,7 +706,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-159585",
@@ -724,7 +724,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-167492",
@@ -733,7 +733,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-167835",
@@ -751,7 +751,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-196515",
@@ -760,7 +760,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-201495",
@@ -769,7 +769,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-255248",
@@ -778,7 +778,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-261152",
@@ -787,7 +787,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-266203",
@@ -796,7 +796,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-272299",
@@ -805,7 +805,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-274248",
@@ -814,7 +814,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-288560",
@@ -823,7 +823,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-297096",
@@ -832,7 +832,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-297745",
@@ -841,7 +841,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-310620",
@@ -850,7 +850,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-315487",
@@ -868,7 +868,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-333718",
@@ -877,7 +877,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-339481",
@@ -886,7 +886,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-342414",
@@ -895,7 +895,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-346154",
@@ -904,7 +904,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-361176",
@@ -913,7 +913,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-367461",
@@ -922,7 +922,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-387890",
@@ -940,7 +940,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-422417",
@@ -949,7 +949,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-445421",
@@ -958,7 +958,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-451950",
@@ -976,7 +976,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-484554",
@@ -994,7 +994,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-496363",
@@ -1003,7 +1003,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-499416",
@@ -1012,7 +1012,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-515044",
@@ -1039,7 +1039,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-563527",
@@ -1048,7 +1048,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-572547",
@@ -1057,7 +1057,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-577877",
@@ -1066,7 +1066,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-600813",
@@ -1075,7 +1075,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-605099",
@@ -1084,7 +1084,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-618936",
@@ -1102,7 +1102,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-623764",
@@ -1111,7 +1111,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-631061",
@@ -1120,7 +1120,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-642619",
@@ -1138,7 +1138,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-648425",
@@ -1147,7 +1147,7 @@
       "currency": "USD",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-667955",
@@ -1156,7 +1156,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-669744",
@@ -1174,7 +1174,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-690582",
@@ -1183,7 +1183,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-715488",
@@ -1192,7 +1192,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-752453",
@@ -1201,7 +1201,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-775859",
@@ -1210,7 +1210,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-786312",
@@ -1219,7 +1219,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-826071",
@@ -1237,7 +1237,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-883679",
@@ -1246,7 +1246,7 @@
       "currency": "EUR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-885239",
@@ -1255,7 +1255,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-885824",
@@ -1264,7 +1264,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-898345",
@@ -1273,7 +1273,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-921042",
@@ -1282,7 +1282,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-922930",
@@ -1291,7 +1291,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-923811",
@@ -1318,7 +1318,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-940133",
@@ -1336,7 +1336,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-996446",
@@ -1345,7 +1345,7 @@
       "currency": "EUR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-996447",
@@ -1354,7 +1354,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-996448",
@@ -1363,7 +1363,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-996449",
@@ -1372,7 +1372,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-996450",
@@ -1381,7 +1381,7 @@
       "currency": "ZAR",
       "country": "ZA",
       "source": "probe",
-      "importStatus": "IMPORTED"
+      "importStatus": "SECONDARY_PENDING"
     },
     {
       "beneficiaryId": "EMP-294392",
@@ -1402,5 +1402,5 @@
       "importStatus": "SECONDARY_PENDING"
     }
   ],
-  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\payroll-salary-import\\import-5f5e435e.json"
+  "evidencePath": "C:\\Code\\KoreNetFinal\\KoreNet\\evidence\\payroll-salary-import\\import-8c64eda0.json"
 }
