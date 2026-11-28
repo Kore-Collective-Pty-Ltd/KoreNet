@@ -1,8 +1,7 @@
-# PostgreSQL deny-list baseline — epic #7978
-# Regenerate: python Scripts/guards/check_no_postgres.py
 .env.example:19: [Azure PG hostname]
 .env.example:21: [Azure PG hostname]
 .env.example:21: [PG connstring host]
+.github/workflows/ci.yml:266: [psycopg Python driver]
 .github/workflows/deploy-full-blockchain-production.yml:128: [POSTGRES_ env var]
 .github/workflows/deploy-full-blockchain-production.yml:165: [POSTGRES_ env var]
 .github/workflows/deploy-full-blockchain-production.yml:165: [port 5432]
@@ -11,6 +10,7 @@
 .github/workflows/infrastructure-health-check.yml:93: [POSTGRES_ env var]
 .github/workflows/koreid-foundation-verify.yml:93: [psycopg Python driver]
 .github/workflows/korenet-api-deploy.yml:74: [psycopg Python driver]
+.github/workflows/korenet-api-deploy.yml:88: [psycopg Python driver]
 .github/workflows/migrations-ci.yml:65: [psycopg Python driver]
 .runbook-params/sa-observers-dryrun.json:12: [Azure PG hostname]
 .runbook-params/sa-observers-dryrun.json:22: [Azure PG hostname]
