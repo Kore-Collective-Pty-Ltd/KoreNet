@@ -33,6 +33,10 @@ from .provenance import exact_money, require_genuine_statement_source
 logger = logging.getLogger("ici.store")
 
 
+class EvidenceConflictError(ValueError):
+    """A replay claims an existing evidence key with different content."""
+
+
 def assert_may_act(cur, action: str) -> None:
     """Autonomy latch read locked until the caller's transaction completes.
 
@@ -167,7 +171,7 @@ class SqlServerStore:
         if row is None:
             return False
         if row[0] != fingerprint:
-            raise ValueError("Conflicting evidence replay refused")
+            raise EvidenceConflictError("Conflicting evidence replay refused")
         return True
 
     def _audit(self, cur, kind, fingerprint, correlation_id):
