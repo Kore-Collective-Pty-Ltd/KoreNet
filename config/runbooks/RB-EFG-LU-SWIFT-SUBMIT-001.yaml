@@ -18,6 +18,9 @@ title: USD 10M SWIFT payment to BHIVARE DIPAK JAYSING at EFG Bank Luxembourg
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EFG-LU-SWIFT-SUBMIT-001"
 
 contract:
+  observeOnly: false
+  dryRunByDefault: false
+  executionIntentRequired: true
   movesMoney: true
   submitsBankInstructions: true
   mutatesBalances: true
@@ -30,7 +33,7 @@ contract:
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   killSwitchClearRequired: true
-  dryRunDefault: true
+  dryRunDefault: false
   failClosed: true
 
 scope:
