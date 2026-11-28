@@ -1,0 +1,122 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "3"
+  labels:
+    app: wireguard-edge-gateway
+    tier: edge
+  name: wireguard-edge-gateway
+  namespace: bank-sbzazajj
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: wireguard-edge-gateway
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: wireguard-edge-gateway
+        tier: edge
+    spec:
+      containers:
+      - env:
+        - name: PUID
+          value: "0"
+        - name: PGID
+          value: "0"
+        - name: TZ
+          value: Africa/Johannesburg
+        - name: SERVERPORT
+          value: "51820"
+        - name: PEERS
+          value: "1"
+        - name: PEERDNS
+          value: auto
+        - name: INTERNAL_SUBNET
+          value: 10.13.13.0
+        - name: ALLOWEDIPS
+          value: 10.13.13.2/32
+        - name: PERSIST_PRIVATE_KEY
+          valueFrom:
+            secretKeyRef:
+              key: SERVER_PRIVKEY
+              name: wireguard-server-keys
+        - name: PEER_PUBLIC_KEY
+          valueFrom:
+            secretKeyRef:
+              key: PEER_PUBKEY
+              name: wireguard-server-keys
+        image: lscr.io/linuxserver/wireguard:latest
+        imagePullPolicy: Always
+        lifecycle:
+          postStart:
+            exec:
+              command:
+              - sh
+              - -c
+              - iptables -C INPUT -i wg0 -j ACCEPT 2>/dev/null || iptables -I INPUT
+                1 -i wg0 -j ACCEPT; iptables -C FORWARD -i wg0 -j ACCEPT 2>/dev/null
+                || iptables -I FORWARD 1 -i wg0 -j ACCEPT; iptables -C FORWARD -o
+                wg0 -j ACCEPT 2>/dev/null || iptables -I FORWARD 1 -o wg0 -j ACCEPT;
+                iptables -t nat -C POSTROUTING -o eth0 -s 10.13.13.0/24 -j MASQUERADE
+                2>/dev/null || iptables -t nat -I POSTROUTING 1 -o eth0 -s 10.13.13.0/24
+                -j MASQUERADE
+        name: wireguard
+        ports:
+        - containerPort: 51820
+          protocol: UDP
+        readinessProbe:
+          exec:
+            command:
+            - wg
+            - show
+          failureThreshold: 3
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources: {}
+        securityContext:
+          privileged: true
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /config
+          name: wg-config
+      dnsPolicy: ClusterFirstWithHostNet
+      hostNetwork: true
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: wg-config
+        persistentVolumeClaim:
+          claimName: wireguard-edge-gateway-config
+status:
+  availableReplicas: 1
+  conditions:
+  - lastTransitionTime: "2026-11-25T16:02:14Z"
+    lastUpdateTime: "2026-11-25T16:02:14Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2026-11-25T16:01:27Z"
+    lastUpdateTime: "2026-11-26T04:53:43Z"
+    message: ReplicaSet "wireguard-edge-gateway-6f44bf6d5" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 4
+  readyReplicas: 1
+  replicas: 1
+  updatedReplicas: 1
