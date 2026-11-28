@@ -477,6 +477,17 @@ def record_relay_settled(result: Any, event: Any) -> Optional[Dict[str, Any]]:
         )
         return out
     except Exception as exc:  # noqa: BLE001 - fail-visible, never blocking
+        # The projection failure is very often a malformed/partial result —
+        # the same reason _relay_kore_id would raise. The error-report path
+        # must never itself throw, or a projection failure becomes a tick
+        # failure and the "never blocking" contract is broken.
+        try:
+            kore_id = _relay_kore_id(result)
+        except Exception:  # noqa: BLE001 - correlation fallback, never blocking
+            kore_id = (
+                f"LOCKMINT-UNKNOWN-{getattr(result, 'key_id', '?')}"
+                f"-{getattr(event, 'tx_hash', '')}"
+            )
         emit_error_event(
             code="FINALITY_BOUNDARY_SYNC_FAILED",
             message=(
@@ -485,10 +496,10 @@ def record_relay_settled(result: Any, event: Any) -> Optional[Dict[str, Any]]:
                 f"but could not be projected into the PaymentFinality boundary: {exc}"
             ),
             category="settlement",
-            correlation_id=_relay_kore_id(result),
+            correlation_id=kore_id,
             source="LockMintRelayer.FinalityBridge",
             severity="CRITICAL",
-            context={"koreId": _relay_kore_id(result),
+            context={"koreId": kore_id,
                      "txHash": str(getattr(result, "tx_hash", ""))},
         )
         return None
