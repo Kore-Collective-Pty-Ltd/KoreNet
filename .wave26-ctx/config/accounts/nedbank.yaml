@@ -1,0 +1,240 @@
+# Nedbank - Account Profile
+# KoreNet Bank Account Configuration
+# Corresponding accounts for Nedbank (config/banks/nedbank.yaml)
+
+bankCode: NEDBANK
+bankName: "Nedbank Limited"
+swiftCode: "NEDSZAJJ"
+baseCurrency: "ZAR"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "NEDBANK-TREASURY-ZAR"
+    accountName: "Nedbank Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "ZAR"
+    glCode: "GL-NED-CR-001"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-TREASURY-ZAR-001"
+    visibilityState: "NOT_EVIDENCED"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: true
+    overdraftLimit: 75000000
+    minimumBalance: 20000
+    dailyLimit: 2500000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-SETTLEMENT-ZAR"
+    accountName: "Nedbank Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "ZAR"
+    glCode: "GL-NED-CR-EFT"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-SETTLEMENT-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2500000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-NOSTRO-ZAR"
+    accountName: "Nedbank Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-NED-CR-SWIFT"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-NOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: true
+    overdraftLimit: 75000000
+    minimumBalance: 20000
+    dailyLimit: 2500000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-VOSTRO-ZAR"
+    accountName: "Nedbank Vostro Account"
+    accountType: "VOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-NED-CR-INT"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-VOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 2500000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-SUSPENSE-ZAR"
+    accountName: "Nedbank Suspense Account"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "ZAR"
+    glCode: "GL-NED-SUS-001"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-SUSPENSE-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 600000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-ESCROW-ZAR"
+    accountName: "Nedbank Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "ZAR"
+    glCode: "GL-NED-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-ESCROW-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 600000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-FEE-ZAR"
+    accountName: "Nedbank Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "ZAR"
+    glCode: "GL-NED-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-FEE-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 125000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-NOSTRO-USD"
+    accountName: "Nedbank Nostro USD Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-NED-CR-SWIFT-USD"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-NOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 125000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-NOSTRO-EUR"
+    accountName: "Nedbank Nostro EUR Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-NED-CR-SWIFT-EUR"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-NOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 125000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "NEDBANK-NOSTRO-GBP"
+    accountName: "Nedbank Nostro GBP Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "GBP"
+    glCode: "GL-NED-CR-SWIFT-GBP"
+    status: "ACTIVE"
+    koreId: "KORE-NEDBANK-NOSTRO-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 125000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
+  lastReviewDate: "2026-02-20"

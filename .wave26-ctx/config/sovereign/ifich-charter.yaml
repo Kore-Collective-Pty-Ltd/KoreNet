@@ -1,0 +1,22 @@
+# IFICH Charter — Independent International Clearing House
+charterId: IFICH-CHARTER-001
+entityName: International Financial Integration Clearing House
+entityType: INTERNATIONAL_CLEARING_HOUSE
+lei: IFICH00000000001LEI
+founded: 2026-06-11
+parentEntity: null  # Independent — linked to KoreNation but not subordinate
+governance: 3-Member Quorum Ceremony
+moduleRef: IFICH.Module
+apiPrefix: /v1/ifich/
+swift: IFICKOR1
+capabilities: [international_clearing, multi_jurisdictional_compliance, dispute_resolution, ceremony_gated_governance, cross_border_settlement]
+quorumGovernance:
+  threshold: 3
+  members:
+    - Bryan Wayne Maiden (Governor)
+    - General Benjii (COO)
+    - Kore Society Sovereign DAO Cooperative
+protocols: [Omega777, Godmode, Eternal, Genesis, Life, Satoshi]
+deployment: {namespace: default, service: ifich, status: DEPLOYED}
+certifiedAt: 2026-06-11T00:00:00Z
+immutable: true

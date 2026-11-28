@@ -1,0 +1,91 @@
+version: "1.0"
+engine: ALIE
+mode: production
+
+permissions:
+  autonomous_execution: true
+  external_api_calls: true
+  self_rebalancing: true
+  strategy_switching: true
+
+prohibitions:
+  - exceed_counterparty_limit
+  - violate_jurisdiction_rules
+  - trade_unapproved_instruments
+  - bypass_risk_controls
+  - disable_monitoring
+
+risk_controls:
+  hard_limits:
+    max_var_breach: terminate_strategy
+    liquidity_floor_breach: immediate_rebalance
+    volatility_cap_breach: reduce_exposure
+  soft_limits:
+    drawdown_warning_pct: 5
+    concentration_warning_pct: 25
+
+decision_logic:
+  priority_order:
+    - solvency
+    - liquidity
+    - capital_preservation
+    - yield_optimization
+  conflict_resolution:
+    method: weighted_scoring
+    fallback: preserve_liquidity
+
+execution_rules:
+  trade_batching: true
+  max_trades_per_cycle: 20
+  slippage_tolerance_pct: 0.5
+  execution_timeout_ms: 3000
+
+market_conditions:
+  normal:
+    aggressiveness: medium
+    rebalance_threshold_pct: 3
+  volatile:
+    aggressiveness: low
+    rebalance_threshold_pct: 1
+  stressed:
+    aggressiveness: defensive
+    allowed_actions:
+      - increase_cash
+      - reduce_risk_assets
+      - halt_nonessential_trades
+
+failover:
+  data_source_failure:
+    action: switch_source
+    max_failures: 3
+  model_confidence_drop:
+    threshold: 0.6
+    action: revert_to_safe_strategy
+
+audit:
+  logging: full
+  retain_days: 3650
+  explainability: required
+  decision_trace: true
+
+governance:
+  human_override: true
+  override_roles:
+    - chief_risk_officer
+    - treasury_head
+    - system_admin
+
+security:
+  authentication: multi_factor
+  encryption: required
+  key_rotation_days: 30
+
+learning:
+  adaptive_models: true
+  retrain_interval_hours: 12
+  drift_detection: enabled
+
+shutdown_conditions:
+  - systemic_data_corruption
+  - compliance_violation
+  - unresolved_risk_breach

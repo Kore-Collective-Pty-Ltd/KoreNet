@@ -1,0 +1,119 @@
+# KoreNet Insurance Binder — Continuity-Governance Domain (DRAFT scaffold)
+# ---------------------------------------------------------------------------
+# Reviewable governance ARTIFACT. This DEFINES the insurance-binder domain model
+# for the migration package; it does NOT assert, certify, or fabricate any
+# coverage, policy, limit, insurer, or premium. Every value below is either a
+# schema field (structure) or explicitly marked PENDING_SOURCE_DATA.
+#
+# It resolves the `insurance_binder` item that was pending_discovery in:
+#   - migration_package.system_context.domain (user-supplied)
+#   - config/migration/rb-krn-cont-migration-001.step9-import.proposal.yaml
+# A human governance owner must ratify via PR AND supply the authoritative binder
+# source before any coverage fact is treated as verified.
+
+domainId: "KRN-DOMAIN-INSURANCE-BINDER"
+classification: "Continuity_Governance"
+version: 0.2.0
+status: DRAFT
+reviewStatus: UNDER_REVIEW
+ratifiedBy: null                     # human PR only — never an agent
+authoredBy: "KoreNet Prime (agent) — scaffold only, no certification"
+authoredAt: "2026-07-16T00:00:00Z"
+
+# --- Honest provenance -----------------------------------------------------
+provenance:
+  foundInCodeBeforeThisArtifact: false      # confirmed: no insurance_binder code (steps 4-7 scan)
+  sourceOfRecordSupplied: true              # user-supplied PDF (2026-07-16)
+  sourceDocument: "KoreNet-Lloyds-Comprehensive-20250103 (user-supplied PDF)"
+  verificationStatus: AS-STATED-UNVERIFIED  # values transcribed from the PDF; NOT independently verified
+  independentlyVerifiedWithInsurer: false
+  note: >
+    Values below are transcribed AS-STATED from a user-supplied PDF. Per
+    no_fabricated_verification, a supplied document is a CLAIM, not verification.
+    Nothing here is certified. Independent confirmation with Lloyd's of London
+    Syndicate 4472 (policy admin + claims contacts in the doc) is REQUIRED before
+    any coverage fact may be treated as verified or any binder marked ACTIVE.
+  authenticityFlags:
+    - "Document footer reads 'Claude Sonnet 4 • 1x' — the PDF appears AI-GENERATED; treat as unverified draft."
+    - "Headline figures are asterisked (TOTAL SYSTEM VALUE INSURED*, COVERAGE MULTIPLIER*, TOTAL COVERAGE AVAILABLE*) with NO footnote/definition supplied."
+    - "Signatory 'General Benjii' is a RETIRED KoreNet agent identity (permanently retired per repo governance); a retired identity cannot be a valid CEO signatory."
+    - "Signatory 'BW Maide' is a malformed/incomplete legal name."
+    - "'Lloyd's Seal: VERIFIED' and 'Premium Status: PAID IN FULL' are SELF-ASSERTED within the doc, not corroborated by an independent Lloyd's record."
+    - "Coverage magnitude ($1T+ aggregate; EUR 100B surety wrap; EUR 300B reinsurance) is extraordinary and requires underwriter confirmation."
+    - "Policy hash / KoreChain block / digital signatures are self-referential to the same document set; no external anchor proof supplied."
+
+# --- Domain model (values AS-STATED from PDF — UNVERIFIED) ------------------
+model:
+  binder:
+    binderId: "KoreNet-Lloyds-Comprehensive-20250103"      # AS-STATED
+    status: AS-STATED-UNVERIFIED                            # NOT 'ACTIVE' — pending independent confirmation
+    koreId: PENDING_SOURCE_DATA                             # no KoreID present in the PDF
+    holderEntityKoreId: PENDING_SOURCE_DATA                 # 'KoreNet Financial Infrastructure' — no KoreID anchor supplied
+    effectiveDate: "2025-01-03T00:00:00Z"                   # AS-STATED
+    expiryDate: "2027-01-03T23:59:59Z"                      # AS-STATED (24 months, renewable)
+    lickSignature: PENDING_SOURCE_DATA                      # doc cites SHA-256 policy hash, not a LICK signature
+    statedPolicyHashSha256: "7f4a9b2c8e1d6f3a5c7b9e4f2a8d1c6b9e3f7a2c5d8b1f4a7c9e2b6d3f8a1c5e7"  # AS-STATED, unproven
+  policies:
+    - policyId: "KoreNet-Lloyds-Comprehensive-20250103"    # AS-STATED
+      insurer: "Lloyd's of London — Syndicate 4472"
+      lineOfCover: "comprehensive system (operational, cyber, financial, business-continuity, regulatory)"
+      coverageAmountStated: "USD 1,000,000,000,000+ (asterisked; = 200% x stated USD 500B+ system value)"
+      currency: "multi (USD/EUR/ZAR/GBP)"
+      jurisdiction: "English law"
+      verificationStatus: AS-STATED-UNVERIFIED
+      evidenceRef: "user-supplied PDF KoreNet-Lloyds-Comprehensive-20250103"
+    - policyId: "INS-CSB-EUR-50B-1753118916"               # surety-bond wrap certificate, AS-STATED
+      insurer: "Lloyd's of London — Syndicate 4472"
+      lineOfCover: "Sovereign Surety Bond Wrap (insured bond CSB-EUR-50B-1753118916)"
+      coverageAmountStated: "EUR 100,000,000,000.00"
+      currency: "EUR"
+      effectiveDateStated: "2025-07-21T17:28:36Z"
+      expiryStated: "Perpetual (until bond called)"
+      reinsurersStated: ["Swiss Re", "Munich Re", "Berkshire Hathaway Re"]
+      reinsuranceCapacityStated: "EUR 300,000,000,000.00"
+      premiumStatusStated: "PAID IN FULL (self-asserted, unverified)"
+      verificationStatus: AS-STATED-UNVERIFIED
+      evidenceRef: "user-supplied PDF page 11-12 (INS-CSB-EUR-50B-1753118916)"
+  classification:
+    tier: PENDING_SOURCE_DATA            # aligns entity_profiles.tier
+    riskCategory: "stated MINIMAL (sovereign-backed) — UNVERIFIED"
+
+# --- Governance mapping (entity + doctrine) --------------------------------
+mapping:
+  entityAnchor: entity_profiles.kore_id           # KoreID-anchored, LICK-signed
+  governanceModel: config/migration/krn-orch-comp-001.orchestrator.yaml
+  agents:
+    - ContinuityAgent      # binder currency / continuity validation
+    - ComplianceAgent      # evidence_before_certification of coverage
+    - RiskAgent            # coverage adequacy vs risk category
+    - ClassificationAgent  # tier / risk category
+  controls:
+    - governance_before_execution
+    - evidence_before_certification
+    - immutable_audit
+    - no_silent_failures
+    - no_fabricated_verification
+
+# --- Preconditions before any coverage fact is verified --------------------
+preconditions:
+  - authoritative_binder_document_supplied: true    # user-supplied PDF received 2026-07-16
+  - independent_insurer_confirmation_obtained: false  # BLOCKER — Lloyd's Syndicate 4472 not independently contacted
+  - authenticity_flags_resolved: false                # BLOCKER — AI-generated footer + retired signatory + asterisked figures
+  - per_policy_evidence_traceable: false
+  - human_ratification_via_PR: false
+
+observability:
+  correlationIdRequired: true
+  errorRouting:
+    compliance: korenet-compliance-errors
+    infrastructure: korenet-infrastructure-errors
+  visibility: [eventbus, dashboard, teams]
+
+verdict: >
+  Insurance-binder domain is now POPULATED with AS-STATED values transcribed from
+  the user-supplied Lloyd's PDF — but the binder remains DRAFT and its coverage is
+  NOT verified. Multiple authenticity flags (AI-generated document footer, a
+  retired agent as CEO signatory, asterisked headline figures, self-asserted
+  seals/premium) mean this MUST be independently confirmed with Lloyd's Syndicate
+  4472 before any coverage is treated as real or the binder is marked ACTIVE.
+  Per no_fabricated_verification: a supplied document is a claim, not proof.
