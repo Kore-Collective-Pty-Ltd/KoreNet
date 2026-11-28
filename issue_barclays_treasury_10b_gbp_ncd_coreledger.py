@@ -328,11 +328,11 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         """Generate DLT anchor for blockchain immutability"""
         anchor_data = json.dumps(data, separators=(',', ':'), sort_keys=True)
         anchor_hash = hashlib.sha256(anchor_data.encode()).hexdigest()
-        tx_hash = f"0x{hashlib.sha256(f'{network}-{self.ncd_id}-{anchor_hash}'.encode()).hexdigest()}"
+        integrity_digest = f"0x{hashlib.sha256(f'{network}-{self.ncd_id}-{anchor_hash}'.encode()).hexdigest()}"
         
         anchor = DLTAnchor(
             network=network,
-            transaction_hash=tx_hash,
+            transaction_hash=integrity_digest,
             block_number=int(datetime.now().timestamp()) % 1000000 + 18000000,
             anchor_hash=anchor_hash,
             timestamp=datetime.now(timezone.utc).isoformat(),
