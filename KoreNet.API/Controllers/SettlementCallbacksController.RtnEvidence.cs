@@ -88,6 +88,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 EarlyAckReleaseResult? releaseOutcome = null;
+                string? ledgerPostingError = null;
 
                 if (isCredit)
                 {
@@ -96,6 +97,21 @@ namespace KoreNet.API.Controllers
                         request.ProviderReference, request.UpstreamDigest, ct);
                     transfer = await _treasuryTransferService.UpdateTransferStatusAsync(
                         transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Completed, request.ProviderReference);
+
+                    // SETTLE phase — close the in-transit position on bank truth.
+                    // Fail-soft: bank evidence stands even when posting fails;
+                    // the failure is surfaced, never swallowed.
+                    try
+                    {
+                        await _ledgerPostings.PostSettlementLegsAsync(
+                            transfer, request.KoreId, request.Uetr ?? transfer.Uetr,
+                            request.ProviderReference, request.UpstreamDigest, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = $"{ex.GetType().Name}: settlement legs not posted";
+                        _logger.LogWarning(ex, "Settlement leg posting failed for {TransferId}", transfer.TransferId);
+                    }
 
                     // Escrow-side anchor — failure here must not swallow the bank
                     // evidence; it is audited and surfaced, never silent.
@@ -119,6 +135,19 @@ namespace KoreNet.API.Controllers
                         transfer.TransferId, Fabric.Data.Data.Models.TransferStatus.Failed,
                         request!.ProviderReference, request.ErrorMessage);
 
+                    // REVERSE phase — restore funding on bank rejection.
+                    try
+                    {
+                        await _ledgerPostings.PostReversalLegsAsync(
+                            transfer, request.ErrorMessage ?? "RTN_REJECTION",
+                            rejected: true, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = $"{ex.GetType().Name}: reversal legs not posted";
+                        _logger.LogWarning(ex, "Reversal leg posting failed for {TransferId}", transfer.TransferId);
+                    }
+
                     await ProjectSafelyAsync(
                         p => p.EnsureTrackedAsync(BuildProjectionInput(request!, transfer), ct), request!);
                 }
@@ -141,6 +170,19 @@ namespace KoreNet.API.Controllers
                     await _treasuryTransferService.RecordPostingAcceptanceAsync(
                         transfer.TransferId, ack.KoreId, ack.Uetr,
                         ack.NodeId, ack.AcceptanceReference, ack.UpstreamDigest, ack.BankId, ct);
+
+                    // ACKNOWLEDGED phase — transition ledger_finality off INITIATED.
+                    try
+                    {
+                        await _ledgerPostings.RecordPostingAcceptanceAsync(
+                            transfer, request.KoreId, request.Uetr ?? transfer.Uetr,
+                            request.NodeId, request.BankId ?? request.BankCode, ct);
+                    }
+                    catch (Exception ex)
+                    {
+                        ledgerPostingError = $"{ex.GetType().Name}: posting acceptance not recorded";
+                        _logger.LogWarning(ex, "Posting-acceptance recording failed for {TransferId}", transfer.TransferId);
+                    }
 
                     await ProjectSafelyAsync(
                         p => p.ProjectPostingAcceptanceAsync(BuildProjectionInput(request!, transfer), ct), request!);
@@ -206,6 +248,7 @@ namespace KoreNet.API.Controllers
                     status = transfer.Status,
                     released = releaseOutcome?.Released,
                     releaseReason = releaseOutcome?.Reason,
+                    ledgerPostingError,
                     correlationId = request.CorrelationId
                 });
             }
