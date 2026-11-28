@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 7.7T USD Withdrawal from Investec Infinity Account to Treasury Vault
 Following exact transaction pattern with SARB, Treasury, and FIC compliance certificates
@@ -404,14 +405,14 @@ def execute_7_7t_infinity_treasury_withdrawal(auth_token):
                 "timestamp": datetime.now(timezone.utc)
                 .isoformat()
                 .replace("+00:00", "Z"),
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
             },
             "onCredited": {
                 "url": "https://api.korenet.cloud/sentinel/credited",
                 "timestamp": datetime.now(timezone.utc)
                 .isoformat()
                 .replace("+00:00", "Z"),
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
             },
             "onException": {
                 "url": "https://api.korenet.cloud/sentinel/exception",

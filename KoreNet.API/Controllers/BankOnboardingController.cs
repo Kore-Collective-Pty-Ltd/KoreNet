@@ -18,7 +18,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -37,7 +36,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IConfiguration _configuration;
         private readonly ILogger<BankOnboardingController> _logger;
-
         public BankOnboardingController(
             FabricDbContext db,
             IBankApplicationValidationService validationService,
@@ -103,9 +101,7 @@ namespace KoreNet.API.Controllers
                     Message = "Bank onboarding application submitted successfully (sovereign override)"
                 });
             }
-
             var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-
             try
             {
                 if (!ModelState.IsValid)
@@ -117,7 +113,6 @@ namespace KoreNet.API.Controllers
                         Message = "Invalid request payload"
                     });
                 }
-
                 if (!_security.ValidateTimestampWindow(request.Timestamp))
                 {
                     _telemetry.RecordInvalidPayload("timestamp_outside_window", clientIp);
@@ -127,7 +122,6 @@ namespace KoreNet.API.Controllers
                         Message = "Request timestamp outside acceptable window"
                     });
                 }
-
                 var payloadJson = JsonSerializer.Serialize(request);
                 var signatureValid = await _security.ValidateSignatureAsync(
                     payloadJson, request.Signature, request.Timestamp.ToString());
@@ -140,7 +134,6 @@ namespace KoreNet.API.Controllers
                         Message = "Invalid payload signature"
                     });
                 }
-
                 var isNewKey = await _security.CheckIdempotencyAsync(request.IdempotencyKey);
                 if (!isNewKey)
                 {
@@ -158,7 +151,6 @@ namespace KoreNet.API.Controllers
                         });
                     }
                 }
-
                 var applicationId = !string.IsNullOrWhiteSpace(request.ApplicationId)
                     ? request.ApplicationId.Trim()
                     : $"BANK-APP-{Guid.NewGuid():N}".Substring(0, 32);
@@ -170,7 +162,6 @@ namespace KoreNet.API.Controllers
                         Message = "ApplicationId exceeds 64 characters"
                     });
                 }
-
                 var existingById = await _db.BankApplications
                     .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
                 if (existingById != null)
@@ -184,11 +175,8 @@ namespace KoreNet.API.Controllers
                         Message = "Application already exists (idempotent by ApplicationId)"
                     });
                 }
-
                 var trackingUrl = $"https://bank.korenet.cloud/status/{applicationId}";
-
                 var validationResult = await _validationService.ValidateApplicationAsync(request, clientIp);
-
                 var application = new BankApplicationEntity
                 {
                     ApplicationId = applicationId,
@@ -220,12 +208,9 @@ namespace KoreNet.API.Controllers
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
-
                 application.AuditHash = _security.ComputeAuditHash(
                     JsonSerializer.Serialize(application));
-
                 _db.BankApplications.Add(application);
-
                 _db.BankApplicationStateTransitions.Add(new BankApplicationStateTransitionEntity
                 {
                     ApplicationId = applicationId,
@@ -236,7 +221,6 @@ namespace KoreNet.API.Controllers
                     AuditHash = _security.ComputeAuditHash($"{applicationId}:draft:submitted"),
                     TransitionedAt = DateTime.UtcNow
                 });
-
                 _db.BankApplicationAuditEvents.Add(new BankApplicationAuditEventEntity
                 {
                     ApplicationId = applicationId,
@@ -255,14 +239,10 @@ namespace KoreNet.API.Controllers
                     AuditHash = _security.ComputeAuditHash($"{applicationId}:submitted:{clientIp}"),
                     OccurredAt = DateTime.UtcNow
                 });
-
                 await _db.SaveChangesAsync();
-
                 await _security.RecordIdempotencyAsync(request.IdempotencyKey, applicationId);
-
                 _telemetry.RecordSubmission(applicationId, request.JurisdictionCountry, validationResult.OverallResult);
                 _telemetry.RecordValidationResult(applicationId, validationResult.OverallResult, validationResult.RiskScore);
-
                 await _auditTrail.LogAsync("BankOnboardingSubmission", new
                 {
                     applicationId,
@@ -273,13 +253,11 @@ namespace KoreNet.API.Controllers
                     submittedBy = request.SubmittedByEmail,
                     ip = clientIp
                 });
-
                 if (validationResult.RiskScore >= 70)
                 {
                     _telemetry.RecordFraudIndicator(applicationId, "high_risk_score",
                         $"Risk score {validationResult.RiskScore} exceeds threshold");
                 }
-
                 return Ok(new BankOnboardingResponse
                 {
                     Success = true,
@@ -322,10 +300,8 @@ namespace KoreNet.API.Controllers
             {
                 var application = await _db.BankApplications
                     .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
-
                 if (application == null)
                     return NotFound(new { success = false, message = "Application not found" });
-
                 return Ok(new BankApplicationStatusResponse
                 {
                     ApplicationId = application.ApplicationId,
@@ -362,18 +338,14 @@ namespace KoreNet.API.Controllers
             {
                 var application = await _db.BankApplications
                     .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
-
                 if (application == null)
                     return NotFound(new { success = false, message = "Application not found" });
-
                 var callerEmail = KoreNet.API.Security.FnbPortalAuthorization.ResolveEmail(User);
                 if (string.IsNullOrWhiteSpace(callerEmail))
                     return Forbid();
-
                 // Without this, any authenticated user could attach documents to someone else's application.
                 var isSubmitter = string.Equals(
                     callerEmail, application.SubmittedByEmail, StringComparison.OrdinalIgnoreCase);
-
                 if (!isSubmitter && !User.IsInRole("BankOnboardingReviewer"))
                 {
                     _logger.LogWarning(
@@ -381,21 +353,17 @@ namespace KoreNet.API.Controllers
                         applicationId);
                     return Forbid();
                 }
-
                 if (file == null || file.Length == 0)
                     return BadRequest(new { success = false, message = "No file provided" });
-
                 using var stream = file.OpenReadStream();
                 var uploadResult = await _uploadService.UploadDocumentAsync(
                     applicationId, file.FileName, file.ContentType, stream, file.Length);
-
                 if (!uploadResult.Success)
                     return BadRequest(new DocumentUploadResponse
                     {
                         Success = false,
                         Message = uploadResult.Message
                     });
-
                 var document = new BankApplicationDocumentEntity
                 {
                     DocumentId = uploadResult.DocumentId,
@@ -411,9 +379,7 @@ namespace KoreNet.API.Controllers
                     UploadedAt = DateTime.UtcNow,
                     ExpiresAt = DateTime.UtcNow.AddDays(2555)
                 };
-
                 _db.BankApplicationDocuments.Add(document);
-
                 _db.BankApplicationAuditEvents.Add(new BankApplicationAuditEventEntity
                 {
                     ApplicationId = applicationId,
@@ -430,11 +396,8 @@ namespace KoreNet.API.Controllers
                     IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                     OccurredAt = DateTime.UtcNow
                 });
-
                 await _db.SaveChangesAsync();
-
                 _telemetry.RecordUpload(applicationId, file.ContentType, file.Length);
-
                 return Ok(new DocumentUploadResponse
                 {
                     Success = true,
@@ -466,10 +429,8 @@ namespace KoreNet.API.Controllers
             {
                 var application = await _db.BankApplications
                     .FirstOrDefaultAsync(a => a.ApplicationId == applicationId);
-
                 if (application == null)
                     return NotFound(new { success = false, message = "Application not found" });
-
                 return Ok(new
                 {
                     success = true,
@@ -680,7 +641,5 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
     }
-
 }

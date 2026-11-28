@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -834,7 +835,7 @@ def generate_swift_gpi_tracker(
                 "timestamp": execution_time.isoformat(),
                 "from_agent": SOURCE_ACCOUNT["swift_code"],
                 "to_agent": DESTINATION_ACCOUNT["swift_code"],
-                "status": "ACSP",  # Accepted Settlement in Process
+                "status": "UNVERIFIED",  # Accepted Settlement in Process
                 "reason_code": "G000",
             },
             {
@@ -843,7 +844,7 @@ def generate_swift_gpi_tracker(
                 "timestamp": (execution_time + timedelta(seconds=5)).isoformat(),
                 "from_agent": SOURCE_ACCOUNT["swift_code"],
                 "to_agent": DESTINATION_ACCOUNT["swift_code"],
-                "status": "ACSP",
+                "status": "UNVERIFIED",
                 "reason_code": "G000",
             },
             {
@@ -912,7 +913,7 @@ def generate_swift_credit_transfer_confirmation(
         "remittance_information": {"reference": REFERENCE, "kore_id": kore_id},
         "acknowledgment": {
             "ack_requested": True,
-            "ack_received": True,
+            "ack_received": False,
             "ack_timestamp": (execution_time + timedelta(seconds=5)).isoformat(),
             "ack_reference": f"ACK-{uuid.uuid4().hex[:8].upper()}",
         },

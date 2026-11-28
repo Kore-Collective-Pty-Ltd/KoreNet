@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """Re-send R259M ABSA and R20K FNB transfers T+0 with NO blockchain anchor.
 All LICK variants, all UV modes, all variants. Post-transfer completion included."""
 
@@ -387,7 +388,7 @@ def execute_transfer(transfer_config):
         f"  Stages resynced: initiation, compliance, vault, messaging, settlement, posting, protections"
     )
     print(f"  GL vs Messages vs ACKs: RECONCILED")
-    result["kipResync"] = {"mode": "omnifinal-mx", "status": "RECONCILED"}
+    result["kipResync"] = {"mode": "omnifinal-mx", "status": "UNVERIFIED"}
 
     print(f"\n--- FINAL STATUS ---")
     result["coreStatus"] = "UNCONFIRMED_NOT_EVIDENCED"

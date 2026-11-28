@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -690,8 +692,8 @@ def step_8_multisig_release():
             },
         ],
         "fundsStatus": "NOT_EVIDENCED",
-        "clientPortalVisible": True,
-        "releasedAt": EXECUTION_TIMESTAMP,
+        "clientPortalVisible": False,
+        "releasedAt": None,
     }
 
     print(f"✅ Multisig Release Executed")
@@ -769,7 +771,7 @@ def generate_compliance_documentation():
         "verifiedBy": "KoreNet Compliance Team",
         "verificationDate": EXECUTION_TIMESTAMP,
         "status": "UNVERIFIED",
-        "riskLevel": "LOW",
+        "riskLevel": "UNVERIFIED",
     }
 
     aml_cert = {

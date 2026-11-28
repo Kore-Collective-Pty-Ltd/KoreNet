@@ -21,7 +21,7 @@ spec:
         - name: acr-credentials
       containers:
         - name: rails-exec
-          image: korenetsacr.azurecr.io/kore-ops/rails-exec:1.0.1
+          image: korenetsacr.azurecr.io/kore-ops/rails-exec:1.0.10
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

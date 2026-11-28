@@ -9,7 +9,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +21,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<KipController> _logger;
-
         public KipController(
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
@@ -46,7 +44,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Executing KIP resync workflow: {ResyncId}, Mode: {Mode}", resyncId, request.Mode);
-
                 await _auditTrail.LogAsync("KipResyncWorkflowInitiated", new
                 {
                     resyncId,
@@ -55,7 +52,6 @@ namespace KoreNet.API.Controllers
                     uetrs = request.Uetrs,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Default phases for visibility sync
                 var phases = request.Phases ?? new List<string>
                 {
@@ -65,13 +61,10 @@ namespace KoreNet.API.Controllers
                     "ANCHOR_ULL",
                     "VISIBILITY_SYNC"
                 };
-
                 var phaseResults = new List<KipResyncPhaseResult>();
-
                 foreach (var phase in phases)
                 {
                     _logger.LogInformation("Executing KIP resync phase: {Phase}", phase);
-
                     var phaseResult = new KipResyncPhaseResult
                     {
                         Phase = phase,
@@ -80,9 +73,7 @@ namespace KoreNet.API.Controllers
                         ArtifactsGenerated = 1,
                         Details = $"Phase {phase} completed successfully"
                     };
-
                     phaseResults.Add(phaseResult);
-
                     await _auditTrail.LogAsync($"KipResyncPhase_{phase}", new
                     {
                         resyncId,
@@ -91,14 +82,12 @@ namespace KoreNet.API.Controllers
                         timestamp = DateTime.UtcNow
                     });
                 }
-
                 await _auditTrail.LogAsync("KipResyncWorkflowCompleted", new
                 {
                     resyncId,
                     phasesCompleted = phaseResults.Count,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(new
                 {
                     success = true,
@@ -138,7 +127,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Executing KIP resync workflow: {ResyncId}", request.ResyncId);
-
                 await _auditTrail.LogAsync("KipResyncWorkflowInitiated", new
                 {
                     resyncId = request.ResyncId,
@@ -155,14 +143,11 @@ namespace KoreNet.API.Controllers
                     includeAml = request.IncludeAml,
                     timestamp = DateTime.UtcNow
                 });
-
                 // Execute KIP resync phases
                 var phaseResults = new List<KipResyncPhaseResult>();
-
                 foreach (var phase in request.Phases ?? new List<string>())
                 {
                     _logger.LogInformation("Executing KIP resync phase: {Phase}", phase);
-
                     var phaseResult = new KipResyncPhaseResult
                     {
                         Phase = phase,
@@ -171,9 +156,7 @@ namespace KoreNet.API.Controllers
                         ArtifactsGenerated = request.GenerateArtifacts?.Count ?? 0,
                         Details = $"Phase {phase} completed with {request.GenerateArtifacts?.Count ?? 0} artifacts"
                     };
-
                     phaseResults.Add(phaseResult);
-
                     await _auditTrail.LogAsync($"KipResyncPhase_{phase}", new
                     {
                         resyncId = request.ResyncId,
@@ -182,13 +165,11 @@ namespace KoreNet.API.Controllers
                         timestamp = DateTime.UtcNow
                     });
                 }
-
                 // Generate artifacts
                 var generatedArtifacts = new Dictionary<string, string>();
                 foreach (var artifact in request.GenerateArtifacts ?? new List<string>())
                 {
                     generatedArtifacts[artifact] = artifactId;
-
                     await _auditTrail.LogAsync($"KipResyncArtifactGenerated_{artifact}", new
                     {
                         resyncId = request.ResyncId,
@@ -197,7 +178,6 @@ namespace KoreNet.API.Controllers
                         timestamp = DateTime.UtcNow
                     });
                 }
-
                 await _auditTrail.LogAsync("KipResyncWorkflowCompleted", new
                 {
                     resyncId = request.ResyncId,
@@ -205,7 +185,6 @@ namespace KoreNet.API.Controllers
                     artifactsGenerated = generatedArtifacts.Count,
                     timestamp = DateTime.UtcNow
                 });
-
                 return Ok(new
                 {
                     success = true,
@@ -258,7 +237,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "Kip", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Kip");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -348,6 +327,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

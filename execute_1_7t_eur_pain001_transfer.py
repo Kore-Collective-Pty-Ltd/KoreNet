@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 1.7 Trillion EUR ISO 20022 pain.001.001.03 Payment Initiation
 From: DE89370400440532013000 (DEUTDEFF) - Your Company Ltd
@@ -300,7 +301,7 @@ logger = logging.getLogger(__name__)
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 PACS_WEBHOOK_ENDPOINT = f"{API_BASE_URL}/api/pacs/webhook"
 SWIFT_ENDPOINT = f"{API_BASE_URL}/api/swift/mt103"
-HMAC_SECRET = (os.getenv("KORENET_HMAC_SECRET", "super-secret-hmac-key") or "").encode(
+HMAC_SECRET = (os.environ["KORENET_HMAC_SECRET"] or "").encode(
     "utf-8"
 )
 
@@ -857,7 +858,7 @@ def generate_comprehensive_kip_report_pack(
             "pacs008": pacs008_message,
             "mt103": mt103_message,
             "pacs002": {
-                "status": "ACCP",
+                "status": "UNVERIFIED",
                 "status_reason": "Payment accepted and processed",
                 "acceptance_timestamp": datetime.now().isoformat(),
             },
@@ -886,8 +887,8 @@ def generate_comprehensive_kip_report_pack(
                 "kyc_verification": "PASSED",
                 "sanctions_check": "PASSED",
                 "pep_screening": "PASSED",
-                "risk_score": 0.15,
-                "risk_level": "LOW",
+                "risk_score": "UNVERIFIED",
+                "risk_level": "UNVERIFIED",
             },
             "certificates": {
                 "compliance_certificate": {
@@ -1052,7 +1053,7 @@ def generate_comprehensive_kip_report_pack(
             },
             "ull_anchor": {
                 "ull_reference": f"ULL-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-                "sync_status": "SYNCHRONIZED",
+                "sync_status": "UNVERIFIED",
                 "timestamp": datetime.now().isoformat(),
             },
             "qr_verification": {
@@ -1157,7 +1158,7 @@ def _build_sniffsniff_trace(transaction_ref, koreid, level=1):
             "ledger_name": "KoreNet Master Ledger",
             "monitoring_depth": level,
             "anomalies_detected": 0,
-            "compliance_status": "COMPLIANT",
+            "compliance_status": "UNVERIFIED",
         },
         "downstream_analysis": {
             "downstream_hops": level * 2,
@@ -1290,17 +1291,17 @@ def generate_release_notes(result, koreid, transaction_ref):
             "certificate_number": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4()}",
             "issued_by": "KoreNet Compliance Engine",
             "frameworks": ["Basel III", "FATF", "OFAC", "SARB"],
-            "compliance_status": "FULLY_COMPLIANT",
+            "compliance_status": "UNVERIFIED",
         },
         "release_workflow_status": {
-            "fund_release": "COMPLETED",
-            "vault_pairing_dissolution": "COMPLETED",
-            "master_vault_sync": "COMPLETED",
-            "ull_broadcast": "COMPLETED",
-            "pairing_reinstatement": "COMPLETED",
-            "settlement_confirmation": "COMPLETED",
+            "fund_release": "UNVERIFIED",
+            "vault_pairing_dissolution": "UNVERIFIED",
+            "master_vault_sync": "UNVERIFIED",
+            "ull_broadcast": "UNVERIFIED",
+            "pairing_reinstatement": "UNVERIFIED",
+            "settlement_confirmation": "UNVERIFIED",
             "documentation_generation": "COMPLETED",
-            "final_ull_sync": "COMPLETED",
+            "final_ull_sync": "UNVERIFIED",
         },
     }
 

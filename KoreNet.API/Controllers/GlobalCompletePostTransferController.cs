@@ -8,7 +8,6 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -34,7 +33,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<GlobalCompletePostTransferController> _logger;
         private readonly IGlobalCompletePostTransferOrchestrator _orchestrator;
-
         public GlobalCompletePostTransferController(
             ILogger<GlobalCompletePostTransferController> logger,
             IGlobalCompletePostTransferOrchestrator orchestrator,
@@ -65,7 +63,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Executing complete post-transfer workflow for deal {DealId}",
                     request.DealId);
-
                 if (string.IsNullOrEmpty(request.DealId))
                 {
                     return BadRequest(new ProblemDetails
@@ -74,16 +71,13 @@ namespace KoreNet.API.Controllers
                         Detail = "DealId is required"
                     });
                 }
-
                 var result = await _orchestrator.ExecuteCompletePostTransferWorkflowAsync(request, ct);
-
                 if (!result.Success)
                 {
                     _logger.LogWarning(
                         "Post-transfer workflow failed for deal {DealId}: {Error}",
                         request.DealId, result.ErrorMessage);
                 }
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -115,7 +109,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Executing batch post-transfer workflow for {Count} payments",
                     requests.Count);
-
                 if (requests == null || requests.Count == 0)
                 {
                     return BadRequest(new ProblemDetails
@@ -124,9 +117,7 @@ namespace KoreNet.API.Controllers
                         Detail = "At least one request is required"
                     });
                 }
-
                 var result = await _orchestrator.ExecuteForMultiplePaymentsAsync(requests, ct);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -160,7 +151,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Generating individual vault PDF for vault {VaultId}, deal {DealId}",
                     vaultId, dealId);
-
                 if (string.IsNullOrEmpty(vaultId) || string.IsNullOrEmpty(dealId))
                 {
                     return BadRequest(new ProblemDetails
@@ -169,9 +159,7 @@ namespace KoreNet.API.Controllers
                         Detail = "VaultId and DealId are required"
                     });
                 }
-
                 var result = await _orchestrator.GenerateIndividualVaultPdfAsync(vaultId, dealId, ct);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -205,7 +193,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Verifying PASA rail crossing for deal {DealId}, UETR {Uetr}",
                     dealId, uetr);
-
                 if (string.IsNullOrEmpty(dealId) || string.IsNullOrEmpty(uetr))
                 {
                     return BadRequest(new ProblemDetails
@@ -214,9 +201,7 @@ namespace KoreNet.API.Controllers
                         Detail = "DealId and UETR are required"
                     });
                 }
-
                 var result = await _orchestrator.VerifyPasaRailCrossingAsync(dealId, uetr, ct);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -250,7 +235,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogInformation(
                     "Generating post-payment report for UETR {Uetr}, PID {Pid}",
                     uetr, pid);
-
                 if (string.IsNullOrEmpty(uetr) || string.IsNullOrEmpty(pid))
                 {
                     return BadRequest(new ProblemDetails
@@ -259,7 +243,6 @@ namespace KoreNet.API.Controllers
                         Detail = "UETR and PID are required"
                     });
                 }
-
                 var request = new GlobalCompletePostTransferRequest
                 {
                     DealId = pid,
@@ -268,9 +251,7 @@ namespace KoreNet.API.Controllers
                     IncludeReleaseNotes = true,
                     IncludeIndividualVaultPdfs = false
                 };
-
                 var result = await _orchestrator.ExecuteCompletePostTransferWorkflowAsync(request, ct);
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -377,7 +358,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "GlobalCompletePostTransfer", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "GlobalCompletePostTransfer");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -467,6 +448,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

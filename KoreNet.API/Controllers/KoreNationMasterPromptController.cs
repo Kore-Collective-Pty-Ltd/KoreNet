@@ -7,7 +7,6 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -42,7 +41,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<KoreNationMasterPromptController> _logger;
         private readonly IKoreNationMasterPromptService _masterPromptService;
-
         public KoreNationMasterPromptController(
             ILogger<KoreNationMasterPromptController> logger,
             IKoreNationMasterPromptService masterPromptService,
@@ -69,11 +67,9 @@ namespace KoreNet.API.Controllers
             _logger.LogInformation(
                 "KORE NATION MASTER PROMPT REV 7.7.7: Execution requested by {RequestedBy}",
                 request.RequestedBy);
-
             try
             {
                 var result = await _masterPromptService.ExecuteMasterPromptAsync(request, ct);
-
                 if (result.Success)
                 {
                     _logger.LogInformation(
@@ -95,7 +91,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         #region Phase 1: Authority Lock
         /// <summary>
         /// Execute Phase 1: Authority Lock
@@ -113,7 +108,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("PHASE 1 - AUTHORITY LOCK: Execution requested by {RequestedBy}", request.RequestedBy);
-
             try
             {
                 var result = await _masterPromptService.ExecuteAuthorityLockAsync(request, ct);
@@ -136,7 +130,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("AUTHORITY LOCK: Invalidating prior mandates - requested by {RequestedBy}", requestedBy);
-
             try
             {
                 var result = await _masterPromptService.InvalidatePriorMandatesAsync(requestedBy, ct);
@@ -160,7 +153,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("AUTHORITY LOCK: Registering revision {Revision} as authority", revision);
-
             try
             {
                 var result = await _masterPromptService.RegisterRevisionAsAuthorityAsync(revision, requestedBy, ct);
@@ -172,9 +164,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         #endregion
-
         #region Phase 2: Ledger Convergence
         /// <summary>
         /// Execute Phase 2: Ledger Convergence
@@ -190,7 +180,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("PHASE 2 - LEDGER CONVERGENCE: Execution requested by {RequestedBy}", request.RequestedBy);
-
             try
             {
                 var result = await _masterPromptService.ExecuteLedgerConvergenceAsync(request, ct);
@@ -214,7 +203,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("LEDGER CONVERGENCE: Converging transaction {KoreId} at {BankCode}", koreId, bankCode);
-
             try
             {
                 var result = await _masterPromptService.ConvergeTransactionAsync(koreId, bankCode, ct);
@@ -226,9 +214,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         #endregion
-
         #region Phase 3: Notifications & Preadvice
         /// <summary>
         /// Execute Phase 3: Notifications & Preadvice
@@ -246,7 +232,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("PHASE 3 - NOTIFICATIONS: Execution requested by {RequestedBy}", request.RequestedBy);
-
             try
             {
                 var result = await _masterPromptService.ExecuteNotificationsAsync(request, ct);
@@ -269,7 +254,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("NOTIFICATIONS: Issuing Go-Live notice to {BankCode}", bankCode);
-
             try
             {
                 var result = await _masterPromptService.IssueGoLiveNoticeAsync(bankCode, ct);
@@ -290,7 +274,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> IssueAllGoLiveNotices(CancellationToken ct = default)
         {
             _logger.LogInformation("NOTIFICATIONS: Issuing Go-Live notices to all banks");
-
             try
             {
                 var results = await _masterPromptService.IssueAllGoLiveNoticesAsync(ct);
@@ -302,9 +285,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         #endregion
-
         #region Phase 4: Sentinel Enforcement
         /// <summary>
         /// Execute Phase 4: Sentinel Enforcement
@@ -328,7 +309,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("PHASE 4 - SENTINEL ENFORCEMENT: Execution requested by {RequestedBy}", request.RequestedBy);
-
             try
             {
                 var result = await _masterPromptService.ExecuteSentinelEnforcementAsync(request, ct);
@@ -352,7 +332,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("SENTINEL ENFORCEMENT: Checking triggers for {KoreId} at {BankCode}", koreId, bankCode);
-
             try
             {
                 var result = await _masterPromptService.CheckEnforcementTriggersAsync(koreId, bankCode, ct);
@@ -377,7 +356,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("SENTINEL ENFORCEMENT: Escalating {KoreId} to GBCC - {Reason}", koreId, reason);
-
             try
             {
                 var result = await _masterPromptService.EscalateToGBCCAsync(koreId, bankCode, reason, ct);
@@ -389,9 +367,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         #endregion
-
         #region Phase 5: Revoke Legacy Authority
         /// <summary>
         /// Execute Phase 5: Revoke Legacy Authority
@@ -409,7 +385,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("PHASE 5 - REVOKE LEGACY AUTHORITY: Execution requested by {RequestedBy}", request.RequestedBy);
-
             try
             {
                 var result = await _masterPromptService.RevokeLegacyAuthorityAsync(request, ct);
@@ -421,9 +396,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         #endregion
-
         #region Phase 6: Promote Single Source of Truth
         /// <summary>
         /// Execute Phase 6: Promote KoreNet as Single Source of Truth
@@ -441,7 +414,6 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             _logger.LogInformation("PHASE 6 - PROMOTE SINGLE SOURCE OF TRUTH: Execution requested by {RequestedBy}", request.RequestedBy);
-
             try
             {
                 var result = await _masterPromptService.PromoteSingleSourceOfTruthAsync(request, ct);
@@ -453,9 +425,7 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { Error = ex.Message });
             }
         }
-
         #endregion
-
         #region Status
         /// <summary>
         /// Get current Master Prompt status
@@ -515,7 +485,6 @@ namespace KoreNet.API.Controllers
                 Message = "REV 7.7.7 supersedes ALL prior revisions"
             });
         }
-
         #endregion
     /// <summary>
     /// Health.
@@ -546,7 +515,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "KoreNationMasterPrompt", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "KoreNationMasterPrompt");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -636,6 +605,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

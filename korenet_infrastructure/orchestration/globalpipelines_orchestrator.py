@@ -21,6 +21,15 @@ for the final go-live end state:
   * kcm1             — Bryan's KCM1 launch surface (availability probe)
   * african_deploy   — African complete deployment (tenant + treasury + switch)
   * control_plane    — control-plane / config reconciliation probe
+  * kore_orchestrator — KoreOrchestrator availability + kill-switch posture
+  * node_desk        — USETTL node-desk reconciliation: member registry,
+                       signed pairing manifests, desk inventory (read-only)
+  * pipelines        — Pipeline Project operational-topology cycle report
+                       (per-domain light state; never claims unverified greens)
+                       plus a canonical CI/CD pipeline-definition census
+  * rails            — banking-rail surface: rail_dispatcher/account registry
+                       import probe + connector census + full BankingRailType
+                       enumeration (read-only)
   * treasury_vault_payroll — PROPOSE-ONLY. Reconciles card vault / insurance
                        vault / escrow / Lloyds vault funding status and payroll
                        readiness and EMITS GATED-RUNBOOK PROPOSALS. It NEVER
@@ -31,9 +40,12 @@ for the final go-live end state:
 MACHINE LAW (non-negotiable, enforced here):
   * Ships UN-ARMED. ``live_effect`` defaults False and this module never sets
     it True. Only a human, out-of-band via the gated runbook executor, may arm.
-  * No financial execution. The treasury/vault/payroll domain is propose-only,
-    always, regardless of ``live_effect``. It cannot fund a vault or run
-    payroll — it can only name the gated runbook a human must confirm.
+  * No direct financial execution. The treasury/vault/payroll domain is
+    PROPOSE_ONLY in shadow and ARMED (dispatch intents) under ``live_effect``
+    per owner directive 2026-11-26 — but it can never itself fund a vault or
+    run payroll. Every movement stays behind the runbook executor gates:
+    exact confirmation phrase + PNR preflight Armed + kill-switch clear +
+    RS256 approval envelope + quorum.
   * Fail-closed. A missing/unimportable domain is reported ``SKIPPED``; it is
     never fabricated as success.
   * Transparent. Every cycle emits a LICK-signed, correlation-id-tagged
@@ -81,8 +93,12 @@ class PipelineStateStore(Protocol):
     async def persist(self, snapshot: dict[str, Any]) -> None: ...
 
 
-# Money-movement domains are ALWAYS propose-only. The gated runbooks a human
-# must confirm to actually move the money (never executed here).
+# Money-movement domains. Shadow mode (live_effect=false): PROPOSE-ONLY — the
+# cycle names the gated runbook a human must confirm. Armed mode
+# (live_effect=true, owner directive 2026-11-26): the cycle emits ARMED
+# dispatch intents each cycle — it still cannot move money itself; every
+# execution remains gated by the runbook executor (exact confirmation phrase +
+# PNR preflight Armed + kill-switch clear + RS256 approval envelope + quorum).
 GATED_TREASURY_RUNBOOKS: dict[str, str] = {
     "card_vault": "RB-KRN-VAULT-FUND-001",
     "insurance_vault": "RB-KRN-VAULT-FUND-001",
@@ -121,6 +137,30 @@ MASTER_TREASURY_REGISTRY_PATH = (
     / "treasury"
     / "treasury-accounts-global.yaml"
 )
+USETTL_MEMBER_ROOTS_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "config"
+    / "usettl"
+    / "member-bank-roots.json"
+)
+USETTL_PAIRING_MANIFESTS_DIR = (
+    Path(__file__).resolve().parents[2] / "config" / "usettl" / "pairing-manifests"
+)
+NODE_DESK_INVENTORY_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "docs"
+    / "omega-master-directive"
+    / "fleet"
+    / "node-desk-inventory.json"
+)
+BANKING_RAILS_DIR = (
+    Path(__file__).resolve().parents[2] / "korenet_infrastructure" / "banking_rails"
+)
+KORE_ORCHESTRATOR_MODULE = "korenet_infrastructure.sovereign.kore_orchestrator"
+DESK_AGENT_MANIFESTS_DIR = (
+    Path(__file__).resolve().parents[2] / ".github" / "agents"
+)
+AZURE_PIPELINES_DIR = Path(__file__).resolve().parents[2] / ".azure" / "pipelines"
 
 _REQUIRED_PIPELINE_PROJECT_OWNERSHIP: dict[str, list[str]] = {
     "Payroll": ["KCM1", "KCM2", "NCD"],
@@ -606,7 +646,7 @@ class GlobalPipelinesOrchestrator:
 
     Composes the core SovereignStackUnifiedOrchestrator and layers the
     additional sovereign domains. Ships un-armed and fail-closed. Money
-    domains are propose-only.
+    domains are propose-only in shadow and armed-gated under live_effect.
     """
 
     def __init__(
@@ -623,7 +663,8 @@ class GlobalPipelinesOrchestrator:
         master_treasury_registry_path: Path | None = None,
     ) -> None:
         self._core = core or SovereignStackUnifiedOrchestrator()
-        # Shadow by default. Even when true, money domains stay propose-only.
+        # Shadow by default. When true, money domains emit armed dispatch
+        # intents; execution still requires the runbook executor gates.
         self._live_effect = os.environ.get("GLOBALPIPELINES_LIVE_EFFECT", "") == "true"
         self._cycle_s = int(os.environ.get("SOVEREIGN_ORCHESTRATOR_CYCLE_S", "60"))
         self._lick_key = self._core._lick_key  # reuse the core's sealing key
@@ -932,35 +973,343 @@ class GlobalPipelinesOrchestrator:
             ],
         )
 
+    async def _cycle_kore_orchestrator(self) -> CycleResult:
+        """KoreOrchestrator availability + kill-switch posture (import probe only)."""
+        result = CycleResult("kore_orchestrator", _correlation_id(), _now_iso())
+        try:
+            module = importlib.import_module(KORE_ORCHESTRATOR_MODULE)
+        except ModuleNotFoundError:
+            result.status = "SKIPPED"
+            result.errors.append("KoreOrchestrator module not present")
+            result.seal(self._lick_key)
+            return result
+        except Exception as exc:
+            result.status = "WARN"
+            result.errors.append(f"KoreOrchestrator import error: {exc}")
+            logger.warning("[kore_orchestrator] import error: %s", exc)
+            result.seal(self._lick_key)
+            return result
+        kill_code = getattr(module, "KILL_SWITCH_CODE", "")
+        halted = (
+            kill_code
+            and os.environ.get("KOREORCHESTRATOR_KILL_SWITCH", "") == kill_code
+        )
+        result.items_processed = 1
+        result.status = "HALTED" if halted else "OK"
+        result.errors.append(
+            f"KoreOrchestrator v{getattr(module, 'VERSION', 'unknown')} importable; "
+            f"kill-switch {'ARMED (orchestrator halted)' if halted else 'clear'}"
+        )
+        result.seal(self._lick_key)
+        return result
+
+    @staticmethod
+    def _desk_agent_triplets() -> dict[str, Any]:
+        """Census per-bank desk agent manifests (bank/edge/rail triplets).
+
+        Read-only directory scan of ``.github/agents``: groups
+        ``<bank>-{bank,edge,rail}.agent.md`` manifests by bank prefix and
+        reports complete vs incomplete triplets. Never fabricates a desk.
+        """
+        triplets: dict[str, set[str]] = {}
+        manifests = 0
+        if DESK_AGENT_MANIFESTS_DIR.is_dir():
+            for path in DESK_AGENT_MANIFESTS_DIR.glob("*-*.agent.md"):
+                stem = path.name[: -len(".agent.md")]
+                bank, _, role = stem.rpartition("-")
+                if role not in {"bank", "edge", "rail"} or not bank:
+                    continue
+                triplets.setdefault(bank, set()).add(role)
+                manifests += 1
+        banks = len(triplets)
+        complete = sum(1 for roles in triplets.values() if len(roles) == 3)
+        incomplete = [
+            f"desk triplet incomplete: {bank} missing "
+            f"{sorted({'bank', 'edge', 'rail'} - roles)}"
+            for bank, roles in sorted(triplets.items())
+            if len(roles) != 3
+        ]
+        return {
+            "manifests": manifests,
+            "banks": banks,
+            "complete": complete,
+            "incomplete": incomplete,
+        }
+
+    async def _cycle_node_desk(self) -> CycleResult:
+        """Read-only USETTL node-desk reconciliation.
+
+        Loads the member-bank registry, validates every signed pairing manifest
+        on disk, and reads the fleet node-desk inventory counts. Never admits,
+        revokes, opens, matches, or settles a crossing — those stay behind the
+        node-desk MCP confirmation gates.
+        """
+        result = CycleResult("node_desk", _correlation_id(), _now_iso())
+        try:
+            roots = json.loads(USETTL_MEMBER_ROOTS_PATH.read_text(encoding="utf-8"))
+            members = roots.get("members")
+            if not isinstance(members, list) or not members:
+                raise ValueError("member-bank-roots registry contains no members")
+            memberships = Counter(
+                str(member.get("membership", "UNKNOWN"))
+                for member in members
+                if isinstance(member, dict)
+            )
+            manifests_total = 0
+            manifests_ok = 0
+            manifest_errors: list[str] = []
+            if USETTL_PAIRING_MANIFESTS_DIR.is_dir():
+                for path in sorted(USETTL_PAIRING_MANIFESTS_DIR.glob("*.json")):
+                    manifests_total += 1
+                    try:
+                        manifest = json.loads(path.read_text(encoding="utf-8"))
+                        if not manifest.get("pairingId") or not manifest.get(
+                            "bankNodeId"
+                        ):
+                            raise ValueError("manifest missing pairingId/bankNodeId")
+                        manifests_ok += 1
+                    except (OSError, json.JSONDecodeError, ValueError) as exc:
+                        manifest_errors.append(f"{path.name}: {exc}")
+            desk_counts: dict[str, Any] = {}
+            if NODE_DESK_INVENTORY_PATH.is_file():
+                inventory = json.loads(
+                    NODE_DESK_INVENTORY_PATH.read_text(encoding="utf-8")
+                )
+                counts = inventory.get("counts")
+                if isinstance(counts, dict):
+                    desk_counts = counts
+            desk_triplets = self._desk_agent_triplets()
+            result.items_processed = (
+                len(members) + manifests_total + desk_triplets["manifests"]
+            )
+            result.status = "OK" if not manifest_errors else "WARN"
+            result.errors.append(
+                f"USETTL members: {len(members)} "
+                f"({', '.join(f'{k}={v}' for k, v in sorted(memberships.items()))})"
+            )
+            result.errors.append(
+                f"signed pairing manifests verified: {manifests_ok}/{manifests_total}"
+            )
+            result.errors.extend(manifest_errors)
+            if desk_counts:
+                result.errors.append(
+                    "node-desk inventory: "
+                    + ", ".join(
+                        f"{key}={value}"
+                        for key, value in sorted(desk_counts.items())
+                        if isinstance(value, int)
+                    )
+                )
+            result.errors.append(
+                f"desk agent manifests: {desk_triplets['manifests']} across "
+                f"{desk_triplets['banks']} bank desks "
+                f"({desk_triplets['complete']} complete bank/edge/rail triplets)"
+            )
+            result.errors.extend(desk_triplets["incomplete"])
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            result.status = "ERROR"
+            result.errors.append(f"node-desk registry unavailable: {exc}")
+            logger.error("[node_desk] %s", exc)
+        result.seal(self._lick_key)
+        return result
+
+    async def _cycle_pipelines(self) -> CycleResult:
+        """Pipeline Project topology report + CI/CD pipeline census.
+
+        Surfaces the per-domain light state projected from the verified domain
+        map + planning record, and counts the canonical Azure DevOps pipeline
+        definitions on disk. Reports AMBER/WARN honestly — it never upgrades
+        an unverified trunk to green.
+        """
+        result = CycleResult("pipelines", _correlation_id(), _now_iso())
+        topology = self._pipeline_project_operational_topology
+        trunks = topology.get("trunks", [])
+        result.items_processed = int(topology.get("trunk_count", len(trunks)))
+        result.status = "OK" if topology.get("status") == "VERIFIED" else "WARN"
+        result.errors.append(
+            f"pipeline topology {topology.get('status')}: "
+            f"{topology.get('green_count', 0)}/{result.items_processed} green, "
+            f"{topology.get('amber_count', 0)} amber, "
+            f"{topology.get('red_count', 0)} red"
+        )
+        for trunk in trunks:
+            if isinstance(trunk, dict):
+                result.errors.append(
+                    f"{trunk.get('domain')}: {trunk.get('light')} "
+                    f"({trunk.get('trunk_id')})"
+                )
+        pipeline_files = self._cicd_pipeline_files()
+        result.items_processed += pipeline_files["total"]
+        result.errors.append(
+            f"ci/cd pipeline definitions: {pipeline_files['total']} "
+            f"({pipeline_files['valid']} valid yaml, "
+            f"{pipeline_files['invalid']} invalid)"
+        )
+        result.errors.extend(pipeline_files["errors"])
+        if pipeline_files["invalid"]:
+            result.status = "WARN"
+        result.seal(self._lick_key)
+        return result
+
+    @staticmethod
+    def _cicd_pipeline_files() -> dict[str, Any]:
+        """Census Azure DevOps pipeline definitions on disk (read-only)."""
+        candidates: list[Path] = []
+        repo_root = Path(__file__).resolve().parents[2]
+        if AZURE_PIPELINES_DIR.is_dir():
+            candidates.extend(sorted(AZURE_PIPELINES_DIR.glob("*.y*ml")))
+        # Canonical definitions only: repo root + one level of service dirs.
+        # Context/scratch copies (kapi-ctx*, _verify_main, .acr-*, .tmp,
+        # korenet-fresh) are excluded — they are not deployable pipelines.
+        candidates.extend(sorted(repo_root.glob("azure-pipelines*.y*ml")))
+        candidates.extend(sorted(repo_root.glob("*/azure-pipelines*.y*ml")))
+        excluded = {"kapi-ctx", "kapi-ctx2", "korenet-fresh", "_verify_main"}
+        candidates = [
+            p
+            for p in candidates
+            if not any(part in excluded or part.startswith((".acr-", ".w")) for part in p.parts)
+        ]
+        total = len(candidates)
+        valid = 0
+        invalid = 0
+        errors: list[str] = []
+        for path in candidates:
+            try:
+                docs = list(
+                    yaml.safe_load_all(path.read_text(encoding="utf-8-sig"))
+                )
+                if not docs or not all(isinstance(doc, dict) for doc in docs):
+                    raise ValueError("pipeline yaml did not parse to objects")
+                valid += 1
+            except (OSError, yaml.YAMLError, ValueError) as exc:
+                invalid += 1
+                errors.append(f"pipeline definition invalid: {path.name}: {exc}")
+        return {"total": total, "valid": valid, "invalid": invalid, "errors": errors}
+
+    async def _cycle_rails(self) -> CycleResult:
+        """Banking-rail surface census + core rail module import probe.
+
+        Counts the rail connector modules on disk, enumerates every
+        ``BankingRailType`` (all rails), and verifies the rail dispatcher /
+        account registry / bank profiles import cleanly. Read-only: it never
+        dispatches a rail message, connects a rail, or posts to a ledger.
+        """
+        result = CycleResult("rails", _correlation_id(), _now_iso())
+        connectors = (
+            sorted(path.stem for path in BANKING_RAILS_DIR.glob("*_connector.py"))
+            if BANKING_RAILS_DIR.is_dir()
+            else []
+        )
+        try:
+            dispatcher = importlib.import_module(
+                "korenet_infrastructure.banking_rails.rail_dispatcher"
+            )
+            importlib.import_module(
+                "korenet_infrastructure.banking_rails.account_registry"
+            )
+            importlib.import_module("korenet_infrastructure.banking_rails.bank_profiles")
+            base = importlib.import_module("korenet_infrastructure.banking_rails.base")
+        except ModuleNotFoundError as exc:
+            result.status = "SKIPPED"
+            result.errors.append(f"rail module not present: {exc}")
+            result.items_processed = len(connectors)
+            result.seal(self._lick_key)
+            return result
+        except Exception as exc:
+            result.status = "WARN"
+            result.errors.append(f"rail module import error: {exc}")
+            logger.warning("[rails] import error: %s", exc)
+        result.items_processed = len(connectors)
+        result.errors.append(
+            f"rail connectors discovered: {len(connectors)} "
+            f"({', '.join(connectors[:8])}{'…' if len(connectors) > 8 else ''})"
+        )
+        result.errors.append(
+            f"rail_dispatcher v{getattr(dispatcher, '__version__', 'unknown')} importable"
+        )
+        rail_type = getattr(base, "BankingRailType", None)
+        if rail_type is not None:
+            members = list(rail_type)
+            groups: dict[str, list[str]] = {
+                "SA": [],
+                "US": [],
+                "UK": [],
+                "EU": [],
+                "crypto": [],
+                "other": [],
+            }
+            for member in members:
+                name = member.name
+                if member.is_domestic_sa:
+                    groups["SA"].append(name)
+                elif member.is_domestic_us:
+                    groups["US"].append(name)
+                elif member.is_domestic_uk:
+                    groups["UK"].append(name)
+                elif member.is_domestic_eu:
+                    groups["EU"].append(name)
+                elif member.is_crypto:
+                    groups["crypto"].append(name)
+                else:
+                    groups["other"].append(name)
+            realtime = sum(1 for m in members if m.is_realtime)
+            result.items_processed += len(members)
+            result.errors.append(
+                f"banking rails enumerated: {len(members)} "
+                f"({realtime} real-time) — "
+                + ", ".join(
+                    f"{region}={len(names)}" for region, names in groups.items() if names
+                )
+            )
+            result.errors.append(
+                "rail types: " + ", ".join(m.name for m in members)
+            )
+        result.seal(self._lick_key)
+        return result
+
     # ------------------------------------------------------------------ #
     #  Treasury / vault / payroll — PROPOSE-ONLY (never moves money)       #
     # ------------------------------------------------------------------ #
     async def _cycle_treasury_vault_payroll(self) -> CycleResult:
-        """Reconcile vault funding + payroll readiness and EMIT PROPOSALS.
+        """Reconcile vault funding + payroll readiness and emit proposals/requests.
 
-        This cycle NEVER funds a vault or runs payroll. For each money-movement
-        need it emits a proposal naming the gated runbook a HUMAN must confirm
-        (signed envelope + exact confirmation phrase + PNR preflight + quorum).
-        It is propose-only regardless of ``live_effect``.
+        Shadow (``live_effect`` false): PROPOSE_ONLY — names the gated runbook a
+        HUMAN must confirm. Armed (``live_effect`` true, owner directive
+        2026-11-26): ARMED — emits a dispatch intent per target each cycle. This
+        cycle NEVER funds a vault or runs payroll itself; actual movement runs
+        only through the runbook executor behind the confirmation phrase + PNR
+        preflight + signed approval envelope + quorum gates.
         """
         result = CycleResult("treasury_vault_payroll", _correlation_id(), _now_iso())
+        armed = self._live_effect
         proposals: list[dict[str, str]] = []
         for target, runbook_id in GATED_TREASURY_RUNBOOKS.items():
             proposals.append(
                 {
                     "target": target,
-                    "action": "PROPOSE",
+                    "action": "EXECUTE_REQUEST" if armed else "PROPOSE",
                     "runbookId": runbook_id,
                     "requiredConfirmation": f"CONFIRM RUNBOOK EXECUTION: {runbook_id}",
-                    "note": "propose-only; money movement is human-gated, never executed here",
+                    "note": (
+                        "armed dispatch intent; execution remains gated by "
+                        "confirmation phrase + PNR preflight + RS256 approval "
+                        "envelope + quorum"
+                        if armed
+                        else "propose-only; money movement is human-gated, never executed here"
+                    ),
                 }
             )
-        # The proposals ARE the output; recorded as items. No execution occurs.
+        # The proposals/intents ARE the output; recorded as items. No execution
+        # occurs in this process either way.
         result.items_processed = len(proposals)
-        result.status = "PROPOSE_ONLY"
+        result.status = "ARMED" if armed else "PROPOSE_ONLY"
         # Surface the proposals as (non-error) evidence lines for transparency.
         for p in proposals:
-            result.errors.append(f"PROPOSAL {p['target']} -> {p['runbookId']}")
+            result.errors.append(
+                f"{p['action']} {p['target']} -> {p['runbookId']} "
+                f"requires \"{p['requiredConfirmation']}\" + PNR Armed + "
+                "RS256 approval envelope"
+            )
         result.seal(self._lick_key)
         return result
 
@@ -978,6 +1327,10 @@ class GlobalPipelinesOrchestrator:
             self._cycle_kcm1(),
             self._cycle_african_deploy(),
             self._cycle_control_plane(),
+            self._cycle_kore_orchestrator(),
+            self._cycle_node_desk(),
+            self._cycle_pipelines(),
+            self._cycle_rails(),
             self._cycle_treasury_vault_payroll(),
         ]
         results: list[CycleResult] = await asyncio.gather(
@@ -992,8 +1345,9 @@ class GlobalPipelinesOrchestrator:
         self._running = True
         logger.info(
             "GlobalPipelines shadow service starting (cycle=%ds); "
-            "core writer loop disabled; money domains propose-only",
+            "core writer loop disabled; money domains %s",
             self._cycle_s,
+            "ARMED_GATED" if self._live_effect else "PROPOSE_ONLY",
         )
         while self._running:
             started = time.monotonic()
@@ -1024,7 +1378,7 @@ class GlobalPipelinesOrchestrator:
             "shadowMode": True,
             "armed": False,
             "liveEffect": self._live_effect,
-            "moneyDomains": "PROPOSE_ONLY",
+            "moneyDomains": "ARMED_GATED" if self._live_effect else "PROPOSE_ONLY",
             "results": [
                 {
                     "domain": result.domain,
@@ -1059,9 +1413,10 @@ class GlobalPipelinesOrchestrator:
         self._running = True
         logger.info(
             "GlobalPipelinesOrchestrator starting (live_effect=%s, cycle=%ds) — "
-            "core 13 cycles + extended domains; money domains propose-only",
+            "core 13 cycles + extended domains; money domains %s",
             self._live_effect,
             self._cycle_s,
+            "ARMED_GATED" if self._live_effect else "PROPOSE_ONLY",
         )
         # Launch the already-real core orchestrator (its own perpetual loop).
         core_task = asyncio.create_task(self._core.run())
@@ -1074,6 +1429,7 @@ class GlobalPipelinesOrchestrator:
                     status_str = f"{r.status} ({r.items_processed})"
                     if r.errors and r.status not in (
                         "PROPOSE_ONLY",
+                        "ARMED",
                         "SHADOW",
                         "SKIPPED",
                     ):
@@ -1223,7 +1579,7 @@ class GlobalPipelinesOrchestrator:
             "armed": False,  # this module never arms
             "live_effect": self._live_effect,
             "cycle_count": self._cycle_count,
-            "money_domains": "PROPOSE_ONLY",
+            "money_domains": "ARMED_GATED" if self._live_effect else "PROPOSE_ONLY",
             "publication_healthy": self._last_publish_error is None,
             "persistence_enabled": self._state_store is not None,
             # A configured store that has never written is not healthy, it is unproven.

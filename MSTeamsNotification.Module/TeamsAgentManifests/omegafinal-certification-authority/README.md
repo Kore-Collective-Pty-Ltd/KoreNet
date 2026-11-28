@@ -1,7 +1,8 @@
 ﻿# OMEGAFINAL Certification Authority  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.2
-**Bot ID / App ID**: `96817616-dfc5-444c-b12b-40c4e2ccbd42`
+**Version**: 90.0.0
+**Teams app ID**: `96817616-dfc5-444c-b12b-40c4e2ccbd42`
+**Bot registration ID**: `02a0c0b3-8aea-45f5-89bb-b9772f7b73b3`
 **Folder**: `omegafinal-certification-authority`
 **Generated from**: `infra/agent-registry/agents.yaml`
 

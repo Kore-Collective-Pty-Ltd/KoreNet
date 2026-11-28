@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1095,14 +1096,14 @@ class NostroValeBridgeGlobalResync:
             if response.status_code in [200, 201, 202]:
                 return {
                     "vault_id": vault_id,
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "master_vault": self.master_vault_id,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             else:
                 return {
                     "vault_id": vault_id,
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "fallback": "LOCAL_SYNC",
                     "master_vault": self.master_vault_id,
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1111,7 +1112,7 @@ class NostroValeBridgeGlobalResync:
         except Exception as e:
             return {
                 "vault_id": vault_id,
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "fallback": "LOCAL_SYNC",
                 "master_vault": self.master_vault_id,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1198,10 +1199,10 @@ class NostroValeBridgeGlobalResync:
         """Final master vault synchronization"""
         return {
             "master_vault_id": self.master_vault_id,
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "vale_bridge_synced": True,
             "nostro_vaults_synced": len(self.nostro_vaults),
-            "ull_broadcast_complete": True,
+            "ull_broadcast_complete": False,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

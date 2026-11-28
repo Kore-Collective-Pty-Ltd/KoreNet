@@ -281,15 +281,51 @@ flags:
   - "deutsche-bank-deutdedb is a distinct legal-entity desk (DEUTDEDB) alongside DEUTDEFF"
   - "hsbc (MIDLGB22) desk is distinct from hsbc-uk (HBUKGB4B) member desk"
   - >-
-    ZA/member BIC conflicts (OWNER DECISION REQUIRED): USETTL registry BICs
-    differ from live desk env BICs for 10 ZA members + namespace mismatch on
-    modhumoti — african-bank AFRCZAJJ vs AFRIZA21, tymebank CBZAZAJJ vs
-    TYMEZAJ1, discovery LOYDZA2X vs DISCZAJ2, grindrod GRIDZAJJ vs GRIDZAJ1,
-    ithala ITHLZAJJ vs ITHAZAJJ, postbank POSCZAJJ vs SBZAZAJP, sarb SARBZAJP
-    vs SRBPZAJP, sasfin SASFZAJJ vs SASFZAJ1, ubank UBANZAJJ vs UBANZAJ1,
-    zerobank ZERMZAJJ vs ZERBZAJJ; modhumoti desk lives at bank-modbddh while
-    registry BIC MODHBDDH implies bank-modhbddh (env BIC already correct).
-    Live desks kept; registry BICs suspect — do NOT auto-remediate.
+    BIC conflicts — PARTIALLY REMEDIATED 2026-11-26: registry
+    member-bank-roots.json corrected to canonical live BICs for 8 members
+    verified against ISO 9362/repo BIC directory (W6 ruling re-applied
+    after regeneration lost it): african-bank AFRCZAJJ, tymebank CBZAZAJJ,
+    discovery DISCZAJJ, grindrod GRIDZAJJ, sarb SARBZAJP, sasfin SASFZAJJ,
+    zerobank ZERMZAJJ, bidvest BIDBZAJJ (registry already canonical; live
+    env patched BIDVZAJJ->BIDBZAJJ). discovery live env was LOYDZA2X
+    (Lloyds BIC mislabel from corridor stubs) — patched to DISCZAJJ and
+    corridor mislabel remediation in progress. Generator scripts
+    (generate_usettl_member_packs.py, gen_usettl_bank_pdfs*.py) updated so
+    regeneration won't reintroduce drift. WAVE-2 REMEDIATION 2026-11-27
+    (PR #8663 + live sweep): postbank POSCZAJJ, ubank UBANZAJJ, ithala
+    ITHLZAJJ canonicalized in registry/config (SBZAZAJP was postbank-corrupt,
+    not a SARB alias); rail_dispatcher gained POSCZAJJ->postbank. Live
+    akskoreneet/korenet swept: bidvest-agent-node + edge-bidvest env
+    BIDVZAJJ->BIDBZAJJ, edge-discovery env LOYDZA2X->DISCZAJJ (missed in
+    wave-1), postbank-agent-node empty BIC -> POSCZAJJ; bidvest-pairing-
+    manifest secret, korenet-payroll-pairing CM and regional-edge-nginx-sa
+    bidvest.conf patched; all 11 ZA pairing manifests verified canonical;
+    full CM/Secret rescan for 13 stale-BIC patterns clean. STILL OPEN
+    (unverified either side, bank confirmation required): postbank
+    POSKZAJJ RESOLVED 2026-11-27 (owner decision): Postbank has no
+    independent SWIFT BIC — official channels settle via Standard Bank
+    SBZAZAJJ; third-party directory lists own BIC POSKZAJJ (Pretoria).
+    Owner selected POSKZAJJ. Applied live: korenet/postbank-agent-node +
+    bank-posczajj postbank-agent-node/korenet-edge-bank-agent env
+    POSCZAJJ->POSKZAJJ; postbank-pairing-manifest secret created
+    (BAP-POSKZAJJ-KORE-PAYROLL-001) and KORENET_PAIRING_MANIFEST wiring
+    added — postbank was the only member desk without a KSSCP binding.
+    Registry/rail_dispatcher/institutions.json updated (follow-up PR).
+    NAMESPACE RENAMED 2026-11-27 (owner instruction): bank-posczajj ->
+    bank-poskzajj on southafricanorth — korenet-edge helm release
+    reinstalled (chart 7.7.8, same user values, swiftBic=POSKZAJJ), all 4
+    edge deployments 2/2 + postbank-agent-node 1/1 verified; new Entra
+    federated credential fc-edge-postbank-poskzajj added to managed
+    identity id-edge-postbank-observer (workload-identity subject is
+    namespace-scoped — required for edge-node SQL token); old ns deleted.
+    STILL OPEN (unverified either side, bank confirmation required):
+    ubank UBANZAJJ-vs-YOUBZAJJ lineage note (uBank absorbed by African
+    Bank 2022 — live desk runs UBANZAJJ), ithala entity licensing.
+    Entity-binding decisions still open: barclays
+    BARCGB22/BUKBGB22, goldman-sachs GSLTUS33/GOLDUS33/GSCMUS33,
+    morgan-stanley MSBKUS5W/MSNYUS33, revolut REVONL22/REVOGB21 (possible
+    second desk bank-revogb21 per RB-ONBOARD-REVOGB21-001), bni
+    BNINIDJA-vs-BRI confirmation.
   - >-
     aks-korenet-banks-eastus capacity: nodepool1 (1x Standard_D4s_v3) hit
     max-pods=30; added user node pool "desks" (1x Standard_D2s_v6) on
@@ -303,10 +339,13 @@ flags:
     desk admitted as unregistered). TDOMCATT is TD's Canadian BIC — likely a
     distinct entity desk misbound to the member subscription. Resolution
     options: repoint canada desk to tdomcatt-ledger-sync, retire one desk,
-    or confirm single-member binding. Do NOT leave both consuming.
+    or confirm single-member binding. OWNER DECISION 2026-11-25: keep both
+    desks running and consuming td-bank-ledger-sync; flagged for later
+    reconciliation — accepted split-consumer posture.
   - >-
-    bidvest BIC mismatch: live desk env BIDVZAJJ (bank-bidbzajj) vs
-    registry BIDBZAJJ — added to the BIC-conflict set pending owner call.
+    bidvest BIC mismatch RESOLVED 2026-11-26: registry was already canonical
+    (BIDBZAJJ); live desk env patched BIDVZAJJ->BIDBZAJJ on
+    bank-bidbzajj/bidvest-agent-node, rolled out 1/1.
   - >-
     DSM baseline hygiene fixed 2026-11-25: edgeAbsentNamespaces updated in
     all 10 banks manifests for every RTN desk namespace lacking edge trios;

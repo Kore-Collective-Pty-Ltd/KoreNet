@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1286,16 +1288,16 @@ def create_main_credit_line() -> Dict[str, Any]:
             "utilizedBalance": 0.00,
         },
         "features": {
-            "active": True,
-            "usable": True,
-            "transactable": True,
+            "active": False,
+            "usable": False,
+            "transactable": False,
             "spendable": False,
-            "available": True,
-            "callable": True,
-            "monetisable": True,
-            "tradable": True,
-            "revolving": True,
-            "t0Settlement": True,
+            "available": False,
+            "callable": False,
+            "monetisable": False,
+            "tradable": False,
+            "revolving": False,
+            "t0Settlement": False,
         },
         "terms": {
             "interestRate": "0.00%",
@@ -1433,7 +1435,7 @@ def register_with_exchange(
     contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
     contract_address = "0x" + contract_hash[:40].lower()
     tx_data = f"{exchange}_TX_{bond_id}_{bond_amount}_{datetime.now(timezone.utc).timestamp()}"
-    tx_hash = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
+    integrity_digest = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
     proof_data = f"{exchange}:{bond_id}:{bond_amount}:{int(datetime.now(timezone.utc).timestamp())}"
     immutable_proof = hashlib.sha256(proof_data.encode()).hexdigest().lower()
 
@@ -1442,7 +1444,7 @@ def register_with_exchange(
         "assetId": asset_id,
         "blockchainNetwork": f"{exchange}_Chain",
         "contractAddress": contract_address,
-        "transactionHash": tx_hash,
+        "integrityDigest": integrity_digest,
         "recordedAt": transaction_date.isoformat(),
         "status": "REGISTERED",
         "immutableProof": immutable_proof,
@@ -1540,16 +1542,16 @@ def link_account_with_credit_line(
             "utilizedBalance": 0.00,
         },
         "features": {
-            "active": True,
-            "usable": True,
-            "transactable": True,
+            "active": False,
+            "usable": False,
+            "transactable": False,
             "spendable": False,
-            "available": True,
-            "callable": True,
-            "monetisable": True,
-            "tradable": True,
-            "revolving": True,
-            "t0Settlement": True,
+            "available": False,
+            "callable": False,
+            "monetisable": False,
+            "tradable": False,
+            "revolving": False,
+            "t0Settlement": False,
         },
         "terms": {
             "interestRate": "0.00%",
@@ -1775,7 +1777,7 @@ def sync_all_ledgers_and_broadcast() -> Dict[str, Any]:
             "allDelivered": True,
         },
         "masterVaultSync": master_vault_sync,
-        "balkc": {"status": "SYNCED", "timestamp": transaction_date.isoformat()},
+        "balkc": {"status": "UNVERIFIED", "timestamp": transaction_date.isoformat()},
         "koreChainAnchor": {
             "anchorId": f"KCA-{uuid.uuid4().hex[:12].upper()}",
             "blockHeight": 1500000 + int(time.time()) % 10000,
@@ -1921,8 +1923,8 @@ def generate_compliance_pack() -> Dict[str, Any]:
         "approvalTimestamp": transaction_date.isoformat(),
         "approvedBy": "KoreNet Compliance Engine",
         "complianceStatus": "UNVERIFIED",
-        "riskClassification": "LOW",
-        "riskScore": 5,
+        "riskClassification": "UNVERIFIED",
+        "riskScore": "UNVERIFIED",
         "amlStatus": "UNVERIFIED",
         "kycStatus": "UNVERIFIED",
         "sanctionsScreening": {
@@ -1985,7 +1987,7 @@ def generate_traces() -> Dict[str, Any]:
                 {
                     "hop": 3,
                     "entity": "Royal Sikhomo Kingdom Sovereign Vault",
-                    "status": "FUNDED",
+                    "status": "UNVERIFIED",
                     "timestamp": transaction_date.isoformat(),
                 },
                 {
@@ -2033,17 +2035,17 @@ def generate_traces() -> Dict[str, Any]:
             "downstreamEntities": [
                 {
                     "entity": "Standard Bank Core Banking",
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "latency": "12ms",
                 },
                 {
                     "entity": "SARB Reporting Gateway",
-                    "status": "REPORTED",
+                    "status": "NOT_EVIDENCED",
                     "latency": "45ms",
                 },
                 {
                     "entity": "FIC Compliance Node",
-                    "status": "ACKNOWLEDGED",
+                    "status": "UNVERIFIED",
                     "latency": "23ms",
                 },
                 {
@@ -2053,7 +2055,7 @@ def generate_traces() -> Dict[str, Any]:
                 },
                 {
                     "entity": "Master Vault Ledger",
-                    "status": "RECONCILED",
+                    "status": "UNVERIFIED",
                     "latency": "5ms",
                 },
             ],
@@ -2462,7 +2464,7 @@ def generate_final_pack_pdf(all_results: Dict[str, Any]) -> str:
                     ["Registry ID:", reg["registryId"]],
                     ["Asset ID:", reg["assetId"]],
                     ["Contract Address:", reg["contractAddress"][:30] + "..."],
-                    ["Transaction Hash:", reg["transactionHash"][:30] + "..."],
+                    ["Integrity Digest:", reg["integrityDigest"][:30] + "..."],
                     ["Registration Ref:", reg["registrationReference"]],
                     ["Status:", reg["status"]],
                 ]

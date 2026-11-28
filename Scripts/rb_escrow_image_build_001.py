@@ -26,6 +26,7 @@ from rb_globalpipelines_image_build_001 import (
     mint_installation_token,
     require_github_app_credentials,
     resolve_current_main,
+    wait_for_run_artifact_url,
 )
 
 RUNBOOK_ID = "RB-ESCROW-IMAGE-BUILD-001"
@@ -37,9 +38,7 @@ COMMIT_RE = re.compile(r"^[a-f0-9]{40}$")
 CORRELATION_RE = re.compile(
     r"^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
 )
-IMAGE_RE = re.compile(
-    r"^korenetsacr\.azurecr\.io/escrow@sha256:[a-f0-9]{64}$"
-)
+IMAGE_RE = re.compile(r"^korenetsacr\.azurecr\.io/escrow@sha256:[a-f0-9]{64}$")
 
 
 def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None:
@@ -164,28 +163,13 @@ def wait_for_workflow(
 
 
 def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
-    response = github_json(
-        "GET", f"/repos/{GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts", token
+    archive_url = wait_for_run_artifact_url(
+        token,
+        run_id,
+        f"escrow-image-build-receipt-{correlation_id}",
+        "Escrow build receipt artifact is missing",
     )
-    artifacts = response.get("artifacts") if isinstance(response, dict) else None
-    if not isinstance(artifacts, list):
-        raise RunbookError("GitHub workflow-artifacts response was malformed", 14)
-    expected = f"escrow-image-build-receipt-{correlation_id}"
-    artifact = next(
-        (
-            item
-            for item in artifacts
-            if isinstance(item, dict)
-            and item.get("name") == expected
-            and item.get("expired") is False
-        ),
-        None,
-    )
-    if artifact is None or not isinstance(artifact.get("archive_download_url"), str):
-        raise RunbookError("Escrow build receipt artifact is missing", 14)
-    _, archive = github_request(
-        "GET", artifact["archive_download_url"], token, expected_statuses=(200,)
-    )
+    _, archive = github_request("GET", archive_url, token, expected_statuses=(200,))
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:
             return json.loads(

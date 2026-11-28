@@ -1,3 +1,9 @@
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -248,7 +254,7 @@ def execute_689333_zar_fnb_payment(escrow_id):
         "productionMode": True,
         "jurisdiction": "ZA",
         "regulatoryFramework": "SARB",
-        "complianceLevel": "ENHANCED_INSTITUTIONAL",
+        "complianceLevel": "UNVERIFIED",
         "riskClassification": "DOMESTIC",
     }
 
@@ -484,17 +490,17 @@ def generate_comprehensive_documentation(transaction_id, uetr, pid, transaction_
                 "beneficiary_bank": "FIRST NATIONAL BANK",
                 "remittance_info": f"FNB BW MAIDEN 689333 ZAR\n{kore_id}",
                 "ack_request": "/ACK/REQUEST ACKNOWLEDGMENT",
-                "risk_assessment": "DOMESTIC",
+                "risk_assessment": "UNVERIFIED",
                 "pdf_generated": True,
-                "status": "CONFIRMED",
+                "status": "UNVERIFIED",
             },
             "compliance_documentation": {
-                "aml_verification": "COMPLETED",
+                "aml_verification": "UNVERIFIED",
                 "kyc_status": "UNVERIFIED",
-                "sanctions_screening": "PASSED",
-                "ofac_screening": "CLEAR",
-                "risk_assessment": "LOW_RISK_DOMESTIC",
-                "compliance_level": "ENHANCED_INSTITUTIONAL",
+                "sanctions_screening": "UNVERIFIED",
+                "ofac_screening": "UNVERIFIED",
+                "risk_assessment": "UNVERIFIED",
+                "compliance_level": "UNVERIFIED",
                 "source_of_funds": "INSTITUTIONAL_VAULT",
                 "regulatory_compliance": "SARB_COMPLIANT",
                 "compliance_certificate_number": f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -507,7 +513,7 @@ def generate_comprehensive_documentation(transaction_id, uetr, pid, transaction_
                     "Kore Society Sovereign DAO Cooperative",
                     "Notary Public",
                 ],
-                "signature_status": "DIGITALLY_SIGNED",
+                "signature_status": "UNVERIFIED",
                 "blockchain_anchoring": "ENABLED",
                 "verification_hash": hashlib.sha256(
                     f"{transaction_id}{timestamp}".encode()

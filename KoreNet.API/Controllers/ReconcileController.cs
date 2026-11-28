@@ -14,7 +14,6 @@ using KoreReconcile.Services.Connectors;
 using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -40,7 +39,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<ReconcileController> _logger;
-
         public ReconcileController(
             IReconcileTransactionRepository transactionRepo,
             IReconcileLegRepository legRepo,
@@ -84,7 +82,6 @@ namespace KoreNet.API.Controllers
                 ["CorrelationId"] = correlationId,
                 ["Uetr"] = request.Uetr ?? "GENERATING"
             });
-
             try
             {
                 await _auditTrail.LogAsync("ReconcileTransactionCreateRequested", new
@@ -96,13 +93,11 @@ namespace KoreNet.API.Controllers
                     beneficiaryBankCode = request.BeneficiaryBankCode,
                     correlationId
                 });
-
                 var uetr = request.Uetr;
                 if (string.IsNullOrEmpty(uetr))
                 {
                     uetr = _uetrValidator.GenerateUetr();
                 }
-
                 var validationResult = _uetrValidator.Validate(uetr);
                 if (!validationResult.IsValid)
                 {
@@ -113,9 +108,7 @@ namespace KoreNet.API.Controllers
                         validationErrors = validationResult.Errors
                     });
                 }
-
                 var normalizedUetr = _uetrValidator.Normalize(uetr);
-
                 var duplicateCheckRequest = new DuplicateCheckRequest
                 {
                     Uetr = normalizedUetr,
@@ -128,7 +121,6 @@ namespace KoreNet.API.Controllers
                     PriorUetrReference = request.PriorUetrReference
                 };
                 var idempotencyKey = _duplicateGuardService.GenerateIdempotencyKey(duplicateCheckRequest);
-
                 var existingGuard = await _duplicateGuardRepo.GetByIdempotencyKeyAsync(idempotencyKey);
                 if (existingGuard != null && existingGuard.Status == DuplicateGuardStatuses.ACTIVE)
                 {
@@ -144,11 +136,9 @@ namespace KoreNet.API.Controllers
                         });
                     }
                 }
-
                 var corridorConfig = await _corridorConfigRepo.GetBestMatchAsync(
                     request.SenderBankCode, request.BeneficiaryBankCode, request.Currency);
                 corridorConfig ??= await _corridorConfigRepo.GetDefaultAsync();
-
                 var transaction = new ReconcileTransactionEntity
                 {
                     Uetr = normalizedUetr,
@@ -179,9 +169,7 @@ namespace KoreNet.API.Controllers
                     PaymentReference = request.PaymentReference,
                     CreatedBy = User.Identity?.Name ?? "SYSTEM"
                 };
-
                 transaction = await _transactionRepo.CreateAsync(transaction);
-
                 var senderLeg = new ReconcileLegEntity
                 {
                     TransactionId = transaction.Id,
@@ -193,7 +181,6 @@ namespace KoreNet.API.Controllers
                     Currency = request.Currency
                 };
                 await _legRepo.CreateAsync(senderLeg);
-
                 if (!string.IsNullOrEmpty(request.CorrespondentBankCode))
                 {
                     var correspondentLeg = new ReconcileLegEntity
@@ -208,7 +195,6 @@ namespace KoreNet.API.Controllers
                     };
                     await _legRepo.CreateAsync(correspondentLeg);
                 }
-
                 var beneficiaryLeg = new ReconcileLegEntity
                 {
                     TransactionId = transaction.Id,
@@ -220,7 +206,6 @@ namespace KoreNet.API.Controllers
                     Currency = request.Currency
                 };
                 await _legRepo.CreateAsync(beneficiaryLeg);
-
                 var duplicateGuard = new DuplicateGuardEntity
                 {
                     IdempotencyKey = idempotencyKey,
@@ -239,9 +224,7 @@ namespace KoreNet.API.Controllers
                     PriorUetrReference = request.PriorUetrReference
                 };
                 await _duplicateGuardRepo.CreateAsync(duplicateGuard);
-
                 _logger.LogInformation("Created reconcile transaction {TransactionId} with UETR {Uetr}", transaction.Id, normalizedUetr);
-
                 return Ok(new
                 {
                     success = true,
@@ -282,7 +265,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { success = false, error = "Transaction not found" });
                 }
-
                 return Ok(new
                 {
                     success = true,
@@ -309,7 +291,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { success = false, error = "Transaction not found" });
                 }
-
                 var fullTransaction = await _transactionRepo.GetFullAsync(transaction.Id);
                 return Ok(new
                 {
@@ -336,18 +317,14 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { success = false, error = "Transaction not found" });
                 }
-
                 await _auditTrail.LogAsync("ReconcileForcePollRequested", new
                 {
                     transactionId = id,
                     uetr = transaction.Uetr,
                     currentState = transaction.State
                 });
-
                 await _transactionRepo.UpdateNextPollTimeAsync(id, DateTime.UtcNow);
-
                 _logger.LogInformation("Force poll scheduled for transaction {TransactionId}", id);
-
                 return Ok(new
                 {
                     success = true,
@@ -377,7 +354,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 IEnumerable<ReconcileIncidentEntity> incidents;
-
                 if (!string.IsNullOrEmpty(status))
                 {
                     incidents = await _incidentRepo.GetByStatusAsync(status);
@@ -398,9 +374,7 @@ namespace KoreNet.API.Controllers
                 {
                     incidents = await _incidentRepo.GetOpenAsync();
                 }
-
                 var incidentList = incidents.Take(limit).ToList();
-
                 return Ok(new
                 {
                     success = true,
@@ -447,9 +421,7 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { success = false, error = "Incident not found" });
                 }
-
                 var acknowledgedBy = User.Identity?.Name ?? request.AcknowledgedBy ?? "OPERATOR";
-
                 await _auditTrail.LogAsync("ReconcileIncidentAcknowledged", new
                 {
                     incidentId = incident.IncidentId,
@@ -457,11 +429,8 @@ namespace KoreNet.API.Controllers
                     acknowledgedBy,
                     notes = request.Notes
                 });
-
                 await _incidentRepo.AcknowledgeAsync(id, acknowledgedBy, request.Notes);
-
                 _logger.LogInformation("Incident {IncidentId} acknowledged by {AcknowledgedBy}", incident.IncidentId, acknowledgedBy);
-
                 return Ok(new
                 {
                     success = true,
@@ -490,7 +459,6 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { success = false, error = "Incident not found" });
                 }
-
                 if (!string.IsNullOrEmpty(incident.InstructionPayloadJson))
                 {
                     var payload = JsonSerializer.Deserialize<EscalationInstructionPayload>(incident.InstructionPayloadJson);
@@ -503,22 +471,17 @@ namespace KoreNet.API.Controllers
                         instructionPayload = payload
                     });
                 }
-
                 var transaction = await _transactionRepo.GetFullAsync(incident.TransactionId);
                 if (transaction == null)
                 {
                     return NotFound(new { success = false, error = "Transaction not found" });
                 }
-
                 var legs = await _legRepo.GetByTransactionIdAsync(incident.TransactionId);
                 var evidence = await _evidenceRepo.GetByTransactionIdAsync(incident.TransactionId);
-
                 var context = BuildEscalationContext(transaction, legs, evidence, incident);
                 var generatedPayload = _escalationGenerator.GeneratePayload(context);
-
                 var payloadJson = JsonSerializer.Serialize(generatedPayload, new JsonSerializerOptions { WriteIndented = true });
                 await _incidentRepo.UpdateInstructionPayloadAsync(id, payloadJson, generatedPayload.PayloadVersion);
-
                 return Ok(new
                 {
                     success = true,
@@ -547,14 +510,11 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { success = false, error = "Incident not found" });
                 }
-
                 if (!incident.AutomationPaused)
                 {
                     return BadRequest(new { success = false, error = "Automation is not paused for this incident" });
                 }
-
                 var resumedBy = User.Identity?.Name ?? request.ResumedBy ?? "OPERATOR";
-
                 await _auditTrail.LogAsync("ReconcileAutomationResumed", new
                 {
                     incidentId = incident.IncidentId,
@@ -562,11 +522,8 @@ namespace KoreNet.API.Controllers
                     resumedBy,
                     reason = request.Reason
                 });
-
                 await _incidentRepo.ResumeAutomationAsync(id);
-
                 _logger.LogInformation("Automation resumed for incident {IncidentId} by {ResumedBy}", incident.IncidentId, resumedBy);
-
                 return Ok(new
                 {
                     success = true,
@@ -595,9 +552,7 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { success = false, error = "Incident not found" });
                 }
-
                 var closedBy = User.Identity?.Name ?? request.ClosedBy ?? "OPERATOR";
-
                 await _auditTrail.LogAsync("ReconcileIncidentClosed", new
                 {
                     incidentId = incident.IncidentId,
@@ -606,11 +561,8 @@ namespace KoreNet.API.Controllers
                     resolutionNotes = request.ResolutionNotes,
                     resolutionAction = request.ResolutionAction
                 });
-
                 await _incidentRepo.CloseAsync(id, request.ResolutionNotes, request.ResolutionAction, closedBy);
-
                 _logger.LogInformation("Incident {IncidentId} closed by {ClosedBy}", incident.IncidentId, closedBy);
-
                 return Ok(new
                 {
                     success = true,
@@ -639,9 +591,7 @@ namespace KoreNet.API.Controllers
                 {
                     return NotFound(new { success = false, error = "Transaction not found" });
                 }
-
                 var evidence = await _evidenceRepo.GetByTransactionIdAsync(id);
-
                 return Ok(new
                 {
                     success = true,
@@ -681,7 +631,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var corridors = await _corridorConfigRepo.GetAllActiveAsync();
-
                 return Ok(new
                 {
                     success = true,
@@ -735,7 +684,6 @@ namespace KoreNet.API.Controllers
                 var openIncidentsCount = await _incidentRepo.CountOpenAsync();
                 var highSeverityCount = await _incidentRepo.CountBySeverityAsync(IncidentSeverities.HIGH);
                 var criticalSeverityCount = await _incidentRepo.CountBySeverityAsync(IncidentSeverities.CRITICAL);
-
                 return Ok(new
                 {
                     success = true,
@@ -763,7 +711,6 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         private static object MapTransactionToResponse(ReconcileTransactionEntity transaction)
         {
             return new
@@ -839,7 +786,6 @@ namespace KoreNet.API.Controllers
                 })
             };
         }
-
         private static EscalationContext BuildEscalationContext(
             ReconcileTransactionEntity transaction,
             IEnumerable<ReconcileLegEntity> legs,
@@ -848,11 +794,9 @@ namespace KoreNet.API.Controllers
         {
             var legList = legs.ToList();
             var evidenceList = evidence.ToList();
-
             var senderLeg = legList.FirstOrDefault(l => l.LegType == "SENDER");
             var correspondentLeg = legList.FirstOrDefault(l => l.LegType == "CORRESPONDENT");
             var beneficiaryLeg = legList.FirstOrDefault(l => l.LegType == "BENEFICIARY");
-
             return new EscalationContext
             {
                 TransactionId = transaction.Id,
@@ -902,7 +846,6 @@ namespace KoreNet.API.Controllers
                 }).ToList()
             };
         }
-
         private static List<string> GetObservedUetrVariants(List<ReconcileLegEntity> legs)
         {
             var variants = new List<string>();
@@ -1040,12 +983,9 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Reconcile", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
-
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Reconcile");
 }
-
     #region Request/Response Models
-
     public class CreateReconcileTransactionRequest
     {
         public string? Uetr { get; set; }
@@ -1068,19 +1008,16 @@ namespace KoreNet.API.Controllers
         public string? ReplacementReason { get; set; }
         public string? PriorUetrReference { get; set; }
     }
-
     public class AcknowledgeIncidentRequest
     {
         public string? AcknowledgedBy { get; set; }
         public string? Notes { get; set; }
     }
-
     public class ResumeAutomationRequest
     {
         public string? ResumedBy { get; set; }
         public string? Reason { get; set; }
     }
-
     public class CloseIncidentRequest
     {
         public string? ClosedBy { get; set; }

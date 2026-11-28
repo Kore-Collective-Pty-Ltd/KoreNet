@@ -8,7 +8,6 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -24,7 +23,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<EmiratesIslamicBankController> _logger;
         private readonly EmiratesIslamicBankCifService _cifService;
-
         public EmiratesIslamicBankController(
             ILogger<EmiratesIslamicBankController> logger,
             EmiratesIslamicBankCifService cifService,
@@ -47,14 +45,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation($"API request: Get CIF information for account {accountNumber}");
-
                 if (string.IsNullOrEmpty(accountNumber))
                 {
                     return BadRequest(new { error = "Account number is required" });
                 }
-
                 var cifInfo = await _cifService.GetCifInformationAsync(accountNumber);
-
                 if (cifInfo == null)
                 {
                     return NotFound(new
@@ -64,7 +59,6 @@ namespace KoreNet.API.Controllers
                         message = "No CIF record found for this account number. The account may not exist or may not be registered in the CIF system."
                     });
                 }
-
                 return Ok(new
                 {
                     success = true,
@@ -93,14 +87,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation($"API request: Validate CIF information for account {accountNumber}");
-
                 if (string.IsNullOrEmpty(accountNumber))
                 {
                     return BadRequest(new { error = "Account number is required" });
                 }
-
                 var cifInfo = await _cifService.GetCifInformationAsync(accountNumber);
-
                 if (cifInfo == null)
                 {
                     return NotFound(new
@@ -109,9 +100,7 @@ namespace KoreNet.API.Controllers
                         accountNumber = accountNumber
                     });
                 }
-
                 var validation = _cifService.ValidateCifInformation(cifInfo);
-
                 return Ok(new
                 {
                     success = true,
@@ -148,19 +137,15 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation($"API request: Request CIF refresh for account {request.AccountNumber}, CIF {request.CifNumber}");
-
                 if (string.IsNullOrEmpty(request.AccountNumber))
                 {
                     return BadRequest(new { error = "Account number is required" });
                 }
-
                 if (string.IsNullOrEmpty(request.CifNumber))
                 {
                     return BadRequest(new { error = "CIF number is required" });
                 }
-
                 var result = await _cifService.RequestCifRefreshAsync(request.AccountNumber, request.CifNumber);
-
                 if (result.Success)
                 {
                     return Ok(new
@@ -203,24 +188,19 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation($"API request: Get CIF information for {request.AccountNumbers.Length} accounts");
-
                 if (request.AccountNumbers == null || request.AccountNumbers.Length == 0)
                 {
                     return BadRequest(new { error = "At least one account number is required" });
                 }
-
                 var results = new System.Collections.Generic.List<object>();
-
                 foreach (var accountNumber in request.AccountNumbers)
                 {
                     try
                     {
                         var cifInfo = await _cifService.GetCifInformationAsync(accountNumber);
-                        
                         if (cifInfo != null)
                         {
                             var validation = _cifService.ValidateCifInformation(cifInfo);
-                            
                             results.Add(new
                             {
                                 accountNumber = accountNumber,
@@ -255,7 +235,6 @@ namespace KoreNet.API.Controllers
                         });
                     }
                 }
-
                 return Ok(new
                 {
                     success = true,
@@ -396,7 +375,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "EmiratesIslamicBank", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "EmiratesIslamicBank");
         /// <summary>
         /// Validate Global.
         /// </summary>
@@ -464,22 +443,16 @@ namespace KoreNet.API.Controllers
                 new { code = "ABNANL2A", name = "ABN AMRO Bank N.V.", country = "NL", routing = "N/A" }
             }, timestamp = DateTime.UtcNow.ToString("O") });
         }
-
 }
-
     #region Request Models
-
     public class CifRefreshRequest
     {
         public string AccountNumber { get; set; }
         public string CifNumber { get; set; }
     }
-
     public class CifBatchRequest
     {
         public string[] AccountNumbers { get; set; }
-
     }
-
 #endregion
 }

@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using KoreNet.API.Models;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -33,7 +32,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<AssetLifecycleController> _logger;
-
         public AssetLifecycleController(
             IAssetOnboardingService onboarding,
             ICapabilityNegotiationService capability,
@@ -85,7 +83,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var application = await _onboarding.SubmitApplicationAsync(request, actor, ipAddress, correlationId);
             return Ok(new { success = true, applicationId = application.ApplicationId, assetId = application.AssetId });
         }
@@ -137,7 +134,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var output = await _capability.NegotiateCapabilitiesAsync(assetId, actor, ipAddress, correlationId);
             return Ok(new { success = true, contractId = output.ContractId, signatureHash = output.SignatureHash });
         }
@@ -158,7 +154,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var contract = await _capability.SignContractAsync(contractId, signer, request.SignatureHash, ipAddress, correlationId);
             return Ok(new { success = true, contractId = contract.ContractId, state = contract.ContractState });
         }
@@ -178,7 +173,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var profile = await _liquidity.InitializeLiquidityProfileAsync(assetId, actor, ipAddress, correlationId);
             return Ok(new { success = true, profileId = profile.ProfileId, state = profile.LiquidityState });
         }
@@ -203,7 +197,6 @@ namespace KoreNet.API.Controllers
                 request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
                 if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
             }
-
             var eventResult = await _liquidity.ExecuteOperationAsync(request);
             return Ok(new { success = true, eventId = eventResult.EventId, operation = eventResult.Operation, amount = eventResult.Amount, newBalance = eventResult.NewBalance });
         }
@@ -224,7 +217,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var profile = await _liquidity.TransitionLiquidityStateAsync(assetId, request.TargetState, actor, ipAddress, correlationId);
             return Ok(new { success = true, profileId = profile.ProfileId, state = profile.LiquidityState });
         }
@@ -249,7 +241,6 @@ namespace KoreNet.API.Controllers
                 request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
                 if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
             }
-
             var record = await _dissolution.InitiateDissolutionAsync(request);
             return Ok(new { success = true, dissolutionId = record.DissolutionId, mode = record.DissolutionMode, state = record.DissolutionState });
         }
@@ -269,7 +260,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var record = await _dissolution.ExecuteDissolutionAsync(dissolutionId, actor, ipAddress, correlationId);
             return Ok(new { success = true, dissolutionId = record.DissolutionId, state = record.DissolutionState, lickOps = record.LickOperationsCompleted });
         }
@@ -309,7 +299,6 @@ namespace KoreNet.API.Controllers
                 request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
                 if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
             }
-
             var record = await _tokenisation.TokeniseAsync(request);
             return Ok(new { success = true, tokenisationId = record.TokenisationId, amount = record.Amount, state = record.TokenisationState });
         }
@@ -349,7 +338,6 @@ namespace KoreNet.API.Controllers
                 request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
                 if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
             }
-
             var record = await _monetisation.CreateMonetisationAsync(request);
             return Ok(new { success = true, monetisationId = record.MonetisationId, type = record.MonetisationType, state = record.MonetisationState });
         }
@@ -370,7 +358,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var record = await _monetisation.RevokeMonetisationAsync(monetisationId, actor, request.Reason, ipAddress, correlationId);
             return Ok(new { success = true, monetisationId = record.MonetisationId, state = record.MonetisationState });
         }
@@ -404,7 +391,6 @@ namespace KoreNet.API.Controllers
             var alerts = await _monitoring.EvaluateAssetHealthAsync(assetId);
             if (alerts.Count > 0)
                 await _monitoring.ExecuteAutoActionsAsync(assetId, alerts);
-
             return Ok(new { success = true, assetId, alertCount = alerts.Count, alerts });
         }
         /// <summary>
@@ -437,7 +423,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var score = await _riskEngine.EvaluateRiskAsync(assetId, input, "RiskEngine", correlationId);
             return Ok(new { success = true, scoreId = score.ScoreId, score = score.OverallScore, tier = score.RiskTier, action = score.TriggeredAction });
         }
@@ -472,7 +457,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var integrations = await _integrations.ProvisionIntegrationsAsync(assetId, actor, ipAddress, correlationId);
             return Ok(new { success = true, count = integrations.Count, integrations = integrations.Select(i => new { i.IntegrationId, i.IntegrationType, i.IntegrationState }) });
         }
@@ -585,7 +569,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var asset = await _goLiveGate.ActivateAssetAsync(assetId, actor, ipAddress, correlationId);
             return Ok(new { success = true, assetId = asset.AssetId, state = asset.LifecycleState, activatedAt = asset.ActivatedAt });
         }
@@ -606,7 +589,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var asset = await _stateMachine.TransitionStateAsync(assetId, request.TargetState, actor, request.ActorRole, ipAddress, correlationId);
             return Ok(new { success = true, assetId = asset.AssetId, state = asset.LifecycleState });
         }
@@ -631,7 +613,6 @@ namespace KoreNet.API.Controllers
                 request.CorrelationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
                 if (string.IsNullOrEmpty(request.CorrelationId)) request.CorrelationId = Guid.NewGuid().ToString();
             }
-
             var token = await _networkToken.ProvisionTokenAsync(request);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, tokenSuffix = token.NetworkTokenSuffix, expiresAt = token.ExpiresAt });
         }
@@ -652,7 +633,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.ActivateTokenAsync(networkTokenId, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState });
         }
@@ -674,7 +654,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.SuspendTokenAsync(networkTokenId, request.Reason, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, suspendedAt = token.SuspendedAt });
         }
@@ -695,7 +674,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.ResumeTokenAsync(networkTokenId, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, resumedAt = token.ResumedAt });
         }
@@ -717,7 +695,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.DeleteTokenAsync(networkTokenId, request.Reason, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, deletedAt = token.DeletedAt });
         }
@@ -739,7 +716,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.UpdateDomainRestrictionsAsync(networkTokenId, request.DomainRestrictions, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, domainRestrictions = token.DomainRestrictions });
         }
@@ -807,7 +783,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.RenewTokenAsync(networkTokenId, request.AdditionalDays, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, tokenState = token.TokenState, expiresAt = token.ExpiresAt, renewalCount = token.RenewalCount });
         }
@@ -829,7 +804,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var clone = await _networkToken.CloneTokenAsync(networkTokenId, request.TargetNetwork, request.TargetTier, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = clone.NetworkTokenId, parentTokenId = networkTokenId, tokenState = clone.TokenState, network = clone.Network });
         }
@@ -866,7 +840,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var count = await _networkToken.EmergencyFreezeByAssetAsync(assetId, request.Reason, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, assetId, frozenCount = count });
         }
@@ -887,7 +860,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var count = await _networkToken.EmergencyUnfreezeByAssetAsync(assetId, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, assetId, unfrozenCount = count });
         }
@@ -909,7 +881,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.MigrateTokenAsync(networkTokenId, request.TargetNetwork, request.PreserveState, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, network = token.Network, tokenState = token.TokenState });
         }
@@ -931,7 +902,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.DelegateTokenAsync(networkTokenId, request, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, delegationConfig = token.DelegationConfig });
         }
@@ -953,7 +923,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.RevokeDelegationAsync(networkTokenId, request.DelegateEntityId, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, delegationConfig = token.DelegationConfig });
         }
@@ -1017,7 +986,6 @@ namespace KoreNet.API.Controllers
         {
             var actor = User.Identity?.Name ?? "unknown";
             var actorRole = User.Claims.FirstOrDefault(c => c.Type == "role")?.Value ?? "unknown";
-
             var report = await _networkToken.GenerateComplianceReportAsync(assetId, actor, actorRole);
             return Ok(new { success = true, report });
         }
@@ -1055,7 +1023,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.EvaluateTokenRiskAsync(networkTokenId, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, riskScore = token.RiskScore, riskTier = token.RiskTier });
         }
@@ -1092,7 +1059,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.UpdateGeographicRestrictionsAsync(networkTokenId, request.GeographicRestrictions, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, geographicRestrictions = token.GeographicRestrictions });
         }
@@ -1114,7 +1080,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.UpdateMetadataAsync(networkTokenId, request.Metadata, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, metadata = token.Metadata });
         }
@@ -1138,7 +1103,6 @@ namespace KoreNet.API.Controllers
                 if (string.IsNullOrEmpty(req.IpAddress)) req.IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
                 if (string.IsNullOrEmpty(req.CorrelationId)) req.CorrelationId = Guid.NewGuid().ToString();
             }
-
             var result = await _networkToken.BatchProvisionAsync(request.Tokens);
             return Ok(new { success = true, result.Succeeded, result.Failed, result.Results });
         }
@@ -1160,7 +1124,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var result = await _networkToken.BatchSuspendAsync(request.TokenIds, request.Reason, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, result.Succeeded, result.Failed, result.Results });
         }
@@ -1212,7 +1175,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var token = await _networkToken.BridgeTokenAsync(networkTokenId, request.TargetSovereignEntityId, request.TargetJurisdiction, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, networkTokenId = token.NetworkTokenId, sovereignEntityId = token.SovereignEntityId, sovereignJurisdiction = token.SovereignJurisdiction });
         }
@@ -1248,7 +1210,6 @@ namespace KoreNet.API.Controllers
             var ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             var correlationId = HttpContext.Request.Headers["X-Correlation-Id"].ToString();
             if (string.IsNullOrEmpty(correlationId)) correlationId = Guid.NewGuid().ToString();
-
             var count = await _networkToken.AutoSuspendExpiredTokensAsync(assetId, actor, actorRole, ipAddress, correlationId);
             return Ok(new { success = true, assetId, expiredCount = count });
         }
@@ -1380,38 +1341,31 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     public class ReviewRequest
     {
         public bool Approved { get; set; }
         public string Notes { get; set; } = string.Empty;
     }
-
     public class SignContractRequest
     {
         public string SignatureHash { get; set; } = string.Empty;
     }
-
     public class StateTransitionRequest
     {
         public string TargetState { get; set; } = string.Empty;
         public string ActorRole { get; set; } = string.Empty;
     }
-
     public class RevokeRequest
     {
         public string Reason { get; set; } = string.Empty;
     }
-
     public class GenerateReportRequest
     {
         public string ReportType { get; set; } = string.Empty;
         public DateTime PeriodStart { get; set; }
         public DateTime PeriodEnd { get; set; }
     }
-
     public class CreateSubscriptionRequest
     {
         public string ReportType { get; set; } = string.Empty;
@@ -1419,12 +1373,10 @@ namespace KoreNet.API.Controllers
         public string Schedule { get; set; } = string.Empty;
         public string WebhookUrl { get; set; } = string.Empty;
     }
-
     public class CryptogramRequest
     {
         public string TransactionId { get; set; } = string.Empty;
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
-
     }
 }

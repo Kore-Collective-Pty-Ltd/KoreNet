@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -328,10 +329,7 @@ PAYMENT_PURPOSE = "R4,000,000 ZAR Payment to NOMBULELO (TANDEKA) FNB Account"
 def generate_proper_jwt_token():
     """Generate JWT token using production secret key"""
     try:
-        secret_key = os.getenv(
-            "KORENET_JWT_SECRET",
-            "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm-Extended-To-Meet-Security-Requirements-For-Financial-Systems-With-Additional-Entropy-And-Cryptographic-Strength-For-Real-Blockchain-Transactions-And-PACS-Processing",
-        )
+        secret_key = os.environ["KORENET_JWT_SECRET"]
         issuer = os.getenv("KORENET_JWT_ISSUER", "korenet.cloud")
         audience = os.getenv("KORENET_JWT_AUDIENCE", "api.korenet.cloud")
 
@@ -546,13 +544,13 @@ def generate_fnb_kip_documentation(transfer_result):
         },
         "ledger_notifications": {
             "ledger_entry": f"LEDGER-{transfer_result.get('operation_id')}",
-            "notification_sent": True,
+            "notification_sent": False,
             # A confirmation is the bank's to send; this was hardcoded True.
             "confirmation_received": require_verified_bank_acknowledgement(
                 FNB_BENEFICIARY["bank_name"], transfer_result.get("operation_id")
             ),
-            "settlement_confirmation": "STANDARD_CONFIRMED",
-            "fnb_notification": "SENT",
+            "settlement_confirmation": "UNVERIFIED",
+            "fnb_notification": "NOT_EVIDENCED",
         },
         "traces": {
             "payment_trace": [
@@ -567,7 +565,7 @@ def generate_fnb_kip_documentation(transfer_result):
         "confirmations": {
             "transfer_confirmation": transfer_result.get("success", False),
             "swift_confirmation": transfer_result.get("swift_reference") is not None,
-            "settlement_confirmation": "STANDARD",
+            "settlement_confirmation": "UNVERIFIED",
             "pdf_confirmation": transfer_result.get("pdf_path") is not None,
             "fnb_confirmation": "PENDING_BANK_PROCESSING",
         },

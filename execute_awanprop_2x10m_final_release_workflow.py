@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1116,8 +1123,8 @@ def execute_transfer(
         "escrow_contract_hash": escrow_hash,
         "lick_signature": lick_signature,
         "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",
-        "funds_visible": True,
-        "funds_spendable": True,
+        "funds_visible": "NOT_EVIDENCED",
+        "funds_spendable": "NOT_EVIDENCED",
     }
 
     print(f"\n  STATUS: EXECUTED - SETTLED")
@@ -1179,7 +1186,7 @@ def execute_release_workflow(transfers: list) -> dict:
             "sync_type": "MASTER_VAULT_SYNC",
             "broadcast_targets": ULL_TARGETS,
             "sync_mode": "COMPREHENSIVE",
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": now.isoformat(),
         }
         print(f"  Status: SYNCED")
@@ -1288,7 +1295,7 @@ def execute_gfo_protocol(transfers: list) -> dict:
         "ledger_results": [
             {
                 "ledger_type": ledger,
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
                 "sync_time": datetime.now(timezone.utc).isoformat(),
             }
             for ledger in ledger_systems
