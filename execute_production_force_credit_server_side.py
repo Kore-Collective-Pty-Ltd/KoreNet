@@ -498,7 +498,7 @@ def get_jwt_secret_from_pod(pod_name):
     stdout, stderr, code = run_kubectl_command(cmd)
     if code == 0 and stdout:
         return stdout.strip()
-    return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    return os.environ["KORENET_JWT_SECRET"]
 
 
 def get_korenet_api_pod():

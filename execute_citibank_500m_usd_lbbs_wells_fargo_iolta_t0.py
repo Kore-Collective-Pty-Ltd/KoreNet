@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1084,7 +1085,7 @@ def generate_hummingbird_trace(
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "behavioralAnalysis": {
                 "transactionPattern": "PRIORITY_SETTLEMENT",
-                "riskScore": 0.05,
+                "riskScore": "UNVERIFIED",
                 "velocityCheck": "PASSED",
                 "anomalyDetection": "NONE",
             },
@@ -1219,7 +1220,7 @@ def generate_post_settlement_monitoring(
             "broadcastId": f"BCAST-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "totalTargets": 9,
             "successfulDeliveries": 9,
-            "broadcastStatus": "COMPLETE",
+            "broadcastStatus": "NOT_EVIDENCED",
         },
         "generatedAt": base_time.isoformat(),
     }

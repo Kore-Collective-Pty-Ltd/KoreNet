@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 # ---------------------------------------------------------------------------
 # W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
 # payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
@@ -733,7 +738,7 @@ def execute_mx_message_dispatch(
         "remittanceInformation": (
             f"MX103CT ZAR {PAYMENT_AMOUNT:,.2f} T+0 OmniFinal GDO {kore_id}"
         ),
-        "approvedExecution": True,
+        "approvedExecution": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -871,7 +876,7 @@ def execute_universal_settlement(
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "orchestration": {
             "koreOrchestrator": True,
@@ -884,11 +889,11 @@ def execute_universal_settlement(
             "mxEnabled": True,
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "fatfTravelRule": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "fatfTravelRule": False,
         },
         "domesticConfig": {
             "clearingSystem": "ZA_PASA",
@@ -1806,7 +1811,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
             logger.info("ULL final sync completed successfully")
             return {
                 "success": True,
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "broadcast": True,
             }
         else:

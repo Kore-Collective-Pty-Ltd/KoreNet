@@ -4,6 +4,7 @@
 import requests
 
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 BW Maiden FNB Account - Comprehensive Ledger Merge
 ===================================================
@@ -641,7 +642,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
             self.ledger_entries.append(entry)
 
             ledger_sync_results[ledger_source] = {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "lick_signatures": lick_sigs,
                 "uv_events": uv_events,
             }
@@ -673,7 +674,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
         for ledger_source in ALL_LEDGER_SOURCES:
             # Check reconciliation
             reconciliation["ledger_coverage"][ledger_source] = {
-                "status": "RECONCILED",
+                "status": "UNVERIFIED",
                 "entries": len(
                     [e for e in self.ledger_entries if e.ledger_source == ledger_source]
                 ),
@@ -800,7 +801,7 @@ class BWMaidenFNBLedgerMergeOrchestrator:
             )
 
             broadcast_results["targets"][target] = {
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "entries_received": len(self.ledger_entries),
                 "audit_mode": "PRODUCTION_AUDITABLE",
                 "lick_signatures": lick_sigs,

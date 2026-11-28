@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
@@ -1021,7 +1025,7 @@ class ForceLiftLiquidityBlanket:
             ),
             "signers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
             "multiSigThreshold": 2,
-            "approvedExecution": True,
+            "approvedExecution": False,
             "executionMode": "PRODUCTION",
             "forceLift": {
                 "blanketDissolution": True,
@@ -1029,11 +1033,11 @@ class ForceLiftLiquidityBlanket:
                 "apoTransition": "NOT_EVIDENCED",
             },
             "complianceChecks": {
-                "amlScreening": True,
-                "sanctionsCheck": True,
-                "kycVerification": True,
-                "sourceOfFundsVerified": True,
-                "sarbCompliance": True,
+                "amlScreening": False,
+                "sanctionsCheck": False,
+                "kycVerification": False,
+                "sourceOfFundsVerified": False,
+                "sarbCompliance": False,
             },
             "domesticEftConfig": {
                 "clearingSystem": "SAMOS",

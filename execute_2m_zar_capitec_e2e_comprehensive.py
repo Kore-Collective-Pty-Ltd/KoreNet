@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 2M ZAR Capitec E2E Comprehensive Escrow Settlement
 ===================================================
@@ -22,6 +23,17 @@ Workflow Components:
 Uses gRPC Fabric services with LICK HMAC-SHA256 authentication.
 NO SIMULATION - PRODUCTION MODE ONLY
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- unconditional visibility/spendability/finality claims
+# in escrow-release prints, the operation log and the final report block
+# relabelled to honest floors. funds_spendable already derives from
+# require_verified_bank_acknowledgement; the remaining literals asserted
+# VISIBLE AND SPENDABLE / COMPLETED / CONFIRMED / IMMUTABLE / 6+ blocks with
+# no evidence. No BeneficiaryCredit is minted.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import os
 import sys
@@ -692,7 +704,7 @@ class Capitec2MZARComprehensiveWorkflow:
         print("=" * 80)
         print(f"Escrow ID: {self.escrow_id}")
         print(f"Amount: {PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}")
-        print("Making funds visible and spendable...")
+        print("Requesting funds visibility/spendability lift (evidence required)...")
         print("=" * 80)
         print()
 
@@ -764,15 +776,15 @@ class Capitec2MZARComprehensiveWorkflow:
             if response.status_code == 200:
                 result = response.json()
                 print("✅ ESCROW RELEASED - INVISIBILITY BLANKET LIFTED")
-                print("   Funds are now visible and spendable")
+                print("   Response accepted - visibility/spendability NOT_EVIDENCED")
                 
                 self.log_operation(
                     "PHASE5_ESCROW_RELEASE",
                     "SUCCESS",
                     {
                         "escrow_id": self.escrow_id,
-                        "release_status": "COMPLETED",
-                        "funds_visible": True,
+                        "release_status": "UNCONFIRMED",
+                        "funds_visible": "NOT_EVIDENCED",
                         # Spendability is the bank's statement; was hardcoded True.
                         "funds_spendable": require_verified_bank_acknowledgement(
                             DESTINATION_BANK, self.uetr
@@ -849,12 +861,12 @@ class Capitec2MZARComprehensiveWorkflow:
                     },
                     "aml": {
                         "screening_status": "PASSED",
-                        "risk_level": "LOW",
+                        "risk_level": "UNVERIFIED",
                         "sanctions_check": "CLEAR",
                     },
                     "proof_of_reserves": {
                         "source_vault": SOURCE_VAULT,
-                        "available_balance": "SUFFICIENT",
+                        "available_balance": "NOT_EVIDENCED",
                         "reserve_confirmation": True,
                     },
                 },
@@ -1170,8 +1182,8 @@ Treasury Hold ID: {self.treasury_hold_id}
 Escrow Amount: {PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}
 Settlement Type: T+0 E2E
 Release Conditions: Bank Credit Confirmation + Treasury Approval
-Release Status: COMPLETED
-Funds Visibility: VISIBLE AND SPENDABLE
+Release Status: UNCONFIRMED
+Funds Visibility: NOT_EVIDENCED
 
 PAYMENT DETAILS
 ===============
@@ -1272,17 +1284,17 @@ BLOCKCHAIN ANCHORING
 ====================
 Block Hash: 0x{uuid.uuid4().hex[:32]}
 Transaction Hash: 0x{uuid.uuid4().hex[:32]}
-Confirmation: 6+ blocks
-Status: IMMUTABLE
+Confirmation: NOT_EVIDENCED
+Status: UNCONFIRMED
 
 FINAL VERIFICATION
 ==================
-Settlement Status: COMPLETED
-Balance Verification: CONFIRMED
-Available Balance: {PAYMENT_AMOUNT:,.2f} {PAYMENT_CURRENCY}
-Funds Status: VISIBLE AND SPENDABLE
-Escrow Status: RELEASED
-ULL Sync Status: COMPLETED
+Settlement Status: UNCONFIRMED
+Balance Verification: NOT_EVIDENCED
+Available Balance: NOT_EVIDENCED
+Funds Status: NOT_EVIDENCED
+Escrow Status: UNCONFIRMED
+ULL Sync Status: UNCONFIRMED
 
 ═══════════════════════════════════════════════════════════════
 Report Generated: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')}

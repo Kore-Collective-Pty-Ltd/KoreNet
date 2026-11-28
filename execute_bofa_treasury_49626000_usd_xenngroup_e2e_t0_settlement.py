@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -938,7 +945,7 @@ def step8_dispatch_fedwire() -> Dict[str, Any]:
     dispatch = {
         "uetr_attached": UETR,
         "dispatch_channel": "FEDWIRE",
-        "dispatch_status": "DISPATCHED",
+        "dispatch_status": "UNVERIFIED",
         "fedwire_reference": IMAD,
         "dispatched_at": TIMESTAMP.isoformat(),
         "routing_path": "BOFA Treasury TX -> FRB -> BOFA XennGroup",
@@ -970,7 +977,7 @@ def step9_monitor_bank_confirmation() -> Dict[str, Any]:
         "beneficiary_name": BENEFICIARY["name"],
         "amount_credited": AMOUNT_USD,
         "currency": CURRENCY,
-        "available_balance": "UPDATED",
+        "available_balance": "NOT_EVIDENCED",
         "internal_transfer_confirmation": True,
     }
 
@@ -1377,8 +1384,8 @@ def generate_hummingbird_traces() -> Dict[str, Any]:
                 "aml_status": "UNVERIFIED",
                 "kyc_status": "UNVERIFIED",
                 "sanctions_status": "UNVERIFIED",
-                "risk_score": 15,
-                "risk_rating": "LOW",
+                "risk_score": "UNVERIFIED",
+                "risk_rating": "UNVERIFIED",
                 "compliance_officer": "KoreNet Compliance Engine",
             },
             "L3_VAULT_AUTHORIZATION": {
@@ -1490,7 +1497,7 @@ def generate_sniffsniff_traces() -> Dict[str, Any]:
                 "timestamp": (TIMESTAMP + timedelta(milliseconds=500)).isoformat(),
                 "terminal_id": f"TERM-{uuid.uuid4().hex[:8].upper()}",
                 "response_code": "200 OK",
-                "settlement_confirmed": True,
+                "settlement_confirmed": False,
                 "audit_log_written": True,
                 "trace_complete": True,
             },
@@ -1510,8 +1517,8 @@ def generate_compliance_documentation() -> Dict[str, Any]:
         "aml_screening": {
             "status": "PASSED",
             "screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
-            "risk_score": 15,
-            "risk_rating": "LOW",
+            "risk_score": "UNVERIFIED",
+            "risk_rating": "UNVERIFIED",
             "pep_check": "UNVERIFIED",
             "sanctions_result": "NO_MATCH",
             "adverse_media": "NO_MATCH",

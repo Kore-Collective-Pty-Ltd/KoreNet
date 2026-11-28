@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -13,11 +12,9 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public partial class CardTokenVaultController : ControllerBase
         {
-    
         private readonly ILogger<CardTokenVaultController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
-
         public CardTokenVaultController(
         ILogger<CardTokenVaultController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -204,7 +201,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class CTVTokenizeRequest { public string? CardNumber { get; set; } public string? Expiry { get; set; } }
     public class CTVDetokenizeRequest { public string TokenId { get; set; } = string.Empty; }
 }

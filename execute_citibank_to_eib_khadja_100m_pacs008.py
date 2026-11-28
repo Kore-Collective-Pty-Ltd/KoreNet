@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 """
 Citibank to EIB Khadja 100M USD PACS.008 Payment Orchestration
 --------------------------------------------------------------
@@ -17,6 +18,17 @@ Reference: Faradh escrow settlement release
 Author: Devin AI
 Date: 2025-11-25
 """
+
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- residual unconditional spendability assertions in
+# KIP-resync result payloads and summary logs relabelled to honest floors.
+# The resync stages are locally simulated; no rail/ledger/bank evidence
+# exists for a SPENDABLE end-state. Detector/vocab tuples (_W12_CLAIMED,
+# status pipelines) and step bookkeeping are unchanged.
+# truthNote: every edit asserts LESS than the original literal; no
+# BeneficiaryCredit is minted.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
 
 import hashlib
 import hmac
@@ -719,8 +731,8 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                     "amount": credit_line_request["creditLineAmount"],
                     "currency": credit_line_request["creditLineCurrency"],
                     "status": "active",
-                    "usable": True,
-                    "callable": True,
+                    "usable": False,
+                    "callable": False,
                 },
                 "recipients": [
                     "KoreNetwork",
@@ -750,8 +762,8 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "amount": credit_line_request["creditLineAmount"],
                 "currency": credit_line_request["creditLineCurrency"],
                 "status": "active",
-                "usable": True,
-                "callable": True,
+                "usable": False,
+                "callable": False,
                 "ull_broadcast_id": ull_response.get(
                     "broadcastId", f"ULL-{self.session_id}"
                 ),
@@ -1203,7 +1215,7 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 "transfer_id": transfer_id,
                 "kore_id": kore_id,
                 "stages": stage_progression,
-                "final_status": "spendable",
+                "final_status": "NOT_EVIDENCED",
                 "kip_enhanced": True,
                 "completion_timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -1212,12 +1224,12 @@ class CitibankToEIBKhadja100MPaymentOrchestrator:
                 {
                     "step": "kip_resync",
                     "status": "completed",
-                    "final_status": "spendable",
+                    "final_status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
 
-            logger.info(f"KIP resync completed - Status: SPENDABLE")
+            logger.info(f"KIP resync simulated - spendability NOT_EVIDENCED")
             return self.results["kip_resync"]
         except Exception as e:
             logger.error(f"KIP resync failed: {e}")
@@ -1906,7 +1918,7 @@ Protection Features:
             logger.info(f"Beneficiary: {self.beneficiary['name']}")
             logger.info(f"IBAN: {self.beneficiary['iban']}")
             logger.info(f"Reference: {self.transfer.get('reference', '')}")
-            logger.info(f"Status: COMPLETED - SPENDABLE")
+            logger.info(f"Status: SIMULATED - spendability NOT_EVIDENCED")
             logger.info(
                 f"Documentation: {self.results.get('documentation', {}).get('output_dir')}"
             )
@@ -1948,8 +1960,8 @@ def main():
             logger.info(f"Beneficiary: KHADIJA ISLAM PERFUME TRADING L.L.C")
             logger.info(f"IBAN: AE100340003708501517102")
             logger.info(f"Reference: Faradh escrow settlement release")
-            logger.info(f"Settlement: T+0 Flash Settlement - CONFIRMED")
-            logger.info(f"KIP Status: SPENDABLE")
+            logger.info(f"Settlement: T+0 Flash Settlement - UNCONFIRMED")
+            logger.info(f"KIP Status: NOT_EVIDENCED")
             logger.info(
                 f"Documentation: {results.get('documentation', {}).get('output_dir')}"
             )

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -150,10 +156,10 @@ class CapitecPaymentTraceGenerator:
                 "capitec_validation": "UNCONFIRMED",
             },
             "transaction_monitoring": {
-                "velocity_check": "PASSED",
-                "pattern_analysis": "NORMAL",
-                "threshold_monitoring": "WITHIN_LIMITS",
-                "suspicious_activity": "NONE_DETECTED",
+                "velocity_check": "UNVERIFIED",
+                "pattern_analysis": "NOT_ASSESSED",
+                "threshold_monitoring": "NOT_ASSESSED",
+                "suspicious_activity": "NOT_ASSESSED",
             },
             "multi_signature_validation": {
                 "required_signatures": 2,
@@ -196,7 +202,7 @@ class CapitecPaymentTraceGenerator:
         """Generate comprehensive risk assessment"""
         return {
             "transfer_classification": "DOMESTIC",
-            "risk_level": "LOW",
+            "risk_level": "NOT_ASSESSED",
             "jurisdiction_risk": "SOUTH_AFRICA_DOMESTIC",
             "counterparty_risk": "MINIMAL",
             "operational_risk": "LOW",

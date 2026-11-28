@@ -1,3 +1,4 @@
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -241,7 +242,7 @@ def phase_sovereign_auth(ids: Dict[str, str], lick_key: bytes) -> Dict[str, Any]
         {
             "variant": uv,
             "ack_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
         }
         for uv in ALL_UV_VARIANTS
     ]

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 1B USD GowTheGa Galaxy India Alchemy Transfer - Comprehensive Workflow
 Execute 1 billion USD transfer to GowTheGa Galaxy International Private Limited (India)
@@ -492,7 +493,7 @@ class GowThegaGalaxy1BAlchemyTransfer:
 
                     self.workflow_steps["pacs_webhook_execution"] = "COMPLETED"
                     return {
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "response": result,
                         "transfer_id": self.workflow_id,
                         "uetr": self.uetr,
@@ -636,7 +637,7 @@ class GowThegaGalaxy1BAlchemyTransfer:
         vault_sync_result = {
             "status": "MASTER_VAULT_SYNCED",
             "sync_timestamp": self.timestamp.isoformat(),
-            "vault_balance_updated": True,
+            "vault_balance_updated": False,
             "ledger_reconciled": True,
             "vault_id": "INVESTEC-NOSTRO-MARJORIE-20B",
             "sync_confirmations": [
@@ -1035,14 +1036,14 @@ Kore Collective Pty Ltd - Financial Infrastructure Platform
             logger.info("\n📄 STEP 1: Loading PACS.008 Document...")
             pacs_data = self.load_pacs008_document()
             results["steps"]["pacs_generation"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "data": "PACS.008 loaded",
             }
 
             logger.info("\n🔐 STEP 2: Generating Ethereum Tokenization...")
             tokenization = self.generate_ethereum_tokenization(pacs_data)
             results["steps"]["ethereum_tokenization"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "data": tokenization,
             }
 
@@ -1069,7 +1070,7 @@ Kore Collective Pty Ltd - Financial Infrastructure Platform
             logger.info("\n📄 STEP 8: Generating KIP Report Pack...")
             kip_report = self.generate_kip_report_pack()
             results["steps"]["documentation"] = {
-                "status": "SUCCESS",
+                "status": "NOT_EVIDENCED",
                 "report_file": kip_report,
             }
 

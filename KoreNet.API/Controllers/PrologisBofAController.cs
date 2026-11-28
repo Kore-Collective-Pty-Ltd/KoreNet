@@ -8,7 +8,6 @@ using global::Common.Fabric.Audit;
 using System;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -21,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IPrologisBankOfAmericaService _prologisService;
         private readonly IAuditTrail _auditTrail;
-
         public PrologisBofAController(
             IPrologisBankOfAmericaService prologisService,
             IAuditTrail auditTrail,
@@ -55,9 +53,7 @@ namespace KoreNet.API.Controllers
                     weeklyLimit = request.WeeklyLimit,
                     creditLineAmount = request.CreditLineAmount
                 });
-
                 var result = await _prologisService.CreateVaultAsync(request);
-
                 if (result.Success)
                 {
                     await _auditTrail.LogAsync("PrologisBofAVaultCreationCompleted", new
@@ -66,7 +62,6 @@ namespace KoreNet.API.Controllers
                         operationKoreId = result.OperationKoreId,
                         accountNumber = result.AccountNumber
                     });
-
                     return Ok(result);
                 }
                 else
@@ -99,9 +94,7 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     targetVaultId = request.TargetVaultId
                 });
-
                 var result = await _prologisService.PullLiquidityAsync(request);
-
                 if (result.Success)
                 {
                     await _auditTrail.LogAsync("PrologisBofALiquidityPullCompleted", new
@@ -110,7 +103,6 @@ namespace KoreNet.API.Controllers
                         amount = result.Amount,
                         uetr = result.Uetr
                     });
-
                     return Ok(result);
                 }
                 else
@@ -143,9 +135,7 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     beneficiaryName = request.BeneficiaryName
                 });
-
                 var result = await _prologisService.GeneratePacs008MessageAsync(request);
-
                 if (result.Success)
                 {
                     await _auditTrail.LogAsync("PrologisBofAPacs008GenerationCompleted", new
@@ -153,7 +143,6 @@ namespace KoreNet.API.Controllers
                         messageId = result.MessageId,
                         uetr = result.Uetr
                     });
-
                     return Ok(result);
                 }
                 else
@@ -186,9 +175,7 @@ namespace KoreNet.API.Controllers
                     walletAddress = request.WalletAddress,
                     amount = request.Amount
                 });
-
                 var result = await _prologisService.BroadcastWalletSubmissionAsync(request);
-
                 if (result.Success)
                 {
                     await _auditTrail.LogAsync("PrologisBofAWalletBroadcastCompleted", new
@@ -196,7 +183,6 @@ namespace KoreNet.API.Controllers
                         broadcastId = result.BroadcastId,
                         vaultId = result.VaultId
                     });
-
                     return Ok(result);
                 }
                 else
@@ -229,9 +215,7 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     sourceVaultId = request.SourceVaultId
                 });
-
                 var result = await _prologisService.SubmitPaymentAsync(request);
-
                 if (result.Success)
                 {
                     await _auditTrail.LogAsync("PrologisBofAPaymentSubmissionCompleted", new
@@ -240,7 +224,6 @@ namespace KoreNet.API.Controllers
                         uetr = result.Uetr,
                         messageId = result.MessageId
                     });
-
                     return Ok(result);
                 }
                 else
@@ -285,7 +268,7 @@ namespace KoreNet.API.Controllers
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
     [AllowAnonymous]
-    public IActionResult Metrics() => Ok(new { service = "PrologisBofA", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "PrologisBofA");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -375,6 +358,5 @@ namespace KoreNet.API.Controllers
     [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
 }

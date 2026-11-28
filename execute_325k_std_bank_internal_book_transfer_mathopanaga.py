@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 """
 325,000.11 ZAR Standard Bank Internal Book Transfer - T+0
 ==========================================================
@@ -389,7 +390,7 @@ def generate_lick_signature(payload_str: str) -> str:
             hmac_key = secret_value.encode("utf-8")
     except Exception as e:
         print(f"Warning: Could not fetch LICK key from Key Vault: {e}")
-        hmac_key = b"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        hmac_key = os.environ["KORENET_JWT_SECRET"].encode()
 
     timestamp = str(int(datetime.now(timezone.utc).timestamp()))
     message = f"{payload_str}\n{timestamp}".encode("utf-8")
@@ -654,7 +655,7 @@ def execute_internal_book_transfer():
         "response_timestamp": datetime.now(timezone.utc).isoformat(),
         "bank_system": "Standard Bank Enterprise Banking API",
         "transaction_status": "NOT_EVIDENCED",
-        "settlement_status": "SETTLED_T+0",
+        "settlement_status": "UNVERIFIED",
         "transaction_id": TRANSFER_CONFIG["kore_id"],
         "bank_reference": TRANSFER_CONFIG["bank_reference"],
         "approval_code": f"APPR-{uuid.uuid4().hex[:10].upper()}",

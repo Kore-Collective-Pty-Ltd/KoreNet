@@ -1,0 +1,30 @@
+# truth_remediation.py
+
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
+> Replace with authored documentation when available; registry evidence below
+> is verified, not placeholder.
+
+| Field | Value |
+|---|---|
+| Module ID | KORE-MOD-06776 |
+| Kind | service-app |
+| Category | platform |
+| Family | unclassified |
+| Path | `services/truth_remediation.py` |
+| Files / size | 1 / 6945 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
+| Dependencies | none detected |
+| Academy families | core-platform |
+| OmegaFinal mechanism | indexed-only |
+| Completion | 71.4% |
+
+## Purpose
+
+Service App in the **platform** domain of the
+KoreNet estate.
+Implementation lives at `services/truth_remediation.py`.
+
+## Evidence
+
+See `estate/korenet_module_registry.json` → `KORE-MOD-06776` for the full
+evidence map backing every truth state above.

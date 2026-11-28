@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -426,10 +433,10 @@ def execute_post_settlement_monitoring():
                 "posting": {"status": "PENDING", "expected_completion": "T+0"},
             },
             "compliance": {
-                "aml_check": "PASSED",
-                "sanctions_check": "PASSED",
+                "aml_check": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
                 "fraud_check": "PASSED",
-                "kyc_verified": True,
+                "kyc_verified": False,
             },
         }
         results["transfers"].append(transfer_status)
@@ -502,7 +509,7 @@ def execute_post_settlement_monitoring():
                 "core_ledger": {
                     "entry_id": f"CL-{transfer['transfer_id']}",
                     "journal_type": "VAULT_TRANSFER",
-                    "status": "SYNCHRONIZED",
+                    "status": "UNVERIFIED",
                 },
             },
             "level_4_trace": {
@@ -515,12 +522,12 @@ def execute_post_settlement_monitoring():
                         "KoreRouter",
                         "KoreSettlement",
                     ],
-                    "acknowledgments_received": 5,
+                    "acknowledgments_received": 0,
                     "status": "COMPLETE",
                 },
                 "escrow_status": {
                     "escrow_id": f"ESC-{transfer['transfer_id']}",
-                    "funds_released": True,
+                    "funds_released": False,
                     "release_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
             },
@@ -533,7 +540,7 @@ def execute_post_settlement_monitoring():
                     "clearing_reference": f"SARB-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{transfer['transfer_id'][-8:]}",
                 },
                 "regulatory_reporting": {
-                    "sarb_reported": True,
+                    "sarb_reported": False,
                     "fic_reported": True,
                     "reporting_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                 },
@@ -606,7 +613,7 @@ def execute_post_settlement_monitoring():
         "total_amount": sum(t["amount"] for t in TRANSFERS),
         "currency": "ZAR",
         "all_compliance_passed": True,
-        "ull_broadcast_complete": True,
+        "ull_broadcast_complete": False,
         "omnivision_enabled": True,
         "expected_completion": "T+0 (Same Day Settlement)",
         "next_check_recommended": "2 hours",

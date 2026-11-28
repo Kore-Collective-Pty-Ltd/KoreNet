@@ -18,13 +18,20 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<ApoController> _logger;
         private readonly IUniversalLickService _lickService;
         private readonly IUniversalVisibilityService _visibilityService;
+        private readonly global::Common.Fabric.Services.IAPOVisibilityPipelineService _apoPipeline;
 
+        // W25: wired to the real Common.Fabric APOVisibilityPipelineService
+        // (registered by AddCommonFabric) — the authoritative APO state
+        // machine (VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE) with
+        // transition validation and audit trail.
         public ApoController(ILogger<ApoController> logger,
             IUniversalLickService lickService,
-            IUniversalVisibilityService visibilityService)
+            IUniversalVisibilityService visibilityService,
+            global::Common.Fabric.Services.IAPOVisibilityPipelineService apoPipeline)
         {
         _lickService = lickService;
         _visibilityService = visibilityService;
+        _apoPipeline = apoPipeline;
 
             _logger = logger;
         }
@@ -40,13 +47,53 @@ namespace KoreNet.API.Controllers
         [HttpPost("finalize")]
         public async Task<IActionResult> Finalize([FromBody] ApoFinalizeRequest request)
         {
-            // Truthful blocked: no APO (available-to-spend) state engine is wired into this API surface; the previous stub fabricated POSTED/ANCHORED/SPENDABLE state transitions and lock claims.
-            return StatusCode(501, new
+            // W25: real APO state transition via the pipeline service. The
+            // service enforces valid ±1 state transitions and audits every
+            // change; an illegal jump is rejected, never fabricated.
+            if (string.IsNullOrWhiteSpace(request.TransferId))
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "APO finalize is not implemented on this surface.",
-                missingDependency = "APO state / visibility engine",
+                return BadRequest(new { success = false, error = "transferId is required" });
+            }
+            if (!Enum.TryParse<global::Common.Fabric.Services.APOState>(
+                    request.TargetState, ignoreCase: true, out var targetState))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = $"Unknown APO target state '{request.TargetState}'. Valid: VISIBLE, DEPENDABLE, AVAILABLE, SPENDABLE"
+                });
+            }
+            var authorizedBy = !string.IsNullOrWhiteSpace(request.KoreId)
+                ? request.KoreId
+                : (User?.Identity?.Name ?? "unknown");
+            var transitioned = await _apoPipeline.TransitionStateAsync(
+                request.TransferId, targetState, authorizedBy);
+            if (!transitioned)
+            {
+                var current = await _apoPipeline.GetVisibilityStateAsync(request.TransferId);
+                return Conflict(new
+                {
+                    success = false,
+                    status = "INVALID_TRANSITION",
+                    transferId = request.TransferId,
+                    currentState = current.CurrentState.ToString(),
+                    requestedState = targetState.ToString(),
+                    error = "APO state machine rejected the transition (only adjacent-state moves are permitted)",
+                    processor = "APOVisibilityPipelineService",
+                    timestamp = DateTime.UtcNow.ToString("O")
+                });
+            }
+            var state = await _apoPipeline.GetVisibilityStateAsync(request.TransferId);
+            return Ok(new
+            {
+                success = true,
+                status = "TRANSITIONED",
+                transferId = request.TransferId,
+                currentState = state.CurrentState.ToString(),
+                stateChangedAt = state.StateChangedAt,
+                authorizedBy = state.AuthorizedBy,
+                traceId = state.TraceId,
+                processor = "APOVisibilityPipelineService",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
@@ -62,13 +109,28 @@ namespace KoreNet.API.Controllers
         [HttpGet("status/{transferId}")]
         public async Task<IActionResult> GetStatus(string transferId)
         {
-            // Truthful blocked: no APO (available-to-spend) state engine is wired into this API surface; the previous stub fabricated POSTED/ANCHORED/SPENDABLE state transitions and lock claims.
-            return StatusCode(501, new
+            // W25: real APO state lookup via the pipeline service (in-memory
+            // authoritative state + transition history, audit-logged).
+            var state = await _apoPipeline.GetVisibilityStateAsync(transferId);
+            var history = await _apoPipeline.GetStateHistoryAsync(transferId);
+            return Ok(new
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                error = "APO status lookup is not implemented on this surface.",
-                missingDependency = "APO state / visibility engine",
+                success = true,
+                status = "OK",
+                transferId,
+                apoState = state.CurrentState.ToString(),
+                stateChangedAt = state.StateChangedAt,
+                authorizedBy = state.AuthorizedBy,
+                traceId = state.TraceId,
+                transitionCount = history.Count,
+                transitions = history.Select(h => new
+                {
+                    fromState = h.FromState.ToString(),
+                    toState = h.ToState.ToString(),
+                    transitionedAt = h.TransitionedAt,
+                    authorizedBy = h.AuthorizedBy
+                }),
+                processor = "APOVisibilityPipelineService",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }

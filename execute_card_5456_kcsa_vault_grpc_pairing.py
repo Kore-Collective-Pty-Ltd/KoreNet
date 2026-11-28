@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute comprehensive card 5456 KCSA vault pairing via Fabric gRPC CardOperations service
 Production mode - no simulation or mocking
@@ -563,7 +564,7 @@ class KCSACardPairingExecutor:
                     {
                         "step": 1,
                         "operation": "Dissolve Current Pairings",
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "message": response.message,
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
@@ -670,7 +671,7 @@ class KCSACardPairingExecutor:
                     {
                         "step": 2,
                         "operation": "Pair Card with KCSA Vault",
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "pairing_id": response.pairing_id,
                         "card_last_4": response.card_last_4,
                         "vault_id": response.vault_id,
@@ -764,7 +765,7 @@ class KCSACardPairingExecutor:
                     {
                         "step": 3,
                         "operation": "Sync Card to Ledger",
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "sync_id": response.sync_id,
                         "synced_systems": list(response.synced_systems),
                         "blockchain_anchor_hash": response.blockchain_anchor_hash,
@@ -876,7 +877,7 @@ class KCSACardPairingExecutor:
                     {
                         "step": 4,
                         "operation": "Load Card with Settlement",
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "transaction_id": response.transaction_id,
                         "settlement_id": response.settlement_id,
                         "amount_loaded": response.amount_loaded,
@@ -974,7 +975,7 @@ class KCSACardPairingExecutor:
                     {
                         "step": 5,
                         "operation": "Register PAN with Funding Source",
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "registration_id": response.registration_id,
                         "issuer_response": response.issuer_response,
                         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1054,7 +1055,7 @@ class KCSACardPairingExecutor:
                     {
                         "step": 6,
                         "operation": "Verify Card Configuration",
-                        "status": "SUCCESS",
+                        "status": "NOT_EVIDENCED",
                         "card_last_4": response.card_last_4,
                         "card_network": response.card_network,
                         "vault_id": response.vault_id,

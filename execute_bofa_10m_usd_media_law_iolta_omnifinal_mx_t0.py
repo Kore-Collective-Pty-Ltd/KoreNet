@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1327,7 +1328,7 @@ END OF FEDWIRE MESSAGE
                 "timestamp": self.timestamp.isoformat(),
                 "status": "NOT_POSTED",
             },
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1528,8 +1529,8 @@ END OF FEDWIRE MESSAGE
                 "purpose_of_payment": "LEGAL_TRUST_FUNDING",
             },
             "risk_assessment": {
-                "risk_score": 15,
-                "risk_level": "LOW",
+                "risk_score": "UNVERIFIED",
+                "risk_level": "UNVERIFIED",
                 "risk_factors": [],
                 "classification": "international",
             },

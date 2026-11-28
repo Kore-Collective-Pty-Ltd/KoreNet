@@ -46,8 +46,19 @@ public class PnrGoLiveController : ControllerBase
         return result.Success ? Ok(result) : BadRequest(result);
     }
 
+    /// <summary>
+    /// Re-publish the current PNR latch state to the CRM anchor. Idempotent —
+    /// does not arm, revoke or change the kill-switch.
+    /// </summary>
+    [HttpPost("reanchor")]
+    public async Task<IActionResult> Reanchor(CancellationToken ct)
+    {
+        var result = await _arming.ReanchorCrmAsync(ct);
+        return result.Success ? Ok(result) : BadRequest(result);
+    }
+
     [HttpGet("status")]
-    public IActionResult Status() => Ok(_gates.GetStatus());
+    public async Task<IActionResult> Status(CancellationToken ct) => Ok(await _gates.GetStatusAsync(ct));
 
     [HttpPost("gates/evaluate")]
     public IActionResult EvaluateGate([FromBody] PnrGateEvaluateRequest request)

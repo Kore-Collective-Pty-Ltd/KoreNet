@@ -6,8 +6,9 @@ using KoreNet.API.Models;
 using KoreNet.API.Services;
 using global::Common.Fabric.Audit;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
+using System.Text;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +23,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<BondPortalController> _logger;
         private readonly IConfiguration _configuration;
-
         public BondPortalController(
             IBondManagementService bondManagementService,
             IPdfCertificateService pdfCertificateService,
@@ -55,7 +55,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Client authentication attempt for {Email}", request.Email);
-
                 var korechainEmail = _configuration["ClientPortal:KoreChain:Email"] ?? "korechain@korenet.vip";
                 var korechainPassword = _configuration["ClientPortal:KoreChain:Password"] ?? Environment.GetEnvironmentVariable("KORECHAIN_PASSWORD");
                 if (string.IsNullOrWhiteSpace(korechainPassword))
@@ -63,7 +62,6 @@ namespace KoreNet.API.Controllers
                     _logger.LogError("[KORECHAIN_AUTH_MISCONFIGURED] ClientPortal:KoreChain:Password is not configured and KORECHAIN_PASSWORD env var is not set.");
                     return StatusCode(503, new { error = "[KORECHAIN_AUTH_MISCONFIGURED] Authentication service is not configured." });
                 }
-                
                 if (request.Email == korechainEmail && request.Password == korechainPassword)
                 {
                     var authResult = new ClientAuthResult
@@ -80,17 +78,14 @@ namespace KoreNet.API.Controllers
                             "bond:trade", "bond:return", "bond:print"
                         }
                     };
-
                     await _auditTrail.LogAsync("client_portal_authentication", new
                     {
                         clientId = authResult.ClientId,
                         email = request.Email,
                         success = true
                     });
-
                     return Ok(authResult);
                 }
-
                 return Unauthorized(new { success = false, error = "Invalid credentials" });
             }
             catch (Exception ex)
@@ -122,7 +117,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Searching bonds with filters: bondId={BondId}, beneficiary={Beneficiary}", bondId, beneficiary);
-
                 var searchCriteria = new BondSearchCriteria
                 {
                     BondId = bondId,
@@ -135,7 +129,6 @@ namespace KoreNet.API.Controllers
                     Page = page,
                     PageSize = pageSize
                 };
-
                 var result = await _bondManagementService.SearchBondsAsync(searchCriteria);
                 return Ok(result);
             }
@@ -160,13 +153,11 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Getting bond details for {BondId}", bondId);
-
                 var bond = await _bondManagementService.GetBondDetailsAsync(bondId);
                 if (bond == null)
                 {
                     return NotFound(new { success = false, error = "Bond not found" });
                 }
-
                 return Ok(bond);
             }
             catch (Exception ex)
@@ -190,8 +181,10 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing bond call for {BondId}, amount: {Amount}", bondId, request.Amount);
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Processing bond call for {BondId}, amount: {Amount}", bondId, request.Amount);
                 // Map BondPortalCallRequest to Models.BondCallRequest
                 var bondCallRequest = new Models.BondCallRequest
                 {
@@ -201,12 +194,10 @@ namespace KoreNet.API.Controllers
                     CalledBy = request.RequestedBy
                 };
                 var result = await _bondManagementService.CallBondAsync(bondCallRequest);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("bond_call_executed", new
                 {
                     bondId = bondId,
@@ -214,7 +205,6 @@ namespace KoreNet.API.Controllers
                     callType = request.CallType,
                     requestedBy = request.RequestedBy
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -238,16 +228,16 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing insurance claim for {BondId}, amount: {Amount}", bondId, request.ClaimAmount);
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Processing insurance claim for {BondId}, amount: {Amount}", bondId, request.ClaimAmount);
                 request.BondId = bondId;
                 var result = await _bondManagementService.ClaimInsuranceAsync(request);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("insurance_claim_submitted", new
                 {
                     bondId = bondId,
@@ -255,7 +245,6 @@ namespace KoreNet.API.Controllers
                     claimReason = request.ClaimReason,
                     claimantName = request.ClaimantName
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -279,16 +268,16 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing drawdown for {BondId}, amount: {Amount}", bondId, request.Amount);
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Processing drawdown for {BondId}, amount: {Amount}", bondId, request.Amount);
                 request.BondId = bondId;
                 var result = await _bondManagementService.DrawdownBondAsync(request);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("bond_drawdown_executed", new
                 {
                     bondId = bondId,
@@ -296,7 +285,6 @@ namespace KoreNet.API.Controllers
                     drawdownType = request.DrawdownType,
                     requestedBy = request.RequestedBy
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -320,16 +308,16 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing bond cede for {BondId} to {NewBeneficiary}", bondId, request.NewBeneficiary);
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Processing bond cede for {BondId} to {NewBeneficiary}", bondId, request.NewBeneficiary);
                 request.BondId = bondId;
                 var result = await _bondManagementService.CedeBondAsync(request);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("bond_ceded", new
                 {
                     bondId = bondId,
@@ -337,7 +325,6 @@ namespace KoreNet.API.Controllers
                     newBeneficiary = request.NewBeneficiary,
                     cedeReason = request.CedeReason
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -360,17 +347,17 @@ namespace KoreNet.API.Controllers
         {
             try
             {
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
+
                 _logger.LogInformation("Verifying bond {BondId}", bondId);
-
                 var result = await _bondManagementService.VerifyBondAsync(bondId);
-
                 await _auditTrail.LogAsync("bond_verification_performed", new
                 {
                     bondId = bondId,
                     verificationResult = result.IsValid,
                     verificationTimestamp = DateTime.UtcNow
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -394,16 +381,16 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Tokenizing bond {BondId}", bondId);
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Tokenizing bond {BondId}", bondId);
                 request.BondId = bondId;
                 var result = await _bondManagementService.TokenizeBondAsync(request);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("bond_tokenized", new
                 {
                     bondId = bondId,
@@ -411,7 +398,6 @@ namespace KoreNet.API.Controllers
                     tokenSupply = result.TokenSupply,
                     blockchainNetwork = request.BlockchainNetwork
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -435,16 +421,16 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing trade for bond {BondId}, type: {TradeType}", bondId, request.TradeType);
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Processing trade for bond {BondId}, type: {TradeType}", bondId, request.TradeType);
                 request.BondId = bondId;
                 var result = await _bondManagementService.TradeBondTokensAsync(request);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("bond_tokens_traded", new
                 {
                     bondId = bondId,
@@ -453,7 +439,6 @@ namespace KoreNet.API.Controllers
                     price = request.Price,
                     exchange = request.Exchange
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -477,16 +462,16 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing bond return for {BondId}", bondId);
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Processing bond return for {BondId}", bondId);
                 request.BondId = bondId;
                 var result = await _bondManagementService.ReturnBondAsync(request);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("bond_returned", new
                 {
                     bondId = bondId,
@@ -494,7 +479,6 @@ namespace KoreNet.API.Controllers
                     returnType = request.ReturnType,
                     requestedBy = request.RequestedBy
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -518,7 +502,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Getting documents for bond {BondId}", bondId);
-
                 var documents = await _bondManagementService.GetBondDocumentsAsync(bondId);
                 return Ok(documents);
             }
@@ -544,7 +527,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 _logger.LogInformation("Downloading {DocumentType} for bond {BondId}", documentType, bondId);
-
                 byte[] pdfBytes = documentType.ToLower() switch
                 {
                     "certificate" => await _pdfCertificateService.GenerateBondCertificatePdfAsync(bondId, "acquisition"),
@@ -553,12 +535,10 @@ namespace KoreNet.API.Controllers
                     "production-record" => await _pdfCertificateService.GenerateProductionRecordPdfAsync(bondId),
                     _ => throw new ArgumentException($"Unknown document type: {documentType}")
                 };
-
                 if (pdfBytes == null || pdfBytes.Length == 0)
                 {
                     return NotFound(new { success = false, error = "Document not found" });
                 }
-
                 var fileName = $"{documentType}-{bondId[..8]}.pdf";
                 return File(pdfBytes, "application/pdf", fileName);
             }
@@ -583,16 +563,16 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Processing cash out for bond {BondId}, amount: {Amount}", bondId, request.TokenAmount);
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Processing cash out for bond {BondId}, amount: {Amount}", bondId, request.TokenAmount);
                 request.BondId = bondId;
                 var result = await _bondManagementService.CashOutTokensAsync(request);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("bond_tokens_cashed_out", new
                 {
                     bondId = bondId,
@@ -601,7 +581,6 @@ namespace KoreNet.API.Controllers
                     currency = request.Currency,
                     destinationAccount = request.DestinationAccount
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -623,8 +602,10 @@ namespace KoreNet.API.Controllers
         {
             try
             {
-                _logger.LogInformation("Creating KoreChain/KoreConX acquisition bond");
+                var sessionError = ValidatePortalSession();
+                if (sessionError != null) return sessionError;
 
+                _logger.LogInformation("Creating KoreChain/KoreConX acquisition bond");
                 var bondRequest = new AcquisitionBondRequest
                 {
                     BondId = "AB_" + DateTimeOffset.UtcNow.ToUnixTimeSeconds() + "_USD_225000.0",
@@ -657,14 +638,11 @@ namespace KoreNet.API.Controllers
                     },
                     EnableAutoApproval = true // Use auto approval for internal operations
                 };
-
                 var result = await _bondManagementService.CreateAcquisitionBondAsync(bondRequest);
-
                 if (!result.Success)
                 {
                     return BadRequest(new { success = false, error = result.Error });
                 }
-
                 await _auditTrail.LogAsync("korechain_acquisition_bond_created", new
                 {
                     bondId = result.BondId,
@@ -673,7 +651,6 @@ namespace KoreNet.API.Controllers
                     counterparty = bondRequest.CounterpartyName,
                     beneficiaries = bondRequest.Beneficiaries.Select(b => b.Name).ToArray()
                 });
-
                 return Ok(result);
             }
             catch (Exception ex)
@@ -682,12 +659,130 @@ namespace KoreNet.API.Controllers
                 throw;
             }
         }
-
         private string GenerateClientAccessToken(string clientId)
         {
-            var tokenData = $"{clientId}:{DateTime.UtcNow.Ticks}";
-            var tokenBytes = System.Text.Encoding.UTF8.GetBytes(tokenData);
-            return Convert.ToBase64String(tokenBytes);
+            // Signed portal session token: base64url(payload).base64url(hmac-sha256)
+            // where payload = "clientId|expiryUnixSeconds". External portal users
+            // present this via X-Portal-Session or Authorization: Bearer.
+            var expiresAt = DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds();
+            var payload = $"{clientId}|{expiresAt}";
+            var payloadBytes = Encoding.UTF8.GetBytes(payload);
+            var signature = SignSessionPayload(payloadBytes);
+            return Base64UrlEncode(payloadBytes) + "." + Base64UrlEncode(signature);
+        }
+
+        private string GetSessionSigningKey()
+        {
+            return _configuration["BondPortal:SessionKey"]
+                ?? Environment.GetEnvironmentVariable("BOND_PORTAL_SESSION_KEY")
+                ?? _configuration["Lick:HmacKey"]
+                ?? _configuration["LICK__HmacKey"]
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
+                ?? string.Empty;
+        }
+
+        private byte[] SignSessionPayload(byte[] payloadBytes)
+        {
+            var key = GetSessionSigningKey();
+            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(key));
+            return hmac.ComputeHash(payloadBytes);
+        }
+
+        /// <summary>
+        /// Validates the portal session token on money-moving/mutating endpoints.
+        /// Returns null when the session is valid; otherwise an IActionResult to return.
+        /// </summary>
+        private ActionResult? ValidatePortalSession()
+        {
+            var key = GetSessionSigningKey();
+            if (string.IsNullOrEmpty(key))
+            {
+                _logger.LogError("[BOND_PORTAL_SESSION_MISCONFIGURED] BondPortal:SessionKey / BOND_PORTAL_SESSION_KEY and LICK HMAC key are not configured.");
+                return StatusCode(503, new { error = "[BOND_PORTAL_SESSION_MISCONFIGURED] Portal session service is not configured." });
+            }
+
+            var token = Request.Headers["X-Portal-Session"].FirstOrDefault();
+            if (string.IsNullOrEmpty(token))
+            {
+                var authHeader = Request.Headers.Authorization.ToString();
+                const string bearerPrefix = "Bearer ";
+                if (authHeader.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    token = authHeader[bearerPrefix.Length..].Trim();
+                }
+            }
+
+            if (string.IsNullOrEmpty(token))
+            {
+                return Unauthorized(new { success = false, error = "Portal session token required" });
+            }
+
+            var parts = token.Split('.');
+            if (parts.Length != 2)
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            byte[] payloadBytes;
+            byte[] providedSignature;
+            try
+            {
+                payloadBytes = Base64UrlDecode(parts[0]);
+                providedSignature = Base64UrlDecode(parts[1]);
+            }
+            catch (FormatException)
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            var expectedSignature = SignSessionPayload(payloadBytes);
+            if (providedSignature.Length != expectedSignature.Length ||
+                !CryptographicOperations.FixedTimeEquals(providedSignature, expectedSignature))
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            string payload;
+            try
+            {
+                payload = Encoding.UTF8.GetString(payloadBytes);
+            }
+            catch
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            var segments = payload.Split('|');
+            if (segments.Length != 2 || !long.TryParse(segments[1], out var expiryUnix))
+            {
+                return Unauthorized(new { success = false, error = "Invalid portal session token" });
+            }
+
+            if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() > expiryUnix)
+            {
+                return Unauthorized(new { success = false, error = "Portal session expired" });
+            }
+
+            return null;
+        }
+
+        private static string Base64UrlEncode(byte[] data)
+        {
+            return Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        }
+
+        private static byte[] Base64UrlDecode(string data)
+        {
+            var base64 = data.Replace('-', '+').Replace('_', '/');
+            switch (base64.Length % 4)
+            {
+                case 2: base64 += "=="; break;
+                case 3: base64 += "="; break;
+                case 0: break;
+                default: throw new FormatException("Invalid base64url length");
+            }
+            return Convert.FromBase64String(base64);
         }
         /// <summary>
         /// Health.
@@ -811,18 +906,14 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
-
     public class ClientAuthRequest
     {
         [Required]
         public string Email { get; set; } = string.Empty;
-        
         [Required]
         public string Password { get; set; } = string.Empty;
     }
-
     public class ClientAuthResult
     {
         public bool Success { get; set; }
@@ -832,7 +923,6 @@ namespace KoreNet.API.Controllers
         public DateTime ExpiresAt { get; set; }
         public string[] Permissions { get; set; } = Array.Empty<string>();
     }
-
     public class BondSearchCriteria
     {
         public string? BondId { get; set; }
@@ -846,7 +936,6 @@ namespace KoreNet.API.Controllers
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 10;
     }
-
     public class BondPortalCallRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -855,7 +944,6 @@ namespace KoreNet.API.Controllers
         public string RequestedBy { get; set; } = string.Empty;
         public string Justification { get; set; } = string.Empty;
     }
-
     public class InsuranceClaimRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -864,7 +952,6 @@ namespace KoreNet.API.Controllers
         public string ClaimantName { get; set; } = string.Empty;
         public string SupportingDocuments { get; set; } = string.Empty;
     }
-
     public class DrawdownRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -873,7 +960,6 @@ namespace KoreNet.API.Controllers
         public string RequestedBy { get; set; } = string.Empty;
         public string Purpose { get; set; } = string.Empty;
     }
-
     public class CedeRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -882,7 +968,6 @@ namespace KoreNet.API.Controllers
         public string CedeReason { get; set; } = string.Empty;
         public decimal CedePercentage { get; set; } = 100m;
     }
-
     public class TokenizationRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -890,7 +975,6 @@ namespace KoreNet.API.Controllers
         public decimal TokenSupply { get; set; }
         public string TokenSymbol { get; set; } = string.Empty;
     }
-
     public class TradeRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -899,7 +983,6 @@ namespace KoreNet.API.Controllers
         public decimal Price { get; set; }
         public string Exchange { get; set; } = "Binance";
     }
-
     public class ReturnRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -907,7 +990,6 @@ namespace KoreNet.API.Controllers
         public string ReturnType { get; set; } = "CANCEL"; // CANCEL or RETURN
         public string RequestedBy { get; set; } = string.Empty;
     }
-
     public class CashOutRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -915,7 +997,6 @@ namespace KoreNet.API.Controllers
         public string Currency { get; set; } = "USD";
         public string DestinationAccount { get; set; } = string.Empty;
     }
-
     public class AcquisitionBondRequest
     {
         public string BondId { get; set; } = string.Empty;
@@ -928,14 +1009,12 @@ namespace KoreNet.API.Controllers
         public BinanceRegistrationConfig BinanceRegistration { get; set; } = new();
         public bool EnableAutoApproval { get; set; } = true;
     }
-
     public class BeneficiaryInfo
     {
         public string Name { get; set; } = string.Empty;
         public decimal OwnershipPercentage { get; set; }
         public string Email { get; set; } = string.Empty;
     }
-
     public class LloydsInsuranceConfig
     {
         public decimal CoverageAmount { get; set; }
@@ -948,14 +1027,12 @@ namespace KoreNet.API.Controllers
         public string ClaimsEmail { get; set; } = string.Empty;
         public string ClaimsPhone { get; set; } = string.Empty;
     }
-
     public class BinanceRegistrationConfig
     {
         public string TradingSymbol { get; set; } = string.Empty;
         public string TradingPair { get; set; } = string.Empty;
         public decimal InitialLiquidity { get; set; }
     }
-
     public class BondCallResult
     {
         public bool Success { get; set; }
@@ -965,7 +1042,6 @@ namespace KoreNet.API.Controllers
         public DateTime CallTimestamp { get; set; }
         public string SettlementStatus { get; set; } = string.Empty;
     }
-
     public class InsuranceClaimResult
     {
         public bool Success { get; set; }
@@ -975,7 +1051,6 @@ namespace KoreNet.API.Controllers
         public string ClaimStatus { get; set; } = string.Empty;
         public DateTime SubmissionTimestamp { get; set; }
     }
-
     public class DrawdownResult
     {
         public bool Success { get; set; }
@@ -984,7 +1059,6 @@ namespace KoreNet.API.Controllers
         public decimal AmountDrawn { get; set; }
         public DateTime DrawdownTimestamp { get; set; }
     }
-
     public class CedeResult
     {
         public bool Success { get; set; }
@@ -994,7 +1068,6 @@ namespace KoreNet.API.Controllers
         public decimal CedePercentage { get; set; }
         public DateTime CedeTimestamp { get; set; }
     }
-
     public class VerificationResult
     {
         public bool IsValid { get; set; }
@@ -1003,7 +1076,6 @@ namespace KoreNet.API.Controllers
         public string[] VerificationChecks { get; set; } = Array.Empty<string>();
         public string BlockchainAnchor { get; set; } = string.Empty;
     }
-
     public class TokenizationResult
     {
         public bool Success { get; set; }
@@ -1013,7 +1085,6 @@ namespace KoreNet.API.Controllers
         public string ContractAddress { get; set; } = string.Empty;
         public string BlockchainNetwork { get; set; } = string.Empty;
     }
-
     public class TradeResult
     {
         public bool Success { get; set; }
@@ -1023,7 +1094,6 @@ namespace KoreNet.API.Controllers
         public decimal ExecutedPrice { get; set; }
         public DateTime TradeTimestamp { get; set; }
     }
-
     public class ReturnResult
     {
         public bool Success { get; set; }
@@ -1032,7 +1102,6 @@ namespace KoreNet.API.Controllers
         public string ReturnStatus { get; set; } = string.Empty;
         public DateTime ReturnTimestamp { get; set; }
     }
-
     public class CashOutResult
     {
         public bool Success { get; set; }
@@ -1042,7 +1111,6 @@ namespace KoreNet.API.Controllers
         public string TransactionId { get; set; } = string.Empty;
         public DateTime CashOutTimestamp { get; set; }
     }
-
     public class BondSearchResult
     {
         public BondSummary[] Bonds { get; set; } = Array.Empty<BondSummary>();
@@ -1050,7 +1118,6 @@ namespace KoreNet.API.Controllers
         public int Page { get; set; }
         public int PageSize { get; set; }
     }
-
     public class BondSummary
     {
         public string BondId { get; set; } = string.Empty;
@@ -1063,7 +1130,6 @@ namespace KoreNet.API.Controllers
         public DateTime IssueDate { get; set; }
         public DateTime MaturityDate { get; set; }
     }
-
     public class BondDetails
     {
         public string BondId { get; set; } = string.Empty;
@@ -1079,7 +1145,6 @@ namespace KoreNet.API.Controllers
         public BinanceRegistrationInfo BinanceRegistration { get; set; } = new();
         public string[] AvailableActions { get; set; } = Array.Empty<string>();
     }
-
     public class LloydsInsuranceInfo
     {
         public string PolicyId { get; set; } = string.Empty;
@@ -1089,7 +1154,6 @@ namespace KoreNet.API.Controllers
         public string ClaimsEmail { get; set; } = string.Empty;
         public string ClaimsPhone { get; set; } = string.Empty;
     }
-
     public class BinanceRegistrationInfo
     {
         public string TradingSymbol { get; set; } = string.Empty;
@@ -1097,12 +1161,10 @@ namespace KoreNet.API.Controllers
         public decimal CurrentPrice { get; set; }
         public decimal Volume24h { get; set; }
     }
-
     public class DocumentListResult
     {
         public DocumentInfo[] Documents { get; set; } = Array.Empty<DocumentInfo>();
     }
-
     public class DocumentInfo
     {
         public string DocumentType { get; set; } = string.Empty;
@@ -1111,7 +1173,6 @@ namespace KoreNet.API.Controllers
         public DateTime GeneratedDate { get; set; }
         public long FileSizeBytes { get; set; }
     }
-
     public class BondCreationResult
     {
         public bool Success { get; set; }

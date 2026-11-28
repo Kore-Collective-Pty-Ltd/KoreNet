@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -13,11 +12,9 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public partial class KoreNationController : ControllerBase
         {
-    
         private readonly ILogger<KoreNationController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
-
         public KoreNationController(
         ILogger<KoreNationController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -133,7 +130,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "KoreNation", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "KoreNation");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -224,7 +221,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
     public class CitizenRegisterRequest { public string Name { get; set; } = string.Empty; public string? Email { get; set; } }
     public class ProposalRequest { public string Title { get; set; } = string.Empty; public string? Description { get; set; } }
     public class VoteRequest { public string Vote { get; set; } = "YES"; }

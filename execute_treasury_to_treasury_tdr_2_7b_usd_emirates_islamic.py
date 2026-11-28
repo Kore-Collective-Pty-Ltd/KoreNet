@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Treasury-to-Treasury TDR Transfer - USD 2,700,000,000.00 to Emirates Islamic Bank
 ================================================================================
@@ -515,7 +516,7 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code in [200, 201]:
                 result = response.json()
                 self.log_operation("INITIALIZE_TDR_ESCROW", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
             else:
                 # Proceed with local escrow initialization
                 contract_hash = hashlib.sha256(
@@ -593,7 +594,7 @@ class TreasuryToTreasuryTDRTransfer:
         logger.info(f"   Promissory: {PROMISSORY_CONFIG['reference']} (Superseded)")
 
         self.log_operation("VALIDATE_TDR_INSTRUMENTS", "SUCCESS", instruments)
-        return {"status": "SUCCESS", "result": instruments}
+        return {"status": "NOT_EVIDENCED", "result": instruments}
 
     def step_3_route_treasury_transfer(self) -> Dict[str, Any]:
         """Step 3: Route Treasury Transfer via Kore Router"""
@@ -628,7 +629,7 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("ROUTE_TREASURY_TRANSFER", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
@@ -745,7 +746,7 @@ class TreasuryToTreasuryTDRTransfer:
                 result = response.json()
                 self.log_operation("EXECUTE_T0_SETTLEMENT", "ACKNOWLEDGED", result)
                 return {
-                    "status": "ACKNOWLEDGED",
+                    "status": "UNVERIFIED",
                     "result": result,
                     "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
                     "truthNote": (
@@ -859,7 +860,7 @@ class TreasuryToTreasuryTDRTransfer:
                 result = response.json()
                 self.log_operation("RELEASE_VAULT_FUNDS", "ACKNOWLEDGED", result)
                 return {
-                    "status": "ACKNOWLEDGED",
+                    "status": "UNVERIFIED",
                     "result": result,
                     "canonicalEvidenceClass": "CONNECTOR_DISPATCH_RECORD",
                     "truthNote": (
@@ -940,7 +941,7 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("DISSOLVE_PAIRINGS", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
@@ -986,14 +987,14 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("SYNC_MASTER_VAULT", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
         result = _local_fallback(
             {
                 "syncId": f"SYNC-{self.session_id}",
-                "status": "SYNCHRONIZED",
+                "status": "UNVERIFIED",
                 "broadcastTargets": 8,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
@@ -1048,7 +1049,7 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("BROADCAST_ULL", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
@@ -1091,7 +1092,7 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("REINSTATE_PAIRINGS", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 
@@ -1153,7 +1154,7 @@ class TreasuryToTreasuryTDRTransfer:
             if response.status_code == 200:
                 result = response.json()
                 self.log_operation("GENERATE_DOCUMENTATION", "SUCCESS", result)
-                return {"status": "SUCCESS", "result": result}
+                return {"status": "NOT_EVIDENCED", "result": result}
         except:
             pass
 

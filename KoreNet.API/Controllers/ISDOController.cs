@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -13,11 +12,9 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public partial class ISDOController : ControllerBase
         {
-    
         private readonly ILogger<ISDOController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
-
         public ISDOController(
         ILogger<ISDOController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -105,7 +102,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "ISDO", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "ISDO");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -196,7 +193,6 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
     public class ISDORegisterRequest { public string Name { get; set; } = string.Empty; public string? Jurisdiction { get; set; } }
     public class ISDOComplianceRequest { public string EntityId { get; set; } = string.Empty; public string? Standard { get; set; } }
 }

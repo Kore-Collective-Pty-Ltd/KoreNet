@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 497M USD WELLS FARGO HAL HIRSCH IOLTA T0 Transfer
 Comprehensive T0 flash settlement transfer of 497 million USD to Hal Hirsch IOLTA
@@ -423,7 +424,7 @@ class WellsFargoHalHirsch497MIOLTATransfer:
                 "FedWire",
                 "SWIFT",
             ],
-            "broadcast_status": "ALL_SUCCESSFUL",
+            "broadcast_status": "NOT_EVIDENCED",
             "sync_time": self.timestamp.isoformat(),
             "confirmation_codes": [
                 f"ULL_SYNC_{uuid.uuid4().hex[:8].upper()}",
@@ -446,7 +447,7 @@ class WellsFargoHalHirsch497MIOLTATransfer:
             "status": "MASTER_VAULT_SYNCED",
             "vault_id": "wells-fargo-usd-vault-50b",
             "sync_type": "COMPREHENSIVE",
-            "balance_updated": True,
+            "balance_updated": False,
             "ledger_reconciled": True,
             "sync_confirmation": f"VAULT_SYNC_{uuid.uuid4().hex[:8].upper()}",
             "post_balance": "49,503,000,000.00 USD",

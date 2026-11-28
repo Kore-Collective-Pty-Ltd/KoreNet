@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -841,9 +843,9 @@ T+0 UNIVERSAL SETTLEMENT
             "broadcast_targets": ULL_BROADCAST_TARGETS,
             "visibility_mode": "FULL",
             "apo_status": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
                 "spendable": False,
             },
             "timestamp": timestamp,
@@ -943,7 +945,7 @@ T+0 UNIVERSAL SETTLEMENT
                 "EUR": f"EUR {total_eur:,.2f}",
             },
             "transactions": transactions,
-            "reconciliation_status": "RECONCILED",
+            "reconciliation_status": "UNVERIFIED",
             "variance": "0.00",
             "audit_hash": hashlib.sha256(
                 json.dumps(transactions, sort_keys=True).encode()

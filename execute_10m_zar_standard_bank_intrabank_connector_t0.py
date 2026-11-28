@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -955,7 +956,7 @@ def generate_all_uv_acknowledgments() -> List[Dict[str, str]]:
             {
                 "variant": uv,
                 "ack_id": ack_id,
-                "status": "ACKNOWLEDGED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP_ISO,
             }
         )
@@ -1956,7 +1957,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
                     f"ULL-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}"
                 )
             ull_results.append(
-                {"target": target, "status": "BROADCAST", "broadcastId": broadcast_id}
+                {"target": target, "status": "NOT_EVIDENCED", "broadcastId": broadcast_id}
             )
             print(f"    -> {target}: BROADCAST ({broadcast_id})")
         except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout):
@@ -1986,7 +1987,7 @@ def execute_post_transfer_completion() -> Dict[str, Any]:
                 initial_backoff=1.0,
             )
             ledger_results.append(
-                {"ledger": ledger, "status": "SYNCED", "response": resp}
+                {"ledger": ledger, "status": "UNVERIFIED", "response": resp}
             )
             print(f"    -> {ledger}: SYNCED")
         except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout):

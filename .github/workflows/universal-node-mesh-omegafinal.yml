@@ -128,6 +128,7 @@ jobs:
             src/KoreNet.Messaging \
             Fabric.Data \
             RailSync.Contracts \
+            KoreNet.Sentinel.Contracts \
             Directory.Build.props \
             Directory.Build.targets \
             Directory.Packages.props \

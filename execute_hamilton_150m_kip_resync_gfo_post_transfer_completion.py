@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -989,7 +996,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             },
             "ack_messages": {
                 "status": "UNVERIFIED",
-                "swift_ack": "POSITIVE",
+                "swift_ack": "UNVERIFIED",
                 "settlement_ack": "UNCONFIRMED",
                 "vault_ack": "RELEASE_UNCONFIRMED",
                 "ull_ack": "UNCONFIRMED",
@@ -1136,10 +1143,10 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             system_status = {
                 "system": target,
                 "status": "UNVERIFIED",
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             ull_result["systems_notified"].append(system_status)
@@ -1268,7 +1275,7 @@ class Hamilton150MKIPResyncGFOPostTransfer:
             "ull_broadcast": f"ALL_{len(ULL_BROADCAST_TARGETS)}_SYSTEMS_NOTIFIED",
             "overall_status": "WORKFLOW_COMPLETE",
             "funds_credited": True,
-            "funds_spendable": True,
+            "funds_spendable": "NOT_EVIDENCED",
             "apo_state": "NOT_EVIDENCED",
             "fund_location": {
                 "account": TRANSFER_CONFIG["beneficiary"]["account"],

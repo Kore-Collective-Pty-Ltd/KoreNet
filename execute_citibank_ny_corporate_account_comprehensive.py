@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 """
 Citibank New York Corporate Account Registration for Kore Collective
 ---------------------------------------------------------------------
@@ -594,11 +595,11 @@ class CitibankCorporateAccountOrchestrator:
                 "currency": vault_request["currency"],
                 "status": "created",
                 "features": {
-                    "infinity_features": True,
-                    "drawdown_management": True,
-                    "immediate_settlement": True,
-                    "callable": True,
-                    "perpetual": True,
+                    "infinity_features": False,
+                    "drawdown_management": False,
+                    "immediate_settlement": False,
+                    "callable": False,
+                    "perpetual": False,
                 },
             }
 
@@ -805,11 +806,11 @@ class CitibankCorporateAccountOrchestrator:
                 "bank_account": pairing_request["accountNumber"],
                 "status": "paired",
                 "features": {
-                    "primary_funding": True,
-                    "real_time_settlement": True,
-                    "instant_settlement": True,
-                    "drawdown_enabled": True,
-                    "infinity_features": True,
+                    "primary_funding": False,
+                    "real_time_settlement": False,
+                    "instant_settlement": False,
+                    "drawdown_enabled": False,
+                    "infinity_features": False,
                 },
             }
 
