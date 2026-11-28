@@ -2670,6 +2670,7 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.kcm1_go_live_router import kcm1_go_live_router
+    from korenet_infrastructure.api.release777_router import release777_router
     from korenet_infrastructure.api.unified_production_router import (
         unified_production_router,
     )
@@ -2687,6 +2688,7 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(kcm1_go_live_router)
+    app.include_router(release777_router)
     from korenet_infrastructure.api.m365_approvals_router import (
         m365_approvals_router,
     )
