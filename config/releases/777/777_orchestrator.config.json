@@ -105,7 +105,8 @@
         "mode",
         "outcome"
       ]
-    }
+    },
+    "receiptSchema": "config/releases/777/777_MODULE_READINESS_RECEIPT_SCHEMA.json"
   },
   "executionBoundary": {
     "executedByCard": false,
