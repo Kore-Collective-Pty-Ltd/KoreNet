@@ -183,6 +183,23 @@ def _emit_rtn_evidence(
     if rtn.envelope_already_delivered(envelope):
         outcome["callback"] = "DUPLICATE"
         return outcome
+    # Register the bank-rail transfer first so terminal evidence can
+    # correlate (the callback fails closed on unknown transfers). Best-
+    # effort and idempotent on instructionId — a registration failure is
+    # surfaced in the outcome but never blocks the evidence post.
+    try:
+        reg = rtn.register_rtn_transfer(
+            cfg.universal_settlement_url, cfg.rtn_evidence_path, envelope
+        )
+        outcome["transferRegistration"] = (
+            "REGISTERED" if reg.get("registered")
+            else f"SKIPPED:{reg.get('reason')}" if not reg.get("httpStatus")
+            else f"REJECTED:{reg.get('httpStatus')}"
+        )
+    except Exception as exc:
+        outcome["transferRegistration"] = f"FAILED:{type(exc).__name__}"
+        logger.warning("rtn transfer registration failed cid=%s err=%s",
+                       cid, exc)
     try:
         result = rtn.post_rtn_evidence(
             cfg.universal_settlement_url, cfg.rtn_evidence_path, envelope
