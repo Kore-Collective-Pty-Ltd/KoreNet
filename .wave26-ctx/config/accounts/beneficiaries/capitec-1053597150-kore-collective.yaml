@@ -1,0 +1,44 @@
+# Kore Collective Pty Ltd — Capitec Business beneficiary
+# Onboarded at CABLZAJJ as BEN-KORE-COLLECTIVE-20251222-001 — destination
+# account confirmed by bank-issued welcome letter 2025-11-17 (see
+# config/runbooks/specs/rb-payshap-capitec-korecollective-001.spec.yaml).
+# Owner directive 2026-10-10: leg RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001
+# rebound here from the internal treasury account 1560706447.
+# Distinct from SOV-CABLZAJJ-1560706447 — that is the sovereign treasury
+# vault account, not a payout destination.
+
+beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+status: ACTIVE
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  legalName: "Kore Collective Pty Ltd"
+  koreId: "KORE-ENT-058F062B-0E5A"
+  entityType: CORPORATE
+  kycStatus: VERIFIED
+  amlStatus: CLEAR
+  sanctionsScreening: CLEAR
+
+account:
+  accountNumber: "1053597150"
+  accountName: "Kore Collective Pty Ltd"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Capitec Bank Limited"
+  swiftCode: CABLZAJJ
+  branchCode: "470010"
+  country: ZA
+
+trustProfile:
+  trusted: true
+  allowedRails:
+    - PAYSHAP
+    - SAMOS_RTGS
+    - PASA_EFT
+
+vaultMapping:
+  vaultId: CABLZAJJ_CORRIDOR
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE
