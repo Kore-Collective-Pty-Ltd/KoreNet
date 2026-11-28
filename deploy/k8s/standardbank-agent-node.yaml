@@ -140,7 +140,7 @@ spec:
             secretKeyRef:
               key: rtnCallbackToken
               name: bank-ledger-sync-secrets
-        image: korenetsacr.azurecr.io/bank-agent-node:1.4.0-forward-resilience
+        image: korenetsacr.azurecr.io/bank-agent-node:1.4.3-statement-evidence-fix
         imagePullPolicy: IfNotPresent
         livenessProbe:
           failureThreshold: 5
