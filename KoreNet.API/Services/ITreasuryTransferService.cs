@@ -10,6 +10,16 @@ namespace KoreNet.API.Services
         Task<TreasuryTransfer> CreateTransferAsync(TreasuryTransfer transfer);
         Task<TreasuryTransfer> CreateBankTransferAsync(TreasuryTransfer transfer, string idempotencyKey);
         Task<TreasuryTransfer?> GetTransferAsync(string transferId);
+        /// <summary>Resolves a transfer by UETR for RTN evidence correlation.</summary>
+        Task<TreasuryTransfer?> GetTransferByUetrAsync(string uetr, CancellationToken ct = default);
+        /// <summary>
+        /// Idempotently registers a bank-rail (node-desk crossing) transfer so
+        /// RTN evidence can correlate. Keyed on TransferId; a replay returns the
+        /// existing row. The row is parked at MovementStatus=DISPATCHED — outside
+        /// the pending-claim and reconciliation sweeps — until terminal evidence
+        /// or the reconciler resolves it.
+        /// </summary>
+        Task<TreasuryTransfer> RegisterRtnTransferAsync(TreasuryTransfer transfer, CancellationToken ct = default);
         Task<TreasuryTransfer> UpdateTransferStatusAsync(string transferId, string status, string? providerReference = null, string? errorMessage = null);
         /// <summary>
         /// Atomically claims pending transfers by setting a processing lease.
