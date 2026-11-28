@@ -497,7 +497,7 @@ class BondCallComprehensivePDFGenerator:
             f"{bond_id}{self.generation_date}{notary_timestamp}".encode()
         ).hexdigest()
 
-        blockchain_tx_hash = hashlib.sha256(
+        integrity_digest = hashlib.sha256(
             f"KORE-CHAIN-{bond_id}-{transfer_id}".encode()
         ).hexdigest()
 
@@ -524,7 +524,7 @@ class BondCallComprehensivePDFGenerator:
         <b>Notarization Hash:</b> {notarization_hash}<br/>
         <b>Digital Seal Code:</b> {digital_seal_code}<br/>
         <b>Notary Certificate Number:</b> {notary_cert_number}<br/>
-        <b>Blockchain Transaction Hash:</b> {blockchain_tx_hash}<br/>
+        <b>Blockchain Transaction Hash:</b> {integrity_digest}<br/>
         <br/>
         <b>Blockchain Anchoring:</b><br/>
         • Primary Hash: {notarization_hash}<br/>

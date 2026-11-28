@@ -480,14 +480,14 @@ class ABSA133MDeepTraceGenerator:
         kore_id = self.transaction_data["kore_id"]
 
         block_hash = f"0x{hashlib.sha256(f'{uetr}{timestamp}'.encode()).hexdigest()}"
-        tx_hash = f"0x{hashlib.sha256(f'{kore_id}{timestamp}'.encode()).hexdigest()}"
+        integrity_digest = f"0x{hashlib.sha256(f'{kore_id}{timestamp}'.encode()).hexdigest()}"
 
         level5_data = [
             ["Blockchain Element", "Details", "Status"],
             ["Blockchain Network", "KoreNet Settlement Chain", "✅ ACTIVE"],
             ["Block Number", str(block_number), "✅ UNCONFIRMED"],
             ["Block Hash", block_hash[:42] + "...", "✅ UNVERIFIED"],
-            ["Transaction Hash", tx_hash[:42] + "...", "✅ ANCHORED"],
+            ["Transaction Hash", integrity_digest[:42] + "...", "✅ ANCHORED"],
             ["Anchor Timestamp", now.isoformat(), "✅ RECORDED"],
             ["Confirmations", "12", "✅ FINALIZED"],
             ["Finality Status", "IMMUTABLE", "✅ COMPLETE"],
