@@ -132,6 +132,15 @@ spec:
             # in the image at ./config/usettl/pairing-manifests.
             - name: NODE_DESK_REGISTRY_DIR
               value: "./config/usettl/pairing-manifests"
+            # Payroll connector — CRM service key for the read-only payroll.*
+            # tools (roster/policy summaries). Same secret the payroll
+            # runbook-executor jobs use; injected via secretKeyRef, never inline.
+            - name: PAYROLL_CRM_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: pnr-ops-auth
+                  key: CRM_PAYROLL_SERVICE_KEY
+                  optional: true
             # Optional Teams notify relay — honest UNAVAILABLE when unset.
             - name: TEAMS_NOTIFY_WEBHOOK
               valueFrom:
