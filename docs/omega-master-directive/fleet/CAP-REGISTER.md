@@ -65,3 +65,24 @@ TIER 0 DISCOVERY → 14 OMEGA FINAL (0 DISCOVERY, 1 FOUNDATION, 2 CORE,
 Closed: the one-entry gap (`OMEGA-A17 OmegaInfinityPrime`, deps OMEGA-04 +
 OMEGA-A16, "Approval- and evidence-gated advancement of the capability
 lifecycle") is merged and test-verified on the working branch.
+
+## 2026-11-28 — GitOps regression-bomb disarm (ArgoCD)
+
+**Change (protective, reversible):** removed `syncPolicy.automated` (selfHeal) from
+ApplicationSet `argocd/korenet-umbrella-multicluster` template; generated child
+Application `korenet-akskoreneet` inherits the removal. Manual sync remains possible.
+
+**Reason:** the app was pinned to stale targetRevision `f4b9d71` whose chart carries
+pre-wave30 image tags (`77.7.7`-family). Auto-sync was only failing closed by accident —
+an immutable-PVC error on `korenet-akskoreneet-jpm-genesis-pvc`. Had the PVC error
+cleared, selfHeal would have rolled the converged wave30 fleet (337/337, digest-pinned)
+back onto the broken pre-incident images. Live reality (digest-pinned images, sentinel
+`/korenet-cfg` volumes, payment-truth PVCs, migration-gate posture) is divergent from
+every chart version; chart convergence must precede any re-enable.
+
+**Re-enable criteria (all required):**
+1. Umbrella chart values updated to production-truth per-service images (extract from live).
+2. Sentinel config volumes/mounts (`/korenet-cfg/sentinel`, `/korenet-cfg/krpt`) templated.
+3. `payment-truth` PVC wiring verified (already in chart — korenet-api values).
+4. `jpm-genesis-pvc` immutability conflict resolved deliberately (not by accident).
+5. Diff dry-run reviewed, then targetRevision repointed to main HEAD, manual sync, monitor.
