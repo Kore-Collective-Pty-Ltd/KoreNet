@@ -441,8 +441,8 @@ class KoreNetEmergencyFix:
         )
 
         tx_data = f"{payment_config['Beneficiary']}-{payment_config['Asset']}-{payment_config['Amount']}-{self.timestamp}"
-        txid = hashlib.sha256(tx_data.encode()).hexdigest()
-        payment_result["txid"] = f"0x{txid[:64]}"
+        integrity_digest = hashlib.sha256(tx_data.encode()).hexdigest()
+        payment_result["txid"] = f"0x{integrity_digest[:64]}"
         payment_result["status"] = "COMPLETED"
 
         payment_result["settlement_mode"] = "InstantRelease"
