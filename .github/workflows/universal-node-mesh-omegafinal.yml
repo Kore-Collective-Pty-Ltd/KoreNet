@@ -57,7 +57,7 @@ permissions:
 
 jobs:
   validate:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,7 +85,7 @@ jobs:
   build-candidates:
     if: github.event_name == 'workflow_dispatch' && inputs.action != 'validate'
     needs: validate
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}
     steps:
       - uses: actions/checkout@v4
