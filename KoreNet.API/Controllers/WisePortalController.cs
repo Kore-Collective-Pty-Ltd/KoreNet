@@ -29,8 +29,10 @@ public class WisePortalController : ControllerBase
     };
     private static readonly string[] SupportedRails = new[]
     {
-        "FASTER_PAYMENTS", "SEPA", "SEPA_INSTANT", "SWIFT", "SWIFT_GPI", "CHAPS",
-        "ACH", "WIRE", "FPS", "TARGET2", "BACS", "CHIPS", "FEDWIRE"
+        "SWIFT_CBPR_PLUS", "ACH_US", "FEDWIRE", "CHAPS", "BACS",
+        "FASTER_PAYMENTS", "TARGET2", "SEPA_CT", "SEPA_INST",
+        "SAMOS_RTGS", "PASA_EFT", "PASA_PAYSHAP", "RTGS_ZA",
+        "BOOK_TRANSFER"
     };
     private static readonly string[] AllVariants = new[]
     {
