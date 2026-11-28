@@ -137,7 +137,7 @@ def test_enabled_entrypoint_executes_real_mount_workflow_with_fixture_cluster(
     enabled_context(monkeypatch, p)
     assert RB.main() == 0
     result = json.loads(capsys.readouterr().out)
-    assert result["status"] == "COMPLETED"
+    assert result["status"] == "NOT_EVIDENCED"
     assert result["configurationAppliedAndReplicasReady"] is True
     assert result["trustVerified"] is False
     assert any(args[0] == "create" for args, _ in calls)
@@ -214,7 +214,7 @@ def test_success_reports_mount_not_unverified_trust(monkeypatch):
     )
     monkeypatch.setattr(RB, "verify_mount", lambda *args: verified)
     result = RB.execute(p, ROOT)
-    assert result["status"] == "COMPLETED"
+    assert result["status"] == "NOT_EVIDENCED"
     assert result["trustVerified"] is False
     assert result["credentialValuesRead"] is False
     assert result["providerCreated"] is True
