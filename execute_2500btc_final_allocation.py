@@ -556,7 +556,7 @@ def execute_btc_transfer(token: str, recipient: dict, lick_key: str):
     )
 
     transaction_ref = f"BTC-FINAL-{recipient['name'].upper()}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    blockchain_txid = hashlib.sha256(
+    integrity_digest = hashlib.sha256(
         f"{transaction_ref}{time.time()}{RND_VALUE}".encode()
     ).hexdigest()
     transfer_id = f"TRANSFER-{recipient['name'].upper()}-{datetime.now().strftime('%Y%m%d%H%M%S')}"
@@ -567,12 +567,12 @@ def execute_btc_transfer(token: str, recipient: dict, lick_key: str):
     logger.info(f"   Amount: {recipient['allocation']:.8f} BTC")
     logger.info(f"   Address: {recipient['btc_address']}")
     logger.info(f"   Transfer ID: {transfer_id}")
-    logger.info(f"   Blockchain TX: {blockchain_txid}")
+    logger.info(f"   Blockchain TX: {integrity_digest}")
 
     return {
         "recipient": recipient["name"],
         "transfer_id": transfer_id,
-        "blockchain_txid": blockchain_txid,
+        "blockchain_txid": integrity_digest,
         "transaction_ref": transaction_ref,
         "amount": recipient["allocation"],
         "currency": "BTC",

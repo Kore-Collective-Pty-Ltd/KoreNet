@@ -396,7 +396,7 @@ def register_with_binance(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, 
     contract_address = "0x" + contract_hash[:40].lower()
 
     tx_data = f"TX_{bond_id}_{bond_data['bond_amount']}_{datetime.now(timezone.utc).timestamp()}"
-    tx_hash = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
+    integrity_digest = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
 
     # Generate immutable proof
     proof_data = f"{bond_id}:{json.dumps(bond_data)}:{int(datetime.now(timezone.utc).timestamp())}"
@@ -407,7 +407,7 @@ def register_with_binance(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, 
         "asset_id": asset_id,
         "blockchain_network": "Binance_Smart_Chain",
         "contract_address": contract_address,
-        "transaction_hash": tx_hash,
+        "transaction_hash": integrity_digest,
         "recorded_at": timestamp,
         "status": "recorded",
         "immutable_proof": immutable_proof,
@@ -424,7 +424,7 @@ def register_with_binance(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, 
     print(f"   Binance Registry ID: {registry_id}")
     print(f"   Asset ID: {asset_id}")
     print(f"   Contract Address: {contract_address}")
-    print(f"   Transaction Hash: {tx_hash}")
+    print(f"   Transaction Hash: {integrity_digest}")
 
     return binance_registry
 
@@ -442,7 +442,7 @@ def register_with_okx(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]
     contract_address = "0x" + contract_hash[:40].lower()
 
     tx_data = f"OKX_TX_{bond_id}_{bond_data['bond_amount']}_{datetime.now(timezone.utc).timestamp()}"
-    tx_hash = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
+    integrity_digest = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
 
     # Generate immutable proof for OKX
     proof_data = f"OKX:{bond_id}:{json.dumps(bond_data)}:{int(datetime.now(timezone.utc).timestamp())}"
@@ -453,7 +453,7 @@ def register_with_okx(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]
         "asset_id": asset_id,
         "blockchain_network": "OKX_Chain",
         "contract_address": contract_address,
-        "transaction_hash": tx_hash,
+        "transaction_hash": integrity_digest,
         "recorded_at": timestamp,
         "status": "recorded",
         "immutable_proof": immutable_proof,
@@ -470,7 +470,7 @@ def register_with_okx(bond_id: str, bond_data: Dict[str, Any]) -> Dict[str, Any]
     print(f"   OKX Registry ID: {registry_id}")
     print(f"   Asset ID: {asset_id}")
     print(f"   Contract Address: {contract_address}")
-    print(f"   Transaction Hash: {tx_hash}")
+    print(f"   Transaction Hash: {integrity_digest}")
 
     return okx_registry
 

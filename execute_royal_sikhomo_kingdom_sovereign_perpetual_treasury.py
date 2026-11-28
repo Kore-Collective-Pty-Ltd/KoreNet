@@ -1435,7 +1435,7 @@ def register_with_exchange(
     contract_hash = hashlib.sha256(contract_data.encode()).hexdigest()
     contract_address = "0x" + contract_hash[:40].lower()
     tx_data = f"{exchange}_TX_{bond_id}_{bond_amount}_{datetime.now(timezone.utc).timestamp()}"
-    tx_hash = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
+    integrity_digest = "0x" + hashlib.sha256(tx_data.encode()).hexdigest().lower()
     proof_data = f"{exchange}:{bond_id}:{bond_amount}:{int(datetime.now(timezone.utc).timestamp())}"
     immutable_proof = hashlib.sha256(proof_data.encode()).hexdigest().lower()
 
@@ -1444,7 +1444,7 @@ def register_with_exchange(
         "assetId": asset_id,
         "blockchainNetwork": f"{exchange}_Chain",
         "contractAddress": contract_address,
-        "transactionHash": tx_hash,
+        "integrityDigest": integrity_digest,
         "recordedAt": transaction_date.isoformat(),
         "status": "REGISTERED",
         "immutableProof": immutable_proof,
@@ -2464,7 +2464,7 @@ def generate_final_pack_pdf(all_results: Dict[str, Any]) -> str:
                     ["Registry ID:", reg["registryId"]],
                     ["Asset ID:", reg["assetId"]],
                     ["Contract Address:", reg["contractAddress"][:30] + "..."],
-                    ["Transaction Hash:", reg["transactionHash"][:30] + "..."],
+                    ["Integrity Digest:", reg["integrityDigest"][:30] + "..."],
                     ["Registration Ref:", reg["registrationReference"]],
                     ["Status:", reg["status"]],
                 ]
