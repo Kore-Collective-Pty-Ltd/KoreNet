@@ -458,3 +458,10 @@ _exec-buildctx/**
 # --- scratch/staged build-context copies + transient secrets artifacts (2026-11-28, clean) ---
 _all_secrets.json
 **/_all_secrets.json
+
+# --- globalpipelines image build context (last-match-wins) ---
+# deploy/globalpipelines/Dockerfile COPYs deploy/globalpipelines/requirements.txt
+# but the broad `deploy/` rule above strips it from a repo-root `az acr build`
+# context. Re-include the directory so the image builds reproducibly.
+!deploy/globalpipelines/
+!deploy/globalpipelines/**

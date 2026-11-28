@@ -574,6 +574,9 @@ builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
 builder.Services.AddTransient<KoreNet.API.Auth.FabricGatewayServiceAuthHandler>();
+// Service JWTs for calls into the Fabric host (crypto relay send + read-only
+// status). Singleton: ServiceTokenIssuer caches and renews its own token.
+builder.Services.AddSingleton<KoreNet.API.Auth.FabricServiceTokenProvider>();
 builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
 {
     var configuration = sp.GetRequiredService<IConfiguration>();
