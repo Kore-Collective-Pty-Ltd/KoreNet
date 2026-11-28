@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # ---------------------------------------------------------------------------
 # W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
 # relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
@@ -621,11 +622,11 @@ def sync_uetr_with_banks(uetr: str, kore_id: str) -> UETRSyncResult:
         "uetr": uetr,
         "koreId": kore_id,
         "visibility": {
-            "open": True,
-            "visible": True,
-            "traceable": True,
-            "searchable": True,
-            "beneficiaryAccess": True,
+            "open": False,
+            "visible": False,
+            "traceable": False,
+            "searchable": False,
+            "beneficiaryAccess": False,
         },
         "banks": [
             {

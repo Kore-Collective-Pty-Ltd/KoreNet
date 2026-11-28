@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Emirates Comprehensive KIP Resync for All 3 Payments
 - Emirates 5M USD (account updated to 3708501517102)
@@ -503,7 +509,7 @@ def submit_to_production_rail(self, payload):
                 "total_zar_amount": f"{total_zar:,.0f} ZAR",
                 "generated_at": datetime.datetime.now(timezone.utc).isoformat(),
                 "report_id": f"EMIRATES-COMPREHENSIVE-KIP-{timestamp}",
-                "compliance_level": "COMPREHENSIVE_9_SECTION",
+                "compliance_level": "UNVERIFIED",
                 "updated_account": "3708501517102",
             },
             "section_1_transaction_core": {
@@ -563,7 +569,7 @@ def submit_to_production_rail(self, payload):
                         "update_timestamp": datetime.datetime.now(
                             timezone.utc
                         ).isoformat(),
-                        "verification_status": "CONFIRMED",
+                        "verification_status": "UNVERIFIED",
                     },
                 },
                 "vault_pairings": [
@@ -579,10 +585,10 @@ def submit_to_production_rail(self, payload):
             },
             "section_4_compliance_approvals": {
                 "consolidated_aml_screening": {
-                    "screening_status": "CLEARED",
+                    "screening_status": "UNVERIFIED",
                     "total_payments_screened": len(resynced_payments),
-                    "risk_assessment": "LOW_TO_MEDIUM",
-                    "sanctions_check": "PASSED",
+                    "risk_assessment": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
                     "screening_timestamp": datetime.datetime.now(
                         timezone.utc
                     ).isoformat(),
@@ -590,8 +596,8 @@ def submit_to_production_rail(self, payload):
                 "regulatory_compliance": {
                     "uae_central_bank_approval": f"UAECB-APPROVAL-{timestamp}",
                     "swift_compliance_check": "PASSED",
-                    "fatf_compliance": "VERIFIED",
-                    "aml_cft_status": "COMPLIANT",
+                    "fatf_compliance": "UNVERIFIED",
+                    "aml_cft_status": "UNVERIFIED",
                 },
                 "authorized_signatories": [
                     "General Benjii",

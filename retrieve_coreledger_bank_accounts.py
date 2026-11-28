@@ -114,7 +114,7 @@ def get_lick_key() -> str:
         return lick_key
 
     # Default key for development
-    return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    return os.environ["KORENET_JWT_SECRET"]
 
 
 def generate_lick_signature(payload: str, timestamp: str, lick_key: str) -> str:

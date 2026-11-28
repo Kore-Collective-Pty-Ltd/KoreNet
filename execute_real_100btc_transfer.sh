@@ -46,7 +46,7 @@ if [ -z "$KORENET_PROD_TOKEN" ]; then
     echo "⚠️  KORENET_PROD_TOKEN not set, attempting to generate..."
     
     # Use production JWT secret
-    JWT_SECRET="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    JWT_SECRET="${KORENET_JWT_SECRET:?KORENET_JWT_SECRET env var is required (W26 - no hardcoded fallback)}"
     
     # Generate token with required claims
     HEADER='{"alg":"HS256","typ":"JWT"}'

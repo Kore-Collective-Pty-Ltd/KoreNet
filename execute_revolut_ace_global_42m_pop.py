@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 REVOLUT ACE GLOBAL 42M EUR Payment with Audit Trail
 ====================================================
@@ -596,7 +602,7 @@ class RevolutAceGlobal42MOrchestrator:
                 "signature": headers["X-LICK-Signature"],
                 "timestamp": headers["X-LICK-Timestamp"],
                 "nonce": headers["X-LICK-Nonce"],
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
             self.audit_trail.log_entry(
                 f"LICK_AUTH_{version.upper()}",
@@ -676,14 +682,14 @@ class RevolutAceGlobal42MOrchestrator:
             "audit_trail": audit_data,
             "lick_authentication": {
                 "versions_applied": LICK_VERSIONS,
-                "authentication_status": "VERIFIED",
+                "authentication_status": "UNVERIFIED",
                 "signatures": lick_results,
             },
             "compliance": {
-                "aml_check": "PASSED",
-                "kyc_verified": True,
-                "sanctions_screening": "CLEARED",
-                "pep_check": "CLEARED",
+                "aml_check": "UNVERIFIED",
+                "kyc_verified": False,
+                "sanctions_screening": "UNVERIFIED",
+                "pep_check": "UNVERIFIED",
             },
             "settlement": {
                 "type": "T+0",

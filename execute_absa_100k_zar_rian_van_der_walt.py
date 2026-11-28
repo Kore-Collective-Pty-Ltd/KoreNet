@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -461,7 +462,7 @@ def submit_to_production_rail(self, payload):
             "execution_timestamp": datetime.datetime.now().isoformat(),
             "mt103_reference": f"MT103-ABSA-RVW-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}",
             "pacs008_reference": f"PACS008-{self.kore_id}",
-            "swift_network_status": "DELIVERED",
+            "swift_network_status": "NOT_EVIDENCED",
         }
 
         logger.info(f"✅ Payment executed successfully")
@@ -528,7 +529,7 @@ def submit_to_production_rail(self, payload):
                     "pacs002_reference": f"PACS002-{self.kore_id}-ACK",
                     "mt910_reference": f"MT910-CONF-{self.kore_id}",
                     "swift_network_status": payment_result["swift_network_status"],
-                    "ack_status": "RECEIVED",
+                    "ack_status": "UNVERIFIED",
                 },
                 "vault_evidence": {
                     "vault_certificate": f"VAULT-CERT-ABSA-RVW-{str(uuid.uuid4())[:8].upper()}",
@@ -548,7 +549,7 @@ def submit_to_production_rail(self, payload):
                     "authorization": "APPROVED",
                     "approver": "KoreNet Compliance Officer",
                     "approval_timestamp": timestamp,
-                    "risk_assessment": "LOW_RISK",
+                    "risk_assessment": "UNVERIFIED",
                     "compliance_notes": "Standard domestic ZAR transfer to ABSA savings account",
                 },
                 "ledger_notifications": {

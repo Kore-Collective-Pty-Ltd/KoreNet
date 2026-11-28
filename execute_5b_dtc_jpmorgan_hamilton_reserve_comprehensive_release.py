@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
 # W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
 # COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
@@ -548,7 +549,7 @@ TRANSFER_CONFIG = {
         },
     },
     "transfer_type": "DTC",  # Demand Transfer Certificate
-    "transfer_status": "ALREADY_SENT",
+    "transfer_status": "UNVERIFIED",
     "settlement_type": "T+0",
     "execution_timestamp": datetime.now(timezone.utc).isoformat(),
 }
@@ -1834,8 +1835,8 @@ class FiveBillionDTCComprehensiveRelease:
             "levels": [f"Level_{i}" for i in range(1, 7)],
             "behavioral_analysis": {
                 "pattern_detected": "NORMAL",
-                "anomaly_score": 0.02,
-                "risk_level": "LOW",
+                "anomaly_score": "UNVERIFIED",
+                "risk_level": "UNVERIFIED",
             },
             "status": "VERIFIED",
         }
@@ -2637,10 +2638,10 @@ class FiveBillionDTCComprehensiveRelease:
         csd_registration["ull_broadcast"] = {
             "targets": ULL_BROADCAST_TARGETS,
             "systems_notified": len(ULL_BROADCAST_TARGETS),
-            "clearstream_bridge_status": "DELIVERED",
-            "euroclear_bridge_status": "DELIVERED",
-            "nexus_search_index_status": "DELIVERED",
-            "lexisnexis_bridge_status": "DELIVERED",
+            "clearstream_bridge_status": "NOT_EVIDENCED",
+            "euroclear_bridge_status": "NOT_EVIDENCED",
+            "nexus_search_index_status": "NOT_EVIDENCED",
+            "lexisnexis_bridge_status": "NOT_EVIDENCED",
             "status": "BROADCAST_COMPLETE",
         }
         logger.info(f"    ULL Broadcast: {len(ULL_BROADCAST_TARGETS)} systems notified")
@@ -2689,7 +2690,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "search_by_issuer": "SEARCHABLE",
                 "search_by_beneficiary": "SEARCHABLE",
                 "search_by_swift": "SEARCHABLE",
-                "compliance_status": "COMPLIANT",
+                "compliance_status": "UNVERIFIED",
                 "global_visibility": "GLOBAL_PUBLIC",
             },
             "status": "FULLY_VISIBLE_ALL_SYSTEMS",
@@ -2965,7 +2966,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "action": "FRAUD_SCREENING",
                 "description": "KoreGuard security and fraud screening layer verification",
                 "rail": "SECURITY",
-                "risk_level": "LOW",
+                "risk_level": "UNVERIFIED",
             },
             # Layer 15: KorePulse
             {
@@ -2977,7 +2978,7 @@ class FiveBillionDTCComprehensiveRelease:
                 "action": "TRANSACTION_MONITORING",
                 "description": "KorePulse real-time transaction monitoring and alerting",
                 "rail": "MONITORING",
-                "anomaly_score": 0.02,
+                "anomaly_score": "UNVERIFIED",
             },
             # Layer 16: Clearstream CSD Bridge
             {

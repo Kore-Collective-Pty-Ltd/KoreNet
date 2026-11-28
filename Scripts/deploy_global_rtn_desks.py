@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Deploy Terminal Routing Node (RTN) desks globally — bank-agent-node per USETTL member.
 
-Stands up the 13 USETTL member desks declared in config/desired-state/
-cluster-*.banks.json (2026-11-25 member coverage gap closure, Required=false
-"desk not yet deployed") across the regional aks-korenet-banks-* clusters.
+Stands up the 33 USETTL member desks declared in config/desired-state/
+cluster-*.banks.json (+ fnb coverage) deployed 2026-11-25 across 10 regional
+aks-korenet-banks-* clusters (RB-RTN-GLOBAL-DESKS-001.yaml). Covers waves
+1-3 of the member-coverage gap closure; 11 duplicate-prone members are
+intentionally excluded — see the NOTE above DESKS.
 
 Per desk, mirroring the live regional desk pattern exactly:
 

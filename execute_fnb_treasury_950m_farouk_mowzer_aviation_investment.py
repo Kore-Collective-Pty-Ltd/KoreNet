@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -939,7 +945,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
             "status": "NODE_DESK_CROSSED",
             "node_desk_status": "UNVERIFIED",
             "node_desk_crossed_at": dt.now(timezone.utc).isoformat(),
-            "beneficiary_bank_confirmed": True,
+            "beneficiary_bank_confirmed": False,
             "beneficiary_bank_posted": True,
             "steps": steps,
         }
@@ -1151,7 +1157,7 @@ class FNBTreasury950MFaroukMowzerTransfer:
             "status": "UNVERIFIED",
             "signatures": signatures,
             "total_signatures": len(signatures),
-            "verification_status": "all_verified",
+            "verification_status": "UNVERIFIED",
             "digital_notarization": "UNVERIFIED",
         }
 

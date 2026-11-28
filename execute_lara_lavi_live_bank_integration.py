@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -454,7 +455,7 @@ def execute_live_bank_integration():
         "hummingbird_level": 6,
         "sniffsniff_level": 6,
         "omnivision": True,
-        "status": "SYNCHRONIZED",
+        "status": "UNVERIFIED",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -558,15 +559,15 @@ def execute_live_bank_integration():
         },
         "core_ledger": {
             "entry_id": f"CL-{kore_id}",
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
         "bank_ledger": {
             "bank": ACCOUNT["bank"],
             "account": ACCOUNT["account"],
-            "balance_updated": True,
+            "balance_updated": False,
             "real_time_sync": True,
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
         },
     }
 

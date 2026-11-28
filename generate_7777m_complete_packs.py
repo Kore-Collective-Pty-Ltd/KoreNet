@@ -213,7 +213,9 @@ def build_pop(leg, out_path):
             ["Field", "Value"],
             ["Seal ID", d["sealId"]],
             ["Authority", "KoreNet Sovereign Authority"],
-            ["Status", "STAMPED_AND_SEALED"],
+            # W24: locally generated seal record — SELF_SEALED, not an
+            # external stamp/seal authority (W20-BOOL-TAIL convention).
+            ["Status", "SELF_SEALED"],
             ["Seal Hash (SHA-256)", d["sealHash"]],
             ["LICK Version", "V6"],
             ["Quantum Handshake", "QU.E.S.T-v1.0.0"],

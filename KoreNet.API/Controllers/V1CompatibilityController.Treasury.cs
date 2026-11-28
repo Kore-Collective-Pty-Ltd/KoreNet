@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;
+using KoreNet.API.Helpers;
 
 namespace KoreNet.API.Controllers
 {
@@ -281,10 +284,40 @@ namespace KoreNet.API.Controllers
         // POST /api/v1/bank/webhook
         // ─────────────────────────────────────────────────────────────────
         [HttpPost("bank/webhook")]
-        // TODO(owner): unsigned bank webhook receiver — requires signature/HMAC verification decision before JWT auth can be applied
+        // TODO(owner): unsigned bank webhook receiver — requires signature/HMAC
+        // verification decision before JWT auth can be applied. Shared-secret
+        // HMAC (X-Webhook-Signature / X-Webhook-Timestamp over the raw body) is
+        // now enforced whenever Bank:WebhookSecret / V1:BankWebhookSecret /
+        // BANK_WEBHOOK_SECRET is configured; until then requests are accepted
+        // with a warning (see docs/SERVICE-AUTH-CONTRACT-PROPOSAL-2026-11-25.md).
         [AllowAnonymous]
-        public IActionResult BankWebhook([FromBody] JsonElement request)
+        [EnableRequestBodyBuffering]
+        public async Task<IActionResult> BankWebhook([FromBody] JsonElement request)
         {
+            var configuration = HttpContext.RequestServices.GetService<IConfiguration>();
+            var webhookSecret = configuration?["Bank:WebhookSecret"]
+                             ?? configuration?["V1:BankWebhookSecret"]
+                             ?? Environment.GetEnvironmentVariable("BANK_WEBHOOK_SECRET")
+                             ?? Environment.GetEnvironmentVariable("V1_BANK_WEBHOOK_SECRET");
+
+            if (string.IsNullOrWhiteSpace(webhookSecret))
+            {
+                // TODO(owner): no webhook secret configured — accepting unsigned
+                // bank callbacks. Provision Bank:WebhookSecret (Key Vault) to
+                // fail closed on missing/invalid signatures.
+                _logger.LogWarning(
+                    "[V1-BANK] Webhook accepted WITHOUT signature verification: no Bank:WebhookSecret / BANK_WEBHOOK_SECRET configured");
+            }
+            else
+            {
+                var (outcome, _) = await WebhookSignatureVerifier.VerifyAsync(Request, webhookSecret);
+                if (outcome != WebhookSignatureVerifier.VerifyOutcome.Valid)
+                {
+                    _logger.LogWarning("[V1-BANK] Webhook rejected: signature verification failed ({Outcome})", outcome);
+                    return Unauthorized(new { error = "invalid_signature", detail = outcome.ToString() });
+                }
+            }
+
             _logger.LogInformation("[V1-BANK] Webhook received");
 
             var eventType = request.TryGetProperty("eventType", out var et) ? et.GetString() : "PAYMENT_CONFIRMATION";

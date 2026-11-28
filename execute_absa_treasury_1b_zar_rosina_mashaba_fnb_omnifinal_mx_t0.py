@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # ---------------------------------------------------------------------------
 # W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
 # payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
@@ -1062,9 +1063,9 @@ T+0 IMMEDIATE DRAWDOWN - TREASURY PRIORITY
         for target in ULL_BROADCAST_TARGETS:
             result = {
                 "target": target,
-                "status": "BROADCAST_SENT",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "ack_received": True,
+                "ack_received": False,
             }
             broadcast_results.append(result)
 

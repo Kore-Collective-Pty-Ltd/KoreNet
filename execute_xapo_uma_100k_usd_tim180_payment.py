@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1091,7 +1092,7 @@ COMPLIANCE STATUS: PASSED
                     "action": "RECONCILE",
                     "amount": f"{PAYMENT['amount']:,.2f} {PAYMENT['currency']}",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "RECONCILED",
+                    "status": "UNVERIFIED",
                     "ledger_entry": f"GL-{result.trn}-005",
                 },
                 {
@@ -1100,7 +1101,7 @@ COMPLIANCE STATUS: PASSED
                     "action": "SYNC",
                     "amount": f"{PAYMENT['amount']:,.2f} {PAYMENT['currency']}",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "ledger_entry": f"GL-{result.trn}-006",
                 },
             ],
@@ -1139,13 +1140,13 @@ COMPLIANCE STATUS: PASSED
             ],
             "sniff_sniff_analysis": {
                 "behavioral_pattern": "NORMAL",
-                "risk_score": 0.02,
+                "risk_score": "UNVERIFIED",
                 "anomaly_detected": False,
                 "downstream_visibility": "FULL",
             },
             "hummingbird_datalogic": {
                 "pattern_match": "TREASURY_DISBURSEMENT",
-                "confidence": 0.99,
+                "confidence": "UNVERIFIED",
                 "behavioral_flags": [],
             },
             "verification_hash": hashlib.sha256(

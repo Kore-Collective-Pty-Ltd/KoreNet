@@ -71,9 +71,13 @@ logger = logging.getLogger("BlackstoneUK_KYC")
 
 TIMESTAMP = datetime.now(timezone.utc)
 SESSION_ID = f"BSUKI-KYC-{int(TIMESTAMP.timestamp())}"
-LICK_HMAC_SECRET = os.environ.get(
-    "LICK_HMAC_SECRET", "KoreNet-LICK-HMAC-Secret-2024-Production-Grade"
-)
+# W26: LICK secret from env / Key Vault only — no literal fallback.
+LICK_HMAC_SECRET = os.environ.get("LICK_HMAC_SECRET") or os.environ.get("KORE_LICK_HMAC_KEY")
+if not LICK_HMAC_SECRET:
+    raise RuntimeError(
+        "LICK_HMAC_SECRET (or KORE_LICK_HMAC_KEY) env var is required — "
+        "no hardcoded fallback permitted (W26)."
+    )
 
 REPO_ROOT = Path(__file__).resolve().parent
 OUTPUT_DIR = REPO_ROOT / "blackstone_uk_kyc_output"

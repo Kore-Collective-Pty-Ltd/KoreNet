@@ -7,9 +7,7 @@ using global::Common.Fabric.Services;
 using KoreNet.API.Services;
 using System.Globalization;
 using System.Text.Json;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Controller for the Muntaha System M1 Deposit Rail integration.
 /// Exposes the full ledger lifecycle and individual stage operations
@@ -32,7 +30,6 @@ public class MuntahaDepositController : ControllerBase
     private readonly IMuntahaDepositRailService _muntahaService;
     private readonly IValeLiquidityBridgeService _valeBridgeService;
     private readonly IConfiguration _configuration;
-
     public MuntahaDepositController(
         ILogger<MuntahaDepositController> logger,
         IAuditTrail auditTrail,
@@ -65,9 +62,7 @@ public class MuntahaDepositController : ControllerBase
             _logger.LogInformation(
                 "Muntaha full deposit lifecycle initiated: {Amount} {Currency} UETR={Uetr}",
                 request.Amount, request.Currency, request.Uetr);
-
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
             await _auditTrail.LogAsync("MuntahaFullDepositLifecycleInitiated", new
             {
                 KoreId = koreId,
@@ -79,7 +74,6 @@ public class MuntahaDepositController : ControllerBase
                 PayoutRoute = request.PayoutRoute,
                 Timestamp = DateTime.UtcNow
             });
-
             // Route through Vale liquidity bridge if configured
             if (!string.IsNullOrEmpty(request.SourceBridge) &&
                 request.SourceBridge.Equals("vale", StringComparison.OrdinalIgnoreCase))
@@ -88,7 +82,6 @@ public class MuntahaDepositController : ControllerBase
                     "VAULT_EUR", 
                     double.Parse(request.Amount, CultureInfo.InvariantCulture), 
                     request.Currency);
-
                 if (!bridgeResult.Success)
                 {
                     _logger.LogWarning(
@@ -96,13 +89,11 @@ public class MuntahaDepositController : ControllerBase
                         bridgeResult.Error);
                 }
             }
-
             var result = await _muntahaService.ExecuteFullDepositLifecycleAsync(
                 request.Uetr,
                 request.Amount,
                 request.Currency ?? "EUR",
                 request.ToAccountNumber ?? "VAULT_EUR");
-
             if (!result.Success)
             {
                 return BadRequest(new
@@ -115,7 +106,6 @@ public class MuntahaDepositController : ControllerBase
                     timestamp = DateTime.UtcNow
                 });
             }
-
             await _auditTrail.LogAsync("MuntahaFullDepositLifecycleCompleted", new
             {
                 KoreId = koreId,
@@ -125,7 +115,6 @@ public class MuntahaDepositController : ControllerBase
                 Status = "completed",
                 Timestamp = DateTime.UtcNow
             });
-
             return Ok(new
             {
                 success = true,
@@ -158,9 +147,7 @@ public class MuntahaDepositController : ControllerBase
             _logger.LogInformation(
                 "Muntaha record receipt: {Amount} {Currency} UETR={Uetr}",
                 request.Amount, request.Currency, request.Uetr);
-
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
             await _auditTrail.LogAsync("MuntahaRecordReceiptInitiated", new
             {
                 KoreId = koreId,
@@ -170,18 +157,15 @@ public class MuntahaDepositController : ControllerBase
                 ToAccountNumber = request.ToAccountNumber,
                 Timestamp = DateTime.UtcNow
             });
-
             var result = await _muntahaService.RecordReceiptAsync(
                 request.Uetr,
                 request.Amount,
                 request.Currency ?? "EUR",
                 request.ToAccountNumber ?? "VAULT_EUR");
-
             if (!result.Success)
             {
                 return BadRequest(new { success = false, koreId, error = result.Error });
             }
-
             return Ok(new
             {
                 success = true,
@@ -234,14 +218,11 @@ public class MuntahaDepositController : ControllerBase
         try
         {
             _logger.LogInformation("Checking Muntaha balance");
-
             var result = await _muntahaService.CheckBalanceAsync();
-
             if (!result.Success)
             {
                 return BadRequest(new { success = false, error = result.Error });
             }
-
             return Ok(new
             {
                 success = true,
@@ -266,9 +247,7 @@ public class MuntahaDepositController : ControllerBase
         try
         {
             _logger.LogInformation("Getting Muntaha entry status: UETR={Uetr}", uetr);
-
             var result = await _muntahaService.GetEntryStatusAsync(uetr);
-
             return Ok(new
             {
                 success = result.Success,
@@ -304,9 +283,7 @@ public class MuntahaDepositController : ControllerBase
             _logger.LogInformation(
                 "Muntaha deposit via Vale bridge: {Amount} {Currency} UETR={Uetr}",
                 request.Amount, request.Currency, request.Uetr);
-
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
             await _auditTrail.LogAsync("MuntahaValeBridgeDepositInitiated", new
             {
                 KoreId = koreId,
@@ -316,13 +293,11 @@ public class MuntahaDepositController : ControllerBase
                 ValeBridgeRoute = "Citibank -> JP Morgan -> Bank of China (Payout) -> Muntaha",
                 Timestamp = DateTime.UtcNow
             });
-
             // Step 1: Route through Vale liquidity bridge
             var bridgeResult = await _valeBridgeService.RouteThroughLiquidityBridgeAsync(
                 request.SourceVaultId ?? "VAULT_EUR",
                 double.Parse(request.Amount, CultureInfo.InvariantCulture),
                 request.Currency ?? "EUR");
-
             if (!bridgeResult.Success)
             {
                 return BadRequest(new
@@ -333,14 +308,12 @@ public class MuntahaDepositController : ControllerBase
                     stage = "vale_bridge_routing"
                 });
             }
-
             // Step 2: Execute full deposit lifecycle on Muntaha
             var depositResult = await _muntahaService.ExecuteFullDepositLifecycleAsync(
                 request.Uetr,
                 request.Amount,
                 request.Currency ?? "EUR",
                 request.ToAccountNumber ?? "VAULT_EUR");
-
             if (!depositResult.Success)
             {
                 return BadRequest(new
@@ -352,7 +325,6 @@ public class MuntahaDepositController : ControllerBase
                     stage = "muntaha_deposit"
                 });
             }
-
             await _auditTrail.LogAsync("MuntahaValeBridgeDepositCompleted", new
             {
                 KoreId = koreId,
@@ -364,7 +336,6 @@ public class MuntahaDepositController : ControllerBase
                 Status = "completed",
                 Timestamp = DateTime.UtcNow
             });
-
             return Ok(new
             {
                 success = true,
@@ -386,17 +357,13 @@ public class MuntahaDepositController : ControllerBase
             return StatusCode(500, new { error = "An internal error occurred processing the Vale bridge deposit." });
         }
     }
-
     // ─── Private Helpers ──────────────────────────────────────────────────
-
     private async Task<IActionResult> ExecuteStage(string stage, string uetr)
     {
         try
         {
             _logger.LogInformation("Muntaha {Stage}: UETR={Uetr}", stage, uetr);
-
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
             MuntahaStageResult result = stage switch
             {
                 "verify" => await _muntahaService.VerifyReceiptAsync(uetr),
@@ -404,7 +371,6 @@ public class MuntahaDepositController : ControllerBase
                 "complete" => await _muntahaService.CompleteReceiptAsync(uetr),
                 _ => throw new ArgumentException($"Unknown stage: {stage}")
             };
-
             if (!result.Success)
             {
                 return BadRequest(new
@@ -416,7 +382,6 @@ public class MuntahaDepositController : ControllerBase
                     error = result.Error
                 });
             }
-
             return Ok(new
             {
                 success = true,
@@ -466,7 +431,7 @@ public class MuntahaDepositController : ControllerBase
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "MuntahaDeposit", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "MuntahaDeposit");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -556,11 +521,8 @@ public class MuntahaDepositController : ControllerBase
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
 }
-
 // ─── Request Models ──────────────────────────────────────────────────────
-
 public class MuntahaFullDepositRequest
 {
     public string Uetr { get; set; } = string.Empty;
@@ -573,7 +535,6 @@ public class MuntahaFullDepositRequest
     public bool ApprovedExecution { get; set; }
     public bool DryRun { get; set; }
 }
-
 public class MuntahaRecordReceiptRequest
 {
     public string Uetr { get; set; } = string.Empty;
@@ -581,12 +542,10 @@ public class MuntahaRecordReceiptRequest
     public string? Currency { get; set; } = "EUR";
     public string? ToAccountNumber { get; set; } = "VAULT_EUR";
 }
-
 public class MuntahaUetrRequest
 {
     public string Uetr { get; set; } = string.Empty;
 }
-
 public class MuntahaValeBridgeDepositRequest
 {
     public string Uetr { get; set; } = string.Empty;

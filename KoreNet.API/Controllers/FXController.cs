@@ -4,8 +4,10 @@ using KoreNet.API.Helpers;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.AspNetCore.Authorization;
 using System;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -13,19 +15,20 @@ namespace KoreNet.API.Controllers
     [Authorize]
     public partial class FXController : ControllerBase
         {
-    
         private readonly ILogger<FXController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
-
+    private readonly FX.Module.Services.IFXService _fxService;
         public FXController(
         ILogger<FXController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
-        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+        global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+        FX.Module.Services.IFXService fxService)
         {
             _logger = logger;
         _lickService = lickService ?? throw new ArgumentNullException(nameof(lickService));
         _visibilityService = visibilityService ?? throw new ArgumentNullException(nameof(visibilityService));
+        _fxService = fxService ?? throw new ArgumentNullException(nameof(fxService));
         }
         /// <summary>
         /// Convert.
@@ -37,22 +40,54 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("convert")]
-        public async Task<IActionResult> Convert([FromBody] FXConvertRequest request)
+        public async Task<IActionResult> Convert([FromBody] FXConvertRequest request, CancellationToken ct = default)
         {
-            // Truthful blocked: the previous stub returned COMPLETED with an
-            // invented rate (0.055) and fee. The real FX service lives in
-            // FX.Module (IFXService) which is not referenced by this API.
-            return StatusCode(501, new
+            // W25: real dispatch through FX.Module IFXService — durable quote in
+            // FabricDbContext, settlement via IFabricClient.CreditAccountAsync.
+            // Without settlement accounts the endpoint returns a real QUOTE only.
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                fromCurrency = request.FromCurrency,
-                toCurrency = request.ToCurrency,
-                fromAmount = request.Amount,
-                error = "FX currency conversion is not implemented on this surface.",
-                missingDependency = "FX.Module.Services.IFXService (fx-gateway service)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var quote = await _fxService.GetConversionQuoteAsync(
+                    new FX.Module.Services.GetConversionQuoteRequest(
+                        request.FromCurrency, request.ToCurrency, request.Amount, request.DeliveryDate), ct);
+                if (!quote.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", error = quote.ErrorMessage, fromCurrency = request.FromCurrency, toCurrency = request.ToCurrency, timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                if (string.IsNullOrWhiteSpace(request.SourceAccount) || string.IsNullOrWhiteSpace(request.DestinationAccount))
+                {
+                    return Ok(new
+                    {
+                        success = true,
+                        status = "QUOTED",
+                        quoteId = quote.QuoteId,
+                        fromCurrency = quote.FromCurrency,
+                        toCurrency = quote.ToCurrency,
+                        originalAmount = quote.OriginalAmount,
+                        convertedAmount = quote.ConvertedAmount,
+                        exchangeRate = quote.ExchangeRate,
+                        fee = quote.Fee,
+                        validUntil = quote.ValidUntil,
+                        settlement = "NOT_EXECUTED — supply sourceAccount and destinationAccount to execute via Fabric settlement",
+                        service = "FX",
+                        timestamp = DateTime.UtcNow.ToString("O")
+                    });
+                }
+                var exec = await _fxService.ExecuteConversionAsync(
+                    new FX.Module.Services.ExecuteConversionRequest(
+                        quote.QuoteId, request.SourceAccount, request.DestinationAccount,
+                        request.Reference ?? $"FX-API-{quote.QuoteId}"), ct);
+                if (!exec.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "SETTLEMENT_FAILED", quoteId = quote.QuoteId, error = exec.ErrorMessage, fromCurrency = quote.FromCurrency, toCurrency = quote.ToCurrency, timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, status = "EXECUTED", conversionId = exec.ConversionId, transactionHash = exec.TransactionHash, fromAmount = exec.FromAmount, toAmount = exec.ToAmount, exchangeRate = exec.ExchangeRate, executedAt = exec.ExecutedAt, settlement = "Fabric ledger confirmed", service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "FX service failure on convert");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "FX service unavailable", service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Get Rates.
@@ -64,18 +99,23 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("rates")]
-        public async Task<IActionResult> GetRates([FromQuery] string? baseCurrency)
+        public async Task<IActionResult> GetRates([FromQuery] string? baseCurrency, CancellationToken ct = default)
         {
-            // Truthful blocked: the previous stub returned hard-coded rates.
-            return StatusCode(501, new
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                baseCurrency = baseCurrency ?? "ZAR",
-                error = "FX rate lookup is not implemented on this surface.",
-                missingDependency = "FX.Module.Services.IFXService (fx-gateway service)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var result = await _fxService.GetMultipleRatesAsync(
+                    new FX.Module.Services.GetMultipleRatesRequest(baseCurrency ?? "USD", new List<string> { "EUR", "GBP", "ZAR", "JPY" }, "MID"), ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", error = result.ErrorMessage, baseCurrency = baseCurrency ?? "USD", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, baseCurrency = result.BaseCurrency, rates = result.Rates, timestamp = result.Timestamp, service = "FX" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "FX service failure on rates");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "FX service unavailable", service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Get Rate.
@@ -88,19 +128,23 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("rate/{fromCurrency}/{toCurrency}")]
-        public async Task<IActionResult> GetRate(string fromCurrency, string toCurrency)
+        public async Task<IActionResult> GetRate(string fromCurrency, string toCurrency, CancellationToken ct = default)
         {
-            // Truthful blocked: the previous stub returned a hard-coded rate.
-            return StatusCode(501, new
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                fromCurrency,
-                toCurrency,
-                error = "FX rate lookup is not implemented on this surface.",
-                missingDependency = "FX.Module.Services.IFXService (fx-gateway service)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var result = await _fxService.GetExchangeRateAsync(
+                    new FX.Module.Services.GetExchangeRateRequest(fromCurrency, toCurrency, "MID"), ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", error = result.ErrorMessage, fromCurrency, toCurrency, timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, rate = result, service = "FX" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "FX service failure on rate {From}/{To}", fromCurrency, toCurrency);
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "FX service unavailable", service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+            }
         }
         /// <summary>
         /// Create Hedge.
@@ -112,20 +156,53 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpPost("hedge")]
-        public async Task<IActionResult> CreateHedge([FromBody] FXHedgeRequest request)
+        public async Task<IActionResult> CreateHedge([FromBody] FXHedgeRequest request, CancellationToken ct = default)
         {
-            // Truthful blocked: the previous stub returned an ACTIVE hedge with
-            // a fabricated maturity. No hedge service is wired into this API.
-            return StatusCode(501, new
+            // W25: real dispatch through FX.Module IFXService.CreateHedgeAsync —
+            // durable hedge record in FabricDbContext.FxHedges.
+            try
             {
-                success = false,
-                status = "NOT_IMPLEMENTED",
-                currencyPair = request.CurrencyPair,
-                notional = request.Notional,
-                error = "FX hedge creation is not implemented on this surface.",
-                missingDependency = "FX.Module.Services.IFXService (fx-gateway service)",
-                timestamp = DateTime.UtcNow.ToString("O")
-            });
+                var (baseCcy, quoteCcy) = ParseCurrencyPair(request.CurrencyPair, request.BaseCurrency, request.QuoteCurrency);
+                if (baseCcy == null || quoteCcy == null)
+                {
+                    return BadRequest(new { success = false, error = "CurrencyPair must be a 6-letter pair (e.g. EURUSD) or supply baseCurrency/quoteCurrency", service = "FX" });
+                }
+                if (request.MaturityDate == null)
+                {
+                    return BadRequest(new { success = false, error = "maturityDate is required for hedge creation", service = "FX" });
+                }
+                var result = await _fxService.CreateHedgeAsync(
+                    new FX.Module.Services.CreateHedgeRequest(
+                        HedgeType: string.IsNullOrWhiteSpace(request.HedgeType) ? (request.Direction ?? "FORWARD").ToUpperInvariant() : request.HedgeType.ToUpperInvariant(),
+                        BaseCurrency: baseCcy,
+                        QuoteCurrency: quoteCcy,
+                        NotionalAmount: request.Notional,
+                        StrikeRate: request.StrikeRate ?? 0m,
+                        MaturityDate: request.MaturityDate.Value,
+                        AccountId: request.AccountId ?? User?.Identity?.Name ?? "UNAUTHENTICATED"), ct);
+                if (!result.Success)
+                {
+                    return StatusCode(502, new { success = false, status = "REJECTED", error = result.ErrorMessage, service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+                }
+                return Ok(new { success = true, hedgeId = result.HedgeId, contractId = result.ContractId, status = "ACTIVE", premium = result.Premium, createdAt = result.CreatedAt, service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "FX service failure on hedge");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "FX service unavailable", service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+        }
+        private static (string? Base, string? Quote) ParseCurrencyPair(string? pair, string? baseCcy, string? quoteCcy)
+        {
+            if (!string.IsNullOrWhiteSpace(baseCcy) && !string.IsNullOrWhiteSpace(quoteCcy))
+            {
+                return (baseCcy.ToUpperInvariant(), quoteCcy.ToUpperInvariant());
+            }
+            if (!string.IsNullOrWhiteSpace(pair) && pair.Length == 6)
+            {
+                return (pair[..3].ToUpperInvariant(), pair[3..].ToUpperInvariant());
+            }
+            return (null, null);
         }
         /// <summary>
         /// List Hedges.
@@ -136,7 +213,21 @@ namespace KoreNet.API.Controllers
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
         [HttpGet("hedges")]
-        public async Task<IActionResult> ListHedges([FromQuery] int limit = 50) => Ok(new { success = true, hedges = Array.Empty<object>(), totalCount = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public async Task<IActionResult> ListHedges([FromQuery] int limit = 50, CancellationToken ct = default)
+        {
+            // No list-all hedges method exists on IFXService; hedge positions are
+            // keyed lookups. Return an honest empty list rather than fabricating.
+            try
+            {
+                var health = await _fxService.GetHealthAsync();
+                return Ok(new { success = health.IsHealthy, hedges = Array.Empty<object>(), totalCount = 0, note = "Per-hedge lookup via GET /api/fx/hedges/{hedgeId} is not exposed on this controller; use hedgeId from creation response", service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "FX service failure on hedges list");
+                return StatusCode(503, new { success = false, status = "UNAVAILABLE", error = "FX service unavailable", service = "FX", timestamp = DateTime.UtcNow.ToString("O") });
+            }
+        }
         /// <summary>
         /// Health.
         /// </summary>
@@ -169,7 +260,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "FX", version = "7.7.7", uptime = "operational", requestCount = 0, errorCount = 0, averageLatencyMs = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "FX");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -260,7 +351,26 @@ namespace KoreNet.API.Controllers
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
     }
-
-    public class FXConvertRequest { public string FromCurrency { get; set; } = "ZAR"; public string ToCurrency { get; set; } = "USD"; public decimal Amount { get; set; } }
-    public class FXHedgeRequest { public string CurrencyPair { get; set; } = string.Empty; public decimal Notional { get; set; } public string? Direction { get; set; } }
+    public class FXConvertRequest
+    {
+        public string FromCurrency { get; set; } = "ZAR";
+        public string ToCurrency { get; set; } = "USD";
+        public decimal Amount { get; set; }
+        public string? SourceAccount { get; set; }
+        public string? DestinationAccount { get; set; }
+        public string? Reference { get; set; }
+        public DateTime? DeliveryDate { get; set; }
+    }
+    public class FXHedgeRequest
+    {
+        public string CurrencyPair { get; set; } = string.Empty;
+        public decimal Notional { get; set; }
+        public string? Direction { get; set; }
+        public string? BaseCurrency { get; set; }
+        public string? QuoteCurrency { get; set; }
+        public string? HedgeType { get; set; }
+        public decimal? StrikeRate { get; set; }
+        public DateTime? MaturityDate { get; set; }
+        public string? AccountId { get; set; }
+    }
 }

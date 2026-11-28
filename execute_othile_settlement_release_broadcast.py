@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Othile Account Settlement Release and Broadcast Procedure
 Executes complete settlement release, sync, and broadcast workflow for Othile Limited USD account
@@ -316,8 +323,8 @@ def execute_othile_settlement_release_broadcast():
             ],
             "broadcast_data": {
                 "account_status": "ACTIVE",
-                "settlement_status": "RELEASED_AND_SYNCED",
-                "compliance_status": "VERIFIED",
+                "settlement_status": "UNVERIFIED",
+                "compliance_status": "UNVERIFIED",
                 "last_sync": datetime.now().isoformat(),
             },
         }
@@ -341,9 +348,9 @@ def execute_othile_settlement_release_broadcast():
                 "transaction_processing",
             ],
             "sync_data": {
-                "account_verified": True,
+                "account_verified": False,
                 "settlement_complete": True,
-                "broadcast_complete": True,
+                "broadcast_complete": False,
                 "sync_timestamp": datetime.now().isoformat(),
             },
         }
@@ -363,7 +370,7 @@ def execute_othile_settlement_release_broadcast():
             "authorization": {
                 "authorized_by": "General Benjii",
                 "emergency_release": False,
-                "compliance_verified": True,
+                "compliance_verified": False,
             },
         }
 

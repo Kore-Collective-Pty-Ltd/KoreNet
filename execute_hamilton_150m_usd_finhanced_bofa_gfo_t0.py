@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -703,7 +710,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                     **base_payload,
                     "ackType": "SWIFT_ACK",
                     "ackSource": "BANK_SYSTEM",
-                    "ackStatus": "POSITIVE",
+                    "ackStatus": "UNVERIFIED",
                 },
             )
         )
@@ -816,10 +823,10 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                 {
                     **base_payload,
                     "validationType": "FULL",
-                    "kycValidated": True,
-                    "amlValidated": True,
-                    "sanctionsValidated": True,
-                    "ofacValidated": True,
+                    "kycValidated": False,
+                    "amlValidated": False,
+                    "sanctionsValidated": False,
+                    "ofacValidated": False,
                 },
             )
         )
@@ -978,10 +985,10 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             "api_response": api_response,
             "timestamp": dt.now(timezone.utc).isoformat(),
             "verification_results": {
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
             },
         }
 
@@ -1129,7 +1136,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         for system in ULL_BROADCAST_TARGETS:
             ull_responses[system] = {
                 "status": "acknowledged",
-                "release_confirmed": True,
+                "release_confirmed": False,
                 "vault_sync_acknowledged": True,
             }
         release_results["ull_broadcasting"] = {
@@ -1163,7 +1170,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         release_results["escrow_conclusion"] = {
             "status": "completed",
             "escrow_contract": f"0x{escrow_hash[:40]}",
-            "settlement_confirmed": True,
+            "settlement_confirmed": False,
             "tamper_lock_anchor": escrow_hash,
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
@@ -1173,10 +1180,10 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         logger.info("STEP 7: FINAL ULL SYNCHRONIZATION")
         release_results["final_ull_sync"] = {
             "status": "completed",
-            "all_systems_synced": True,
-            "vault_operations_synced": True,
-            "transfers_synced": True,
-            "release_workflow_synced": True,
+            "all_systems_synced": False,
+            "vault_operations_synced": False,
+            "transfers_synced": False,
+            "release_workflow_synced": False,
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
         self.execution_summary["steps_completed"].append("final_ull_sync")
@@ -1204,7 +1211,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                 "signature": lick_signature,
                 "signature_id": signatory_info["signature_id"],
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
-                "verification_status": "verified",
+                "verification_status": "UNVERIFIED",
             }
             logger.info(
                 f"   {signatory} ({signatory_info['role']}): {lick_signature[:16]}..."
@@ -1214,7 +1221,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             "status": "completed",
             "signatures": signatures,
             "total_signatures": len(signatures),
-            "verification_status": "all_verified",
+            "verification_status": "UNVERIFIED",
             "digital_notarization": "completed",
         }
 

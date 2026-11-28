@@ -203,10 +203,19 @@
       "key": "postgres",
       "kind": "Mcp",
       "baseUrlEnvVar": "MCP_POSTGRES_URL",
-      "defaultBaseUrl": "https://mcp-postgres.korenet.cloud/mcp",
+      "defaultBaseUrl": "https://mcp-sql.korenet.cloud/mcp",
+      "tier": "Read",
+      "deployed": false,
+      "description": "RETIRED 2026-10-05 — replaced by 'sql'. PostgreSQL MCP no longer deployed; PG remains quarantine/evidence only."
+    },
+    {
+      "key": "sql",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "MCP_SQL_URL",
+      "defaultBaseUrl": "https://mcp-sql.korenet.cloud/mcp",
       "tier": "Read",
       "deployed": true,
-      "description": "Postgres MCP (read-only SELECT)."
+      "description": "Azure SQL MCP (read-only SELECT against KoreNetProd; replaces mcp-postgres as the authoritative data plane)."
     },
     {
       "key": "devin",
@@ -268,7 +277,7 @@
       "kind": "Memory",
       "baseUrlEnvVar": "VECTORMESH_GATEWAY_URL",
       "defaultBaseUrl": "http://benjii-prime.default.svc.cluster.local",
-      "statusPath": "/api/memory/health",
+      "statusPath": "/healthz",
       "tier": "WriteGated",
       "deployed": true,
       "description": "VectorMesh unified durable memory (retrieve is read; write is gated)."
@@ -432,6 +441,36 @@
       "tier": "WriteGated",
       "deployed": true,
       "description": "Deterministic counterfactual engine (korenet_brain.sim_lab): scenario define/run/compare with exact arithmetic; compute only, no execution. sim_getScenario/sim_listScenarios/sim_getRuns/sim_runAdHoc/sim_compare are read/compute; sim_defineScenario upserts scenarios and sim_run persists runs + publishes sim events \u00e2\u20ac\u201d tier corrected Read\u00e2\u2020\u2019WriteGated 2026-11-24 (W3-MCP-HUB tool-source audit: Tools/mcp-simulation-server/src/index.ts)."
+    },
+    {
+      "key": "kore-library",
+      "kind": "LibraryControlPlane",
+      "baseUrlEnvVar": "KORE_LIBRARY_URL",
+      "defaultBaseUrl": "http://kore-library.default.svc.cluster.local",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": false,
+      "description": "OMEGAFINAL Library Factory control plane — read-only catalogs, component graph, drift, gaps, certification, impact."
+    },
+    {
+      "key": "kalef",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "KALEF_MCP_URL",
+      "defaultBaseUrl": "http://kalef.default.svc.cluster.local:8080/mcp",
+      "statusPath": "/health",
+      "tier": "WriteGated",
+      "deployed": true,
+      "description": "K-ALEF Agent Learning and Evolution Fabric (Omega-50): omega50_*/kpaef_*/korenet_*/mqsga_* reads + agent_* feedback writes (WriteGated). Live on akskoreneet (deploy/kalef + deploy/kalef-worker, durable MSSQL). Tool catalog: config/kalef/mcp-federation-tools.v1.json."
+    },
+    {
+      "key": "mqsga",
+      "kind": "Mcp",
+      "baseUrlEnvVar": "KALEF_MQSGA_MCP_URL",
+      "defaultBaseUrl": "http://kalef.default.svc.cluster.local:8080/mqsga/mcp",
+      "statusPath": "/health",
+      "tier": "Read",
+      "deployed": true,
+      "description": "MQSGA audit-status and certification-evidence reads (mqsga_* only), served by the K-ALEF deployment as a scoped MCP endpoint."
     },
     {
       "key": "sovereign-gateway",

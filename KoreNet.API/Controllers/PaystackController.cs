@@ -8,9 +8,7 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using KoreNet.API.Services;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Paystack Integration Controller — Version 7.7.7
 /// Full production Paystack integration: transaction init/verify, transfers,
@@ -22,14 +20,12 @@ namespace KoreNet.API.Controllers;
 [Authorize]
 public class PaystackController : ControllerBase
 {
-
     private readonly ILogger<PaystackController> _logger;
 private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
     private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
     private readonly IAuditTrail _auditTrail;
     private readonly IPaystackService _paystack;
     private readonly IKoreIdService _koreIdService;
-
     public PaystackController(
         ILogger<PaystackController> logger,
         global::Common.Fabric.Services.IUniversalLickService lickService,
@@ -149,7 +145,7 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")] [AllowAnonymous] public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     [HttpGet("readiness")] [AllowAnonymous] public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
-    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => Ok(new { service = "Paystack", version = "7.7.7", uptime = Environment.TickCount64 / 1000, timestamp = DateTime.UtcNow });
+    [HttpGet("metrics")] [AllowAnonymous] public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Paystack");
     [HttpPost("lick/authenticate")]
     public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "lick/authenticate", request, ct);
@@ -166,7 +162,6 @@ private readonly global::Common.Fabric.Services.IUniversalLickService _lickServi
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
 }
-
 public class PaystackInitRequest
 {
     public string Email { get; set; } = string.Empty;
@@ -175,7 +170,6 @@ public class PaystackInitRequest
     public string Reference { get; set; } = string.Empty;
     public string CallbackUrl { get; set; } = string.Empty;
 }
-
 public class PaystackRecipientRequest
 {
     public string Type { get; set; } = "nuban";
@@ -184,7 +178,6 @@ public class PaystackRecipientRequest
     public string BankCode { get; set; } = string.Empty;
     public string Currency { get; set; } = "NGN";
 }
-
 public class PaystackTransferRequest
 {
     public string Source { get; set; } = "balance";

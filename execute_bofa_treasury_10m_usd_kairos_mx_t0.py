@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -1008,7 +1009,7 @@ def step8_dispatch_payment() -> Dict[str, Any]:
         "imad": IMAD,
         "omad": OMAD,
         "dispatch_timestamp": TIMESTAMP.isoformat(),
-        "dispatch_status": "DISPATCHED",
+        "dispatch_status": "UNVERIFIED",
         "bank_confirmation": {
             "status": "UNCONFIRMED",
             "confirmation_timestamp": TIMESTAMP.isoformat(),
@@ -1305,7 +1306,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
         trace["reconciliation"] = {
             "gl_balance_verified": True,
             "nostro_reconciled": True,
-            "vault_balance_updated": True,
+            "vault_balance_updated": False,
             "master_ledger_synced": True,
         }
 
@@ -1352,7 +1353,7 @@ def build_hummingbird_trace(level: int) -> Dict[str, Any]:
         },
         "behavioral_analysis": {
             "pattern_match": "TREASURY_INTERNAL_TRANSFER",
-            "risk_score": 0.05,
+            "risk_score": "UNVERIFIED",
             "anomaly_detected": False,
             "velocity_check": "PASSED",
         },
@@ -1474,7 +1475,7 @@ def build_compliance_documentation() -> Dict[str, Any]:
         "aml": {
             "status": "PASSED",
             "screening_provider": "KoreGuard AML Engine",
-            "risk_score": 0.05,
+            "risk_score": "UNVERIFIED",
             "alerts": [],
             "screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
         },
@@ -1928,7 +1929,7 @@ def build_gpi_tracking() -> Dict[str, Any]:
         },
         {
             "sequence": 2,
-            "status": "ACSP",
+            "status": "UNVERIFIED",
             "status_description": "AcceptedSettlementInProcess",
             "timestamp": (TIMESTAMP - timedelta(seconds=8)).isoformat(),
             "bank": "Federal Reserve Bank",

@@ -1,7 +1,7 @@
 runbookId: RB-MW-POPULATE-LOCKMINT-BRIDGE-001
-version: "1.0.0"
+version: "1.1.0"
 status: DRAFT
-title: Populate Master Wallet via Lock-Mint Bridge (KoreChain -> Ethereum wrapped KUSDv2)
+title: Populate Master Wallet via Lock-Mint Bridge (KoreChain KUSD -> Ethereum wrapped asset)
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MW-POPULATE-LOCKMINT-BRIDGE-001"
 
@@ -24,8 +24,8 @@ contract:
 requiredParameters:
   - executionIntentObject
   - denomination          # TOKENISED_FUNDS | M1_ETHEREUM_TOKENS
-  - beneficiaryAddress    # master-wallet beneficiary / holder wallet to receive wrapped KUSDv2
-  - amountBaseUnits       # KUSDv2 base units (6 decimals)
+  - beneficiaryAddress    # master-wallet beneficiary / holder wallet to receive the wrapped origin asset
+  - amountBaseUnits       # origin-asset base units (KUSD = 18 decimals)
 optionalParameters: [execute, dryRunOnly]
 
 executionIntent:
@@ -36,28 +36,42 @@ topology:
   originChain:
     chainId: 7777
     rpc: https://rpc.korenet.cloud
-    kusdv2: "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb"
-    escrowVault: "0x22eb2EA3828C25Ad7AaBaC5A5b0698fa268Cb9DF"
+    kusd: "0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f"   # KoreStable KUSD, 18 decimals - canonical stablecoin on KoreChain (contract-registry.json, verified 2026-11-02)
+    kusdv2: null   # STALE: previous address 0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb has NO CODE on chain 7777 (verified 2026-11-27). Whether a KUSDv2 deployment exists on KoreChain under another address is PENDING OWNER CONFIRMATION - do not assume one. (Contract 0x6Bc64a1d9C066440Bd2dC2e1e0f1A584999651e7 self-reports symbol()=KUSDv2, 6 decimals, but totalSupply()=0 - unconfirmed as the intended origin asset.)
+    escrowVault: "0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff"   # live EscrowVault - code verified 2026-11-27
     sourceHolders:
-      economyFloat: "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70"      # 500T available
-      bankVaultSeeding: "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De" # 2Q - bank-vault only
-      africaAllocation: "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad" # 500T - CSRB governed only
-      koreTimelock: "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad"    # 2Q - GOVERNANCE LOCKED, never source
+      economyFloat: "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70"      # KUSD balance 0 as of 2026-11-27 - funding must be verified before PREFLIGHT
+      bankVaultSeeding: "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De" # KUSD balance 0 as of 2026-11-27 - bank-vault only
+      africaAllocation: "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad" # KUSD balance 0 as of 2026-11-27 - CSRB governed only
+      koreTimelock: "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad"    # contract code verified 2026-11-27 - GOVERNANCE LOCKED, never source
   destinationChain:
     chainId: 1
-    kusdv2: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"   # native token - NOT the mint target of this path
+    kusdv2: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"   # Ethereum-native KUSDv2 - NOT the mint target of this path
     lockMintBridge: null                                  # NOT DEPLOYED - deployed in phase 2
     wrappedAsset: null                                    # NOT DEPLOYED - deployed in phase 2
   currentConfig:
-    escrowVaultSigners: 0
-    escrowVaultThreshold: 1
-    escrowVaultKusdv2Enabled: false
-    lockMintBridgeKorechain: "0x4dC78FC5Fb2E9B8F2de71733fd89aB11f16a5269"  # inbound lane only
+    verifiedOnChain: "2026-11-27"
+    escrowVaultSigners: 2          # signerCount() = 2
+    escrowVaultThreshold: 2        # threshold() = 2 - quorum already configured
+    escrowVaultKusdEnabled: false  # assetEnabled(KUSD 0x215B...) = false
+    escrowVaultKusdv2Enabled: false # assetEnabled(native 0x0) = false; no asset currently lockable
+    lockMintBridgeKorechain: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"  # code verified on KoreChain 2026-11-27 (inbound lane). Previous 0x4dC78FC5Fb2E9B8F2de71733fd89aB11f16a5269 has NO CODE - stale.
+    wrappedAssetKorechain: "0xDeDC4e0C22aa1FD8AaBe27d4F90CAFE10477656b"    # code verified 2026-11-27, symbol()=wETH
+  notes: >-
+    Verified live on KoreChain (chainId 7777, rpc https://rpc.korenet.cloud)
+    as of 2026-11-27: previous escrowVault 0x22eb2EA3828C25Ad7AaBaC5A5b0698fa268Cb9DF
+    has NO CODE (stale); real EscrowVault is 0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff
+    with signerCount()=2 and threshold()=2. assetEnabled() returns FALSE for both
+    KUSD and native (0x0) - ORIGIN_CONFIG phase is still required before any lock.
+    All listed sourceHolders hold 0 KUSD; the "500T/2Q available" figures in earlier
+    revisions reflected the pre-genesis chain and are stale.
 
 phases:
   - id: PREFLIGHT
     steps:
-      - Verify origin holder KUSDv2 balance >= amountBaseUnits on chain 7777.
+      - Verify origin holder KUSD balance >= amountBaseUnits on chain 7777.
+        NOTE - all sourceHolders showed 0 KUSD on 2026-11-27; confirm funding
+        source before proceeding.
       - Verify beneficiaryAddress is the correct wallet for `denomination`.
       - Confirm source holder is NOT koreTimelock (governance-locked) and NOT
         africaAllocation unless a CSRB instruction document is attached.
@@ -65,21 +79,23 @@ phases:
   - id: ORIGIN_CONFIG
     gated: multisig-transaction   # EscrowVault admin lives under governed keys
     steps:
-      - EscrowVault.setAssetEnabled(KUSDv2, true)
+      - EscrowVault.setAssetEnabled(KUSD 0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f, true)
       - EscrowVault.addSigner(<federation signer>) per approved signer list
+        (signerCount already 2, threshold already 2 as of 2026-11-27 - only add
+        if the approved signer list differs)
       - EscrowVault.setThreshold(approvedQuorum)  # must be <= signerCount
   - id: DESTINATION_DEPLOY
     gated: multisig-transaction
     steps:
       - Deploy LockMintBridge on Ethereum (chainId 1) with admin = Ethereum multisig 0xaF3e508335c7853BA433fA2543fA22db8cFbcec5.
-      - Deploy WrappedAsset(originChainId=7777, originToken=KUSDv2@0x4E46...)
-      - LockMintBridge.registerAsset(7777, KUSDv2-korechain, wrappedAsset)
+      - Deploy WrappedAsset(originChainId=7777, originToken=KUSD@0x215B...)
+      - LockMintBridge.registerAsset(7777, KUSD-korechain, wrappedAsset)
       - LockMintBridge.addSigner(<federation>) + setThreshold, grant RELAYER_ROLE to relayer service.
       - Sourcify-verify both contracts; record addresses in deployments/.
   - id: LOCK
     steps:
-      - source holder: KUSDv2.approve(EscrowVault, amountBaseUnits)
-      - source holder: EscrowVault.lockERC20(KUSDv2, amountBaseUnits, destChainId=1, destRecipient=beneficiaryAddress)
+      - source holder: KUSD.approve(EscrowVault, amountBaseUnits)
+      - source holder: EscrowVault.lockERC20(KUSD, amountBaseUnits, destChainId=1, destRecipient=beneficiaryAddress)
       - Capture Locked event lockId + txHash into evidence.
   - id: ATTEST_AND_MINT
     steps:
@@ -92,7 +108,7 @@ phases:
       - Regenerate master-wallet liquidity snapshot + PDF.
 
 refuses:
-  - Sourcing from koreTimelock (0x1169...) - governance-locked reserve.
+  - Sourcing from koreTimelock (0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad) - governance-locked reserve.
   - Sourcing from africaAllocation without an attached CSRB instruction reference.
   - Any beneficiaryAddress not present in the approved holder registry.
   - lockERC20 while EscrowVault.signerCount < threshold or asset disabled.
@@ -101,7 +117,7 @@ refuses:
 
 postConditions:
   - EscrowVault shows lockId consumed; wrapped balance of beneficiary == amount.
-  - Origin KUSDv2 supply reduced-equivalent locked in vault (totalSupply unchanged; vault balance increased).
+  - Origin KUSD locked in vault (totalSupply unchanged; vault balance increased).
   - Evidence record written and liquidity PDF regenerated.
 
 notThisRunbook:
@@ -111,7 +127,7 @@ notThisRunbook:
 
 implementation:
   executionPath: hardhat-script + kubernetes-relayer
-  scriptPath: KoreNet.Blockchain/scripts/rb-mw-lockmint-port.js   # TO BE AUTHORED
+  scriptPath: KoreNet.Blockchain/scripts/rb-mw-lockmint-port.js
   relayerService: "korebridge (namespace: korenet)"                  # verify RELAYER_ROLE wiring
 
 errorRouting:

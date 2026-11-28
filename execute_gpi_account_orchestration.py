@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -461,7 +462,7 @@ GPI_TRANSACTIONS = [
         "beneficiary_swift": "ABNANL2A",
         "beneficiary_country": "NL",
         "clearing_system": "TARGET2",
-        "status": "ACSP",
+        "status": "UNVERIFIED",
         "gpi_status": "NOT_EVIDENCED",
         "created_at": "2026-01-12T03:00:50+00:00",
     },
@@ -477,7 +478,7 @@ GPI_TRANSACTIONS = [
         "beneficiary_swift": "RABONL2U",
         "beneficiary_country": "NL",
         "clearing_system": "TARGET2",
-        "status": "ACSP",
+        "status": "UNVERIFIED",
         "gpi_status": "NOT_EVIDENCED",
         "created_at": "2026-01-12T03:00:51+00:00",
     },
@@ -493,7 +494,7 @@ GPI_TRANSACTIONS = [
         "beneficiary_swift": "VALLMTMT",
         "beneficiary_country": "MT",
         "clearing_system": "TARGET2",
-        "status": "ACSP",
+        "status": "UNVERIFIED",
         "gpi_status": "NOT_EVIDENCED",
         "created_at": "2026-01-12T03:00:53+00:00",
     },
@@ -1115,7 +1116,7 @@ class GPIAccountOrchestrator:
             for check, desc in compliance_checks:
                 logger.info(f"  [{check}] {desc}: OK")
 
-            compliance_status = "COMPLIANT"
+            compliance_status = "UNVERIFIED"
             logger.info(f"  Compliance Status: {compliance_status}")
 
             self._add_audit_entry(

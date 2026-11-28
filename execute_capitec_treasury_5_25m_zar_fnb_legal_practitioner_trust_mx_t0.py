@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -674,7 +675,7 @@ def step7_select_router_path() -> Dict[str, Any]:
         "payment_rail": "DOMESTIC_EFT",
         "route_type": "DIRECT_DOMESTIC",
         "clearing_system": "SAMOS",
-        "estimated_settlement": "T+0",
+        "estimated_settlement": "UNVERIFIED",
         "priority": "HIGH",
         "route_optimization": "COST_OPTIMIZED",
         "selected_at": TIMESTAMP.isoformat(),
@@ -982,7 +983,7 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
         "clearing_system": "SAMOS",
         "settlement_status": "UNCONFIRMED",
         "core_status": "NOT_POSTED",
-        "kore_status": "SYNCED",
+        "kore_status": "UNVERIFIED",
         "apo_status": APOStatus.NOT_EVIDENCED.value,
         "verification_hash": hashlib.sha256(
             f"{trace_id}-{KORE_ID}-{level}".encode()
@@ -993,12 +994,12 @@ def build_deep_ledger_trace(level: int) -> Dict[str, Any]:
         trace["downstream_systems"] = [
             {
                 "system": "KoreNetwork",
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
                 "system": "KorePulse",
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "timestamp": TIMESTAMP.isoformat(),
             },
             {
@@ -1104,8 +1105,8 @@ def build_sniffsniff_trace(level: int) -> Dict[str, Any]:
         "uetr": UETR,
         "timestamp": TIMESTAMP.isoformat(),
         "trace_type": "SNIFFSNIFF",
-        "fraud_score": 0.02,
-        "risk_level": "LOW",
+        "fraud_score": "UNVERIFIED",
+        "risk_level": "UNVERIFIED",
         "anomaly_detection": {
             "behavioral_analysis": "NORMAL",
             "pattern_matching": "CONSISTENT",
@@ -1190,14 +1191,14 @@ def build_compliance_documentation() -> Dict[str, Any]:
             "verification_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "source_entity": SOURCE_ACCOUNT["entity_name"],
             "beneficiary_entity": BENEFICIARY["name"],
-            "risk_rating": "LOW",
+            "risk_rating": "UNVERIFIED",
         },
         "aml_screening": {
             "status": "UNVERIFIED",
             "screening_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "screening_provider": "KoreGuard AML Engine",
             "alerts": [],
-            "risk_score": 0.02,
+            "risk_score": "UNVERIFIED",
         },
         "sanctions_check": {
             "status": "UNVERIFIED",
@@ -1349,7 +1350,7 @@ def execute_release_workflow() -> Dict[str, Any]:
             "step": "MASTER_VAULT_SYNC",
             "status": "NOT_EVIDENCED",
             "master_vault_id": "KORENET-MASTER-VAULT-001",
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "timestamp": TIMESTAMP.isoformat(),
         }
     )

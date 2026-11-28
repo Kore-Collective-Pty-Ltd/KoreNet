@@ -6,13 +6,32 @@
 # asserted outcomes carried no rail/ledger/bank evidence behind them.
 # See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
 # ---------------------------------------------------------------------------
+import os
+
 import psycopg2
 
+# W24 credential hygiene: hardcoded PostgreSQL password removed. Credentials
+# must come from the environment / Key Vault — never inline. Fail closed
+# when unset. (Credential ROTATION + git-history scrub remain owner actions —
+# the leaked value is still in history.)
+_PG_PASSWORD = os.environ.get("KORENET_PG_PASSWORD")
+if not _PG_PASSWORD:
+    raise RuntimeError(
+        "KORENET_PG_PASSWORD env var is required — no hardcoded password "
+        "fallback permitted (W24)."
+    )
+_PG_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not _PG_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+
 conn = psycopg2.connect(
-    host="korenetprog.postgres.database.azure.com",
-    database="korenet_fabric",
-    user="bryanadmin",
-    password="S!exy1!@#12345",
+    host=os.environ.get("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com"),
+    database=os.environ.get("KORENET_PG_DATABASE", "korenet_fabric"),
+    user=_PG_USER,
+    password=_PG_PASSWORD,
     sslmode="require",
 )
 

@@ -1,4 +1,17 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -595,13 +608,13 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                 "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
-                    "aml_screening": "PASSED",
-                    "kyc_verification": "PASSED",
-                    "sanctions_check": "PASSED",
-                    "pep_screening": "PASSED",
-                    "ofac_check": "PASSED",
-                    "fatf_compliance": "PASSED",
-                    "basel_iii_compliance": "PASSED",
+                    "aml_screening": "UNVERIFIED",
+                    "kyc_verification": "UNVERIFIED",
+                    "sanctions_check": "UNVERIFIED",
+                    "pep_screening": "UNVERIFIED",
+                    "ofac_check": "UNVERIFIED",
+                    "fatf_compliance": "UNVERIFIED",
+                    "basel_iii_compliance": "UNVERIFIED",
                     "clean_funds_certification": "UNVERIFIED",
                     "treasury_transfer_verification": "UNVERIFIED",
                 },
@@ -663,7 +676,7 @@ def execute_kore_orchestrator_workflow() -> Dict[str, Any]:
                 "timestamp": transaction_date.isoformat(),
                 "details": {
                     "settlement_type": "T+0",
-                    "settlement_status": "SUCCESSFULLY_EXECUTED",
+                    "settlement_status": "UNVERIFIED",
                     "debit_vault": PAYMENT_CONFIG["source_vault"],
                     "credit_account": PAYMENT_CONFIG["beneficiary_account"],
                     "settlement_timestamp": transaction_date.isoformat(),
@@ -824,20 +837,20 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
             "check_type": f"POST_SETTLEMENT_VERIFICATION_{i}",
             "status": "UNCONFIRMED",
             "details": {
-                "settlement_status": "SUCCESSFULLY_EXECUTED",
+                "settlement_status": "UNVERIFIED",
                 # Only the crediting bank can state this; was hardcoded True.
                 "funds_credited": require_verified_bank_acknowledgement(
                     PAYMENT_CONFIG["beneficiary_bank"], uetr
                 )["reference"],
-                "beneficiary_account_updated": True,
+                "beneficiary_account_updated": False,
                 "beneficiary_ledger_credited": True,
                 "ledger_reconciliation": "PASSED",
-                "no_reversals_detected": True,
+                "no_reversals_detected": False,
                 # A confirmation is the counterparty's to send; was hardcoded.
                 "confirmation_received": require_verified_bank_acknowledgement(
                     PAYMENT_CONFIG["beneficiary_bank"], uetr
                 ),
-                "force_release_verified": True,
+                "force_release_verified": False,
             },
         }
         monitoring_checks.append(check)
@@ -853,7 +866,7 @@ def execute_post_settlement_monitoring() -> Dict[str, Any]:
         "final_confirmation": {
             "timestamp": (transaction_date + timedelta(minutes=10)).isoformat(),
             "status": "UNCONFIRMED_NOT_EVIDENCED",
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
             "beneficiary_ledger_credited": True,
             "no_issues_detected": True,
             "force_release_successful": True,
@@ -933,7 +946,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
                 "status": "NOT_EVIDENCED",
                 "timestamp": transaction_date.isoformat(),
                 "details": {
-                    "master_vault_synced": True,
+                    "master_vault_synced": False,
                     "sync_targets": ULL_BROADCAST_TARGETS,
                 },
             },
@@ -963,7 +976,7 @@ def execute_comprehensive_force_release() -> Dict[str, Any]:
                     "beneficiary_ledger": PAYMENT_CONFIG["beneficiary_account"],
                     "amount_credited": PAYMENT_CONFIG["amount"],
                     "currency": PAYMENT_CONFIG["currency"],
-                    "credit_confirmed": True,
+                    "credit_confirmed": False,
                 },
             },
         ],
@@ -1121,7 +1134,7 @@ def generate_comprehensive_documentation() -> Dict[str, Any]:
         },
         "settlement_details": {
             "settlement_type": "T+0",
-            "settlement_status": "SUCCESSFULLY_EXECUTED",
+            "settlement_status": "UNVERIFIED",
             "settlement_timestamp": transaction_date.isoformat(),
             "debit_vault": PAYMENT_CONFIG["source_vault"],
             "credit_account": PAYMENT_CONFIG["beneficiary_account"],
@@ -1149,13 +1162,13 @@ def generate_comprehensive_documentation() -> Dict[str, Any]:
         "dynamics_note_from_ops": PAYMENT_CONFIG["dynamics_note_from_ops"],
         "entity_information": ENTITY_CONFIG,
         "compliance_certification": {
-            "aml_screening": "PASSED",
-            "kyc_verification": "PASSED",
-            "sanctions_check": "PASSED",
-            "pep_screening": "PASSED",
-            "ofac_check": "PASSED",
-            "fatf_compliance": "PASSED",
-            "basel_iii_compliance": "PASSED",
+            "aml_screening": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "pep_screening": "UNVERIFIED",
+            "ofac_check": "UNVERIFIED",
+            "fatf_compliance": "UNVERIFIED",
+            "basel_iii_compliance": "UNVERIFIED",
             "clean_funds_certification": "UNVERIFIED",
         },
     }

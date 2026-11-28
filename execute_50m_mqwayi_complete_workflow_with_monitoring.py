@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Complete Workflow Execution for 50M ZAR Mqwayi Holdings Payment with Post-Settlement Monitoring
 Executes: MT199 Nudge → Release Workflow → KIP Resync → Escrow Settlement → Universal LICK → ULL Broadcast → Post-Settlement Monitoring
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import hashlib
 import hmac
@@ -425,7 +432,7 @@ def execute_release_workflow(payment_data, lick_key):
         "sync_id": f"SYNC-{secrets.token_hex(4).upper()}",
         "sync_targets": ["MASTER_VAULT", "REGIONAL_VAULTS", "BACKUP_VAULTS"],
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "status": "SYNCED",
+        "status": "UNVERIFIED",
     }
     workflow_steps.append(master_sync)
 
@@ -594,7 +601,7 @@ def execute_post_settlement_monitoring(payment_data, lick_key):
             "confirmation_time": datetime.now(timezone.utc).isoformat(),
             "credit_amount": payment_instruction["amount"],
             "credit_currency": payment_instruction["currency"],
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
         },
         {
             "check_type": "ESCROW_SETTLEMENT_STATUS",
@@ -622,7 +629,7 @@ def execute_post_settlement_monitoring(payment_data, lick_key):
             ],
             "status": "UNCONFIRMED",
             "broadcast_timestamp": datetime.now(timezone.utc).isoformat(),
-            "all_systems_synced": True,
+            "all_systems_synced": False,
         },
         {
             "check_type": "LEDGER_SYNC_STATUS",
@@ -634,7 +641,7 @@ def execute_post_settlement_monitoring(payment_data, lick_key):
                 "COMPLIANCE_LEDGER",
                 "AUDIT_LEDGER",
             ],
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "sync_timestamp": datetime.now(timezone.utc).isoformat(),
             "all_ledgers_consistent": True,
         },

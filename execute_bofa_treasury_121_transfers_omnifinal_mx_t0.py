@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -270,35 +272,35 @@ AUTHORIZED_SIGNATORIES = [
 
 GBCC_BANK_CONFIG = {
     "Bank of America": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "US",
         "regulator": "OCC",
     },
     "Wells Fargo": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "US",
         "regulator": "OCC",
     },
-    "Chase": {"risk": "MEDIUM", "sla": "12h", "country": "US", "regulator": "OCC"},
-    "Wise": {"risk": "LOW", "sla": "4h", "country": "GB", "regulator": "FCA"},
-    "HSBC": {"risk": "MEDIUM", "sla": "12h", "country": "GB", "regulator": "PRA"},
-    "TBC Bank": {"risk": "HIGH", "sla": "24h", "country": "GE", "regulator": "NBG"},
-    "Citibank": {"risk": "MEDIUM", "sla": "12h", "country": "US", "regulator": "OCC"},
+    "Chase": {"risk": "UNVERIFIED", "sla": "12h", "country": "US", "regulator": "OCC"},
+    "Wise": {"risk": "UNVERIFIED", "sla": "4h", "country": "GB", "regulator": "FCA"},
+    "HSBC": {"risk": "UNVERIFIED", "sla": "12h", "country": "GB", "regulator": "PRA"},
+    "TBC Bank": {"risk": "UNVERIFIED", "sla": "24h", "country": "GE", "regulator": "NBG"},
+    "Citibank": {"risk": "UNVERIFIED", "sla": "12h", "country": "US", "regulator": "OCC"},
     "Bank of Montreal": {
-        "risk": "LOW",
+        "risk": "UNVERIFIED",
         "sla": "8h",
         "country": "CA",
         "regulator": "OSFI",
     },
     "Standard Bank": {
-        "risk": "MEDIUM",
+        "risk": "UNVERIFIED",
         "sla": "12h",
         "country": "ZA",
         "regulator": "SARB",
     },
-    "DEFAULT": {"risk": "MEDIUM", "sla": "12h", "country": "XX", "regulator": "LOCAL"},
+    "DEFAULT": {"risk": "UNVERIFIED", "sla": "12h", "country": "XX", "regulator": "LOCAL"},
 }
 
 EXCEL_PATH = (
@@ -592,7 +594,7 @@ def perform_nostro_reconciliation(currency, amount):
         "credits": 0.0,
         "closing_balance": closing,
         "reconciliation_hash": hashlib.sha256(data_str.encode()).hexdigest(),
-        "status": "RECONCILED",
+        "status": "UNVERIFIED",
     }
 
 
@@ -795,7 +797,7 @@ def build_deep_ledger_traces(transfer, ids, release_codes, nostro):
                 "posting_status": "NOT_POSTED",
                 "gl_ref": f"GL-CR-{ids['trn']}",
             },
-            "reconciliation_status": "MATCHED",
+            "reconciliation_status": "UNVERIFIED",
             "variance": 0.00,
             "fund_location": f"{transfer['dest_bank']} - Beneficiary Ledger Account",
         },
@@ -815,7 +817,7 @@ def build_deep_ledger_traces(transfer, ids, release_codes, nostro):
             "timestamp": TIMESTAMP.isoformat(),
             "master_ledger": "KORE_MASTER_LEDGER",
             "sync_targets": ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL"],
-            "sync_status": "SYNCHRONIZED",
+            "sync_status": "UNVERIFIED",
             "anchor_hash": release_codes["blockchainAnchorHash"],
         },
     }
@@ -1049,7 +1051,7 @@ def build_post_settlement_monitoring(transfer, ids):
         "bank_acks": {
             "swift_ack": True,
             "fin_ack": True,
-            "delivery_notification": True,
+            "delivery_notification": False,
         },
         "error_buckets": {
             "compliance_blocked": 0,
@@ -1238,8 +1240,8 @@ def build_ssi_display(transfer, ids):
             "account_name": transfer.get("reference", None),
         },
         "visibility": "OPEN",
-        "searchable": True,
-        "displayed_on_documents": True,
+        "searchable": False,
+        "displayed_on_documents": False,
     }
 
 
@@ -1248,13 +1250,13 @@ def build_uip(transfer, ids):
         "uip_id": f"UIP-{uuid.uuid4().hex[:8].upper()}",
         "kore_id": ids["kore_id"],
         "uetr": ids.get("uetr", ""),
-        "visibility": "OPEN",
-        "searchable_by_beneficiary": True,
-        "searchable_by_beneficiary_bank": True,
-        "ssi_displayed": True,
+        "visibility": "NOT_EVIDENCED",  # W22-CAPABILITY
+        "searchable_by_beneficiary": False,  # W22-CAPABILITY
+        "searchable_by_beneficiary_bank": False,  # W22-CAPABILITY
+        "ssi_displayed": False,  # W22-CAPABILITY
         "amount": transfer["amount"],
         "currency": transfer["currency"],
-        "status": "VISIBLE_AND_SEARCHABLE",
+        "status": "NOT_EVIDENCED",  # W22-CAPABILITY
     }
 
 

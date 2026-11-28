@@ -73,4 +73,4 @@ ingressPolicy:
 remediation20260613:
   rootCause: Cross-namespace auth-tls-secret on korenet-api-sovereign-routes denied entire api.korenet.cloud server block
   fix: Set auth-tls-secret to default/korenet-client-mtls; apply onboarding ingress paths; restart ingress-nginx if needed
-  verified: "curl -sL -H 'X-KoreNet-Sovereign-Override: 1' https://api.korenet.cloud/api/onboard/health returns HTTP 200"
+  verified: 'curl -sL -H "X-KoreNet-Sovereign-Override: 1" https://api.korenet.cloud/api/onboard/health returns HTTP 200'

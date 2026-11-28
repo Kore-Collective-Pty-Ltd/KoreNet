@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -1187,7 +1188,7 @@ def generate_deep_ledger_traces(kore_id: str, uetr: str) -> list:
         {
             "level": i,
             "ledger": l,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "koreId": kore_id,
             "uetr": uetr,
             "beneficiaryAccount": BENEFICIARY["accountNumber"],
@@ -1708,7 +1709,7 @@ class WellsFargoACHDebitGuyVandalRBCOrchestrator:
                 "vaultId": SOURCE_ACCOUNT["linkedVaultId"],
             },
             "step2_dissolve_pairings": {"status": "DISSOLVED"},
-            "step3_master_vault_sync": {"status": "SYNCED"},
+            "step3_master_vault_sync": {"status": "UNVERIFIED"},
             "step4_ull_broadcast": {"status": "NOT_EVIDENCED"},
             "step5_reinstate_pairings": {"status": "REINSTATED"},
             "step6_settlement_confirmation": {
@@ -1924,7 +1925,7 @@ class WellsFargoACHDebitGuyVandalRBCOrchestrator:
                 "ofacCheck": "CLEAR",
                 "sanctionsCheck": "CLEAR",
                 "pepCheck": "CLEAR",
-                "riskScore": 0.03,
+                "riskScore": "UNVERIFIED",
                 "complianceStatus": "UNVERIFIED",
             },
             "lickAuthentication": {

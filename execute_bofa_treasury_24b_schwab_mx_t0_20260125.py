@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
 # truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
@@ -662,11 +664,11 @@ class BofATreasury24BSettlementWorkflow:
             "amount": payment["amount"],
             "currency": payment["currency"],
             "beneficiary": payment["beneficiary_name"],
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
             "release_conditions": {
-                "settlement_confirmation": True,
-                "compliance_clearance": True,
-                "beneficiary_verification": True,
+                "settlement_confirmation": False,
+                "compliance_clearance": False,
+                "beneficiary_verification": False,
             },
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -692,9 +694,9 @@ class BofATreasury24BSettlementWorkflow:
                 "settlement_type": "T0",
                 "correspondent_chain": [],
             },
-            "risk_score": 0.15,
-            "estimated_settlement": "IMMEDIATE",
-            "status": "ROUTE_CONFIRMED",
+            "risk_score": "UNVERIFIED",
+            "estimated_settlement": "UNVERIFIED",
+            "status": "UNVERIFIED",
         }
 
         print(f"[KORE ROUTER] Route selected: {routing['selected_route']}")
@@ -916,15 +918,15 @@ class BofATreasury24BSettlementWorkflow:
             "monitoring_id": f"MON-{uuid.uuid4().hex[:8].upper()}",
             "kore_id": kore_id,
             "uetr": uetr,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
             "apo_status": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
                 "spendable": False,
             },
             "fund_status": "NOT CREDITED",
-            "beneficiary_notification": "SENT",
+            "beneficiary_notification": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 

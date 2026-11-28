@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 50M EUR SEPA Transfer to ATREIDES PTE. LTD. - Malta
 Settlement Rail: SEPA (SCT via EBA STEP2)
@@ -515,7 +516,7 @@ def execute_sepa_transfer():
             "bank": TRANSACTION["source_bank"],
             "swift": TRANSACTION["source_swift"],
             "role": "Originator",
-            "status": "SENT",
+            "status": "NOT_EVIDENCED",
             "timestamp": timestamp.isoformat(),
         },
         {
@@ -560,7 +561,7 @@ def execute_sepa_transfer():
             "movement": f"-{TRANSACTION['amount']}",
         },
         "variance": "0.00",
-        "status": "RECONCILED",
+        "status": "UNVERIFIED",
         "reconciliation_id": f"RECON-SEPA-{timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
     }
 
@@ -581,7 +582,7 @@ def execute_sepa_transfer():
         gbcc_results.append(
             {
                 "target": target,
-                "status": "DELIVERED",
+                "status": "NOT_EVIDENCED",
                 "uetr_visible": True,
                 "timestamp": timestamp.isoformat(),
             }
@@ -604,7 +605,7 @@ def execute_sepa_transfer():
             {
                 "target": target,
                 "ack": "ACK_POSITIVE",
-                "uetr_alive": True,
+                "uetr_alive": False,
                 "ledger_commit": True,
                 "timestamp": timestamp.isoformat(),
             }
@@ -688,7 +689,7 @@ def execute_sepa_transfer():
         "sync_id": f"BALKC-SEPA-{timestamp.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
         "kore_id": TRANSACTION["kore_id"],
         "core_status": "NOT_POSTED",
-        "kore_status": "SYNCED",
+        "kore_status": "UNVERIFIED",
         "timestamp": timestamp.isoformat(),
     }
 
@@ -702,7 +703,7 @@ def execute_sepa_transfer():
     vault_sync = {
         "sync_id": f"VAULT-SEPA-{timestamp.strftime('%Y%m%d%H%M%S')}",
         "kore_id": TRANSACTION["kore_id"],
-        "status": "SYNCED",
+        "status": "UNVERIFIED",
         "visibility_propagated": True,
         "timestamp": timestamp.isoformat(),
     }

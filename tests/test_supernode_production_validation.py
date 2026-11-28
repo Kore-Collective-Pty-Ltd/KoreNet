@@ -113,8 +113,14 @@ class ProductionValidationTests(TestCase):
         self.assertIn("LIVE_HTTP", _node(report, "SN-CORE-KOREID")["registryDrift"])
 
     def test_unclaimed_host_answering_is_reported_as_drift(self):
-        live = pv.run_live_probes(REGISTRY, _fetcher(), NOW)
-        mirror = _node(pv.build_report(REGISTRY, live), "SN-AI-BENJII-MIRROR")
+        registry = copy.deepcopy(REGISTRY)
+        mirror_node = _node(registry, "SN-AI-BENJII-MIRROR")
+        mirror_node["status"] = "UNCLAIMED"
+        mirror_node["blockers"] = [
+            {"owner": "Engineering", "requirement": "Claim the host"}
+        ]
+        live = pv.run_live_probes(registry, _fetcher(), NOW)
+        mirror = _node(pv.build_report(registry, live), "SN-AI-BENJII-MIRROR")
         self.assertIn("UNCLAIMED", mirror["registryDrift"])
 
     def test_timeouts_fail_end_to_end(self):

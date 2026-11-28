@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 # W20-BOOL truthNote: unconditional compliance/notification claim
 # literals (beneficiary_notified/all_hubs_confirmed booleans,
 # aml_status/kyc_status claim strings) relabelled to fail-safe
@@ -488,17 +495,17 @@ class WellsFargoIronHorseResyncProcessor:
                 "settlement_confirmation": "UNCONFIRMED",
             },
             "compliance_approvals": {
-                "aml_screening": "PASSED",
-                "sanctions_check": "CLEARED",
-                "risk_assessment": "INTERNATIONAL",
-                "compliance_status": "VERIFIED",
+                "aml_screening": "UNVERIFIED",
+                "sanctions_check": "UNVERIFIED",
+                "risk_assessment": "UNVERIFIED",
+                "compliance_status": "UNVERIFIED",
                 "regulatory_framework": "FATF, FINCEN, OCC",
                 "kyc_status": "UNVERIFIED",
             },
             "lkip_authentication": {
                 "authentication_method": "LKIP (LICK)",
                 "signature_algorithm": "HMAC-SHA256",
-                "authentication_status": "VERIFIED",
+                "authentication_status": "UNVERIFIED",
                 "signature_timestamp": datetime.now(timezone.utc).isoformat(),
                 "authorized_by": "KoreNet LKIP Authentication Service",
             },
@@ -517,7 +524,7 @@ class WellsFargoIronHorseResyncProcessor:
             "confirmations": {
                 "payment_confirmation": "UNCONFIRMED",
                 "settlement_confirmation": "UNCONFIRMED_NOT_EVIDENCED",
-                "beneficiary_notification": "SENT",
+                "beneficiary_notification": "NOT_EVIDENCED",
                 "vault_reconciliation": "COMPLETED",
             },
             "assurance_anchors": {
@@ -633,7 +640,7 @@ def main():
         print("=" * 80)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "kip_report_file": kip_filename,
             "transaction_details": processor.transaction_details,
             "resync_result": resync_result,

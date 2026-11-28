@@ -950,7 +950,7 @@ def generate_jwt_token_manual() -> str:
         "jti": str(uuid.uuid4()),
     }
     payload = b64url_encode(json.dumps(payload_data).encode())
-    secret = JWT_SECRET or "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    secret = JWT_SECRET or os.environ["KORENET_JWT_SECRET"]
     key_bytes = secret.encode("utf-8")
     if len(key_bytes) not in [16, 24, 32]:
         key_bytes = hashlib.sha256(key_bytes).digest()

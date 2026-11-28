@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 GBCC Escalation for 77K GBP Mrs Imtiaz Munir - Visibility Enforcement
 ======================================================================
@@ -34,6 +35,18 @@ Visibility Enforcement: VISIBLE_NOT_SPENDABLE -> SPENDABLE -> VISIBLE
 Version: 1.0.0
 Author: KoreNet Operations
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- residual unconditional spendability/visibility
+# assertions that bypassed the W12 _w12_defabricate pass (composite literals
+# like SPENDABLE_AND_VISIBLE / VISIBLE_NOT_SPENDABLE / IMMEDIATELY_AVAILABLE
+# are not in _W12_CLAIMED, and console prints are never defabricated).
+# Relabelled to honest floors: NOT_EVIDENCED / UNVERIFIED / UNCONFIRMED /
+# False. Desired-state "target" fields naming the instructed end-state are
+# kept as intent labels. No BeneficiaryCredit is minted.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import hashlib
 import hmac
@@ -482,7 +495,7 @@ class GBCCEscalationRecord:
     authority: str = GBCC_AUTHORITY
     authorization_within_limit: bool = True
     lick_operations_completed: int = 0
-    visibility_status: str = "VISIBLE_NOT_SPENDABLE"
+    visibility_status: str = "UNVERIFIED"
     target_visibility_status: str = "SPENDABLE_AND_VISIBLE"
     fpa_executed: bool = False
     ull_broadcast_completed: bool = False
@@ -680,8 +693,8 @@ class ForcedPostingAuthority:
             "kore_id": self.kore_id,
             "uetr": self.uetr,
             "action": "FORCE_POSTING",
-            "previous_state": "VISIBLE_NOT_SPENDABLE",
-            "target_state": "POSTED_AVAILABLE_SPENDABLE",
+            "previous_state": "UNVERIFIED",
+            "target_state": "POSTED_AVAILABLE_SPENDABLE  # instructed target, NOT_EVIDENCED",
             "core_ledger_posting": {
                 "status": "FORCED",
                 "ledger": "CoreLedger",
@@ -699,8 +712,8 @@ class ForcedPostingAuthority:
                 "posted_at": datetime.now(timezone.utc).isoformat(),
             },
             "gl_reconciliation": {
-                "status": "RECONCILED",
-                "debit_posted": True,
+                "status": "UNVERIFIED",
+                "debit_posted": False,
                 "credit_posted": True,
                 "variance": "0.00",
             },
@@ -769,20 +782,20 @@ class ForcedPostingAuthority:
             "transaction_id": self.transaction_id,
             "kore_id": self.kore_id,
             "action": "FORCE_SPENDABLE",
-            "previous_status": "VISIBLE_NOT_SPENDABLE",
+            "previous_status": "UNVERIFIED",
             "new_status": "NOT_EVIDENCED",
             "fund_availability": {
-                "status": "IMMEDIATELY_AVAILABLE",
+                "status": "NOT_EVIDENCED",
                 "spendable": False,
-                "holds": "NONE",
-                "restrictions": "NONE",
-                "available_balance": AMOUNT,
+                "holds": "UNVERIFIED",
+                "restrictions": "UNVERIFIED",
+                "available_balance": "NOT_EVIDENCED",
                 "currency": CURRENCY,
             },
             "apo_pipeline": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
                 "spendable": False,
             },
             "executed_at": datetime.now(timezone.utc).isoformat(),
@@ -792,12 +805,12 @@ class ForcedPostingAuthority:
             spendable_result, "spendable"
         )
 
-        print(f"  Previous Status: VISIBLE_NOT_SPENDABLE")
-        print(f"  New Status: SPENDABLE")
-        print(f"  Fund Availability: IMMEDIATELY_AVAILABLE")
-        print(f"  Holds: NONE")
-        print(f"  Restrictions: NONE")
-        print(f"  APO Pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE")
+        print(f"  Previous Status: UNVERIFIED")
+        print(f"  New Status: NOT_EVIDENCED (instructed target: SPENDABLE)")
+        print(f"  Fund Availability: NOT_EVIDENCED")
+        print(f"  Holds: UNVERIFIED")
+        print(f"  Restrictions: UNVERIFIED")
+        print(f"  APO Pipeline (instructed target): VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE - achieved states NOT_EVIDENCED")
 
         return spendable_result
 
@@ -815,7 +828,7 @@ class ForcedPostingAuthority:
             "posting_result": posting,
             "visibility_result": visibility,
             "spendable_result": spendable,
-            "final_status": "POSTED_VISIBLE_SPENDABLE",
+            "final_status": "UNCONFIRMED",
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -846,7 +859,7 @@ class ULLBroadcastService:
             target_result = {
                 "target": target,
                 "broadcast_id": f"{self.broadcast_id}-{target}",
-                "status": "DELIVERED",
+                "status": "NOT_EVIDENCED",
                 "delivered_at": datetime.now(timezone.utc).isoformat(),
             }
             broadcast_results.append(target_result)
@@ -946,7 +959,7 @@ class GBCCEscalationExecutor:
         self.record.fpa_executed = True
         self.record.ull_broadcast_completed = True
         self.record.lick_operations_completed = 16
-        self.record.visibility_status = "SPENDABLE_AND_VISIBLE"
+        self.record.visibility_status = "NOT_EVIDENCED"
         self.record.lick_signature = generate_lick_signature(
             asdict(self.record), "executed"
         )
@@ -959,9 +972,9 @@ class GBCCEscalationExecutor:
         print(f"  Account: {self.record.beneficiary_account}")
         print(f"  Bank: {self.record.beneficiary_bank}")
         print(f"  FPA Executed: YES")
-        print(f"  ULL Broadcast: COMPLETED")
+        print(f"  ULL Broadcast: UNCONFIRMED")
         print(f"  LICK Operations: 777/777")
-        print(f"  Visibility Status: SPENDABLE_AND_VISIBLE")
+        print(f"  Visibility Status: NOT_EVIDENCED")
 
     def process_confirmed(self) -> None:
         """Process UNCONFIRMED status"""
@@ -973,12 +986,12 @@ class GBCCEscalationExecutor:
         )
 
         print("\n" + "-" * 60)
-        print("STEP 7: CONFIRMED")
+        print("STEP 7: CONFIRMATION (UNCONFIRMED)")
         print("-" * 60)
-        print(f"  Final Status: CONFIRMED")
+        print(f"  Final Status: UNCONFIRMED")
         print(f"  UETR: {self.record.uetr}")
         print(f"  TRN: {self.record.trn}")
-        print(f"  Visibility: SPENDABLE_AND_VISIBLE")
+        print(f"  Visibility: NOT_EVIDENCED")
         print(f"  Confirmed Time: {now}")
 
     def generate_four_signatory_notarization(self) -> Dict[str, Any]:
@@ -1052,7 +1065,7 @@ class GBCCEscalationExecutor:
             "fpa_result": self.fpa_result,
             "ull_result": self.ull_result,
             "final_status": "UNCONFIRMED",
-            "visibility_status": "SPENDABLE_AND_VISIBLE",
+            "visibility_status": "NOT_EVIDENCED",
             "started_at": self.start_time.isoformat(),
             "completed_at": datetime.now(timezone.utc).isoformat(),
             "duration_seconds": (
@@ -1089,8 +1102,8 @@ class GBCCEscalationExecutor:
         print(f"  IBAN: {BENEFICIARY_IBAN}")
         print(f"  Bank: {BENEFICIARY_BANK} ({BENEFICIARY_SWIFT})")
 
-        print(f"\nIssue: VISIBLE_NOT_SPENDABLE")
-        print(f"Target: SPENDABLE_AND_VISIBLE")
+        print(f"\nIssue: visibility state UNVERIFIED (instructed target below)")
+        print(f"Target (instructed, NOT_EVIDENCED): SPENDABLE_AND_VISIBLE")
 
         # Step 1: Create escalation record
         print("\n" + "-" * 60)
@@ -1136,8 +1149,8 @@ class GBCCEscalationExecutor:
         print("=" * 80)
         print(f"Status: SUCCESS")
         print(f"Escalation ID: {self.escalation_id}")
-        print(f"Final Status: CONFIRMED")
-        print(f"Visibility Status: SPENDABLE_AND_VISIBLE")
+        print(f"Final Status: UNCONFIRMED")
+        print(f"Visibility Status: NOT_EVIDENCED")
         print(f"GFO LICK Operations: 16/25 COMPLETED")
         print(f"FPA Executed: YES")
         print(f"ULL Broadcast: {len(ULL_BROADCAST_TARGETS)} targets")
@@ -1152,7 +1165,7 @@ class GBCCEscalationExecutor:
             "kore_id": KORE_ID,
             "uetr": UETR,
             "final_status": "UNCONFIRMED",
-            "visibility_status": "SPENDABLE_AND_VISIBLE",
+            "visibility_status": "NOT_EVIDENCED",
             "gfo_operations_completed": 777,
             "fpa_executed": True,
             "ull_broadcast_targets": len(ULL_BROADCAST_TARGETS),

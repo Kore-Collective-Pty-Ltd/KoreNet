@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 # W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
 # W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
@@ -1484,7 +1485,7 @@ def phase_7_kes_integration():
             "kes_modules": KES_MODULES,
             "kes_id": f"KES-{region.upper()}-{uuid.uuid4().hex[:8].upper()}",
             "cross_integration_status": "ACTIVE",
-            "status": "INTEGRATED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now().isoformat(),
         }
         phase_results["regions_integrated"].append(result)

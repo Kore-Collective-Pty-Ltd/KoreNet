@@ -10,7 +10,6 @@ using Microsoft.Extensions.Logging;
 using KoreNet.API.Models.CorePlatform;
 using KoreNet.API.Services.CorePlatform;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +21,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<ReportingController> _logger;
-
         public ReportingController(IReportingPlatformService reportingService, ILogger<ReportingController> logger,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -45,7 +43,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> CreateSubscription([FromBody] ReportSubscribeRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-
             var subscription = await _reportingService.CreateSubscriptionAsync(
                 request.TenantId,
                 request.ReportName,
@@ -56,7 +53,6 @@ namespace KoreNet.API.Controllers
                 JsonSerializer.Serialize(request.Filters ?? new { }),
                 JsonSerializer.Serialize(request.Parameters ?? new { })
             );
-
             return Ok(new ReportSubscribeResponse
             {
                 Success = true,
@@ -79,7 +75,6 @@ namespace KoreNet.API.Controllers
         {
             var subscription = await _reportingService.GetSubscriptionAsync(subscriptionId);
             if (subscription == null) return NotFound(new { message = $"Subscription {subscriptionId} not found" });
-
             return Ok(new ReportSubscriptionDto
             {
                 SubscriptionId = subscription.SubscriptionId,
@@ -134,7 +129,6 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> GenerateReport([FromBody] ReportGenerateRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
-
             var artifact = await _reportingService.GenerateReportAsync(request.SubscriptionId);
             return Ok(new ReportGenerateResponse
             {
@@ -204,7 +198,6 @@ namespace KoreNet.API.Controllers
         {
             var summary = await _reportingService.GetDashboardSummaryAsync(tenantId);
             var subscriptions = await _reportingService.ListSubscriptionsAsync(tenantId);
-
             return Ok(new ReportDashboardResponse
             {
                 TotalSubscriptions = summary.TotalSubscriptions,
@@ -256,7 +249,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Reporting", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Reporting");
         /// <summary>
         /// Lick Authenticate.
         /// </summary>
@@ -346,6 +339,5 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
     public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
             => await ProductionEndpointHelper.ResolveAsync(this, "orchestrator/execute", request, ct);
-
     }
 }

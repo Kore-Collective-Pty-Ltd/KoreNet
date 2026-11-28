@@ -1183,6 +1183,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1AchTransfer([FromBody] V1AchTransferRequest request)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("api/v1/transfers/ach");
         }
         /// <summary>
@@ -1193,6 +1194,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1SwiftTransfer([FromBody] V1AchTransferRequest request)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("api/v1/transfers/swift");
         }
         /// <summary>
@@ -1203,6 +1205,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SubmitV1FedwireTransfer([FromBody] V1AchTransferRequest request)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("api/v1/transfers/fedwire");
         }
 
@@ -1592,6 +1595,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("lick/authenticate")]
         public async Task<IActionResult> LickAuthenticate([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             var payload = System.Text.Json.JsonSerializer.Serialize(request ?? new { });
             var lickResult = await _lickService.GenerateLickSignatureAsync(payload, "V1UniversalRoutes-sovereign", ct);
             var keyRotation = await _lickService.RotateLickKeysAsync("V1UniversalRoutes", ct);
@@ -1619,6 +1623,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("uv/visibility")]
         public async Task<IActionResult> UvVisibility([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             var dashboard = await _visibilityService.GetSystemDashboardAsync(ct);
             return Ok(new
             {
@@ -1645,6 +1650,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("gfo/execute")]
         public async Task<IActionResult> GfoExecute([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("gfo/execute");
         }
         /// <summary>
@@ -1659,6 +1665,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("cross-integration/sync")]
         public async Task<IActionResult> CrossIntegrationSync([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("cross-integration/sync");
         }
         /// <summary>
@@ -1673,6 +1680,7 @@ namespace KoreNet.API.Controllers
         [HttpPost("orchestrator/execute")]
         public async Task<IActionResult> OrchestratorExecute([FromBody] object request, CancellationToken ct = default)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             return ProductionEndpointUnavailable("orchestrator/execute");
         }
         /// <summary>
@@ -1720,6 +1728,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SaTopologyHydrate([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildSouthAfricaTopologyContextAsync(cancellationToken);
@@ -1754,6 +1763,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> SaTopologySyncLedgers([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildSouthAfricaTopologyContextAsync(cancellationToken);
@@ -1896,6 +1906,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalHydrationCheck([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -1915,6 +1926,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalHydrationRepair([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -1948,6 +1960,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> EcosystemHydrate([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var saContext = await BuildSouthAfricaTopologyContextAsync(cancellationToken);
@@ -2010,6 +2023,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalMeshAlign([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2039,6 +2053,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalSync([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2068,6 +2083,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalAnalyze([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2099,6 +2115,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalFleetBind([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);
@@ -2129,6 +2146,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> TopologyGlobalOrchestrate([FromBody] object? request, CancellationToken cancellationToken)
         {
+            if (!ValidateLickAuth()) return LickUnauthorized();
             try
             {
                 var context = await BuildTopologyGlobalContextAsync(cancellationToken);

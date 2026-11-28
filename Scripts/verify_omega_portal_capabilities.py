@@ -1,4 +1,5 @@
 """Compare the served catalogue with the MQSGA registry and retain each measured probe."""
+
 import argparse
 import json
 import re
@@ -17,8 +18,10 @@ def fetch(base, path):
 
 def verify(base, registry):
     expected = [row["id"] for row in registry]
-    if len(expected) != 77 or len(set(expected)) != 77 or not all(
-        re.fullmatch(r"OMEGA[A-Z0-9-]+", key) for key in expected
+    if (
+        len(expected) != 77
+        or len(set(expected)) != 77
+        or not all(re.fullmatch(r"OMEGA[A-Z0-9-]+", key) for key in expected)
     ):
         raise ValueError("Expected 77 distinct Omega777 registry IDs")
     catalogue = fetch(base, "/omega/catalogue")
@@ -31,13 +34,21 @@ def verify(base, registry):
         try:
             probe = fetch(base, f"/omega/capabilities/{key}/probe")
             digest = probe.get("evidenceDigest")
-            passed = (probe.get("capabilityId") == key and probe.get("operational") is True
-                      and isinstance(digest, str) and bool(re.fullmatch(r"[a-fA-F0-9]{64}", digest)))
+            passed = (
+                probe.get("capabilityId") == key
+                and probe.get("operational") is True
+                and isinstance(digest, str)
+                and bool(re.fullmatch(r"[a-fA-F0-9]{64}", digest))
+            )
             probes.append({"id": key, "passed": passed, "evidenceDigest": digest})
         except (URLError, TimeoutError, ValueError, AttributeError) as exc:
             probes.append({"id": key, "passed": False, "error": str(exc)})
-    return {"catalogueMatches": catalogue_matches, "servedIds": served, "probes": probes,
-            "passed": catalogue_matches and all(probe["passed"] for probe in probes)}
+    return {
+        "catalogueMatches": catalogue_matches,
+        "servedIds": served,
+        "probes": probes,
+        "passed": catalogue_matches and all(probe["passed"] for probe in probes),
+    }
 
 
 if __name__ == "__main__":

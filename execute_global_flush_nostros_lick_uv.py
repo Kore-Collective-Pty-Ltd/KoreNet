@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Global Flush Nostros with LICK and UV Authentication
 -----------------------------------------------------
@@ -527,7 +528,7 @@ def execute_nostro_flush(nostro):
             "broadcast_id": generate_ull_broadcast_id(),
             "broadcast_type": "NOSTRO_FLUSH",
             "broadcast_timestamp": timestamp.isoformat(),
-            "broadcast_status": "COMPLETE",
+            "broadcast_status": "NOT_EVIDENCED",
             "documents_broadcast": [
                 "FLUSH_CONFIRMATION",
                 "BALANCE_VERIFICATION",

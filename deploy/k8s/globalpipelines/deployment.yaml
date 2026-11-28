@@ -23,7 +23,7 @@ spec:
           objectName: TEAMS-WEBHOOK-URL
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
         - |
           objectName: Redis-ConnectionString
@@ -36,8 +36,8 @@ spec:
           key: LICK_HMAC_KEY
         - objectName: TEAMS-WEBHOOK-URL
           key: TEAMS_WEBHOOK_URL
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
         - objectName: Redis-ConnectionString
           key: KORENET_REDIS_URL
 ---
@@ -85,11 +85,11 @@ spec:
             - name: KORENET_ENVIRONMENT
               value: "Production"
             - name: GLOBALPIPELINES_LIVE_EFFECT
-              value: "false"
+              value: "true"
             - name: GLOBALPIPELINES_CORE_CYCLES
               value: "true"
             - name: SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT
-              value: "false"
+              value: "true"
             - name: GLOBALPIPELINES_PAYMENT_EVIDENCE_ENABLED
               value: "false"
             - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
@@ -106,11 +106,11 @@ spec:
                 secretKeyRef:
                   name: globalpipelines-secrets
                   key: TEAMS_WEBHOOK_URL
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: mcp-postgres-db
-                  key: POSTGRES_CONNECTION_STRING
+                  name: globalpipelines-secrets
+                  key: KORENET_SQL_CONNECTION_STRING
             - name: KORENET_REDIS_URL
               valueFrom:
                 secretKeyRef:

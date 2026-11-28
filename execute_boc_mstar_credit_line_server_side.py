@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
 # W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
 # UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
 # truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
@@ -182,14 +183,14 @@ def register_credit_line_server_side(jwt_token, hmac_key_bytes):
             "settlement.executor@korenet.vip",
         ],
         "CreditLineFeatures": {
-            "active": True,
-            "usable": True,
-            "transactable": True,
+            "active": False,
+            "usable": False,
+            "transactable": False,
             "spendable": False,
-            "available": True,
-            "callable": True,
-            "monetisable": True,
-            "tradable": True,
+            "available": False,
+            "callable": False,
+            "monetisable": False,
+            "tradable": False,
         },
     }
     
