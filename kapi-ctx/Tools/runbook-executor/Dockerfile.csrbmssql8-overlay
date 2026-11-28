@@ -1,8 +1,0 @@
-# Thin overlay: ship the dialect-aware autonomy latch that missed the mssql7
-# staged-context sync. require_autonomy(..., dialect="mssql") is called by
-# Scripts/rb_csrb_paired_wallet_funding_001.py.
-FROM korenetsacr.azurecr.io/mcp/runbook-executor:v103.1.0-genesis-mssql7
-USER root
-COPY korenet_infrastructure/gates/autonomy_latch.py /app/korenet_infrastructure/gates/autonomy_latch.py
-RUN chown mcpuser:mcpgroup /app/korenet_infrastructure/gates/autonomy_latch.py 2>/dev/null || true
-USER mcpuser
