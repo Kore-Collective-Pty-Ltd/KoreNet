@@ -99,38 +99,15 @@ jobs:
           # enforced outright.
           pytest --collect-only -q
           # The ratchet quarantines the inherited failures and makes any new one
-                    # fatal. `--tb=no --disable-warnings` because the ratchet only needs test
-          # identities: with the current wave-fallout error volume, full traceback
-          # reprs exhaust the 7GB runner before the suite can finish (INTERNALERROR
-          # at ~30% / dead runner, no report). Exit status is appended because it distinguishes a run that
+          # fatal. Exit status is appended because it distinguishes a run that
           # finished with failures (1) from one killed by the timeout (124).
+          # The bounded invocation mirrors the canonical gate in ci.yml exactly:
+          # tests/helm/test_korenet_api_ci_failure_propagation.py pins the two
+          # workflows to the same command so failure propagation cannot diverge.
           set +e
-          # Sharded into two processes: tests/test_korenet_infrastructure.py alone
-          # holds 10,701 tests (~49% of the suite). In a single process its
-          # accumulated per-test state exhausts the 7GB runner before the suite
-          # can finish - every run since c7102c8a died mid-suite with no logs.
-          # Separate processes reset memory between shards; the ratchet consumes
-          # the concatenated -rfE summaries.
-          timeout -k 60 25m pytest -v -rfE --tb=no --disable-warnings -o faulthandler_timeout=300 \
-            tests/test_korenet_infrastructure.py > pytest-report-shard1.txt 2>&1
-          shard1_status=$?
-          timeout -k 60 25m pytest -v -rfE --tb=no --disable-warnings -o faulthandler_timeout=300 \
-            --ignore=tests/test_korenet_infrastructure.py > pytest-report-shard2.txt 2>&1
-          shard2_status=$?
+          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          pytest_status=$?
           set -e
-          cat pytest-report-shard1.txt pytest-report-shard2.txt > pytest-report.txt
-          # An incomplete shard (124/137/etc.) must dominate ordinary test
-          # failures: a truncated shard emits fewer FAILED lines and must never
-          # be reported as a completed pytest run.
-          if [ "$shard1_status" -ne 0 ] && [ "$shard1_status" -ne 1 ]; then
-            pytest_status=$shard1_status
-          elif [ "$shard2_status" -ne 0 ] && [ "$shard2_status" -ne 1 ]; then
-            pytest_status=$shard2_status
-          elif [ "$shard1_status" -ne 0 ] || [ "$shard2_status" -ne 0 ]; then
-            pytest_status=1
-          else
-            pytest_status=0
-          fi
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
           tail -n 40 pytest-report.txt
           python Scripts/check_test_ratchet.py tests/known-failures.txt --report pytest-report.txt
@@ -142,8 +119,6 @@ jobs:
           name: pytest-report-korenet-api-${{ github.run_attempt }}
           path: |
             pytest-report.txt
-            pytest-report-shard1.txt
-            pytest-report-shard2.txt
           retention-days: 7
 
   # ── Build & Push Container ──────────────────────────────────────

@@ -26,15 +26,11 @@ def test_ci_retains_timeout_and_ratchet_with_stall_diagnostics(workflow):
         step["run"]
         for job in workflow["jobs"].values()
         for step in job.get("steps", [])
-        if re.search(
-            r"timeout(?:\s+-k\s+\d+)?\s+\d+m\s+pytest", step.get("run", "")
-        )
+        if re.search(r"timeout \d+m pytest", step.get("run", ""))
     ]
     assert len(commands) == 1
     assert re.search(
-        r"timeout(?:\s+-k\s+\d+)?\s+\d+m\s+pytest(?:\s+-v)?\s+-rfE"
-        r"(?:\s+--tb=no\s+--disable-warnings)?\s+-o\s+faulthandler_timeout=300",
-        commands[0],
+        r"timeout \d+m pytest -rfE -o faulthandler_timeout=300", commands[0]
     )
     assert (
         "python Scripts/check_test_ratchet.py tests/known-failures.txt "
