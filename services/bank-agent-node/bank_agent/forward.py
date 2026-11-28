@@ -15,9 +15,9 @@ import json
 import logging
 import os
 import random
+import re
 import time
 import uuid
-from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
 import httpx
@@ -62,6 +62,155 @@ def _post_with_retry(url: str, body: bytes, headers: Dict[str, str]) -> "httpx.R
     raise last_exc  # type: ignore[misc]
 
 
+INSTRUCTION_ECHO_TRANSACTION_TYPE = "INSTRUCTION_ECHO"
+
+# Event/message types which describe the instruction mesh echo, not a bank
+# posting. Keep aligned with bank_agent.rtn._INSTRUCTION_TOKENS; duplicated
+# here so the evidence shape is decided at serialisation time even when the
+# RTN classifier is not imported.
+_INSTRUCTION_EVENT_TYPES = frozenset({
+    "INSTRUCTION",
+    "PAYMENT_INSTRUCTION",
+    "PACS008",
+    "PAIN001",
+    "DISPATCH",
+    "INSTRUCTION_DISPATCHED",
+})
+
+_SAFE_REF_COMPONENT = re.compile(r"^[A-Za-z0-9_.:-]+$")
+
+
+def _merged_event_fields(event: Dict[str, Any]) -> Dict[str, Any]:
+    """Flatten the envelope shapes this node accepts for identity extraction.
+
+    Precedence mirrors ``rtn.build_evidence_envelope``: raw first, then
+    canonical/entry, then the transport envelope itself. This is used only to
+    derive references/types; the untouched upstream payload remains authoritative.
+    """
+    merged: Dict[str, Any] = {}
+    raw = event.get("raw", event)
+    if isinstance(raw, dict):
+        merged.update(raw)
+    canonical = event.get("canonical")
+    if isinstance(canonical, dict):
+        merged.update(canonical)
+    entry = event.get("entry")
+    if isinstance(entry, dict):
+        merged.update(entry)
+    merged.update({
+        k: v for k, v in event.items()
+        if k not in ("raw", "canonical", "entry")
+    })
+    return merged
+
+
+def _first_text(fields: Dict[str, Any], *keys: str) -> str:
+    for key in keys:
+        value = fields.get(key)
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return ""
+
+
+def _event_type(fields: Dict[str, Any]) -> str:
+    return _first_text(
+        fields,
+        "eventType",
+        "messageType",
+        "message_type",
+        "type",
+        "documentType",
+        "msgType",
+    ).upper()
+
+
+def _stable_date(fields: Dict[str, Any]) -> str:
+    """Date component derived only from stable event content.
+
+    ``datetime.now()`` made a replay after midnight a different statement. A
+    reference must be stable for the life of the instruction, so undated events
+    use a constant rather than wall-clock time.
+    """
+    value = _first_text(
+        fields,
+        "valueDate",
+        "value_date",
+        "settlementDate",
+        "observedAt",
+        "createdAt",
+        "timestamp",
+    )
+    if len(value) >= 10 and value[4:5] == "-" and value[7:8] == "-":
+        return value[:10].replace("-", "")
+    digits = "".join(ch for ch in value[:8] if ch.isdigit())
+    return digits if len(digits) == 8 else "undated"
+
+
+def _reference_component(value: str, max_len: int) -> str:
+    """Safe, deterministic reference component with a collision-resistant
+    digest fallback. Short identifiers are carried verbatim; long or unsafe
+    identifiers use enough SHA-256 bits that distinct instructions cannot
+    reasonably collide inside the database's 128-character reference column.
+    """
+    text = str(value or "").strip()
+    if text and len(text) <= max_len and _SAFE_REF_COMPONENT.fullmatch(text):
+        return text
+    digest_len = min(32, max_len)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:digest_len]
+
+
+def _instruction_identity(event: Dict[str, Any], fields: Dict[str, Any]) -> str:
+    """Stable per-instruction/per-observation identity for the fallback reference.
+
+    Prefer the payment's own idempotency identifiers in priority order, then
+    bind the complete canonical event content with a digest suffix. Exact
+    replays therefore keep the same reference and remain idempotent; a changed
+    payload never reuses that reference with a different content hash, so the
+    ingestor's append-only conflict guard cannot wrongly reject it. Distinct
+    instructions remain separated by their own UETR/instruction identifier.
+    """
+    digest = hashlib.sha256(
+        json.dumps(event, separators=(",", ":"), sort_keys=True,
+                   default=str).encode("utf-8")
+    ).hexdigest()
+    for keys, namespace in (
+        (("uetr", "UETR"), "uetr"),
+        (("instructionId", "instruction_id", "instrId"), "instruction"),
+        (("endToEndId", "end_to_end_id", "e2e"), "endtoend"),
+        (("idempotencyKey", "idempotency_key"), "idempotency"),
+        (("bankTransactionId", "transactionId"), "banktx"),
+        (("providerReference", "bankReference", "reference"), "reference"),
+    ):
+        value = _first_text(fields, *keys)
+        if value:
+            if namespace == "uetr":
+                value = value.lower()
+            return f"{namespace}:{value}:{digest[:12]}"
+    return f"event:{digest[:32]}"
+
+
+def _fallback_statement_reference(
+    bank_key: str, event: Dict[str, Any], fields: Dict[str, Any]
+) -> str:
+    """Unique deterministic reference for one observed instruction/event.
+
+    The pre-fix reference was only ``bank-YYYYMMDD``; every instruction on the
+    same account/day therefore shared one key while carrying different content,
+    causing the ingestor's append-only conflict guard to reject all but the
+    first. This reference is stable for a replay but unique across instructions
+    and event classes, and is capped to fit ``nvarchar(128)``.
+    """
+    event_type = _event_type(fields) or "EVENT"
+    identity = _instruction_identity(event, fields)
+    parts = (
+        _reference_component(bank_key, 32),
+        _reference_component(_stable_date(fields), 8),
+        _reference_component(event_type, 24),
+        _reference_component(identity, 56),
+    )
+    return "-".join(parts)
+
+
 def build_statement_doc(
     bank_key: str, node_id: str, event: Dict[str, Any]
 ) -> Dict[str, Any]:
@@ -72,8 +221,11 @@ def build_statement_doc(
     # "entry" with accountId/endToEndId naming; canonicalize onto the same
     # keys the ingestor's statement doc expects.
     entry = event.get("entry") if isinstance(event.get("entry"), dict) else {}
+    fields = _merged_event_fields(event)
+    event_type = _event_type(fields)
+    instruction_echo = event_type in _INSTRUCTION_EVENT_TYPES
     direction = (
-        canonical.get("direction") or entry.get("direction") or "CREDIT"
+        canonical.get("direction") or entry.get("direction") or fields.get("direction") or "CREDIT"
     )
     amount = raw.get("amount") if isinstance(raw, dict) else None
     if amount is None:
@@ -83,6 +235,7 @@ def build_statement_doc(
         or (raw.get("account") if isinstance(raw, dict) else None)
         or entry.get("accountId")
         or entry.get("account")
+        or fields.get("account")
         or ""
     )
     reference = (
@@ -91,27 +244,37 @@ def build_statement_doc(
         or entry.get("endToEndId")
         or entry.get("uetr")
         or entry.get("bankTransactionId")
+        or fields.get("instructionId")
+        or fields.get("uetr")
+        or fields.get("endToEndId")
         or ""
     )
+    entry_doc: Dict[str, Any] = {
+        "amount": amount,
+        "valueDate": canonical.get("valueDate")
+        or entry.get("valueDate", ""),
+        "accountServicerReference": reference,
+        "narrative": entry.get("narrative") or reference or None,
+    }
+    if instruction_echo:
+        # An instruction echo is not a bank-booked movement. It must never be
+        # indistinguishable from beneficiary credit by CRDT/DBIT alone: carry a
+        # dedicated transaction type and no movement direction at all. The
+        # original event (including any intended direction) remains verbatim in
+        # upstreamPayload for provenance.
+        entry_doc["transactionType"] = INSTRUCTION_ECHO_TRANSACTION_TYPE
+    else:
+        entry_doc["creditDebit"] = "CRDT" if direction == "CREDIT" else "DBIT"
     return {
         "account": account,
         "statementReference": canonical.get("statementId")
         or canonical.get("statementReference")
         or entry.get("externalReference")
-        or f"{bank_key}-{datetime.now(timezone.utc):%Y%m%d}",
+        or _fallback_statement_reference(bank_key, event, fields),
         "bankName": bank_key,
         "nodeId": node_id,
         "currency": canonical.get("currency") or entry.get("currency", ""),
-        "entries": [
-            {
-                "amount": amount,
-                "creditDebit": "CRDT" if direction == "CREDIT" else "DBIT",
-                "valueDate": canonical.get("valueDate")
-                or entry.get("valueDate", ""),
-                "accountServicerReference": reference,
-                "narrative": entry.get("narrative") or reference or None,
-            }
-        ],
+        "entries": [entry_doc],
         "upstreamPayload": raw
         if isinstance(raw, str)
         else json.dumps(raw, separators=(",", ":"), sort_keys=True),
