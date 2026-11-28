@@ -132,7 +132,7 @@ public static class ServiceCollectionExtensions
 
     private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured, IConfiguration? configuration)
     {
-        services.TryAddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
+        services.TryAddSingleton<ITeamsCardNonceStore, SqlCardNonceStore>();
         if (configuration is not null && ApprovalNotificationSinkIsConfigured(configuration))
         {
             services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))

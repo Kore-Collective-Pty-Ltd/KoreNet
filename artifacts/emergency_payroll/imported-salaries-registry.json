@@ -468,12 +468,792 @@
         }
       ],
       "rosterPath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\emergency_payroll\\roster-new-employees.json"
+    },
+    {
+      "batchId": "IMP-20261128-7C8F1C1A",
+      "correlationId": "5f5e435e-63c6-4287-a509-9c7e7b4bd2f9",
+      "importedAt": "2026-11-28T08:08:00.146392+00:00",
+      "secondaryRun": [
+        {
+          "beneficiaryId": "EMP-753139",
+          "name": "Abigail C Bozeman",
+          "amount": 65500,
+          "currency": "USD",
+          "destinationAccountNumber": "7054564542",
+          "bic": "NFCUUS33XXX",
+          "email": "abigail@korenet.cloud",
+          "country": "US",
+          "department": "Operations",
+          "position": "Employee",
+          "rail": "Pacs008"
+        }
+      ],
+      "employeeCount": 84,
+      "employees": [
+        {
+          "beneficiaryId": "EMP-104385",
+          "destinationAccountHolder": "Phemelo Ntsimane",
+          "amount": 800100.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-110339",
+          "destinationAccountHolder": "Frederick Daniel Hawman",
+          "amount": 806000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-120067",
+          "destinationAccountHolder": "Mogau Mathe",
+          "amount": 48800.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-120321",
+          "destinationAccountHolder": "Laureen Zaaiman",
+          "amount": 1200000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-128298",
+          "destinationAccountHolder": "Abubakar Khan",
+          "amount": 789000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-135845",
+          "destinationAccountHolder": "Richard De Lange",
+          "amount": 320120.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-159347",
+          "destinationAccountHolder": "Nathan Mangold",
+          "amount": 15556.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-159585",
+          "destinationAccountHolder": "MP BESTER",
+          "amount": 812235.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-165531",
+          "destinationAccountHolder": "Joseph Coit",
+          "amount": 35000.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-167492",
+          "destinationAccountHolder": "Boniwe L Langeni",
+          "amount": 786000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-167835",
+          "destinationAccountHolder": "Tzaphah P P Mathe",
+          "amount": 801500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-178437",
+          "destinationAccountHolder": "Nasim Siddiqi",
+          "amount": 177000.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-196515",
+          "destinationAccountHolder": "Gustavo Villagran Lopez",
+          "amount": 49850.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-201495",
+          "destinationAccountHolder": "Malilegai Naidoo",
+          "amount": 830450.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-255248",
+          "destinationAccountHolder": "Ngoako Vincent Mohale",
+          "amount": 809000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-261152",
+          "destinationAccountHolder": "Maria M Joubert",
+          "amount": 420000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-266203",
+          "destinationAccountHolder": "Elizabeth Struwig",
+          "amount": 802000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-272299",
+          "destinationAccountHolder": "Roland Jolicoeur",
+          "amount": 15000.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-274248",
+          "destinationAccountHolder": "Miss Mc Sekele",
+          "amount": 501000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-288560",
+          "destinationAccountHolder": "Real Jolicoeur",
+          "amount": 11500.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-297096",
+          "destinationAccountHolder": "Jules Brisson",
+          "amount": 49999.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-297745",
+          "destinationAccountHolder": "Mazhar Iqbal",
+          "amount": 797500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-310620",
+          "destinationAccountHolder": "Tshepo Thapelo Lebogang Mapharisa",
+          "amount": 799800.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-315487",
+          "destinationAccountHolder": "BONGIWE C MBONGWE",
+          "amount": 802020.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-325172",
+          "destinationAccountHolder": "Tamika De Boer",
+          "amount": 325600.5,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-333718",
+          "destinationAccountHolder": "Tshepo Lebogang Mapharisa",
+          "amount": 805670.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-339481",
+          "destinationAccountHolder": "Teresa Buchner",
+          "amount": 802000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-342414",
+          "destinationAccountHolder": "Shavon Anderson",
+          "amount": 425000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-346154",
+          "destinationAccountHolder": "Lucia Mvelase",
+          "amount": 801500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-361176",
+          "destinationAccountHolder": "Lucia Mvelase",
+          "amount": 800099.99,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-367461",
+          "destinationAccountHolder": "Theresa Mendoza",
+          "amount": 45000.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-387890",
+          "destinationAccountHolder": "N.M Kamoto",
+          "amount": 803350.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-408189",
+          "destinationAccountHolder": "Khuthala Lorna Qwadikazi",
+          "amount": 795000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-422417",
+          "destinationAccountHolder": "Veneshree Naidoo",
+          "amount": 801200.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-445421",
+          "destinationAccountHolder": "Christopher Obinna Grandson Aloysius",
+          "amount": 800000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-451950",
+          "destinationAccountHolder": "SYLVESTER C JEWELL",
+          "amount": 823240.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-459452",
+          "destinationAccountHolder": "Bradley J. Ker-Fox",
+          "amount": 148000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-484554",
+          "destinationAccountHolder": "Nathaniel Kofi Kwei Smith",
+          "amount": 802350.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-489952",
+          "destinationAccountHolder": "Shaun Johannes",
+          "amount": 1200000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-496363",
+          "destinationAccountHolder": "Absalom J Adams",
+          "amount": 320000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-499416",
+          "destinationAccountHolder": "Ignatius Ling",
+          "amount": 320458.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-515044",
+          "destinationAccountHolder": "Adriaan Van Eeden",
+          "amount": 812200.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-518155",
+          "destinationAccountHolder": "Rian Van Der Walt",
+          "amount": 801500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-524811",
+          "destinationAccountHolder": "Ndwakulu Siobo",
+          "amount": 800100.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-563527",
+          "destinationAccountHolder": "W S Bozeman III",
+          "amount": 49999.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-572547",
+          "destinationAccountHolder": "Mohammed Muzami",
+          "amount": 802240.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-577877",
+          "destinationAccountHolder": "Otto Mulaga",
+          "amount": 784251.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-600813",
+          "destinationAccountHolder": "Deon Joubert",
+          "amount": 784250.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-605099",
+          "destinationAccountHolder": "Robert Timothy Singleton",
+          "amount": 49999.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-618936",
+          "destinationAccountHolder": "Steve Tshupo",
+          "amount": 801500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-622274",
+          "destinationAccountHolder": "Lerato Sharon Nyembe",
+          "amount": 789000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-623764",
+          "destinationAccountHolder": "Lebogo Matshaba",
+          "amount": 1077000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-631061",
+          "destinationAccountHolder": "Mija Coit",
+          "amount": 49850.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-642619",
+          "destinationAccountHolder": "Mosebjadi M M Mathe",
+          "amount": 801500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-645880",
+          "destinationAccountHolder": "Asinah Semelane",
+          "amount": 801500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-648425",
+          "destinationAccountHolder": "Jessica Moore",
+          "amount": 49850.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-667955",
+          "destinationAccountHolder": "Mzwandile Reginald Qwadikazi",
+          "amount": 800670.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-669744",
+          "destinationAccountHolder": "William Bozeman",
+          "amount": 49998.0,
+          "currency": "GBP",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-674149",
+          "destinationAccountHolder": "Cristina Dos Santos",
+          "amount": 806700.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-690582",
+          "destinationAccountHolder": "Hafezbibi Mahomed",
+          "amount": 797000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-715488",
+          "destinationAccountHolder": "Leigh-Ann Ker-Fox",
+          "amount": 148000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-752453",
+          "destinationAccountHolder": "Mark Pierre Du Plooy",
+          "amount": 852100.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-775859",
+          "destinationAccountHolder": "Mohammed Bodhania",
+          "amount": 798000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-786312",
+          "destinationAccountHolder": "Lungelwa Skade",
+          "amount": 800000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-826071",
+          "destinationAccountHolder": "Swinny Maudi Mogale",
+          "amount": 801240.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-854424",
+          "destinationAccountHolder": "Venotha Moodley",
+          "amount": 798000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-883679",
+          "destinationAccountHolder": "Guy Rene Vandal",
+          "amount": 149999.0,
+          "currency": "EUR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-885239",
+          "destinationAccountHolder": "Lawrence Moagi",
+          "amount": 1550000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-885824",
+          "destinationAccountHolder": "Abbey Witbooi",
+          "amount": 800000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-898345",
+          "destinationAccountHolder": "Kasaven Moodley",
+          "amount": 806400.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-921042",
+          "destinationAccountHolder": "Felicia Tsuene",
+          "amount": 799000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-922930",
+          "destinationAccountHolder": "Nthengiseni Netshivhumbe",
+          "amount": 800100.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-923811",
+          "destinationAccountHolder": "Sharon Mashinya",
+          "amount": 801500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-929401",
+          "destinationAccountHolder": "Brittny Anderson",
+          "amount": 30000.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-930764",
+          "destinationAccountHolder": "Asinah Semelane",
+          "amount": 800100.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-940133",
+          "destinationAccountHolder": "DS Mathe",
+          "amount": 801500.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-996445",
+          "destinationAccountHolder": "Emanuel Makokotlelae",
+          "amount": 789000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-996446",
+          "destinationAccountHolder": "Matthijs Tammes",
+          "amount": 312585.0,
+          "currency": "EUR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-996447",
+          "destinationAccountHolder": "Sydney M Dorane",
+          "amount": 800000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-996448",
+          "destinationAccountHolder": "Themba Eric Mthombeni",
+          "amount": 800000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-996449",
+          "destinationAccountHolder": "Bhavir Rana",
+          "amount": 800000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-996450",
+          "destinationAccountHolder": "Andre L Fourie",
+          "amount": 800000.0,
+          "currency": "ZAR",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "IMPORTED"
+        },
+        {
+          "beneficiaryId": "EMP-294392",
+          "destinationAccountHolder": "Tressia Ann Harman",
+          "amount": 30000.0,
+          "currency": "USD",
+          "country": "ZA",
+          "source": "probe",
+          "importStatus": "SECONDARY_PENDING"
+        },
+        {
+          "beneficiaryId": "EMP-753139",
+          "destinationAccountHolder": "Abigail C Bozeman",
+          "amount": 65500.0,
+          "currency": "USD",
+          "country": "US",
+          "source": "pending_secondary_config",
+          "importStatus": "SECONDARY_PENDING"
+        }
+      ],
+      "rosterPath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\emergency_payroll\\roster-new-employees.json"
     }
   ],
   "lastImport": {
-    "batchId": "IMP-20260620-6F6FAA02",
-    "correlationId": "iban-import-20260619",
-    "importedAt": "2026-06-20T01:04:06.268003+00:00",
+    "batchId": "IMP-20261128-7C8F1C1A",
+    "correlationId": "5f5e435e-63c6-4287-a509-9c7e7b4bd2f9",
+    "importedAt": "2026-11-28T08:08:00.146392+00:00",
     "secondaryRun": [
       {
         "beneficiaryId": "EMP-753139",
@@ -489,8 +1269,26 @@
         "rail": "Pacs008"
       }
     ],
-    "employeeCount": 19,
+    "employeeCount": 84,
     "employees": [
+      {
+        "beneficiaryId": "EMP-104385",
+        "destinationAccountHolder": "Phemelo Ntsimane",
+        "amount": 800100.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-110339",
+        "destinationAccountHolder": "Frederick Daniel Hawman",
+        "amount": 806000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
       {
         "beneficiaryId": "EMP-120067",
         "destinationAccountHolder": "Mogau Mathe",
@@ -499,6 +1297,42 @@
         "country": "ZA",
         "source": "probe",
         "importStatus": "SECONDARY_PENDING"
+      },
+      {
+        "beneficiaryId": "EMP-120321",
+        "destinationAccountHolder": "Laureen Zaaiman",
+        "amount": 1200000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-128298",
+        "destinationAccountHolder": "Abubakar Khan",
+        "amount": 789000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-135845",
+        "destinationAccountHolder": "Richard De Lange",
+        "amount": 320120.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-159347",
+        "destinationAccountHolder": "Nathan Mangold",
+        "amount": 15556.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
       },
       {
         "beneficiaryId": "EMP-159585",
@@ -510,6 +1344,24 @@
         "importStatus": "SECONDARY_PENDING"
       },
       {
+        "beneficiaryId": "EMP-165531",
+        "destinationAccountHolder": "Joseph Coit",
+        "amount": 35000.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-167492",
+        "destinationAccountHolder": "Boniwe L Langeni",
+        "amount": 786000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
         "beneficiaryId": "EMP-167835",
         "destinationAccountHolder": "Tzaphah P P Mathe",
         "amount": 801500.0,
@@ -519,13 +1371,184 @@
         "importStatus": "SECONDARY_PENDING"
       },
       {
+        "beneficiaryId": "EMP-178437",
+        "destinationAccountHolder": "Nasim Siddiqi",
+        "amount": 177000.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-196515",
+        "destinationAccountHolder": "Gustavo Villagran Lopez",
+        "amount": 49850.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-201495",
+        "destinationAccountHolder": "Malilegai Naidoo",
+        "amount": 830450.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-255248",
+        "destinationAccountHolder": "Ngoako Vincent Mohale",
+        "amount": 809000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-261152",
+        "destinationAccountHolder": "Maria M Joubert",
+        "amount": 420000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-266203",
+        "destinationAccountHolder": "Elizabeth Struwig",
+        "amount": 802000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-272299",
+        "destinationAccountHolder": "Roland Jolicoeur",
+        "amount": 15000.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-274248",
+        "destinationAccountHolder": "Miss Mc Sekele",
+        "amount": 501000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-288560",
+        "destinationAccountHolder": "Real Jolicoeur",
+        "amount": 11500.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-297096",
+        "destinationAccountHolder": "Jules Brisson",
+        "amount": 49999.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-297745",
+        "destinationAccountHolder": "Mazhar Iqbal",
+        "amount": 797500.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-310620",
+        "destinationAccountHolder": "Tshepo Thapelo Lebogang Mapharisa",
+        "amount": 799800.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
         "beneficiaryId": "EMP-315487",
-        "destinationAccountHolder": "BONGIWE BC MBONGWE",
+        "destinationAccountHolder": "BONGIWE C MBONGWE",
         "amount": 802020.0,
         "currency": "ZAR",
         "country": "ZA",
         "source": "probe",
         "importStatus": "SECONDARY_PENDING"
+      },
+      {
+        "beneficiaryId": "EMP-325172",
+        "destinationAccountHolder": "Tamika De Boer",
+        "amount": 325600.5,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-333718",
+        "destinationAccountHolder": "Tshepo Lebogang Mapharisa",
+        "amount": 805670.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-339481",
+        "destinationAccountHolder": "Teresa Buchner",
+        "amount": 802000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-342414",
+        "destinationAccountHolder": "Shavon Anderson",
+        "amount": 425000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-346154",
+        "destinationAccountHolder": "Lucia Mvelase",
+        "amount": 801500.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-361176",
+        "destinationAccountHolder": "Lucia Mvelase",
+        "amount": 800099.99,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-367461",
+        "destinationAccountHolder": "Theresa Mendoza",
+        "amount": 45000.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
       },
       {
         "beneficiaryId": "EMP-387890",
@@ -537,13 +1560,31 @@
         "importStatus": "SECONDARY_PENDING"
       },
       {
-        "beneficiaryId": "EMP-409804",
-        "destinationAccountHolder": "Sarah Puckett",
-        "amount": 49899.0,
-        "currency": "USD",
+        "beneficiaryId": "EMP-408189",
+        "destinationAccountHolder": "Khuthala Lorna Qwadikazi",
+        "amount": 795000.0,
+        "currency": "ZAR",
         "country": "ZA",
         "source": "probe",
-        "importStatus": "SECONDARY_PENDING"
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-422417",
+        "destinationAccountHolder": "Veneshree Naidoo",
+        "amount": 801200.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-445421",
+        "destinationAccountHolder": "Christopher Obinna Grandson Aloysius",
+        "amount": 800000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
       },
       {
         "beneficiaryId": "EMP-451950",
@@ -555,6 +1596,15 @@
         "importStatus": "SECONDARY_PENDING"
       },
       {
+        "beneficiaryId": "EMP-459452",
+        "destinationAccountHolder": "Bradley J. Ker-Fox",
+        "amount": 148000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
         "beneficiaryId": "EMP-484554",
         "destinationAccountHolder": "Nathaniel Kofi Kwei Smith",
         "amount": 802350.0,
@@ -562,6 +1612,33 @@
         "country": "ZA",
         "source": "probe",
         "importStatus": "SECONDARY_PENDING"
+      },
+      {
+        "beneficiaryId": "EMP-489952",
+        "destinationAccountHolder": "Shaun Johannes",
+        "amount": 1200000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-496363",
+        "destinationAccountHolder": "Absalom J Adams",
+        "amount": 320000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-499416",
+        "destinationAccountHolder": "Ignatius Ling",
+        "amount": 320458.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
       },
       {
         "beneficiaryId": "EMP-515044",
@@ -582,6 +1659,60 @@
         "importStatus": "SECONDARY_PENDING"
       },
       {
+        "beneficiaryId": "EMP-524811",
+        "destinationAccountHolder": "Ndwakulu Siobo",
+        "amount": 800100.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-563527",
+        "destinationAccountHolder": "W S Bozeman III",
+        "amount": 49999.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-572547",
+        "destinationAccountHolder": "Mohammed Muzami",
+        "amount": 802240.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-577877",
+        "destinationAccountHolder": "Otto Mulaga",
+        "amount": 784251.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-600813",
+        "destinationAccountHolder": "Deon Joubert",
+        "amount": 784250.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-605099",
+        "destinationAccountHolder": "Robert Timothy Singleton",
+        "amount": 49999.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
         "beneficiaryId": "EMP-618936",
         "destinationAccountHolder": "Steve Tshupo",
         "amount": 801500.0,
@@ -591,22 +1722,130 @@
         "importStatus": "SECONDARY_PENDING"
       },
       {
+        "beneficiaryId": "EMP-622274",
+        "destinationAccountHolder": "Lerato Sharon Nyembe",
+        "amount": 789000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-623764",
+        "destinationAccountHolder": "Lebogo Matshaba",
+        "amount": 1077000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-631061",
+        "destinationAccountHolder": "Mija Coit",
+        "amount": 49850.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
         "beneficiaryId": "EMP-642619",
         "destinationAccountHolder": "Mosebjadi M M Mathe",
         "amount": 801500.0,
-        "currency": "USD",
+        "currency": "ZAR",
         "country": "ZA",
         "source": "probe",
         "importStatus": "SECONDARY_PENDING"
       },
       {
+        "beneficiaryId": "EMP-645880",
+        "destinationAccountHolder": "Asinah Semelane",
+        "amount": 801500.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-648425",
+        "destinationAccountHolder": "Jessica Moore",
+        "amount": 49850.0,
+        "currency": "USD",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-667955",
+        "destinationAccountHolder": "Mzwandile Reginald Qwadikazi",
+        "amount": 800670.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
         "beneficiaryId": "EMP-669744",
-        "destinationAccountHolder": "W Bozeman",
-        "amount": 43624.0,
-        "currency": "EUR",
+        "destinationAccountHolder": "William Bozeman",
+        "amount": 49998.0,
+        "currency": "GBP",
         "country": "ZA",
         "source": "probe",
         "importStatus": "SECONDARY_PENDING"
+      },
+      {
+        "beneficiaryId": "EMP-674149",
+        "destinationAccountHolder": "Cristina Dos Santos",
+        "amount": 806700.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-690582",
+        "destinationAccountHolder": "Hafezbibi Mahomed",
+        "amount": 797000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-715488",
+        "destinationAccountHolder": "Leigh-Ann Ker-Fox",
+        "amount": 148000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-752453",
+        "destinationAccountHolder": "Mark Pierre Du Plooy",
+        "amount": 852100.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-775859",
+        "destinationAccountHolder": "Mohammed Bodhania",
+        "amount": 798000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-786312",
+        "destinationAccountHolder": "Lungelwa Skade",
+        "amount": 800000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
       },
       {
         "beneficiaryId": "EMP-826071",
@@ -616,6 +1855,69 @@
         "country": "ZA",
         "source": "probe",
         "importStatus": "SECONDARY_PENDING"
+      },
+      {
+        "beneficiaryId": "EMP-854424",
+        "destinationAccountHolder": "Venotha Moodley",
+        "amount": 798000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-883679",
+        "destinationAccountHolder": "Guy Rene Vandal",
+        "amount": 149999.0,
+        "currency": "EUR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-885239",
+        "destinationAccountHolder": "Lawrence Moagi",
+        "amount": 1550000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-885824",
+        "destinationAccountHolder": "Abbey Witbooi",
+        "amount": 800000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-898345",
+        "destinationAccountHolder": "Kasaven Moodley",
+        "amount": 806400.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-921042",
+        "destinationAccountHolder": "Felicia Tsuene",
+        "amount": 799000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-922930",
+        "destinationAccountHolder": "Nthengiseni Netshivhumbe",
+        "amount": 800100.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
       },
       {
         "beneficiaryId": "EMP-923811",
@@ -636,6 +1938,15 @@
         "importStatus": "SECONDARY_PENDING"
       },
       {
+        "beneficiaryId": "EMP-930764",
+        "destinationAccountHolder": "Asinah Semelane",
+        "amount": 800100.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
         "beneficiaryId": "EMP-940133",
         "destinationAccountHolder": "DS Mathe",
         "amount": 801500.0,
@@ -643,6 +1954,60 @@
         "country": "ZA",
         "source": "probe",
         "importStatus": "SECONDARY_PENDING"
+      },
+      {
+        "beneficiaryId": "EMP-996445",
+        "destinationAccountHolder": "Emanuel Makokotlelae",
+        "amount": 789000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-996446",
+        "destinationAccountHolder": "Matthijs Tammes",
+        "amount": 312585.0,
+        "currency": "EUR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-996447",
+        "destinationAccountHolder": "Sydney M Dorane",
+        "amount": 800000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-996448",
+        "destinationAccountHolder": "Themba Eric Mthombeni",
+        "amount": 800000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-996449",
+        "destinationAccountHolder": "Bhavir Rana",
+        "amount": 800000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
+      },
+      {
+        "beneficiaryId": "EMP-996450",
+        "destinationAccountHolder": "Andre L Fourie",
+        "amount": 800000.0,
+        "currency": "ZAR",
+        "country": "ZA",
+        "source": "probe",
+        "importStatus": "IMPORTED"
       },
       {
         "beneficiaryId": "EMP-294392",
@@ -660,10 +2025,10 @@
         "currency": "USD",
         "country": "US",
         "source": "pending_secondary_config",
-        "importStatus": "IMPORTED"
+        "importStatus": "SECONDARY_PENDING"
       }
     ],
     "rosterPath": "C:\\Code\\KoreNetFinal\\KoreNet\\artifacts\\emergency_payroll\\roster-new-employees.json"
   },
-  "totalImportedEmployees": 19
+  "totalImportedEmployees": 85
 }
