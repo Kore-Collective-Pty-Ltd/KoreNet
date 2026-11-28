@@ -478,7 +478,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "FNB Universal Payment Reconcilers",
         )
 
-        transaction_hash = hashlib.sha256(
+        integrity_digest = hashlib.sha256(
             json.dumps(
                 {
                     "kore_id": transaction_data.get("kore_id"),
@@ -497,7 +497,7 @@ class FNBUniversalSettlementIntegration(ComprehensiveTransactionSettlement):
             "status": "completed" if success else "failed",
             "reconciliation_id": f"RECON-FNB-{uuid.uuid4().hex[:8].upper()}",
             "hash_verification": {
-                "transaction_hash": transaction_hash,
+                "transaction_hash": integrity_digest,
                 "verification_status": "UNVERIFIED",
                 "hash_algorithm": "SHA256",
             },
