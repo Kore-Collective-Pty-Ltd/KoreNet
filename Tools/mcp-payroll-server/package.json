@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node index.mjs",
-    "test": "node --test core.test.mjs draft.test.mjs onboarding.test.mjs"
+    "test": "node --test core.test.mjs draft.test.mjs onboarding.test.mjs statutory.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.10.2",
