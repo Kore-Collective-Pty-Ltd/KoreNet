@@ -444,3 +444,17 @@ services/sentinel-omniview/**/obj
 !Infrastructure/migration-runner/**
 !Infrastructure/k8s/migrations/
 !Infrastructure/k8s/migrations/**
+
+# --- scratch/staged build-context copies + transient secrets artifacts (2026-11-28) ---
+kapi-ctx2
+kapi-ctx2/**
+_acr-ctx
+_acr-ctx/**
+_exec-buildctx
+_exec-buildctx/**
+.wave26-ctx
+.wave26-ctx/**
+
+# --- scratch/staged build-context copies + transient secrets artifacts (2026-11-28, clean) ---
+_all_secrets.json
+**/_all_secrets.json
