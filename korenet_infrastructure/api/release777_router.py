@@ -439,15 +439,26 @@ def _module_identity_matches(parsed: Mapping[str, Any], module: str) -> bool:
             "kcm1": {"kcm1frontend", "kcm1portal"},
         }.get(module, set())
     )
+    identity_keys = (
+        "module",
+        "modules",
+        "service",
+        "targetModule",
+        "targetService",
+        "deployment",
+        "statefulSet",
+        "container",
+    )
     fields: List[Any] = []
-    for key in ("module", "modules", "service", "targetModule", "targetService"):
-        if key in parsed:
+    for key in identity_keys:
+        if key in parsed and not isinstance(parsed.get(key), Mapping):
             fields.append(parsed.get(key))
-    subject = parsed.get("subject")
-    if isinstance(subject, Mapping):
-        for key in ("module", "modules", "service", "targetModule", "targetService"):
-            if key in subject:
-                fields.append(subject.get(key))
+    for nested_key in ("subject", "workload", "component"):
+        nested = parsed.get(nested_key)
+        if isinstance(nested, Mapping):
+            for key in identity_keys + ("name",):
+                if key in nested:
+                    fields.append(nested.get(key))
     return any(aliases & _evidence_scalar_tokens(value) for value in fields)
 
 
@@ -528,6 +539,80 @@ def _evidence_candidate_path(evidence: Any) -> Optional[str]:
         if value:
             return str(value)
     return None
+
+
+_EVIDENCE_DISCOVERY_DIRS = (
+    "deliverables",
+    "Receipts",
+    "receipts",
+    "docs/evidence",
+)
+_EVIDENCE_DISCOVERY_MAX_CANDIDATES = 25
+
+
+def _module_discovery_tokens(module: str) -> set[str]:
+    tokens = {_evidence_token(module)}
+    tokens.update(
+        _evidence_token(marker)
+        for marker in _MODULE_EVIDENCE_MARKERS.get(module, ())
+        if "." not in marker
+    )
+    tokens.discard("")
+    return tokens
+
+
+def _discover_evidence_index(modules: List[str]) -> Dict[str, List[str]]:
+    """Single bounded read-only walk collecting candidate files for all modules.
+
+    Discovery never creates PASS by itself: every discovered candidate still
+    goes through the same strict receipt validation. Path-token matches only
+    decide which files are worth validating. The `artifacts` build-output tree
+    is deliberately excluded; it is not a receipt store.
+    """
+    token_map = {module: _module_discovery_tokens(module) for module in modules}
+    index: Dict[str, List[Path]] = {module: [] for module in modules}
+    seen_dirs: set[str] = set()
+    for directory in _EVIDENCE_DISCOVERY_DIRS:
+        base = _REPO_ROOT / directory
+        if not base.is_dir():
+            continue
+        try:
+            resolved_key = str(base.resolve()).lower()
+        except OSError:
+            continue
+        if resolved_key in seen_dirs:
+            continue
+        seen_dirs.add(resolved_key)
+        try:
+            for path in base.rglob("*"):
+                if not path.is_file():
+                    continue
+                if path.suffix.lower() not in {".json", ".yaml", ".yml"}:
+                    continue
+                try:
+                    rel = str(path.relative_to(_REPO_ROOT))
+                except ValueError:
+                    continue
+                path_token = _evidence_token(rel)
+                for module, tokens in token_map.items():
+                    if any(token in path_token for token in tokens):
+                        index[module].append(path)
+        except OSError:
+            continue
+    results: Dict[str, List[str]] = {}
+    for module, paths in index.items():
+        try:
+            paths.sort(key=lambda item: item.stat().st_mtime, reverse=True)
+        except OSError:
+            pass
+        output: List[str] = []
+        for path in paths[:_EVIDENCE_DISCOVERY_MAX_CANDIDATES]:
+            try:
+                output.append(str(path.relative_to(_REPO_ROOT)).replace("\\", "/"))
+            except ValueError:
+                continue
+        results[module] = output
+    return results
 
 
 _POSITIVE_EVIDENCE_OUTCOMES = {
@@ -636,6 +721,7 @@ def _validate_module_evidence(
         "status": "HOLD",
         "evidenceReference": evidence,
         "reason": "evidence reference is not a verifiable repo-local receipt path",
+        "failureStage": "path",
     }
     if not relative:
         return base
@@ -675,14 +761,17 @@ def _validate_module_evidence(
     module_identified = module_in_text or (module_in_path and semantics_in_text)
     evidence_semantics = semantics_in_text or semantics_in_path
     if not module_identified:
+        base["failureStage"] = "identity"
         base["reason"] = "evidence receipt does not identify the selected module"
         return base
     if not evidence_semantics:
+        base["failureStage"] = "semantics"
         base["reason"] = "evidence file lacks receipt/evidence/verification semantics"
         return base
 
     suffix = relative_path.suffix.lower()
     if suffix not in {".json", ".yaml", ".yml"}:
+        base["failureStage"] = "structure"
         base["reason"] = (
             "evidence outcome is not machine-verifiable; use a JSON/YAML receipt with an explicit positive status or verdict"
         )
@@ -693,35 +782,42 @@ def _validate_module_evidence(
         else:
             parsed_evidence = yaml.safe_load(raw.decode("utf-8", errors="replace"))
     except Exception:
+        base["failureStage"] = "structure"
         base["reason"] = "evidence receipt could not be parsed as structured JSON/YAML"
         return base
     if not isinstance(parsed_evidence, Mapping):
+        base["failureStage"] = "structure"
         base["reason"] = (
             "evidence receipt must contain a structured object at the document root"
         )
         return base
     if not _module_identity_matches(parsed_evidence, module):
+        base["failureStage"] = "structuredIdentity"
         base["reason"] = (
             "evidence receipt lacks structured module identity matching the selected module"
         )
         return base
     if not _release777_scope_matches(parsed_evidence):
+        base["failureStage"] = "releaseScope"
         base["reason"] = (
             "evidence receipt is not explicitly scoped to Release 777 module readiness"
         )
         return base
     if not _environment_scope_matches(parsed_evidence, environment):
+        base["failureStage"] = "environment"
         base["reason"] = (
             f"evidence receipt does not explicitly target the {environment} environment"
         )
         return base
     nonproduction_reason = _nonproduction_mode_reason(parsed_evidence, path_text)
     if nonproduction_reason:
+        base["failureStage"] = "mode"
         base["reason"] = nonproduction_reason
         return base
 
     outcome_review = _structured_outcome_review(parsed_evidence)
     if not outcome_review["machineVerifiable"]:
+        base["failureStage"] = "outcome"
         base["reason"] = (
             "evidence receipt has no top-level machine-verifiable status/verdict/outcome"
         )
@@ -729,10 +825,12 @@ def _validate_module_evidence(
     if outcome_review["negative"]:
         negative = outcome_review.get("negativeOutcome") or {}
         detail = f" at {negative.get('path')}" if negative.get("path") else ""
+        base["failureStage"] = "outcome"
         base["reason"] = f"evidence receipt contains a negative/blocked outcome{detail}"
         base["outcomes"] = outcome_review["outcomes"]
         return base
     if not outcome_review["positive"]:
+        base["failureStage"] = "outcome"
         base["reason"] = (
             "evidence receipt does not carry an explicit positive top-level status/verdict/outcome"
         )
@@ -750,6 +848,19 @@ def _validate_module_evidence(
     }
 
 
+_EVIDENCE_FAILURE_STAGE_RANK = {
+    "path": 0,
+    "identity": 1,
+    "semantics": 1,
+    "structure": 2,
+    "structuredIdentity": 3,
+    "releaseScope": 4,
+    "environment": 5,
+    "mode": 6,
+    "outcome": 7,
+}
+
+
 def _module_gates(
     modules: List[str],
     evidence_references: Mapping[str, Any],
@@ -757,6 +868,16 @@ def _module_gates(
     environment: str = "production",
 ) -> List[Dict[str, Any]]:
     gates: List[Dict[str, Any]] = []
+    missing_modules = [
+        module
+        for module in modules
+        if not (
+            isinstance(evidence_references, Mapping) and evidence_references.get(module)
+        )
+    ]
+    discovery_index = (
+        _discover_evidence_index(missing_modules) if missing_modules else {}
+    )
     for module in modules:
         evidence = (
             evidence_references.get(module)
@@ -764,15 +885,56 @@ def _module_gates(
             else None
         )
         if not evidence:
-            status = "HOLD" if require_evidence else "NOT_EVALUATED"
-            gates.append(
-                {
-                    "module": module,
-                    "status": status,
-                    "evidenceReference": None,
-                    "reason": "no module-specific authoritative receipt/evidence reference supplied",
-                }
+            # Auto-load project context: look for candidate receipt files in the
+            # repository evidence locations. Discovery is fail-closed — every
+            # candidate still passes through strict receipt validation, and a
+            # discovered dry-run/blocked/unsigned file can never become PASS.
+            discovered = discovery_index.get(module) or []
+            if not discovered:
+                status = "HOLD" if require_evidence else "NOT_EVALUATED"
+                gates.append(
+                    {
+                        "module": module,
+                        "status": status,
+                        "evidenceReference": None,
+                        "autoDiscoveredCandidates": 0,
+                        "reason": "no module-specific authoritative receipt/evidence reference supplied or discovered",
+                    }
+                )
+                continue
+            validations = [
+                _validate_module_evidence(
+                    module, {"path": candidate}, environment=environment
+                )
+                for candidate in discovered
+            ]
+            passing = next(
+                (item for item in validations if item["status"] == "PASS"), None
             )
+            if passing is not None:
+                passing["module"] = module
+                passing["discoverySource"] = "repository-auto-load"
+                passing["autoDiscoveredCandidates"] = len(discovered)
+                gates.append(passing)
+                continue
+            # Report the candidate that progressed furthest through validation;
+            # identity mismatches mean the file is simply not this module's
+            # receipt, while a releaseScope/environment/outcome failure is the
+            # actionable gap for a receipt that does belong to the module.
+            best = max(
+                validations,
+                key=lambda item: _EVIDENCE_FAILURE_STAGE_RANK.get(
+                    item.get("failureStage") or "path", 0
+                ),
+            )
+            best["module"] = module
+            best["discoverySource"] = "repository-auto-load"
+            best["autoDiscoveredCandidates"] = len(discovered)
+            best["discoveredCandidatePaths"] = discovered
+            if not require_evidence and best["status"] == "HOLD":
+                best["status"] = "NOT_EVALUATED"
+                best["reason"] = "evidence validation disabled by caller"
+            gates.append(best)
             continue
         validation = _validate_module_evidence(
             module, evidence, environment=environment
@@ -961,12 +1123,26 @@ def _required_actions(
             + ", ".join(sorted(unregistered))
         )
     missing_modules = [
-        gate["module"] for gate in module_gates if gate.get("status") == "HOLD"
+        gate["module"]
+        for gate in module_gates
+        if gate.get("status") == "HOLD" and not gate.get("failureStage")
+    ]
+    insufficient_modules = [
+        gate["module"]
+        for gate in module_gates
+        if gate.get("status") == "HOLD" and gate.get("failureStage")
     ]
     if missing_modules:
         actions.append(
             "supply authoritative module receipts/evidence references for: "
             + ", ".join(sorted(missing_modules))
+        )
+    if insufficient_modules:
+        actions.append(
+            "produce current Release-777-scoped production readiness receipts "
+            "(repo-local JSON/YAML, structured module identity, explicit production "
+            "environment, positive machine-verifiable top-level outcome, no "
+            "dry-run/shadow scope) for: " + ", ".join(sorted(insufficient_modules))
         )
     if any(
         "placeholder" in reason.lower() or "oauth" in reason.lower()

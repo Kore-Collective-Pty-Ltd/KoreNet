@@ -3092,24 +3092,32 @@ app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstr
 // (sp_releaseapplock times out under contention; idle pooled sessions keep
 // the session-scoped lock). Tables already exist in production; the check is
 // pure overhead. Gate it: run only when explicitly enabled, default skip.
-if (string.Equals(Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"), "true", StringComparison.OrdinalIgnoreCase))
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
     await app.Services.EnsureLedgerFinalityDatabaseAsync();
+
+    // Apply Sentinel Escalation schema (SentinelCases / SentinelEscalationEvents /
+    // SentinelTimers) only in the same explicitly-enabled migration mode. This
+    // path uses EF migrations and therefore participates in the same
+    // __EFMigrationsLock applock convoy; it must not run on every replica startup.
+    try
+    {
+        await app.Services.ApplySentinelMigrationsAsync();
+    }
+    catch (Exception sentinelMigrationEx)
+    {
+        app.Logger.LogError(sentinelMigrationEx,
+            "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
+    }
 }
-// Apply Sentinel Escalation schema (SentinelCases / SentinelEscalationEvents /
-// SentinelTimers). The EF migrations were previously never invoked, so the
-// tables could be absent. Non-fatal on failure: the schema may already exist
-// without migration history (baseline CREATE would conflict), and the API must
-// not crash-loop over an already-working schema — Sentinel endpoints surface
-// any genuine gap at request time.
-try
+else
 {
-    await app.Services.ApplySentinelMigrationsAsync();
-}
-catch (Exception sentinelMigrationEx)
-{
-    app.Logger.LogError(sentinelMigrationEx,
-        "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 app.Use(async (context, next) =>
 {
