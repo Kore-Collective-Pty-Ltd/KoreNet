@@ -1,0 +1,203 @@
+runbookId: RB-CAPITEC-H2H-PAIN001-TEST-001
+title: Capitec H2H pain.001 Test Credit Transfer (ZAR 1,000) to Kore Collective
+version: "1.1.0"
+risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+corridor: capitec-domestic-zar
+tenant: capitec@korenet.cloud
+senderBic: CABLZAJJ
+
+registration:
+  registered: true
+  registrationStatus: PENDING_IMPLEMENTATION
+  implementationStatus: BLOCKED_PLACEHOLDER_CREDENTIALS_AND_NO_ENDPOINT
+  executable: false
+  verificationOnly: false
+  directExecutionSupported: false
+  blockedReason: >-
+    Two independent blockers, both requiring Capitec.
+    (1) CREDENTIALS ARE PLACEHOLDERS. Verified in koreconfigsa on 2026-08-05:
+    CAPITEC-CLIENT-ID, CAPITEC-CLIENT-SECRET, FNB-CLIENT-ID and FNB-CLIENT-SECRET are
+    all byte-identical. A client id cannot equal its own secret, let alone match another
+    bank's. CapitecApiCredentialResolver.EnsureOAuthConfigured rejects an id==secret pair.
+    (2) NO ENDPOINT. Capitec's H2H host is not published in this repository and is
+    deliberately not defaulted. EnsureBaseUrlConfigured fails closed until
+    CAPITEC-H2H-API-BASE-URL is supplied from Capitec's onboarding pack.
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CAPITEC-H2H-PAIN001-TEST-001"
+  signedApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_CAPITEC_H2H_PAIN001_TEST
+  disabledByDefault: false
+
+payment:
+  messageType: pain.001.001.09
+  messageName: CustomerCreditTransferInitiation
+  paymentMethod: TRF
+  serviceLevel: DOMESTIC_ZA
+  amount: "1000.00"
+  currency: ZAR
+  purpose: Rail proving transaction
+  chargeBearer: DEBT
+  requestedExecutionDate: SUPPLIED_AT_EXECUTION
+  debtor:
+    name: SUPPLIED_AT_EXECUTION
+    accountNumber: SUPPLIED_AT_EXECUTION
+    bic: CABLZAJJ
+    agent: Capitec Bank Limited
+  creditor:
+    name: Kore Collective
+    accountNumber: SUPPLIED_AT_EXECUTION
+    bic: SUPPLIED_AT_EXECUTION
+    agent: SUPPLIED_AT_EXECUTION
+  note: >-
+    A test payment is still a payment. ZAR 1,000 leaves the account exactly as any other
+    amount would, so this runbook carries the same gate as a production instruction.
+
+flow:
+  - step: 1
+    name: Initiate
+    direction: KORENET_TO_BANK
+    message: pain.001.001.09
+    produces: Bank-side receipt acknowledgement only.
+    note: A receipt acknowledgement is not acceptance and not settlement.
+  - step: 2
+    name: Status report
+    direction: BANK_TO_KORENET
+    message: pain.002.001.10
+    expectedStatuses: [ACCP, ACSP, ACSC, RJCT, PDNG]
+    note: Capitec's own status. Never synthesised. RJCT surfaces as a failure.
+  - step: 3
+    name: Credit confirmation
+    direction: BANK_TO_KORENET
+    message: camt.054.001.08 or MT910
+    capturedBy: inward-confirmation-ingestor
+    note: >-
+      Only this step evidences that Kore Collective's account was credited. Until it
+      arrives the payment is submitted, not settled.
+
+outputContract:
+  executionStatus: SUBMITTED_PENDING_BANK_STATUS
+  bankInstructionSent: true
+  paymentOrSettlementTriggered: true
+  movementExecuted: false
+  fundsCredited: false
+  note: >-
+    fundsCredited may only be set from a captured camt.054/MT910 via
+    require_verified_bank_acknowledgement. Never from our own submission result.
+
+adapter:
+  credentialResolver: KoreNet.API/Services/CapitecApiCredentialResolver.cs
+  submitService: PENDING_IMPLEMENTATION
+  messageType: pain.001.001.09
+  channel: CAPITEC_HOST_TO_HOST
+  baseUrl: PENDING_BANK_SUPPLIED_ENDPOINT
+  transport:
+    protocol: HTTPS
+    admissionMode: TRUSTED_TOPOLOGY_OR_CLIENT_CERTIFICATE
+    trustedTopologyKeys:
+      - CapitecApi:TrustedTopology
+      - KORENET_AP_NUMBER
+      - CapitecApi:TrustedTopologyReference
+  authentication:
+    mode: oauth2+api-key
+    grantType: client_credentials
+  note: >-
+    The credential resolver and its fail-closed guards exist and are tested. The submit
+    service is intentionally not written until Capitec supplies the endpoint contract.
+
+keyVaultAliases:
+  clientId: koreconfigsa/CAPITEC-H2H-CLIENT-ID
+  clientSecret: koreconfigsa/CAPITEC-H2H-CLIENT-SECRET
+  apiKey: koreconfigsa/CAPITEC-H2H-API-KEY
+  baseUrl: koreconfigsa/CAPITEC-H2H-API-BASE-URL
+  channelId: koreconfigsa/capitec-channel-id
+  transportCertificatePfx: koreconfigsa/CAPITEC-TRANSPORT-CERT-PFX
+
+credentialReadiness:
+  checkedAtUtc: "2026-08-05"
+  railUsed: H2H
+  present:
+    - koreconfigsa/capitec-channel-id
+  placeholderRejected:
+    - koreconfigsa/CAPITEC-CLIENT-ID
+    - koreconfigsa/CAPITEC-CLIENT-SECRET
+  missing:
+    - koreconfigsa/CAPITEC-H2H-CLIENT-ID
+    - koreconfigsa/CAPITEC-H2H-CLIENT-SECRET
+    - koreconfigsa/CAPITEC-H2H-API-KEY
+    - koreconfigsa/CAPITEC-H2H-API-BASE-URL
+  requiredFromBank:
+    - OAuth client id and client secret issued by Capitec
+    - H2H API base URL and the pain.001 submission path
+    - Confirmation of allowlisted egress, or a bank-issued transport certificate
+
+egressIdentity:
+  note: What Capitec must allowlist for outbound calls; measured on 2026-08-05.
+  outboundIps:
+    - 48.216.145.180
+    - 48.216.137.226
+    - 13.92.69.153
+    - 135.237.67.215
+    - 4.156.232.176
+    - 128.203.68.11
+  inboundIp: 172.191.98.135
+  inboundNote: Where Capitec sends pain.002 and camt.054 callbacks.
+
+requiredParams:
+  - tenant
+  - uetr
+  - endToEndId
+  - messageId
+  - amount
+  - currency
+  - requestedExecutionDate
+  - debtorAccount
+  - creditorAccount
+  - pain001Xml
+  - pain001Sha256
+  - executionIntentObject
+
+validation:
+  - Amount must equal 1000.00 ZAR exactly; parsed as an exact decimal, never a float.
+  - pain001Sha256 must match the submitted body byte-for-byte.
+  - Reject if client id equals client secret.
+
+idempotency:
+  header: X-Idempotency-Key
+  value: uetr
+  retries: 0
+  note: >-
+    A timeout or 5xx is UNKNOWN, not failed. Resolve by querying bank status, never by
+    resubmitting; a duplicated test payment is still a duplicated payment.
+
+prohibited:
+  - Defaulting or guessing the Capitec endpoint.
+  - Using the placeholder credential pair.
+  - Synthesising a pain.002, camt.054 or any bank reference.
+  - Marking funds credited from anything other than a captured bank confirmation.
+  - Setting executable:true before issued credentials and a bank-supplied endpoint exist.
+
+authorityBoundary: >-
+  Tier-2 bank instruction. No agent may supply the confirmation phrase, create or sign the
+  approval envelope, arm PNR, clear the kill switch, provision bank credentials, or enable
+  this runbook. Authorised human operators only. The test amount does not lower the gate.
+
+limitations:
+  - executor wiring required for live execution
