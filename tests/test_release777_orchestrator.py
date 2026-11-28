@@ -940,3 +940,35 @@ def test_release777_real_artifacts_are_loadable_but_not_approval_evidence():
     assert openapi["openapi"] == "3.0.3"
     assert "/api/korenet/orchestrator/release777/invoke" in openapi["paths"]
     assert "/api/korenet/orchestrator/release777/status" in openapi["paths"]
+
+
+def test_release777_receipt_schema_example_validates_against_evidence_gate(
+    tmp_path, monkeypatch
+):
+    schema_path = Path("config/releases/777/777_MODULE_READINESS_RECEIPT_SCHEMA.json")
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+
+    # Schema-required fields cover the validator's hard requirements.
+    for field in ("receiptType", "releaseClass", "module", "environment"):
+        assert field in schema["required"]
+    # At least one machine-verifiable outcome key must be present.
+    outcome_alts = {alt["required"][0] for alt in schema["anyOf"]}
+    assert outcome_alts >= {"status", "verdict", "result", "outcome"}
+    # Dry-run / shadow / simulation modes are schema-excluded.
+    excluded_patterns = json.dumps(schema["not"]).lower()
+    for mode in ("dry[_-]?run", "shadow", "simulation", "test"):
+        assert mode in excluded_patterns
+
+    # The schema's canonical example must validate PASS through the real gate.
+    _write_artifacts(tmp_path)
+    monkeypatch.setattr(release777, "_REPO_ROOT", tmp_path)
+    example = schema["examples"][0]
+    receipt = tmp_path / "receipts" / "crm-release777-receipt.json"
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    receipt.write_text(json.dumps(example), encoding="utf-8")
+    verdict = release777._validate_module_evidence(
+        "crm",
+        {"path": "receipts/crm-release777-receipt.json"},
+        environment="production",
+    )
+    assert verdict["status"] == "PASS"
