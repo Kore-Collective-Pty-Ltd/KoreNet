@@ -63,7 +63,7 @@ namespace KoreNet.API.Controllers
                 try
                 {
                     postedCount = await CountAsync(conn,
-                        "SELECT COUNT(*) FROM fabric.settlement_transactions WHERE gl_posted = 1", ct);
+                        "SELECT COUNT(*) FROM fabric.settlement_transactions WHERE gl_posted <> 0", ct);
                     settledCount = await CountAsync(conn,
                         "SELECT COUNT(*) FROM fabric.settlement_transactions WHERE settled_at IS NOT NULL", ct);
                     syncedCount = await CountAsync(conn,
