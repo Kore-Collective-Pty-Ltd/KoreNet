@@ -1,17 +1,17 @@
 # mcp-entra-edge
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-28T18:08:33.558861+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06741 |
+| Module ID | KORE-MOD-06743 |
 | Kind | service-app |
 | Category | edge |
 | Family | unclassified |
 | Path | `services/mcp-entra-edge` |
-| Files / size | 6 / 26746 B |
+| Files / size | 6 / 27283 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `services/mcp-entra-edge`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06741` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06743` for the full
 evidence map backing every truth state above.
