@@ -133,5 +133,5 @@ def test_live_success_verifies_readiness() -> None:
     ):
         result = MODULE.execute_repair(MODULE.load_parameters())
 
-    assert result["status"] == "COMPLETED_LOCAL"
+    assert result["status"] == "COMPLETED"
     assert readiness_calls == 1

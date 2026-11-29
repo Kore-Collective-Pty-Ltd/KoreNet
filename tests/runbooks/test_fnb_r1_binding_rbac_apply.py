@@ -126,7 +126,7 @@ def fake_cluster(existing=None, broad=False):
 def test_install_and_repeat_are_exact_scope():
     run, _, writes = fake_cluster()
     result = module.apply_grant(ROOT, documents(), run)
-    assert result["status"] == "COMPLETED_LOCAL"
+    assert result["status"] == "COMPLETED"
     assert writes == ["Role", "RoleBinding"]
     assert result["permissions"] == {
         "getBinding": True,

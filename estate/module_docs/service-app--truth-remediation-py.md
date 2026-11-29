@@ -1,12 +1,12 @@
 # truth_remediation.py
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-28T18:08:33.558861+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06783 |
+| Module ID | KORE-MOD-06785 |
 | Kind | service-app |
 | Category | platform |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `services/truth_remediation.py`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06783` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06785` for the full
 evidence map backing every truth state above.

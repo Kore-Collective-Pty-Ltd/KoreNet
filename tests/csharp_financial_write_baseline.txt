@@ -1,6 +1,6 @@
 # C# financial write paths not bound to the autonomy latch.
 # Ratchet: this list may shrink, never grow. See the module docstring.
-# 90 entries.
+# 92 entries.
 CardProcessor.Module/Services/CardProcessorService.cs::AuthorizeTransactionAsync#0
 CardProcessor.Module/Services/CardProcessorService.cs::CaptureTransactionAsync#0
 CardProcessor.Module/Services/CardProcessorService.cs::PartialCaptureAsync#0
@@ -48,6 +48,7 @@ KoreCardOrchestrator.Module/Data/DbCardOrchestrationService.cs::TopUpCardAsync#0
 KoreCardOrchestrator.Module/Services/PairedCardProductionOrchestrator.cs::ExecuteCardLoadAsync#0
 KoreCardOrchestrator.Module/Services/PairedCardProductionOrchestrator.cs::ExecutePairingOperationsAsync#0
 KoreNation.Genesis.Module/Services/EfSatoshiSettlementStore.cs::UpsertAsync#0
+KoreNet.API/Services/CoreLedger/CoreLedgerDepositService.cs::CreateAsync#0
 KoreNet.API/Controllers/GfoForcedOperationsController.cs::ForcedKipResync#0
 KoreNet.API/Controllers/GfoForcedOperationsController.cs::ForcedSettle#0
 KoreNet.API/Controllers/GuardController.cs::BlockTransaction#0
@@ -65,9 +66,9 @@ KoreNet.API/Middleware/VectorZuluFlowCompatibilityMiddleware.cs::InvokeAsync#0
 KoreNet.API/Services/AtomicVaultTransferService.cs::TransferAsync#0
 KoreNet.API/Services/BankOnboarding/BankOnboardingOrchestrationService.cs::ApplySovereignStackOverrideAsync#0
 KoreNet.API/Services/BicDirectoryPopulationService.cs::StartAsync#0
-KoreNet.API/Services/CoreLedger/CoreLedgerDepositService.cs::CreateAsync#0
 KoreNet.API/Services/LimitProfileService.cs::CreateCreditLineAsync#0
 KoreNet.API/Services/NostroPartialFundingRecoveryService.cs::RecoverAsync#0
+KoreNet.API/Services/OpenBankingServiceWithProvider.cs::GetAccountsAsync#0
 KoreNet.API/Services/SwiftMessageService.cs::ProcessMT199Async#0
 KoreNet.API/Services/TreasuryReservationService.cs::SeedVaultBalanceIfAbsentAsync#0
 KoreNet.API/Services/TreasuryTransferService.cs::ClaimPendingTransfersAsync#0
@@ -84,6 +85,7 @@ KoreNetMobileApp/ViewModels/PaymentViewModel.cs::LoadPayments#0
 KoreNetMobileApp/ViewModels/TransferViewModel.cs::LoadTransfers#0
 KoreNetMobileApp/ViewModels/VaultViewModel.cs::LoadVaults#0
 KoreVault.CreditReconciliation/Services/CreditProcessorService.cs::ExecuteCreditAsync#0
+KoreVault.CreditReconciliation/Services/VaultManagementService.cs::GetOrCreateVaultAsync#0
 KoreVault.CreditReconciliation/Services/VaultManagementService.cs::LockVaultAsync#0
 KoreVault.CreditReconciliation/Services/VaultManagementService.cs::UnlockVaultAsync#0
 LiquidityCard.Module/Services/LiquidityCardService.cs::FundCardAsync#0

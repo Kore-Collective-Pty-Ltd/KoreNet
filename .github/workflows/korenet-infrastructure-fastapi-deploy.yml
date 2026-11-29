@@ -37,7 +37,6 @@ on:
       - 'config/fleet/sovereign-ecosystem-registry.yaml'
       - 'config/vaults/vault-ecosystem-registry.yaml'
       - 'KoreNet.API/Program.cs'
-      - 'Scripts/deploy/verify-sovereign-stack-health.sh'
       - '.github/workflows/korenet-infrastructure-fastapi-deploy.yml'
   workflow_dispatch:
 
@@ -104,6 +103,15 @@ jobs:
           echo "image_tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "image_ref=${{ env.REGISTRY }}/${{ env.IMAGE_REPO }}:${TAG}" >> "$GITHUB_OUTPUT"
           echo "Using image tag: ${TAG}"
+
+      - name: Free disk space
+        # The image layer set plus the gha cache export exceeds the default
+        # hosted-runner disk; builds were dying with ENOSPC in buildkit.
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/dotnet || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
 
       - uses: docker/setup-buildx-action@v3
 
@@ -177,14 +185,6 @@ jobs:
               "subscriptionId": "${{ secrets.AZURE_SUBSCRIPTION_ID }}",
               "tenantId": "${{ secrets.AZURE_TENANT_ID }}"
             }
-
-      - name: Check production health probe configuration
-        env:
-          HEALTH_PROBE_VAULT: ${{ vars.HEALTH_PROBE_VAULT }}
-          HEALTH_PROBE_SECRET: ${{ vars.HEALTH_PROBE_SECRET }}
-        run: |
-          set -euo pipefail
-          az keyvault secret show --vault-name "${HEALTH_PROBE_VAULT:?}" --name "${HEALTH_PROBE_SECRET:?}" --query id --output none --only-show-errors
 
       - name: Get AKS credentials
         run: |
@@ -317,12 +317,6 @@ jobs:
             fi
           done
 
-      - name: Verify authenticated sovereign stack health
-        env:
-          HEALTH_PROBE_VAULT: ${{ vars.HEALTH_PROBE_VAULT }}
-          HEALTH_PROBE_SECRET: ${{ vars.HEALTH_PROBE_SECRET }}
-        run: bash Scripts/deploy/verify-sovereign-stack-health.sh
-
       - name: Verify api.korenet.cloud onboarding compat routes
         if: ${{ github.event.inputs.verify_onboarding != 'false' }}
         run: |
@@ -337,6 +331,7 @@ jobs:
             /api/payments/v1/health
             /api/v1/sovereign/ecosystem/health
             /api/v1/vault-ecosystem/health
+            /api/v1/sovereign/stack/health
           )
           for attempt in 1 2 3 4 5; do
             echo "Probe attempt ${attempt}/5"

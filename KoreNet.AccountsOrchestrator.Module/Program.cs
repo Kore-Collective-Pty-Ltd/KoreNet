@@ -1,4 +1,5 @@
 using System.CommandLine;
+using Fabric.Data;
 using KoreNet.AccountsOrchestrator.Module.CLI;
 using KoreNet.AccountsOrchestrator.Module.Connectors;
 using KoreNet.AccountsOrchestrator.Module.Data;
@@ -12,7 +13,6 @@ using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options =>
@@ -39,31 +39,15 @@ builder.Services.Configure<LiquidityPoolsPolicy>(builder.Configuration.GetSectio
 builder.Services.Configure<BroadcastConfig>(builder.Configuration.GetSection("Broadcast"));
 builder.Services.Configure<KoreChainAnchorConfig>(builder.Configuration.GetSection("KoreChainAnchor"));
 
-// Database configuration - uses Azure SQL for persistent bank case storage
-var connectionString = builder.Configuration.GetConnectionString("AccountsOrchestratorDb") 
-    ?? builder.Configuration["Database:ConnectionString"]
-    ?? Environment.GetEnvironmentVariable("ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING");
+// Persistence — all data access via the shared Fabric data layer (SQL Server).
+// AddFabricData resolves ConnectionStrings:FabricDb (or FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
+builder.Services.AddFabricData(builder.Configuration);
 
-if (!string.IsNullOrEmpty(connectionString))
-{
-    builder.Services.AddDbContext<AccountsOrchestratorDbContext>(options =>
-        options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorNumbersToAdd: null);
-        }));
-    
-    // Use database-backed repository for persistent storage
-    builder.Services.AddScoped<IBankCaseRepository, DbBankCaseRepository>();
-    builder.Logging.AddConsole().SetMinimumLevel(LogLevel.Information);
-    Console.WriteLine("Using PostgreSQL database backend for bank case storage");
-}
-else
-{
-    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
-}
+// Use database-backed repository for persistent storage
+builder.Services.AddScoped<IBankCaseRepository, DbBankCaseRepository>();
+builder.Logging.AddConsole().SetMinimumLevel(LogLevel.Information);
+Console.WriteLine("Using Fabric SQL Server database backend for bank case storage");
 
 builder.Services.AddSingleton<IParallelWorkerPool, ParallelWorkerPool>();
 
@@ -113,35 +97,33 @@ builder.Services.AddScoped<IAccountsOrchestrator, AccountsOrchestrator>();
 
 var app = builder.Build();
 
-// Apply pending migrations on startup (if database is configured)
-if (!string.IsNullOrEmpty(connectionString))
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
     try
     {
         using var scope = app.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<AccountsOrchestratorDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
         await dbContext.Database.MigrateAsync();
-        var startupLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("AccountsOrchestrator.Startup");
-        startupLogger.LogInformation("AccountsOrchestrator database migrations applied successfully");
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
     }
-    catch (Exception ex)
+    catch (Exception migrationEx)
     {
-        var startupLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("AccountsOrchestrator.Startup");
-        startupLogger.LogWarning(ex, "Error applying database migrations - attempting to ensure database is created");
-        
-        // Fallback: try to create the database if migrations fail
-        try
-        {
-            using var scope = app.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<AccountsOrchestratorDbContext>();
-            await dbContext.Database.EnsureCreatedAsync();
-            startupLogger.LogInformation("AccountsOrchestrator database created successfully");
-        }
-        catch (Exception createEx)
-        {
-            startupLogger.LogError(createEx, "Failed to create database - bank cases will not be persisted");
-        }
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
     }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 app.MapHealthChecks("/health");

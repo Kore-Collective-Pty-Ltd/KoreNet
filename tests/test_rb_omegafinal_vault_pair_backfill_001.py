@@ -382,14 +382,7 @@ def test_mirror_connect_normalises_ado_encrypt(env, monkeypatch):
         captured["connstr"] = connstr
         return _Conn()
 
-    fake_pyodbc = type(
-        "pyodbc",
-        (),
-        {
-            "connect": staticmethod(_fake_connect),
-            "drivers": staticmethod(lambda: ["ODBC Driver 18 for SQL Server"]),
-        },
-    )
+    fake_pyodbc = type("pyodbc", (), {"connect": staticmethod(_fake_connect)})
     monkeypatch.setitem(sys.modules, "pyodbc", fake_pyodbc)
     monkeypatch.setattr(rb, "_sql_env", lambda: _sql_env_mod)
 
