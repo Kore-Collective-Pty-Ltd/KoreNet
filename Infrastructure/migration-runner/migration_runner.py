@@ -137,19 +137,9 @@ EF_PROJECTS = [
         "context": "FabricDbContext",
     },
     {
-        "id": "efcore-cardorchestratordbcontext",
-        "rel_path": "KoreCardOrchestrator.Module/KoreCardOrchestrator.Module.csproj",
-        "context": "CardOrchestratorDbContext",
-    },
-    {
         "id": "efcore-korenetdbcontext",
         "rel_path": "KoreNet.API/KoreNet.API.csproj",
         "context": "KoreNetDbContext",
-    },
-    {
-        "id": "efcore-accountsorchestratordbcontext",
-        "rel_path": "KoreNet.AccountsOrchestrator.Module/KoreNet.AccountsOrchestrator.Module.csproj",
-        "context": "AccountsOrchestratorDbContext",
     },
     {
         "id": "efcore-ledgerdbcontext",
@@ -162,24 +152,9 @@ EF_PROJECTS = [
         "context": "SAPaymentVisibilityDbContext",
     },
     {
-        "id": "efcore-sovereigndbcontext",
-        "rel_path": "KoreNet.Sovereign.Core/KoreNet.Sovereign.Core.csproj",
-        "context": "SovereignDbContext",
-    },
-    {
         "id": "efcore-reconciledbcontext",
         "rel_path": "KoreReconcile.Data/KoreReconcile.Data.csproj",
         "context": "ReconcileDbContext",
-    },
-    {
-        "id": "efcore-creditreconciliationdbcontext",
-        "rel_path": "KoreVault.CreditReconciliation/KoreVault.CreditReconciliation.csproj",
-        "context": "CreditReconciliationDbContext",
-    },
-    {
-        "id": "efcore-mlganomalyhuntdbcontext",
-        "rel_path": "MLG.AnomalyHunt.Module/MLG.AnomalyHunt.Module.csproj",
-        "context": "MLGAnomalyHuntDbContext",
     },
     {
         "id": "efcore-paymentfinalitydbcontext",
@@ -215,11 +190,6 @@ EF_PROJECTS = [
         "id": "efcore-sentinelworkerdbcontext",
         "rel_path": "Sentinel/KoreNet.Sentinel.Worker/KoreNet.Sentinel.Worker.csproj",
         "context": "SentinelDbContext",
-    },
-    {
-        "id": "efcore-watchdogdbcontext",
-        "rel_path": "Watchdog.Module/Watchdog.Module.csproj",
-        "context": "WatchdogDbContext",
     },
     {
         "id": "efcore-correspondentdbcontext",
