@@ -3,14 +3,14 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using KoreNet.API.Messaging;
-
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -22,7 +22,6 @@ namespace KoreNet.API.Controllers
         private readonly IConfiguration _config;
         private readonly ILogger<KoreNetToolsController> _logger;
         private readonly KoreNet.API.Services.Settlement.ISettlementQueryService _settlement;
-
         public KoreNetToolsController(
             IEventPublisher eventPublisher,
             IConfiguration config,
@@ -34,7 +33,6 @@ namespace KoreNet.API.Controllers
             _logger         = logger;
             _settlement     = settlement;
         }
-
         // -------------------------------------------------------------------------
         // Settlement
         // -------------------------------------------------------------------------
@@ -49,7 +47,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getSettlementTotals window={Window} corridor={Corridor}", correlationId, window, corridor);
-
             try
             {
                 var data = await _settlement.GetTotalsAsync(window, corridor, ct);
@@ -70,7 +67,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getPendingSettlements", correlationId);
-
             try
             {
                 var data = await _settlement.GetPendingAsync(window, ct);
@@ -91,7 +87,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getReconciliationSummary", correlationId);
-
             try
             {
                 var data = await _settlement.GetReconciliationAsync(window, ct);
@@ -112,7 +107,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getExceptionSummary", correlationId);
-
             try
             {
                 var data = await _settlement.GetExceptionsAsync(window, ct);
@@ -133,7 +127,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getSlaStatus", correlationId);
-
             try
             {
                 var data = await _settlement.GetSlaAsync(window, ct);
@@ -146,7 +139,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "SLA status query failed. Error event published." });
             }
         }
-
         // -------------------------------------------------------------------------
         // Banking
         // -------------------------------------------------------------------------
@@ -160,7 +152,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getBankingDashboard corridor={Corridor}", correlationId, corridor);
-
             try
             {
                 await using var conn = BuildConnection();
@@ -175,9 +166,7 @@ namespace KoreNet.API.Controllers
                     GROUP BY bank_name, corridor, currency
                     ORDER BY total_balance DESC
                     """;
-
                 var rows = await conn.QueryAsync(sql, new { corridor = (object?)corridor ?? DBNull.Value }, commandTimeout: 30);
-
                 return Ok(new { correlationId, corridor, banking = rows, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -195,7 +184,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getBankAccounts", correlationId);
-
             try
             {
                 await using var conn = BuildConnection();
@@ -207,9 +195,7 @@ namespace KoreNet.API.Controllers
                     WHERE is_active = 1
                     ORDER BY bank_name, currency
                     """;
-
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
-
                 return Ok(new { correlationId, accounts = rows, count = rows.Count(), timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -219,7 +205,6 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "Bank accounts query failed. Error event published." });
             }
         }
-
         // -------------------------------------------------------------------------
         // Cards, Overdrafts, Admin, NCD, CRM
         // -------------------------------------------------------------------------
@@ -231,7 +216,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getCardsDashboard", correlationId);
-
             try
             {
                 await using var conn = BuildConnection();
@@ -244,9 +228,7 @@ namespace KoreNet.API.Controllers
                     GROUP BY card_type, card_status, currency
                     ORDER BY card_type, card_status
                     """;
-
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
-
                 return Ok(new { correlationId, cards = rows, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -264,7 +246,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getOverdraftsDashboard", correlationId);
-
             try
             {
                 await using var conn = BuildConnection();
@@ -275,7 +256,7 @@ namespace KoreNet.API.Controllers
                            limit_amount, drawn_amount,
                            (limit_amount - drawn_amount) AS available_amount,
                            interest_rate, risk_rating, status, expiry_date,
-                           CASE WHEN DATEDIFF(day, expiry_date, CAST(SYSUTCDATETIME() AS date)) > 0
+                           CASE WHEN expiry_date < CAST(SYSUTCDATETIME() AS date)
                                 THEN DATEDIFF(day, expiry_date, CAST(SYSUTCDATETIME() AS date))
                                 ELSE 0 END AS overdue_days,
                            created_at
@@ -283,9 +264,7 @@ namespace KoreNet.API.Controllers
                     WHERE lower(status) IN ('active','overdue')
                     ORDER BY drawn_amount DESC, limit_amount DESC
                     """;
-
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
-
                 return Ok(new { correlationId, overdrafts = rows, count = rows.Count(), timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -303,19 +282,15 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getAdminDashboard", correlationId);
-
             try
             {
                 await using var conn = BuildConnection();
-
-                var userCountSql   = "SELECT COUNT(*) FROM admin_users WHERE is_active = 1";
-                var pendingSql     = "SELECT COUNT(*) FROM admin_tasks WHERE status = 'pending'";
+                var userCountSql   = "SELECT COUNT_BIG(*) FROM admin_users WHERE is_active = 1";
+                var pendingSql     = "SELECT COUNT_BIG(*) FROM admin_tasks WHERE status = 'pending'";
                 var configSql      = "SELECT TOP 20 [key], [value], updated_at FROM system_config ORDER BY updated_at DESC";
-
                 var userCount  = await conn.ExecuteScalarAsync<long>(userCountSql);
                 var pendingCnt = await conn.ExecuteScalarAsync<long>(pendingSql);
                 var config     = await conn.QueryAsync(configSql, commandTimeout: 15);
-
                 return Ok(new
                 {
                     correlationId,
@@ -340,7 +315,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getNcdData", correlationId);
-
             try
             {
                 await using var conn = BuildConnection();
@@ -351,9 +325,7 @@ namespace KoreNet.API.Controllers
                     WHERE status != 'matured'
                     ORDER BY maturity_date ASC
                     """;
-
                 var rows = await conn.QueryAsync(sql, commandTimeout: 30);
-
                 return Ok(new { correlationId, ncdInstruments = rows, count = rows.Count(), timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -373,7 +345,6 @@ namespace KoreNet.API.Controllers
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();
             _logger.LogInformation("{CorrelationId} getCrmData segment={Segment}", correlationId, segment);
-
             try
             {
                 await using var conn = BuildConnection();
@@ -385,11 +356,9 @@ namespace KoreNet.API.Controllers
                     FROM crm_entities
                     WHERE (@segment IS NULL OR segment = @segment)
                     GROUP BY segment, status, country
-                    ORDER BY CASE WHEN total_volume IS NULL THEN 1 ELSE 0 END, total_volume DESC
+                    ORDER BY total_volume DESC
                     """;
-
                 var rows = await conn.QueryAsync(sql, new { segment = (object?)segment ?? DBNull.Value }, commandTimeout: 30);
-
                 return Ok(new { correlationId, segment, crm = rows, timestamp = DateTime.UtcNow });
             }
             catch (Exception ex)
@@ -399,12 +368,10 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { correlationId, error = "CRM data query failed. Error event published." });
             }
         }
-
         // -------------------------------------------------------------------------
         // Helpers
         // -------------------------------------------------------------------------
-
-        private SqlConnection BuildConnection()
+        private DbConnection BuildConnection()
         {
             // Every endpoint here reads CRM-domain tables (bank_accounts, cards,
             // overdraft_facilities, ncd_instruments, crm_entities), which live in
@@ -414,16 +381,14 @@ namespace KoreNet.API.Controllers
                 ?? _config.GetConnectionString("FabricDb")
                 ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb")
                 ?? _config.GetConnectionString("Default")
                 ?? _config["ConnectionStrings:Default"];
-
             if (string.IsNullOrEmpty(cs))
-                throw new InvalidOperationException("SQL Server connection string not configured");
-
-            return new SqlConnection(cs);
+                throw new InvalidOperationException("Azure SQL connection string not configured");
+            return KoreDb.CreateResolved(cs);
         }
-
         private static (DateTime from, DateTime to) ParseWindow(string? window) => window?.ToLowerInvariant() switch
         {
             "today"      => (DateTime.UtcNow.Date, DateTime.UtcNow),
@@ -432,7 +397,6 @@ namespace KoreNet.API.Controllers
             "month" or "30d" => (DateTime.UtcNow.AddDays(-30), DateTime.UtcNow),
             _ => (DateTime.UtcNow.Date, DateTime.UtcNow)
         };
-
         private async Task PublishError(string code, string message, string correlationId, string topic, CancellationToken ct)
         {
             try
@@ -451,7 +415,6 @@ namespace KoreNet.API.Controllers
                 _logger.LogError(ex, "{CorrelationId} Failed to publish error to {Topic}", correlationId, topic);
             }
         }
-
         private static string ResolveCategory(string topic) => topic switch
         {
             var t when t.Contains("settlement") => "settlement",

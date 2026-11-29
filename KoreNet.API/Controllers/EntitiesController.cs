@@ -8,7 +8,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 namespace KoreNet.API.Controllers
 {
     /// <summary>
@@ -23,9 +24,7 @@ namespace KoreNet.API.Controllers
     {
         private readonly ILogger<EntitiesController> _logger;
         private readonly string _connectionString;
-
         private static readonly Regex SafeColumnNameRegex = new(@"^[a-zA-Z_][a-zA-Z0-9_]*$", RegexOptions.Compiled);
-
         // Whitelist of allowed entity types mapped to table names
         private static readonly Dictionary<string, string> EntityTableMap = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -45,7 +44,31 @@ namespace KoreNet.API.Controllers
             ["card_transaction"] = "card_transactions",
             ["mirror_nostro_sync"] = "mirror_nostro_sync",
         };
-
+        // Consolidated KoreNetProd schema-qualified names for the SqlServer provider.
+        private static readonly Dictionary<string, string> EntityTableMapSqlServer = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["nostro_account"] = "fabric.nostro_accounts",
+            ["nostro_transaction"] = "fabric.nostro_transactions",
+            ["nostro_ledger"] = "fabric.nostro_ledger",
+            ["nostro_ledger_entry"] = "fabric.nostro_ledger",
+            ["nostro_payment_authorization"] = "fabric.nostro_payment_authorizations",
+            ["nostro_audit_log"] = "fabric.nostro_audit_logs",
+            ["settlement_batch"] = "fabric.settlement_transactions",
+            ["settlement_entry"] = "fabric.settlement_transactions",
+            ["settlement_position"] = "fabric.settlement_positions",
+            ["settlement_transaction"] = "fabric.settlement_transactions",
+            ["payment"] = "fabric.settlement_transactions",
+            ["transaction"] = "fabric.korenet_fabric_Transactions",
+            ["vault"] = "fabric.Vaults",
+            ["card_transaction"] = "fabric.card_transactions",
+            ["mirror_nostro_sync"] = "fabric.mirror_nostro_sync",
+        };
+        private static bool SqlServer => KoreDb.IsSqlServer(KoreDb.Provider());
+        private static bool TryGetTable(string entityType, out string tableName)
+        {
+            var map = SqlServer ? EntityTableMapSqlServer : EntityTableMap;
+            return map.TryGetValue(entityType, out tableName!);
+        }
         // Primary key column for each table
         private static readonly Dictionary<string, string> EntityPkMap = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -65,7 +88,6 @@ namespace KoreNet.API.Controllers
             ["card_transaction"] = "id",
             ["mirror_nostro_sync"] = "id",
         };
-
         public EntitiesController(ILogger<EntitiesController> logger, IConfiguration configuration)
         {
             _logger = logger;
@@ -91,18 +113,16 @@ namespace KoreNet.API.Controllers
             [FromQuery] string? from = null,
             [FromQuery] string? nostro_account_id = null)
         {
-            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+            if (!TryGetTable(entityType, out var tableName))
             {
                 return NotFound(new { error = $"Unknown entity type: {entityType}" });
             }
-
             // Determine safe ordering column for this entity type
             var orderBy = entityType switch
             {
                 "settlement_position" or "transaction" or "vault" => "1",
                 _ => "created_at"
             };
-
             // Columns available for filtering per entity type
             var hasStatus = entityType is not ("settlement_position" or "transaction" or "vault");
             var hasCurrency = entityType is "nostro_account" or "nostro_transaction" or "nostro_ledger"
@@ -114,15 +134,12 @@ namespace KoreNet.API.Controllers
                 or "settlement_transaction" or "payment";
             var hasCreatedAt = entityType is not ("settlement_position" or "transaction" or "vault");
             var hasNostroAccountId = entityType is "nostro_transaction" or "nostro_ledger" or "nostro_ledger_entry";
-
             try
             {
-                await using var conn = new SqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
-
                 var conditions = new List<string>();
                 var parameters = new DynamicParameters();
-
                 if (!string.IsNullOrEmpty(status) && hasStatus)
                 {
                     conditions.Add("status = @status");
@@ -153,19 +170,13 @@ namespace KoreNet.API.Controllers
                     conditions.Add("nostro_account_id = @nostro_account_id");
                     parameters.Add("nostro_account_id", nostro_account_id);
                 }
-
                 parameters.Add("limit", limit);
-
                 var whereClause = conditions.Count > 0
                     ? "WHERE " + string.Join(" AND ", conditions)
                     : "";
-
-                var sql = $"SELECT TOP (@limit) * FROM {tableName} {whereClause} ORDER BY {orderBy} DESC";
-
+                var sql = KoreDb.Sql($"SELECT * FROM {tableName} {whereClause} ORDER BY {orderBy} DESC LIMIT @limit");
                 var results = (await conn.QueryAsync(sql, parameters)).ToList();
-
                 var mapped = results.Select(r => MapEntityRow(entityType, (IDictionary<string, object>)r)).ToList();
-
                 _logger.LogInformation("Entities query: {Type} returned {Count} results", entityType, mapped.Count);
                 return Ok(mapped);
             }
@@ -182,24 +193,19 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetEntity(string entityType, string entityId)
         {
-            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+            if (!TryGetTable(entityType, out var tableName))
                 return NotFound(new { error = $"Unknown entity type: {entityType}" });
-
             if (!EntityPkMap.TryGetValue(entityType, out var pkColumn))
                 return NotFound(new { error = $"No primary key mapping for: {entityType}" });
-
             try
             {
-                await using var conn = new SqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
-
-                var sql = $"SELECT TOP 1 * FROM {tableName} WHERE {pkColumn} = @id";
-                var coercedId = CoerceParameterValue(pkColumn.Trim('[', ']', '"'), entityId);
+                var sql = KoreDb.Sql($"SELECT * FROM {tableName} WHERE {pkColumn} = @id LIMIT 1");
+                var coercedId = CoerceParameterValue(pkColumn.Trim('"'), entityId);
                 var result = await conn.QueryFirstOrDefaultAsync(sql, new { id = coercedId });
-
                 if (result == null)
                     return NotFound(new { error = $"{entityType} {entityId} not found" });
-
                 var mapped = MapEntityRow(entityType, (IDictionary<string, object>)result);
                 return Ok(mapped);
             }
@@ -216,49 +222,29 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> CreateEntity([FromBody] Dictionary<string, object> payload)
         {
             var entityType = payload.GetValueOrDefault("entity_type")?.ToString();
-            if (string.IsNullOrEmpty(entityType) || !EntityTableMap.TryGetValue(entityType, out var tableName))
+            if (string.IsNullOrEmpty(entityType) || !TryGetTable(entityType, out var tableName))
             {
                 return BadRequest(new { error = "Missing or invalid entity_type" });
             }
-
             try
             {
                 // Remove meta fields
                 var data = payload
                     .Where(kv => kv.Key != "entity_type" && kv.Key != "_batch_id" && kv.Key != "_batch_status")
                     .ToDictionary(kv => kv.Key, kv => kv.Value);
-
                 // Validate column names to prevent SQL injection
                 var invalidKeys = data.Keys.Where(k => !SafeColumnNameRegex.IsMatch(k)).ToList();
                 if (invalidKeys.Count > 0)
                     return BadRequest(new { error = $"Invalid column names: {string.Join(", ", invalidKeys)}" });
-
-                await using var conn = new SqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
-
                 var columns = string.Join(", ", data.Keys.Select(k => $"[{k}]"));
                 var paramNames = string.Join(", ", data.Keys.Select(k => $"@{k}"));
-
-                // PostgreSQL ON CONFLICT DO NOTHING → guard on the known PK when it is
-                // present in the payload; otherwise let a unique violation (2601/2627)
-                // surface as a no-op below.
-                string sql;
-                if (EntityPkMap.TryGetValue(entityType, out var pkColumn)
-                    && data.Keys.Any(k => string.Equals(k, pkColumn.Trim('[', ']', '"'), StringComparison.OrdinalIgnoreCase)))
-                {
-                    var pkKey = data.Keys.First(k => string.Equals(k, pkColumn.Trim('[', ']', '"'), StringComparison.OrdinalIgnoreCase));
-                    sql = $"INSERT INTO {tableName} ({columns}) SELECT {paramNames} " +
-                          $"WHERE NOT EXISTS (SELECT 1 FROM {tableName} WHERE {pkColumn} = @{pkKey})";
-                }
-                else
-                {
-                    sql = $"INSERT INTO {tableName} ({columns}) VALUES ({paramNames})";
-                }
-
+                var sql = $"BEGIN TRY INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) END TRY " +
+                          "BEGIN CATCH IF ERROR_NUMBER() NOT IN (2627, 2601) THROW; END CATCH";
                 var parameters = new DynamicParameters();
                 foreach (var kv in data)
                     parameters.Add(kv.Key, CoerceParameterValue(kv.Key, kv.Value));
-
                 try
                 {
                     await conn.ExecuteAsync(sql, parameters);
@@ -268,7 +254,6 @@ namespace KoreNet.API.Controllers
                     // Unique-key violation = row already exists (ON CONFLICT DO NOTHING).
                     _logger.LogInformation("Create entity {EntityType} skipped — duplicate key", entityType);
                 }
-
                 _logger.LogInformation("Created entity {EntityType}", entityType);
                 return Ok(new { success = true, entity_type = entityType });
             }
@@ -285,35 +270,28 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> UpdateEntity(
             string entityType, string entityId, [FromBody] Dictionary<string, object> payload)
         {
-            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+            if (!TryGetTable(entityType, out var tableName))
                 return NotFound(new { error = $"Unknown entity type: {entityType}" });
             if (!EntityPkMap.TryGetValue(entityType, out var pkColumn))
                 return NotFound(new { error = $"No primary key mapping for: {entityType}" });
-
             try
             {
                 var data = payload
                     .Where(kv => kv.Key != "entity_type" && kv.Key != "entity_id")
                     .ToDictionary(kv => kv.Key, kv => kv.Value);
-
                 // Validate column names to prevent SQL injection
                 var invalidKeys = data.Keys.Where(k => !SafeColumnNameRegex.IsMatch(k)).ToList();
                 if (invalidKeys.Count > 0)
                     return BadRequest(new { error = $"Invalid column names: {string.Join(", ", invalidKeys)}" });
-
-                await using var conn = new SqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
-
                 var setClauses = string.Join(", ", data.Keys.Select(k => $"[{k}] = @{k}"));
                 var sql = $"UPDATE {tableName} SET {setClauses} WHERE {pkColumn} = @_pk_id";
-
                 var parameters = new DynamicParameters();
                 foreach (var kv in data)
                     parameters.Add(kv.Key, CoerceParameterValue(kv.Key, kv.Value));
                 parameters.Add("_pk_id", CoerceParameterValue(pkColumn.Trim('[', ']', '"'), entityId));
-
                 var rows = await conn.ExecuteAsync(sql, parameters);
-
                 return Ok(new { success = rows > 0, updated = rows });
             }
             catch (Exception ex)
@@ -322,11 +300,10 @@ namespace KoreNet.API.Controllers
                 return StatusCode(500, new { error = "An internal error occurred while updating the entity." });
             }
         }
-
         /// <summary>
-        /// Coerce a parameter value to the appropriate CLR type so SqlClient maps it
-        /// to the correct SQL Server type (e.g. Guid for uniqueidentifier columns, decimal for
-        /// decimal columns, DateTime for datetime columns).  Falls back to the
+        /// Coerce a parameter value to the appropriate CLR type so the ADO.NET
+        /// provider maps it to the correct column type (e.g. Guid for uuid/uniqueidentifier columns, decimal for
+        /// numeric columns, DateTime for timestamp columns).  Falls back to the
         /// string representation for anything unrecognised.
         /// </summary>
         private static object? CoerceParameterValue(string columnName, object? value)
@@ -334,16 +311,14 @@ namespace KoreNet.API.Controllers
             if (value == null) return null;
             var str = value.ToString();
             if (str == null) return null;
-
             // uniqueidentifier columns — only the primary key "id" column is that type.
             // Other *_id columns (payment_id, customer_id, vault_id, etc.) are varchar
-            // and must NOT be coerced to Guid, or SqlClient will send uniqueidentifier to a varchar column.
+            // and must NOT be coerced to Guid, or the provider will send a uuid to a varchar column.
             if (columnName.Equals("id", StringComparison.OrdinalIgnoreCase))
             {
                 if (Guid.TryParse(str, out var guid))
                     return guid;
             }
-
             // Numeric / money columns
             if (columnName is "amount" or "balance" or "current_balance" or "expected_balance"
                 or "net_position" or "fee" or "rate")
@@ -352,7 +327,6 @@ namespace KoreNet.API.Controllers
                         System.Globalization.CultureInfo.InvariantCulture, out var dec))
                     return dec;
             }
-
             // Boolean columns
             if (columnName.StartsWith("is_", StringComparison.OrdinalIgnoreCase)
                 || columnName.StartsWith("gl_", StringComparison.OrdinalIgnoreCase)
@@ -361,14 +335,12 @@ namespace KoreNet.API.Controllers
                 if (bool.TryParse(str, out var b))
                     return b;
             }
-
             // Integer columns
             if (columnName is "retry_count" or "row_version" or "sequence")
             {
                 if (int.TryParse(str, out var i))
                     return i;
             }
-
             // Timestamp columns
             if (columnName.EndsWith("_at", StringComparison.OrdinalIgnoreCase)
                 || columnName is "created" or "updated" or "timestamp")
@@ -377,10 +349,8 @@ namespace KoreNet.API.Controllers
                         System.Globalization.DateTimeStyles.RoundtripKind, out var dt))
                     return dt;
             }
-
             return str;
         }
-
         /// <summary>
         /// Map raw DB row to the field names the orchestrator expects.
         /// </summary>
@@ -391,7 +361,6 @@ namespace KoreNet.API.Controllers
             {
                 mapped[kv.Key] = kv.Value == DBNull.Value ? null : kv.Value;
             }
-
             // Add aliases the orchestrator expects
             if (entityType == "nostro_account")
             {
@@ -427,7 +396,6 @@ namespace KoreNet.API.Controllers
                     ?? mapped.GetValueOrDefault("entry_status")
                     ?? "Unposted";
             }
-
             return mapped;
         }
     }

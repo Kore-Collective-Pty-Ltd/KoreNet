@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using global::Common.Fabric.Compliance;
 using global::Common.Fabric.Models;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -19,7 +18,6 @@ namespace KoreNet.API.Controllers
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly IRegulatoryComplianceService _complianceService;
-
         public CISController(IRegulatoryComplianceService complianceService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
@@ -43,7 +41,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _complianceService.VerifyEntityKYCAsync(entityId);
-                
                 return Ok(new
                 {
                     success = result.IsVerified,
@@ -83,7 +80,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var result = await _complianceService.PerformEntityAMLScreeningAsync(entityId);
-                
                 return Ok(new
                 {
                     success = result.Passed,
@@ -120,7 +116,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var isValid = await _complianceService.ValidateCorporateInformationAsync(registrationNumber);
-                
                 return Ok(new
                 {
                     success = true,
@@ -152,7 +147,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var cisData = await _complianceService.GetCISDataAsync(registrationNumber);
-                
                 if (cisData == null)
                 {
                     return NotFound(new
@@ -161,7 +155,6 @@ namespace KoreNet.API.Controllers
                         message = $"CIS data not found for registration number: {registrationNumber}"
                     });
                 }
-
                 return Ok(new
                 {
                     success = true,
@@ -225,7 +218,6 @@ namespace KoreNet.API.Controllers
             try
             {
                 var certificate = await _complianceService.GenerateCISCertificateAsync(registrationNumber);
-                
                 if (certificate.StartsWith("ERROR:"))
                 {
                     return NotFound(new
@@ -234,7 +226,6 @@ namespace KoreNet.API.Controllers
                         message = certificate
                     });
                 }
-
                 return Ok(new
                 {
                     success = true,
@@ -266,7 +257,6 @@ namespace KoreNet.API.Controllers
                 var kycResult = await _complianceService.VerifyEntityKYCAsync(request.EntityId);
                 var amlResult = await _complianceService.PerformEntityAMLScreeningAsync(request.EntityId);
                 var certificate = await _complianceService.GenerateCISCertificateAsync(request.EntityId);
-
                 return Ok(new
                 {
                     success = kycResult.IsVerified && amlResult.Passed,
@@ -418,9 +408,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("metrics")]
         [AllowAnonymous]
         public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "CIS");
-
 }
-
     public class ComprehensiveVerificationRequest
     {
         public string EntityId { get; set; }
