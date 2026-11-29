@@ -1,0 +1,58 @@
+# Rabobank - KoreNet Bank Profile (sovereign corridor)
+bankCode: RABOBANK
+bankName: "Cooperatieve Rabobank U.A."
+swiftCode: "RABONL2U"
+
+jurisdiction:
+  country: "NL"
+  regulator: "DNB"
+  region: "EMEA"
+  timezone: "Europe/Amsterdam"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "GDPR"
+    - "PSD2"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "IFRS"
+  baseCurrency: "EUR"
+  supportedCurrencies:
+    - "EUR"
+  reconciliationMode: "T+1"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 25000
+  overdraftAllowed: true
+  overdraftLimit: 75000000
+
+artefactWording:
+  brandingGuidelines:
+    primaryColor: "#FF6600"
+    secondaryColor: "#10069F"
+    fontFamily: "Arial, sans-serif"
+
+paymentRails:
+  - type: "TARGET2"
+    enabled: true
+    priority: 1
+  - type: "SWIFT"
+    enabled: true
+    priority: 2
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "omegaCelestial"

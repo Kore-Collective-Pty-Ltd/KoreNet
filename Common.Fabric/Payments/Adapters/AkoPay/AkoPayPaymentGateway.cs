@@ -1,6 +1,5 @@
 using System.Threading;
 using System.Threading.Tasks;
-using Common.Fabric.Services;
 
 namespace Common.Fabric.Payments.Adapters.AkoPay
 {
@@ -11,12 +10,10 @@ namespace Common.Fabric.Payments.Adapters.AkoPay
     public sealed class AkoPayPaymentGateway : IPaymentGateway
     {
         private readonly IAkoPayPaymentsPort _port;
-        private readonly IKoreIdService _koreIdService;
 
-        public AkoPayPaymentGateway(IAkoPayPaymentsPort port, IKoreIdService koreIdService)
+        public AkoPayPaymentGateway(IAkoPayPaymentsPort port)
         {
             _port = port;
-            _koreIdService = koreIdService;
         }
 
         public async Task<PaymentResult> ExecutePaymentAsync(PaymentRequest request, CancellationToken ct = default)
@@ -27,9 +24,7 @@ namespace Common.Fabric.Payments.Adapters.AkoPay
             }
 
             var payout = new AkoPayPayoutRequest(
-                // Off-spec hand-built "KORE-..." ids are never minted here; the
-                // canonical KoreIdService produces the reference fallback.
-                Reference: request.Trn ?? _koreIdService.GenerateOperationalKoreId("AKO", request.Currency ?? "USD"),
+                Reference: request.Trn ?? $"KORE-AKO-{request.Uetr ?? System.Guid.NewGuid().ToString("N")[..12]}",
                 Amount: request.Amount,
                 Currency: request.Currency,
                 Destination: new AkoPayDestination(
