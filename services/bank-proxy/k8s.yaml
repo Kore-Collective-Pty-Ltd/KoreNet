@@ -59,8 +59,15 @@ spec:
                   name: bank-proxy-secrets
                   key: dserver-endpoint
                   optional: true
+            # Projected like every other channel credential reference in this pod —
+            # a credential-named key never carries an inline value (security-drift).
+            # The value is the Key Vault secret *name* for the mTLS client cert.
             - name: DSERVER_CLIENT_CERT_SECRET
-              value: "korenet-client-cert"
+              valueFrom:
+                secretKeyRef:
+                  name: bank-proxy-secrets
+                  key: dserver-client-cert-secret
+                  optional: true
             - name: PROXY_CHANNEL_BINDINGS
               valueFrom:
                 configMapKeyRef:
