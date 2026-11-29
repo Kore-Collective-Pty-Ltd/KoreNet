@@ -442,11 +442,11 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = request.SettlementId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "validate_settlement_compliance", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey))
                     return new ComplianceValidationResult { IsCompliant = false, Issues = new List<string> { "KORE_LICK_HMAC_KEY is not configured" } };
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/compliance/settlement/validate", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -473,10 +473,10 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = request.SettlementId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, operation = "reserve_funds", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey)) { _logger.LogError("KORE_LICK_HMAC_KEY is not configured for settlement reservation"); return false; }
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/vault/funds/reserve", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -506,10 +506,10 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = request.SettlementId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "execute_settlement_transaction", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey)) return new TransactionResult { Success = false, ErrorMessage = "KORE_LICK_HMAC_KEY is not configured" };
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/settlement/transaction/execute", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -544,9 +544,9 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = settlementId, operation = "rollback_fund_reservation", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/vault/funds/rollback", content, ct);
                 if (response.IsSuccessStatusCode) { _logger.LogInformation("Fund reservation rolled back for settlement {SettlementId}", settlementId); return; }
                 _logger.LogWarning("Fund rollback returned {StatusCode}", response.StatusCode);
@@ -573,10 +573,10 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = settlementId, operation = "get_ull_settlement_status", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey)) return new ULLSettlementStatus { SettlementId = settlementId, Status = "ERROR", IsConfirmed = false };
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/ull/settlement/status", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -605,9 +605,9 @@ namespace Common.Fabric.Services
                 var payload = new { transaction_hash = transactionHash, operation = "verify_blockchain_transaction", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/blockchain/transaction/verify", content, ct);
                 if (response.IsSuccessStatusCode) { _logger.LogInformation("Blockchain transaction verified: {TransactionHash}", transactionHash); return new BlockchainVerificationResult { IsConfirmed = true, Confirmations = 12 }; }
                 _logger.LogWarning("Blockchain verification returned {StatusCode}", response.StatusCode);
@@ -625,9 +625,9 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = settlementId, operation = "fetch_compliance_records", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/compliance/records/fetch", content, ct);
                 if (response.IsSuccessStatusCode) { _logger.LogInformation("Compliance records fetched for {SettlementId}", settlementId); return new ComplianceRecordsResult { IsValid = true }; }
                 _logger.LogWarning("Compliance records fetch returned {StatusCode}", response.StatusCode);
@@ -645,10 +645,10 @@ namespace Common.Fabric.Services
                 var payload = new { target, settlement_id = settlementId, operation = "broadcast_to_target", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey)) { _logger.LogError("KORE_LICK_HMAC_KEY is not configured for ULL broadcast"); return (false, string.Empty); }
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/ull/broadcast/target", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
