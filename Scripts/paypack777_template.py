@@ -305,7 +305,7 @@ def gl_posted_marker(payment):
 
 
 _SETTLEMENT_CLAIM = re.compile(
-    r"(?<!NOT )(?<!NOT GL )\b(?:UNCONFIRMED|NOT_EVIDENCED|NOT_POSTED)\b", re.IGNORECASE
+    r"(?<!NOT )(?<!NOT GL )\b(?:SETTLED|SPENDABLE|POSTED)\b", re.IGNORECASE
 )
 
 

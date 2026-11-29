@@ -30,6 +30,7 @@
     <ProjectReference Include="..\KoreNet.Sentinel.Contracts\KoreNet.Sentinel.Contracts.csproj" />
     <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
     <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
   </ItemGroup>
 
 </Project>
