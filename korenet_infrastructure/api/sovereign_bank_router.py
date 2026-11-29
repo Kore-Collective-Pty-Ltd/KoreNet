@@ -77,6 +77,43 @@ def _evidence(payload: Mapping[str, Any]) -> tuple[Dict[str, bool], list[str]]:
     return gates, missing
 
 
+def _verified_external_evidence(value: Any) -> tuple[list[Dict[str, Any]], list[str]]:
+    if not isinstance(value, list):
+        return [], ["Authenticated external evidence references are required"]
+
+    verified: list[Dict[str, Any]] = []
+    reasons: list[str] = []
+    for index, reference in enumerate(value):
+        if not isinstance(reference, Mapping):
+            reasons.append(f"Evidence reference {index} must be an authenticated evidence object")
+            continue
+        evidence_id = str(reference.get("evidenceId") or "").strip()
+        sha256 = str(reference.get("sha256") or "").strip().lower()
+        issuer = str(reference.get("issuer") or "").strip()
+        status = str(reference.get("status") or "").strip().lower()
+        gate = str(reference.get("gate") or "").strip()
+        if (
+            not evidence_id
+            or len(sha256) != 64
+            or any(ch not in "0123456789abcdef" for ch in sha256)
+            or not issuer
+            or status != "verified"
+            or gate not in PRODUCTION_GATES
+        ):
+            reasons.append(
+                f"Evidence reference {index} is missing issuer, SHA-256, gate, evidenceId or verified status"
+            )
+            continue
+        verified.append({
+            "evidenceId": evidence_id,
+            "sha256": sha256,
+            "issuer": issuer,
+            "status": status,
+            "gate": gate,
+        })
+    return verified, reasons
+
+
 def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
     merged = _merged_payload(payload)
     correlation_id = str(
@@ -97,9 +134,9 @@ def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
     bank_profile = str(merged.get("bankProfile") or "UNKNOWN")
     bank_environment = str(merged.get("bankEnvironment") or "UNKNOWN")
 
-    external_refs = merged.get("evidenceReferences")
-    if not isinstance(external_refs, list):
-        external_refs = []
+    external_refs, evidence_errors = _verified_external_evidence(
+        merged.get("evidenceReferences")
+    )
 
     if verb == "korenet.sovereign.bank.go_live":
         if missing:
@@ -113,10 +150,10 @@ def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
             decision = "HOLD"
             runbook_id = None
             blocking = ["Bank profile and bank environment are required"]
-        elif not external_refs:
+        elif evidence_errors or not external_refs:
             decision = "HOLD"
             runbook_id = None
-            blocking = ["Authenticated external evidence references are required"]
+            blocking = evidence_errors or ["Authenticated external evidence references are required"]
         else:
             decision = "READY_FOR_HUMAN_CONFIRMATION"
             runbook_id = "RB-SOVEREIGN-BANK-GO-LIVE-777"

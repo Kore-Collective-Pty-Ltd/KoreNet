@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "charles-schwab",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "038793cf-e1d6-57af-8662-e74dc9c0b3a3",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "02114cc3-c22a-52a2-8d35-5184ae7ab912",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "8b10dccbd2a4e8b18c73692248983d48c1226a1cefbe6ff43f3456e50a7a2f1f"
+  "idempotencyKey": "50c5061c4f08073aa5553cef53e43248c14b3471ab85772d140721a7c7ea614d"
 }

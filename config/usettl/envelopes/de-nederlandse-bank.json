@@ -86,13 +86,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "de-nederlandse-bank",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "8b4602cc-8ad4-5c45-bda1-c4996532059f",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "4ca56f6b-d23b-5b40-b02b-63851449c71e",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "971dcedd8a24f2f7d0ddb90203d2191e32fd838674925477c10e5c2a2bf66fc6"
+  "idempotencyKey": "5e1d4215fcd8d20da3748dd535560018a020e2d88f3039a99ed8ac32d4e4f023"
 }

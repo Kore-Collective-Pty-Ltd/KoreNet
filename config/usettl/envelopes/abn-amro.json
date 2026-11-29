@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "abn-amro",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "042e0260-1979-5f64-9393-0243daca0a8a",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "3844e08c-28bc-5a56-a3ac-9b33a7129471",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "41eda3779b5ede7c544c3da244d64e011c9a1105edda94df9fb4de033c546665"
+  "idempotencyKey": "e5c43c9f4e48c3faaa99071f90e7a0e4683a83458c65eb5a292dca381f8eb6ac"
 }

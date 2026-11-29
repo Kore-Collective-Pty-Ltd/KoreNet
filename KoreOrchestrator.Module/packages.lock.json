@@ -391,8 +391,8 @@
       },
       "Grpc.Core.Api": {
         "type": "Transitive",
-        "resolved": "2.85.0",
-        "contentHash": "cpYu/nw/QhwHcRZMJbYD8lEllKrdwYMiDS4U3oH61nhYPUMNkcCcef4ulv11svHvTBThYV+ju332N9bCrfe7cQ=="
+        "resolved": "2.71.0",
+        "contentHash": "QquqUC37yxsDzd1QaDRsH2+uuznWPTS8CVE2Yzwl3CvU4geTNkolQXoVN812M2IwT6zpv3jsZRc9ExJFNFslTg=="
       },
       "Grpc.HealthCheck": {
         "type": "Transitive",
@@ -1409,8 +1409,8 @@
           "BouncyCastle.Cryptography": "[2.7.0, )",
           "Fabric.Data": "[1.0.0, )",
           "Google.Protobuf": "[3.28.3, )",
-          "Grpc.Core": "[2.*, )",
-          "Grpc.Core.Api": "[2.*, )",
+          "Grpc.Core": "[2.46.6, )",
+          "Grpc.Core.Api": "[2.71.0, )",
           "Grpc.Net.Client": "[2.71.0, )",
           "Grpc.Net.ClientFactory": "[2.71.0, )",
           "HashiCorp.Vault": "[0.*, )",
@@ -1470,7 +1470,7 @@
       "koreaegis.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",
@@ -1515,7 +1515,7 @@
       "korepraetor.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",
@@ -1533,7 +1533,7 @@
       "koreveritas.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",

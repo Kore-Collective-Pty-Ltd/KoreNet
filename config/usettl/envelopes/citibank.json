@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "citibank",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "759cca5c-9e00-518d-99f0-705b44dbd5d6",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "9800077e-d2bb-5ae4-8e7f-85212509607f",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "c9fece90d517da6f9faedcb9857dcf751f53bb8f9861125cc363f1e1ce2e34df"
+  "idempotencyKey": "9f2f3321231217c45fb1e5bc35b946a23bbfe36c5969885efe5246339f4c021a"
 }

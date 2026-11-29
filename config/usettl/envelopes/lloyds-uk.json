@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "lloyds-uk",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "024bbc94-eafd-5bd0-b64c-bc8401652bc7",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "574482cb-6cff-5458-8131-3725e6f26316",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "7aab5e69381dc04343bf34a770861a390192352d155a29212ba032de349e3300"
+  "idempotencyKey": "70cf0b4e0624d596ab379f808d4c15534867b1a4da10019c24e50ae8a25134f2"
 }

@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "hsbc-uk",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "96492bee-f133-5965-9cf0-e88ce2d3b324",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "7abe7a04-7eb3-5340-bf2a-f52a420cc4a5",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "6bff401483ed974b7e391a22677032aacd2dc0f715753c31988ba90636e7bbf0"
+  "idempotencyKey": "e2ed60e89580bc427cff59a3e4c8ddfea565b2f4d0ebcd97aed021f2bf25f6d5"
 }

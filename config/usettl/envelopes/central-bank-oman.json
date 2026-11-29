@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "central-bank-oman",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "c01a8537-fab3-5e35-8120-4ba79bf4752f",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "d33ecb8b-4b67-54bd-828c-88ad72067b0a",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "7dfc759209d29f448918f815a8876662b1d46dc1e952b6e5bb7e0e9208e9e98f"
+  "idempotencyKey": "7c3c4a28e46551efed72a36284cd1a0e8572ad31caf151f8cce828158aab1bf9"
 }

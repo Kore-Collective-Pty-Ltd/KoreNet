@@ -86,13 +86,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "deutsche-bundesbank",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "d0c07e3d-ca61-5091-a3d2-79939d7d8b86",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "6fe6820f-e336-5388-a20d-5085c43e09ab",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "f5b80605775dcc1d72e0306ebe24eeec854c64d40220bdcd09321a500470d566"
+  "idempotencyKey": "5cfd6e8ab111c4c93cea5f626e01cad86c5a885450ba0ed76c28b786db9fc868"
 }
