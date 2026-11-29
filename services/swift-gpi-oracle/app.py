@@ -11,7 +11,7 @@ the confirmation:
   1. bank_ack            settlement.bank_ack row for the UETR
   2. inward_confirmation settlement.inward_confirmations row for the UETR
   3. settlement_confirm  settlement.settlement_confirmation row
-  4. bank_statement      settlement.inward_statement_entries match
+  4. bank_statement      settlement.bank_statement_entries match
                          (uetr / narrative / servicer refs)
   5. canonical_reconciled railsync.canonical_payment UETR hit with
                           nostro_posted or END_TO_END_RECONCILED
@@ -128,11 +128,17 @@ def _normalize_dsn(raw: str) -> str:
             raise ValueError("invalid SQL Server connection configuration")
         key = match.group(1).strip().lower()
         key = aliases.get(key, key)
-        if key not in supported or key in parts:
-            raise ValueError("unsupported or duplicate SQL Server connection setting")
+        if key not in supported:
+            remaining = remaining[match.end() :].strip()
+            continue
+        if key in parts:
+            raise ValueError("duplicate SQL Server connection setting")
         value = match.group(2).strip()
         parts[key] = value[1:-1].replace("}}", "}") if value.startswith("{") else value
         remaining = remaining[match.end() :].strip()
+    auth = parts.get("authentication")
+    if auth:
+        parts["authentication"] = auth.replace(" ", "")
     if not parts.get("server") or not parts.get("database"):
         raise ValueError("SQL Server server and database are required")
     if (
@@ -266,7 +272,7 @@ def gpi_search(key: str):
         try:
             cur.execute(
                 """
-                     SELECT TOP (5) * FROM dbo.[EscrowSettlements]
+                     SELECT TOP (5) * FROM escrow.EscrowSettlements
                      WHERE [EscrowId]=? OR [Uetr]=?
                          OR [BankInstructionReference]=?
                          OR [BeneficiaryAccountNumber]=?
@@ -319,12 +325,13 @@ def gpi_search(key: str):
                 (uetr,),
             ),
             "statementEntries": (
-                """SELECT TOP (50) * FROM settlement.inward_statement_entries
-                                                WHERE CONVERT(nvarchar(max), uetr)=? OR LOWER(narrative) LIKE LOWER(?)
-                                                    OR LOWER(account_servicer_reference) LIKE LOWER(?)
-                                                    OR LOWER(account_owner_reference) LIKE LOWER(?)
-                                                ORDER BY created_at DESC""",
-                (uetr, f"%{uetr}%", f"%{uetr}%", f"%{uetr}%"),
+                """SELECT TOP (50) * FROM settlement.bank_statement_entries
+                                                WHERE CONVERT(nvarchar(max), uetr)=? OR LOWER(remittance) LIKE LOWER(?)
+                                                    OR LOWER(bank_reference) LIKE LOWER(?)
+                                                    OR LOWER(entry_ref) LIKE LOWER(?)
+                                                    OR LOWER(counterparty) LIKE LOWER(?)
+                                                ORDER BY entry_pk DESC""",
+                (uetr, f"%{uetr}%", f"%{uetr}%", f"%{uetr}%", f"%{uetr}%"),
             ),
         }
         for name, (sql, p) in queries.items():
@@ -464,23 +471,21 @@ def gpi_status(uetr: str):
             r = _row(
                 cur,
                 """
-                SELECT TOP (1) uetr, amount, currency, narrative, account,
-                       account_servicer_reference, account_owner_reference, created_at
-                FROM settlement.inward_statement_entries
+                SELECT TOP (1) uetr, amount, currency, remittance, counterparty,
+                       counterparty_account, bank_reference, entry_ref, value_date
+                FROM settlement.bank_statement_entries
                     WHERE CONVERT(nvarchar(max), uetr) = ?
-                         OR LOWER(narrative) LIKE LOWER(?)
-                         OR LOWER(account_servicer_reference) LIKE LOWER(?)
-                         OR LOWER(account_owner_reference) LIKE LOWER(?)
-                     ORDER BY created_at DESC""",
+                         OR LOWER(remittance) LIKE LOWER(?)
+                         OR LOWER(bank_reference) LIKE LOWER(?)
+                         OR LOWER(entry_ref) LIKE LOWER(?)
+                     ORDER BY entry_pk DESC""",
                 (uetr, like, like, like),
             )
             if r:
                 return _credited(
                     uetr,
                     "bank_statement",
-                    r.get("account_servicer_reference")
-                    or r.get("account_owner_reference")
-                    or "",
+                    r.get("bank_reference") or r.get("entry_ref") or "",
                     r,
                     evidence_errors=errors,
                 )
@@ -528,9 +533,9 @@ def gpi_status(uetr: str):
                                 SELECT TOP (1) [EscrowId], [Uetr], [BankInstructionReference], [Amount], [Currency],
                                              [BeneficiaryBankName], [BeneficiaryAccountNumber], [FinalStatus],
                                              [VaultDebitSucceeded], [SwiftDispatchSucceeded], [TreasurySignedAt]
-                                FROM dbo.[EscrowSettlements]
+                                FROM escrow.EscrowSettlements
                                 WHERE [Uetr] = ?
-                                    AND [FinalStatus] = 'INITIATED_AWAITING_BANK_CONFIRMATION'
+                                    AND [FinalStatus] IN ('INITIATED_AWAITING_BANK_CONFIRMATION','SETTLED_INTERNAL')
                                     AND [VaultDebitSucceeded] = 1
                                     AND [TreasurySignature] IS NOT NULL AND [TreasurySignature] <> ''
                                     AND [LegalSignature] IS NOT NULL AND [LegalSignature] <> ''

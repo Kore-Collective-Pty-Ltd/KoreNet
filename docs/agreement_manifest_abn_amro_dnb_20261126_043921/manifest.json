@@ -1,0 +1,280 @@
+{
+  "generatedUtc": "2026-11-26T04:39:21.225856+00:00",
+  "parties": {
+    "korenet": {
+      "name": "Kore Collective Pty Ltd",
+      "reg": "2020/118214/07",
+      "address": "70 Kruger Street President Park AH, Midrand, Gauteng, 1685, South Africa",
+      "signatories": [
+        "BW Maiden (Governor)",
+        "General Benjii (Chief Operations Officer)"
+      ]
+    },
+    "abnAmro": {
+      "name": "ABN AMRO Bank N.V.",
+      "branch": "Frankfurt Branch (Mainzer Landstr. 1, D-60329 Frankfurt)",
+      "hq": "Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands",
+      "swift": "ABNANL2A (Frankfurt branch BIC: FTSBDEFA)",
+      "kvk": "KvK-34334259",
+      "regulator": "De Nederlandsche Bank (DNB) / European Central Bank (ECB)"
+    },
+    "dnb": {
+      "name": "De Nederlandsche Bank",
+      "short": "DNB",
+      "address": "Westeinde 1, 1017 ZN Amsterdam, Netherlands",
+      "postal": "P.O. Box 98, 1000 AB Amsterdam",
+      "swift": "DNBANL2A",
+      "lei": "724500AZSGBRY4GI8U48",
+      "type": "Central Bank of the Netherlands",
+      "regulator": "European Central Bank (ECB)"
+    }
+  },
+  "outstandingItems": [
+    {
+      "id": "ABN-OI-01",
+      "party": "ABN AMRO",
+      "item": "ABN-AMRO-CLIENT-ID (payments rail)",
+      "status": "MISSING",
+      "detail": "Not present in Key Vault koreconfigsa. Required for OAuth2 client-credentials against the ABN AMRO Business Account Payment API.",
+      "owner": "ABN AMRO developer portal / KoreNet ops"
+    },
+    {
+      "id": "ABN-OI-02",
+      "party": "ABN AMRO",
+      "item": "ABN-AMRO-CLIENT-SECRET (payments rail)",
+      "status": "MISSING",
+      "detail": "Not present in Key Vault koreconfigsa.",
+      "owner": "ABN AMRO developer portal / KoreNet ops"
+    },
+    {
+      "id": "ABN-OI-03",
+      "party": "ABN AMRO",
+      "item": "ABN-AMRO-API-KEY (payments rail)",
+      "status": "MISSING",
+      "detail": "Not present in Key Vault koreconfigsa. Subscription key for api.abnamro.com.",
+      "owner": "ABN AMRO developer portal / KoreNet ops"
+    },
+    {
+      "id": "ABN-OI-04",
+      "party": "ABN AMRO",
+      "item": "ABN-AMRO-TRANSPORT-CERTIFICATE + password (mTLS)",
+      "status": "MISSING",
+      "detail": "mTLS client certificate required for api.abnamro.com transport. Not present in any KoreNet Key Vault (koreconfigsa, korehubvault, kv-korenet-*, kv-westeurope-o99e, korenet-pgmig-kv2 checked).",
+      "owner": "ABN AMRO developer portal / KoreNet ops"
+    },
+    {
+      "id": "ABN-OI-05",
+      "party": "ABN AMRO",
+      "item": "Sandbox credential set (client id/secret/api key/cert)",
+      "status": "MISSING",
+      "detail": "Sandbox variants equally absent. Required if production mTLS is delayed.",
+      "owner": "ABN AMRO developer portal / KoreNet ops"
+    },
+    {
+      "id": "ABN-OI-06",
+      "party": "ABN AMRO",
+      "item": "Account Information Services rail credentials",
+      "status": "MISSING",
+      "detail": "credentials/status and account-information endpoints report fullyConfigured:false. Same secret families absent.",
+      "owner": "ABN AMRO developer portal / KoreNet ops"
+    },
+    {
+      "id": "ABN-OI-07",
+      "party": "ABN AMRO",
+      "item": "Credential upload to KoreNet",
+      "status": "PENDING",
+      "detail": "Endpoint POST /api/v1/abnamro/iso20022/credentials live on korenet-api-abnamro (1/1 Ready). Gated by confirmation phrase 'CONFIRM ABN AMRO PORTAL CREDENTIALS'. Portal credentials page also available.",
+      "owner": "KoreNet ops (awaiting credential pack)"
+    },
+    {
+      "id": "ABN-OI-08",
+      "party": "ABN AMRO",
+      "item": "pain.001 dispatch of EUR 1,000,000,000 credit",
+      "status": "BLOCKED",
+      "detail": "Credit POSTED to connector vault ABNANL2A-TENANT-ACC-DE44503240003000031952 (balance EUR 1B, ref PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-ABN-CREDIT). Cannot dispatch to ABN AMRO core until OI-01..06 complete. Rails: pain.001.001.03/.09, UETR 7c1e2a4f-9b3d-4e58-a1c6-2f8d5e9b0a37.",
+      "owner": "KoreNet ops / ABN AMRO"
+    },
+    {
+      "id": "ABN-OI-09",
+      "party": "ABN AMRO",
+      "item": "Environment selection: sandbox vs production",
+      "status": "PENDING",
+      "detail": "Production api.abnamro.com requires production-issued mTLS cert; sandbox certs will not pass the production handshake. Owner to confirm target environment.",
+      "owner": "KoreNet ops / ABN AMRO"
+    },
+    {
+      "id": "ABN-OI-10",
+      "party": "ABN AMRO",
+      "item": "Connector vault currency metadata (cosmetic)",
+      "status": "PENDING",
+      "detail": "ledger/state reports currency USD when the caller omits the currency param (code default). Posting records are EUR-denominated; fix = per-account currency field in institutions.json + gateway patch.",
+      "owner": "KoreNet engineering"
+    },
+    {
+      "id": "ABN-OI-11",
+      "party": "ABN AMRO",
+      "item": "CIS onboarding - RDS Worldwide Machinery B.V.",
+      "status": "COMPLETE",
+      "detail": "Reg 80440207, Flight Forum 40, 5657 DB Eindhoven NL. EUR IBAN DE44503240003000031952, USD IBAN DE91503240003000031979, Frankfurt branch BIC FTSBDEFA. Provisioned on abn-amro connector (6 accounts live).",
+      "owner": "KoreNet ops"
+    },
+    {
+      "id": "DNB-OI-01",
+      "party": "DNB",
+      "item": "Sovereign vault facility documentation",
+      "status": "COMPLETE",
+      "detail": "Kore-issued + bank-issued vault certificates generated for DNBANL2A EUR sovereign vaults (capacity EUR 100B sovereign perpetual; EUR 50B treasury operations).",
+      "owner": "KoreNet ops"
+    },
+    {
+      "id": "DNB-OI-02",
+      "party": "DNB",
+      "item": "Paired nostro corridors",
+      "status": "UNVERIFIED",
+      "detail": "Declared pairings: ABN AMRO (ABN-AMRO-NOSTRO-DNB-EUR-001), ING (ING-NOSTRO-DNB-TREASURY-001), Rabobank (RABONL2U). Live posting evidence not confirmed on the DNB side.",
+      "owner": "KoreNet ops / DNB"
+    },
+    {
+      "id": "DNB-OI-03",
+      "party": "DNB",
+      "item": "Eurosystem / TARGET2 settlement access",
+      "status": "UNVERIFIED",
+      "detail": "Owner asserted ECB posting rights confer real euro-rail settlement. No TARGET2/Eurosystem participant credentials or DvP evidence on file. Requires confirmation via the DNB/ECB channel.",
+      "owner": "DNB / ECB / KoreNet ops"
+    },
+    {
+      "id": "DNB-OI-04",
+      "party": "DNB",
+      "item": "DNB regulatory reporting interface",
+      "status": "PENDING",
+      "detail": "As DNB-supervised payment/e-money activity scales (SEPA Instant, TARGET2), reporting obligations (DORA, PSD2/PSD3, AML/CFT under Wwft) must be mapped. No filing calendar on file.",
+      "owner": "KoreNet compliance / DNB"
+    },
+    {
+      "id": "DNB-OI-05",
+      "party": "DNB",
+      "item": "Counterparty agreement execution",
+      "status": "PENDING",
+      "detail": "This document is a DRAFT for counterparty execution. Signature blocks below require authorised signatories on both sides.",
+      "owner": "KoreNet ops / DNB"
+    }
+  ],
+  "manifestItems": [
+    {
+      "party": "ABN AMRO",
+      "category": "Institution",
+      "identifier": "ABNANL2A / FTSBDEFA",
+      "detail": "ABN AMRO Bank N.V., Frankfurt Branch - regulated by DNB, supervised under ECB SSM",
+      "status": "ACTIVE"
+    },
+    {
+      "party": "ABN AMRO",
+      "category": "Connector",
+      "identifier": "abn-amro",
+      "detail": "bank-core-gateway connector, 6 accounts provisioned, live on akskoreneet-admin",
+      "status": "ACTIVE"
+    },
+    {
+      "party": "ABN AMRO",
+      "category": "Account",
+      "identifier": "DE44503240003000031952",
+      "detail": "RDS Worldwide Machinery B.V. EUR - vault ABNANL2A-TENANT-ACC-DE44503240003000031952, balance EUR 1,000,000,000 (1 posting)",
+      "status": "FUNDED-PENDING-RAIL"
+    },
+    {
+      "party": "ABN AMRO",
+      "category": "Account",
+      "identifier": "DE91503240003000031979",
+      "detail": "RDS Worldwide Machinery B.V. USD - vault ABNANL2A-TENANT-ACC-DE91503240003000031979",
+      "status": "PROVISIONED"
+    },
+    {
+      "party": "ABN AMRO",
+      "category": "Treasury",
+      "identifier": "487256901234",
+      "detail": "ABN AMRO Treasury Corridor EUR - vault ABNANL2A-TENANT-ACC-KORE-FUNDING-EUR",
+      "status": "PROVISIONED"
+    },
+    {
+      "party": "ABN AMRO",
+      "category": "Rail",
+      "identifier": "iso20022/pain.001",
+      "detail": "Business Account Payment API - pain.001.001.03/.09, mTLS to api.abnamro.com; credentials MISSING",
+      "status": "BLOCKED"
+    },
+    {
+      "party": "ABN AMRO",
+      "category": "Rail",
+      "identifier": "account-information",
+      "detail": "AIS endpoints on korenet-api-abnamro; fullyConfigured:false",
+      "status": "BLOCKED"
+    },
+    {
+      "party": "ABN AMRO",
+      "category": "Service",
+      "identifier": "korenet-api-abnamro",
+      "detail": "Deployment ns=korenet, 1/1 Ready, /health/ready Healthy",
+      "status": "ACTIVE"
+    },
+    {
+      "party": "ABN AMRO",
+      "category": "SecretStore",
+      "identifier": "koreconfigsa",
+      "detail": "Only ABN-AMRO-PORTAL-CREDENTIALS-UPLOAD-TOKEN present; all API secrets absent",
+      "status": "INCOMPLETE"
+    },
+    {
+      "party": "De Nederlandsche Bank",
+      "category": "Institution",
+      "identifier": "DNBANL2A",
+      "detail": "De Nederlandsche Bank - Central Bank of the Netherlands, Westeinde 1, Amsterdam; LEI 724500AZSGBRY4GI8U48",
+      "status": "DECLARED"
+    },
+    {
+      "party": "De Nederlandsche Bank",
+      "category": "Vault",
+      "identifier": "DNB-SOVEREIGN-VAULT-*",
+      "detail": "Sovereign Perpetual Vault EUR - capacity EUR 100B (20B reserve / 80B callable)",
+      "status": "DOCUMENTED"
+    },
+    {
+      "party": "De Nederlandsche Bank",
+      "category": "Vault",
+      "identifier": "DNB-TREASURY-VAULT-*",
+      "detail": "Treasury Operations Vault EUR - capacity EUR 50B",
+      "status": "DOCUMENTED"
+    },
+    {
+      "party": "De Nederlandsche Bank",
+      "category": "Corridor",
+      "identifier": "ABN-AMRO-NOSTRO-DNB-EUR-001",
+      "detail": "Paired nostro with ABN AMRO Bank N.V. (correspondent)",
+      "status": "UNVERIFIED"
+    },
+    {
+      "party": "De Nederlandsche Bank",
+      "category": "Corridor",
+      "identifier": "ING-NOSTRO-DNB-TREASURY-001",
+      "detail": "Paired nostro with ING Bank N.V.",
+      "status": "UNVERIFIED"
+    },
+    {
+      "party": "De Nederlandsche Bank",
+      "category": "Settlement",
+      "identifier": "TARGET2/Eurosystem",
+      "detail": "Euro settlement access - asserted via ECB posting rights; no participant evidence on file",
+      "status": "UNVERIFIED"
+    },
+    {
+      "party": "De Nederlandsche Bank",
+      "category": "Compliance",
+      "identifier": "DORA/PSD2-Wwft",
+      "detail": "EU regulatory reporting obligations for payment services - mapping pending",
+      "status": "PENDING"
+    }
+  ],
+  "documents": [
+    "01_Agreement_and_Outstanding_Items_ABN_AMRO_DNB.pdf",
+    "02_Account_and_Item_Manifest_ABN_AMRO_DNB.pdf"
+  ]
+}

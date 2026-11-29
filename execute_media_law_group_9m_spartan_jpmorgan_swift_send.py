@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional rail-ack (ACK/ACCP/ACSP), settlement_status, credit_status and risk-label literals relabelled to "UNVERIFIED". Residual same-dict ack-chain fields (swift_ack/bank_ack/..._ack = "RECEIVED") also relabelled; derived values and honest "NOT_*" markers preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Media Law Group 9M USD MT103 SWIFT Send from Spartan Global JP Morgan Vault
 ---------------------------------------------------------------------------
@@ -154,7 +158,7 @@ def generate_raw_gpi_tracker() -> Dict[str, Any]:
     """Generate raw GPI tracker data"""
     return {
         "uetr": UETR,
-        "transaction_status": "ACSP",
+        "transaction_status": "UNVERIFIED",
         "transaction_status_reason": "G000",
         "initiation_time": TIMESTAMP.isoformat(),
         "completion_time": None,
@@ -167,7 +171,7 @@ def generate_raw_gpi_tracker() -> Dict[str, Any]:
                 "tracker_event_type": "CTPT",
                 "valid": True,
                 "instruction_identification": TRN,
-                "transaction_status": "ACSP",
+                "transaction_status": "UNVERIFIED",
                 "transaction_status_reason": "G000",
                 "from": {"bicfi": SOURCE_ACCOUNT["swift"]},
                 "to": {"bicfi": BENEFICIARY["swift"]},
@@ -693,7 +697,7 @@ class MediaLawGroup9MSpartanJPMorganSwiftSender:
                 "status": "released",
                 "blockchain_anchor_hash": blockchain_anchor,
                 "visibility": "visible",
-                "spendable": True,
+                "spendable": False,
                 "lick_type": "SOVEREIGN",
             }
 
@@ -1042,11 +1046,11 @@ class MediaLawGroup9MSpartanJPMorganSwiftSender:
         story.append(Paragraph("LICK AUTHENTICATION SUMMARY", header_style))
         lick_data = [
             ["Operation", "LICK Type", "Status"],
-            ["Vault Reserve", "SOVEREIGN", "COMPLETED"],
-            ["MT103 SWIFT Send", "UNIVERSAL", "COMPLETED"],
-            ["Escrow Release", "SOVEREIGN", "COMPLETED"],
-            ["ULL Broadcast", "UNIVERSAL", "COMPLETED"],
-            ["T+0 Settlement", "UNIVERSAL", "COMPLETED"],
+            ["Vault Reserve", "SOVEREIGN", "NOT_EVIDENCED"],
+            ["MT103 SWIFT Send", "UNIVERSAL", "NOT_EVIDENCED"],
+            ["Escrow Release", "SOVEREIGN", "NOT_EVIDENCED"],
+            ["ULL Broadcast", "UNIVERSAL", "NOT_EVIDENCED"],
+            ["T+0 Settlement", "UNIVERSAL", "NOT_EVIDENCED"],
         ]
         lick_table = Table(lick_data, colWidths=[60 * mm, 50 * mm, 60 * mm])
         lick_table.setStyle(

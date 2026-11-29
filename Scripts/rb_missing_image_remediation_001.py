@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Dispatch and attest the governed missing-image remediation workflow."""
 
 from __future__ import annotations
@@ -185,7 +192,7 @@ def main() -> int:
             print(
                 json.dumps(
                     {
-                        "status": "COMPLETED",
+                        "status": "COMPLETED_LOCAL",
                         "mode": "DRY_RUN",
                         "movesMoney": False,
                         "deploymentPerformed": False,
@@ -214,7 +221,7 @@ def main() -> int:
         print(
             json.dumps(
                 {
-                    "status": "COMPLETED",
+                    "status": "COMPLETED_LOCAL",
                     "mode": "EXECUTED",
                     "movesMoney": False,
                     "deploymentPerformed": True,

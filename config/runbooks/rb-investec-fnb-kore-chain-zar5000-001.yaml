@@ -11,8 +11,8 @@
 # electronic stamp ref VODS2ZBR731Q.
 
 runbookId: RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001
-version: "1.0.0"
-status: ACTIVE
+version: "1.1.0"
+status: EXECUTABLE
 title: Investec Nostro 50023258486 to FNB Kore Chain Pty Ltd ZAR 5,000.00 via SAMOS T+0
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001"
@@ -28,6 +28,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Source: the Omega777 Investec nostro vault (sa-bank-supernode-wiring.v1:
   # OMEGA777-NOSTRO-IVESZAJJ-ZAR, LEDGER-IVESZAJJ-NOSTRO-ZAR -> KORENET-MASTER-ZAR,

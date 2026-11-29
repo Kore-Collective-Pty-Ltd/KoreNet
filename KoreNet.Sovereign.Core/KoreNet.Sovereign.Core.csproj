@@ -21,7 +21,6 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="Grpc.AspNetCore" Version="2.67.*" />
     <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.67.*" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.3" />
@@ -29,6 +28,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\Fabric.Data\Fabric.Data.csproj" />
     <ProjectReference Include="..\KoreNet.Ledger.Core\KoreNet.Ledger.Core.csproj" />
   </ItemGroup>
 

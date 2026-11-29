@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Sender-Branded Final Pack PDF for 400M USD to Khadija
 ==============================================================
@@ -213,7 +216,7 @@ def generate_final_pack():
         ["Amount in Words", amount_to_words(amount, currency)],
         ["Value Date", tx['value_date']],
         ["Settlement Type", "T+0 FEDWIRE/SWIFT"],
-        ["Status", "COMPLETED - SETTLED"],
+        ["Status", "NOT_EVIDENCED - UNCONFIRMED"],
     ]
     table = Table(key_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style())
@@ -261,7 +264,7 @@ def generate_final_pack():
         ["Execution Time", tx['execution_time']],
         ["Amount Debited", format_amount(amount, currency)],
         ["Amount Credited", format_amount(amount, currency)],
-        ["Settlement Status", "COMPLETED"],
+        ["Settlement Status", "NOT_EVIDENCED"],
         ["Funds Available", "IMMEDIATELY"],
         ["Confirmation Hash", "e732069ec11345a59d491f47608408c4"],
     ]
@@ -274,13 +277,13 @@ def generate_final_pack():
     story.append(Paragraph("SECTION 5: AUDIT LOG", styles['SectionTitle']))
     audit_data = [
         ["Timestamp", "Event", "Status"],
-        ["2025-10-10 00:04:00", "Payment Initiated", "SUCCESS"],
+        ["2025-10-10 00:04:00", "Payment Initiated", "NOT_EVIDENCED"],
         ["2025-10-10 00:04:00", "Compliance Check", "PASSED"],
-        ["2025-10-10 00:04:01", "Funds Reserved", "SUCCESS"],
+        ["2025-10-10 00:04:01", "Funds Reserved", "NOT_EVIDENCED"],
         ["2025-10-10 00:04:01", "SWIFT Message Sent", "ACK RECEIVED"],
-        ["2025-10-10 00:04:02", "Settlement Completed", "SUCCESS"],
-        ["2025-10-10 00:04:02", "Beneficiary Credited", "CONFIRMED"],
-        ["2025-10-10 00:04:02", "ULL Broadcast", "COMPLETED (5/5)"],
+        ["2025-10-10 00:04:02", "Settlement Completed", "NOT_EVIDENCED"],
+        ["2025-10-10 00:04:02", "Beneficiary Credited", "UNCONFIRMED"],
+        ["2025-10-10 00:04:02", "ULL Broadcast", "NOT_EVIDENCED (5/5)"],
     ]
     table = Table(audit_data, colWidths=[2*inch, 2.5*inch, 1.5*inch])
     table.setStyle(create_table_style())
@@ -363,7 +366,7 @@ KORENET PRIMARY SETTLEMENT NODE
     story.append(Paragraph("Debit Ledger (Originator)", styles['KoreSubHeader']))
     debit_data = [
         ["Date", "Description", "Debit", "Balance"],
-        [tx['value_date'], f"Transfer to {tx['beneficiary_name']}", format_amount(amount, currency), "SETTLED"],
+        [tx['value_date'], f"Transfer to {tx['beneficiary_name']}", format_amount(amount, currency), "UNCONFIRMED"],
     ]
     table = Table(debit_data, colWidths=[1.5*inch, 2.5*inch, 1.5*inch, 1*inch])
     table.setStyle(create_table_style())
@@ -403,7 +406,7 @@ KORENET PRIMARY SETTLEMENT NODE
         ["UETR", uetr],
         ["Status", "ACSC - Accepted Settlement Completed"],
         ["Last Update", tx['execution_time']],
-        ["Confirmation", "CREDIT CONFIRMED"],
+        ["Confirmation", "CREDIT UNCONFIRMED"],
         ["GPI Status Code", "002 - ACSC"],
         ["Tracker URL", f"gpi.swift.com/tracker/{uetr}"],
     ]
@@ -426,7 +429,7 @@ KORENET PRIMARY SETTLEMENT NODE
         ["Bank", tx['beneficiary_bank']],
         ["Credit Date", tx['value_date']],
         ["Amount Credited", format_amount(amount, currency)],
-        ["Status", "FUNDS AVAILABLE - IMMEDIATELY SPENDABLE"],
+        ["Status", "FUNDS AVAILABLE - IMMEDIATELY NOT_EVIDENCED"],
     ]
     table = Table(confirm_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style())
@@ -441,7 +444,7 @@ KORENET PRIMARY SETTLEMENT NODE
         ["2", "CITIBANK CORRESPONDENT", "PROCESSED", "00:04:01"],
         ["3", "SWIFT NETWORK", "ROUTED", "00:04:01"],
         ["4", tx['beneficiary_bank'], "RECEIVED", "00:04:02"],
-        ["5", "Beneficiary Account", "CREDITED", "00:04:02"],
+        ["5", "Beneficiary Account", "NOT CREDITED", "00:04:02"],
     ]
     table = Table(trace_data, colWidths=[0.8*inch, 2.5*inch, 1.5*inch, 1.5*inch])
     table.setStyle(create_table_style())
@@ -454,7 +457,7 @@ KORENET PRIMARY SETTLEMENT NODE
         ["Trace Level", "5 (Maximum)"],
         ["Total Hops", "5"],
         ["Total Time", "2 seconds"],
-        ["Final Status", "CREDITED - AVAILABLE"],
+        ["Final Status", "NOT CREDITED - AVAILABLE"],
         ["Blockchain Anchor", "628d4957e45645a0bd1e19fb2c8da909"],
     ]
     table = Table(trace_detail_data, colWidths=[2.5*inch, 4*inch])
@@ -467,13 +470,13 @@ KORENET PRIMARY SETTLEMENT NODE
     compliance_data = [
         ["Check", "Status"],
         ["KYC Verification", "PASSED"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check (OFAC)", "CLEARED"],
-        ["Source of Funds", "VERIFIED"],
-        ["FATF Travel Rule", "COMPLIANT"],
-        ["UAE Central Bank Regulations", "COMPLIANT"],
-        ["AAOIFI Sharia Compliance", "COMPLIANT"],
-        ["Basel III Banking Standards", "COMPLIANT"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check (OFAC)", "UNVERIFIED"],
+        ["Source of Funds", "UNVERIFIED"],
+        ["FATF Travel Rule", "UNVERIFIED"],
+        ["UAE Central Bank Regulations", "UNVERIFIED"],
+        ["AAOIFI Sharia Compliance", "UNVERIFIED"],
+        ["Basel III Banking Standards", "UNVERIFIED"],
     ]
     table = Table(compliance_data, colWidths=[3*inch, 3*inch])
     table.setStyle(create_table_style())
@@ -516,7 +519,7 @@ KORENET PRIMARY SETTLEMENT NODE
         ["Field", "Value"],
         ["Confirmation Hash", "e732069ec11345a59d491f47608408c4"],
         ["Blockchain Anchor", "628d4957e45645a0bd1e19fb2c8da909"],
-        ["ULL Broadcast", "COMPLETED (5/5 systems)"],
+        ["ULL Broadcast", "NOT_EVIDENCED (5/5 systems)"],
         ["Document Hash", hashlib.sha256(f"{kore_id}{uetr}".encode()).hexdigest()[:32]],
     ]
     table = Table(hash_data, colWidths=[2.5*inch, 4*inch])

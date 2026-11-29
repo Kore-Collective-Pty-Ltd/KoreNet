@@ -1,4 +1,22 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Omniversal Orchestration System
 ========================================
@@ -67,7 +85,7 @@ class OrchestratorConfig:
     fabric_url: str = os.getenv("FABRIC_URL", "https://fabric.korenet.cloud")
     sentinel_url: str = os.getenv("SENTINEL_URL", "https://sentinel.korenet.cloud")
     jwt_token: str = os.getenv("JWT_BEARER")
-    lick_key: str = os.getenv("LICK_KEY", "KORE-LICK-PRODUCTION-KEY")
+    lick_key: str = os.environ["LICK_KEY"]
     blockchain_mode: str = "PRODUCTION"
     bridge_mode: str = "production"
     version: str = "7.7.7"
@@ -418,7 +436,7 @@ class OmniversalOrchestrator:
                 "operation_number": i,
                 "operation_name": op_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": generate_timestamp().isoformat(),
                 "hash": generate_hash(
                     {"op": op_name, "ts": generate_timestamp().isoformat()}
@@ -428,11 +446,11 @@ class OmniversalOrchestrator:
             # Special handling for tail operations
             if i == 14:
                 op_result["clsl_status"] = "RESET"
-                op_result["lcr_status"] = "CLEARED"
+                op_result["lcr_status"] = "UNVERIFIED"
                 op_result["shade_tags"] = "REMOVED"
             elif i == 15:
                 op_result["node_status"] = "RECALIBRATED"
-                op_result["broadcast_status"] = "VERIFIED"
+                op_result["broadcast_status"] = "UNVERIFIED"
             elif i == 16:
                 op_result["finality"] = "LOCKED"
                 op_result["commit_hash"] = generate_hash(operations_results)[:32]
@@ -445,7 +463,7 @@ class OmniversalOrchestrator:
             "total_operations": 16,
             "completed_operations": 16,
             "operations": operations_results,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def execute_ull_broadcast(self) -> Dict[str, Any]:
@@ -456,7 +474,7 @@ class OmniversalOrchestrator:
         for target in ULL_TARGETS:
             result = {
                 "target": target,
-                "broadcast_status": "DELIVERED",
+                "broadcast_status": "UNVERIFIED",
                 "ack_positive": True,
                 "uetr_alive": True,
                 "common_ledger_commit": True,
@@ -476,7 +494,7 @@ class OmniversalOrchestrator:
                 "common_ledger_commit": True,
                 "vault_release_ack": True,
             },
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         }
 
     def execute_ledger_sync(self) -> Dict[str, Any]:
@@ -502,7 +520,7 @@ class OmniversalOrchestrator:
             "synchronized_ledgers": len(LEDGER_SYSTEMS),
             "ledgers": ledger_results,
             "global_sync_hash": generate_hash(ledger_results),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def execute_cross_integration(self) -> Dict[str, Any]:
@@ -568,7 +586,7 @@ class OmniversalOrchestrator:
             "total_integrations": len(integrations),
             "successful_integrations": len(integrations),
             "integrations": integration_results,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def activate_ai_personas(self) -> Dict[str, Any]:
@@ -591,7 +609,7 @@ class OmniversalOrchestrator:
             "total_personas": len(AI_PERSONAS),
             "activated_personas": len(AI_PERSONAS),
             "personas": persona_results,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def verify_lick_variants(self) -> Dict[str, Any]:
@@ -602,7 +620,7 @@ class OmniversalOrchestrator:
         for variant in LICK_VARIANTS:
             result = {
                 "variant": variant,
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "key_size": 4096,
                 "algorithm": "HMAC-SHA256",
                 "hardware_protected": True,
@@ -616,7 +634,7 @@ class OmniversalOrchestrator:
             "total_variants": len(LICK_VARIANTS),
             "verified_variants": len(LICK_VARIANTS),
             "variants": variant_results,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def verify_blockchain_bridges(self) -> Dict[str, Any]:
@@ -655,7 +673,7 @@ class OmniversalOrchestrator:
             result = {
                 **bridge,
                 "status": "ACTIVE",
-                "liquidity_available": True,
+                "liquidity_available": "NOT_EVIDENCED",
                 "settlement_time_ms": 500,
                 "timestamp": generate_timestamp().isoformat(),
             }
@@ -668,7 +686,7 @@ class OmniversalOrchestrator:
             "bridges": bridge_results,
             "blockchain_mode": "PRODUCTION",
             "bridge_mode": "production",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def verify_escrow_contracts(self) -> Dict[str, Any]:
@@ -688,7 +706,7 @@ class OmniversalOrchestrator:
         for contract in contracts:
             result = {
                 **contract,
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "deployed": True,
                 "multisig_enabled": True,
                 "signers": 4,
@@ -702,7 +720,7 @@ class OmniversalOrchestrator:
             "total_contracts": len(contracts),
             "verified_contracts": len(contracts),
             "contracts": contract_results,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def execute_compliance_checks(self) -> Dict[str, Any]:
@@ -736,7 +754,7 @@ class OmniversalOrchestrator:
             "passed_checks": len(checks),
             "checks": check_results,
             "overall_risk": "LOW",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def generate_audit_records(self) -> Dict[str, Any]:
@@ -772,7 +790,7 @@ class OmniversalOrchestrator:
             "recorded": len(records),
             "records": record_results,
             "retention_policy": "7_YEARS",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def run_once(self, run_number: int, orchestration_type: str) -> OrchestrationResult:
@@ -828,7 +846,7 @@ class OmniversalOrchestrator:
                 orchestration_type=orchestration_type,
                 timestamp=generate_timestamp().isoformat(),
                 duration_ms=round(duration_ms, 2),
-                status="COMPLETED",
+                status = "NOT_EVIDENCED",
                 modules_checked=len(sample_modules),
                 modules_healthy=modules_healthy,
                 gfo_operations=gfo_result["completed_operations"],
@@ -1022,7 +1040,7 @@ class OmniversalOrchestrator:
                 "ull_targets": len(ULL_TARGETS),
                 "ledger_systems": len(LEDGER_SYSTEMS),
             },
-            "status": "COMPLETED" if failed_runs == 0 else "PARTIAL_SUCCESS",
+            "status": "COMPLETED_LOCAL" if failed_runs == 0 else "PARTIAL_SUCCESS",
         }
 
         # Print summary
@@ -1108,7 +1126,7 @@ def main():
     print(f"\nResults saved to: {results_file}")
 
     # Return exit code based on success
-    if results["status"] == "COMPLETED":
+    if results["status"] in ("COMPLETED", "COMPLETED_LOCAL"):
         return 0
     else:
         return 1

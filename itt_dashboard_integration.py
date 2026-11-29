@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 ITT Dashboard Integration Module
 Real-time monitoring and visualization for ITT transfers
@@ -176,7 +179,7 @@ class ITTDashboard:
             "SWIFT_TRANSMITTED": 80,
             "IN_TRANSIT": 90,
             "ACKNOWLEDGED": 95,
-            "SETTLED": 100,
+            "UNCONFIRMED": 100,
             "FAILED": 0,
         }
         progress = status_progress.get(status, 0)

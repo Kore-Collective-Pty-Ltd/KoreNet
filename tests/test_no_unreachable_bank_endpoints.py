@@ -64,6 +64,14 @@ UNREACHABLE_HOSTS = {
     # guess made during an investigation cannot later be adopted as fact.
     "api.p.standardbank.co.za": "NXDOMAIN 2026-09-22, probed as a candidate and rejected",
     "api.p.standardbank.com": "NXDOMAIN 2026-09-22, probed as a candidate and rejected",
+    # Bank-connector defaults wired into korenet_infrastructure/banking_rails
+    # (shipped in the globalpipelines image). Verified 2026-10: api.tymebank
+    # and auth.wellsfargo.com are NXDOMAIN; api.capitecbank.co.za and
+    # api.bankzero.co.za resolve as names but return no address (NODATA).
+    "api.tymebank.co.za": "NXDOMAIN (verified 2026-10), TymeBank connector default",
+    "auth.wellsfargo.com": "NXDOMAIN (verified 2026-10), Wells Fargo OAuth default",
+    "api.capitecbank.co.za": "NODATA no-address (verified 2026-10), Capitec connector default",
+    "api.bankzero.co.za": "NODATA no-address (verified 2026-10), Bank Zero connector default",
 }
 
 # Resolves, but answers nothing. Separated because the failure mode is different
@@ -174,6 +182,29 @@ def flagged_hosts(text: str) -> list[str]:
     return sorted(found)
 
 
+_GENERIC_LABELS = {
+    "api", "identity", "auth", "p", "www", "open", "openbanking",
+    "apigateway", "co", "com", "net", "org", "za",
+}
+
+
+def _host_hint(host: str) -> str:
+    """Distinctive label of a guarded host (api.p.standardbank.co.za -> standardbank)."""
+    for label in host.split("."):
+        if label.lower() not in _GENERIC_LABELS:
+            return label.lower()
+    return host.lower()
+
+
+# Cheap pre-filter for collect_findings: a file can only contain a guarded
+# host if it mentions one of these bank-name hints. Derived from the registry
+# so new hosts extend the filter automatically.
+_SCAN_HINTS = {
+    _host_hint(host)
+    for host in list(UNREACHABLE_HOSTS) + list(SERVES_NO_API)
+}
+
+
 def _candidate_files(root: Path) -> list[Path]:
     """Tracked files only - rglob over this repo takes minutes and sees build output."""
     try:
@@ -202,7 +233,8 @@ def collect_findings(root: Path) -> list[str]:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        if "standardbank" not in text.lower():
+        lowered = text.lower()
+        if not any(hint in lowered for hint in _SCAN_HINTS):
             continue
 
         relative = path.relative_to(root).as_posix()

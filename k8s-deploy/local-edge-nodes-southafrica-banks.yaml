@@ -657,6 +657,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-standardbank-southafricanorth
   namespace: korenet
   labels:
@@ -664,7 +667,7 @@ metadata:
     region: south_africa
     bank: standardbank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -764,6 +767,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-fnb-southafricanorth
   namespace: korenet
   labels:
@@ -771,7 +777,7 @@ metadata:
     region: south_africa
     bank: fnb
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -871,6 +877,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-nedbank-southafricanorth
   namespace: korenet
   labels:
@@ -878,7 +887,7 @@ metadata:
     region: south_africa
     bank: nedbank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -978,6 +987,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-absa-southafricanorth
   namespace: korenet
   labels:
@@ -985,7 +997,7 @@ metadata:
     region: south_africa
     bank: absa
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1085,6 +1097,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-investec-southafricanorth
   namespace: korenet
   labels:
@@ -1092,7 +1107,7 @@ metadata:
     region: south_africa
     bank: investec
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1192,6 +1207,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-capitec-southafricanorth
   namespace: korenet
   labels:
@@ -1199,7 +1217,7 @@ metadata:
     region: south_africa
     bank: capitec
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1299,6 +1317,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-african-bank-southafricanorth
   namespace: korenet
   labels:
@@ -1306,7 +1327,7 @@ metadata:
     region: south_africa
     bank: african-bank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1406,6 +1427,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-tymebank-southafricanorth
   namespace: korenet
   labels:
@@ -1413,7 +1437,7 @@ metadata:
     region: south_africa
     bank: tymebank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1513,6 +1537,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-discovery-southafricanorth
   namespace: korenet
   labels:
@@ -1520,7 +1547,7 @@ metadata:
     region: south_africa
     bank: discovery
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1620,6 +1647,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-bidvest-southafricanorth
   namespace: korenet
   labels:
@@ -1627,7 +1657,7 @@ metadata:
     region: south_africa
     bank: bidvest
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1727,6 +1757,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-grindrod-southafricanorth
   namespace: korenet
   labels:
@@ -1734,7 +1767,7 @@ metadata:
     region: south_africa
     bank: grindrod
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1834,6 +1867,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-sasfin-southafricanorth
   namespace: korenet
   labels:
@@ -1841,7 +1877,7 @@ metadata:
     region: south_africa
     bank: sasfin
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -1941,6 +1977,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-mercantile-southafricanorth
   namespace: korenet
   labels:
@@ -1948,7 +1987,7 @@ metadata:
     region: south_africa
     bank: mercantile
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -2048,6 +2087,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-ubank-southafricanorth
   namespace: korenet
   labels:
@@ -2055,7 +2097,7 @@ metadata:
     region: south_africa
     bank: ubank
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -2155,6 +2197,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-eml-mutual-southafricanorth
   namespace: korenet
   labels:
@@ -2162,7 +2207,7 @@ metadata:
     region: south_africa
     bank: eml-mutual
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -2262,6 +2307,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-ithala-southafricanorth
   namespace: korenet
   labels:
@@ -2269,7 +2317,7 @@ metadata:
     region: south_africa
     bank: ithala
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -2369,6 +2417,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-stanlib-southafricanorth
   namespace: korenet
   labels:
@@ -2376,7 +2427,7 @@ metadata:
     region: south_africa
     bank: stanlib
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -2476,6 +2527,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-rmb-southafricanorth
   namespace: korenet
   labels:
@@ -2483,7 +2537,7 @@ metadata:
     region: south_africa
     bank: rmb
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -2579,3 +2633,274 @@ spec:
     - port: 80
       targetPort: 8080
       name: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-standardbank-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: standardbank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-fnb-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: fnb
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-nedbank-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: nedbank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-absa-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: absa
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-investec-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: investec
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-capitec-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: capitec
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-african-bank-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: african-bank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-tymebank-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: tymebank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-discovery-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: discovery
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-bidvest-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: bidvest
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-grindrod-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: grindrod
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-sasfin-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: sasfin
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-mercantile-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: mercantile
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-ubank-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: ubank
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-eml-mutual-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: eml-mutual
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-ithala-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: ithala
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-stanlib-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: stanlib
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-rmb-southafricanorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: south_africa
+      bank: rmb

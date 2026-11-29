@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """RB-SOVEREIGN-ATTESTATIONS-001 — global posting-attestation backfill.
 
 Adds sovereign attestations and attestation demands to all current and past
@@ -275,7 +280,7 @@ def main():
                     EscalationTriggeredAt=None,
                     RawResponseJson=json.dumps(
                         {
-                            "Status": "CONFIRMED",
+                            "Status": "UNCONFIRMED",
                             "Statement": statement,
                             "IssuerType": "SOVEREIGN",
                             "IssuerId": "OMEGAFINAL",
@@ -518,7 +523,7 @@ def main():
             tx["KoreId"],
             SETTLED,
             POSTED,
-            "POSTING_ATTESTATION_CONFIRMED",
+            "UNCONFIRMED",
             f"Sovereign attestation confirmed posting; corr={CORRELATION_ID}",
             tx.get("StateChainHash"),
             NOW,
@@ -533,10 +538,10 @@ def main():
     print(f"  finality txns existing/matched: {len(txns)}/{stats['matched']}")
     print(f"  txns to backfill: {stats['backfilled']}")
     print(f"  transitions to write: {len(new_transitions)}")
-    print(f"  attestations sovereign-CONFIRMED: {stats['att_sovereign']}")
+    print(f"  attestations sovereign-UNCONFIRMED: {stats['att_sovereign']}")
     print(f"  demands PENDING (external banks): {stats['att_demand']}")
     print(f"  attested already (skipped): {stats['skipped_existing']}")
-    print(f"  SETTLED->POSTED transitions: {stats['posted']}")
+    print(f"  UNCONFIRMED->NOT_POSTED transitions: {stats['posted']}")
 
     if "--emit-plan" in sys.argv:
         plan = dict(
@@ -843,7 +848,7 @@ def main():
                 if "HYT00" not in str(e):
                     raise
                 print(
-                    f"  WARN: POSTED update blocked on {txid[:13]} — left SETTLED",
+                    f"  WARN: NOT_POSTED update blocked on {txid[:13]} — left UNCONFIRMED",
                     flush=True,
                 )
     wconn.commit()

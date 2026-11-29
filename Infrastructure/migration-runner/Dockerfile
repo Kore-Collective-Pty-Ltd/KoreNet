@@ -40,7 +40,8 @@ RUN pip install --no-cache-dir \
     prometheus-client \
     pika \
     redis \
-    requests
+    requests \
+    azure-storage-blob
 
 # Bake the repository source tree. Build context MUST be the repo root:
 #   az acr build -r korenetsacr -f Infrastructure/migration-runner/Dockerfile \

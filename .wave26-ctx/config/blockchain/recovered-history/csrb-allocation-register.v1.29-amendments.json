@@ -1,0 +1,26 @@
+{
+ "amendmentVersion": "1.29.0",
+ "amends": "7c5808ae49dfa137023d0e57f3286b5185a75391de75bfe4487a7aeb77ead53c",
+ "note": "v1.29 per owner directive 2026-10-21: currency designation for the 4 bare-BIC corridor vaults skipped in v1.28 - EBILAEAD_CORRIDOR designated USD (\"EBI is USD\"), and per follow-up selection the remaining bare-BIC corridors are USD settlement corridors: BKCHCNBJ_CORRIDOR, BPMOIT22_CORRIDOR, HSBCHKHH_CORRIDOR. All 4 set Currency=USD and seeded to the 100,000,000 USD floor (batch corridor-seed-100m-20261021 continuation). All 90 *_CORRIDOR vaults are now at/above the 100M declared-currency floor with matching VaultBalances mirrors; 0 exceptions remain.",
+ "corridorSeeding": {
+  "batch": "corridor-seed-100m-20261021",
+  "continuation": "v1.28 skipped-XXX vaults resolved by owner designation",
+  "currencyDesignations": {
+   "EBILAEAD_CORRIDOR": "USD",
+   "BKCHCNBJ_CORRIDOR": "USD",
+   "BPMOIT22_CORRIDOR": "USD",
+   "HSBCHKHH_CORRIDOR": "USD"
+  },
+  "seededTo": 100000000,
+  "corridorsAtFloor": 90,
+  "remainingExceptions": 0
+ },
+ "seal": {
+  "version": "v1.29",
+  "status": "SEALED",
+  "note": "sealed per owner directive 2026-10-21 - USD designations for the 4 bare-BIC corridor vaults; all 90 corridors at 100M floor; sha256 over canonical JSON of all fields except seal",
+  "sha256": "0130f23a36c0edea80013f52922575cb6035c7e91a38152ba35f9b813edbe966",
+  "sealedAt": "2026-10-21T00:00:00Z",
+  "sealedBy": "devin-cli governed reseal"
+ }
+}
