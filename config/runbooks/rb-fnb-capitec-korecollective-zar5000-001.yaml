@@ -1,0 +1,162 @@
+# Runbook — FNB treasury 62890547123 -> Capitec Kore Collective 1053597150
+# Owner instruction 2026-11-05 (payment: ZAR 5,000.00 T+0 to Kore Collective
+# Pty Ltd, Capitec Business); owner directive 2026-11-06: source bound to the
+# FNB sovereign treasury account — supersedes the Vale Liquidity Bridge draft
+# (rb-vale-capitec-korecollective-zar5000-001.spec.yaml), which was never
+# source-bound. Settlement is a KoreNet cheque instrument issued on our own
+# rails under Universal Settlement — the beneficiary deposits the instrument
+# at their bank; no bank wire, no SAMOS placement.
+# Destination bound to onboarded beneficiary BEN-KORE-COLLECTIVE-20251222-001
+# (bank-issued welcome letter 2025-11-17) — same payee account as
+# RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001, different amount+source.
+
+runbookId: RB-FNB-CAPITEC-KORECOLLECTIVE-ZAR5000-001
+version: "1.0.0"
+status: ACTIVE
+title: FNB Treasury 62890547123 to Capitec Kore Collective ZAR 5,000.00 via KoreNet cheque
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-CAPITEC-KORECOLLECTIVE-ZAR5000-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  sourceVaultId: FIRNZAJJ_CORRIDOR
+  sourcePairingId: PAIR-OMG777-FNB-NOSTRO-001
+  sourceTreasuryAccountId: SOV-FIRNZAJJ-62890547123
+  sourceNostroAccount: "62890547123"
+  sourceBankBic: FIRNZAJJ
+  beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+  beneficiaryName: Kore Collective Pty Ltd
+  beneficiaryKoreId: KORE-ENT-058F062B-0E5A
+  beneficiaryBic: CABLZAJJ
+  beneficiaryBank: Capitec Bank Limited
+  beneficiaryBranchCode: "470010"
+  beneficiaryAccountSuffix: "7150"
+  amount: "5000.00"
+  currency: ZAR
+  valueDate: T0
+  reference: FNB TREASURY KORE COLLECTIVE DISBURSEMENT
+  purposeCode: INTC
+
+parties:
+  destination:
+    beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+    accountName: "Kore Collective Pty Ltd"
+    accountNumber: "1053597150"
+    accountType: "Corporate Business"
+    bank: Capitec Bank Limited
+    bic: CABLZAJJ
+    branchCode: "470010"
+    configRef: config/accounts/beneficiaries/capitec-1053597150-kore-collective.yaml
+
+# Configured limits only; not evidence that cleared funds exist.
+limits:
+  configuredMaxSingleTransaction: "50000000"
+  configuredDailyLimit: "100000000"
+  amountWithinConfiguredSingleLimit: true
+
+rail:
+  selected: KORENET_CHEQUE
+  # KoreNet cheque instrument issued on our own rails under Universal
+  # Settlement; the beneficiary deposits it at their bank. No bank wire,
+  # no SAMOS placement, no manual bank action required to transmit.
+  excluded:
+    - SAMOS_RTGS
+    - PAYSHAP
+    - SWIFT
+
+settlementStack:
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    # Rail Termination Node — built into the destination bank agent; terminates
+    # the deposit leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
+    railTerminationNode: bank-capitec-southafricanorth
+    edgeNode: edge-capitec-southafricanorth
+    namespace: bank-cablzajj
+    gateway: capitec.edge.korenet.cloud
+    emits: pacs002_mt910_credit_evidence
+    healthRequiredBeforeDispatch: true
+  mesh:
+    # KoreMesh — service discovery + inter-corridor routing plane between the
+    # bank agents; RTN evidence is relayed over the mesh back to the
+    # settlement-reconciliation agent.
+    plane: koremesh
+    discovery: fleet-service-registry
+    relay: korenet.bank-rail.capitec.production.southafricanorth
+  qgmAnchor:
+    chain: KoreChain
+    sealOn: INSTRUCTION_RECORDED
+    finaliseOn: CONFIRMED_BANK_CREDIT
+
+ackWorkflow:
+  # Two-stage acknowledgement. PRE_ACK: the instruction is recorded and
+  # placed for dispatch; the bank has not acknowledged it. ACKNOWLEDGED:
+  # the bank returned an acknowledgement status. Ack is read from the bank
+  # response only — it is never assumed or minted locally.
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
+
+implementation:
+  # KoreNet transmits nothing; the sealed-register handler records the
+  # instruction and the KoreNet cheque instrument is issued from the
+  # FNB treasury account. Evidence is recorded back through the pacs.002
+  # surface when the instrument presents against the account.
+  executionPath: python-script-sealed-register-disbursement
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_FNB_CAPITEC_KORECOLLECTIVE_ZAR5000
+
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/fnb/iso20022/inbound/pacs002
+  requiredEvidence:
+    - FNB debit advice or statement line on account 62890547123 (cheque presented)
+    - Capitec credit advice or statement line on account 1053597150
+    - KoreNet cheque serial or UETR issued for the instrument
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - vault reservation for the full amount succeeds before any instruction
+  - beneficiary account, BIC and bank match the approval-bound request
+  - destination bank agent RTN (bank-capitec-southafricanorth) reports healthy
+  - bank returns a stable reference or UETR
+  - credit is confirmed by beneficiary-bank evidence before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: KoreNet cheque issuance record with serial/UETR
+  debitStatusRequires: FNB statement line or debit advice on 62890547123 (cheque presented)
+  creditStatusRequires: Capitec credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.

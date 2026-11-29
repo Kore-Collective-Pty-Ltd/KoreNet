@@ -1,0 +1,47 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# Vale Liquidity Bridge -> Kore Collective Pty Ltd, Capitec Business 1053597150
+# ZAR 777,777.77 via Universal Settlement (KoreNet cheque instrument, USETTLE)
+# Owner instruction 2026-11-04. Destination bound to onboarded beneficiary
+# BEN-KORE-COLLECTIVE-20251222-001 (bank-issued welcome letter 2025-11-17).
+# DRAFT — source binding marked PENDING_OWNER_CONFIRMATION; executor fails
+# closed on unresolved source before any state change.
+
+runbookId: RB-VALE-CAPITEC-KORECOLLECTIVE-ZAR777777-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-VALE-CAPITEC-KORECOLLECTIVE-ZAR777777-001"
+
+payment:
+  amount: "777777.77"
+  currency: ZAR
+  rail: KORENET_CHEQUE          # KoreNet cheque instrument under Universal
+                                # Settlement; beneficiary deposits at bank.
+                                # Excludes SAMOS_RTGS / PAYSHAP / SWIFT.
+  reference: "VALE-DIST-USETTLE-77777777-KC-CAPITEC"
+  sourceVault: vale             # VALE Liquidity Bridge — canonical vaultId
+                              # PENDING_OWNER_CONFIRMATION
+  sourceBank: "PENDING_OWNER_CONFIRMATION"
+  sourceBic: "PENDING_OWNER_CONFIRMATION"
+  sourceAccount: "PENDING_OWNER_CONFIRMATION"
+
+beneficiary:
+  beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001   # Kore Collective, Capitec 1053597150
+  accountNumber: "1053597150"
+  branchCode: "470010"
+  bic: CABLZAJJ
+  bank: "Capitec Bank Limited"
+
+settlementStack:
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    railTerminationNode: bank-capitec-southafricanorth
+    edgeNode: edge-capitec-southafricanorth
+    namespace: bank-cablzajj
+    gateway: capitec.edge.korenet.cloud
+    emits: pacs002_mt910_credit_evidence
+    healthRequiredBeforeDispatch: true
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
