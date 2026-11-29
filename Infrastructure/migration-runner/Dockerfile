@@ -22,20 +22,38 @@ ENV LC_ALL=en_US.UTF-8
 ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
 ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
 
+# .NET 10 SDK: every EF project in EF_PROJECTS targets net10.0 (global.json pins
+# SDK 10.0.100). Channel 9.0 cannot build them.
 RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
     && chmod +x /tmp/dotnet-install.sh \
-    && /tmp/dotnet-install.sh --channel 9.0 --install-dir /usr/share/dotnet \
+    && /tmp/dotnet-install.sh --channel 10.0 --install-dir /usr/share/dotnet \
     && ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet \
     && rm /tmp/dotnet-install.sh
+
+# Pre-install the EF Core tool at build time so 'dotnet ef database update' does
+# not depend on a runtime tool install. Version tracks Microsoft.EntityFrameworkCore 10.x.
+ENV PATH="/root/.dotnet/tools:${PATH}"
+RUN dotnet tool install --global dotnet-ef
 
 RUN pip install --no-cache-dir \
     psycopg2-binary \
     prometheus-client \
     pika \
     redis \
-    requests
+    requests \
+    azure-storage-blob
 
-COPY migration_runner.py /app/
+# Bake the repository source tree. Build context MUST be the repo root:
+#   az acr build -r korenetsacr -f Infrastructure/migration-runner/Dockerfile \
+#       -t korenet/migration-runner:<tag> .
+# The runner executes 'dotnet ef database update' for every project in
+# EF_PROJECTS and applies SQL/Python scripts discovered under SCRIPTS_DIR,
+# which defaults to /app/korenet - the repo root baked here. Without this the
+# runner finds no projects and vacuously reports success.
+COPY . /app/korenet
+
+# Runner entrypoint lives outside the baked tree at a stable path.
+COPY Infrastructure/migration-runner/migration_runner.py /app/migration_runner.py
 RUN chmod +x /app/migration_runner.py
 
 EXPOSE 8080 9090

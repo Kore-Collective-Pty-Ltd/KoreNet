@@ -5,10 +5,21 @@
 
 runbookId: RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001
 title: Medi Law Group IOLTA Sovereign-Rail Payout
-version: "0.1.0-proposal"
-status: PROPOSAL            # PROPOSAL until reviewed + approved; do not execute
+version: "0.2.0"
+status: EXECUTABLE
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 
 phases:
   preflight:
@@ -60,3 +71,6 @@ parameters:
 # Plumbing entrypoints (validation/gating only \x97 these never settle):
 plumbingModule: korenet_infrastructure/banking_rails/sovereign_rail_payout.py
 # scriptPath intentionally omitted: execution wiring is added only after approval.
+
+limitations:
+  - executor wiring required for live execution

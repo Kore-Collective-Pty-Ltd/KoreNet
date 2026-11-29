@@ -62,8 +62,9 @@ public class RedisHealthCheck : IHealthCheck
         try
         {
             var generatedId = $"KORE-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid().ToString("N")[..12].ToUpperInvariant()}";
+            var testKey = $"healthcheck:{generatedId}";
             var testValue = System.Text.Encoding.UTF8.GetBytes("test");
-            await _cache.SetAsync(testKey, testValue, cancellationToken);
+            await _cache.SetAsync(testKey, testValue, new Microsoft.Extensions.Caching.Distributed.DistributedCacheEntryOptions(), cancellationToken);
             var retrieved = await _cache.GetAsync(testKey, cancellationToken);
             await _cache.RemoveAsync(testKey, cancellationToken);
             

@@ -4,7 +4,8 @@ namespace Common.Fabric.Payments
     {
         StripeCard,
         WiseGbp,
-        WiseEuroAccount
+        WiseEuroAccount,
+        AkoPayPayout
     }
 
     public sealed record PaymentRequest(

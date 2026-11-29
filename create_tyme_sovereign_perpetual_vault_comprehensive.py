@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Tyme Bank Sovereign Perpetual Vault Creation - Comprehensive Implementation
 Creates 5B ZAR vault with card pairing, account pairing, full KoreNet integration
@@ -1010,8 +1013,7 @@ def main():
     print("\n🔐 Retrieving authentication credentials...")
     hmac_key = get_azure_secret("KORE-LICK-HMAC-KEY")
     if not hmac_key:
-        hmac_key = "KoreNet-LICK-HMAC-Key-Production-2024"
-        print("⚠️ Using default HMAC key")
+        raise RuntimeError("KORE-LICK-HMAC-KEY not retrievable from Key Vault/env (W26 — no hardcoded fallback)")
 
     try:
         jwt_token = generate_production_jwt()

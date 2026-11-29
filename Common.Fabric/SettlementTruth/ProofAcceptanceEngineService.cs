@@ -346,6 +346,14 @@ namespace Common.Fabric.SettlementTruth
                     result.SettlementStatus = SettlementStatus.SETTLEMENT_PROVEN;
                     result.SettlementProven = true;
                     result.ValidationMessages.Add($"Settlement PROVEN with correlation score {correlation.CorrelationScore}");
+
+                    // TRUTH CONTROL: record the decision that authorises this claim.
+                    result.CompletionDecision = PaymentTruthControls.AcceptForPurpose(
+                        scope: "SettlementProven",
+                        evidenceRef: correlation.CorrelationId,
+                        decider: "PROOF_ACCEPTANCE_ENGINE",
+                        reason: $"Credit proof {creditProof.ProofId} + liquidity proof {liquidityProof.ProofId} correlated at score {correlation.CorrelationScore}.",
+                        nextAuthorisedAction: "RECORD_SEPARATE_FACTS_AND_CONTINUE_RECONCILIATION");
                 }
                 else
                 {
@@ -396,6 +404,8 @@ namespace Common.Fabric.SettlementTruth
                 CreditProofValid = creditProof?.IsValid,
                 LiquidityProofValid = liquidityProof?.IsValid,
                 CorrelationScore = result.Correlation?.CorrelationScore,
+                DecisionRecordId = result.CompletionDecision?.DecisionRecordId,
+                Decision = result.CompletionDecision?.Decision.ToString(),
                 result.EvaluatedAt
             });
 
@@ -415,7 +425,9 @@ namespace Common.Fabric.SettlementTruth
         {
             _logger.LogInformation("ProofAcceptanceEngine: Evaluating from Open Banking delta for KoreId {KoreId}", koreId);
 
-            // Create credit proof from Open Banking data
+            // Create credit proof from Open Banking data.
+            // TRUTH CONTROL: AccountOwnerConfirmed must come from payload evidence —
+            // the account id cannot confirm its own ownership.
             var creditProof = new ProofOfCredit
             {
                 KoreId = koreId,
@@ -423,27 +435,43 @@ namespace Common.Fabric.SettlementTruth
                 Timestamp = timestamp,
                 BalanceDelta = balanceDelta,
                 AccountId = accountId,
-                AccountOwnerConfirmed = accountId, // Open Banking confirms ownership
+                AccountOwnerConfirmed = ExtractOwnerConfirmation(rawPayload),
                 RawPayload = rawPayload
             };
 
-            // Create liquidity proof from balance increase (deposit -> outbound use)
-            ProofOfLiquidityUse? liquidityProof = null;
-            if (balanceDelta > 0)
-            {
-                liquidityProof = new ProofOfLiquidityUse
-                {
-                    KoreId = koreId,
-                    Source = ProofSource.OPEN_BANKING,
-                    Timestamp = timestamp,
-                    UseType = LiquidityUseType.BALANCE_DECREASE_AFTER_CREDIT,
-                    Amount = balanceDelta,
-                    Currency = "UNKNOWN", // Would be extracted from payload
-                    AccountId = accountId
-                };
-            }
+            // TRUTH CONTROL: a credit delta is ONE fact. Previously a liquidity-use proof
+            // was fabricated from the same delta (BALANCE_DECREASE_AFTER_CREDIT on a
+            // POSITIVE delta), guaranteeing correlation and claiming SETTLEMENT_PROVEN
+            // from a single inbound credit. That leg is not evidenced here — the honest
+            // result is CREDIT_PROVEN awaiting real liquidity-use evidence.
+            return await EvaluateSettlementTruthAsync(koreId, creditProof, liquidityProof: null, ct);
+        }
 
-            return await EvaluateSettlementTruthAsync(koreId, creditProof, liquidityProof, ct);
+        /// <summary>
+        /// Extracts an account-ownership confirmation from an Open Banking payload.
+        /// Returns empty when the payload does not carry an owner/holder field — the
+        /// proof then fails validation Rule 4 and the evaluation stays fail-closed.
+        /// </summary>
+        private static string ExtractOwnerConfirmation(string rawPayload)
+        {
+            if (string.IsNullOrWhiteSpace(rawPayload)) return string.Empty;
+            try
+            {
+                using var doc = JsonDocument.Parse(rawPayload);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) return string.Empty;
+                foreach (var name in new[] { "accountOwner", "account_owner", "accountHolder", "account_holder", "owner", "holderName" })
+                {
+                    if (doc.RootElement.TryGetProperty(name, out var el) && el.ValueKind == JsonValueKind.String)
+                    {
+                        return el.GetString() ?? string.Empty;
+                    }
+                }
+            }
+            catch (JsonException)
+            {
+                // Unparseable payload: no ownership evidence extractable.
+            }
+            return string.Empty;
         }
 
         public async Task<ProofAcceptanceResult> EvaluateFromBankRailConfirmationAsync(
@@ -462,7 +490,10 @@ namespace Common.Fabric.SettlementTruth
             var bankProfile = await _bankProfileService.GetBankProfileAsync(bankCode, ct);
             var railSource = bankProfile.SupportedRails.Count > 0 ? bankProfile.SupportedRails[0] : ProofSource.BANK_RAIL;
 
-            // Create credit proof from bank rail confirmation
+            // Create credit proof from bank rail confirmation.
+            // TRUTH CONTROL: the bank code identifies the reporting institution — that is
+            // evidence the bank confirmed the account, which is the ownership signal
+            // available from a rail confirmation.
             var creditProof = new ProofOfCredit
             {
                 KoreId = koreId,
@@ -474,19 +505,12 @@ namespace Common.Fabric.SettlementTruth
                 RawPayload = JsonSerializer.Serialize(new { uetr, bankCode, amount, currency, timestamp })
             };
 
-            // Create liquidity proof from successful bank rail transfer
-            var liquidityProof = new ProofOfLiquidityUse
-            {
-                KoreId = koreId,
-                Source = railSource,
-                Timestamp = timestamp,
-                UseType = LiquidityUseType.OUTBOUND_PAYMENT_EXECUTED,
-                Amount = amount,
-                Currency = currency,
-                TransactionReference = uetr
-            };
-
-            return await EvaluateSettlementTruthAsync(koreId, creditProof, liquidityProof, ct);
+            // TRUTH CONTROL: a rail confirmation is ONE fact (a RailSettlement/DestinationPosting
+            // observation). Previously a liquidity-use proof was fabricated from the same
+            // confirmation, self-correlating into SETTLEMENT_PROVEN. Outbound liquidity use
+            // is not evidenced by an inbound confirmation — the honest result is
+            // CREDIT_PROVEN awaiting real liquidity evidence.
+            return await EvaluateSettlementTruthAsync(koreId, creditProof, liquidityProof: null, ct);
         }
 
         private static string ComputePayloadHash(string payload)

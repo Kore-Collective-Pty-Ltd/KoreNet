@@ -100,6 +100,22 @@ public static class StandardBankApiCredentialResolver
         "bank-standardbank-transport-cert-password",
     ];
 
+    private static readonly string[] CfAccessClientIdKeys =
+    [
+        "StandardBankApi:CfAccessClientId",
+        "StandardBankApi__CfAccessClientId",
+        "STANDARD_BANK_CF_ACCESS_CLIENT_ID",
+        "STANDARD-BANK-CF-ACCESS-CLIENT-ID",
+    ];
+
+    private static readonly string[] CfAccessClientSecretKeys =
+    [
+        "StandardBankApi:CfAccessClientSecret",
+        "StandardBankApi__CfAccessClientSecret",
+        "STANDARD_BANK_CF_ACCESS_CLIENT_SECRET",
+        "STANDARD-BANK-CF-ACCESS-CLIENT-SECRET",
+    ];
+
     // --- Trusted-topology transport (bank allowlists our network, no client cert issued) ---
 
     private static readonly string[] TrustedTopologyKeys =
@@ -351,6 +367,14 @@ public static class StandardBankApiCredentialResolver
     /// <summary>The bank's own reference for the trust decision, recorded for audit.</summary>
     public static string? ResolveTrustedTopologyReference(IConfiguration configuration) =>
         FirstNonEmpty(ResolveFromConfiguration(configuration, TrustedTopologyReferenceKeys));
+
+    /// <summary>Cloudflare Access service-token client id, when the bank's edge fronts CF Zero Trust.</summary>
+    public static string? ResolveCfAccessClientId(IConfiguration configuration) =>
+        FirstNonEmpty(ResolveFromConfiguration(configuration, CfAccessClientIdKeys));
+
+    /// <summary>Cloudflare Access service-token client secret.</summary>
+    public static string? ResolveCfAccessClientSecret(IConfiguration configuration) =>
+        FirstNonEmpty(ResolveFromConfiguration(configuration, CfAccessClientSecretKeys));
 
     /// <summary>
     /// True when Standard Bank has admitted KoreNet's topology to its network and authenticates

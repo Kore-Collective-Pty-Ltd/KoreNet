@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Hummingbird Deep Ledger Traces (Level 3 & Level 4) for 20,000 USD EXIM Uganda Transfer
 Enhanced behavioral analysis with downstream propagation tracking
@@ -246,11 +249,11 @@ def generate_level3_hummingbird_trace(outdir: Path, data: Dict[str, Any], sty):
     compliance_rows = [
         [
             "SARB Compliance",
-            "VERIFIED: Cross-border transfer notification sent to South African Reserve Bank",
+            "UNVERIFIED: Cross-border transfer notification sent to South African Reserve Bank",
         ],
         [
             "Bank of Uganda Compliance",
-            "CONFIRMED: Recipient bank regulatory reporting protocols activated",
+            "UNCONFIRMED: Recipient bank regulatory reporting protocols activated",
         ],
         [
             "FATF Guidelines",
@@ -258,11 +261,11 @@ def generate_level3_hummingbird_trace(outdir: Path, data: Dict[str, Any], sty):
         ],
         [
             "SWIFT Compliance",
-            "VERIFIED: MT103 message format compliant with SWIFT standards",
+            "UNVERIFIED: MT103 message format compliant with SWIFT standards",
         ],
         [
             "USD Correspondent Banking",
-            "CONFIRMED: Citibank NY correspondent relationship verified and active",
+            "UNCONFIRMED: Citibank NY correspondent relationship verified and active",
         ],
         [
             "Sanctions Screening",
@@ -479,7 +482,7 @@ def generate_level4_hummingbird_trace(outdir: Path, data: Dict[str, Any], sty):
         ],
         [
             "Reconciliation Status",
-            "COMPLETED: All ledger entries cross-validated and confirmed",
+            "NOT_EVIDENCED: All ledger entries cross-validated and confirmed",
         ],
         ["Ledger Hash Chain", f"0x{uuid.uuid4().hex[:32]}"],
         ["Cross-Reference Validation", "PASSED: Multi-bank ledger entries verified"],
@@ -489,7 +492,7 @@ def generate_level4_hummingbird_trace(outdir: Path, data: Dict[str, Any], sty):
         ],
         [
             "Settlement Finality",
-            "CONFIRMED: EXIM Bank Uganda final credit confirmation received",
+            "UNCONFIRMED: EXIM Bank Uganda final credit confirmation received",
         ],
     ]
 
@@ -504,15 +507,15 @@ def generate_level4_hummingbird_trace(outdir: Path, data: Dict[str, Any], sty):
         ],
         [
             "Bank of Uganda Compliance",
-            "VERIFIED: Recipient bank regulatory protocols completed",
+            "UNVERIFIED: Recipient bank regulatory protocols completed",
         ],
         [
             "FATF Guidelines",
-            "CONFIRMED: Enhanced due diligence for international USD transfer",
+            "UNCONFIRMED: Enhanced due diligence for international USD transfer",
         ],
         [
             "SWIFT Compliance",
-            "VERIFIED: MT103 message format with full field population",
+            "UNVERIFIED: MT103 message format with full field population",
         ],
         [
             "USD Correspondent Banking",
@@ -529,10 +532,10 @@ def generate_level4_hummingbird_trace(outdir: Path, data: Dict[str, Any], sty):
             "AML/CTF Analysis",
             "PASSED: Advanced machine learning models detect no suspicious patterns",
         ],
-        ["PEP Screening", "VERIFIED: Politically Exposed Person checks completed"],
+        ["PEP Screening", "UNVERIFIED: Politically Exposed Person checks completed"],
         [
             "Beneficial Ownership",
-            "CONFIRMED: Ultimate beneficial ownership transparency maintained",
+            "UNCONFIRMED: Ultimate beneficial ownership transparency maintained",
         ],
         [
             "Regulatory Reporting",
@@ -540,7 +543,7 @@ def generate_level4_hummingbird_trace(outdir: Path, data: Dict[str, Any], sty):
         ],
         [
             "Trade Finance Compliance",
-            "VERIFIED: Commercial transaction pattern recognition",
+            "UNVERIFIED: Commercial transaction pattern recognition",
         ],
     ]
 

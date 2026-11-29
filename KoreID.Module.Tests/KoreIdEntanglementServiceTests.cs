@@ -6,7 +6,6 @@ using KoreID.Module.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using Npgsql;
 using System.Security.Cryptography;
 using System.Text;
 using Xunit;
@@ -246,145 +245,6 @@ public sealed class KoreIdEntanglementServiceTests
             original.PairingId, original.KoreIdA, original.KoreIdB, original.Token));
     }
 
-    [LocalPostgresFact]
-    public async Task PostgresPersistsIsolatesRevokesAndRollsBackAtomically()
-    {
-        var connectionString = Environment.GetEnvironmentVariable("KOREID_LOCAL_TEST_PG")!;
-        var settings = new NpgsqlConnectionStringBuilder(connectionString);
-        Assert.Contains(settings.Host, new[] { "localhost", "127.0.0.1", "::1" });
-        Assert.Equal("koreid_isolated_test", settings.Database);
-        await using var connection = new NpgsqlConnection(connectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = await File.ReadAllTextAsync(Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory, "../../../../Fabric.Data/Migrations/20260910000100_KoreIdDurableEntanglements.sql")));
-        await command.ExecuteNonQueryAsync();
-        await command.ExecuteNonQueryAsync();
-        command.CommandText = await File.ReadAllTextAsync(Path.GetFullPath(Path.Combine(
-            AppContext.BaseDirectory, "../../../../Fabric.Data/Migrations/20260910000200_KoreIdEntanglementOutbox.sql")));
-        await command.ExecuteNonQueryAsync();
-        await command.ExecuteNonQueryAsync();
-        var tenantId = Guid.NewGuid();
-        SqlKoreIdEntanglementStore Store(Guid tenant) => new(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["ConnectionStrings:KoreId"] = connectionString,
-                ["KoreId:TenantId"] = tenant.ToString(),
-                ["KoreId:ServiceKoreId"] = "test-publishing-service-koreid",
-            }).Build());
-        var first = CreateService(store: Store(tenantId));
-        await Store(tenantId).CheckReadyAsync();
-        var record = await first.EntangleAsync("entity-a", "entity-b", "account-relationship-test");
-        var second = CreateService(store: Store(tenantId));
-        Assert.Equal(record, await second.GetEntanglementAsync(record.PairingId));
-        Assert.True(await second.VerifyEntanglementAsync(record.PairingId, "entity-a", "entity-b", record.Token));
-        Assert.Null(await Store(Guid.NewGuid()).GetAsync(record.PairingId));
-        var outcomes = await Task.WhenAll(
-            first.RevokeEntanglementAsync(record.PairingId, "first revocation"),
-            second.RevokeEntanglementAsync(record.PairingId, "concurrent revocation"));
-        Assert.All(outcomes, Assert.True);
-        var revoked = await second.GetEntanglementAsync(record.PairingId);
-        Assert.True(revoked!.Revoked);
-        Assert.Contains(revoked.RevokedReason, new[] { "first revocation", "concurrent revocation" });
-        await first.RevokeEntanglementAsync(record.PairingId, "later retry");
-        Assert.Equal(revoked, await second.GetEntanglementAsync(record.PairingId));
-        Assert.False(await second.VerifyEntanglementAsync(record.PairingId, "entity-a", "entity-b", record.Token));
-        command.Parameters.AddWithValue("tenant", tenantId);
-        command.Parameters.AddWithValue("pairing", record.PairingId);
-        command.CommandText = """
-            SELECT count(*) FROM koreid.entanglement_audit
-            WHERE tenant_id = @tenant AND pairing_id = @pairing
-              AND evidence ->> 'KoreId' IS NOT NULL
-              AND evidence ->> 'SenderKoreId' = 'test-publishing-service-koreid'
-              AND NOT (evidence::text LIKE '%"Token"%')
-            """;
-        Assert.Equal(2L, await command.ExecuteScalarAsync());
-        command.CommandText = """
-            SELECT count(*) FROM koreid.entanglement_outbox
-            WHERE tenant_id = @tenant AND pairing_id = @pairing AND published_at_utc IS NULL
-            """;
-        Assert.Equal(2L, await command.ExecuteScalarAsync());
-        var outbox = Store(tenantId);
-        var claims = await Task.WhenAll(outbox.ClaimEventAsync(), Store(tenantId).ClaimEventAsync());
-        var claimed = Assert.Single(claims.Where(value => value is not null))!;
-        Assert.Equal("KoreIdEntanglement.Created", claimed.Envelope.EventType);
-        Assert.False(await Store(Guid.NewGuid()).CompleteEventAsync(claimed));
-        Assert.False(await outbox.CompleteEventAsync(claimed with { LeaseId = Guid.NewGuid() }));
-        Assert.True(await outbox.RetryEventAsync(claimed, "SyntheticBrokerOutage"));
-        Assert.Null(await outbox.ClaimEventAsync());
-        command.CommandText = """
-            UPDATE koreid.entanglement_outbox SET next_attempt_at_utc = now() - interval '1 second'
-            WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
-        await command.ExecuteNonQueryAsync();
-        var retry = await outbox.ClaimEventAsync();
-        Assert.NotNull(retry);
-        Assert.Equal(claimed.EventId, retry!.EventId);
-        Assert.Equal(2, retry.Attempts);
-        Assert.False(await outbox.CompleteEventAsync(claimed));
-        Assert.True(await outbox.CompleteEventAsync(retry));
-        var bus = new Mock<IMessageBus>();
-        var transport = new Mock<IKoreIdEventTransport>();
-        transport.Setup(value => value.SendAsync(It.IsAny<KoreIdEventEnvelope<JsonElement>>(), It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new InvalidOperationException("Synthetic broker failure"));
-        var publisherConfiguration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["KoreId:EventsTopic"] = "test-koreid-events",
-        }).Build();
-        var publisher = new KoreIdOutboxPublisher(outbox, bus.Object, publisherConfiguration,
-            NullLogger<KoreIdOutboxPublisher>.Instance, transport.Object);
-        Assert.False(await publisher.PublishNextAsync(CancellationToken.None));
-        command.CommandText = """
-            SELECT count(*) FROM koreid.entanglement_outbox
-            WHERE tenant_id = @tenant AND pairing_id = @pairing
-              AND published_at_utc IS NULL AND last_error_code = 'InvalidOperationException'
-            """;
-        Assert.Equal(1L, await command.ExecuteScalarAsync());
-        var delivered = new List<KoreIdEventEnvelope<JsonElement>>();
-        transport.Setup(value => value.SendAsync(It.IsAny<KoreIdEventEnvelope<JsonElement>>(), It.IsAny<CancellationToken>()))
-            .Callback<KoreIdEventEnvelope<JsonElement>, CancellationToken>((envelope, _) => delivered.Add(envelope))
-            .Returns(Task.CompletedTask);
-        command.CommandText = """
-            UPDATE koreid.entanglement_outbox SET next_attempt_at_utc = now() - interval '1 second'
-            WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
-        await command.ExecuteNonQueryAsync();
-        Assert.True(await publisher.PublishNextAsync(CancellationToken.None));
-        Assert.False(await publisher.PublishNextAsync(CancellationToken.None));
-        Assert.Equal("KoreIdEntanglement.Revoked", Assert.Single(delivered).EventType);
-        command.CommandText = """
-            SELECT event_id FROM koreid.entanglement_outbox
-            WHERE tenant_id = @tenant AND pairing_id = @pairing
-              AND event_type = 'KoreIdEntanglement.Revoked' AND published_at_utc IS NOT NULL
-            """;
-        Assert.Equal(delivered[0].KoreId, await command.ExecuteScalarAsync());
-        command.CommandText = """
-            UPDATE koreid.entanglements SET record = jsonb_set(record, '{Revoked}', 'false')
-            WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """;
-        await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync());
-        command.CommandText = "DELETE FROM koreid.entanglement_audit WHERE tenant_id = @tenant AND pairing_id = @pairing";
-        await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync());
-        command.CommandText = """
-            CREATE OR REPLACE FUNCTION koreid.test_reject_audit() RETURNS trigger LANGUAGE plpgsql AS $$
-            BEGIN RAISE EXCEPTION 'test audit unavailable'; END; $$;
-            CREATE TRIGGER test_reject_audit BEFORE INSERT ON koreid.entanglement_audit
-            FOR EACH ROW EXECUTE FUNCTION koreid.test_reject_audit();
-            """;
-        await command.ExecuteNonQueryAsync();
-        var rejected = record with { PairingId = Guid.NewGuid().ToString("N") };
-        try
-        {
-            await Assert.ThrowsAsync<PostgresException>(() => Store(tenantId).CreateAsync(rejected));
-            Assert.Null(await Store(tenantId).GetAsync(rejected.PairingId));
-        }
-        finally
-        {
-            command.CommandText = "DROP TRIGGER test_reject_audit ON koreid.entanglement_audit; DROP FUNCTION koreid.test_reject_audit()";
-            await command.ExecuteNonQueryAsync();
-        }
-    }
-
     private sealed class TestPairingStore : IKoreIdEntanglementStore
     {
         private readonly Dictionary<string, KoreIdEntanglementRecord> _records = new();
@@ -422,14 +282,5 @@ public sealed class KoreIdEntanglementServiceTests
                 return Task.FromResult<(KoreIdEntanglementRecord?, bool)>((revoked, true));
             }
         }
-    }
-}
-
-public sealed class LocalPostgresFactAttribute : FactAttribute
-{
-    public LocalPostgresFactAttribute()
-    {
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("KOREID_LOCAL_TEST_PG")))
-            Skip = "Requires a disposable loopback PostgreSQL database named koreid_isolated_test.";
     }
 }

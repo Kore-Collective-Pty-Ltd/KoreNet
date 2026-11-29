@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Models;
 using Sentinel.Inbound.Module.Services;
 
@@ -53,12 +53,12 @@ public class NarrativeMonitorWorker : BackgroundService
     private async Task CheckNarrativeContradictionsAsync(CancellationToken stoppingToken)
     {
         using var scope = _serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<SentinelInboundDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var escalationRouter = scope.ServiceProvider.GetRequiredService<IBankEscalationRouter>();
         var briefingGenerator = scope.ServiceProvider.GetRequiredService<IRegulatorBriefingGenerator>();
         var submissionService = scope.ServiceProvider.GetRequiredService<IAutoSubmissionHooksService>();
 
-        var incidentsWithContradictions = await dbContext.Incidents
+        var incidentsWithContradictions = await dbContext.SentinelInboundIncidents
             .Where(i => i.ContradictionCount > 0 &&
                        !i.RegulatorPackReady &&
                        i.IsArmed)
@@ -70,7 +70,7 @@ public class NarrativeMonitorWorker : BackgroundService
         {
             if (stoppingToken.IsCancellationRequested) break;
 
-            var highConfidenceContradictions = await dbContext.NarrativeChanges
+            var highConfidenceContradictions = await dbContext.SentinelNarrativeChanges
                 .Where(nc => nc.IncidentId == incident.Id &&
                             (nc.ChangeType == NarrativeChangeType.Contradiction ||
                              nc.ChangeType == NarrativeChangeType.DenialAfterAcknowledge) &&
@@ -116,7 +116,7 @@ public class NarrativeMonitorWorker : BackgroundService
             }
         }
 
-        var regulatorPackReadyIncidents = await dbContext.Incidents
+        var regulatorPackReadyIncidents = await dbContext.SentinelInboundIncidents
             .Where(i => i.RegulatorPackReady &&
                        !i.LedgerPosted &&
                        !i.RejectReturned &&

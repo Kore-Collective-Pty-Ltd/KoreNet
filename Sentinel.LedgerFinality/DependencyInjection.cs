@@ -149,7 +149,7 @@ public static class DependencyInjection
         || (ex.InnerException is not null && IsTransientStartupFailure(ex.InnerException));
 
     /// <summary>
-    /// The pre-2026-10-06 migrations were scaffolded against Npgsql (jsonb column
+    /// The pre-2026-10-06 migrations used the retired database dialect (jsonb column
     /// types, Postgres DDL) and cannot execute on SQL Server. The
     /// 20261006005919_SqlServerBaseline migration recreates the full schema, so
     /// the legacy migrations are recorded as applied without running them.

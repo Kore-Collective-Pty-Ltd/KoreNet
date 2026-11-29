@@ -92,3 +92,39 @@ tools:
   korenet.mcp_call: UNBOUNDED_PROXY
   # caller-supplied `server` is interpolated into the fleet MCP URL unvalidated
   korenet.mcp_tools: UNBOUNDED_PROXY
+  # --- node-desk / agent-fabric surface (added by sovereign-gateway merge) ---
+  agents.ask: WORKFLOW_INITIATION
+  agents.inbox: READ_SENSITIVE
+  agents.memory_get: MEMORY_READ
+  agents.memory_lineage: MEMORY_READ
+  agents.memory_recent: MEMORY_READ
+  agents.memory_stats: MEMORY_READ
+  agents.presence: READ
+  development.issues: READ
+  development.pull_requests: READ
+  development.repo_status: READ
+  development.workflow_runs: READ
+  eventbus.deadletter: READ_SENSITIVE
+  eventbus.peek: READ_SENSITIVE
+  global_benjii.command_history: READ
+  global_benjii.command_status: READ
+  identity.passport: READ_SENSITIVE
+  knowledge.get_node: READ
+  knowledge.neighbors: READ
+  knowledge.query: READ
+  knowledge.stats: READ
+  knowledge.traverse: READ
+  memory.shared: MEMORY_READ
+  memory.write: WORKFLOW_INITIATION
+  nodedesk.status: READ
+  nodedesk.usettl_members: READ
+  nodedesk.usettl_member: READ
+  nodedesk.usettl_admit: WORKFLOW_INITIATION
+  nodedesk.crossing_create: WORKFLOW_INITIATION
+  nodedesk.crossing_status: READ
+  nodedesk.crossings_list: READ
+  nodedesk.sovereign_status: READ
+  nodedesk.sovereign_call: UNBOUNDED_PROXY
+  nodedesk.controlplane_call: UNBOUNDED_PROXY
+  nodedesk.teams_notify: WORKFLOW_INITIATION
+  teams.notify: WORKFLOW_INITIATION

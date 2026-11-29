@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 
@@ -25,7 +25,7 @@ public interface INarrativeLockService
 
 public class NarrativeLockService : INarrativeLockService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILogger<NarrativeLockService> _logger;
 
@@ -33,7 +33,7 @@ public class NarrativeLockService : INarrativeLockService
     private const int DriftThreshold = 30;
 
     public NarrativeLockService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ILogger<NarrativeLockService> logger)
     {
@@ -44,7 +44,7 @@ public class NarrativeLockService : INarrativeLockService
 
     public async Task<NarrativeLock> RecordNarrativeAsync(Guid transactionId, NarrativeInput input)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.LedgerFinalityTransactions
             .Include(t => t.NarrativeLocks)
             .FirstOrDefaultAsync(t => t.Id == transactionId);
 
@@ -114,7 +114,7 @@ public class NarrativeLockService : INarrativeLockService
         narrativeLock.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{narrativeLock.Id}|{narrativeLock.NarrativeHash}|{narrativeLock.ReceivedAt:O}");
 
-        _dbContext.NarrativeLocks.Add(narrativeLock);
+        _dbContext.LedgerFinalityNarrativeLocks.Add(narrativeLock);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -126,14 +126,14 @@ public class NarrativeLockService : INarrativeLockService
 
     public async Task<NarrativeLock?> GetFirstNarrativeAsync(Guid transactionId, string bankCode)
     {
-        return await _dbContext.NarrativeLocks
+        return await _dbContext.LedgerFinalityNarrativeLocks
             .Where(n => n.TransactionId == transactionId && n.BankCode == bankCode && n.IsFirstNarrative)
             .FirstOrDefaultAsync();
     }
 
     public async Task<IEnumerable<NarrativeLock>> GetNarrativeHistoryAsync(Guid transactionId)
     {
-        return await _dbContext.NarrativeLocks
+        return await _dbContext.LedgerFinalityNarrativeLocks
             .Where(n => n.TransactionId == transactionId)
             .OrderBy(n => n.BankCode)
             .ThenBy(n => n.SequenceNumber)
@@ -307,7 +307,7 @@ public class NarrativeLockService : INarrativeLockService
         transaction.ViolationType = LedgerViolationType.NARRATIVE_DRIFT;
         transaction.ViolationDetectedAt = DateTime.UtcNow;
 
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
 
         _logger.LogWarning(
             "CREDIBILITY_BREACH_EVENT triggered for transaction {TransactionId} from bank {BankCode}",

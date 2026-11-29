@@ -20,9 +20,9 @@ MODULES=(
 for module in "${MODULES[@]}"; do
   MODULE_DIR="${module}.Module"
   DOCKERFILE="${MODULE_DIR}/Dockerfile"
-  
+
   echo "Fixing ${DOCKERFILE}..."
-  
+
   # Create corrected Dockerfile that works when building from inside the module directory
   cat > ${DOCKERFILE} << 'EOF'
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
@@ -30,7 +30,7 @@ WORKDIR /app
 EXPOSE 8080
 EXPOSE 8443
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # Copy project files
@@ -57,7 +57,7 @@ EOF
 
   # Replace MODULE_NAME with actual module name
   sed -i "s/MODULE_NAME/${module}/g" ${DOCKERFILE}
-  
+
   echo "✓ Fixed ${DOCKERFILE}"
 done
 

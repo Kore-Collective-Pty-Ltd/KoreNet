@@ -6,6 +6,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-korepay
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-korepay, app.kubernetes.io/part-of: korenet-mcp }
@@ -65,6 +68,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-korevaults
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-korevaults, app.kubernetes.io/part-of: korenet-mcp }
@@ -137,6 +143,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-sentinel
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-sentinel, app.kubernetes.io/part-of: korenet-mcp }
@@ -196,6 +205,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-churn-intelligence
   namespace: korenet-copilot
   labels: { app.kubernetes.io/name: mcp-churn-intelligence, app.kubernetes.io/part-of: korenet-mcp }
@@ -251,3 +263,56 @@ spec:
   rules:
     - host: mcp-churn-intelligence.korenet.cloud
       http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: mcp-churn-intelligence, port: { number: 8080 } } } }] }
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korepay-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korepay
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-korevaults-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-korevaults
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-sentinel-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-sentinel
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-churn-intelligence-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-churn-intelligence

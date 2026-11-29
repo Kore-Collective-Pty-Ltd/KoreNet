@@ -40,6 +40,7 @@ namespace Fabric.Data.Data
         public DbSet<ULLSnapshotEntity> ULLSnapshots { get; set; }
         public DbSet<StagedTransactionEntity> StagedTransactions { get; set; }
         public DbSet<SettlementTransactionEntity> SettlementTransactions { get; set; }
+        public DbSet<TransferHoldEntity> TransferHolds { get; set; }
 
         public DbSet<KoreSequence> KoreSequences { get; set; }
         public DbSet<KoreGuidRegistry> KoreGuidRegistry { get; set; }
@@ -3709,6 +3710,18 @@ namespace Fabric.Data.Data
             // file is never edited for a fold-in. Must run before the SQL Server
             // post-pass below so those entities' store types are rewritten too.
             model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
+
+            // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer holds live in the
+            // settlement schema so revalidation reads one consistent domain.
+            model.Entity<TransferHoldEntity>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.HoldId).IsUnique();
+                entity.HasIndex(e => e.TransferId);
+                entity.HasIndex(e => e.State);
+                entity.HasIndex(e => new { e.TransferId, e.State });
+                entity.HasIndex(e => e.PlacedAtUtc);
+            });
 
             // Post-pass: entities also pin PostgreSQL store types via
             // [Column(TypeName=...)] attributes and fluent calls outside this

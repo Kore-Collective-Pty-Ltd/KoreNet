@@ -43,7 +43,8 @@ parameters:
     default: default
   - name: pcfDeployment
     type: string
-    default: payment-confirmation-fabric
+    default: payment-confirmation-ledger-bridge
+    values: [payment-confirmation-ledger-bridge]
   - name: ullNamespace
     type: string
     default: korenet

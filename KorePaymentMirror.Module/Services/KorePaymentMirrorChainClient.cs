@@ -17,6 +17,7 @@ public class KorePaymentMirrorChainClient : IKorePaymentMirrorChainClient
     private readonly ILogger<KorePaymentMirrorChainClient> _logger;
     private readonly HttpClient _http;
     private readonly KorePaymentMirrorOptions _options;
+    private readonly IConfiguration _configuration;
     private readonly string _koreChainEndpoint;
 
     public KorePaymentMirrorChainClient(ILogger<KorePaymentMirrorChainClient> logger, HttpClient http,
@@ -25,6 +26,7 @@ public class KorePaymentMirrorChainClient : IKorePaymentMirrorChainClient
         _logger = logger;
         _http = http;
         _options = options.Value;
+        _configuration = configuration;
         _koreChainEndpoint = configuration["KoreChain:ApiEndpoint"]
             ?? Environment.GetEnvironmentVariable("KORECHAIN_API_ENDPOINT")
             ?? "https://api.korenet.cloud/api/v1/korechain";
@@ -91,18 +93,17 @@ public class KorePaymentMirrorChainClient : IKorePaymentMirrorChainClient
 
     /// <summary>
     /// Submits a mutating call to the KoreChain gateway and returns the on-chain tx
-    /// hash. Falls back to a deterministic placeholder hash only when <see cref="KorePaymentMirrorOptions.ChainMode"/>
-    /// is "off" (dry-run / CI) OR when the gateway is unreachable.
+    /// hash. On gateway failure the outcome is truthful:
     ///
-    /// WARNING — divergence risk (tracked as v2 follow-up):
-    /// In production (<c>ChainMode=on</c>) a fallback tx hash means the local repository
-    /// will record the tranche mutation even though the on-chain write may have failed.
-    /// v2 will replace this with: (a) hard-fail 503 when <c>ChainMode=on</c> and the
-    /// gateway is unreachable, and (b) a <c>TrancheReconciler</c> that re-submits any
-    /// tranche whose <c>TxHash</c> is still a fallback placeholder after a grace period,
-    /// and marks the tranche <c>Paused</c> with reason <c>chain-divergence</c> if it
-    /// fails repeatedly. Do NOT treat this fallback path as production-grade in
-    /// <c>ChainMode=on</c> — see PR #4426 discussion.
+    /// - When chain writes are NOT explicitly disabled for a non-production
+    ///   environment (<c>KorePaymentMirror:ChainMode</c> / <c>KoreChain:Mode</c> =
+    ///   off|dry-run|test|simulation|disabled, and DOTNET/ASPNETCORE_ENVIRONMENT is
+    ///   not Production), a clearly-marked non-authoritative placeholder
+    ///   (<c>SIMULATED-PLACEHOLDER-*</c>) is returned so off-chain test flows can
+    ///   continue. It is NOT a transaction hash and must never be reconciled as one.
+    /// - In every other case — including ALL production configurations — the call
+    ///   fails closed with <see cref="InvalidOperationException"/> and NO fake tx
+    ///   hash is returned or persisted.
     /// </summary>
     private async Task<string> CallAsync(string method, object payload, CancellationToken ct)
     {
@@ -113,29 +114,84 @@ public class KorePaymentMirrorChainClient : IKorePaymentMirrorChainClient
             if (res.IsSuccessStatusCode)
             {
                 var body = await res.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-                return body?.GetValueOrDefault("transactionHash")?.ToString()
-                    ?? body?.GetValueOrDefault("transaction_hash")?.ToString()
-                    ?? DeriveTxHashFallback(method, payload);
+                var txHash = body?.GetValueOrDefault("transactionHash")?.ToString()
+                    ?? body?.GetValueOrDefault("transaction_hash")?.ToString();
+                if (!string.IsNullOrWhiteSpace(txHash))
+                {
+                    return txHash;
+                }
+                _logger.LogWarning("KoreChain {Method} returned success without a transactionHash", method);
             }
-            _logger.LogWarning("KoreChain {Method} non-success status={Status}", method, res.StatusCode);
+            else
+            {
+                _logger.LogWarning("KoreChain {Method} non-success status={Status}", method, res.StatusCode);
+            }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogWarning(ex, "KoreChain {Method} call failed", method);
         }
-        return DeriveTxHashFallback(method, payload);
+
+        if (PlaceholderHashesPermitted())
+        {
+            _logger.LogWarning(
+                "KoreChain {Method} unavailable; returning marked non-authoritative placeholder (test mode only)", method);
+            return DeriveTxHashFallback(method, payload);
+        }
+
+        throw new InvalidOperationException(
+            $"KoreChain {method} failed and placeholder tx-hashes are not permitted in this configuration " +
+            "(fail-closed: no synthetic transaction hash will be persisted). " +
+            "Set KorePaymentMirror:ChainMode=off in a non-production environment to enable test placeholders.");
     }
 
     /// <summary>
-    /// Deterministic placeholder tx-hash used only when the chain gateway is unavailable,
-    /// to allow the orchestrator's off-chain ledger to continue and reconcile when the
-    /// gateway returns. Real tx hashes overwrite this on reconciliation. See the
-    /// divergence-risk note on <see cref="CallAsync"/>.
+    /// Placeholder tx-hash permitted ONLY when chain writes are explicitly disabled
+    /// AND the host environment is not Production. The returned value is prefixed
+    /// <c>SIMULATED-PLACEHOLDER-</c> so it can never be mistaken for a canonical
+    /// transaction hash downstream.
+    /// </summary>
+    private bool PlaceholderHashesPermitted()
+    {
+        var mode = (_configuration["KorePaymentMirror:ChainMode"]
+            ?? _configuration["KoreChain:Mode"]
+            ?? Environment.GetEnvironmentVariable("KOREPAYMENTMIRROR_CHAINMODE")
+            ?? Environment.GetEnvironmentVariable("KORECHAIN_MODE")
+            ?? "on").Trim();
+
+        var disabled = mode.Equals("off", StringComparison.OrdinalIgnoreCase)
+            || mode.Equals("dry-run", StringComparison.OrdinalIgnoreCase)
+            || mode.Equals("dryrun", StringComparison.OrdinalIgnoreCase)
+            || mode.Equals("test", StringComparison.OrdinalIgnoreCase)
+            || mode.Equals("simulation", StringComparison.OrdinalIgnoreCase)
+            || mode.Equals("disabled", StringComparison.OrdinalIgnoreCase);
+        if (!disabled)
+        {
+            return false;
+        }
+
+        var env = (_configuration["DOTNET_ENVIRONMENT"]
+            ?? Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+            ?? _configuration["ASPNETCORE_ENVIRONMENT"]
+            ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")
+            ?? string.Empty).Trim();
+
+        // Non-authoritative placeholders can never run under a production config.
+        return !env.Equals("Production", StringComparison.OrdinalIgnoreCase)
+            && !env.Equals("Prod", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Deterministic NON-AUTHORITATIVE placeholder returned only when
+    /// <see cref="PlaceholderHashesPermitted"/> is true (explicit chain-mode off in a
+    /// non-production environment). The <c>SIMULATED-PLACEHOLDER-</c> prefix marks it
+    /// as never-a-real-transaction-hash; it is not hex and not 0x-prefixed so it
+    /// cannot pass downstream hash validation.
     /// </summary>
     private static string DeriveTxHashFallback(string method, object payload)
     {
         var json = System.Text.Json.JsonSerializer.Serialize(payload);
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"korepaymentmirror:{method}:{json}"));
-        return "0x" + Convert.ToHexString(bytes).ToLowerInvariant();
+        return "SIMULATED-PLACEHOLDER-" + Convert.ToHexString(bytes).ToLowerInvariant();
     }
 }
