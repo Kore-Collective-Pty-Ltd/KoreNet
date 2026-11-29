@@ -1,12 +1,9 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
 using KoreNet.JPM.LedgerOracle.Services;
-using KoreNet.JPM.LedgerOracle.Data;
-using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,12 +50,6 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
         };
     });
-
-var connectionString = KoreDb.ResolveConnectionString(builder.Configuration, "LedgerDb")
-    ?? throw new InvalidOperationException(
-        "ConnectionStrings:LedgerDb (or KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb) must be set to Azure SQL Database.");
-builder.Services.AddDbContext<LedgerDbContext>(options =>
-    options.UseKoreDb(connectionString));
 
 var redisConnection = builder.Configuration["Redis:ConnectionString"]
     ?? builder.Configuration.GetConnectionString("Redis")
