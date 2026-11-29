@@ -47,6 +47,10 @@ KNOWN_SPOOF_FILES: dict[str, int] = {
     # image exists. Same raw-socket signature, opposite intent — it reports
     # unavailability rather than fabricating health.
     "Infrastructure/k8s/regional-spine/westus2/d-deploy-koredex.yaml": 2,
+    # live-state export snapshots moved under rendered/ paths in #8749 — they
+    # record the estate as captured, they are not deployment inputs
+    "deploy/k8s/rendered/remediated-deployments.yaml": 3,
+    "ops/backups/rendered/publication_gate_config_backup_20261120T1840Z.yaml": 1,
 }
 
 PYTHON_RESPONDER_B64 = (
