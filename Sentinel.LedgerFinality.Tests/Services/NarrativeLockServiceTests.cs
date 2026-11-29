@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
@@ -13,7 +13,7 @@ namespace Sentinel.LedgerFinality.Tests.Services;
 
 public class NarrativeLockServiceTests : IDisposable
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly INarrativeLockService _service;
@@ -22,11 +22,11 @@ public class NarrativeLockServiceTests : IDisposable
 
     public NarrativeLockServiceTests()
     {
-        var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_Narrative_{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new LedgerFinalityDbContext(options);
+        _dbContext = new FabricDbContext(options);
         _dbContext.Database.EnsureCreated();
 
         _loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
@@ -124,7 +124,7 @@ public class NarrativeLockServiceTests : IDisposable
         secondNarrative.CredibilityBreachTriggered.Should().BeTrue();
         secondNarrative.Status.Should().Be(NarrativeLockStatus.CREDIBILITY_BREACH);
 
-        var violations = await _dbContext.ViolationEvents
+        var violations = await _dbContext.LedgerFinalityViolationEvents
             .Where(v => v.TransactionId == transaction.Id)
             .ToListAsync();
         violations.Should().ContainSingle(v => v.ViolationType == LedgerViolationType.NARRATIVE_DRIFT);
