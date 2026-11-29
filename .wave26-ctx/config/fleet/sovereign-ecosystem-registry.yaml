@@ -1,0 +1,194 @@
+# Sovereign Ecosystem Registry - full-stack integration catalog (Option 3)
+version: "1.0.0"
+mode: FAIL_CLOSED
+tag: OMEGA777_ETERNAL_GODMODE_SOVEREIGN_ECOSYSTEM
+updatedAt: 2026-06-15T00:00:00Z
+
+references:
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
+
+sovereignModifiers:
+  omega777:
+    version: "7.7.7"
+    gfoCode: "777"
+    sovereignMode: ETERNAL_GODMODE
+  omegaUltra:
+    mode: PNR_ARMED_MAD_FILTERED
+  supremeSatoshi:
+    mode: BTC_TREASURY_ANCHORED
+  eternalLife:
+    mode: IMMUTABLE_LIFE_CHAIN
+  infinitePrime:
+    mode: INFINITE_PRIME_PASSPORT
+  oneKore:
+    mode: MILITARY_ONEKORE_HQ
+
+domains:
+  vaults:
+    inventoryRef: config/vaults/vault-ecosystem-registry.yaml
+    fleetServices: [vaults]
+    internalPaths: [/api/v1/vault-ecosystem/health]
+  payments:
+    fleetServices: [payments, escrow, atomic-settlement, stablecoin]
+    internalPaths: [/api/payments/v1/health, /api/bankconnector/health]
+  governance:
+    fleetServices: [kesf, admin, koreid, tenant]
+    fleetAgents: [the-dominatrix, inspector-gadget, the-scribe, benjii-prime]
+  monitoring:
+    fleetServices: [korepulse, korevalues, korenow, sentinel]
+    serviceBusTopics: [sentinel-events, korenet-infrastructure-errors]
+  sovereign:
+    fleetServices: [omega777, korebridge, koreoracle]
+    internalPaths: [/api/v1/sovereign/stack/health, /api/bank-documentation/sovereign-stack/health]
+  mcp:
+    inventoryRef: config/fleet/service-inventory.option3.yaml
+    watchdogRef: infra/mcp-watchdog/mcp-servers.json
+    fleetServices: [postgres, redis, fabric-proxy, devin, foundry-toolkit, koreoracle, ull, control-plane, runbook-executor, eventbus, graph, github, korenet, atomic-settlement, escrow-smart-contracts, payments, settlement]
+    externalHosts:
+      - mcp-postgres.korenet.cloud
+      - mcp-redis.korenet.cloud
+      - mcp-fabric-proxy.korenet.cloud
+      - mcp-devin.korenet.cloud
+      - mcp-foundry-toolkit.korenet.cloud
+    internalPaths: [/readyz, /healthz]
+    writeGate: PNR_PREFLIGHT
+    failClosed: true
+  pipeline:
+    description: CI/CD pipeline apex mesh — Azure DevOps pipelines, ACR build, AKS deploy, Helm validation
+    fleetAgents: [bob-the-builder, bryan-fury, sovereign-cloud, copilot-prime, koredoctor, hachiko]
+    pipelineRefs:
+      - pipelines/go-live-korenet-api.yml
+      - pipelines/go-live-fastapi-containerapp.yml
+      - .azure/pipelines/go-live-full-stack-deploy.yml
+      - .azure/pipelines/korenet-api-go-live-deploy.yml
+      - .azure/pipelines/korenet-infrastructure-fastapi-deploy.yml
+      - Scripts/rollout-mcp-new-servers.sh
+      - Scripts/Deploy-FullFleetSovereignStack.ps1
+    gates: [PNR_PREFLIGHT, HELM_VALIDATE, ACR_IMAGE_SCAN, ROLLOUT_STATUS]
+    failClosed: true
+  portals:
+    fleetServices: [one, cards, vaults, banking, superadmin, admin, ncd, crm, academy, suite, omniview]
+    inventoryRef: config/fleet/portal-ecosystem-registry.yaml
+    externalHosts:
+      - ncd.korenet.cloud
+      - crm.korenet.cloud
+      - academy.korenet.cloud
+      - suite.korenet.cloud
+      - omniview.korenet.cloud
+    internalPaths:
+      - /api/v1/portals/ecosystem/health
+      - /api/v1/portals/ecosystem/monitor
+  banking:
+    fleetServices: [banking, banks, payments]
+    internalPaths: [/api/bank-documentation/health, /api/bankconnector/health]
+  crm:
+    internalPaths: [/api/v1/crm/dashboard]
+    externalHosts: [crm.korenet.cloud]
+  projectManagement:
+    internalPaths: [/api/v1/projects/health, /api/v1/pmo/initiatives]
+  hr:
+    fleetAgents: [emergency-payroll, frontliners]
+    internalPaths: []
+  intranet:
+    fleetServices: [one, admin, korehq]
+    externalHosts: [intranet.korenet.cloud]
+  cryptoChain:
+    fleetServices: [korechain, korebridge, crypto, cryptohost, flashloan]
+    inventoryRef: config/vaults/vault-ecosystem-registry.yaml#korechain
+  regulatory:
+    regulators: [SARB, PASA, AFRA, ACB, CSRB, IFICH, UAK, FSCA, FIC]
+    internalPaths:
+      - /api/v1/certification/compliance/summary
+      - /api/v1/regulatory/reports/generate
+      - /api/BankRegistration/register-bank-account
+    fleetAgents: [the-dominatrix, inspector-gadget, lex, the-jurist]
+  registrations:
+    internalPaths:
+      - /api/onboard/status
+      - /api/BankRegistration/register-bank-account
+      - /api/v1/sovereign/stack/bank-registration/register
+    storeRef: bank_onboarding_compat_store
+  depository:
+    services: [Euroclear, Clearstream, Strate, CSD]
+    managerRef: PaymentCentralSecuritiesDepositoryR243
+    internalPaths: [/api/v1/sa-topology/dashboard]
+  certifications:
+    managerRef: SARBPASACertificationManager
+    types: [SARB_PAYSYS, PASA_CLEARING, PCI_DSS, ISO27001, SOC2]
+    internalPaths: [/api/v1/certification/dashboard]
+  validations:
+    sources: [life_ladder_probe, vault_ecosystem, bank_registration_validate_compliance]
+    failClosed: true
+  topology:
+    internalPaths:
+      - /api/v1/sa-topology/dashboard
+      - /api/v1/sa-topology/nodes
+    controlPlanesRef: KoreNet.API/Fleet/fleet-sovereign-control-planes.json
+  life:
+    probeRef: life_ladder_probe
+    serviceRef: life_ecosystem_service
+    requiredRungs: [L, I, F, E]
+    rungNames:
+      L: Liquidity
+      I: Identity
+      F: Finality
+      E: Evidence
+    cutoverRunbookId: sovereign-cutover-v1
+    internalPaths:
+      - /api/v1/sovereign/ecosystem/life/ladder
+      - /api/v1/sovereign/ecosystem/life/ladder/dashboard
+      - /api/v1/sovereign/ecosystem/life/ladder/validate
+      - /api/v1/sovereign/ecosystem/life/cutover-gate
+    failClosed: true
+
+parallelApply:
+  parallel: 40
+  repeat: 5
+  mode: FULL_ECOSYSTEM_SWEEP
+  dataPolicy: LIVE_SOURCES_ONLY_NO_MOCKS
+
+orchestrationPhases:
+  - ENHANCE
+  - VALIDATE
+  - REGULATORY_VALIDATE
+  - LIFE_GATE
+  - LIFE_LADDER
+  - TOPOLOGY_HYDRATION_STATUS
+  - CROSS_INTEGRATE
+  - ORCHESTRATE
+  - MONITOR
+  - PIPELINE_APEX_MESH
+  - DEPLOY
+  - APPLY_PARALLEL
+
+crossIntegrationTargets:
+  - KoreChain
+  - KoreBridge
+  - LifeBridge
+  - KoreOracle
+  - MasterVault
+  - ULL
+  - MCPFleet
+  - Omega777
+  - OmegaUltra
+  - Sentinel
+  - KoreMesh
+  - KoreHQ
+  - KESF
+  - ESC
+  - QUEST
+  - InfinitePrime
+  - OneKore
+  - KoreSettlement
+  - KorePulse
+  - KoreGuard
+  - PipelineApexMesh
+
+deploy:
+  workflows:
+    - korenet-infrastructure-fastapi-deploy.yml
+  scripts:
+    - Scripts/Deploy-FullFleetSovereignStack.ps1
+  k8sJobs:
+    - deploy/k8s/jobs/scan-korechain-locks-job.yaml
+    - deploy/k8s/jobs/deploy-bridge-lockmint-job.yaml

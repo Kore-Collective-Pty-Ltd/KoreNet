@@ -1,0 +1,280 @@
+runbookId: RB-ONBOARD-SDSBSZMB-001
+version: "1.0.0"
+status: PENDING_IMPLEMENTATION
+title: Onboard Swazi Bank (SDSBSZMB) - namespace, bank-agent node, edge mTLS gateway, registry rows
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ONBOARD-SDSBSZMB-001"
+
+# First-time onboarding of SDSBSZMB (Eswatini Development and Savings Bank /
+# Swazi Bank) onto the bank-rail substrate. SDSBSZMB is the beneficiary bank for
+# two outstanding SZL legs (PAY-20261002-113D8D247FA6 SZL 2.5M and
+# PAY-20261002-797A94675BF9 SZL 4.5M) whose evidence chain currently ends at
+# internal ACK_POSTING_ACCEPTED - see
+# deliverables/szl-bank-ack-diagnostic/FINAL_DIAGNOSTIC_REPORT.md.
+# Success is a populated bank-sdsbszmb namespace running in SHADOW MODE and a
+# registry row set inserted through rails-provisioning. It does NOT move money,
+# does NOT submit bank instructions, and does NOT flip production_enabled.
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  shadowModeOnly: true
+  idempotent: true
+  additiveOnly: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  failClosed: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunFirstRequired: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableEdgeImageRequired: true
+  immutableBankAgentImageRequired: true
+  passwordAuthenticationAllowed: false
+  # Owner doctrine (drift report fleet flag): production_enabled stays 0 on
+  # every registry row until per-bank shadow verification completes and the
+  # owner approves the flip. This runbook inserts rows with
+  # production_enabled=false and contains no step that can set it true.
+  productionEnabledFlipForbidden: true
+  exactSingleBankMappingRequired: true
+
+governance:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  dryRunFirstRequired: true
+  productionEnabledInvariant: >-
+    railsync.bank_agent_node.production_enabled remains 0 fleet-wide until
+    per-bank shadow verification plus owner approval; arm != launch.
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-southafricanorth
+  cluster: aks-korenet-banks-southafricanorth
+  oidcIssuer: https://southafricanorth.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/530cd96b-899e-41f6-901b-3a15f50356d9/
+  bank:
+    slug: sdsbszmb
+    bic: SDSBSZMB
+    bankCode: SDS_SZ
+    legalName: "Eswatini Development and Savings Bank (Swazi Bank)"
+    profile: config/banks/sdsbszmb-swazi-bank.yaml
+    baseCurrency: SZL
+  namespaces:
+    - bank-sdsbszmb
+  workloads:
+    # bank-agent-node image: services/bank-agent-node (generic pull consumer -
+    # Service Bus rail-events/<slug>-ledger-sync subscription + HTTP push from
+    # universal-settlement; evidence signed to inward-confirmation-ingestor via
+    # ICI_WEBHOOK_SECRET). Deployment conventions per deploy/k8s/efg-agent-node.yaml
+    # and Scripts/bank_agent_node_rollout.py.
+    - name: bank-sdsbszmb
+      kind: Deployment
+      service: bank-sdsbszmb
+      image: korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8080
+      role: rail-termination-node
+      envIdentity:
+        KORENET_BANK_SLUG: sdsbszmb
+        KORENET_BANK_KEY: SDS
+        KORENET_BANK_BIC: SDSBSZMB
+        KORENET_EDGE_REGION: southafricanorth
+        BANK_SERVICE_BUS_TOPIC: rail-events
+        BANK_SERVICE_BUS_SUBSCRIPTION: sdsbszmb-ledger-sync
+    # edge-gateway image: mTLS termination node presenting the bank-facing
+    # listener; requires TLS cert + client-CA secrets before any external host
+    # is published.
+    - name: edge-sdsbszmb
+      kind: Deployment
+      service: edge-sdsbszmb
+      image: korenetsacr.azurecr.io/korenet-edge-gateway:1.1.1-cff79de095
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8443
+      role: mtls-gateway
+  canonicalServices:
+    - edge-sdsbszmb-southafricanorth
+    - bank-sdsbszmb-southafricanorth
+  gatewayHosts:
+    - sdsbszmb.edge.korenet.cloud
+
+prerequisites:
+  namespace:
+    # Edge namespace is created empty first; agents are deployed only after
+    # every prerequisite below verifies (same two-phase pattern as
+    # bank-sbswszmb under RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001).
+    - "namespace bank-sdsbszmb created on aks-korenet-banks-southafricanorth (edge namespace; additive only)"
+  workloadIdentity:
+    - "SDSBSZMB-scoped Workload Identity (Entra app + federated credential bound to namespace service account bank-sdsbszmb)"
+    - "least-privilege RBAC scoped to namespace bank-sdsbszmb only"
+  secrets:
+    # All credential material is Key Vault / korenet-secrets CSI references -
+    # never inline values (AGENTS.md uniform identity posture).
+    - "korenet-secrets CSI SecretProviderClass for bank-sdsbszmb hydrating signing-key bank-sdsbszmb-signing-key"
+    - "edge-gateway-secrets keys iciWebhookSecret and serviceBusConnection available to the bank-agent workload"
+    - "korenet-sql-connection keys ConnectionStrings__FabricSqlDb and KORENET_SQL_CONNECTION_STRING available to the bank-agent workload"
+    - "SDSBSZMB-scoped API token Secret for the read-only bank surface (keys: api-token)"
+    - "SDSBSZMB-scoped TLS certificate Secret (keys: tls.crt, tls.key) and client-CA Secret (keys: ca.crt) for the edge mTLS gateway"
+  dataPlane:
+    - "Azure SQL Entra principal bank_sdsbszmb / r_bank_sdsbszmb provisioned via the MSSQL bootstrap pattern (see RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001) - Entra-only, password auth forbidden, observer schema append-only"
+    - "Service Bus subscription sdsbszmb-ledger-sync on topic rail-events"
+  bankSide:
+    - "bank-confirmed endpoints, credentials and allowlist returned under a KoreNation proposal for SDSBSZMB - PENDING; endpoint_host stays NULL until supplied, never invented"
+    - "CBE/FSRA licence reference DEFERRED pending bank confirmation - shadow-mode rollout renders bank.sarbLicense=UNVERIFIED-DEFERRED; non-shadow promotion blocked until verified"
+
+registryProvisioning:
+  # Governed step: rows are inserted through the rails-provisioning service
+  # (Infrastructure/helm/KoreNet-umbrella/charts/rails-provisioning) as part of
+  # this runbook's approval envelope - NEVER by direct SQL writes
+  # (drift report remediation item 1; FindBankAgentAsync resolves delivery
+  # scope from railsync.bank_agent_node by BIC).
+  channel: rails-provisioning
+  directSqlForbidden: true
+  table: railsync.bank_agent_node
+  environment: production
+  region: southafricanorth
+  rows:
+    - node_id: edge.sdsbszmb.production.southafricanorth
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+    - node_id: bankface.sdsbszmb.production.southafricanorth
+      node_side: BANK_FACING
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+      endpoint_host: null # NULL until Swazi Bank issues production coordinates
+    - node_id: korenet.bank-rail.sdsbszmb.production.southafricanorth
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+  nodeDefaults:
+    bank_id: SDS
+    bank_name: "Eswatini Development and Savings Bank (Swazi Bank)"
+    bank_swift: SDSBSZMB
+    tenant_id: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    cluster: aks-korenet-banks-southafricanorth
+    namespace: bank-sdsbszmb
+    capabilities:
+      - OBSERVE_TRANSACTION
+      - RETRIEVE_STATEMENT
+      - RETRIEVE_BALANCE
+      - ACKNOWLEDGE_EVENT
+      - RECONCILE
+    schema_versions:
+      - "1.0.0"
+    credential_reference: null # Key Vault NAME only when issued; NULL until then
+    certificate_reference: null
+  vaultBinding:
+    # Least privilege: observe/reconcile only. REQUEST_POSTING and
+    # REQUEST_SETTLEMENT are deliberately NOT granted (register_fnb_agent_nodes.py
+    # doctrine) - money movement stays behind the gated runbook executor.
+    deferred: true
+    reason: "No SDSBSZMB vault exists yet; bind only after vault creation runbook completes, and even then never grant REQUEST_POSTING/REQUEST_SETTLEMENT."
+
+requiredParameters:
+  - image
+  - edgeGatewayImage
+  - serviceBusNamespaceFqdn
+  - dnsZoneResourceId
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ONBOARD_SDSBSZMB_SHADOW
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_onboard_sdsbszmb_001.py # pending implementation; do not execute until authored and reviewed
+  helmChart: Infrastructure/edge-nodes/helm/korenet-edge
+  helmVersion: v4.2.3
+  imagePolicy: immutable-acr-digest-only
+  manifestConventions:
+    - deploy/k8s/efg-agent-node.yaml
+    - Scripts/bank_agent_node_rollout.py
+  readinessEvidence:
+    - bank-sdsbszmb and edge-sdsbszmb desired and Ready replicas
+    - EndpointSlice ready addresses for both services
+    - bank-agent /health and /readyz green via service proxy
+    - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
+    - gateway LoadBalancer IPv4 address
+    - transactionally published korenet.cloud A record for sdsbszmb.edge.korenet.cloud
+    - rails-provisioning rows present with enabled=true and production_enabled=false
+
+verification:
+  - manifestSha256Binding
+  - immutableImageDigestBinding
+  - serverSideDryRun
+  - namespaceAndNameScopeBinding
+  - rolloutCompletesWithinTimeout
+  - podRunningWithZeroRestarts
+  - livenessHealthyInCluster
+  - readinessReportsShadowOrDegradedWithUnmetRequirements
+  - registryRowsInsertedViaRailsProvisioningOnly
+  - registryProductionEnabledAllFalse
+  - noIngressCreated
+  - noDirectSqlWrite
+  - exactRollbackOnFailure
+
+# The node becomes a live money route only when bank credentials exist, an
+# ingress publishes it, rails are switched on, AND production_enabled is
+# flipped under a separate approval. All are deliberately outside this runbook.
+forbiddenMutations:
+  - ingress
+  - dnsOutsideDeclaredARecord
+  - credentialValues
+  - vault
+  - paymentRail
+  - financialState
+  - productionEnabled
+  - requestPostingPermission
+  - requestSettlementPermission
+  - directSqlWrite
+
+outOfScope:
+  - moneyMovement
+  - bankInstructionSubmission
+  - productionEnablement
+  - vaultCreationOrBinding
+  - certificateIssuanceValues
+  - corridorActivation
+  - beneficiaryPaymentRetry # the two outstanding SZL legs require bank-side evidence; replaying internal events is forbidden per the diagnostic report
+
+blockers:
+  - id: SDSBSZMB-CHANNEL-ABSENT
+    impact: >-
+      No SDSBSZMB bank-agent, edge, SWIFT interface or host-to-host rail exists
+      anywhere in the estate; this runbook creates the shadow-mode substrate
+      only. Bank-origin ACK for the two outstanding SZL legs still requires a
+      bank agreement - cannot be self-remediated.
+  - id: BANK-CREDENTIALS-PENDING
+    impact: >-
+      No bank-confirmed endpoints, credentials or allowlist for Swazi Bank.
+      endpoint_host and credential/certificate references stay NULL; the edge
+      reports degraded/unverified until issued.
+  - id: SCRIPT-NOT-IMPLEMENTED
+    impact: >-
+      Scripts/rb_onboard_sdsbszmb_001.py is not yet authored; runbook status is
+      PENDING_IMPLEMENTATION and must not be executed until the executor exists
+      and passes dry-run review.

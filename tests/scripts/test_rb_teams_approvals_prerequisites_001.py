@@ -47,10 +47,7 @@ def test_prerequisite_spec_is_inert_unregistered_and_unbound() -> None:
     assert spec["executable"] is False
     assert spec["disabledForExecutionByDefault"] is True
     assert spec["proposeOnly"] is True
-    # owner-directive-2026-11-22 conversion marker; the spec remains inert
-    # and registration-only, so execution is impossible either way.
-    assert spec["dryRunDefault"] is False
-    assert spec["amendedBy"] == "owner-directive-2026-11-22"
+    assert spec["dryRunDefault"] is True
     assert spec["movesMoney"] is False
     assert spec["implementation"] == {
         "executionPath": "none",

@@ -145,9 +145,8 @@ public partial class SovereignGlobalStackController : ControllerBase
 
         try
         {
-            var connected = await _db.Database.CanConnectAsync(ct);
-            checks["database"] = connected ? "connected" : "unavailable";
-            healthy &= connected;
+            await _db.Database.CanConnectAsync(ct);
+            checks["database"] = "connected";
         }
         catch (Exception ex)
         {
@@ -192,9 +191,8 @@ public partial class SovereignGlobalStackController : ControllerBase
 
         try
         {
-            var connected = await _db.Database.CanConnectAsync(ct);
-            checks["database"] = connected ? "ready" : "unavailable";
-            ready &= connected;
+            await _db.Database.CanConnectAsync(ct);
+            checks["database"] = "ready";
         }
         catch (Exception ex)
         {

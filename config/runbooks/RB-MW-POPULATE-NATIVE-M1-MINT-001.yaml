@@ -6,7 +6,6 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MW-POPULATE-NATIVE-M1-MINT-001"
 
 contract:
-  observeOnly: false
   movesMoney: true
   createsNonZeroBalance: true
   unlocksVault: false
@@ -15,7 +14,7 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: false
+  dryRunByDefault: true
   rollbackOnFailure: false
   notes: >-
     A native mint increases KUSDv2 totalSupply irreversibly (burn-only

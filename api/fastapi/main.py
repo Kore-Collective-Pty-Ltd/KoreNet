@@ -11,7 +11,6 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Union
 from uuid import UUID, uuid4
 
-import sys
 import uvicorn
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,10 +18,6 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-# This app must bind its sibling proxy module regardless of sys.path ordering:
-# several services ship an unrelated module also named ``korenet_api_proxy``.
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
 from korenet_api_proxy import (
     UpstreamConfigurationError,
     proxy_to_korenet_api,
