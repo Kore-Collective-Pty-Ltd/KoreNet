@@ -2,8 +2,8 @@
   "planVersion": 1,
   "inventoryRef": {
     "ref": "config/usettl/servicebus/rail-events-live-inventory.json",
-    "sha256": "afda4a001acc8b65befebcdee387d878b3c7f5277bcac299d4ff6b428886d705",
-    "capturedAtUtc": "2026-11-29T15:24:22Z"
+    "sha256": "1680e960df11483f1b3201cc9da5e09473195b3f775c3a1a63419632ec400369",
+    "capturedAtUtc": "2026-11-29T16:29:46Z"
   },
   "namespace": "korenet-servicebus",
   "topic": "rail-events",
@@ -15,12 +15,12 @@
     ]
   },
   "summary": {
-    "subscriptions": 117,
+    "subscriptions": 134,
     "byAction": {
-      "FILTER": 116,
+      "FILTER": 133,
       "LEAVE_UNFILTERED_NO_CONSUMER": 1
     },
-    "withAnomalies": 19,
+    "withAnomalies": 2,
     "members": 75,
     "membersByCanonicalStatus": {
       "SUBSCRIPTION_LIVE": 75
@@ -220,11 +220,40 @@
       }
     },
     {
+      "subscription": "african-bank-afrc-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "AFRC"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-afrczajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "african-bank",
+          "bankKeyRaw": "AFRC",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('AFRC') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('AFRC') OR bankId IS NULL",
+        "strict": "bankId IN ('AFRC')"
+      }
+    },
+    {
       "subscription": "african-bank-ledger-sync",
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "AFRC",
         "AFRICAN_BANK"
       ],
       "consumers": [
@@ -236,15 +265,6 @@
           "bankSlug": "african-bank",
           "bankKeyRaw": "AFRICAN_BANK",
           "replicas": 1
-        },
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-afrczajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "african-bank",
-          "bankKeyRaw": "AFRC",
-          "replicas": 2
         },
         {
           "context": "akskoreneet",
@@ -265,18 +285,16 @@
           "replicas": 2
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('AFRC', 'AFRICAN_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('AFRICAN_BANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('AFRC', 'AFRICAN_BANK') OR bankId IS NULL",
-        "strict": "bankId IN ('AFRC', 'AFRICAN_BANK')"
+        "transitional": "bankId IN ('AFRICAN_BANK') OR bankId IS NULL",
+        "strict": "bankId IN ('AFRICAN_BANK')"
       }
     },
     {
@@ -997,11 +1015,40 @@
       }
     },
     {
+      "subscription": "capitec-cap-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "CAP"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-cablzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "capitec",
+          "bankKeyRaw": "CAP",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CAP') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('CAP') OR bankId IS NULL",
+        "strict": "bankId IN ('CAP')"
+      }
+    },
+    {
       "subscription": "capitec-ledger-sync",
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "CAP",
         "CAPITEC_BUSINESS"
       ],
       "consumers": [
@@ -1013,15 +1060,6 @@
           "bankSlug": "capitec",
           "bankKeyRaw": "CAPITEC_BUSINESS",
           "replicas": 1
-        },
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-cablzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "capitec",
-          "bankKeyRaw": "CAP",
-          "replicas": 2
         },
         {
           "context": "akskoreneet",
@@ -1042,18 +1080,16 @@
           "replicas": 2
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('CAP', 'CAPITEC_BUSINESS') OR bankId IS NULL"
+          "sql": "bankId IN ('CAPITEC_BUSINESS') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('CAP', 'CAPITEC_BUSINESS') OR bankId IS NULL",
-        "strict": "bankId IN ('CAP', 'CAPITEC_BUSINESS')"
+        "transitional": "bankId IN ('CAPITEC_BUSINESS') OR bankId IS NULL",
+        "strict": "bankId IN ('CAPITEC_BUSINESS')"
       }
     },
     {
@@ -1819,11 +1855,40 @@
       }
     },
     {
+      "subscription": "discovery-disc-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "DISC"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-disczajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "discovery",
+          "bankKeyRaw": "DISC",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DISC') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('DISC') OR bankId IS NULL",
+        "strict": "bankId IN ('DISC')"
+      }
+    },
+    {
       "subscription": "discovery-ledger-sync",
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "DISC",
         "DISCOVERY_BANK"
       ],
       "consumers": [
@@ -1835,15 +1900,6 @@
           "bankSlug": "discovery",
           "bankKeyRaw": "DISCOVERY_BANK",
           "replicas": 1
-        },
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-disczajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "discovery",
-          "bankKeyRaw": "DISC",
-          "replicas": 2
         },
         {
           "context": "akskoreneet",
@@ -1864,18 +1920,16 @@
           "replicas": 2
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('DISC', 'DISCOVERY_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('DISCOVERY_BANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('DISC', 'DISCOVERY_BANK') OR bankId IS NULL",
-        "strict": "bankId IN ('DISC', 'DISCOVERY_BANK')"
+        "transitional": "bankId IN ('DISCOVERY_BANK') OR bankId IS NULL",
+        "strict": "bankId IN ('DISCOVERY_BANK')"
       }
     },
     {
@@ -2056,11 +2110,40 @@
       }
     },
     {
+      "subscription": "eml-mutual-emlg-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "EMLG"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-emlmzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "eml-mutual",
+          "bankKeyRaw": "EMLG",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('EMLG') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('EMLG') OR bankId IS NULL",
+        "strict": "bankId IN ('EMLG')"
+      }
+    },
+    {
       "subscription": "eml-mutual-ledger-sync",
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "EMLG",
         "EML_MUTUAL_BANK"
       ],
       "consumers": [
@@ -2072,15 +2155,6 @@
           "bankSlug": "eml-mutual",
           "bankKeyRaw": "EML_MUTUAL_BANK",
           "replicas": 1
-        },
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-emlmzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "eml-mutual",
-          "bankKeyRaw": "EMLG",
-          "replicas": 2
         },
         {
           "context": "akskoreneet",
@@ -2101,18 +2175,16 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('EMLG', 'EML_MUTUAL_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('EML_MUTUAL_BANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('EMLG', 'EML_MUTUAL_BANK') OR bankId IS NULL",
-        "strict": "bankId IN ('EMLG', 'EML_MUTUAL_BANK')"
+        "transitional": "bankId IN ('EML_MUTUAL_BANK') OR bankId IS NULL",
+        "strict": "bankId IN ('EML_MUTUAL_BANK')"
       }
     },
     {
@@ -2467,11 +2539,40 @@
       }
     },
     {
+      "subscription": "grindrod-grin-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "GRIN"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-gridzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "grindrod",
+          "bankKeyRaw": "GRIN",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('GRIN') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('GRIN') OR bankId IS NULL",
+        "strict": "bankId IN ('GRIN')"
+      }
+    },
+    {
       "subscription": "grindrod-ledger-sync",
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "GRIN",
         "GRINDROD_BANK"
       ],
       "consumers": [
@@ -2483,15 +2584,6 @@
           "bankSlug": "grindrod",
           "bankKeyRaw": "GRINDROD_BANK",
           "replicas": 1
-        },
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-gridzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "grindrod",
-          "bankKeyRaw": "GRIN",
-          "replicas": 2
         },
         {
           "context": "akskoreneet",
@@ -2512,18 +2604,16 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('GRIN', 'GRINDROD_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('GRINDROD_BANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('GRIN', 'GRINDROD_BANK') OR bankId IS NULL",
-        "strict": "bankId IN ('GRIN', 'GRINDROD_BANK')"
+        "transitional": "bankId IN ('GRINDROD_BANK') OR bankId IS NULL",
+        "strict": "bankId IN ('GRINDROD_BANK')"
       }
     },
     {
@@ -2788,11 +2878,40 @@
       }
     },
     {
+      "subscription": "investec-inv-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "INV"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-iveszajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "investec",
+          "bankKeyRaw": "INV",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('INV') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('INV') OR bankId IS NULL",
+        "strict": "bankId IN ('INV')"
+      }
+    },
+    {
       "subscription": "investec-ledger-sync",
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "INV",
         "INVESTEC"
       ],
       "consumers": [
@@ -2804,15 +2923,6 @@
           "bankSlug": "investec",
           "bankKeyRaw": "INVESTEC",
           "replicas": 1
-        },
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-iveszajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "investec",
-          "bankKeyRaw": "INV",
-          "replicas": 2
         },
         {
           "context": "akskoreneet",
@@ -2833,18 +2943,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('INV', 'INVESTEC') OR bankId IS NULL"
+          "sql": "bankId IN ('INVESTEC') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('INV', 'INVESTEC') OR bankId IS NULL",
-        "strict": "bankId IN ('INV', 'INVESTEC')"
+        "transitional": "bankId IN ('INVESTEC') OR bankId IS NULL",
+        "strict": "bankId IN ('INVESTEC')"
+      }
+    },
+    {
+      "subscription": "ithala-itha-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "ITHA"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-ithlzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "ithala",
+          "bankKeyRaw": "ITHA",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ITHA') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('ITHA') OR bankId IS NULL",
+        "strict": "bankId IN ('ITHA')"
       }
     },
     {
@@ -2852,7 +2990,6 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "ITHA",
         "ITHALA"
       ],
       "consumers": [
@@ -2864,15 +3001,6 @@
           "bankSlug": "ithala",
           "bankKeyRaw": "ITHALA",
           "replicas": 1
-        },
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-ithlzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "ithala",
-          "bankKeyRaw": "ITHA",
-          "replicas": 2
         },
         {
           "context": "akskoreneet",
@@ -2893,18 +3021,16 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('ITHA', 'ITHALA') OR bankId IS NULL"
+          "sql": "bankId IN ('ITHALA') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('ITHA', 'ITHALA') OR bankId IS NULL",
-        "strict": "bankId IN ('ITHA', 'ITHALA')"
+        "transitional": "bankId IN ('ITHALA') OR bankId IS NULL",
+        "strict": "bankId IN ('ITHALA')"
       }
     },
     {
@@ -3133,7 +3259,7 @@
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('FNB_BOTSWANA') OR bankId IS NULL"
+          "sql": "bankId IN ('MASHREQ') OR bankId IS NULL"
         }
       ],
       "filters": {
@@ -3190,19 +3316,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "MERC",
         "MERCANTILE_BANK"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-lisazajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "mercantile",
-          "bankKeyRaw": "MERC",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-lisazajj",
@@ -3231,18 +3347,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('MERC', 'MERCANTILE_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('MERCANTILE_BANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('MERC', 'MERCANTILE_BANK') OR bankId IS NULL",
-        "strict": "bankId IN ('MERC', 'MERCANTILE_BANK')"
+        "transitional": "bankId IN ('MERCANTILE_BANK') OR bankId IS NULL",
+        "strict": "bankId IN ('MERCANTILE_BANK')"
+      }
+    },
+    {
+      "subscription": "mercantile-merc-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "MERC"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-lisazajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "mercantile",
+          "bankKeyRaw": "MERC",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MERC') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('MERC') OR bankId IS NULL",
+        "strict": "bankId IN ('MERC')"
       }
     },
     {
@@ -3502,19 +3646,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "NED",
         "NEDBANK"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-nedszajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "nedbank",
-          "bankKeyRaw": "NED",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-nedszajj",
@@ -3543,18 +3677,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('NED', 'NEDBANK') OR bankId IS NULL"
+          "sql": "bankId IN ('NEDBANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('NED', 'NEDBANK') OR bankId IS NULL",
-        "strict": "bankId IN ('NED', 'NEDBANK')"
+        "transitional": "bankId IN ('NEDBANK') OR bankId IS NULL",
+        "strict": "bankId IN ('NEDBANK')"
+      }
+    },
+    {
+      "subscription": "nedbank-ned-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "NED"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-nedszajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "nedbank",
+          "bankKeyRaw": "NED",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('NED') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('NED') OR bankId IS NULL",
+        "strict": "bankId IN ('NED')"
       }
     },
     {
@@ -3601,19 +3763,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "POST",
         "POSTBANK"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-poskzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "postbank",
-          "bankKeyRaw": "POST",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-poskzajj",
@@ -3633,18 +3785,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('POST', 'POSTBANK') OR bankId IS NULL"
+          "sql": "bankId IN ('POSTBANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('POST', 'POSTBANK') OR bankId IS NULL",
-        "strict": "bankId IN ('POST', 'POSTBANK')"
+        "transitional": "bankId IN ('POSTBANK') OR bankId IS NULL",
+        "strict": "bankId IN ('POSTBANK')"
+      }
+    },
+    {
+      "subscription": "postbank-post-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "POST"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-poskzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "postbank",
+          "bankKeyRaw": "POST",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('POST') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('POST') OR bankId IS NULL",
+        "strict": "bankId IN ('POST')"
       }
     },
     {
@@ -3922,19 +4102,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "SASF",
         "SASFIN_BANK"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-sasfzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "sasfin",
-          "bankKeyRaw": "SASF",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-sasfzajj",
@@ -3963,18 +4133,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('SASF', 'SASFIN_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('SASFIN_BANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('SASF', 'SASFIN_BANK') OR bankId IS NULL",
-        "strict": "bankId IN ('SASF', 'SASFIN_BANK')"
+        "transitional": "bankId IN ('SASFIN_BANK') OR bankId IS NULL",
+        "strict": "bankId IN ('SASFIN_BANK')"
+      }
+    },
+    {
+      "subscription": "sasfin-sasf-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "SASF"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-sasfzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "sasfin",
+          "bankKeyRaw": "SASF",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SASF') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('SASF') OR bankId IS NULL",
+        "strict": "bankId IN ('SASF')"
       }
     },
     {
@@ -4267,19 +4465,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "STANDARD_BANK",
-        "STD"
+        "STANDARD_BANK"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-sbzazajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "standard-bank",
-          "bankKeyRaw": "STD",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-sbzazajj",
@@ -4308,18 +4496,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('STANDARD_BANK', 'STD') OR bankId IS NULL"
+          "sql": "bankId IN ('STANDARD_BANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('STANDARD_BANK', 'STD') OR bankId IS NULL",
-        "strict": "bankId IN ('STANDARD_BANK', 'STD')"
+        "transitional": "bankId IN ('STANDARD_BANK') OR bankId IS NULL",
+        "strict": "bankId IN ('STANDARD_BANK')"
+      }
+    },
+    {
+      "subscription": "standardbank-std-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "STD"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-sbzazajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "standard-bank",
+          "bankKeyRaw": "STD",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STD') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('STD') OR bankId IS NULL",
+        "strict": "bankId IN ('STD')"
       }
     },
     {
@@ -4327,19 +4543,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "SCBL",
         "STANDARD_CHARTERED"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-scblzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "standardchartered",
-          "bankKeyRaw": "SCBL",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-scblzajj",
@@ -4359,18 +4565,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('SCBL', 'STANDARD_CHARTERED') OR bankId IS NULL"
+          "sql": "bankId IN ('STANDARD_CHARTERED') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('SCBL', 'STANDARD_CHARTERED') OR bankId IS NULL",
-        "strict": "bankId IN ('SCBL', 'STANDARD_CHARTERED')"
+        "transitional": "bankId IN ('STANDARD_CHARTERED') OR bankId IS NULL",
+        "strict": "bankId IN ('STANDARD_CHARTERED')"
+      }
+    },
+    {
+      "subscription": "standardchartered-scbl-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "SCBL"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-scblzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "standardchartered",
+          "bankKeyRaw": "SCBL",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SCBL') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('SCBL') OR bankId IS NULL",
+        "strict": "bankId IN ('SCBL')"
       }
     },
     {
@@ -4378,19 +4612,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "STAN",
         "STANLIB"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-slibzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "stanlib",
-          "bankKeyRaw": "STAN",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-slibzajj",
@@ -4419,18 +4643,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('STAN', 'STANLIB') OR bankId IS NULL"
+          "sql": "bankId IN ('STANLIB') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('STAN', 'STANLIB') OR bankId IS NULL",
-        "strict": "bankId IN ('STAN', 'STANLIB')"
+        "transitional": "bankId IN ('STANLIB') OR bankId IS NULL",
+        "strict": "bankId IN ('STANLIB')"
+      }
+    },
+    {
+      "subscription": "stanlib-stan-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "STAN"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-slibzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "stanlib",
+          "bankKeyRaw": "STAN",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STAN') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('STAN') OR bankId IS NULL",
+        "strict": "bankId IN ('STAN')"
       }
     },
     {
@@ -4607,19 +4859,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "TYME",
         "TYMEBANK"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-cbzazajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "tymebank",
-          "bankKeyRaw": "TYME",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-cbzazajj",
@@ -4648,18 +4890,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('TYME', 'TYMEBANK') OR bankId IS NULL"
+          "sql": "bankId IN ('TYMEBANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('TYME', 'TYMEBANK') OR bankId IS NULL",
-        "strict": "bankId IN ('TYME', 'TYMEBANK')"
+        "transitional": "bankId IN ('TYMEBANK') OR bankId IS NULL",
+        "strict": "bankId IN ('TYMEBANK')"
+      }
+    },
+    {
+      "subscription": "tymebank-tyme-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "TYME"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-cbzazajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "tymebank",
+          "bankKeyRaw": "TYME",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('TYME') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('TYME') OR bankId IS NULL",
+        "strict": "bankId IN ('TYME')"
       }
     },
     {
@@ -4667,19 +4937,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "UBANK",
-        "UBNK"
+        "UBANK"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-ubanzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "ubank",
-          "bankKeyRaw": "UBNK",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-ubanzajj",
@@ -4708,18 +4968,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('UBANK', 'UBNK') OR bankId IS NULL"
+          "sql": "bankId IN ('UBANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('UBANK', 'UBNK') OR bankId IS NULL",
-        "strict": "bankId IN ('UBANK', 'UBNK')"
+        "transitional": "bankId IN ('UBANK') OR bankId IS NULL",
+        "strict": "bankId IN ('UBANK')"
+      }
+    },
+    {
+      "subscription": "ubank-ubnk-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "UBNK"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-ubanzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "ubank",
+          "bankKeyRaw": "UBNK",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('UBNK') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('UBNK') OR bankId IS NULL",
+        "strict": "bankId IN ('UBNK')"
       }
     },
     {
@@ -4910,19 +5198,9 @@
       "exists": true,
       "action": "FILTER",
       "bankKeys": [
-        "ZERO",
         "ZEROBANK"
       ],
       "consumers": [
-        {
-          "context": "aks-korenet-banks-southafricanorth",
-          "namespace": "bank-zermzajj",
-          "deployment": "korenet-edge-bank-agent",
-          "consumerKind": "bank-agent-node",
-          "bankSlug": "zerobank",
-          "bankKeyRaw": "ZERO",
-          "replicas": 2
-        },
         {
           "context": "aks-korenet-banks-southafricanorth",
           "namespace": "bank-zermzajj",
@@ -4942,18 +5220,46 @@
           "replicas": 1
         }
       ],
-      "anomalies": [
-        "COMPETING_BANK_AGENTS_WITH_DIVERGENT_KEYS"
-      ],
+      "anomalies": [],
       "liveRules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('ZERO', 'ZEROBANK') OR bankId IS NULL"
+          "sql": "bankId IN ('ZEROBANK') OR bankId IS NULL"
         }
       ],
       "filters": {
-        "transitional": "bankId IN ('ZERO', 'ZEROBANK') OR bankId IS NULL",
-        "strict": "bankId IN ('ZERO', 'ZEROBANK')"
+        "transitional": "bankId IN ('ZEROBANK') OR bankId IS NULL",
+        "strict": "bankId IN ('ZEROBANK')"
+      }
+    },
+    {
+      "subscription": "zerobank-zero-ledger-sync",
+      "exists": true,
+      "action": "FILTER",
+      "bankKeys": [
+        "ZERO"
+      ],
+      "consumers": [
+        {
+          "context": "aks-korenet-banks-southafricanorth",
+          "namespace": "bank-zermzajj",
+          "deployment": "korenet-edge-bank-agent",
+          "consumerKind": "bank-agent-node",
+          "bankSlug": "zerobank",
+          "bankKeyRaw": "ZERO",
+          "replicas": 2
+        }
+      ],
+      "anomalies": [],
+      "liveRules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ZERO') OR bankId IS NULL"
+        }
+      ],
+      "filters": {
+        "transitional": "bankId IN ('ZERO') OR bankId IS NULL",
+        "strict": "bankId IN ('ZERO')"
       }
     },
     {
@@ -5086,9 +5392,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "african-bank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "african-bank-afrc-ledger-sync"
+      ],
       "bankKeys": [
-        "AFRC",
         "AFRICAN_BANK"
       ]
     },
@@ -5219,9 +5526,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "capitec-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "capitec-cap-ledger-sync"
+      ],
       "bankKeys": [
-        "CAP",
         "CAPITEC_BUSINESS"
       ]
     },
@@ -5352,9 +5660,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "discovery-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "discovery-disc-ledger-sync"
+      ],
       "bankKeys": [
-        "DISC",
         "DISCOVERY_BANK"
       ]
     },
@@ -5441,9 +5750,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "grindrod-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "grindrod-grin-ledger-sync"
+      ],
       "bankKeys": [
-        "GRIN",
         "GRINDROD_BANK"
       ]
     },
@@ -5508,9 +5818,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "investec-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "investec-inv-ledger-sync"
+      ],
       "bankKeys": [
-        "INV",
         "INVESTEC"
       ]
     },
@@ -5520,9 +5831,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "ithala-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "ithala-itha-ledger-sync"
+      ],
       "bankKeys": [
-        "ITHA",
         "ITHALA"
       ]
     },
@@ -5576,9 +5888,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "mercantile-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "mercantile-merc-ledger-sync"
+      ],
       "bankKeys": [
-        "MERC",
         "MERCANTILE_BANK"
       ]
     },
@@ -5621,9 +5934,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "nedbank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "nedbank-ned-ledger-sync"
+      ],
       "bankKeys": [
-        "NED",
         "NEDBANK"
       ]
     },
@@ -5644,9 +5958,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "postbank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "postbank-post-ledger-sync"
+      ],
       "bankKeys": [
-        "POST",
         "POSTBANK"
       ]
     },
@@ -5711,9 +6026,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "sasfin-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "sasfin-sasf-ledger-sync"
+      ],
       "bankKeys": [
-        "SASF",
         "SASFIN_BANK"
       ]
     },
@@ -5771,8 +6087,7 @@
       "canonicalStatus": "SUBSCRIPTION_LIVE",
       "aliasSubscriptions": [],
       "bankKeys": [
-        "STANDARD_BANK",
-        "STD"
+        "STANDARD_BANK"
       ]
     },
     {
@@ -5816,9 +6131,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "tymebank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "tymebank-tyme-ledger-sync"
+      ],
       "bankKeys": [
-        "TYME",
         "TYMEBANK"
       ]
     },
@@ -5828,10 +6144,11 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "ubank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "ubank-ubnk-ledger-sync"
+      ],
       "bankKeys": [
-        "UBANK",
-        "UBNK"
+        "UBANK"
       ]
     },
     {
@@ -5862,9 +6179,10 @@
       "membership": "ADMITTED",
       "canonicalSubscription": "zerobank-ledger-sync",
       "canonicalStatus": "SUBSCRIPTION_LIVE",
-      "aliasSubscriptions": [],
+      "aliasSubscriptions": [
+        "zerobank-zero-ledger-sync"
+      ],
       "bankKeys": [
-        "ZERO",
         "ZEROBANK"
       ]
     },
