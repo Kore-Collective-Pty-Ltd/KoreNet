@@ -357,7 +357,11 @@ class WellsFargoConnector(BankingRailConnector):
 
         published = _publish("korenet-payment-errors", event)
         if not published:
-            logger.critical(json.dumps({**event, "eventType": "wells_fargo.error_event_publish_failed"}))
+            logger.critical(
+                json.dumps(
+                    {**event, "eventType": "wells_fargo.error_event_publish_failed"}
+                )
+            )
         return PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
