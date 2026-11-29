@@ -10,6 +10,11 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
+from korenet_infrastructure.release777.approvals import (
+    ApprovalPolicy,
+    load_policy,
+    required_approval,
+)
 from korenet_infrastructure.release777.assessment import FAILED, SATISFIED, assess
 from korenet_infrastructure.release777.findings import Finding
 from korenet_infrastructure.release777.gonogo import CONDITIONAL_GO, GO
@@ -36,7 +41,11 @@ ROLLBACK_RUNBOOK_ID = "RB-K777-ROLLBACK"
 
 
 def _proposal(
-    stage: str, scopes: List[str], correlation_id: str, runbook_id: Optional[str] = None
+    stage: str,
+    scopes: List[str],
+    correlation_id: str,
+    approval: Mapping[str, Any],
+    runbook_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     runbook_id = runbook_id or STAGE_SPECS[stage].runbook_id
     return {
@@ -46,6 +55,7 @@ def _proposal(
         "scopes": scopes,
         "correlationId": correlation_id,
         "requiresPnrPreflight": True,
+        "approval": dict(approval),
         "executionPath": "runbooks_execute",
         "precondition": "runbook must be registered in runbook-executor; this engine never executes it",
     }
@@ -58,7 +68,12 @@ def evaluate_plan(
     *,
     correlation_id: str,
     go_no_go: Optional[Mapping[str, Any]] = None,
+    approval_policy: Optional[ApprovalPolicy] = None,
 ) -> Dict[str, Any]:
+    # Install-stage runbooks move no money: the policy's non-money tier applies.
+    stage_approval = required_approval(
+        approval_policy or load_policy(), None, moves_money=False
+    )
     heads = ReceiptStore.heads(list(receipts))
     stages: List[Dict[str, Any]] = []
     proposals: List[Dict[str, Any]] = []
@@ -108,7 +123,7 @@ def evaluate_plan(
                     {r["scope"] for r in requirements if r["state"] != SATISFIED}
                 )
                 proposal = _gated_proposal(
-                    name, missing_scopes, correlation_id, go_no_go
+                    name, missing_scopes, correlation_id, go_no_go, stage_approval
                 )
                 if proposal is not None:
                     proposals.append(proposal)
@@ -142,6 +157,7 @@ def evaluate_plan(
                     "VERIFY_ROLLBACK",
                     rollback_units,
                     correlation_id,
+                    stage_approval,
                     ROLLBACK_RUNBOOK_ID,
                 )
                 if rollback_units
@@ -156,6 +172,7 @@ def _gated_proposal(
     scopes: List[str],
     correlation_id: str,
     go_no_go: Optional[Mapping[str, Any]],
+    approval: Mapping[str, Any],
 ) -> Optional[Dict[str, Any]]:
     if stage == TRAFFIC_STAGE:
         if go_no_go is None:
@@ -167,9 +184,9 @@ def _gated_proposal(
         ]
         if not eligible:
             return None
-        return _proposal(stage, eligible, correlation_id)
+        return _proposal(stage, eligible, correlation_id, approval)
     if stage == PUBLISH_STAGE and (
         go_no_go is None or go_no_go["bundleDecision"] != GO
     ):
         return None
-    return _proposal(stage, scopes, correlation_id)
+    return _proposal(stage, scopes, correlation_id, approval)
