@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MEP001 PREPARED PAYMENT INSTRUCTION - ISO 20022 pain.001.001.09
+STATUS: PREPARED - NOT SUBMITTED - NOT EVIDENCE OF ANYTHING.
+This document is an instruction template generated for the owner. It becomes
+a payment ONLY when submitted through a real bank channel and accepted by
+the debtor bank. Until then it moves no money and proves nothing.
+Generated: 2026-11-28T23:57:37.029Z -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09">
+  <CstmrCdtTrfInitn>
+    <GrpHdr>
+      <MsgId>MEP001</MsgId>
+      <CreDtTm>2026-11-28T23:57:37.029Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>9500000.00</CtrlSum>
+      <InitgPty>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm><Cd>CUST</Cd></SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </InitgPty>
+    </GrpHdr>
+    <PmtInf>
+      <PmtInfId>MEP001-PMT001</PmtInfId>
+      <PmtMtd>TRF</PmtMtd>
+      <BtchBookg>false</BtchBookg>
+      <NbOfTxs>1</NbOfTxs>
+      <CtrlSum>9500000.00</CtrlSum>
+      <PmtTpInf>
+        <SvcLvl><Cd>URGP</Cd></SvcLvl>
+      </PmtTpInf>
+      <ReqdExctnDt><Dt>2026-11-28</Dt></ReqdExctnDt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd — Mercantile Vostro</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr><Id>VOSTRO-ACCOUNT-NUMBER-PENDING</Id></Othr>
+        </Id>
+        <Ccy>ZAR</Ccy>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>LISAZAJJ</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtTrfTxInf>
+        <PmtId>
+          <InstrId>MEP001-INSTR001</InstrId>
+          <EndToEndId>MEP001</EndToEndId>
+        </PmtId>
+        <Amt>
+          <InstdAmt Ccy="ZAR">9500000.00</InstdAmt>
+        </Amt>
+        <CdtrAgt>
+          <FinInstnId>
+            <BICFI>SBZAZAJJ</BICFI>
+            <Nm>Standard Bank of South Africa Limited</Nm>
+          </FinInstnId>
+        </CdtrAgt>
+        <Cdtr>
+          <Nm>BW Maiden</Nm>
+        </Cdtr>
+        <CdtrAcct>
+          <Id>
+            <Othr><Id>10277185279</Id></Othr>
+          </Id>
+          <Ccy>ZAR</Ccy>
+        </CdtrAcct>
+        <RmtInf>
+          <Ustrd>MEP001</Ustrd>
+        </RmtInf>
+      </CdtTrfTxInf>
+    </PmtInf>
+  </CstmrCdtTrfInitn>
+</Document>
