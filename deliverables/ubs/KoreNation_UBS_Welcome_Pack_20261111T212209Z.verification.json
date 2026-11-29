@@ -1,0 +1,20 @@
+{
+  "eventType": "bundle.independent.validation",
+  "correlationId": "6c29341f-edd7-4902-80b1-22446cd043fc",
+  "causationId": "ubs-welcome-pack",
+  "timestampUtc": "2026-11-11T21:22:39.940054+00:00",
+  "source": "ubs-offline-console",
+  "severity": "INFO",
+  "archive": "KoreNation_UBS_Welcome_Pack_20261111T212209Z.zip",
+  "sha256": "ba4b79e09e546b3aa1114e09969d52aaa162ca01dc0bc1e528b2fedc9a8d529d",
+  "pdfCount": 17,
+  "pageCount": 105,
+  "h2hCaptureItems": 20,
+  "shippedTests": "10 PASSED",
+  "inventoryAndHashes": "PASS",
+  "sandboxCredentials": "GENERATED_AND_PINNED",
+  "productionCredentials": "NOT_ISSUED",
+  "allPageBounds": "PASS",
+  "liveProvisioning": false,
+  "runtime": "3.13.3 (tags/v3.13.3:6280bb5, Apr  8 2025, 14:47:33) [MSC v.1943 64 bit (AMD64)]"
+}

@@ -8,17 +8,18 @@ using Microsoft.Extensions.Logging;
 namespace Quest.Module.Services;
 
 /// <summary>
-/// Production attestation store. Every <see cref="SaveAsync"/> computes a
-/// canonical SHA-256 hash of the attestation body and anchors it on
-/// KoreChain via <see cref="IKoreChainClient.AnchorTamperLockAsync"/> before
-/// the attestation is returned to the harness. Anchoring failures
-/// propagate — the harness must fail closed rather than accept an
-/// unanchored training pass.
+/// Chain-anchoring attestation store with a process-local projection. Every
+/// <see cref="SaveAsync"/> computes a canonical SHA-256 hash of the attestation
+/// body and anchors it on KoreChain via
+/// <see cref="IKoreChainClient.AnchorTamperLockAsync"/> before the attestation
+/// is returned to the harness. Anchoring failures propagate — the harness must
+/// fail closed rather than accept an unanchored training pass.
 ///
-/// A process-local projection cache mirrors the last known attestation per
-/// (candidate, scenario) so coverage queries stay fast; the projection is
-/// refreshed on every write. The decision log on KoreChain is the source
-/// of truth; this cache is only a replica.
+/// The projection cache mirrors only writes seen by this process, so production
+/// coverage queries use <see cref="EfQuestTrainingAttestationStore"/> for a
+/// durable cross-replica projection. This implementation remains useful for
+/// chain-only tests and owns the canonical hash/artifact helpers shared by the
+/// EF-backed store.
 /// </summary>
 public sealed class KoreChainQuestTrainingAttestationStore : IQuestTrainingAttestationStore
 {

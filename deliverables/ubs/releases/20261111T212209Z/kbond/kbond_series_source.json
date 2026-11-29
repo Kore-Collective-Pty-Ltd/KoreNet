@@ -1,0 +1,14 @@
+[
+  {
+    "bond_id": "KBOND-UBS-FOUNDING-2026",
+    "isin": "PROVISIONAL-CH-UBS-FND-001",
+    "issuer": "UBS Group AG",
+    "instrument_class": "NEGOTIABLE_INSTRUMENT",
+    "face_value": 1000000,
+    "currency": "CHF",
+    "coupon_rate_pct": 0.0,
+    "tenor_to": "2099-12-31T00:00:00Z",
+    "status": "DRAFT_PENDING_CHAIN_ISSUANCE",
+    "note": "Founding-member KoreBond series. Face value is a sponsor proposal; ISIN is provisional and replaced by the bank's ISIN before the governed runbook executes."
+  }
+]
