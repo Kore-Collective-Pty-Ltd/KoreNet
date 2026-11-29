@@ -54,13 +54,11 @@ class BankingRailType(Enum):
     SWIFT_GPI = "SWIFT_GPI"  # SWIFT gpi (cross-border)
     SWIFT_MT103 = "SWIFT_MT103"  # SWIFT MT103 single customer credit
     SWIFT_PACS008 = "SWIFT_PACS008"  # ISO 20022 pacs.008
-    AKOPAY = "AKOPAY"  # Provider rail identifier; not a route authorization
 
     # United States
     ACH = "ACH"  # Automated Clearing House (US domestic)
     FEDWIRE = "FEDWIRE"  # Fedwire Funds Service (US RTGS)
     CHIPS = "CHIPS"  # Clearing House Interbank Payments (US large-value)
-    AKOPAY = "AKOPAY"  # Akopay US real-time rail
 
     # Canada
     LYNX = "LYNX"  # Bank of Canada Lynx high-value RTGS (ex-LVTS)
