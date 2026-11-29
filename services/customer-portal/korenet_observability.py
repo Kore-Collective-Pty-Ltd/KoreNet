@@ -21,7 +21,6 @@ Usage in any Python service:
     log.info("Payment processed", operation="process_payment", kore_id="K-123")
     await log.error_async("Payment failed", operation="process_payment", exc=e)
 """
-
 from __future__ import annotations
 
 import json
@@ -62,7 +61,6 @@ _PROCESS_START = time.monotonic()
 
 # ─── Structured JSON Logger ────────────────────────────────────────────────────
 
-
 class KoreSovereignLogger:
     """
     Sovereign structured logger for KoreNet Python services.
@@ -74,8 +72,9 @@ class KoreSovereignLogger:
         self._service = service_name
         self._version = service_version
         self._inner = logging.getLogger(service_name)
-        self._sb_conn = os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING") or os.getenv(
-            "KORENET_SERVICEBUS_CONNECTION_STRING"
+        self._sb_conn = (
+            os.getenv("AZURE_SERVICEBUS_CONNECTION_STRING")
+            or os.getenv("KORENET_SERVICEBUS_CONNECTION_STRING")
         )
 
     def _correlation_id(self) -> str:
@@ -121,7 +120,6 @@ class KoreSovereignLogger:
         entry = self._entry("ERROR", message, operation, **ctx)
         if exc is not None:
             import traceback
-
             entry["error"] = {
                 "type": type(exc).__name__,
                 "message": str(exc),
@@ -141,7 +139,6 @@ class KoreSovereignLogger:
         entry = self._entry("CRITICAL", message, operation, **ctx)
         if exc is not None:
             import traceback
-
             entry["error"] = {
                 "type": type(exc).__name__,
                 "message": str(exc),
@@ -228,27 +225,22 @@ class KoreSovereignLogger:
         """Fire-and-forget Service Bus publish via REST API."""
         try:
             # Parse connection string for namespace
-            parts = dict(p.split("=", 1) for p in self._sb_conn.split(";") if "=" in p)
+            parts = dict(
+                p.split("=", 1) for p in self._sb_conn.split(";") if "=" in p
+            )
             namespace = parts.get("Endpoint", "").replace("sb://", "").rstrip("/")
             sas_name = parts.get("SharedAccessKeyName", "")
             sas_key = parts.get("SharedAccessKey", "")
             if not all([namespace, sas_name, sas_key]):
                 return
 
-            import base64
-            import hashlib
-            import hmac
-            import time
-            import urllib.parse
-
+            import base64, hmac, hashlib, urllib.parse, time
             expiry = int(time.time()) + 300
             uri = f"https://{namespace}/{topic}/messages"
             string_to_sign = urllib.parse.quote_plus(uri) + "\n" + str(expiry)
             key_bytes = base64.b64decode(sas_key)
             sig = base64.b64encode(
-                hmac.new(
-                    key_bytes, string_to_sign.encode("utf-8"), hashlib.sha256
-                ).digest()
+                hmac.new(key_bytes, string_to_sign.encode("utf-8"), hashlib.sha256).digest()
             ).decode("utf-8")
             token = (
                 f"SharedAccessSignature sr={urllib.parse.quote_plus(uri)}"
@@ -266,7 +258,6 @@ class KoreSovereignLogger:
 
 
 # ─── Correlation Context ───────────────────────────────────────────────────────
-
 
 class CorrelationContext:
     """Flask g-scoped correlation context helpers."""
@@ -294,7 +285,6 @@ class CorrelationContext:
 
 
 # ─── KoreObservability Flask integration ─────────────────────────────────────
-
 
 class KoreObservability:
     """
@@ -365,9 +355,7 @@ class KoreObservability:
         self._request_count += 1
 
     def _after_request(self, response: Response) -> Response:
-        duration_ms = int(
-            (time.monotonic() - g.get("request_start", time.monotonic())) * 1000
-        )
+        duration_ms = int((time.monotonic() - g.get("request_start", time.monotonic())) * 1000)
         path = request.path
         exempt = {"/healthz", "/health", "/readyz", "/metrics", "/favicon.ico"}
         if path not in exempt and not path.startswith("/static"):
@@ -406,6 +394,13 @@ class KoreObservability:
 
         payload = {
             "status": overall,
+            "scope": "readiness" if readiness else "process_liveness",
+            "note": (
+                None
+                if checks
+                else "no dependency checks registered — process liveness only; "
+                "asserts nothing about upstreams, replicas, or settlement state"
+            ),
             "serviceName": self.service_name,
             "version": self.service_version,
             "correlationId": g.get("correlation_id", uuid.uuid4().hex),
@@ -426,7 +421,6 @@ class KoreObservability:
 
 # ─── Decorator: sovereign error boundary ─────────────────────────────────────
 
-
 def sovereign_boundary(
     log: KoreSovereignLogger,
     operation: str,
@@ -442,7 +436,6 @@ def sovereign_boundary(
         def pay():
             ...
     """
-
     def decorator(fn):
         @wraps(fn)
         def wrapper(*args, **kwargs):
@@ -456,7 +449,5 @@ def sovereign_boundary(
                     category=category,
                 )
                 raise
-
         return wrapper
-
     return decorator

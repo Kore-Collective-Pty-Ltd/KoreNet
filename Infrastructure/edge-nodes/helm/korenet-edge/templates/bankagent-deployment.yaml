@@ -86,7 +86,7 @@ spec:
             - name: BANK_SERVICE_BUS_TOPIC
               value: {{ .Values.bankAgent.serviceBusTopic | quote }}
             - name: BANK_SERVICE_BUS_SUBSCRIPTION
-              value: {{ printf "%s-ledger-sync" .Values.bank.slug | quote }}
+              value: {{ .Values.bankAgent.serviceBusSubscription | default (printf "%s-ledger-sync" .Values.bank.slug) | quote }}
             - name: UNIVERSAL_SETTLEMENT_URL
               value: {{ .Values.bankAgent.universalSettlementUrl | quote }}
             {{- if .Values.bankAgent.pairingManifestSecret }}

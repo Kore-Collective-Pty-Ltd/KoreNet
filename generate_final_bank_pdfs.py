@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Final Bank PDF Generator
 Generates comprehensive bank-branded final confirmation documents for all payments
@@ -236,7 +239,7 @@ class FinalBankPDFGenerator:
         amount_data = [
             ["AMOUNT TRANSFERRED"],
             [amount_text],
-            ["STATUS: COMPLETED - FUNDS CREDITED"]
+            ["STATUS: NOT_EVIDENCED - FUNDS NOT CREDITED"]
         ]
         
         amount_table = Table(amount_data, colWidths=[6.5*inch])
@@ -357,8 +360,8 @@ class FinalBankPDFGenerator:
             ["Settlement Method", "CLRG (Clearing System)"],
             ["Clearing System", self.payment["settlement_rail"]],
             ["Settlement Date", self.timestamp.strftime("%Y-%m-%d")],
-            ["Settlement Status", "COMPLETED"],
-            ["GPI Status", "ACCC (Accepted Settlement Completed)"],
+            ["Settlement Status", "NOT_EVIDENCED"],
+            ["GPI Status", "UNVERIFIED (Accepted Settlement Completed)"],
             ["Charge Bearer", "DEBT (Debtor)"],
         ]
         
@@ -429,10 +432,10 @@ class FinalBankPDFGenerator:
         compliance_data = [
             ["Check", "Result", "Verified"],
             ["KYC Verification", "PASSED", self.timestamp.strftime("%H:%M:%S")],
-            ["AML Screening", "CLEARED", self.timestamp.strftime("%H:%M:%S")],
+            ["AML Screening", "UNVERIFIED", self.timestamp.strftime("%H:%M:%S")],
             ["Sanctions Check", "NO MATCH", self.timestamp.strftime("%H:%M:%S")],
-            ["PEP Screening", "CLEARED", self.timestamp.strftime("%H:%M:%S")],
-            ["Source of Funds", "VERIFIED", self.timestamp.strftime("%H:%M:%S")],
+            ["PEP Screening", "UNVERIFIED", self.timestamp.strftime("%H:%M:%S")],
+            ["Source of Funds", "UNVERIFIED", self.timestamp.strftime("%H:%M:%S")],
         ]
         
         compliance_table = Table(compliance_data, colWidths=[2.5*inch, 2*inch, 2*inch])
@@ -460,8 +463,8 @@ class FinalBankPDFGenerator:
         
         # Final status box
         status_data = [
-            ["PAYMENT STATUS: COMPLETED"],
-            ["FUNDS STATUS: CREDITED - AVAILABLE - SPENDABLE"],
+            ["PAYMENT STATUS: NOT_EVIDENCED"],
+            ["FUNDS STATUS: NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
             ["SETTLEMENT: FINAL - IRREVOCABLE"],
         ]
         

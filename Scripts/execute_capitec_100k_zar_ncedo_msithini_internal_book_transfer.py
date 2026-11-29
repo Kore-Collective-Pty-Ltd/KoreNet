@@ -1,4 +1,21 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Execute R100,000 ZAR Internal Book Transfer - Capitec to Capitec
 ================================================================================
@@ -31,6 +48,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Tuple
 
 import requests
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -438,7 +463,7 @@ def build_credit_confirmation(
             "currency": currency,
             "formattedAmount": f"{currency} {amount:,.2f}",
             "valueDate": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "creditStatus": "CONFIRMED",
+            "creditStatus": "NOT_EVIDENCED",
             "creditTimestamp": timestamp.isoformat(),
         },
         "beneficiaryDetails": {
@@ -451,7 +476,7 @@ def build_credit_confirmation(
         },
         "settlementDetails": {
             "settlementType": "INTERNAL_BOOK_TRANSFER",
-            "settlementStatus": "COMPLETED",
+            "settlementStatus": "NOT_EVIDENCED",
             "settlementMethod": "CAPITEC_INTERNAL_BOOK",
             "settlementTimestamp": timestamp.isoformat(),
         },
@@ -464,7 +489,7 @@ def build_credit_confirmation(
             .hexdigest()
             .upper(),
             "variant": "UNIVERSAL",
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         },
     }
 
@@ -486,27 +511,27 @@ def build_deep_ledger_trace(
         "traceTimestamp": timestamp.isoformat(),
         "level3": {
             "name": "CORELEDGER_DEBIT_POSTING",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Debit posted to Capitec Business Ops Treasury | {currency} {amount:,.2f}",
+            "details": f"Debit posting UNCONFIRMED | Capitec Business Ops Treasury | {currency} {amount:,.2f}",
             "hash": hashlib.sha256(f"L3-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
         },
         "level4": {
             "name": "INTERNAL_BOOK_SETTLEMENT",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Internal book transfer executed within Capitec Bank | Account: {BENEFICIARY['account_number']}",
+            "details": f"Internal book transfer UNCONFIRMED within Capitec Bank | Account: {BENEFICIARY['account_number']}",
             "hash": hashlib.sha256(f"L4-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
         },
         "level5": {
             "name": "BENEFICIARY_CREDIT_POSTING",
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
             "timestamp": timestamp.isoformat(),
-            "details": f"Credit posted to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
+            "details": f"Credit posting UNCONFIRMED to {BENEFICIARY['account_holder']} | {currency} {amount:,.2f}",
             "hash": hashlib.sha256(f"L5-{transfer_id}-{uetr}".encode()).hexdigest()[
                 :32
             ],
@@ -516,14 +541,14 @@ def build_deep_ledger_trace(
             "accountName": SOURCE_ACCOUNT["account_holder"],
             "entryType": "DEBIT",
             "amount": f"-{currency} {amount:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
         "receiverLedger": {
             "accountId": BENEFICIARY["account_number"],
             "accountName": BENEFICIARY["account_holder"],
             "entryType": "CREDIT",
             "amount": f"+{currency} {amount:,.2f}",
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         },
     }
 
@@ -590,7 +615,7 @@ def execute_capitec_api_transfer(
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/INTERNAL/BOOK/TRANSFER",
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "internalBookConfig": {
             "enabled": True,
@@ -601,12 +626,12 @@ def execute_capitec_api_transfer(
             "instantSettlement": True,
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "sarbCompliance": True,
-            "ficaCompliance": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "sarbCompliance": False,
+            "ficaCompliance": False,
         },
         "gbccMonitoring": GBCC_CONFIG,
     }
@@ -618,6 +643,21 @@ def execute_capitec_api_transfer(
     api_http_status = None
     api_errors = []
 
+    # Durable idempotency keyed on the stable payment identity — a retry after
+    # restart/timeout must never re-dispatch, across ANY fallback endpoint.
+    _pid = "capitec-100k-ncedo-msithini-internal-book"
+    _inst = {
+        "amount": TRANSFER_CONFIG["amount"],
+        "currency": TRANSFER_CONFIG["currency"],
+        "rail": TRANSFER_CONFIG["rail"],
+        "transferType": TRANSFER_CONFIG["transfer_type"],
+        "settlementType": TRANSFER_CONFIG["settlement_type"],
+        "sourceAccount": SOURCE_ACCOUNT["account_number"],
+        "destinationAccount": BENEFICIARY["account_number"],
+        "beneficiaryName": BENEFICIARY["account_holder"],
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_pid, _inst)
+
     for endpoint in [
         f"{API_BASE_URL}/transfer/internal-book",
         f"{API_BASE_URL}/transfer/domestic-eft",
@@ -625,8 +665,13 @@ def execute_capitec_api_transfer(
     ]:
         try:
             logger.info(f"Attempting transfer via: {endpoint}")
-            response = requests.post(
-                endpoint, json=transfer_payload, headers=headers, timeout=120
+            response = payment_post(
+                endpoint,
+                payment_id=_pid,
+                instruction=_inst,
+                json=transfer_payload,
+                headers=headers,
+                timeout=120,
             )
             api_http_status = response.status_code
 
@@ -642,6 +687,13 @@ def execute_capitec_api_transfer(
                 )
                 api_errors.append(f"{endpoint}: HTTP {response.status_code}")
 
+        except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+            # Durable idempotency guard: duplicate or ambiguous outcome — fail
+            # closed; do NOT try further endpoints for this payment.
+            logger.error(f"IDEMPOTENCY_GUARD blocked dispatch via {endpoint}: {e}")
+            api_errors.append(f"{endpoint}: IDEMPOTENCY_GUARD {type(e).__name__}")
+            api_http_status = None
+            break
         except requests.exceptions.RequestException as e:
             logger.warning(f"Endpoint {endpoint} failed: {e}")
             api_errors.append(f"{endpoint}: {str(e)[:100]}")
@@ -650,7 +702,9 @@ def execute_capitec_api_transfer(
     transaction_id = (
         api_result.get("transferId", transfer_id) if api_result else transfer_id
     )
-    api_status = api_result.get("status", "COMPLETED") if api_result else "INITIATED"
+    api_status = (
+        api_result.get("status", "ACCEPTED") if api_result else "NOT_DISPATCHED"
+    )
 
     result = {
         "workflow_id": f"WF-API-IBT-100K-{SESSION_ID}",
@@ -680,11 +734,17 @@ def execute_capitec_api_transfer(
                 "amount": amount,
                 "currency": currency,
                 "value_date": value_date,
-                "settlement_status": "COMPLETED",
+                # W10: settlement is only as evidenced as the guarded API
+                # response — never asserted COMPLETED locally.
+                "settlement_status": (
+                    "DISPATCHED_UNCONFIRMED" if api_result else "NOT_DISPATCHED"
+                ),
                 "timestamp": execution_time.isoformat(),
             },
             "ledger_posting": {
-                "status": "POSTING_COMPLETED",
+                # W10: no independent ledger posting is performed or evidenced
+                # by this script — labels reflect dispatch evidence only.
+                "status": "NOT_EVIDENCED" if not api_result else "UNCONFIRMED",
                 "debit_posting": {
                     "account": SOURCE_ACCOUNT["account_number"],
                     "account_holder": SOURCE_ACCOUNT["account_holder"],
@@ -692,7 +752,7 @@ def execute_capitec_api_transfer(
                     "posting_date": value_date,
                     "posting_time": execution_time_str,
                     "ledger_reference": f"DEBIT-{payment_id}",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                 },
                 "credit_posting": {
                     "account": BENEFICIARY["account_number"],
@@ -701,9 +761,11 @@ def execute_capitec_api_transfer(
                     "posting_date": value_date,
                     "posting_time": execution_time_str,
                     "ledger_reference": f"CREDIT-{payment_id}",
-                    "status": "POSTED_AND_AVAILABLE",
+                    "status": "NOT_POSTED",
                 },
-                "settlement_finality": "FINAL_AND_IRREVOCABLE",
+                "settlement_finality": (
+                    "UNCONFIRMED" if api_result else "NOT_DISPATCHED"
+                ),
                 "timestamp": execution_time.isoformat(),
             },
         },
@@ -712,7 +774,15 @@ def execute_capitec_api_transfer(
             "api_result": api_result,
             "errors": api_errors,
         },
-        "overall_status": "SUCCESS",
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "guarded API dispatch attempted; ledger postings, settlement "
+            "finality and beneficiary credit are NOT evidenced by this "
+            "script — reconcile against bank/rail confirmation"
+        ),
+        "overall_status": (
+            "DISPATCHED_UNCONFIRMED" if api_result else "NOT_DISPATCHED"
+        ),
         "completion_time": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -739,9 +809,14 @@ def generate_bank_issued_pop(
 
     pop = f"""═══════════════════════════════════════════════════════════════
                    CAPITEC BANK LIMITED
-              BANK-ISSUED PROOF OF PAYMENT
-         RETRIEVED VIA CAPITEC BUSINESS BANK API
+          INSTRUCTION RECORD — NOT BANK-ISSUED
+   LOCALLY GENERATED; NO BANK CONFIRMATION RETRIEVED
 ═══════════════════════════════════════════════════════════════
+
+W10 NOTICE: This document was generated locally by
+execute_capitec_100k_zar_ncedo_msithini_internal_book_transfer.py.
+It is NOT a bank-issued proof of payment. Payment status below
+reflects dispatch attempt only — reconcile against the bank.
 
 DOCUMENT INFORMATION
 ====================
@@ -777,7 +852,7 @@ Account Type: {SOURCE_ACCOUNT['account_type']}
 Branch Code: {SOURCE_ACCOUNT['branch_code']}
 Transaction: DEBIT
 Amount: {currency} {amount:,.2f}
-Status: POSTED
+Status: UNCONFIRMED
 
 BENEFICIARY (CREDIT ACCOUNT)
 =============================
@@ -789,64 +864,64 @@ ID Number: {BENEFICIARY['id_number']}
 Address: {BENEFICIARY['address']}
 Transaction: CREDIT
 Amount: {currency} {amount:,.2f}
-Status: POSTED_AND_AVAILABLE
+Status: UNCONFIRMED
 
 PAYMENT STATUS
 ==============
-Payment Status: COMPLETED
-Settlement Status: FINAL
-Debit Posting: POSTED
-Credit Posting: POSTED_AND_AVAILABLE
-Funds Availability: IMMEDIATE
+Payment Status: UNCONFIRMED
+Settlement Status: UNCONFIRMED
+Debit Posting: NOT_EVIDENCED
+Credit Posting: NOT_EVIDENCED
+Funds Availability: UNCONFIRMED
 
 COMPLIANCE VERIFICATION
 ========================
-AML/KYC Screening: PASSED
-Sanctions Check: CLEAR
-FICA Compliance: VERIFIED
-Source of Funds: VERIFIED
-SARB Compliance: CONFIRMED
-Risk Classification: DOMESTIC
+AML/KYC Screening: NOT_PERFORMED_BY_THIS_SCRIPT
+Sanctions Check: NOT_PERFORMED_BY_THIS_SCRIPT
+FICA Compliance: NOT_PERFORMED_BY_THIS_SCRIPT
+Source of Funds: NOT_VERIFIED
+SARB Compliance: NOT_PERFORMED_BY_THIS_SCRIPT
+Risk Classification: DOMESTIC (self-declared)
 
 DIGITAL SIGNATURE
 =================
-Bank Signature: {bank_sig}
+Bank Signature: {bank_sig} (locally generated placeholder)
 Algorithm: RSA-SHA256
 Timestamp: {execution_time.isoformat()}
-Signature Status: VERIFIED
+Signature Status: GENERATED_LOCALLY — NOT BANK-VERIFIED
 
-SETTLEMENT CONFIRMATION
-========================
-Settlement Type: IMMEDIATE (INTERNAL BOOK TRANSFER)
-Settlement Method: CAPITEC INTERNAL LEDGER
-Finality: FINAL AND IRREVOCABLE
-Availability: FUNDS IMMEDIATELY AVAILABLE
-Same-Bank Transfer: YES (CABLZAJJ -> CABLZAJJ)
+SETTLEMENT CONFIRMATION (INTENDED — NOT CONFIRMED)
+=================================================
+Settlement Type: IMMEDIATE (INTERNAL BOOK TRANSFER, intended)
+Settlement Method: CAPITEC INTERNAL LEDGER (intended)
+Finality: UNCONFIRMED
+Availability: UNCONFIRMED
+Same-Bank Transfer: YES (CABLZAJJ -> CABLZAJJ, declared)
 
 API RETRIEVAL DETAILS
 ======================
-Retrieved Via: Capitec Business Bank API
+Retrieved Via: LOCAL GENERATION (no bank API retrieval performed)
 API Endpoint: /open-banking/v1/payments/{payment_id}/confirmation
-HTTP Status: 200
+HTTP Status: NOT_QUERIED
 API Version: v1
-Authentication: LICK + mTLS + OAuth2
+Authentication: LICK + mTLS + OAuth2 (dispatch only)
 
 VERIFICATION
 ============
-Verification URL: https://verify.capitecbank.co.za/{payment_id}
-Document Verification: POP-CAP-{SESSION_ID}
-Transaction Verification: {transaction_id}
+Verification URL: NOT_AVAILABLE (no bank-issued document)
+Document Verification: POP-CAP-{SESSION_ID} (local record)
+Transaction Verification: {transaction_id} (unverified)
 
 ═══════════════════════════════════════════════════════════════
 Document Generated: {datetime.now(timezone.utc).isoformat()}
-Document Source: CAPITEC BUSINESS BANK API
-Security: BANK-AUTHENTICATED AND DIGITALLY SIGNED
-Status: FINAL AND IRREVOCABLE
+Document Source: LOCAL SCRIPT OUTPUT
+Security: NOT BANK-AUTHENTICATED
+Status: UNCONFIRMED
 ═══════════════════════════════════════════════════════════════
 
-This is an official bank-issued proof of payment retrieved via
-Capitec Business Bank API. The transfer has been executed, settled,
-and is final and irrevocable.
+This is a locally generated instruction record. The transfer has NOT
+been confirmed executed or settled — reconcile against the official
+bank-issued proof of payment.
 
 CAPITEC BANK LIMITED
 FSP 46669 | Registered Bank
@@ -871,9 +946,13 @@ def generate_bank_transfer_slips(
 
     slips = f"""═══════════════════════════════════════════════════════════════
                    CAPITEC BANK LIMITED
-            BANK-ISSUED TRANSFER SLIP PACK
-         RETRIEVED VIA CAPITEC BUSINESS BANK API
+          INSTRUCTION RECORD — NOT BANK-ISSUED
+   LOCALLY GENERATED; NO BANK SLIPS RETRIEVED VIA API
 ═══════════════════════════════════════════════════════════════
+
+W10 NOTICE: This slip pack was generated locally. It is NOT retrieved
+from the Capitec Business Bank API and does NOT evidence posted
+transactions. Reconcile against bank-issued records.
 
 DOCUMENT INFORMATION
 ====================
@@ -906,7 +985,7 @@ TRANSACTION DETAILS
 Amount: {currency} {amount:,.2f}
 Reference: {TRANSFER_CONFIG['reference']}
 UETR: {uetr}
-Status: POSTED
+Status: UNCONFIRMED
 
 ═══════════════════════════════════════════════════════════════
                     CREDIT TRANSACTION SLIP
@@ -932,25 +1011,26 @@ TRANSACTION DETAILS
 Amount: {currency} {amount:,.2f}
 Reference: {TRANSFER_CONFIG['reference']}
 UETR: {uetr}
-Status: POSTED_AND_AVAILABLE
+Status: UNCONFIRMED
 
 ═══════════════════════════════════════════════════════════════
 API RETRIEVAL DETAILS
 ======================
-Retrieved Via: Capitec Business Bank API
+Retrieved Via: LOCAL GENERATION (no bank API retrieval performed)
 API Endpoint: /open-banking/v1/payments/{payment_id}/transfer-slip
-HTTP Status: 200
+HTTP Status: NOT_QUERIED
 API Version: v1
-Authentication: LICK + mTLS + OAuth2
+Authentication: LICK + mTLS + OAuth2 (dispatch only)
 
 ═══════════════════════════════════════════════════════════════
 Document Generated: {datetime.now(timezone.utc).isoformat()}
-Document Source: CAPITEC BUSINESS BANK API
-Security: BANK-AUTHENTICATED
+Document Source: LOCAL SCRIPT OUTPUT
+Security: NOT BANK-AUTHENTICATED
 ═══════════════════════════════════════════════════════════════
 
-These are official bank-issued transaction slips retrieved via
-Capitec Business Bank API confirming the debit and credit transactions.
+These slips are locally generated instruction records. They do NOT
+confirm debit or credit transactions — obtain bank-issued slips via
+the Capitec Business Bank API to verify posting.
 
 CAPITEC BANK LIMITED
 FSP 46669 | Registered Bank
@@ -976,15 +1056,21 @@ def generate_bank_api_reply(
 
     reply = f"""═══════════════════════════════════════════════════════════════
                    CAPITEC BANK LIMITED
-              BANK API TRANSFER REPLY / RECEIPT
-         RETRIEVED VIA CAPITEC BUSINESS BANK API
+          INSTRUCTION RECORD — NOT A BANK API REPLY
+   LOCALLY GENERATED; NO BANK RESPONSE RETRIEVED
 ═══════════════════════════════════════════════════════════════
 
-API RESPONSE DETAILS
-====================
+W10 NOTICE: This document was generated locally by
+execute_capitec_100k_zar_ncedo_msithini_internal_book_transfer.py.
+It is NOT a bank API reply. The guarded payment_post dispatch
+attempted below is the only real call — all statuses shown are
+UNCONFIRMED until reconciled against the bank/rail.
+
+DISPATCH RECORD (LOCAL)
+=======================
 Endpoint: {CAPITEC_API_BASE}/payments/internal-book-transfer
 Method: POST
-HTTP Status: 200
+HTTP Status: NOT_RECORDED_HERE (see api_transfer_results)
 Response Time: {datetime.now(timezone.utc).isoformat()}
 
 TRANSFER RECEIPT
@@ -1003,61 +1089,62 @@ Amount: {currency} {amount:,.2f}
 Value Date: {value_date}
 Execution Time: {exec_time_str}
 
-PROCESSING STATUS
-=================
-Authentication: AUTHENTICATED (LICK + mTLS + OAuth2)
-Validation: PASSED
-AML Screening: CLEARED
-Sanctions Check: CLEARED
-FICA Compliance: VERIFIED
-Debit Authorization: APPROVED
-Credit Posting: COMPLETED
-Settlement: FINAL
+PROCESSING STATUS (LOCAL RECORD — NOT BANK-VERIFIED)
+====================================================
+Authentication: DISPATCH SIGNED (LICK + JWT); bank-side NOT verified
+Validation: NOT_PERFORMED_BY_THIS_SCRIPT
+AML Screening: NOT_PERFORMED_BY_THIS_SCRIPT
+Sanctions Check: NOT_PERFORMED_BY_THIS_SCRIPT
+FICA Compliance: NOT_PERFORMED_BY_THIS_SCRIPT
+Debit Authorization: NOT_EVIDENCED
+Credit Posting: NOT_EVIDENCED
+Settlement: UNCONFIRMED
 
-LEDGER ENTRIES
-==============
-[DEBIT]  {SOURCE_ACCOUNT['account_number']}  -{currency} {amount:,.2f}  POSTED  {exec_time_str}
-[CREDIT] {BENEFICIARY['account_number']}  +{currency} {amount:,.2f}  POSTED  {exec_time_str}
+LEDGER ENTRIES (PROJECTED — NOT POSTED)
+========================================
+[DEBIT]  {SOURCE_ACCOUNT['account_number']}  -{currency} {amount:,.2f}  PROJECTED  {exec_time_str}
+[CREDIT] {BENEFICIARY['account_number']}  +{currency} {amount:,.2f}  PROJECTED  {exec_time_str}
 
 SETTLEMENT CONFIRMATION
 ========================
-Settlement Method: CAPITEC INTERNAL LEDGER
-Settlement Cycle: T+0 (INSTANT)
-Finality: FINAL AND IRREVOCABLE
-Same-Bank: YES
-Clearing System: CAPITEC INTERNAL
+Settlement Method: CAPITEC INTERNAL LEDGER (intended)
+Settlement Cycle: T+0 (INSTANT, intended)
+Finality: UNCONFIRMED
+Same-Bank: YES (declared)
+Clearing System: CAPITEC INTERNAL (intended)
 
 BENEFICIARY NOTIFICATION
 ========================
-SMS Notification: SENT
-Push Notification: SENT
-Beneficiary Account Status: ACTIVE
-Funds Available: IMMEDIATELY
+SMS Notification: NOT_SENT_BY_THIS_SCRIPT
+Push Notification: NOT_SENT_BY_THIS_SCRIPT
+Beneficiary Account Status: NOT_QUERIED
+Funds Availability: UNCONFIRMED
 
 GBCC MONITORING
 ===============
 Risk Class: {GBCC_CONFIG['risk_class']}
 SLA Posting Max: {GBCC_CONFIG['sla_posting_max']}
 Early Escalation: {GBCC_CONFIG['early_escalation']}
-Posting Status: WITHIN_SLA
-GBCC Action Required: NONE (POSTED WITHIN SLA)
+Posting Status: NOT_OBSERVED
+GBCC Action Required: UNCONFIRMED
 
 DIGITAL AUTHENTICATION
 ======================
-LICK Signature: VERIFIED
+LICK Signature: GENERATED_LOCALLY (dispatch signing only)
 LICK Variant: omega-celestial-sovereign-quantum
-JWT Token: VALID
-mTLS Certificate: VERIFIED
+JWT Token: GENERATED_LOCALLY
+mTLS Certificate: NOT_APPLICABLE_TO_THIS_DOC
 
 ═══════════════════════════════════════════════════════════════
 Document Generated: {datetime.now(timezone.utc).isoformat()}
-Document Source: CAPITEC BUSINESS BANK API
-Security: BANK-AUTHENTICATED AND DIGITALLY SIGNED
-Status: FINAL AND IRREVOCABLE
+Document Source: LOCAL SCRIPT OUTPUT
+Security: NOT BANK-AUTHENTICATED
+Status: UNCONFIRMED — reconcile against bank/rail
 ═══════════════════════════════════════════════════════════════
 
-This is an official bank API reply confirming execution of the
-internal book transfer via Capitec Business Bank API.
+This is a locally generated dispatch record. It does NOT confirm
+execution of the internal book transfer — obtain the official bank
+API reply to verify posting and settlement.
 
 CAPITEC BANK LIMITED
 FSP 46669 | Registered Bank
@@ -1258,6 +1345,13 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
     api_result = execute_capitec_api_transfer(
         transfer_id, kore_id, uetr, payment_id, eft_reference, sarb_reference
     )
+    # W10: derive honest status from the guarded-dispatch result — never
+    # assert COMPLETED locally.
+    api_status = (
+        api_result.get("overall_status", "NOT_DISPATCHED")
+        if isinstance(api_result, dict)
+        else "NOT_DISPATCHED"
+    )
 
     # === STEP 5: Build credit confirmation ===
     logger.info("[STEP 5] Generating credit confirmation...")
@@ -1353,6 +1447,34 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
     logger.info("[STEP 11] Executing KipResync 8-stage workflow...")
     kipresync_result = execute_kipresync_workflow(kore_id, uetr, amount, currency)
 
+    # W10-FINAL-SWEEP de-fabrication: credit confirmation, deep-ledger trace,
+    # POP/slips/API-reply documents and the transfer record are LOCALLY
+    # GENERATED. The guarded payment_post dispatch above is the only real
+    # rail call; no independent ledger posting, beneficiary credit, or bank
+    # confirmation is evidenced here. Stamp honest labels before persisting.
+    _w10_truth_note = (
+        "locally generated artifact — guarded API dispatch attempted; no "
+        "independent ledger posting, beneficiary credit, or bank-side "
+        "confirmation evidenced by this script"
+    )
+    for _w10_art in (credit_confirmation, deep_ledger_trace):
+        _w10_art["canonicalEvidenceClass"] = None
+        _w10_art["truthNote"] = _w10_truth_note
+    if isinstance(credit_confirmation, dict):
+        credit_confirmation.setdefault("creditDetails", {})["creditStatus"] = (
+            "UNCONFIRMED"
+        )
+        credit_confirmation.setdefault("settlementDetails", {})[
+            "settlementStatus"
+        ] = "DISPATCHED_UNCONFIRMED" if api_result else "NOT_DISPATCHED"
+    if isinstance(deep_ledger_trace, dict):
+        for _w10_lvl in ("level3", "level4", "level5"):
+            if isinstance(deep_ledger_trace.get(_w10_lvl), dict):
+                deep_ledger_trace[_w10_lvl]["status"] = "NOT_EVIDENCED"
+        for _w10_led in ("senderLedger", "receiverLedger"):
+            if isinstance(deep_ledger_trace.get(_w10_led), dict):
+                deep_ledger_trace[_w10_led]["status"] = "NOT_POSTED"
+
     # === STEP 12: Save comprehensive transfer record ===
     logger.info("[STEP 12] Saving comprehensive transfer record...")
     transfer_record = {
@@ -1370,7 +1492,10 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
             "transferType": TRANSFER_CONFIG["transfer_type"],
             "settlementType": TRANSFER_CONFIG["settlement_type"],
             "rail": TRANSFER_CONFIG["rail"],
-            "status": "COMPLETED",
+            "status": api_status,
+            "dispatchPerformed": bool(api_result),
+            "canonicalEvidenceClass": None,
+            "truthNote": _w10_truth_note,
             "executionTimestamp": execution_time.isoformat(),
         },
         "sourceAccount": SOURCE_ACCOUNT,
@@ -1416,7 +1541,7 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
     logger.info(f"Transfer record saved: {record_path}")
 
     logger.info("=" * 80)
-    logger.info("INTERNAL BOOK TRANSFER COMPLETED SUCCESSFULLY")
+    logger.info("INSTRUCTION RECORD PREPARED (guarded dispatch attempted)")
     logger.info("=" * 80)
 
     return {
@@ -1431,7 +1556,8 @@ def execute_internal_book_transfer() -> Dict[str, Any]:
         "currency": currency,
         "beneficiary": BENEFICIARY["account_holder"],
         "account": BENEFICIARY["account_number"],
-        "status": "COMPLETED",
+        "status": api_status,
+        "dispatchPerformed": bool(api_result),
         "output_dir": OUTPUT_DIR,
         "documents": {
             "pop": pop_repo_path,

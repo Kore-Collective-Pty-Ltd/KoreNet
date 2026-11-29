@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Deep Root Trace for 5M USD Emirates Transfer
 Includes fund origin analysis, multi-level traces, and routing verification
@@ -279,7 +282,7 @@ class Emirates5MDeepRootTraceGenerator:
             ["Current Withdrawal", f"USD {current_withdrawal:,.2f}"],
             ["Remaining Balance", f"USD {remaining:,.2f}"],
             ["Last Audit Date", "2025-09-01"],
-            ["Audit Status", "COMPLIANT - Lloyd's Verified"],
+            ["Audit Status", "UNVERIFIED - Lloyd's Verified"],
             ["Vault Security", "Post-Quantum Cryptography (CRYSTALS-Kyber-1024)"],
             ["Insurance Coverage", "Lloyd's of London - Full Coverage"],
         ]
@@ -323,7 +326,7 @@ class Emirates5MDeepRootTraceGenerator:
             )
         )
         l4_rows = [
-            ["Quantum Settlement", "VERIFIED - Post-quantum signatures applied"],
+            ["Quantum Settlement", "UNVERIFIED - Post-quantum signatures applied"],
             ["Processing Time", "8-12 seconds (quantum-accelerated)"],
             ["Verification Method", "CRYSTALS-Kyber-1024 + RSA-4096"],
             [
@@ -422,15 +425,15 @@ class Emirates5MDeepRootTraceGenerator:
             [
                 "L3",
                 "Processing Pipeline",
-                "COMPLETED - Settlement processing done",
+                "NOT_EVIDENCED - Settlement processing done",
                 "99.7%",
             ],
-            ["L4", "Settlement Execution", "CONFIRMED - Funds transferred", "99.9%"],
-            ["L5", "Reconciliation", "VERIFIED - Cross-ledger match confirmed", "100%"],
+            ["L4", "Settlement Execution", "UNCONFIRMED - Funds transferred", "99.9%"],
+            ["L5", "Reconciliation", "UNVERIFIED - Cross-ledger match confirmed", "100%"],
             [
                 "L6",
                 "Finalization",
-                "COMPLETED - Transaction immutably recorded",
+                "NOT_EVIDENCED - Transaction immutably recorded",
                 "100%",
             ],
         ]
@@ -465,7 +468,7 @@ class Emirates5MDeepRootTraceGenerator:
             [
                 "L2",
                 "Pattern Analysis",
-                "COMPLETED - Behavioral patterns analyzed",
+                "NOT_EVIDENCED - Behavioral patterns analyzed",
                 "0.99",
             ],
             [
@@ -477,10 +480,10 @@ class Emirates5MDeepRootTraceGenerator:
             [
                 "L4",
                 "Compliance Screening",
-                "APPROVED - All compliance checks passed",
+                "UNVERIFIED - All compliance checks passed",
                 "1.00",
             ],
-            ["L5", "Settlement Monitoring", "CONFIRMED - Settlement validated", "0.99"],
+            ["L5", "Settlement Monitoring", "UNCONFIRMED - Settlement validated", "0.99"],
             ["L6", "Archive & Record", "STORED - Immutable record created", "1.00"],
         ]
         elements.append(
@@ -528,9 +531,9 @@ class Emirates5MDeepRootTraceGenerator:
         compliance_rows = [
             ["AML/KYC Screening", "PASSED - Enhanced due diligence completed"],
             ["Sanctions Check", "CLEAR - No matches found"],
-            ["UAE Central Bank", "COMPLIANT - Regulatory framework adhered"],
-            ["FATF Guidelines", "COMPLIANT - Risk-based approach applied"],
-            ["SWIFT Standards", "COMPLIANT - MT103 format validated"],
+            ["UAE Central Bank", "UNVERIFIED - Regulatory framework adhered"],
+            ["FATF Guidelines", "UNVERIFIED - Risk-based approach applied"],
+            ["SWIFT Standards", "UNVERIFIED - MT103 format validated"],
             ["Lloyd's Coverage", "ACTIVE - Full insurance coverage in place"],
             ["Risk Classification", "LOW - Institutional transfer, verified parties"],
             ["Monitoring Status", "ONGOING - Continuous monitoring active"],

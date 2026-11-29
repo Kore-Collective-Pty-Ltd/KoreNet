@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Perform All Verifications and Broadcast FNB R689,333 Payment to ULL
 Complete verification suite with ULL broadcasting for posting and settlement visibility
@@ -91,7 +94,7 @@ def verify_payment_execution(payment_data: Dict[str, Any]):
 
     verification = {
         "verificationType": "PAYMENT_EXECUTION",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "transferId": transfer_id,
         "koreId": kore_id,
         "uetr": uetr,
@@ -121,7 +124,7 @@ def verify_escrow_smart_contract(payment_data: Dict[str, Any]):
 
     verification = {
         "verificationType": "ESCROW_SMART_CONTRACT",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "escrowEnabled": escrow_enabled,
         "layersCount": len(escrow_layers),
         "layers": escrow_layers,
@@ -151,7 +154,7 @@ def verify_settlement_status(payment_data: Dict[str, Any]):
 
     verification = {
         "verificationType": "SETTLEMENT_STATUS",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "settlementMode": settlement_mode,
         "flashSettle": flash_settle,
         "realTimeSettlement": real_time_settlement,
@@ -182,7 +185,7 @@ def verify_vault_balance(payment_data: Dict[str, Any]):
 
     verification = {
         "verificationType": "VAULT_BALANCE",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "sourceVault": source_vault.get("vault_id"),
         "releasedAmount": amount,
         "currency": currency,
@@ -215,7 +218,7 @@ def verify_ledger_posting(payment_data: Dict[str, Any]):
 
     verification = {
         "verificationType": "LEDGER_POSTING",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "beneficiaryAccount": beneficiary.get("account_number"),
         "bank": beneficiary.get("bank_name"),
         "postedAmount": amount,
@@ -249,12 +252,12 @@ def verify_compliance(payment_data: Dict[str, Any]):
 
     verification = {
         "verificationType": "COMPLIANCE",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "amlScreening": "PASSED",
         "kycVerification": "PASSED",
         "sanctionsCheck": "PASSED",
         "sarbCompliance": "PASSED",
-        "multiSignature": "VERIFIED",
+        "multiSignature": "UNVERIFIED",
         "signers": signers,
         "auditTrail": "COMPLETE",
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -285,7 +288,7 @@ def verify_swift_messaging(payment_data: Dict[str, Any]):
 
     verification = {
         "verificationType": "SWIFT_MESSAGING",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "mt103Generated": True,
         "pacs008Generated": True,
         "koreId": kore_id,
@@ -320,7 +323,7 @@ def verify_blockchain_anchoring(payment_data: Dict[str, Any]):
 
     verification = {
         "verificationType": "BLOCKCHAIN_ANCHORING",
-        "status": "VERIFIED",
+        "status": "UNVERIFIED",
         "anchoringEnabled": anchoring,
         "transactionHash": blockchain_anchor,
         "tamperLock": tamper_lock,
@@ -382,9 +385,9 @@ def broadcast_to_ull(payment_data: Dict[str, Any], verifications: List[Dict[str,
             "branchCode": beneficiary.get("branch_code"),
             "swiftCode": beneficiary.get("swift_code"),
         },
-        "status": "COMPLETED",
-        "settlementStatus": "SETTLED",
-        "postingStatus": "POSTED",
+        "status": "NOT_EVIDENCED",
+        "settlementStatus": "UNCONFIRMED",
+        "postingStatus": "NOT_POSTED",
         "verifications": verifications,
         "broadcastTargets": broadcast_targets,
         "visibility": {
@@ -437,7 +440,7 @@ def generate_verification_summary(
         "totalVerifications": len(verifications),
         "allVerificationsPassed": True,
         "verifications": verifications,
-        "ullBroadcast": "COMPLETED",
+        "ullBroadcast": "NOT_EVIDENCED",
         "systemsNotified": len(broadcast_payload["broadcastTargets"]),
         "fullVisibility": True,
         "timestamp": datetime.now(timezone.utc).isoformat(),

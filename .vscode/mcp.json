@@ -137,25 +137,39 @@
     "skills-mcp": {
       "type": "stdio",
       "command": "node",
-      "args": ["Tools/mcp-skills-server/dist/index.js"],
-      "env": { "SKILLS_ROOT": ".agents/skills" }
+      "args": [
+        "Tools/mcp-skills-server/dist/index.js"
+      ],
+      "env": {
+        "SKILLS_ROOT": ".agents/skills"
+      }
     },
     "testing-mcp": {
       "type": "stdio",
       "command": "node",
-      "args": ["Tools/mcp-testing-server/dist/index.js"],
-      "env": { "TEST_RESULTS_ROOT": ".korenet/test-results" }
+      "args": [
+        "Tools/mcp-testing-server/dist/index.js"
+      ],
+      "env": {
+        "TEST_RESULTS_ROOT": ".korenet/test-results"
+      }
     },
     "verification-mcp": {
       "type": "stdio",
       "command": "node",
-      "args": ["Tools/mcp-verification-server/dist/index.js"],
-      "env": { "VERIFY_REPO_ROOT": "${workspaceFolder}" }
+      "args": [
+        "Tools/mcp-verification-server/dist/index.js"
+      ],
+      "env": {
+        "VERIFY_REPO_ROOT": "${workspaceFolder}"
+      }
     },
     "bob-mcp": {
       "type": "stdio",
       "command": "node",
-      "args": ["Tools/mcp-bob-server/dist/index.js"],
+      "args": [
+        "Tools/mcp-bob-server/dist/index.js"
+      ],
       "env": {
         "BOB_REPO_ROOT": "${workspaceFolder}",
         "KORENET_TENANT_ID": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
@@ -168,7 +182,11 @@
     "secure-filesystem": {
       "type": "stdio",
       "command": "C:\\Program Files\\nodejs\\npx.cmd",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceFolder}"]
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${workspaceFolder}"
+      ]
     },
     "korenet-mcp": {
       "type": "http",
@@ -831,6 +849,32 @@
     "workiq-teams-mcp": {
       "type": "http",
       "url": "https://mcp-workiq-teams.korenet.cloud/mcp"
+    },
+    "kalef-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "Tools/kalef-mcp-lick-bridge/bridge.js"
+      ],
+      "env": {
+        "KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mcp",
+        "KALEF_MCP_TOKEN": "${env:KALEF_MCP_TOKEN}",
+        "KALEF_MCP_LICK_KEY_ID": "${env:KALEF_MCP_LICK_KEY_ID}",
+        "KALEF_MCP_LICK_KEY": "${env:KALEF_MCP_LICK_KEY}"
+      }
+    },
+    "mqsga-mcp": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "Tools/kalef-mcp-lick-bridge/bridge.js"
+      ],
+      "env": {
+        "KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mqsga/mcp",
+        "KALEF_MCP_TOKEN": "${env:KALEF_MCP_TOKEN}",
+        "KALEF_MCP_LICK_KEY_ID": "${env:KALEF_MCP_LICK_KEY_ID}",
+        "KALEF_MCP_LICK_KEY": "${env:KALEF_MCP_LICK_KEY}"
+      }
     }
   }
 }

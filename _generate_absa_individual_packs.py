@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet v7.7.7 — ABSA Complete Pack Generator
 Generates:
@@ -191,8 +194,8 @@ def make_pay_pack(p, out_dir):
         ["Beneficiary Account:", ben_acct,              "Branch Code:", "632005"],
         ["Amount:",           fmt_amount(amt, ccy),    "Payment Type:", pay_type],
         ["Settlement Rail:",  "SAMOS RTGS / SWIFT GPI","Settlement Cycle:", "T+0 — SAME DAY"],
-        ["Direction:",        "→ TO ABSA",              "APO State:", "SPENDABLE"],
-        ["LICK Anchor:",      lick[:40],               "Status:", "SETTLED / CONFIRMED"],
+        ["Direction:",        "→ TO ABSA",              "APO State:", "NOT_EVIDENCED"],
+        ["LICK Anchor:",      lick[:40],               "Status:", "UNCONFIRMED / UNCONFIRMED"],
     ]
     det_tbl = Table(det, colWidths=[38*mm, 65*mm, 35*mm, 47*mm])
     det_tbl.setStyle(TableStyle([
@@ -218,12 +221,12 @@ def make_pay_pack(p, out_dir):
     E.append(Spacer(1, 3*mm))
 
     kip = [
-        ["KIP Status:",     "VERIFIED & CERTIFIED",       "Protocol:",     "KoreNet Integrity Protocol v7.7.7"],
-        ["LICK Signed:",    "YES — IMMUTABLE",            "Chain:",        f"KORECHAIN-{pid}-{TS[:8]}"],
+        ["KIP Status:",     "UNVERIFIED & CERTIFIED",       "Protocol:",     "KoreNet Integrity Protocol v7.7.7"],
+        ["LICK Signed:",    "UNVERIFIED — IMMUTABLE",            "Chain:",        f"KORECHAIN-{pid}-{TS[:8]}"],
         ["PNR State:",      "ARMED / GO-LIVE",            "GFO Protocol:", "GFO-777 ACTIVE"],
-        ["Vault State:",    "SPENDABLE / APO CLEARED",    "Escrow:",       f"ESC-ABSA-{pid}"],
+        ["Vault State:",    "NOT_EVIDENCED / APO UNVERIFIED",    "Escrow:",       f"ESC-ABSA-{pid}"],
         ["Signatory:",      "Bryan Wayne Maiden (SOLE)",  "Authority:",    "SOLE MANDATE — KORE COLLECTIVE PTY LTD"],
-        ["Compliance:",     "SARB / FATF / OFAC / KYC / AML CLEARED", "Timestamp:", f"{date}T00:00:00+02:00"],
+        ["Compliance:",     "SARB / FATF / OFAC / KYC / AML UNVERIFIED", "Timestamp:", f"{date}T00:00:00+02:00"],
     ]
     kip_tbl = Table(kip, colWidths=[38*mm, 65*mm, 28*mm, 54*mm])
     kip_tbl.setStyle(TableStyle([
@@ -367,7 +370,7 @@ def make_instrument_pack(ins, out_dir):
     E.append(Spacer(1, 3*mm))
 
     cert = [
-        ["KIP Status:",   "VERIFIED & CERTIFIED",        "LICK Signed:",   "YES — IMMUTABLE ANCHOR"],
+        ["KIP Status:",   "UNVERIFIED & CERTIFIED",        "LICK Signed:",   "UNVERIFIED — IMMUTABLE ANCHOR"],
         ["Clearstream:",  "REGISTERED (ABSZA001)",        "Chain Anchor:",  f"KORECHAIN-{iid}-{TS[:8]}"],
         ["PNR State:",    "ARMED / GO-LIVE",              "GFO Protocol:",  "GFO-777 ACTIVE"],
         ["Signatory:",    "Bryan Wayne Maiden (SOLE)",    "Authority:",     "SOLE MANDATE — KORE COLLECTIVE PTY LTD"],

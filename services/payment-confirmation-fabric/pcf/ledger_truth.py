@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Ledger Truth Engine — LedgerTruthDecision over potentially conflicting
 evidence (§9), the payment confirmation lifecycle (§12) and the
 no-fake-finality display rule (§18).

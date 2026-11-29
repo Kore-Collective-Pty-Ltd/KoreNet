@@ -850,9 +850,13 @@ public sealed class M365ApprovalService : IM365ApprovalService
 
     private async Task AcquireAdvisoryLockAsync(string dedupKey, CancellationToken cancellationToken)
     {
-        await _database.Database.ExecuteSqlInterpolatedAsync(
-            $"EXEC sp_getapplock @Resource = {dedupKey}, @LockMode = 'Exclusive', @LockOwner = 'Transaction'",
-            cancellationToken);
+        // The return code is authoritative: a failed lock must never permit mutation.
+        await _database.Database.ExecuteSqlInterpolatedAsync($"""
+            DECLARE @result int;
+            EXEC @result = sys.sp_getapplock @Resource = {dedupKey}, @LockMode = 'Exclusive',
+                @LockOwner = 'Transaction', @LockTimeout = 10000;
+            IF @result < 0 THROW 51000, 'Approval lock was not acquired', 1;
+            """, cancellationToken);
     }
 
     private async Task<string> NextReferenceAsync(DateTime now, CancellationToken cancellationToken)

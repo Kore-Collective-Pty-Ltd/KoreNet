@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Open Banking Statement - Kore Collective Treasury Operations Account
 =====================================================================
@@ -92,7 +95,7 @@ TREASURY_OPS_TRANSACTIONS = [
         "swift_ref": "FT26013NVG1M" + uuid.uuid4().hex[:4].upper(),
         "settlement_type": "T+0",
         "payment_method": "DOMESTIC_EFT",
-        "status": "SETTLED"
+        "status": "UNCONFIRMED"
     }
 ]
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Barclays 200M USD Force Credit with MT199 Nudge and Compliance Certificate
 KoreNet Financial Operations - Institutional Vault Drawdown
@@ -123,7 +126,7 @@ class BarclaysForceCredit:
 
             if response.status_code == 200:
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "message": "IMMEDIATE_CREDIT_APPLIED",
                     "settlement": "T+0_BARCLAYS_TRUST_CONFIRMED",
                     "api_response": response.json() if response.content else {},
@@ -238,14 +241,14 @@ class BarclaysForceCredit:
         elements.append(Spacer(1, 12))
 
         compliance_data = [
-            ["AML Screening", "CLEARED - No adverse findings"],
-            ["KYC Verification", "VERIFIED - Institutional client"],
-            ["Sanctions Check", "CLEARED - No sanctions matches"],
-            ["PEP Screening", "CLEARED - No PEP matches"],
-            ["Source of Funds", "VERIFIED - Institutional vault"],
+            ["AML Screening", "UNVERIFIED - No adverse findings"],
+            ["KYC Verification", "UNVERIFIED - Institutional client"],
+            ["Sanctions Check", "UNVERIFIED - No sanctions matches"],
+            ["PEP Screening", "UNVERIFIED - No PEP matches"],
+            ["Source of Funds", "UNVERIFIED - Institutional vault"],
             ["Regulatory Compliance", "FCA/PRA Compliant"],
-            ["Anti-Fraud Check", "CLEARED - No fraud indicators"],
-            ["Transaction Monitoring", "APPROVED - Pattern analysis"],
+            ["Anti-Fraud Check", "UNVERIFIED - No fraud indicators"],
+            ["Transaction Monitoring", "UNVERIFIED - Pattern analysis"],
         ]
 
         elements.append(Paragraph("COMPLIANCE CERTIFICATE", self.styles["kr_header"]))

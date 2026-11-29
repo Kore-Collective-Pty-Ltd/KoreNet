@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
-using Sentinel.Core.Data;
+using Fabric.Data.Data;
 
 namespace Sentinel.Core.Services;
 
@@ -25,7 +25,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
     private readonly ILogger<BarclaysQuantumService> _logger;
     private readonly IConfiguration _configuration;
     private readonly HttpClient _httpClient;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly string _barclaysApiBaseUrl;
     private readonly string _quantumApiKey;
 
@@ -33,7 +33,7 @@ public class BarclaysQuantumService : IBarclaysQuantumService
         ILogger<BarclaysQuantumService> logger,
         IConfiguration configuration,
         HttpClient httpClient,
-        SentinelDbContext dbContext)
+        FabricDbContext dbContext)
     {
         _logger = logger;
         _configuration = configuration;

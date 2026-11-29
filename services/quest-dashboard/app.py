@@ -29,6 +29,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
@@ -461,7 +462,7 @@ def api_get_slip(slip_id):
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "healthy", "service": "quest-dashboard"})
+    return jsonify(truth_panel.process_health('quest-dashboard'))
 
 
 @app.route("/ready")
@@ -476,7 +477,7 @@ def ready():
     ]
     if missing:
         return jsonify({"status": "not-ready", "missing": missing}), 503
-    return jsonify({"status": "ready"})
+    return jsonify({"status": "ready", "service": 'quest-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.errorhandler(400)

@@ -68,6 +68,20 @@ public sealed class LedgerService : IDisposable
 
     public async Task<LedgerEntry> PostEntryAsync(string accountId, string transactionId, string entryType, decimal amount, string currency, string? narrative = null)
     {
+        // IDEMPOTENCY: the transactionId is the payment identity. A retried post for the
+        // same transaction must not create a second entry — return the existing one.
+        if (_inMemory)
+        {
+            var existingInMemory = _entries.FirstOrDefault(e => e.TransactionId == transactionId && e.EntryType == entryType);
+            if (existingInMemory != null)
+            {
+                _logger.LogWarning(
+                    "Duplicate post suppressed for transaction {TransactionId} type {EntryType}; returning existing entry {EntryId}",
+                    transactionId, entryType, existingInMemory.EntryId);
+                return existingInMemory;
+            }
+        }
+
         var entry = new LedgerEntry
         {
             EntryId        = Guid.NewGuid().ToString("N"),
@@ -89,6 +103,37 @@ public sealed class LedgerService : IDisposable
         }
 
         await using var conn = await _dataSource!.OpenConnectionAsync();
+
+        await using (var dupCheck = conn.CreateCommand())
+        {
+            dupCheck.CommandText = """
+                SELECT entry_id, account_id, transaction_id, entry_type, amount, currency, status, posted_at, narrative, correlation_id
+                FROM ledger_entries WHERE transaction_id = @transactionId AND entry_type = @entryType LIMIT 1
+                """;
+            dupCheck.Parameters.AddWithValue("transactionId", transactionId);
+            dupCheck.Parameters.AddWithValue("entryType", entryType);
+            await using var dupReader = await dupCheck.ExecuteReaderAsync();
+            if (await dupReader.ReadAsync())
+            {
+                _logger.LogWarning(
+                    "Duplicate post suppressed for transaction {TransactionId} type {EntryType}; returning existing entry {EntryId}",
+                    transactionId, entryType, dupReader.GetString(0));
+                return new LedgerEntry
+                {
+                    EntryId       = dupReader.GetString(0),
+                    AccountId     = dupReader.GetString(1),
+                    TransactionId = dupReader.GetString(2),
+                    EntryType     = dupReader.GetString(3),
+                    Amount        = dupReader.GetDecimal(4),
+                    Currency      = dupReader.GetString(5),
+                    Status        = dupReader.GetString(6),
+                    PostedAt      = dupReader.GetFieldValue<DateTimeOffset>(7),
+                    Narrative     = dupReader.IsDBNull(8) ? null : dupReader.GetString(8),
+                    CorrelationId = dupReader.IsDBNull(9) ? null : dupReader.GetString(9)
+                };
+            }
+        }
+
         await using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             INSERT INTO dbo.ledger_entries (entry_id, account_id, transaction_id, entry_type, amount, currency, status, posted_at, narrative)

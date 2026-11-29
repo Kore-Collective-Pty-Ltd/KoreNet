@@ -1,6 +1,6 @@
 runbookId: RB-RESERVE-ATTESTATION-001
 title: Reserve Attestation Registry Registration (Monetary Layer Backing)
-version: "1.0.0"
+version: "1.1.0"
 status: IMPLEMENTED
 risk: HIGH
 registration:
@@ -78,7 +78,9 @@ governance:
   pnrPreflightRequired: true
   killSwitchRespected: true
   idempotent: true
-  dryRunDefault: true
+  dryRunDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   correlationRequired: true
 evidence:
   writesTo: deployments/sovereign_evidence/reserve-attestation-register-<correlationId>.json
