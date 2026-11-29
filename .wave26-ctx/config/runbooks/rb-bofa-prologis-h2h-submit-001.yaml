@@ -1,0 +1,96 @@
+runbookId: RB-BOFA-PROLOGIS-H2H-SUBMIT-001
+title: Bank of America Prologis H2H Payment Submission
+version: "1.1.0"
+risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+corridor: bofa-prologis-h2h
+tenant: bofa@korenet.cloud
+senderBic: BOFAUS3N
+
+registration:
+  registered: true
+  registrationStatus: ACTIVE
+  implementationStatus: READY_DISABLED_PENDING_BANK_CREDENTIALS
+  executable: true
+  verificationOnly: false
+  directExecutionSupported: true
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BOFA-PROLOGIS-H2H-SUBMIT-001"
+  signedApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
+  disabledByDefault: false
+
+outputContract:
+  executionStatus: SUBMITTED_PENDING_BANK_STATUS
+  bankInstructionSent: true
+  paymentOrSettlementTriggered: true
+  movementExecuted: false
+  note: Submission acknowledgement is not settlement or ledger-posting confirmation.
+
+adapter:
+  source: Tools/runbook-executor/src/bofaPrologisH2HRunbook.ts
+  tenantIdentity: bofa@korenet.cloud
+  entity: Prologis CA LLC
+  messageType: pacs.008.001.08
+  channel: HOST_TO_HOST
+  apiBaseUrl: https://api.bankofamerica.com
+  tokenEndpoint: https://oauth.bankofamerica.com/token
+  paymentPath: /cashpro/v1/payments
+  allowedHosts:
+    - api.bankofamerica.com
+    - oauth.bankofamerica.com
+  transport:
+    protocol: HTTPS
+    mutualTlsRequired: true
+    minimumTlsVersion: TLSv1.2
+    serverCertificateValidation: required
+  authentication:
+    mode: mtls+oauth2+api-key
+    grantType: client_credentials
+    scope: payments host_to_host
+
+keyVaultAliases:
+  clientId: koreconfigsa/BOFA-PROLOGIS-H2H-CLIENT-ID
+  clientSecret: koreconfigsa/BOFA-PROLOGIS-H2H-CLIENT-SECRET
+  apiKey: koreconfigsa/BOFA-PROLOGIS-API-KEY
+  transportCertificatePfx: koreconfigsa/BOFA-PROLOGIS-H2H-TRANSPORT-CERT-PFX
+  transportCertificatePassword: koreconfigsa/BOFA-PROLOGIS-H2H-TRANSPORT-CERT-PASSWORD
+
+requiredParams:
+  - tenant
+  - uetr
+  - messageId
+  - amount
+  - currency
+  - sourceVaultId
+  - pacs008Xml
+  - pacs008Sha256
+  - executionIntentObject
+
+idempotency:
+  header: X-Idempotency-Key
+  value: uetr
+  retries: 0
+  note: Never retry an ambiguous submission automatically.
+
+authorityBoundary: >-
+  Tier-2 bank instruction. No agent may supply the confirmation phrase, create
+  or sign the approval envelope, arm PNR, clear the kill switch, provision bank
+  credentials, or enable this runbook. Authorized human operators only.

@@ -47,12 +47,12 @@ spec:
 
       containers:
         - name: mcp-runbook-executor
-          # Digest-pinned rollout carrying the codified RB-GOLIVE-REMEDIATION-VALIDATE-001
-          # endpoint defaults. The image overlays only the compiled executor dispatcher
-          # onto the previously live runtime payload, avoiding unrelated runtime drift.
-          # RUNBOOK_EXECUTOR_DEFER_PHASE0 remains unset here; deployment.deferred.yaml
-          # is the deferred Phase-0 variant.
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:3810346c10e7a0e24fffa42d43c4c228fc50733ba7f63dab686bae17314eacbe"
+          # Reconciled to the tag actually rolled out for Phase-0 activation.
+          # instwallet-defer-20260713b runs full governance when
+          # RUNBOOK_EXECUTOR_DEFER_PHASE0 is unset (this manifest) and defers
+          # Phase-0 artifact construction only when that env is "true"
+          # (deployment.deferred.yaml). Includes the institutional-wallet dispatch.
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:65136a40aa25ba40a7d50de4ad3a23a3d41cec88f67aad5b90bf872ce5fc6795"
           imagePullPolicy: Always
 
           ports:
@@ -175,7 +175,7 @@ spec:
             # the literal "true", runbooks_execute fails CLOSED (AGENTS.md, Slice E) -
             # so losing it takes the executor offline rather than opening a gate.
             - name: PNR_PREFLIGHT_URL
-              value: "http://koreops-pnr.korenet.svc.cluster.local:8080"
+              value: "http://koreops-pnr.korenet.svc.cluster.local.:8080"
             # Emergency payroll re-enabled per owner directive 2026-11-26
             # ("enable all movement, rails, money, treasury payroll estate-wise").
             # This ENABLES ELIGIBILITY ONLY: every payroll runbook still requires

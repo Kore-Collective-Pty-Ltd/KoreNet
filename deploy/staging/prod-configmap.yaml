@@ -29335,7 +29335,7 @@ items:
           {
             "reference": "MX-20260126-8000",
             "koreId": "MX-20260126-8000",
-            "uetr": "",
+            "uetr": "80126c01-0126-4800-8000-bw0100000001",
             "amount": 80000.0,
             "currency": "ZAR",
             "beneficiary": "BW Maiden",

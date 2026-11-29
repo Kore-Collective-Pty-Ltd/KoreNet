@@ -1,0 +1,187 @@
+{
+ "ManifestId": "dsm-bank-sea-southeastasia-v1",
+ "Scope": "Bank",
+ "ScopeKey": "aks-korenet-banks-southeastasia",
+ "Version": 3,
+ "IssuedAtUtc": "2026-11-25T00:00:00Z",
+ "IssuedBy": "Devin-DSM-authoring",
+ "Baseline": {
+  "capturedAtUtc": "2026-11-11",
+  "source": "live kubectl inventory â€” 3 bank-* namespaces on aks-korenet-banks-southeastasia (per-bank <bank>-agent-node, no edge trios); bank-modbddh added 2026-11-10 after Modhumoti OBU onboarding (modhumoti-agent-node on fleet tag 1.1.7, KORENET_BANK_BIC=MODHBDDH, subscription modhumoti-ledger-sync); BDO/Metrobank normalized to 1.1.7 on 2026-11-11 to close pre-filter bankId misattribution window; RTN global desks 2026-11-25 (RB-RTN-GLOBAL-DESKS-001): new bank-agent-node desk namespaces added — no korenet-edge trios",
+  "edgeNamespaces": [],
+  "edgeAbsentNamespaces": [
+   "bank-bblbbddh",
+   "bank-bninidja",
+   "bank-bnorphmm",
+   "bank-dmadmvmv",
+   "bank-ibklinbb",
+   "bank-mbtcphmm",
+   "bank-modbddh"
+  ],
+  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+  "provenanceField": "Baseline is documentation only â€” ignored by the deserializer; never asserted by DesiredStateComparator"
+ },
+ "Components": [
+  {
+   "Name": "bdo-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-bnorphmm",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-11; BDO Unibank (BNORPHMM)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): deployed bank desk has no member in config/usettl/member-bank-roots.json - admit a USETTL member or retire the desk; do not name-bind automatically (BDO Unibank, BNORPHMM)"
+   }
+  },
+  {
+   "Name": "metrobank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-mbtcphmm",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-11; Metropolitan Bank & Trust (MBTCPHMM)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "modhumoti-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-modbddh",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-11; onboarded 2026-11-10 under RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001 (MODHUMOTI/MODHBDDH, shadow mode â€” vault 0 balance, ledger sync/STP/escrow off)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+    "note": "NOTE (W6-DESK-RECON): BIC is consistent - registry and onboarding record MODHBDDH (RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001); namespace slug 'bank-modbddh' is a live-verified typo (missing H) - renaming the live namespace is an owner action, not a registry fix"
+   }
+  },
+  {
+   "Name": "bangladesh-bank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-bblbbddh",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member bangladesh-bank (BBLBBDDH, ADMITTED, pairingId BAP-BBLBBDDH-KORE-SOV-BD-001, jurisdiction BD); Bangladesh Bank; manifest already hosts BD member modhumoti (MODHBDDH); pairing manifest config/usettl/pairing-manifests/bangladesh-bank.json; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "dev-bank-maldives-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-dmadmvmv",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25; regional placement assumption noted in baseline",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member dev-bank-maldives (DMADMVMV, ADMITTED, pairingId BAP-DMADMVMV-KORE-DEV-MV-001, jurisdiction MV); Development Bank of Maldives; ASSUMPTION: no Maldives/Indian-Ocean banks manifest exists — placed in sea-southeastasia (South Asia corridor) as closest fit; pairing manifest config/usettl/pairing-manifests/dev-bank-maldives.json; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "idbi-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-ibklinbb",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25; regional placement assumption noted in baseline",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member idbi (IBKLINBB, ADMITTED, pairingId BAP-IBKLINBB-KORE-IN-USD-001, jurisdiction IN); IDBI Bank Ltd (India); ASSUMPTION: no India banks manifest exists — placed in sea-southeastasia (South Asia corridor) as closest fit; correspondent asia_south; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "bni-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-bninidja",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25; BIC conflict noted in baseline",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member bni (BNINIDJA, ADMITTED, pairingId BAP-BNINIDJA-KORE-ID-001, jurisdiction ID); BIC CONFLICT: registry/member pairing BAP-BNINIDJA uses BNINIDJA = PT Bank Negara Indonesia (correspondent asia_southeast-2); BRINIDJA = PT Bank Rakyat Indonesia (BRI, correspondent asia_southeast-1 and pnr/4one7 file) also present in repo — registry BIC BNINIDJA used; owner to confirm member binding; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-22T16:50:39.582747+00:00",
+   "by": "owner-directive-2026-11-22-benjii-prime-fleet",
+   "change": "scaled-up-by-default enforcement: MinReplicas raised to documented headroom; scale-down now requires authenticated human instruction; singletons annotated with basis"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-DSM-member-coverage",
+   "change": "member coverage gap closure 2026-11-25: added 4 USETTL member agent-node desk declaration(s) with no prior DSM coverage: bangladesh-bank-agent-node, dev-bank-maldives-agent-node, idbi-agent-node, bni-agent-node; Required=false pending live verification"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "RTN desk deployment executed: bangladesh-bank-agent-node, dev-bank-maldives-agent-node, idbi-agent-node, bni-agent-node — namespace bank-<bic> + edge-gateway-secrets + rail-events subscription + bank-agent-node:1.1.7 1/1 verified on aks-korenet-banks-southeastasia; Required flipped false->true (live-verified); placements per 2026-11-25 assumptions unchanged"
+  },
+  {
+   "atUtc": "2026-11-25T23:59:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "TRN global desks wave-3 2026-11-25: BIC-conflict discovery — modhumoti-agent-node already live at bank-modbddh (env BIC MODHBDDH matches registry; namespace name legacy); registry-BIC duplicate deployed then retired pending owner decision; no component changes"
+  }
+ ]
+}
