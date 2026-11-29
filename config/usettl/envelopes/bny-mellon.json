@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "bny-mellon:BAP-IRVTUS3N-KORE-US-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "IRVTUS3N",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-IRVTUS3N-KORE-US-001",
+    "IRVTUS3N"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "IRVTUS3N",
+    "nodeId": "bny-mellon",
+    "pairingId": "BAP-IRVTUS3N-KORE-US-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "bny-mellon-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "bny-mellon",
+      "bic": "IRVTUS3N",
+      "bankName": "Bny Mellon",
+      "jurisdiction": "US",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-IRVTUS3N-KORE-US-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "bny-mellon-agent-node",
+      "namespace": "bank-irvtus3n",
+      "cluster": "aks-korenet-banks-eastus",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/12"
+    },
+    {
+      "ref": "config/desired-state/cluster-eastus.banks.json",
+      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=bny-mellon-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "bny-mellon",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "2df65377-126e-509e-bb0a-b7f1d6b8136b",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "71705c967e9765ee1682d0ceb2b3b6df42d31d1ee5df24936830a0e7892bc383"
+}

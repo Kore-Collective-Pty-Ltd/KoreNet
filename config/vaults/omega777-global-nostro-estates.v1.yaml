@@ -1,0 +1,2513 @@
+# OMEGA777 global nostro estates — declaration of record.
+# Materialised against MSSQL authority via Fabric write gate
+# 2026-11-24T19:46:14Z.
+# All positions UNVERIFIED_AT_BANK; ACTIVE registry states (fail-closed
+# markers remediated 2026-11-24). Internal ledger positions only.
+version: "1.0.0"
+estateId: OMEGA777-GLOBAL-NOSTRO-ESTATES
+mode: ACTIVE_REGISTRY
+estates:
+  - currency: AED
+    masterVault: SOV-AED-GLOBAL-EST
+    corridorVault: CRR-AED-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 9
+    banks:
+      - bank: "Abu Dhabi Commercial"
+        nostro: NOSTRO-AED-G01
+        pairing: BAP-AED-G01
+        vaults: [KORE-VLT-A8203407-A60C]
+      - bank: "Commercial Bank Dubai"
+        nostro: NOSTRO-AED-G02
+        pairing: BAP-AED-G02
+        vaults: [KORE-VLT-4AD75923-1F63]
+      - bank: "Commercial Bank of Dubai"
+        nostro: NOSTRO-AED-G03
+        pairing: BAP-AED-G03
+        vaults: [KORE-VLT-00C5DECD-00EB]
+      - bank: "Dubai Islamic Bank"
+        nostro: NOSTRO-AED-G04
+        pairing: BAP-AED-G04
+        vaults: [KORE-VLT-F1566A2F-6BFF]
+      - bank: "Emirates NBD"
+        nostro: NOSTRO-AED-G05
+        pairing: BAP-AED-G05
+        vaults: [KORE-VLT-6F221F3E-E4E3, KORE-VLT-DF84BA82-DDC4]
+      - bank: "First Abu Dhabi Bank"
+        nostro: NOSTRO-AED-G06
+        pairing: BAP-AED-G06
+        vaults: [KORE-VLT-7E893793-2F8A, KORE-VLT-25A2E572-A785]
+      - bank: "Mashreq Bank"
+        nostro: NOSTRO-AED-G07
+        pairing: BAP-AED-G07
+        vaults: [KORE-VLT-9E028B56-3F4D, KORE-VLT-CD99E11B-15DC]
+      - bank: "RAKBANK"
+        nostro: NOSTRO-AED-G08
+        pairing: BAP-AED-G08
+        vaults: [KORE-VLT-9D6BBAF4-4FF6]
+      - bank: "Union National Bank"
+        nostro: NOSTRO-AED-G09
+        pairing: BAP-AED-G09
+        vaults: [KORE-VLT-7B4AE415-9A7D]
+  - currency: AOA
+    masterVault: SOV-AOA-GLOBAL-EST
+    corridorVault: CRR-AOA-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "BAI Angola"
+        nostro: NOSTRO-AOA-G01
+        pairing: BAP-AOA-G01
+        vaults: [KORE-VLT-F6C7E001-79CB]
+      - bank: "Banco BIC Angola"
+        nostro: NOSTRO-AOA-G02
+        pairing: BAP-AOA-G02
+        vaults: [KORE-VLT-12596650-ECF7]
+  - currency: ARS
+    masterVault: SOV-ARS-GLOBAL-EST
+    corridorVault: CRR-ARS-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 7
+    banks:
+      - bank: "BBVA Argentina"
+        nostro: NOSTRO-ARS-G01
+        pairing: BAP-ARS-G01
+        vaults: [KORE-VLT-FC2F0606-EC24]
+      - bank: "Banco Galicia"
+        nostro: NOSTRO-ARS-G02
+        pairing: BAP-ARS-G02
+        vaults: [KORE-VLT-AF7129CA-4175]
+      - bank: "Banco Macro"
+        nostro: NOSTRO-ARS-G03
+        pairing: BAP-ARS-G03
+        vaults: [KORE-VLT-65D709AE-EC9A]
+      - bank: "Banco Nacion Argentina"
+        nostro: NOSTRO-ARS-G04
+        pairing: BAP-ARS-G04
+        vaults: [KORE-VLT-2A6C7ABB-228C]
+      - bank: "Banco Patagonia"
+        nostro: NOSTRO-ARS-G05
+        pairing: BAP-ARS-G05
+        vaults: [KORE-VLT-72662F74-A903]
+      - bank: "Banco Santander Argentina"
+        nostro: NOSTRO-ARS-G06
+        pairing: BAP-ARS-G06
+        vaults: [KORE-VLT-B7339C37-B20A]
+      - bank: "Banco de la Nacion Argentina"
+        nostro: NOSTRO-ARS-G07
+        pairing: BAP-ARS-G07
+        vaults: [KORE-VLT-B2B46F7A-C6E2]
+  - currency: AUD
+    masterVault: SOV-AUD-GLOBAL-EST
+    corridorVault: CRR-AUD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 12
+    banks:
+      - bank: "AMP Bank"
+        nostro: NOSTRO-AUD-G01
+        pairing: BAP-AUD-G01
+        vaults: [KORE-VLT-97EC7099-4890]
+      - bank: "ANZ Bank"
+        nostro: NOSTRO-AUD-G02
+        pairing: BAP-AUD-G02
+        vaults: [KORE-VLT-0A3C5F92-FB73, KORE-VLT-152BBACC-C2F6]
+      - bank: "Bank of Queensland"
+        nostro: NOSTRO-AUD-G03
+        pairing: BAP-AUD-G03
+        vaults: [KORE-VLT-11D140AC-2881]
+      - bank: "Bendigo Bank"
+        nostro: NOSTRO-AUD-G04
+        pairing: BAP-AUD-G04
+        vaults: [KORE-VLT-E69BD9FF-BDB1]
+      - bank: "Citibank Australia"
+        nostro: NOSTRO-AUD-G05
+        pairing: BAP-AUD-G05
+        vaults: [KORE-VLT-31AD6327-75F1]
+      - bank: "Commonwealth Bank"
+        nostro: NOSTRO-AUD-G06
+        pairing: BAP-AUD-G06
+        vaults: [KORE-VLT-5032C297-C09E, KORE-VLT-449BE929-630A]
+      - bank: "HSBC Australia"
+        nostro: NOSTRO-AUD-G07
+        pairing: BAP-AUD-G07
+        vaults: [KORE-VLT-DC51498D-10A9]
+      - bank: "ING Australia"
+        nostro: NOSTRO-AUD-G08
+        pairing: BAP-AUD-G08
+        vaults: [KORE-VLT-D001C58E-D7C9]
+      - bank: "Macquarie Bank"
+        nostro: NOSTRO-AUD-G09
+        pairing: BAP-AUD-G09
+        vaults: [KORE-VLT-412F794C-5248, KORE-VLT-26003610-79F6]
+      - bank: "National Australia Bank"
+        nostro: NOSTRO-AUD-G10
+        pairing: BAP-AUD-G10
+        vaults: [KORE-VLT-F8504C2C-FD59, KORE-VLT-E3A86135-ABA6]
+      - bank: "Suncorp Bank"
+        nostro: NOSTRO-AUD-G11
+        pairing: BAP-AUD-G11
+        vaults: [KORE-VLT-581ADCC8-4A1F]
+      - bank: "Westpac Banking"
+        nostro: NOSTRO-AUD-G12
+        pairing: BAP-AUD-G12
+        vaults: [KORE-VLT-CF7E4A61-2244, KORE-VLT-9EFBDCF9-724C]
+  - currency: BDT
+    masterVault: SOV-BDT-GLOBAL-EST
+    corridorVault: CRR-BDT-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "BRAC Bank"
+        nostro: NOSTRO-BDT-G01
+        pairing: BAP-BDT-G01
+        vaults: [KORE-VLT-639CDBC5-4103]
+      - bank: "Dutch Bangla Bank"
+        nostro: NOSTRO-BDT-G02
+        pairing: BAP-BDT-G02
+        vaults: [KORE-VLT-FFF669A9-62FC]
+      - bank: "Islami Bank"
+        nostro: NOSTRO-BDT-G03
+        pairing: BAP-BDT-G03
+        vaults: [KORE-VLT-D6A5926C-C9D3]
+  - currency: BGN
+    masterVault: SOV-BGN-GLOBAL-EST
+    corridorVault: CRR-BGN-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "DSK Bank"
+        nostro: NOSTRO-BGN-G01
+        pairing: BAP-BGN-G01
+        vaults: [KORE-VLT-8D5B5D8F-00C9]
+      - bank: "UniCredit Bulbank"
+        nostro: NOSTRO-BGN-G02
+        pairing: BAP-BGN-G02
+        vaults: [KORE-VLT-5A029761-7AC4]
+  - currency: BHD
+    masterVault: SOV-BHD-GLOBAL-EST
+    corridorVault: CRR-BHD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 4
+    banks:
+      - bank: "Ahli United Bank Bahrain"
+        nostro: NOSTRO-BHD-G01
+        pairing: BAP-BHD-G01
+        vaults: [KORE-VLT-291ED4AE-7427]
+      - bank: "BBK"
+        nostro: NOSTRO-BHD-G02
+        pairing: BAP-BHD-G02
+        vaults: [KORE-VLT-FE3A1090-E8D2]
+      - bank: "Bank of Bahrain"
+        nostro: NOSTRO-BHD-G03
+        pairing: BAP-BHD-G03
+        vaults: [KORE-VLT-3D222C0E-FEF0]
+      - bank: "National Bank Bahrain"
+        nostro: NOSTRO-BHD-G04
+        pairing: BAP-BHD-G04
+        vaults: [KORE-VLT-10FBF906-49C1]
+  - currency: BRL
+    masterVault: SOV-BRL-GLOBAL-EST
+    corridorVault: CRR-BRL-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 12
+    banks:
+      - bank: "BTG Pactual"
+        nostro: NOSTRO-BRL-G01
+        pairing: BAP-BRL-G01
+        vaults: [KORE-VLT-C42D4E5F-45E2]
+      - bank: "Banco Inter"
+        nostro: NOSTRO-BRL-G02
+        pairing: BAP-BRL-G02
+        vaults: [KORE-VLT-8997830D-274E]
+      - bank: "Banco Safra"
+        nostro: NOSTRO-BRL-G03
+        pairing: BAP-BRL-G03
+        vaults: [KORE-VLT-518160E6-8923]
+      - bank: "Banco Votorantim"
+        nostro: NOSTRO-BRL-G04
+        pairing: BAP-BRL-G04
+        vaults: [KORE-VLT-492B44EA-662F]
+      - bank: "Banco do Brasil"
+        nostro: NOSTRO-BRL-G05
+        pairing: BAP-BRL-G05
+        vaults: [KORE-VLT-33E6AD7B-9A3A, KORE-VLT-8D00DA16-53CC]
+      - bank: "Banrisul"
+        nostro: NOSTRO-BRL-G06
+        pairing: BAP-BRL-G06
+        vaults: [KORE-VLT-EADCD8EF-2EE0]
+      - bank: "Bradesco"
+        nostro: NOSTRO-BRL-G07
+        pairing: BAP-BRL-G07
+        vaults: [KORE-VLT-530276A0-82AB, KORE-VLT-0384C57E-7007]
+      - bank: "C6 Bank"
+        nostro: NOSTRO-BRL-G08
+        pairing: BAP-BRL-G08
+        vaults: [KORE-VLT-C34D7739-75B2]
+      - bank: "Caixa Economica"
+        nostro: NOSTRO-BRL-G09
+        pairing: BAP-BRL-G09
+        vaults: [KORE-VLT-7174A2D8-87EF]
+      - bank: "Itau Unibanco"
+        nostro: NOSTRO-BRL-G10
+        pairing: BAP-BRL-G10
+        vaults: [KORE-VLT-265CB46A-6177, KORE-VLT-C22D8FFB-D7AA]
+      - bank: "Nubank"
+        nostro: NOSTRO-BRL-G11
+        pairing: BAP-BRL-G11
+        vaults: [KORE-VLT-B56F5F92-4275]
+      - bank: "Santander Brasil"
+        nostro: NOSTRO-BRL-G12
+        pairing: BAP-BRL-G12
+        vaults: [KORE-VLT-49DF8C75-A392, KORE-VLT-1D011379-2072]
+  - currency: BWP
+    masterVault: SOV-BWP-GLOBAL-EST
+    corridorVault: CRR-BWP-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Barclays Botswana"
+        nostro: NOSTRO-BWP-G01
+        pairing: BAP-BWP-G01
+        vaults: [KORE-VLT-05662FA1-9FFC]
+      - bank: "First National Bank Botswana"
+        nostro: NOSTRO-BWP-G02
+        pairing: BAP-BWP-G02
+        vaults: [KORE-VLT-44C81054-B81B]
+  - currency: CAD
+    masterVault: SOV-CAD-GLOBAL-EST
+    corridorVault: CRR-CAD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 12
+    banks:
+      - bank: "Bank of Montreal"
+        nostro: NOSTRO-CAD-G01
+        pairing: BAP-CAD-G01
+        vaults: [KORE-VLT-59189CF7-60E0, KORE-VLT-C0F645C1-C134]
+      - bank: "Bank of Nova Scotia"
+        nostro: NOSTRO-CAD-G02
+        pairing: BAP-CAD-G02
+        vaults: [KORE-VLT-F9971264-9D12]
+      - bank: "CIBC"
+        nostro: NOSTRO-CAD-G03
+        pairing: BAP-CAD-G03
+        vaults: [KORE-VLT-C17F32B0-04C6]
+      - bank: "Desjardins"
+        nostro: NOSTRO-CAD-G04
+        pairing: BAP-CAD-G04
+        vaults: [KORE-VLT-1842B53D-955D]
+      - bank: "HSBC Canada"
+        nostro: NOSTRO-CAD-G05
+        pairing: BAP-CAD-G05
+        vaults: [KORE-VLT-466B8998-C051]
+      - bank: "Laurentian Bank"
+        nostro: NOSTRO-CAD-G06
+        pairing: BAP-CAD-G06
+        vaults: [KORE-VLT-03AA6BFE-9557]
+      - bank: "National Bank Canada"
+        nostro: NOSTRO-CAD-G07
+        pairing: BAP-CAD-G07
+        vaults: [KORE-VLT-FAF44F12-5335]
+      - bank: "Royal Bank Canada"
+        nostro: NOSTRO-CAD-G08
+        pairing: BAP-CAD-G08
+        vaults: [KORE-VLT-F6A05A99-264D]
+      - bank: "Royal Bank of Canada"
+        nostro: NOSTRO-CAD-G09
+        pairing: BAP-CAD-G09
+        vaults: [KORE-VLT-5FC45EE4-70C9]
+      - bank: "Scotiabank"
+        nostro: NOSTRO-CAD-G10
+        pairing: BAP-CAD-G10
+        vaults: [KORE-VLT-BE3D9E83-BED3]
+      - bank: "TD Bank"
+        nostro: NOSTRO-CAD-G11
+        pairing: BAP-CAD-G11
+        vaults: [KORE-VLT-BBBBD8CF-3B81]
+      - bank: "TD Bank Canada"
+        nostro: NOSTRO-CAD-G12
+        pairing: BAP-CAD-G12
+        vaults: [KORE-VLT-7F464D8C-7BBA]
+  - currency: CDF
+    masterVault: SOV-CDF-GLOBAL-EST
+    corridorVault: CRR-CDF-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 4
+    banks:
+      - bank: "Banque Commerciale Congo"
+        nostro: NOSTRO-CDF-G01
+        pairing: BAP-CDF-G01
+        vaults: [KORE-VLT-03E26780-6831]
+      - bank: "Equity BCDC"
+        nostro: NOSTRO-CDF-G02
+        pairing: BAP-CDF-G02
+        vaults: [KORE-VLT-18BDA1DF-035C]
+      - bank: "Rawbank DRC"
+        nostro: NOSTRO-CDF-G03
+        pairing: BAP-CDF-G03
+        vaults: [KORE-VLT-D7D94854-27A6]
+      - bank: "Trust Merchant Bank"
+        nostro: NOSTRO-CDF-G04
+        pairing: BAP-CDF-G04
+        vaults: [KORE-VLT-B9AAEE3D-983E]
+  - currency: CHF
+    masterVault: SOV-CHF-GLOBAL-EST
+    corridorVault: CRR-CHF-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 5
+    banks:
+      - bank: "Credit Suisse"
+        nostro: NOSTRO-CHF-G01
+        pairing: BAP-CHF-G01
+        vaults: [KORE-VLT-4D170073-EFE7, KORE-VLT-33EE78CA-AAE4]
+      - bank: "Julius Baer"
+        nostro: NOSTRO-CHF-G02
+        pairing: BAP-CHF-G02
+        vaults: [KORE-VLT-19540A55-2FD2]
+      - bank: "Raiffeisen Switzerland"
+        nostro: NOSTRO-CHF-G03
+        pairing: BAP-CHF-G03
+        vaults: [KORE-VLT-177B13FA-CCAF]
+      - bank: "UBS Group"
+        nostro: NOSTRO-CHF-G04
+        pairing: BAP-CHF-G04
+        vaults: [KORE-VLT-CC7B1CB4-ABD3, KORE-VLT-E254B647-E4C2]
+      - bank: "Zuercher Kantonalbank"
+        nostro: NOSTRO-CHF-G05
+        pairing: BAP-CHF-G05
+        vaults: [KORE-VLT-68EF5A95-2713]
+  - currency: CLP
+    masterVault: SOV-CLP-GLOBAL-EST
+    corridorVault: CRR-CLP-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "BCI"
+        nostro: NOSTRO-CLP-G01
+        pairing: BAP-CLP-G01
+        vaults: [KORE-VLT-FF3EED87-D351]
+      - bank: "Banco Estado"
+        nostro: NOSTRO-CLP-G02
+        pairing: BAP-CLP-G02
+        vaults: [KORE-VLT-ABD9F757-B0E6]
+      - bank: "Banco Falabella"
+        nostro: NOSTRO-CLP-G03
+        pairing: BAP-CLP-G03
+        vaults: [KORE-VLT-288F19B6-E4C0]
+      - bank: "Banco Santander Chile"
+        nostro: NOSTRO-CLP-G04
+        pairing: BAP-CLP-G04
+        vaults: [KORE-VLT-D30C2D49-60FC]
+      - bank: "Banco de Chile"
+        nostro: NOSTRO-CLP-G05
+        pairing: BAP-CLP-G05
+        vaults: [KORE-VLT-1D0CE1B6-2EE5, KORE-VLT-EBFA144A-3AB1]
+      - bank: "Scotiabank Chile"
+        nostro: NOSTRO-CLP-G06
+        pairing: BAP-CLP-G06
+        vaults: [KORE-VLT-130F27FB-6305]
+  - currency: CNY
+    masterVault: SOV-CNY-GLOBAL-EST
+    corridorVault: CRR-CNY-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 13
+    banks:
+      - bank: "Agricultural Bank China"
+        nostro: NOSTRO-CNY-G01
+        pairing: BAP-CNY-G01
+        vaults: [KORE-VLT-DCFFD4AC-415D]
+      - bank: "Agricultural Bank of China"
+        nostro: NOSTRO-CNY-G02
+        pairing: BAP-CNY-G02
+        vaults: [KORE-VLT-F72C3CA6-986F]
+      - bank: "Bank of China"
+        nostro: NOSTRO-CNY-G03
+        pairing: BAP-CNY-G03
+        vaults: [KORE-VLT-BC4FFA95-E9CB, KORE-VLT-D0DDC3D1-ABC2]
+      - bank: "Bank of Communications"
+        nostro: NOSTRO-CNY-G04
+        pairing: BAP-CNY-G04
+        vaults: [KORE-VLT-97C7FF1E-AE32]
+      - bank: "CITIC Bank"
+        nostro: NOSTRO-CNY-G05
+        pairing: BAP-CNY-G05
+        vaults: [KORE-VLT-ABA3600C-75D8]
+      - bank: "China Construction Bank"
+        nostro: NOSTRO-CNY-G06
+        pairing: BAP-CNY-G06
+        vaults: [KORE-VLT-0BB863F6-26A2, KORE-VLT-5598601E-8A6B]
+      - bank: "China Merchants Bank"
+        nostro: NOSTRO-CNY-G07
+        pairing: BAP-CNY-G07
+        vaults: [KORE-VLT-0B4E2AEC-D0D1]
+      - bank: "Everbright Bank"
+        nostro: NOSTRO-CNY-G08
+        pairing: BAP-CNY-G08
+        vaults: [KORE-VLT-7659233E-800F]
+      - bank: "ICBC"
+        nostro: NOSTRO-CNY-G09
+        pairing: BAP-CNY-G09
+        vaults: [KORE-VLT-57F07B3A-24E2, KORE-VLT-A7C51264-645B]
+      - bank: "Industrial Bank"
+        nostro: NOSTRO-CNY-G10
+        pairing: BAP-CNY-G10
+        vaults: [KORE-VLT-584B6E18-F487]
+      - bank: "Minsheng Bank"
+        nostro: NOSTRO-CNY-G11
+        pairing: BAP-CNY-G11
+        vaults: [KORE-VLT-B40CBA59-4A69]
+      - bank: "Ping An Bank"
+        nostro: NOSTRO-CNY-G12
+        pairing: BAP-CNY-G12
+        vaults: [KORE-VLT-3D3C204C-2F20]
+      - bank: "Shanghai Pudong Bank"
+        nostro: NOSTRO-CNY-G13
+        pairing: BAP-CNY-G13
+        vaults: [KORE-VLT-CE814846-AB81]
+  - currency: COP
+    masterVault: SOV-COP-GLOBAL-EST
+    corridorVault: CRR-COP-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "BBVA Colombia"
+        nostro: NOSTRO-COP-G01
+        pairing: BAP-COP-G01
+        vaults: [KORE-VLT-38867E29-F654]
+      - bank: "Banco de Bogota"
+        nostro: NOSTRO-COP-G02
+        pairing: BAP-COP-G02
+        vaults: [KORE-VLT-4B93C369-8193]
+      - bank: "Banco de Colombia"
+        nostro: NOSTRO-COP-G03
+        pairing: BAP-COP-G03
+        vaults: [KORE-VLT-F8DF42CA-C9C1]
+      - bank: "Banco de Occidente"
+        nostro: NOSTRO-COP-G04
+        pairing: BAP-COP-G04
+        vaults: [KORE-VLT-3B3C3625-6FF0]
+      - bank: "Bancolombia"
+        nostro: NOSTRO-COP-G05
+        pairing: BAP-COP-G05
+        vaults: [KORE-VLT-769335C2-EEEB]
+      - bank: "Davivienda"
+        nostro: NOSTRO-COP-G06
+        pairing: BAP-COP-G06
+        vaults: [KORE-VLT-AB012B05-A96D]
+  - currency: CZK
+    masterVault: SOV-CZK-GLOBAL-EST
+    corridorVault: CRR-CZK-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "CSOB"
+        nostro: NOSTRO-CZK-G01
+        pairing: BAP-CZK-G01
+        vaults: [KORE-VLT-3CCB972B-7756]
+      - bank: "Ceska Sporitelna"
+        nostro: NOSTRO-CZK-G02
+        pairing: BAP-CZK-G02
+        vaults: [KORE-VLT-59BF21AF-415D]
+      - bank: "Komercni Banka"
+        nostro: NOSTRO-CZK-G03
+        pairing: BAP-CZK-G03
+        vaults: [KORE-VLT-5DD411D5-5D32]
+  - currency: DKK
+    masterVault: SOV-DKK-GLOBAL-EST
+    corridorVault: CRR-DKK-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Danske Bank"
+        nostro: NOSTRO-DKK-G01
+        pairing: BAP-DKK-G01
+        vaults: [KORE-VLT-E6A812FD-4F67]
+      - bank: "Jyske Bank"
+        nostro: NOSTRO-DKK-G02
+        pairing: BAP-DKK-G02
+        vaults: [KORE-VLT-1340338E-D9DC]
+  - currency: DZD
+    masterVault: SOV-DZD-GLOBAL-EST
+    corridorVault: CRR-DZD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "BNA Algeria"
+        nostro: NOSTRO-DZD-G01
+        pairing: BAP-DZD-G01
+        vaults: [KORE-VLT-68344DC7-FBBA]
+      - bank: "CPA Algeria"
+        nostro: NOSTRO-DZD-G02
+        pairing: BAP-DZD-G02
+        vaults: [KORE-VLT-A6EE62B8-D8FC]
+  - currency: EGP
+    masterVault: SOV-EGP-GLOBAL-EST
+    corridorVault: CRR-EGP-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 7
+    banks:
+      - bank: "Arab African Bank"
+        nostro: NOSTRO-EGP-G01
+        pairing: BAP-EGP-G01
+        vaults: [KORE-VLT-AC6A242B-2573]
+      - bank: "Banque Misr"
+        nostro: NOSTRO-EGP-G02
+        pairing: BAP-EGP-G02
+        vaults: [KORE-VLT-4B61FEEB-7E2E]
+      - bank: "CIB Egypt"
+        nostro: NOSTRO-EGP-G03
+        pairing: BAP-EGP-G03
+        vaults: [KORE-VLT-6D81EF1A-89AA]
+      - bank: "HSBC Egypt"
+        nostro: NOSTRO-EGP-G04
+        pairing: BAP-EGP-G04
+        vaults: [KORE-VLT-658F148D-7F97]
+      - bank: "National Bank Egypt"
+        nostro: NOSTRO-EGP-G05
+        pairing: BAP-EGP-G05
+        vaults: [KORE-VLT-B4D1B387-F269]
+      - bank: "National Bank of Egypt"
+        nostro: NOSTRO-EGP-G06
+        pairing: BAP-EGP-G06
+        vaults: [KORE-VLT-4BA508C7-C915]
+      - bank: "QNB Alahli"
+        nostro: NOSTRO-EGP-G07
+        pairing: BAP-EGP-G07
+        vaults: [KORE-VLT-7DD29C5D-3B8B]
+  - currency: ETB
+    masterVault: SOV-ETB-GLOBAL-EST
+    corridorVault: CRR-ETB-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "Awash Bank"
+        nostro: NOSTRO-ETB-G01
+        pairing: BAP-ETB-G01
+        vaults: [KORE-VLT-D86FFE4B-AC8B]
+      - bank: "Bank of Abyssinia"
+        nostro: NOSTRO-ETB-G02
+        pairing: BAP-ETB-G02
+        vaults: [KORE-VLT-350AD86C-2EA8]
+      - bank: "Commercial Bank Ethiopia"
+        nostro: NOSTRO-ETB-G03
+        pairing: BAP-ETB-G03
+        vaults: [KORE-VLT-B014A586-8742]
+      - bank: "Commercial Bank of Ethiopia"
+        nostro: NOSTRO-ETB-G04
+        pairing: BAP-ETB-G04
+        vaults: [KORE-VLT-6AB23DF0-4EA8]
+      - bank: "Cooperative Bank Ethiopia"
+        nostro: NOSTRO-ETB-G05
+        pairing: BAP-ETB-G05
+        vaults: [KORE-VLT-130E04FF-2F39]
+      - bank: "Dashen Bank"
+        nostro: NOSTRO-ETB-G06
+        pairing: BAP-ETB-G06
+        vaults: [KORE-VLT-B0742E06-7A6B]
+  - currency: EUR
+    masterVault: ING-SOV-PERPETUAL-7E4A1C92
+    corridorVault: CRR-EUR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 49
+    banks:
+      - bank: "AIB"
+        nostro: NOSTRO-EUR-G01
+        pairing: BAP-EUR-G01
+        vaults: [KORE-VLT-620A8787-D784]
+      - bank: "Alpha Bank"
+        nostro: NOSTRO-EUR-G02
+        pairing: BAP-EUR-G02
+        vaults: [KORE-VLT-9276E0DA-AF1E]
+      - bank: "BAWAG"
+        nostro: NOSTRO-EUR-G03
+        pairing: BAP-EUR-G03
+        vaults: [KORE-VLT-6F537A06-2E5E]
+      - bank: "BBVA"
+        nostro: NOSTRO-EUR-G04
+        pairing: BAP-EUR-G04
+        vaults: [KORE-VLT-1EEAE6A3-86D5]
+      - bank: "BGL BNP Paribas"
+        nostro: NOSTRO-EUR-G05
+        pairing: BAP-EUR-G05
+        vaults: [KORE-VLT-DA078563-C38C]
+      - bank: "BNP Paribas"
+        nostro: NOSTRO-EUR-G06
+        pairing: BAP-EUR-G06
+        vaults: [KORE-VLT-EF633094-2271, KORE-VLT-38AA9BC7-DC8C]
+      - bank: "BNP Paribas Fortis"
+        nostro: NOSTRO-EUR-G07
+        pairing: BAP-EUR-G07
+        vaults: [KORE-VLT-413C272F-A196]
+      - bank: "BPCE"
+        nostro: NOSTRO-EUR-G08
+        pairing: BAP-EUR-G08
+        vaults: [KORE-VLT-F6133EC2-5717]
+      - bank: "BPER Banca"
+        nostro: NOSTRO-EUR-G09
+        pairing: BAP-EUR-G09
+        vaults: [KORE-VLT-E63D3DE6-8149]
+      - bank: "Banco BPI"
+        nostro: NOSTRO-EUR-G10
+        pairing: BAP-EUR-G10
+        vaults: [KORE-VLT-9F82015D-8560]
+      - bank: "Banco BPM"
+        nostro: NOSTRO-EUR-G11
+        pairing: BAP-EUR-G11
+        vaults: [KORE-VLT-C4C1ED87-549B]
+      - bank: "Banco Sabadell"
+        nostro: NOSTRO-EUR-G12
+        pairing: BAP-EUR-G12
+        vaults: [KORE-VLT-FB52297B-B9C2]
+      - bank: "Banco Santander"
+        nostro: NOSTRO-EUR-G13
+        pairing: BAP-EUR-G13
+        vaults: [KORE-VLT-7C24CAA4-7728]
+      - bank: "Bank of Ireland"
+        nostro: NOSTRO-EUR-G14
+        pairing: BAP-EUR-G14
+        vaults: [KORE-VLT-DA36858A-4439]
+      - bank: "Bankinter"
+        nostro: NOSTRO-EUR-G15
+        pairing: BAP-EUR-G15
+        vaults: [KORE-VLT-EEACC633-3273]
+      - bank: "Banque de Luxembourg"
+        nostro: NOSTRO-EUR-G16
+        pairing: BAP-EUR-G16
+        vaults: [KORE-VLT-7D241D95-959D]
+      - bank: "Belfius"
+        nostro: NOSTRO-EUR-G17
+        pairing: BAP-EUR-G17
+        vaults: [KORE-VLT-5343B635-FF45]
+      - bank: "CaixaBank"
+        nostro: NOSTRO-EUR-G18
+        pairing: BAP-EUR-G18
+        vaults: [KORE-VLT-D8EF3D2B-F4C9]
+      - bank: "Commerzbank"
+        nostro: NOSTRO-EUR-G19
+        pairing: BAP-EUR-G19
+        vaults: [KORE-VLT-38157FC5-778B]
+      - bank: "Credit Agricole"
+        nostro: NOSTRO-EUR-G20
+        pairing: BAP-EUR-G20
+        vaults: [KORE-VLT-01B3FD2D-4B6B]
+      - bank: "Credit Mutuel"
+        nostro: NOSTRO-EUR-G21
+        pairing: BAP-EUR-G21
+        vaults: [KORE-VLT-2D115255-5C37]
+      - bank: "DZ Bank"
+        nostro: NOSTRO-EUR-G22
+        pairing: BAP-EUR-G22
+        vaults: [KORE-VLT-11C33F6A-141F]
+      - bank: "Deutsche Bank"
+        nostro: NOSTRO-EUR-G23
+        pairing: BAP-EUR-G23
+        vaults: [KORE-VLT-38EA1085-1D5E, KORE-VLT-1A849C80-17D6]
+      - bank: "Erste Bank Austria"
+        nostro: NOSTRO-EUR-G24
+        pairing: BAP-EUR-G24
+        vaults: [KORE-VLT-BF21863B-DAED]
+      - bank: "Eurobank"
+        nostro: NOSTRO-EUR-G25
+        pairing: BAP-EUR-G25
+        vaults: [KORE-VLT-D8E29E71-7B4C]
+      - bank: "HSBC Holdings"
+        nostro: NOSTRO-EUR-G26
+        pairing: BAP-EUR-G26
+        vaults: [KORE-VLT-EC6A27D8-EB88]
+      - bank: "Helaba"
+        nostro: NOSTRO-EUR-G27
+        pairing: BAP-EUR-G27
+        vaults: [KORE-VLT-D6C1205C-2D4B]
+      - bank: "Intesa Sanpaolo"
+        nostro: NOSTRO-EUR-G28
+        pairing: BAP-EUR-G28
+        vaults: [KORE-VLT-0D6CEED1-FC27]
+      - bank: "KBC Bank"
+        nostro: NOSTRO-EUR-G29
+        pairing: BAP-EUR-G29
+        vaults: [KORE-VLT-BFCC8F7F-2C37]
+      - bank: "KfW"
+        nostro: NOSTRO-EUR-G30
+        pairing: BAP-EUR-G30
+        vaults: [KORE-VLT-0ECC38AC-BD2F]
+      - bank: "La Banque Postale"
+        nostro: NOSTRO-EUR-G31
+        pairing: BAP-EUR-G31
+        vaults: [KORE-VLT-885CED5E-A9FE]
+      - bank: "Landesbank"
+        nostro: NOSTRO-EUR-G32
+        pairing: BAP-EUR-G32
+        vaults: [KORE-VLT-C5A85C2E-4B1D]
+      - bank: "Millennium BCP"
+        nostro: NOSTRO-EUR-G33
+        pairing: BAP-EUR-G33
+        vaults: [KORE-VLT-AE317FEB-B1C1]
+      - bank: "Monte dei Paschi"
+        nostro: NOSTRO-EUR-G34
+        pairing: BAP-EUR-G34
+        vaults: [KORE-VLT-0314FD80-FCC6]
+      - bank: "NLB"
+        nostro: NOSTRO-EUR-G35
+        pairing: BAP-EUR-G35
+        vaults: [KORE-VLT-5404A69D-1FA7]
+      - bank: "National Bank Greece"
+        nostro: NOSTRO-EUR-G36
+        pairing: BAP-EUR-G36
+        vaults: [KORE-VLT-1895416F-76D2]
+      - bank: "Nordea Finland"
+        nostro: NOSTRO-EUR-G37
+        pairing: BAP-EUR-G37
+        vaults: [KORE-VLT-4A743101-55CE]
+      - bank: "Nova KBM"
+        nostro: NOSTRO-EUR-G38
+        pairing: BAP-EUR-G38
+        vaults: [KORE-VLT-CB1D039E-15A0]
+      - bank: "Novo Banco"
+        nostro: NOSTRO-EUR-G39
+        pairing: BAP-EUR-G39
+        vaults: [KORE-VLT-3342CC4C-D040]
+      - bank: "OP Financial"
+        nostro: NOSTRO-EUR-G40
+        pairing: BAP-EUR-G40
+        vaults: [KORE-VLT-356E1E1C-0D9B]
+      - bank: "Permanent TSB"
+        nostro: NOSTRO-EUR-G41
+        pairing: BAP-EUR-G41
+        vaults: [KORE-VLT-CECDC049-E004]
+      - bank: "Piraeus Bank"
+        nostro: NOSTRO-EUR-G42
+        pairing: BAP-EUR-G42
+        vaults: [KORE-VLT-82566F72-90B9]
+      - bank: "ProCredit Bank"
+        nostro: NOSTRO-EUR-G43
+        pairing: BAP-EUR-G43
+        vaults: [KORE-VLT-B5134031-FD51]
+      - bank: "Raiffeisen Austria"
+        nostro: NOSTRO-EUR-G44
+        pairing: BAP-EUR-G44
+        vaults: [KORE-VLT-DCB8D1C0-033F]
+      - bank: "Santander Bank"
+        nostro: NOSTRO-EUR-G45
+        pairing: BAP-EUR-G45
+        vaults: [KORE-VLT-DF508B19-95E0]
+      - bank: "Societe Generale"
+        nostro: NOSTRO-EUR-G46
+        pairing: BAP-EUR-G46
+        vaults: [KORE-VLT-F1733E39-B371, KORE-VLT-B0A5BBDE-3DBB]
+      - bank: "Tatra Banka"
+        nostro: NOSTRO-EUR-G47
+        pairing: BAP-EUR-G47
+        vaults: [KORE-VLT-A60F2E4D-5353]
+      - bank: "UniCredit"
+        nostro: NOSTRO-EUR-G48
+        pairing: BAP-EUR-G48
+        vaults: [KORE-VLT-4524D8AC-2C59, KORE-VLT-3F63BFE0-2E9B]
+      - bank: "VUB Banka"
+        nostro: NOSTRO-EUR-G49
+        pairing: BAP-EUR-G49
+        vaults: [KORE-VLT-1BDDC1A2-7965]
+  - currency: FJD
+    masterVault: SOV-FJD-GLOBAL-EST
+    corridorVault: CRR-FJD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "ANZ Fiji"
+        nostro: NOSTRO-FJD-G01
+        pairing: BAP-FJD-G01
+        vaults: [KORE-VLT-85CCED18-182F]
+      - bank: "BSP Fiji"
+        nostro: NOSTRO-FJD-G02
+        pairing: BAP-FJD-G02
+        vaults: [KORE-VLT-855BCB2A-CFC6]
+  - currency: GBP
+    masterVault: SOV-GBP-GLOBAL-EST
+    corridorVault: CRR-GBP-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 9
+    banks:
+      - bank: "Barclays Bank"
+        nostro: NOSTRO-GBP-G01
+        pairing: BAP-GBP-G01
+        vaults: [KORE-VLT-A7E7656B-0A40, KORE-VLT-79C4F70F-27D2]
+      - bank: "HSBC Holdings"
+        nostro: NOSTRO-GBP-G02
+        pairing: BAP-GBP-G02
+        vaults: [KORE-VLT-8C1BD5C1-1A8A]
+      - bank: "Lloyds Banking"
+        nostro: NOSTRO-GBP-G03
+        pairing: BAP-GBP-G03
+        vaults: [KORE-VLT-203D23FB-D7F0]
+      - bank: "Metro Bank"
+        nostro: NOSTRO-GBP-G04
+        pairing: BAP-GBP-G04
+        vaults: [KORE-VLT-05FA5A95-A27B]
+      - bank: "NatWest Group"
+        nostro: NOSTRO-GBP-G05
+        pairing: BAP-GBP-G05
+        vaults: [KORE-VLT-8CFB24F8-030A]
+      - bank: "Nationwide Building"
+        nostro: NOSTRO-GBP-G06
+        pairing: BAP-GBP-G06
+        vaults: [KORE-VLT-C34FADED-D331]
+      - bank: "Santander UK"
+        nostro: NOSTRO-GBP-G07
+        pairing: BAP-GBP-G07
+        vaults: [KORE-VLT-AB7E7BFA-8AB2]
+      - bank: "Standard Chartered"
+        nostro: NOSTRO-GBP-G08
+        pairing: BAP-GBP-G08
+        vaults: [KORE-VLT-419E101B-D7B0]
+      - bank: "Virgin Money"
+        nostro: NOSTRO-GBP-G09
+        pairing: BAP-GBP-G09
+        vaults: [KORE-VLT-4E19C3E0-BFCB]
+  - currency: GEL
+    masterVault: SOV-GEL-GLOBAL-EST
+    corridorVault: CRR-GEL-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Bank of Georgia"
+        nostro: NOSTRO-GEL-G01
+        pairing: BAP-GEL-G01
+        vaults: [KORE-VLT-E522BBAC-9EF6]
+      - bank: "TBC Bank"
+        nostro: NOSTRO-GEL-G02
+        pairing: BAP-GEL-G02
+        vaults: [KORE-VLT-E035AD21-C095]
+  - currency: GHS
+    masterVault: SOV-GHS-GLOBAL-EST
+    corridorVault: CRR-GHS-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Ecobank Ghana"
+        nostro: NOSTRO-GHS-G01
+        pairing: BAP-GHS-G01
+        vaults: [KORE-VLT-B6400A96-E5DE]
+      - bank: "Fidelity Bank Ghana"
+        nostro: NOSTRO-GHS-G02
+        pairing: BAP-GHS-G02
+        vaults: [KORE-VLT-5BB779BD-611F]
+      - bank: "GCB Bank"
+        nostro: NOSTRO-GHS-G03
+        pairing: BAP-GHS-G03
+        vaults: [KORE-VLT-CE5E3F3E-A973]
+  - currency: GMD
+    masterVault: SOV-GMD-GLOBAL-EST
+    corridorVault: CRR-GMD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Guaranty Trust Bank Gambia"
+        nostro: NOSTRO-GMD-G01
+        pairing: BAP-GMD-G01
+        vaults: [KORE-VLT-FD451E54-086F]
+      - bank: "Standard Chartered Gambia"
+        nostro: NOSTRO-GMD-G02
+        pairing: BAP-GMD-G02
+        vaults: [KORE-VLT-BDF3A0B1-B50E]
+  - currency: HKD
+    masterVault: SOV-HKD-GLOBAL-EST
+    corridorVault: CRR-HKD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 5
+    banks:
+      - bank: "Bank of China HK"
+        nostro: NOSTRO-HKD-G01
+        pairing: BAP-HKD-G01
+        vaults: [KORE-VLT-36044131-6AD3]
+      - bank: "Bank of East Asia"
+        nostro: NOSTRO-HKD-G02
+        pairing: BAP-HKD-G02
+        vaults: [KORE-VLT-BCBAB2B0-28FA]
+      - bank: "HSBC Hong Kong"
+        nostro: NOSTRO-HKD-G03
+        pairing: BAP-HKD-G03
+        vaults: [KORE-VLT-BED8B0CA-DD02]
+      - bank: "Hang Seng Bank"
+        nostro: NOSTRO-HKD-G04
+        pairing: BAP-HKD-G04
+        vaults: [KORE-VLT-881D6161-C425]
+      - bank: "Standard Chartered HK"
+        nostro: NOSTRO-HKD-G05
+        pairing: BAP-HKD-G05
+        vaults: [KORE-VLT-ECFCD3F0-EC06]
+  - currency: HRK
+    masterVault: SOV-HRK-GLOBAL-EST
+    corridorVault: CRR-HRK-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "PBZ"
+        nostro: NOSTRO-HRK-G01
+        pairing: BAP-HRK-G01
+        vaults: [KORE-VLT-3C65FEDF-D2DE]
+      - bank: "Zagrebacka Banka"
+        nostro: NOSTRO-HRK-G02
+        pairing: BAP-HRK-G02
+        vaults: [KORE-VLT-BDF70696-1F3A]
+  - currency: HUF
+    masterVault: SOV-HUF-GLOBAL-EST
+    corridorVault: CRR-HUF-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Erste Bank Hungary"
+        nostro: NOSTRO-HUF-G01
+        pairing: BAP-HUF-G01
+        vaults: [KORE-VLT-F302FD8D-F103]
+      - bank: "KH Bank"
+        nostro: NOSTRO-HUF-G02
+        pairing: BAP-HUF-G02
+        vaults: [KORE-VLT-121F31AE-B0FD]
+      - bank: "OTP Bank"
+        nostro: NOSTRO-HUF-G03
+        pairing: BAP-HUF-G03
+        vaults: [KORE-VLT-3703E66B-CB3B]
+  - currency: IDR
+    masterVault: SOV-IDR-GLOBAL-EST
+    corridorVault: CRR-IDR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "BNI"
+        nostro: NOSTRO-IDR-G01
+        pairing: BAP-IDR-G01
+        vaults: [KORE-VLT-CD511228-3B8E]
+      - bank: "BRI"
+        nostro: NOSTRO-IDR-G02
+        pairing: BAP-IDR-G02
+        vaults: [KORE-VLT-57516CC1-EFFF]
+      - bank: "Bank Central Asia"
+        nostro: NOSTRO-IDR-G03
+        pairing: BAP-IDR-G03
+        vaults: [KORE-VLT-07BFB495-BB24]
+      - bank: "Bank Mandiri"
+        nostro: NOSTRO-IDR-G04
+        pairing: BAP-IDR-G04
+        vaults: [KORE-VLT-525D94C4-38FE]
+      - bank: "CIMB Niaga"
+        nostro: NOSTRO-IDR-G05
+        pairing: BAP-IDR-G05
+        vaults: [KORE-VLT-33C0D6C8-2B7C]
+      - bank: "Danamon"
+        nostro: NOSTRO-IDR-G06
+        pairing: BAP-IDR-G06
+        vaults: [KORE-VLT-55F25D2A-7D1A]
+  - currency: ILS
+    masterVault: SOV-ILS-GLOBAL-EST
+    corridorVault: CRR-ILS-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 1
+    banks:
+      - bank: "Bank of Palestine"
+        nostro: NOSTRO-ILS-G01
+        pairing: BAP-ILS-G01
+        vaults: [KORE-VLT-DDB21947-4CE6]
+  - currency: INR
+    masterVault: SOV-INR-GLOBAL-EST
+    corridorVault: CRR-INR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 13
+    banks:
+      - bank: "Axis Bank"
+        nostro: NOSTRO-INR-G01
+        pairing: BAP-INR-G01
+        vaults: [KORE-VLT-62495B2B-305C]
+      - bank: "Bank of Baroda"
+        nostro: NOSTRO-INR-G02
+        pairing: BAP-INR-G02
+        vaults: [KORE-VLT-6C0F4D22-1C0E]
+      - bank: "Bank of India"
+        nostro: NOSTRO-INR-G03
+        pairing: BAP-INR-G03
+        vaults: [KORE-VLT-891446D3-45C1]
+      - bank: "Canara Bank"
+        nostro: NOSTRO-INR-G04
+        pairing: BAP-INR-G04
+        vaults: [KORE-VLT-9FEC13D3-E783]
+      - bank: "HDFC Bank"
+        nostro: NOSTRO-INR-G05
+        pairing: BAP-INR-G05
+        vaults: [KORE-VLT-925CF377-F0FF]
+      - bank: "ICICI Bank"
+        nostro: NOSTRO-INR-G06
+        pairing: BAP-INR-G06
+        vaults: [KORE-VLT-8936B595-B012]
+      - bank: "IDBI Bank"
+        nostro: NOSTRO-INR-G07
+        pairing: BAP-INR-G07
+        vaults: [KORE-VLT-64932CFA-1E94]
+      - bank: "IndusInd Bank"
+        nostro: NOSTRO-INR-G08
+        pairing: BAP-INR-G08
+        vaults: [KORE-VLT-11F9F9F0-463B]
+      - bank: "Kotak Mahindra"
+        nostro: NOSTRO-INR-G09
+        pairing: BAP-INR-G09
+        vaults: [KORE-VLT-8350A36F-769F]
+      - bank: "Punjab National Bank"
+        nostro: NOSTRO-INR-G10
+        pairing: BAP-INR-G10
+        vaults: [KORE-VLT-5D5758AA-DA78]
+      - bank: "State Bank India"
+        nostro: NOSTRO-INR-G11
+        pairing: BAP-INR-G11
+        vaults: [KORE-VLT-46AB85C9-C400]
+      - bank: "State Bank of India"
+        nostro: NOSTRO-INR-G12
+        pairing: BAP-INR-G12
+        vaults: [KORE-VLT-F249ED16-1452]
+      - bank: "Union Bank India"
+        nostro: NOSTRO-INR-G13
+        pairing: BAP-INR-G13
+        vaults: [KORE-VLT-72C2D95D-9245]
+  - currency: JOD
+    masterVault: SOV-JOD-GLOBAL-EST
+    corridorVault: CRR-JOD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Arab Bank"
+        nostro: NOSTRO-JOD-G01
+        pairing: BAP-JOD-G01
+        vaults: [KORE-VLT-B62434C9-3164, KORE-VLT-E1BC9044-E475]
+      - bank: "Housing Bank Jordan"
+        nostro: NOSTRO-JOD-G02
+        pairing: BAP-JOD-G02
+        vaults: [KORE-VLT-539C14C9-E752]
+      - bank: "Jordan Ahli Bank"
+        nostro: NOSTRO-JOD-G03
+        pairing: BAP-JOD-G03
+        vaults: [KORE-VLT-CA08F1C0-82F0]
+  - currency: KES
+    masterVault: SOV-KES-GLOBAL-EST
+    corridorVault: CRR-KES-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "Absa Bank Kenya"
+        nostro: NOSTRO-KES-G01
+        pairing: BAP-KES-G01
+        vaults: [KORE-VLT-0C4DAE68-5733]
+      - bank: "Cooperative Bank Kenya"
+        nostro: NOSTRO-KES-G02
+        pairing: BAP-KES-G02
+        vaults: [KORE-VLT-3CDC1D78-F3B8]
+      - bank: "Equity Bank Kenya"
+        nostro: NOSTRO-KES-G03
+        pairing: BAP-KES-G03
+        vaults: [KORE-VLT-B2C7E099-506A]
+      - bank: "KCB Bank"
+        nostro: NOSTRO-KES-G04
+        pairing: BAP-KES-G04
+        vaults: [KORE-VLT-09ECDC7B-C6E3]
+      - bank: "NCBA Bank"
+        nostro: NOSTRO-KES-G05
+        pairing: BAP-KES-G05
+        vaults: [KORE-VLT-7A473D34-435F]
+      - bank: "Standard Chartered Kenya"
+        nostro: NOSTRO-KES-G06
+        pairing: BAP-KES-G06
+        vaults: [KORE-VLT-D56B24CB-9CD7]
+  - currency: KRW
+    masterVault: SOV-KRW-GLOBAL-EST
+    corridorVault: CRR-KRW-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "Hana Bank"
+        nostro: NOSTRO-KRW-G01
+        pairing: BAP-KRW-G01
+        vaults: [KORE-VLT-78F851D5-966E]
+      - bank: "IBK"
+        nostro: NOSTRO-KRW-G02
+        pairing: BAP-KRW-G02
+        vaults: [KORE-VLT-365E3E24-7D68]
+      - bank: "KB Kookmin"
+        nostro: NOSTRO-KRW-G03
+        pairing: BAP-KRW-G03
+        vaults: [KORE-VLT-753313B6-CBBD]
+      - bank: "NH Bank"
+        nostro: NOSTRO-KRW-G04
+        pairing: BAP-KRW-G04
+        vaults: [KORE-VLT-9A50A044-5626]
+      - bank: "Shinhan Bank"
+        nostro: NOSTRO-KRW-G05
+        pairing: BAP-KRW-G05
+        vaults: [KORE-VLT-BBF1D1B5-F761]
+      - bank: "Woori Bank"
+        nostro: NOSTRO-KRW-G06
+        pairing: BAP-KRW-G06
+        vaults: [KORE-VLT-FD273D22-0BC5]
+  - currency: KWD
+    masterVault: SOV-KWD-GLOBAL-EST
+    corridorVault: CRR-KWD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "Ahli United Bank"
+        nostro: NOSTRO-KWD-G01
+        pairing: BAP-KWD-G01
+        vaults: [KORE-VLT-F2DA8C86-E516]
+      - bank: "Burgan Bank"
+        nostro: NOSTRO-KWD-G02
+        pairing: BAP-KWD-G02
+        vaults: [KORE-VLT-81650519-4B5E]
+      - bank: "Gulf Bank"
+        nostro: NOSTRO-KWD-G03
+        pairing: BAP-KWD-G03
+        vaults: [KORE-VLT-6E3F0943-EABF]
+      - bank: "Kuwait Finance House"
+        nostro: NOSTRO-KWD-G04
+        pairing: BAP-KWD-G04
+        vaults: [KORE-VLT-8FBA303B-3A59]
+      - bank: "National Bank Kuwait"
+        nostro: NOSTRO-KWD-G05
+        pairing: BAP-KWD-G05
+        vaults: [KORE-VLT-F38D4591-8B8B]
+      - bank: "National Bank of Kuwait"
+        nostro: NOSTRO-KWD-G06
+        pairing: BAP-KWD-G06
+        vaults: [KORE-VLT-66C59C7D-1FE9]
+  - currency: KZT
+    masterVault: SOV-KZT-GLOBAL-EST
+    corridorVault: CRR-KZT-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Halyk Bank"
+        nostro: NOSTRO-KZT-G01
+        pairing: BAP-KZT-G01
+        vaults: [KORE-VLT-9AD8870A-6E5E]
+      - bank: "Kazkommertsbank"
+        nostro: NOSTRO-KZT-G02
+        pairing: BAP-KZT-G02
+        vaults: [KORE-VLT-18FC63AA-7F83]
+  - currency: LBP
+    masterVault: SOV-LBP-GLOBAL-EST
+    corridorVault: CRR-LBP-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Bank Audi"
+        nostro: NOSTRO-LBP-G01
+        pairing: BAP-LBP-G01
+        vaults: [KORE-VLT-A5E16262-1009]
+      - bank: "Blom Bank"
+        nostro: NOSTRO-LBP-G02
+        pairing: BAP-LBP-G02
+        vaults: [KORE-VLT-E5A653D1-283C]
+  - currency: LKR
+    masterVault: SOV-LKR-GLOBAL-EST
+    corridorVault: CRR-LKR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Commercial Bank Ceylon"
+        nostro: NOSTRO-LKR-G01
+        pairing: BAP-LKR-G01
+        vaults: [KORE-VLT-FB9DB705-C3CD]
+      - bank: "HNB"
+        nostro: NOSTRO-LKR-G02
+        pairing: BAP-LKR-G02
+        vaults: [KORE-VLT-C0466AFB-1A1A]
+      - bank: "Sampath Bank"
+        nostro: NOSTRO-LKR-G03
+        pairing: BAP-LKR-G03
+        vaults: [KORE-VLT-62ABD1FE-063F]
+  - currency: LRD
+    masterVault: SOV-LRD-GLOBAL-EST
+    corridorVault: CRR-LRD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Ecobank Liberia"
+        nostro: NOSTRO-LRD-G01
+        pairing: BAP-LRD-G01
+        vaults: [KORE-VLT-60660FEF-BFB7]
+      - bank: "LBDI"
+        nostro: NOSTRO-LRD-G02
+        pairing: BAP-LRD-G02
+        vaults: [KORE-VLT-514E285A-C333]
+  - currency: LSL
+    masterVault: SOV-LSL-GLOBAL-EST
+    corridorVault: CRR-LSL-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "First National Bank Lesotho"
+        nostro: NOSTRO-LSL-G01
+        pairing: BAP-LSL-G01
+        vaults: [KORE-VLT-4B61B9F5-6998]
+      - bank: "Standard Lesotho Bank"
+        nostro: NOSTRO-LSL-G02
+        pairing: BAP-LSL-G02
+        vaults: [KORE-VLT-57C7EFDC-1AFF]
+  - currency: LYD
+    masterVault: SOV-LYD-GLOBAL-EST
+    corridorVault: CRR-LYD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Banque de Libye"
+        nostro: NOSTRO-LYD-G01
+        pairing: BAP-LYD-G01
+        vaults: [KORE-VLT-108063AD-9AD1]
+      - bank: "Sahara Bank"
+        nostro: NOSTRO-LYD-G02
+        pairing: BAP-LYD-G02
+        vaults: [KORE-VLT-391A2703-CCAD]
+  - currency: MAD
+    masterVault: SOV-MAD-GLOBAL-EST
+    corridorVault: CRR-MAD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Attijariwafa Bank"
+        nostro: NOSTRO-MAD-G01
+        pairing: BAP-MAD-G01
+        vaults: [KORE-VLT-EB354C9F-A27A]
+      - bank: "BMCE Bank"
+        nostro: NOSTRO-MAD-G02
+        pairing: BAP-MAD-G02
+        vaults: [KORE-VLT-F685533D-1B96]
+      - bank: "Banque Populaire Morocco"
+        nostro: NOSTRO-MAD-G03
+        pairing: BAP-MAD-G03
+        vaults: [KORE-VLT-DE7371FB-A5FA]
+  - currency: MNT
+    masterVault: SOV-MNT-GLOBAL-EST
+    corridorVault: CRR-MNT-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Khan Bank"
+        nostro: NOSTRO-MNT-G01
+        pairing: BAP-MNT-G01
+        vaults: [KORE-VLT-7739D927-BCD9]
+      - bank: "Trade Development Bank"
+        nostro: NOSTRO-MNT-G02
+        pairing: BAP-MNT-G02
+        vaults: [KORE-VLT-B2BA7CDE-F270]
+  - currency: MUR
+    masterVault: SOV-MUR-GLOBAL-EST
+    corridorVault: CRR-MUR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 4
+    banks:
+      - bank: "Bank of Mauritius"
+        nostro: NOSTRO-MUR-G01
+        pairing: BAP-MUR-G01
+        vaults: [KORE-VLT-4E68FF93-A81C]
+      - bank: "First International Bank Mauritius"
+        nostro: NOSTRO-MUR-G02
+        pairing: BAP-MUR-G02
+        vaults: [KORE-VLT-64C6BA1C-F544]
+      - bank: "MCB Mauritius"
+        nostro: NOSTRO-MUR-G03
+        pairing: BAP-MUR-G03
+        vaults: [KORE-VLT-A6651D94-82D0]
+      - bank: "SBM Bank"
+        nostro: NOSTRO-MUR-G04
+        pairing: BAP-MUR-G04
+        vaults: [KORE-VLT-37F8471A-0F94]
+  - currency: MXN
+    masterVault: SOV-MXN-GLOBAL-EST
+    corridorVault: CRR-MXN-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 4
+    banks:
+      - bank: "BBVA Mexico"
+        nostro: NOSTRO-MXN-G01
+        pairing: BAP-MXN-G01
+        vaults: [KORE-VLT-3CC29300-A234]
+      - bank: "Banorte"
+        nostro: NOSTRO-MXN-G02
+        pairing: BAP-MXN-G02
+        vaults: [KORE-VLT-DD8CC013-4FD7]
+      - bank: "Citibanamex"
+        nostro: NOSTRO-MXN-G03
+        pairing: BAP-MXN-G03
+        vaults: [KORE-VLT-C0BC025B-9DAA]
+      - bank: "Santander Mexico"
+        nostro: NOSTRO-MXN-G04
+        pairing: BAP-MXN-G04
+        vaults: [KORE-VLT-6EC37EA7-55B0]
+  - currency: MYR
+    masterVault: SOV-MYR-GLOBAL-EST
+    corridorVault: CRR-MYR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "AmBank"
+        nostro: NOSTRO-MYR-G01
+        pairing: BAP-MYR-G01
+        vaults: [KORE-VLT-E567FD5A-5D13]
+      - bank: "CIMB Bank"
+        nostro: NOSTRO-MYR-G02
+        pairing: BAP-MYR-G02
+        vaults: [KORE-VLT-54926422-D8F5]
+      - bank: "Hong Leong Bank"
+        nostro: NOSTRO-MYR-G03
+        pairing: BAP-MYR-G03
+        vaults: [KORE-VLT-B1F94518-761D]
+      - bank: "Maybank"
+        nostro: NOSTRO-MYR-G04
+        pairing: BAP-MYR-G04
+        vaults: [KORE-VLT-8B185F3C-2A7B]
+      - bank: "Public Bank"
+        nostro: NOSTRO-MYR-G05
+        pairing: BAP-MYR-G05
+        vaults: [KORE-VLT-E6468335-654A]
+      - bank: "RHB Bank"
+        nostro: NOSTRO-MYR-G06
+        pairing: BAP-MYR-G06
+        vaults: [KORE-VLT-FA4113FC-8ADC]
+  - currency: MZN
+    masterVault: SOV-MZN-GLOBAL-EST
+    corridorVault: CRR-MZN-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "BCI Mozambique"
+        nostro: NOSTRO-MZN-G01
+        pairing: BAP-MZN-G01
+        vaults: [KORE-VLT-FFA1225B-60AE]
+      - bank: "Standard Bank Mozambique"
+        nostro: NOSTRO-MZN-G02
+        pairing: BAP-MZN-G02
+        vaults: [KORE-VLT-4FA7198C-0F27]
+  - currency: NAD
+    masterVault: SOV-NAD-GLOBAL-EST
+    corridorVault: CRR-NAD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "First National Bank Namibia"
+        nostro: NOSTRO-NAD-G01
+        pairing: BAP-NAD-G01
+        vaults: [KORE-VLT-5C4D6C29-D242]
+      - bank: "Standard Bank Namibia"
+        nostro: NOSTRO-NAD-G02
+        pairing: BAP-NAD-G02
+        vaults: [KORE-VLT-0F5BDAEE-CC62]
+  - currency: NGN
+    masterVault: SOV-NGN-GLOBAL-EST
+    corridorVault: CRR-NGN-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 14
+    banks:
+      - bank: "Access Bank Nigeria"
+        nostro: NOSTRO-NGN-G01
+        pairing: BAP-NGN-G01
+        vaults: [KORE-VLT-1B68DC2B-D62C, KORE-VLT-39E4F16C-D174]
+      - bank: "Ecobank Nigeria"
+        nostro: NOSTRO-NGN-G02
+        pairing: BAP-NGN-G02
+        vaults: [KORE-VLT-0A378074-9658]
+      - bank: "FCMB"
+        nostro: NOSTRO-NGN-G03
+        pairing: BAP-NGN-G03
+        vaults: [KORE-VLT-F88DF75E-D942]
+      - bank: "Fidelity Bank Nigeria"
+        nostro: NOSTRO-NGN-G04
+        pairing: BAP-NGN-G04
+        vaults: [KORE-VLT-F4BA398C-3982]
+      - bank: "First Bank Nigeria"
+        nostro: NOSTRO-NGN-G05
+        pairing: BAP-NGN-G05
+        vaults: [KORE-VLT-7CEDAF7F-82D8]
+      - bank: "First Bank of Nigeria"
+        nostro: NOSTRO-NGN-G06
+        pairing: BAP-NGN-G06
+        vaults: [KORE-VLT-9EC7E8C4-BA98]
+      - bank: "GTBank"
+        nostro: NOSTRO-NGN-G07
+        pairing: BAP-NGN-G07
+        vaults: [KORE-VLT-64F2FBFA-7A8F]
+      - bank: "Stanbic IBTC"
+        nostro: NOSTRO-NGN-G08
+        pairing: BAP-NGN-G08
+        vaults: [KORE-VLT-2EA65849-A881]
+      - bank: "Sterling Bank"
+        nostro: NOSTRO-NGN-G09
+        pairing: BAP-NGN-G09
+        vaults: [KORE-VLT-6EC18EBB-64DF]
+      - bank: "UBA"
+        nostro: NOSTRO-NGN-G10
+        pairing: BAP-NGN-G10
+        vaults: [KORE-VLT-819CF982-501A]
+      - bank: "Union Bank Nigeria"
+        nostro: NOSTRO-NGN-G11
+        pairing: BAP-NGN-G11
+        vaults: [KORE-VLT-7528CC6F-82B3]
+      - bank: "Wema Bank"
+        nostro: NOSTRO-NGN-G12
+        pairing: BAP-NGN-G12
+        vaults: [KORE-VLT-9289E4DC-4E5E]
+      - bank: "Zenith Bank"
+        nostro: NOSTRO-NGN-G13
+        pairing: BAP-NGN-G13
+        vaults: [KORE-VLT-E3C38237-1931]
+      - bank: "Zenith Bank Nigeria"
+        nostro: NOSTRO-NGN-G14
+        pairing: BAP-NGN-G14
+        vaults: [KORE-VLT-A0D484A7-344F]
+  - currency: NOK
+    masterVault: SOV-NOK-GLOBAL-EST
+    corridorVault: CRR-NOK-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "DNB Bank"
+        nostro: NOSTRO-NOK-G01
+        pairing: BAP-NOK-G01
+        vaults: [KORE-VLT-49AB3DB1-3E07]
+      - bank: "SpareBank 1"
+        nostro: NOSTRO-NOK-G02
+        pairing: BAP-NOK-G02
+        vaults: [KORE-VLT-B89EDE0F-184D]
+  - currency: NPR
+    masterVault: SOV-NPR-GLOBAL-EST
+    corridorVault: CRR-NPR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Nabil Bank"
+        nostro: NOSTRO-NPR-G01
+        pairing: BAP-NPR-G01
+        vaults: [KORE-VLT-731CDDDF-CEE9]
+      - bank: "Nepal Rastra Bank"
+        nostro: NOSTRO-NPR-G02
+        pairing: BAP-NPR-G02
+        vaults: [KORE-VLT-805A0082-4FAE]
+  - currency: NZD
+    masterVault: SOV-NZD-GLOBAL-EST
+    corridorVault: CRR-NZD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "ANZ New Zealand"
+        nostro: NOSTRO-NZD-G01
+        pairing: BAP-NZD-G01
+        vaults: [KORE-VLT-8FFDFB44-D082]
+      - bank: "ASB Bank"
+        nostro: NOSTRO-NZD-G02
+        pairing: BAP-NZD-G02
+        vaults: [KORE-VLT-4AE5DDB7-368E, KORE-VLT-5A359DF5-A870]
+      - bank: "Bank of New Zealand"
+        nostro: NOSTRO-NZD-G03
+        pairing: BAP-NZD-G03
+        vaults: [KORE-VLT-27537B7E-66F6, KORE-VLT-D2658D14-C8AB]
+      - bank: "Kiwibank"
+        nostro: NOSTRO-NZD-G04
+        pairing: BAP-NZD-G04
+        vaults: [KORE-VLT-8231165D-D4B9, KORE-VLT-2B9C190B-1B86]
+      - bank: "TSB Bank"
+        nostro: NOSTRO-NZD-G05
+        pairing: BAP-NZD-G05
+        vaults: [KORE-VLT-02CCE2DB-4827]
+      - bank: "Westpac New Zealand"
+        nostro: NOSTRO-NZD-G06
+        pairing: BAP-NZD-G06
+        vaults: [KORE-VLT-7C299257-2E70]
+  - currency: OMR
+    masterVault: SOV-OMR-GLOBAL-EST
+    corridorVault: CRR-OMR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 4
+    banks:
+      - bank: "Ahli Bank Oman"
+        nostro: NOSTRO-OMR-G01
+        pairing: BAP-OMR-G01
+        vaults: [KORE-VLT-B8C22F0A-6C49]
+      - bank: "Bank Dhofar"
+        nostro: NOSTRO-OMR-G02
+        pairing: BAP-OMR-G02
+        vaults: [KORE-VLT-140D7CC7-7CC1]
+      - bank: "Bank Muscat"
+        nostro: NOSTRO-OMR-G03
+        pairing: BAP-OMR-G03
+        vaults: [KORE-VLT-7013658C-9EA2, KORE-VLT-A955824C-A924]
+      - bank: "National Bank Oman"
+        nostro: NOSTRO-OMR-G04
+        pairing: BAP-OMR-G04
+        vaults: [KORE-VLT-9F1836B4-B7AD]
+  - currency: PEN
+    masterVault: SOV-PEN-GLOBAL-EST
+    corridorVault: CRR-PEN-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 5
+    banks:
+      - bank: "BBVA Peru"
+        nostro: NOSTRO-PEN-G01
+        pairing: BAP-PEN-G01
+        vaults: [KORE-VLT-F89348E4-EFAC, KORE-VLT-ACE3C725-A56B]
+      - bank: "BCP Peru"
+        nostro: NOSTRO-PEN-G02
+        pairing: BAP-PEN-G02
+        vaults: [KORE-VLT-87E18471-AED8]
+      - bank: "Banco de la Nacion Peru"
+        nostro: NOSTRO-PEN-G03
+        pairing: BAP-PEN-G03
+        vaults: [KORE-VLT-1A0657E9-554C]
+      - bank: "Interbank Peru"
+        nostro: NOSTRO-PEN-G04
+        pairing: BAP-PEN-G04
+        vaults: [KORE-VLT-F886B174-0B15]
+      - bank: "Scotiabank Peru"
+        nostro: NOSTRO-PEN-G05
+        pairing: BAP-PEN-G05
+        vaults: [KORE-VLT-29B91EB5-5B1E]
+  - currency: PGK
+    masterVault: SOV-PGK-GLOBAL-EST
+    corridorVault: CRR-PGK-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Bank South Pacific"
+        nostro: NOSTRO-PGK-G01
+        pairing: BAP-PGK-G01
+        vaults: [KORE-VLT-C01A6418-0EBB]
+      - bank: "Kina Bank"
+        nostro: NOSTRO-PGK-G02
+        pairing: BAP-PGK-G02
+        vaults: [KORE-VLT-98AA962F-0477]
+  - currency: PHP
+    masterVault: SOV-PHP-GLOBAL-EST
+    corridorVault: CRR-PHP-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "BDO Unibank"
+        nostro: NOSTRO-PHP-G01
+        pairing: BAP-PHP-G01
+        vaults: [KORE-VLT-D6FE6E41-B3D3]
+      - bank: "BPI"
+        nostro: NOSTRO-PHP-G02
+        pairing: BAP-PHP-G02
+        vaults: [KORE-VLT-F94D77B0-CFBC]
+      - bank: "China Banking Corp"
+        nostro: NOSTRO-PHP-G03
+        pairing: BAP-PHP-G03
+        vaults: [KORE-VLT-2B4D4BF4-E20B]
+      - bank: "Land Bank Philippines"
+        nostro: NOSTRO-PHP-G04
+        pairing: BAP-PHP-G04
+        vaults: [KORE-VLT-60656B6A-AB5C]
+      - bank: "Metrobank"
+        nostro: NOSTRO-PHP-G05
+        pairing: BAP-PHP-G05
+        vaults: [KORE-VLT-D0070128-C2BC]
+      - bank: "Security Bank"
+        nostro: NOSTRO-PHP-G06
+        pairing: BAP-PHP-G06
+        vaults: [KORE-VLT-DD696B4A-CFD6]
+  - currency: PKR
+    masterVault: SOV-PKR-GLOBAL-EST
+    corridorVault: CRR-PKR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 5
+    banks:
+      - bank: "Allied Bank"
+        nostro: NOSTRO-PKR-G01
+        pairing: BAP-PKR-G01
+        vaults: [KORE-VLT-941B463C-D82D]
+      - bank: "Habib Bank"
+        nostro: NOSTRO-PKR-G02
+        pairing: BAP-PKR-G02
+        vaults: [KORE-VLT-D31142BE-974C]
+      - bank: "MCB Bank"
+        nostro: NOSTRO-PKR-G03
+        pairing: BAP-PKR-G03
+        vaults: [KORE-VLT-DBF99C0B-8610]
+      - bank: "National Bank Pakistan"
+        nostro: NOSTRO-PKR-G04
+        pairing: BAP-PKR-G04
+        vaults: [KORE-VLT-6D72E2FA-5053]
+      - bank: "UBL"
+        nostro: NOSTRO-PKR-G05
+        pairing: BAP-PKR-G05
+        vaults: [KORE-VLT-6E3A6926-C219]
+  - currency: PLN
+    masterVault: SOV-PLN-GLOBAL-EST
+    corridorVault: CRR-PLN-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 5
+    banks:
+      - bank: "Bank Pekao"
+        nostro: NOSTRO-PLN-G01
+        pairing: BAP-PLN-G01
+        vaults: [KORE-VLT-3713C0DC-685C]
+      - bank: "ING Bank Slaski"
+        nostro: NOSTRO-PLN-G02
+        pairing: BAP-PLN-G02
+        vaults: [KORE-VLT-DEF6F9DA-1C65]
+      - bank: "PKO Bank Polski"
+        nostro: NOSTRO-PLN-G03
+        pairing: BAP-PLN-G03
+        vaults: [KORE-VLT-8727FE93-68ED]
+      - bank: "Santander Bank Polska"
+        nostro: NOSTRO-PLN-G04
+        pairing: BAP-PLN-G04
+        vaults: [KORE-VLT-3F6FACCE-D20B]
+      - bank: "mBank"
+        nostro: NOSTRO-PLN-G05
+        pairing: BAP-PLN-G05
+        vaults: [KORE-VLT-C852C2D4-65E1]
+  - currency: QAR
+    masterVault: SOV-QAR-GLOBAL-EST
+    corridorVault: CRR-QAR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 5
+    banks:
+      - bank: "Ahli Bank Qatar"
+        nostro: NOSTRO-QAR-G01
+        pairing: BAP-QAR-G01
+        vaults: [KORE-VLT-5291D944-7654]
+      - bank: "Commercial Bank Qatar"
+        nostro: NOSTRO-QAR-G02
+        pairing: BAP-QAR-G02
+        vaults: [KORE-VLT-B202314A-E753]
+      - bank: "Doha Bank"
+        nostro: NOSTRO-QAR-G03
+        pairing: BAP-QAR-G03
+        vaults: [KORE-VLT-1F702A39-4727]
+      - bank: "Qatar Islamic Bank"
+        nostro: NOSTRO-QAR-G04
+        pairing: BAP-QAR-G04
+        vaults: [KORE-VLT-88D21780-8E2A]
+      - bank: "Qatar National Bank"
+        nostro: NOSTRO-QAR-G05
+        pairing: BAP-QAR-G05
+        vaults: [KORE-VLT-368F5B8B-C544, KORE-VLT-F1C0EA55-24D7]
+  - currency: RON
+    masterVault: SOV-RON-GLOBAL-EST
+    corridorVault: CRR-RON-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "BCR"
+        nostro: NOSTRO-RON-G01
+        pairing: BAP-RON-G01
+        vaults: [KORE-VLT-96B80834-FDF0]
+      - bank: "BRD"
+        nostro: NOSTRO-RON-G02
+        pairing: BAP-RON-G02
+        vaults: [KORE-VLT-EFBE6A7A-FD34]
+      - bank: "Banca Transilvania"
+        nostro: NOSTRO-RON-G03
+        pairing: BAP-RON-G03
+        vaults: [KORE-VLT-B0537686-E9AD]
+  - currency: RSD
+    masterVault: SOV-RSD-GLOBAL-EST
+    corridorVault: CRR-RSD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Banca Intesa Serbia"
+        nostro: NOSTRO-RSD-G01
+        pairing: BAP-RSD-G01
+        vaults: [KORE-VLT-D4F80B5D-59B3]
+      - bank: "Raiffeisen Serbia"
+        nostro: NOSTRO-RSD-G02
+        pairing: BAP-RSD-G02
+        vaults: [KORE-VLT-BD831680-4C03]
+  - currency: RUB
+    masterVault: SOV-RUB-GLOBAL-EST
+    corridorVault: CRR-RUB-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 5
+    banks:
+      - bank: "Alfa Bank"
+        nostro: NOSTRO-RUB-G01
+        pairing: BAP-RUB-G01
+        vaults: [KORE-VLT-75D54BC7-C259]
+      - bank: "Gazprombank"
+        nostro: NOSTRO-RUB-G02
+        pairing: BAP-RUB-G02
+        vaults: [KORE-VLT-DCDBC95B-C587]
+      - bank: "Rosbank"
+        nostro: NOSTRO-RUB-G03
+        pairing: BAP-RUB-G03
+        vaults: [KORE-VLT-4571AD35-CBC3]
+      - bank: "Sberbank"
+        nostro: NOSTRO-RUB-G04
+        pairing: BAP-RUB-G04
+        vaults: [KORE-VLT-9B5218BB-BD60]
+      - bank: "VTB Bank"
+        nostro: NOSTRO-RUB-G05
+        pairing: BAP-RUB-G05
+        vaults: [KORE-VLT-5FE0ACBD-BA29]
+  - currency: RWF
+    masterVault: SOV-RWF-GLOBAL-EST
+    corridorVault: CRR-RWF-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Bank of Kigali"
+        nostro: NOSTRO-RWF-G01
+        pairing: BAP-RWF-G01
+        vaults: [KORE-VLT-695426B4-7729]
+      - bank: "Equity Bank Rwanda"
+        nostro: NOSTRO-RWF-G02
+        pairing: BAP-RWF-G02
+        vaults: [KORE-VLT-4D347A93-A38C]
+  - currency: SAR
+    masterVault: SOV-SAR-GLOBAL-EST
+    corridorVault: CRR-SAR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 8
+    banks:
+      - bank: "Al Rajhi Bank"
+        nostro: NOSTRO-SAR-G01
+        pairing: BAP-SAR-G01
+        vaults: [KORE-VLT-974B99B1-12AD]
+      - bank: "Alinma Bank"
+        nostro: NOSTRO-SAR-G02
+        pairing: BAP-SAR-G02
+        vaults: [KORE-VLT-CDD949D9-B501]
+      - bank: "Arab National Bank"
+        nostro: NOSTRO-SAR-G03
+        pairing: BAP-SAR-G03
+        vaults: [KORE-VLT-C3DE28BA-5619]
+      - bank: "Bank AlJazira"
+        nostro: NOSTRO-SAR-G04
+        pairing: BAP-SAR-G04
+        vaults: [KORE-VLT-E86D09F4-E096]
+      - bank: "Banque Saudi Fransi"
+        nostro: NOSTRO-SAR-G05
+        pairing: BAP-SAR-G05
+        vaults: [KORE-VLT-19B3D28E-E5A5]
+      - bank: "Riyad Bank"
+        nostro: NOSTRO-SAR-G06
+        pairing: BAP-SAR-G06
+        vaults: [KORE-VLT-1D3649B9-182E]
+      - bank: "Saudi British Bank"
+        nostro: NOSTRO-SAR-G07
+        pairing: BAP-SAR-G07
+        vaults: [KORE-VLT-490D21B6-AB91]
+      - bank: "Saudi National Bank"
+        nostro: NOSTRO-SAR-G08
+        pairing: BAP-SAR-G08
+        vaults: [KORE-VLT-7E8C601A-759D, KORE-VLT-DCA3DB93-85F1]
+  - currency: SCR
+    masterVault: SOV-SCR-GLOBAL-EST
+    corridorVault: CRR-SCR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "Nouvobanq"
+        nostro: NOSTRO-SCR-G01
+        pairing: BAP-SCR-G01
+        vaults: [KORE-VLT-598E5EDC-EF64]
+      - bank: "Seychelles Commercial Bank"
+        nostro: NOSTRO-SCR-G02
+        pairing: BAP-SCR-G02
+        vaults: [KORE-VLT-340B6DB1-16DA]
+  - currency: SEK
+    masterVault: SOV-SEK-GLOBAL-EST
+    corridorVault: CRR-SEK-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 4
+    banks:
+      - bank: "Handelsbanken"
+        nostro: NOSTRO-SEK-G01
+        pairing: BAP-SEK-G01
+        vaults: [KORE-VLT-057CB0F9-E764]
+      - bank: "Nordea Bank"
+        nostro: NOSTRO-SEK-G02
+        pairing: BAP-SEK-G02
+        vaults: [KORE-VLT-55AA109A-19A5]
+      - bank: "SEB"
+        nostro: NOSTRO-SEK-G03
+        pairing: BAP-SEK-G03
+        vaults: [KORE-VLT-093D13A3-32C2]
+      - bank: "Swedbank"
+        nostro: NOSTRO-SEK-G04
+        pairing: BAP-SEK-G04
+        vaults: [KORE-VLT-86214CA3-D99D]
+  - currency: SGD
+    masterVault: SOV-SGD-GLOBAL-EST
+    corridorVault: CRR-SGD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "DBS Bank"
+        nostro: NOSTRO-SGD-G01
+        pairing: BAP-SGD-G01
+        vaults: [KORE-VLT-6B8CF7E2-B943, KORE-VLT-E8211E49-4BC4]
+      - bank: "OCBC Bank"
+        nostro: NOSTRO-SGD-G02
+        pairing: BAP-SGD-G02
+        vaults: [KORE-VLT-11DE2606-1ED6, KORE-VLT-08FCD8CC-98B0]
+      - bank: "UOB"
+        nostro: NOSTRO-SGD-G03
+        pairing: BAP-SGD-G03
+        vaults: [KORE-VLT-83D88841-8093]
+  - currency: SLL
+    masterVault: SOV-SLL-GLOBAL-EST
+    corridorVault: CRR-SLL-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "First Bank Sierra Leone"
+        nostro: NOSTRO-SLL-G01
+        pairing: BAP-SLL-G01
+        vaults: [KORE-VLT-03E9F590-FFCE]
+      - bank: "Rokel Commercial Bank"
+        nostro: NOSTRO-SLL-G02
+        pairing: BAP-SLL-G02
+        vaults: [KORE-VLT-88A2C839-2DFE]
+  - currency: SZL
+    masterVault: SOV-SZL-GLOBAL-EST
+    corridorVault: CRR-SZL-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "FNB Eswatini"
+        nostro: NOSTRO-SZL-G01
+        pairing: BAP-SZL-G01
+        vaults: [KORE-VLT-93C0E572-D0E2]
+      - bank: "Standard Bank Eswatini"
+        nostro: NOSTRO-SZL-G02
+        pairing: BAP-SZL-G02
+        vaults: [KORE-VLT-4242141C-8008]
+  - currency: THB
+    masterVault: SOV-THB-GLOBAL-EST
+    corridorVault: CRR-THB-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "Bangkok Bank"
+        nostro: NOSTRO-THB-G01
+        pairing: BAP-THB-G01
+        vaults: [KORE-VLT-EFD2595B-C3CE]
+      - bank: "Bank of Ayudhya"
+        nostro: NOSTRO-THB-G02
+        pairing: BAP-THB-G02
+        vaults: [KORE-VLT-7F9FBB55-D6BA]
+      - bank: "Kasikornbank"
+        nostro: NOSTRO-THB-G03
+        pairing: BAP-THB-G03
+        vaults: [KORE-VLT-CBE465AB-32A8]
+      - bank: "Krung Thai Bank"
+        nostro: NOSTRO-THB-G04
+        pairing: BAP-THB-G04
+        vaults: [KORE-VLT-F2B91898-D4A9]
+      - bank: "Siam Commercial"
+        nostro: NOSTRO-THB-G05
+        pairing: BAP-THB-G05
+        vaults: [KORE-VLT-AE66F7AA-7A46]
+      - bank: "TMBThanachart"
+        nostro: NOSTRO-THB-G06
+        pairing: BAP-THB-G06
+        vaults: [KORE-VLT-D23E4C2C-DD52]
+  - currency: TND
+    masterVault: SOV-TND-GLOBAL-EST
+    corridorVault: CRR-TND-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "BIAT"
+        nostro: NOSTRO-TND-G01
+        pairing: BAP-TND-G01
+        vaults: [KORE-VLT-A1BB4A86-660C]
+      - bank: "Banque de Tunisie"
+        nostro: NOSTRO-TND-G02
+        pairing: BAP-TND-G02
+        vaults: [KORE-VLT-42FBFBA1-DCCC]
+  - currency: TOP
+    masterVault: SOV-TOP-GLOBAL-EST
+    corridorVault: CRR-TOP-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 1
+    banks:
+      - bank: "Bank of Tonga"
+        nostro: NOSTRO-TOP-G01
+        pairing: BAP-TOP-G01
+        vaults: [KORE-VLT-9AA0A52A-E78B]
+  - currency: TRY
+    masterVault: SOV-TRY-GLOBAL-EST
+    corridorVault: CRR-TRY-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "Akbank"
+        nostro: NOSTRO-TRY-G01
+        pairing: BAP-TRY-G01
+        vaults: [KORE-VLT-5BD5B134-AC03]
+      - bank: "Garanti BBVA"
+        nostro: NOSTRO-TRY-G02
+        pairing: BAP-TRY-G02
+        vaults: [KORE-VLT-01F4DC35-E516]
+      - bank: "Halkbank"
+        nostro: NOSTRO-TRY-G03
+        pairing: BAP-TRY-G03
+        vaults: [KORE-VLT-46F76A44-1E2F]
+      - bank: "Is Bankasi"
+        nostro: NOSTRO-TRY-G04
+        pairing: BAP-TRY-G04
+        vaults: [KORE-VLT-1A9943A5-7256]
+      - bank: "VakifBank"
+        nostro: NOSTRO-TRY-G05
+        pairing: BAP-TRY-G05
+        vaults: [KORE-VLT-5917A1AA-7818]
+      - bank: "Yapi Kredi"
+        nostro: NOSTRO-TRY-G06
+        pairing: BAP-TRY-G06
+        vaults: [KORE-VLT-A962EF97-3B14]
+  - currency: TWD
+    masterVault: SOV-TWD-GLOBAL-EST
+    corridorVault: CRR-TWD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 5
+    banks:
+      - bank: "CTBC Bank"
+        nostro: NOSTRO-TWD-G01
+        pairing: BAP-TWD-G01
+        vaults: [KORE-VLT-9CFD8CCA-116C]
+      - bank: "Cathay United Bank"
+        nostro: NOSTRO-TWD-G02
+        pairing: BAP-TWD-G02
+        vaults: [KORE-VLT-A0494F1A-CB86]
+      - bank: "E SUN Bank"
+        nostro: NOSTRO-TWD-G03
+        pairing: BAP-TWD-G03
+        vaults: [KORE-VLT-E1FD00A4-7319]
+      - bank: "First Commercial Bank"
+        nostro: NOSTRO-TWD-G04
+        pairing: BAP-TWD-G04
+        vaults: [KORE-VLT-02AC7AC2-A25C]
+      - bank: "Mega Bank"
+        nostro: NOSTRO-TWD-G05
+        pairing: BAP-TWD-G05
+        vaults: [KORE-VLT-049184B2-34C5]
+  - currency: TZS
+    masterVault: SOV-TZS-GLOBAL-EST
+    corridorVault: CRR-TZS-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "CRDB Bank Tanzania"
+        nostro: NOSTRO-TZS-G01
+        pairing: BAP-TZS-G01
+        vaults: [KORE-VLT-F55B3DA6-2D03]
+      - bank: "NBC Tanzania"
+        nostro: NOSTRO-TZS-G02
+        pairing: BAP-TZS-G02
+        vaults: [KORE-VLT-FCF46575-675E]
+      - bank: "NMB Bank Tanzania"
+        nostro: NOSTRO-TZS-G03
+        pairing: BAP-TZS-G03
+        vaults: [KORE-VLT-FF38AA6A-1F65]
+  - currency: UAH
+    masterVault: SOV-UAH-GLOBAL-EST
+    corridorVault: CRR-UAH-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Oschadbank"
+        nostro: NOSTRO-UAH-G01
+        pairing: BAP-UAH-G01
+        vaults: [KORE-VLT-36714C03-32BE]
+      - bank: "PrivatBank"
+        nostro: NOSTRO-UAH-G02
+        pairing: BAP-UAH-G02
+        vaults: [KORE-VLT-C0E93C73-B0F5]
+      - bank: "Raiffeisen Ukraine"
+        nostro: NOSTRO-UAH-G03
+        pairing: BAP-UAH-G03
+        vaults: [KORE-VLT-CE40B0C7-D686]
+  - currency: UGX
+    masterVault: SOV-UGX-GLOBAL-EST
+    corridorVault: CRR-UGX-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Centenary Bank"
+        nostro: NOSTRO-UGX-G01
+        pairing: BAP-UGX-G01
+        vaults: [KORE-VLT-8F123E23-8631]
+      - bank: "DFCU Bank"
+        nostro: NOSTRO-UGX-G02
+        pairing: BAP-UGX-G02
+        vaults: [KORE-VLT-BE338812-D554]
+      - bank: "Stanbic Bank Uganda"
+        nostro: NOSTRO-UGX-G03
+        pairing: BAP-UGX-G03
+        vaults: [KORE-VLT-5B1FBA2C-47F8]
+  - currency: USD
+    masterVault: SOV-USD-GLOBAL-EST
+    corridorVault: CRR-USD-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 23
+    banks:
+      - bank: "Banco Guayaquil"
+        nostro: NOSTRO-USD-G01
+        pairing: BAP-USD-G01
+        vaults: [KORE-VLT-7CB866F9-3619]
+      - bank: "Banco Pichincha"
+        nostro: NOSTRO-USD-G02
+        pairing: BAP-USD-G02
+        vaults: [KORE-VLT-40C2682B-10F2]
+      - bank: "Bank of America"
+        nostro: NOSTRO-USD-G03
+        pairing: BAP-USD-G03
+        vaults: [KORE-VLT-86073B6D-5729, KORE-VLT-94CE1520-F347]
+      - bank: "Bank of NY Mellon"
+        nostro: NOSTRO-USD-G04
+        pairing: BAP-USD-G04
+        vaults: [KORE-VLT-4F649E16-5E1B]
+      - bank: "Capital One"
+        nostro: NOSTRO-USD-G05
+        pairing: BAP-USD-G05
+        vaults: [KORE-VLT-457B2715-A44C]
+      - bank: "Charles Schwab"
+        nostro: NOSTRO-USD-G06
+        pairing: BAP-USD-G06
+        vaults: [KORE-VLT-631C432F-BDC7]
+      - bank: "Citibank"
+        nostro: NOSTRO-USD-G07
+        pairing: BAP-USD-G07
+        vaults: [KORE-VLT-89C6DF01-98A0, KORE-VLT-AFA96268-FBE8]
+      - bank: "Citizens Bank"
+        nostro: NOSTRO-USD-G08
+        pairing: BAP-USD-G08
+        vaults: [KORE-VLT-E0C04C9A-C21A]
+      - bank: "Fifth Third Bank"
+        nostro: NOSTRO-USD-G09
+        pairing: BAP-USD-G09
+        vaults: [KORE-VLT-21EB478C-BAE9]
+      - bank: "First Republic"
+        nostro: NOSTRO-USD-G10
+        pairing: BAP-USD-G10
+        vaults: [KORE-VLT-AB8307B0-CCB6]
+      - bank: "Goldman Sachs"
+        nostro: NOSTRO-USD-G11
+        pairing: BAP-USD-G11
+        vaults: [KORE-VLT-15886D6C-A59C, KORE-VLT-199F12EF-523A]
+      - bank: "HSBC USA"
+        nostro: NOSTRO-USD-G12
+        pairing: BAP-USD-G12
+        vaults: [KORE-VLT-11CA1DAB-EE12]
+      - bank: "JPMorgan Chase"
+        nostro: NOSTRO-USD-G13
+        pairing: BAP-USD-G13
+        vaults: [KORE-VLT-E96D9296-7FB2, KORE-VLT-E778FC14-3FDA]
+      - bank: "KeyBank"
+        nostro: NOSTRO-USD-G14
+        pairing: BAP-USD-G14
+        vaults: [KORE-VLT-9A814B32-5B18]
+      - bank: "Morgan Stanley"
+        nostro: NOSTRO-USD-G15
+        pairing: BAP-USD-G15
+        vaults: [KORE-VLT-976E6FAE-BEE9, KORE-VLT-99BBEF72-3D48]
+      - bank: "PNC Financial"
+        nostro: NOSTRO-USD-G16
+        pairing: BAP-USD-G16
+        vaults: [KORE-VLT-5C08EC78-D70E]
+      - bank: "Regions Bank"
+        nostro: NOSTRO-USD-G17
+        pairing: BAP-USD-G17
+        vaults: [KORE-VLT-BDABE74D-ED1A]
+      - bank: "SVB Financial"
+        nostro: NOSTRO-USD-G18
+        pairing: BAP-USD-G18
+        vaults: [KORE-VLT-869FC571-9E6D]
+      - bank: "State Street"
+        nostro: NOSTRO-USD-G19
+        pairing: BAP-USD-G19
+        vaults: [KORE-VLT-98DC9561-4C2B]
+      - bank: "TD Bank USA"
+        nostro: NOSTRO-USD-G20
+        pairing: BAP-USD-G20
+        vaults: [KORE-VLT-EE04AFEB-94CA]
+      - bank: "Truist Financial"
+        nostro: NOSTRO-USD-G21
+        pairing: BAP-USD-G21
+        vaults: [KORE-VLT-DF2B297A-62C1]
+      - bank: "US Bancorp"
+        nostro: NOSTRO-USD-G22
+        pairing: BAP-USD-G22
+        vaults: [KORE-VLT-258C8AEB-B2E3]
+      - bank: "Wells Fargo"
+        nostro: NOSTRO-USD-G23
+        pairing: BAP-USD-G23
+        vaults: [KORE-VLT-2020731F-90E5, KORE-VLT-8BF34A78-53A2]
+  - currency: UYU
+    masterVault: SOV-UYU-GLOBAL-EST
+    corridorVault: CRR-UYU-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 1
+    banks:
+      - bank: "Banco de la Republica Uruguay"
+        nostro: NOSTRO-UYU-G01
+        pairing: BAP-UYU-G01
+        vaults: [KORE-VLT-0C2F88D6-BD55]
+  - currency: VES
+    masterVault: SOV-VES-GLOBAL-EST
+    corridorVault: CRR-VES-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Banco de Venezuela"
+        nostro: NOSTRO-VES-G01
+        pairing: BAP-VES-G01
+        vaults: [KORE-VLT-446F57B4-F0F7]
+      - bank: "Banesco"
+        nostro: NOSTRO-VES-G02
+        pairing: BAP-VES-G02
+        vaults: [KORE-VLT-94AB82C9-FF5A]
+      - bank: "Mercantil"
+        nostro: NOSTRO-VES-G03
+        pairing: BAP-VES-G03
+        vaults: [KORE-VLT-3320FFBF-7F3B]
+  - currency: VND
+    masterVault: SOV-VND-GLOBAL-EST
+    corridorVault: CRR-VND-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 6
+    banks:
+      - bank: "ACB"
+        nostro: NOSTRO-VND-G01
+        pairing: BAP-VND-G01
+        vaults: [KORE-VLT-F737ED8E-3E6D]
+      - bank: "BIDV"
+        nostro: NOSTRO-VND-G02
+        pairing: BAP-VND-G02
+        vaults: [KORE-VLT-72216742-1AB9]
+      - bank: "MB Bank"
+        nostro: NOSTRO-VND-G03
+        pairing: BAP-VND-G03
+        vaults: [KORE-VLT-D73D2E76-2ECE]
+      - bank: "Techcombank"
+        nostro: NOSTRO-VND-G04
+        pairing: BAP-VND-G04
+        vaults: [KORE-VLT-AF3C08C5-F3F8]
+      - bank: "Vietcombank"
+        nostro: NOSTRO-VND-G05
+        pairing: BAP-VND-G05
+        vaults: [KORE-VLT-32EAF4A6-CA73]
+      - bank: "VietinBank"
+        nostro: NOSTRO-VND-G06
+        pairing: BAP-VND-G06
+        vaults: [KORE-VLT-5E629A8F-CFC9]
+  - currency: WST
+    masterVault: SOV-WST-GLOBAL-EST
+    corridorVault: CRR-WST-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 1
+    banks:
+      - bank: "ANZ Samoa"
+        nostro: NOSTRO-WST-G01
+        pairing: BAP-WST-G01
+        vaults: [KORE-VLT-AA6E3460-6BDB]
+  - currency: XOF
+    masterVault: SOV-XOF-GLOBAL-EST
+    corridorVault: CRR-XOF-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 8
+    banks:
+      - bank: "BIAO Cote Ivoire"
+        nostro: NOSTRO-XOF-G01
+        pairing: BAP-XOF-G01
+        vaults: [KORE-VLT-8944479E-D83A]
+      - bank: "BSIC"
+        nostro: NOSTRO-XOF-G02
+        pairing: BAP-XOF-G02
+        vaults: [KORE-VLT-FF044DA4-830E]
+      - bank: "Banque Atlantique"
+        nostro: NOSTRO-XOF-G03
+        pairing: BAP-XOF-G03
+        vaults: [KORE-VLT-1805725B-6971]
+      - bank: "Banque Sahelo Saharienne"
+        nostro: NOSTRO-XOF-G04
+        pairing: BAP-XOF-G04
+        vaults: [KORE-VLT-C700A5CA-2ECC]
+      - bank: "CBAO Senegal"
+        nostro: NOSTRO-XOF-G05
+        pairing: BAP-XOF-G05
+        vaults: [KORE-VLT-17FF8AFA-A614]
+      - bank: "Ecobank Togo"
+        nostro: NOSTRO-XOF-G06
+        pairing: BAP-XOF-G06
+        vaults: [KORE-VLT-85AAE262-5A34]
+      - bank: "Orabank Togo"
+        nostro: NOSTRO-XOF-G07
+        pairing: BAP-XOF-G07
+        vaults: [KORE-VLT-0A7938C4-507B]
+      - bank: "UBA Senegal"
+        nostro: NOSTRO-XOF-G08
+        pairing: BAP-XOF-G08
+        vaults: [KORE-VLT-22987E24-EAA5]
+  - currency: ZAR
+    masterVault: SOV-ZAR-GLOBAL-EST
+    corridorVault: CRR-ZAR-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 14
+    banks:
+      - bank: "ABSA Bank Limited"
+        nostro: NOSTRO-ZAR-G01
+        pairing: BAP-ZAR-G01
+        vaults: [KORE-VLT-9A416BB5-1D75, KORE-VLT-624EAE0E-1051]
+      - bank: "African Bank"
+        nostro: NOSTRO-ZAR-G02
+        pairing: BAP-ZAR-G02
+        vaults: [KORE-VLT-0AEADB6A-EC14]
+      - bank: "Bank Zero"
+        nostro: NOSTRO-ZAR-G03
+        pairing: BAP-ZAR-G03
+        vaults: [KORE-VLT-F5DE6A32-04B7]
+      - bank: "Bidvest Bank"
+        nostro: NOSTRO-ZAR-G04
+        pairing: BAP-ZAR-G04
+        vaults: [KORE-VLT-D5EE4A25-913C]
+      - bank: "Capitec Bank"
+        nostro: NOSTRO-ZAR-G05
+        pairing: BAP-ZAR-G05
+        vaults: [KORE-VLT-556F35C5-169A, KORE-VLT-CA1625EC-B0AB]
+      - bank: "Discovery Bank"
+        nostro: NOSTRO-ZAR-G06
+        pairing: BAP-ZAR-G06
+        vaults: [KORE-VLT-5A740E1D-4DB0]
+      - bank: "First National Bank"
+        nostro: NOSTRO-ZAR-G07
+        pairing: BAP-ZAR-G07
+        vaults: [KORE-VLT-CAA4EBAC-0B6E]
+      - bank: "FirstRand Bank"
+        nostro: NOSTRO-ZAR-G08
+        pairing: BAP-ZAR-G08
+        vaults: [KORE-VLT-7C00D9BB-EAA6]
+      - bank: "Grindrod Bank"
+        nostro: NOSTRO-ZAR-G09
+        pairing: BAP-ZAR-G09
+        vaults: [KORE-VLT-B651BF11-42E5]
+      - bank: "Investec Bank"
+        nostro: NOSTRO-ZAR-G10
+        pairing: BAP-ZAR-G10
+        vaults: [KORE-VLT-65FAD9B7-919B]
+      - bank: "Nedbank Limited"
+        nostro: NOSTRO-ZAR-G11
+        pairing: BAP-ZAR-G11
+        vaults: [KORE-VLT-DEA0CDEB-2173, KORE-VLT-3EB59D52-C58A]
+      - bank: "Standard Bank SA"
+        nostro: NOSTRO-ZAR-G12
+        pairing: BAP-ZAR-G12
+        vaults: [KORE-VLT-F73F0C49-3869]
+      - bank: "Standard Bank of South Africa"
+        nostro: NOSTRO-ZAR-G13
+        pairing: BAP-ZAR-G13
+        vaults: [KORE-VLT-2C6CF526-AE94]
+      - bank: "TymeBank"
+        nostro: NOSTRO-ZAR-G14
+        pairing: BAP-ZAR-G14
+        vaults: [KORE-VLT-D9D01195-0DD4]
+  - currency: ZMW
+    masterVault: SOV-ZMW-GLOBAL-EST
+    corridorVault: CRR-ZMW-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 3
+    banks:
+      - bank: "Stanbic Bank Zambia"
+        nostro: NOSTRO-ZMW-G01
+        pairing: BAP-ZMW-G01
+        vaults: [KORE-VLT-737D8BD1-D8A8]
+      - bank: "Standard Bank Zambia"
+        nostro: NOSTRO-ZMW-G02
+        pairing: BAP-ZMW-G02
+        vaults: [KORE-VLT-F357CEC3-8A2B]
+      - bank: "Zanaco"
+        nostro: NOSTRO-ZMW-G03
+        pairing: BAP-ZMW-G03
+        vaults: [KORE-VLT-EE4A23F2-7BE8]
+  - currency: ZWL
+    masterVault: SOV-ZWL-GLOBAL-EST
+    corridorVault: CRR-ZWL-GLOBAL-EST
+    masterBalance: "100000000000.00"
+    settlementAuthority: PROVISIONED_INTERNAL
+    executionState: RAIL_PROVISIONED_INTERNAL
+    bankCount: 2
+    banks:
+      - bank: "CBZ Bank Zimbabwe"
+        nostro: NOSTRO-ZWL-G01
+        pairing: BAP-ZWL-G01
+        vaults: [KORE-VLT-B163DD1E-368A]
+      - bank: "Stanbic Bank Zimbabwe"
+        nostro: NOSTRO-ZWL-G02
+        pairing: BAP-ZWL-G02
+        vaults: [KORE-VLT-465945A0-D694]

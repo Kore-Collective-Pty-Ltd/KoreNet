@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "capital-one:BAP-HIBKUS44-KORE-TREASURY-US-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "HIBKUS44",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-HIBKUS44-KORE-TREASURY-US-001",
+    "HIBKUS44"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "HIBKUS44",
+    "nodeId": "capital-one",
+    "pairingId": "BAP-HIBKUS44-KORE-TREASURY-US-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "capital-one-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "capital-one",
+      "bic": "HIBKUS44",
+      "bankName": "Capital One",
+      "jurisdiction": "US",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-HIBKUS44-KORE-TREASURY-US-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "capital-one-agent-node",
+      "namespace": "bank-hibkus44",
+      "cluster": "aks-korenet-banks-eastus",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/15"
+    },
+    {
+      "ref": "config/desired-state/cluster-eastus.banks.json",
+      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=capital-one-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "capital-one",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "418beb79-3be4-5c94-b3a2-36b4c1363b48",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "1c92d0de2eb542c648152a02f4d2ac2a296e27207c7182540be6508a7578c0a7"
+}

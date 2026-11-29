@@ -247,6 +247,7 @@ namespace KoreNet.API.Services.Settlement
             return w switch
             {
                 "today" => (DateTime.UtcNow.Date, DateTime.UtcNow),
+                "24h" => (DateTime.UtcNow.AddHours(-24), DateTime.UtcNow),
                 "yesterday" => (DateTime.UtcNow.Date.AddDays(-1), DateTime.UtcNow.Date),
                 "week" or "7d" => (DateTime.UtcNow.AddDays(-7), DateTime.UtcNow),
                 "month" or "30d" => (DateTime.UtcNow.AddDays(-30), DateTime.UtcNow),
