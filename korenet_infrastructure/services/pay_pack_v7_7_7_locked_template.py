@@ -66,11 +66,54 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 from reportlab.graphics.barcode.code128 import Code128
 import os
+import importlib.util
 
 # Asset paths for stamps and crests - OFFICIAL KORENATION BRANDING
 KORENATION_CREST_PATH = '/home/ubuntu/repos/KoreNet/assets/korenation_crest.png'
 KORENATION_SEAL_PATH = '/home/ubuntu/repos/KoreNet/assets/korenation_seal.png'
 KORE_STAMP_PATH = '/home/ubuntu/repos/KoreNet/assets/kore_collective_stamp_signed_dated.png'
+
+_CANONICAL_DISPLAY_MODULE = None
+
+
+def _canonical_display_generator():
+    """Load build_display_number from the canonical generator BY FILE PATH.
+
+    Same pattern as korenet_infrastructure/sovereign/koreid_service.py: the
+    ``symbolic`` package __init__ pulls optional deps, while the generator
+    module itself is pure stdlib. Fail-closed: raises rather than fabricating
+    an off-spec 'KORE-...' id.
+    """
+    global _CANONICAL_DISPLAY_MODULE
+    if _CANONICAL_DISPLAY_MODULE is None:
+        gen_path = (
+            Path(__file__).resolve().parents[2]
+            / "symbolic" / "core" / "koreid_display_service.py"
+        )
+        spec = importlib.util.spec_from_file_location(
+            "korenet_koreid_display_canonical", gen_path
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _CANONICAL_DISPLAY_MODULE = module
+    return _CANONICAL_DISPLAY_MODULE
+
+
+def _canonical_transaction_kore_id() -> str:
+    """Spec-compliant transaction KoreID anchored to the KoreNet lineage
+    (mirrors KoreIdDisplayFormatService.generate_kore_id_async defaults)."""
+    gen = _canonical_display_generator()
+    return gen.build_display_number(
+        current_id_type="02",   # transaction
+        parent_id_type="02",
+        parent_treasury="5",    # KoreNet Sovereign treasury family
+        parent_network="40001", # KoreChain origin network
+        currency_iso_numeric=840,  # USD platform convention
+        current_network="0a1b03e8",  # KoreChain Mainnet
+        current_treasury="5",
+        parent_monthly_seq=0,
+        current_monthly_seq=0,
+    )
 
 
 class BarcodeFlowable(Flowable):
@@ -1459,7 +1502,7 @@ def generate_final_pack_for_transaction(tx_data: Dict[str, Any], output_dir: str
 # ============================================================================
 TX_5_25M = {
     'transfer_id': 'MX-YYYYMMDD-0000',
-    'kore_id': f'KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}',
+    'kore_id': _canonical_transaction_kore_id(),
     'uetr': str(uuid.uuid4()),
     'trn': 'MX-YYYYMMDD-0000',
     'message_id': f'PACS008-YYYYMMDD-{uuid.uuid4().hex[:8].upper()}',
@@ -1504,7 +1547,7 @@ TX_5_25M = {
 # ============================================================================
 TX_80K = {
     'transfer_id': 'MX-20260126-8000',
-    'kore_id': f'KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}',
+    'kore_id': _canonical_transaction_kore_id(),
     'uetr': str(uuid.uuid4()),
     'trn': 'MX-20260126-8000',
     'message_id': f'PACS008-20260126-{uuid.uuid4().hex[:8].upper()}',

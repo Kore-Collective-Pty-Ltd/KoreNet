@@ -379,10 +379,15 @@ def record_bridge_settled(receipt: Any, request: Any) -> Optional[Dict[str, Any]
 
 
 def _relay_kore_id(result: Any) -> str:
-    return (
-        f"LOCKMINT-{int(result.origin_chain_id)}-{int(result.dest_chain_id)}"
-        f"-{str(result.action).upper()}-{int(result.key_id)}"
-    )
+    try:
+        return (
+            f"LOCKMINT-{int(result.origin_chain_id)}-{int(result.dest_chain_id)}"
+            f"-{str(result.action).upper()}-{int(result.key_id)}"
+        )
+    except (AttributeError, TypeError, ValueError):
+        # Fail-visible path must never raise: a malformed relay result still
+        # needs a correlation id for the error event.
+        return f"LOCKMINT-UNRESOLVED-{str(getattr(result, 'action', '?'))}"
 
 
 def _record_relay_settled(result: Any, event: Any) -> Dict[str, Any]:
