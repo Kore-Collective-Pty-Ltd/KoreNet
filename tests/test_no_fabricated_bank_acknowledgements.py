@@ -60,33 +60,14 @@ FABRICATION_PATTERN = re.compile(
 UNREMEDIATED = frozenset(
     {
         # compiles + performs I/O — the live risk
-        "Scripts/create_koreone_black_series_citibank_ny.py",
         "execute_5000_credit_restore_sovereign_stack.py",
-        "execute_blackstone_dual_50m_eur_sepa_hmk_atreides.py",
-        "execute_blackstone_dual_sepa_transfers_atreides_hmk.py",
-        "execute_blackstone_hmk_49m_eur_sepa.py",
-        "generate_r500m_zar_marjorie_bingham_deep_trace.py",
         # does not compile (SyntaxError / IndentationError) — has never run
-        "execute_10_banks_forced_ops.py",
-        "execute_14_banks_forced_ops.py",
         "execute_200m_usd_jpm_chase_consummate_investments_e2e.py",
-        "execute_30m_usd_wells_fargo_e2e_comprehensive.py",
-        "execute_6_deals_forced_ops.py",
-        "execute_absa_treasury_10k_zar_justin_perreira.py",
         "execute_absa_uganda_treasury_transfer_150k_usd_joel_cox.py",
         "execute_bw_maiden_r10k_fnb_omnifinal_mx_t0.py",
-        "execute_comprehensive_batch_forced_ops.py",
         "execute_hamilton_150m_kip_resync_gfo_post_transfer_completion.py",
-        "execute_hsbc_hk_bofa_35b_forced_ops.py",
-        "execute_hsbc_hk_pan_pasific_35b_e2e_t0_transfer.py",
         "execute_joel_cox_advocates_2m_usd_absa_uganda_omnifinal_mx_t0.py",
-        "execute_media_law_group_9m_usd_t0_escrow_settlement.py",
-        "execute_mt199_hsbc_hk_franchi_redirection_investec.py",
-        "execute_nbo_50m_usd_treasury_transfer_t0_override.py",
-        "execute_sa_banks_forced_ops.py",
-        "execute_sidney_phillips_25m_gbp_hsbc.py",
         "execute_uganda_kip_resync_gfo_t0_workflow.py",
-        "execute_woolworths_30752_zar_payment.py",
     }
 )
 

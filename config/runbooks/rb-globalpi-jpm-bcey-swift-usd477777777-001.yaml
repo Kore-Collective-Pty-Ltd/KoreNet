@@ -15,6 +15,9 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPI-JPM-BCEY-SWIFT-USD477777777-001"
 
 contract:
+  observeOnly: false
+  dryRunByDefault: false
+  executionIntentRequired: true
   movesMoney: true
   submitsBankInstructions: true
   mutatesBalances: true

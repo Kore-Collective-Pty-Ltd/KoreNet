@@ -1,7 +1,9 @@
 import os
 import re
+import shutil
 import stat
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -78,6 +80,13 @@ def test_rollout_step_targets_declared_workload_kind(
     kubectl = tmp_path / "kubectl"
     kubectl.write_text(FAKE_KUBECTL)
     kubectl.chmod(kubectl.stat().st_mode | stat.S_IEXEC)
+    # The fake kubectl is a python3 script; guarantee a python3 on PATH that
+    # has PyYAML by shimming to the interpreter running this test suite.
+    python3_shim = tmp_path / "python3"
+    python3_shim.write_text(
+        '#!/bin/bash\nexec "%s" "$@"\n' % sys.executable.replace(os.sep, "/")
+    )
+    python3_shim.chmod(python3_shim.stat().st_mode | stat.S_IEXEC)
     log = tmp_path / "rollout.log"
     env_file = tmp_path / "github_env"
     script = re.sub(
@@ -87,13 +96,15 @@ def test_rollout_step_targets_declared_workload_kind(
     )
     env = {
         **os.environ,
-        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
         "FAKE_MANIFEST": str(ROOT / "services" / portal / "k8s.yaml"),
         "FAKE_LOG": str(log),
         "GITHUB_ENV": str(env_file),
     }
+    bash = shutil.which("bash")
+    assert bash is not None, "POSIX bash is required to exercise the workflow step"
     subprocess.run(
-        ["bash", "-eo", "pipefail", "-c", script], cwd=ROOT, env=env, check=True
+        [bash, "-eo", "pipefail", "-c", script], cwd=ROOT, env=env, check=True
     )
 
     expected = f"{WORKLOAD_KINDS[_workload(portal)['kind']]}/{portal}"

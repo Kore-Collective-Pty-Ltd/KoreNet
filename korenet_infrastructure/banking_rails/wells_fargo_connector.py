@@ -18,6 +18,10 @@ Wells Fargo API:
 - Auth: OAuth2 client credentials
 - Channels: Treasury Management, Commercial Electronic Office (CEO)
 
+The payment endpoint and response contract are not verified. Submission
+outcomes remain unknown and require bank reconciliation; HTTP success alone
+is not evidence of acceptance.
+
 Wells Fargo:
 - BIC: WFBIUS6SXXX
 - ABA Routing: 121000248
@@ -26,8 +30,8 @@ Wells Fargo:
 
 import copy
 import hashlib
+import json
 import logging
-import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
@@ -287,13 +291,12 @@ class WellsFargoConnector(BankingRailConnector):
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:
         """
-        Initiate payment via Wells Fargo API.
+        Attempt payment submission; unverified responses require reconciliation.
 
         Endpoint: POST /payments/initiate
         Headers:
         - Authorization: Bearer {token}
-        - x-api-key: {api_key}
-        - x-idempotency-key: {idempotency_key}
+        The endpoint and response contract require bank verification.
         """
         self._ensure_token_valid()
 
@@ -316,41 +319,6 @@ class WellsFargoConnector(BankingRailConnector):
                 rail_type=selected_rail,
             )
 
-        now = datetime.now(timezone.utc)
-
-        # Generate rail-specific identifiers
-        rail_payment_id = f"WF-{selected_rail.value}-{uuid.uuid4().hex[:16].upper()}"
-        fed_ref = ""
-        imad = ""
-        omad = ""
-
-        if selected_rail == BankingRailType.FEDWIRE:
-            fed_ref = f"FED-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-            imad = f"{now.strftime('%Y%m%d')}MMQFMP{uuid.uuid4().hex[:6].upper()}"
-            omad = f"{now.strftime('%Y%m%d')}MMQFMP{uuid.uuid4().hex[:6].upper()}"
-        elif selected_rail == BankingRailType.CHIPS:
-            fed_ref = f"CHIPS-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-        elif selected_rail == BankingRailType.ACH:
-            fed_ref = f"ACH-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
-
-        confirmation_number = f"WF-CNF-{uuid.uuid4().hex[:10].upper()}"
-
-        # Determine settlement date
-        if selected_rail == BankingRailType.FEDWIRE:
-            settlement_date = now.strftime("%Y-%m-%d")
-        elif selected_rail == BankingRailType.CHIPS:
-            settlement_date = now.strftime("%Y-%m-%d")
-        elif selected_rail == BankingRailType.ACH:
-            next_day = now + timedelta(days=1)
-            while next_day.weekday() >= 5:
-                next_day += timedelta(days=1)
-            settlement_date = next_day.strftime("%Y-%m-%d")
-        else:
-            settlement_date = (now + timedelta(days=2)).strftime("%Y-%m-%d")
-
-        # Submit to the bank API BEFORE reporting dispatch. The bank's
-        # acceptance is the only thing that may produce DISPATCHED — a failed
-        # or unreachable API call fails closed, never a synthetic ack.
         api_payload = {
             "kore_id": request.kore_id,
             "uetr": request.uetr,
@@ -360,81 +328,54 @@ class WellsFargoConnector(BankingRailConnector):
             "beneficiary_account": request.beneficiary_account,
             "beneficiary_bic": request.beneficiary_bic,
             "rail": selected_rail.value,
-            "reference": fed_ref,
+            "reference": request.payment_reference,
         }
         api_result = self._http_post(
             f"{self._api_base_url}/payments/initiate",
             api_payload,
             token=self._oauth_token,
         )
-        if not api_result["ok"]:
-            logger.error(
-                "Wells Fargo payment submission failed [%s]: %s",
-                api_result["status_code"],
-                api_result["body"][:300],
-            )
-            return PaymentResponse(
-                kore_id=request.kore_id,
-                uetr=request.uetr,
-                status=PaymentStatus.FAILED,
-                rail_status="SUBMISSION_FAILED",
-                status_message=(
-                    f"Wells Fargo API error {api_result['status_code']}: "
-                    f"{api_result['body'][:200]}"
-                ),
-                error_code="RAIL_SUBMISSION_ERROR",
-                error_message=api_result["body"][:500],
-                rail_type=selected_rail,
-            )
+        # This endpoint's response contract is not verified. Even HTTP 2xx
+        # cannot establish bank acceptance; retain the idempotency claim as
+        # indeterminate until an operator reconciles the instruction.
+        timestamp = datetime.now(timezone.utc).isoformat()
+        event = {
+            "event_id": hashlib.sha256(
+                f"wells_fargo.submission_outcome_unknown:{request.uetr}".encode()
+            ).hexdigest(),
+            "eventType": "wells_fargo.submission_outcome_unknown",
+            "source": "banking-rails-wells-fargo",
+            "severity": "HIGH",
+            "correlationId": request.uetr,
+            "causationId": request.kore_id,
+            "timestamp": timestamp,
+            "timestampUtc": timestamp,
+            "httpStatus": api_result["status_code"],
+        }
+        logger.error(json.dumps(event))
+        from korenet_infrastructure.middleware.event_bus_singleton import _publish
 
-        response = PaymentResponse(
+        published = _publish("korenet-payment-errors", event)
+        if not published:
+            logger.critical(
+                json.dumps(
+                    {**event, "eventType": "wells_fargo.error_event_publish_failed"}
+                )
+            )
+        return PaymentResponse(
             kore_id=request.kore_id,
             uetr=request.uetr,
-            rail_payment_id=rail_payment_id,
-            rail_reference=fed_ref,
-            status=PaymentStatus.DISPATCHED,
-            rail_status="ACCEPTED_SETTLEMENT_IN_PROCESS",
-            status_message=f"Payment dispatched via {selected_rail.value}",
+            status=PaymentStatus.FAILED,
+            rail_status="OUTCOME_UNKNOWN",
+            status_message="Bank outcome is unknown; reconcile before retrying",
             rail_type=selected_rail,
-            settlement_date=settlement_date,
-            settlement_reference=fed_ref,
-            confirmation_number=confirmation_number,
-            bank_slip_available=True,
-            submitted_at=now.isoformat(),
-            acknowledged_at=now.isoformat(),
-            fee_amount=self._calculate_fee(selected_rail, request.amount),
-            fee_currency="USD",
-            raw_response={
-                "wf_channel": WF_CHANNELS.get(self._channel, self._channel),
-                "wf_api_base": self._api_base_url,
-                "wf_payment_type": WF_PAYMENT_TYPES.get(
-                    selected_rail.value.replace("BankingRailType.", ""), "Wire"
-                ),
-                "rail": selected_rail.value,
-                "fed_reference": fed_ref,
-                "imad": imad,
-                "omad": omad,
-                "aba_routing": WF_ABA_ROUTING,
-                "chips_uid": (
-                    WF_CHIPS_UID if selected_rail == BankingRailType.CHIPS else ""
-                ),
-                "api_endpoint": f"{self._api_base_url}/payments/initiate",
-                "http_status": api_result["status_code"],
-                "correlation_id": str(uuid.uuid4()),
-            },
+            error_code="WF_OUTCOME_UNKNOWN",
+            error_message=(
+                "Unverified Wells Fargo response; bank inquiry required"
+                + ("" if published else "; error event publication failed")
+            ),
+            raw_response={"http_status": api_result["status_code"]},
         )
-
-        self._payment_history[rail_payment_id] = response
-        logger.info(
-            "Wells Fargo payment dispatched: %s -> %s, $%.2f via %s (ref: %s)",
-            request.sender_bic,
-            request.beneficiary_bic,
-            request.amount,
-            selected_rail.value,
-            fed_ref,
-        )
-
-        return response
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """

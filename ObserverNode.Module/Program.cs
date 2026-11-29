@@ -39,6 +39,8 @@ else
     builder.Services.AddSingleton<IObservedEvidenceStore, InMemoryObservedEvidenceStore>();
 }
 
+builder.Services.AddHealthChecks()
+    .AddCheck<EvidenceStoreHealthCheck>("evidence-store");
 builder.Services.AddSingleton<ICorroborationService, CorroborationService>();
 
 // Endpoint-attestation collector: emits real observed evidence for configured
@@ -68,10 +70,16 @@ else
         "for production.");
 }
 
-app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
-app.MapGet("/readyz", () => Results.Ok(new { status = "ready" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }));
+// Liveness answers "is the process up"; readiness answers "can it serve".
+// Readiness is gated on the evidence store answering a real query — a pod
+// whose store is unreachable must drop out of rotation, not return a literal 200.
+app.MapHealthChecks("/healthz");
+app.MapHealthChecks("/readyz");
+app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => false,
+});
+app.MapHealthChecks("/health/ready");
 
 // ---- Evidence ingest ------------------------------------------------------
 // The store validates the record (required fields, hash shape) and enforces
@@ -113,3 +121,31 @@ app.MapGet("/corroboration/{subjectRef}",
         Results.Ok(await corroboration.FindCorroborationAsync(subjectRef, ct)));
 
 app.Run();
+
+
+/// <summary>
+/// Readiness probe backed by the evidence store: executes a real query so a
+/// pod whose backing store is unreachable reports unready instead of a
+/// literal 200.
+/// </summary>
+internal sealed class EvidenceStoreHealthCheck : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck
+{
+    private readonly IObservedEvidenceStore _store;
+
+    public EvidenceStoreHealthCheck(IObservedEvidenceStore store) => _store = store;
+
+    public async Task<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult> CheckHealthAsync(
+        Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext context,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await _store.QueryAsync(new ObservationQuery(), cancellationToken);
+            return Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy();
+        }
+        catch (Exception ex)
+        {
+            return Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Unhealthy(exception: ex);
+        }
+    }
+}

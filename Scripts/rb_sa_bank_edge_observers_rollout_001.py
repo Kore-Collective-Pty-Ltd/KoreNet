@@ -232,7 +232,7 @@ def acquire_aks_user_kubeconfig(destination: Path) -> Path:
             "kubelogin",
             "convert-kubeconfig",
             "--login",
-            "azurecli",
+            "workloadidentity",
             "--kubeconfig",
             str(destination),
         ],
@@ -688,6 +688,28 @@ def verify_workload(
     desired = int(deployment["spec"].get("replicas", 0))
     ready = int(deployment.get("status", {}).get("readyReplicas", 0))
     actual_image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+    # Freshly upgraded pods can flap readiness transiently after helm --wait
+    # returns; poll instead of trusting a single sample before declaring failure.
+    for _attempt in range(12):
+        if desired >= 2 and ready >= desired:
+            break
+        time.sleep(15)
+        refresh = run(
+            kubectl_arguments(
+                kubeconfig,
+                "get",
+                "deployment",
+                deployment_name,
+                "-n",
+                namespace,
+                "-o",
+                "json",
+            )
+        )
+        if refresh.returncode != 0:
+            continue
+        deployment = json.loads(refresh.stdout)
+        ready = int(deployment.get("status", {}).get("readyReplicas", 0))
     if desired < 2 or ready < desired:
         raise RuntimeError(
             f"{namespace}/{deployment_name} has desired={desired}, ready={ready}"
@@ -753,24 +775,27 @@ def verify_workload(
             )
         health_result = None
         for _attempt in range(6):
-            health_result = run(
-                kubectl_arguments(
-                    kubeconfig,
-                    "exec",
-                    probe_pod,
-                    "-n",
-                    namespace,
-                    "--",
-                    "python3",
-                    "-c",
-                    "import sys,urllib.request;"
-                    "r=urllib.request.urlopen("
-                    f"'http://localhost:8080{readiness_path}',timeout=10);"
-                    "sys.exit(0 if r.status==200 else 1)",
-                ),
-                timeout=30,
-            )
-            if health_result.returncode == 0:
+            try:
+                health_result = run(
+                    kubectl_arguments(
+                        kubeconfig,
+                        "exec",
+                        probe_pod,
+                        "-n",
+                        namespace,
+                        "--",
+                        "python3",
+                        "-c",
+                        "import sys,urllib.request;"
+                        "r=urllib.request.urlopen("
+                        f"'http://localhost:8080{readiness_path}',timeout=10);"
+                        "sys.exit(0 if r.status==200 else 1)",
+                    ),
+                    timeout=60,
+                )
+            except subprocess.TimeoutExpired:
+                health_result = None
+            if health_result is not None and health_result.returncode == 0:
                 break
             time.sleep(10)
         if health_result is None or health_result.returncode != 0:
@@ -803,26 +828,37 @@ def verify_workload(
             raise RuntimeError(
                 f"{namespace}: no running gateway pod available for readiness probe"
             )
+        # Retry inside a single exec session: per-attempt kubectl exec setup on
+        # this cluster is slow enough to consume the entire probe budget by
+        # itself, so one in-pod loop is materially more reliable.
+        probe_url = f"http://{service_name}:{service_port}{readiness_path}"
+        inpod_loop = (
+            "i=0; "
+            "while [ $i -lt 40 ]; do "
+            f"wget -q -O /dev/null --timeout=8 '{probe_url}' && exit 0; "
+            "i=$((i+1)); sleep 5; "
+            "done; exit 1"
+        )
         health_result = None
-        for _attempt in range(6):
-            health_result = run(
-                kubectl_arguments(
-                    kubeconfig,
-                    "exec",
-                    gateway_pod,
-                    "-n",
-                    namespace,
-                    "--",
-                    "wget",
-                    "-q",
-                    "-O",
-                    "/dev/null",
-                    "--timeout=10",
-                    f"http://{service_name}:{service_port}{readiness_path}",
-                ),
-                timeout=30,
-            )
-            if health_result.returncode == 0:
+        for _attempt in range(3):
+            try:
+                health_result = run(
+                    kubectl_arguments(
+                        kubeconfig,
+                        "exec",
+                        gateway_pod,
+                        "-n",
+                        namespace,
+                        "--",
+                        "sh",
+                        "-c",
+                        inpod_loop,
+                    ),
+                    timeout=280,
+                )
+            except subprocess.TimeoutExpired:
+                health_result = None
+            if health_result is not None and health_result.returncode == 0:
                 break
             time.sleep(10)
         if health_result is None or health_result.returncode != 0:

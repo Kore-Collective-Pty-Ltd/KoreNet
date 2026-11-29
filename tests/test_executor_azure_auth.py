@@ -64,6 +64,7 @@ def test_pod_signs_cli_in_once_with_federated_token(monkeypatch, fresh_state):
     assert command[command.index("--username") + 1] == "client"
     assert (
         MODULE.os.environ["AZURE_CONFIG_DIR"]
+        .replace("\\", "/")
         .rsplit("/", 1)[-1]
         .startswith("korenet-az-")
     )
