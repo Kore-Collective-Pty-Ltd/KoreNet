@@ -24,6 +24,10 @@ public sealed class TeamsRelease777InvokeHandler(IConfiguration configuration, I
         "korenet.777.status",
         "korenet.777.bootstrap",
         "korenet.777.auto_go_live",
+        "korenet.sas.evidencepac.evaluate",
+        "korenet.sas.evidencepac.go_live",
+        "korenet.sas.transaction.execute",
+        "korenet.sas.transaction.receipt",
         "korenet.sovereign.bank.install",
         "korenet.sovereign.bank.go_live"
     };
