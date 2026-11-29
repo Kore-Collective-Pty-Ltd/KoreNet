@@ -1,0 +1,65 @@
+# Bank of Japan — receiving details for ALLOC-212 / ALLOC-213
+# USD 100,000,000,000,000 each (CSRB register amendment v1.27), 2 x 100T
+# sovereign perpetual grant central-bank master-vault allocation.
+#
+# Owner directive 2026-11-28: seed vault at Bank of Japan, pair and disburse
+# the allocation tranches via sovereign rail/node-desk crossing at BOJ. The
+# owner resolved the requested SUYNCCS bank member node to Bank of Japan.
+version: "1.0.0"
+status: ACTIVE
+mode: FAIL_CLOSED
+
+beneficiary:
+  beneficiaryId: BOJ-CENTRAL-BANK-001
+  legalName: Bank of Japan
+  jurisdiction: JP
+  corridorBank: Bank of Japan
+  corridorBic: BOJPJPJT
+  bankNodeId: boj
+  trustStatus: CENTRAL_BANK_MEMBER
+  screeningStatus: USETTL_ADMITTED
+
+provenance:
+  source: owner directive 2026-11-28 (chat instruction)
+  receivedUtc: "2026-11-28"
+  verificationStatus: OWNER-DECLARED
+  independentlyVerified: false
+  suynccsResolution: Bank of Japan / BOJPJPJT / boj
+
+accounts:
+  - key: boj-usd-master-vault
+    bank: Bank of Japan
+    accountType: central bank master vault USD account
+    accountHolder: Bank of Japan
+    swift: BOJPJPJT
+    currency: USD
+    accountNumber: BOJ-SETTLEMENT-USD
+    bankNodeId: boj
+
+entitlements:
+  - ref: ALLOC-212
+    kind: sovereign-perpetual-grant-leg-1-of-2
+    amount: "100000000000000"
+    currency: USD
+    source: CSRB
+    purpose: sovereign perpetual grant - central bank master vault allocation
+    status: "NOT_EVIDENCED — allocation declared in sealed register amendment v1.27; disbursement evidence recorded separately"
+    receivingVault: CSRB-USD-BOJ-ALLOC-212
+    pairedWallet: BOJPJPJT-PAIRED-ALLOC-212
+  - ref: ALLOC-213
+    kind: sovereign-perpetual-grant-leg-2-of-2
+    amount: "100000000000000"
+    currency: USD
+    source: CSRB
+    purpose: sovereign perpetual grant - central bank master vault allocation
+    status: "NOT_EVIDENCED — allocation declared in sealed register amendment v1.27; disbursement evidence recorded separately"
+    receivingVault: CSRB-USD-BOJ-ALLOC-213
+    pairedWallet: BOJPJPJT-PAIRED-ALLOC-213
+
+guardrails:
+  fundsAvailable: false
+  liveExecutionBlockedUntil:
+    - governed runbook/crossing evidence exists
+    - bank-side credit confirmation exists before spendability is claimed
+  moneyCreationEnabled: false
+  defaultDryRun: false

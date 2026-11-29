@@ -1,0 +1,93 @@
+# Q.U.E.S.T. Hyperledger Quantum v3 — design specification (machine-readable).
+# Validated by services/quest-console/quest_spec.py. Spec: docs/architecture/quest-hyperledger-quantum-v3.md
+#
+# Every external fact (insurance, TVL, partner deployments) is a `claim` with a
+# verification block. A claim is VERIFIED only with an evidence reference (signed
+# contract, policy schedule, bank-issued onboarding letter). `status` may move past
+# PROPOSED only when every claim it depends on is VERIFIED.
+system:
+  name: Q.U.E.S.T. Hyperledger Quantum
+  version: 3.0.0
+  developed_by: [Livinci Codex Labs, General Benjii, KoreChain DAO]
+  status: PROPOSED   # requested: GLOBAL_PRODUCTION_ACTIVE (blocked until claims verified)
+
+liquidity_architecture:
+  smart_contract_pools:
+    crypto: [BTC, ETH, USDT, CBDC, KORE]
+    fiat: [USD, EUR, CNY, JPY, ALL_ISO]
+    commodities: [GOLD_RESERVES, SILVER, OIL]
+    bonds: [SURETY_BONDS, PROMISSORY_NOTES]
+    depth:
+      claimed: $1.2T_TVL
+      verification: {status: UNVERIFIED, evidence_ref: null}
+  payment_rails:
+    traditional:
+      - {name: SWIFT, connection: NOT_CONNECTED}
+      - {name: FEDWIRE, connection: NOT_CONNECTED}
+      - {name: SEPA, connection: NOT_CONNECTED}
+      - {name: UPI, connection: NOT_CONNECTED}
+    digital:
+      - {name: WISE, connection: NOT_CONNECTED}
+      - {name: STRIPE, connection: NOT_CONNECTED}
+      - {name: PAYPAL, connection: NOT_CONNECTED}
+      - {name: ALIPAY, connection: NOT_CONNECTED}
+    blockchain:
+      - {name: KorePayX, connection: INTERNAL}
+      - {name: KoreVault, connection: INTERNAL}
+      - {name: KoreNow, connection: INTERNAL}
+
+insurance:
+  provider: Lloyd's of London
+  policy: QUEST-GLOBAL-INSURANCE-2024
+  verification: {status: UNVERIFIED, evidence_ref: null}
+  coverage:
+    transaction_failure: {limit_usd: 50000000000, basis: AGGREGATE}
+    cyber_risk: {limit_usd: 20000000000, basis: COVER}
+    custodial_breach: {limit_usd: 10000000000, basis: PER_EVENT}
+    regulatory_dispute: {limit_usd: 5000000000, basis: BACKING}
+  claims:
+    automated_payout: INSTANT_AI_REVIEW
+    arbitration: KoreDAO_DISPUTE_RESOLUTION
+
+kore_integration:
+  wallets: [KoreSafe, KoreVault]
+  settlement: [KoreNow, KorePayX]
+  banking: [KoreBank, KoreBonds]
+  identity: [KoreID]
+  governance: [KoreDAO_Society]
+  forex: [KoreFX]
+  infrastructure: [KoreSat]
+
+compliance:
+  pre_trade: [KoreID_5.0, FATF_SCREEN, OFAC_CHECK]
+  post_trade: [AUTOMATED_TAX_FILING, TRAVEL_RULE_ENGINE]
+  reporting: [FINCEN, EU_AMLD6, APAC_CTF]
+
+smart_contracts:
+  type: Quantum-Resistant
+  features: [AUTO_SETTLEMENT, MULTISIG_ESCROW, GOLD_BACKED_REDEMPTION, CROSS_BORDER_COMPLIANCE]
+  security: ZK-SNARKS_PROOF
+
+dashboard:
+  features: [REAL_TIME_LIQUIDITY_MAP, INSURANCE_COVERAGE_TRACKER, MULTI_ASSET_CONVERTER, SETTLEMENT_SLIP_GENERATOR]
+  access: [WEB, MOBILE, API, BANK_INTEGRATION]
+
+deployment:
+  phase: DESIGN   # requested: GLOBAL_SCALE
+  counterparties:
+    - {name: BINANCE, kind: exchange, verification: {status: UNVERIFIED, evidence_ref: null}}
+    - {name: COINBASE, kind: exchange, verification: {status: UNVERIFIED, evidence_ref: null}}
+    - {name: KRAKEN, kind: exchange, verification: {status: UNVERIFIED, evidence_ref: null}}
+    - {name: JPMORGAN, kind: bank, verification: {status: UNVERIFIED, evidence_ref: null}}
+    - {name: HSBC, kind: bank, verification: {status: UNVERIFIED, evidence_ref: null}}
+    - {name: GOLDMAN_SACHS, kind: bank, verification: {status: UNVERIFIED, evidence_ref: null}}
+    - {name: US_FED, kind: sovereign, verification: {status: UNVERIFIED, evidence_ref: null}}
+    - {name: ECB, kind: sovereign, verification: {status: UNVERIFIED, evidence_ref: null}}
+    - {name: PBOC, kind: sovereign, verification: {status: UNVERIFIED, evidence_ref: null}}
+
+# Indicative display-only rates for the converter. Empty by default: no rate source
+# is wired. Populate only from a named source; the converter labels output INDICATIVE.
+fx_reference_rates:
+  source: null
+  as_of: null
+  rates_to_usd: {}

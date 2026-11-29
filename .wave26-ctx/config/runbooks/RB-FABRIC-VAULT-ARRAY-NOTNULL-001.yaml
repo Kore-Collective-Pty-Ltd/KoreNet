@@ -1,0 +1,145 @@
+# Restore NOT NULL + DEFAULT on the Vaults text[] columns.
+# Schema-repair only. Reads no secrets, moves no value, creates no balances.
+#
+# Context: VaultRecord maps AuthorizedSigners/PairedWallets/IssuedCards/IntegrationTags
+# as non-nullable string[]. Migration 20251205041500_FixVaultArrayColumnTypes set
+# DEFAULT + NOT NULL to match; 20251206220352_AddAuditVisibilityRepairs then recreated
+# the table with nullable: true and dropped both. EF materialisation now throws
+# "Column 'IssuedCards' is null." on any NULL row, so GET /api/v1/vaults returns 500
+# for EVERY vault, not just the offending row.
+#
+# Measured on korenet_fabric 2026-09-14: 821 vault rows; IssuedCards 1 NULL,
+# PairedWallets 1 NULL, AuthorizedSigners 0, IntegrationTags 0. Two rows were
+# disabling the listing for all 821.
+#
+# This runbook carries DML (4 guarded UPDATEs), which is why it is NOT eligible for
+# the bulk applier in _apply_pending_migrations.py - that path deliberately defers
+# every row-writing migration. Execution is explicit and gated.
+
+runbookId: RB-FABRIC-VAULT-ARRAY-NOTNULL-001
+title: Restore Vaults Array Column NOT NULL and DEFAULT
+version: "1.1.0"
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FABRIC-VAULT-ARRAY-NOTNULL-001"
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
+
+purpose: >-
+  Repair the Vaults schema so the non-nullable string[] mapping in VaultRecord is
+  satisfied: backfill NULL array columns to an empty array, restore the empty-array
+  DEFAULT, then restore NOT NULL. Restores GET /api/v1/vaults, which currently returns
+  500 for every vault because a single NULL row fails EF materialisation.
+
+safetyBoundary:
+  scope: INFRASTRUCTURE_SCHEMA_REPAIR_ONLY
+  movesMoney: false
+  setsCustomerVisible: false
+  touchedTables:
+    - Vaults                      # 4 array columns only
+    - __EFMigrationsHistory       # single history row
+  forbidden:
+    - any change to vault balance, currency, owner, custodian, or status columns
+    - creation, deletion, funding, pairing, or reservation of any vault
+    - payment, settlement, ledger, nostro, or treasury mutation
+    - secret reads, writes, logging, or inline credentials
+  guard: >-
+    The script writes ONLY the four text[] columns and only WHERE the value IS NULL.
+    No balance-bearing column is referenced. Verification runs inside the same
+    transaction and rolls back unless every column is both NULL-free and NOT NULL.
+
+gates:
+  pnrPreflight: required
+  rs256ApprovalEnvelope: required
+  singleUseNonce: required
+  executionIntent: required
+  exactConfirmationPhrase: required
+  dryRunFirst: required
+
+parameters:
+  database: { required: true, exact: korenet_fabric }
+  table: { required: true, exact: Vaults }
+  columns:
+    required: true
+    exact:
+      - AuthorizedSigners
+      - PairedWallets
+      - IssuedCards
+      - IntegrationTags
+  migrationId: { required: true, exact: 20260914000001_RestoreVaultArrayNotNull }
+  expectedRowCount: { required: true, exact: 821 }
+  expectedBackfill:
+    required: true
+    exact:
+      IssuedCards: 1
+      PairedWallets: 1
+      AuthorizedSigners: 0
+      IntegrationTags: 0
+
+phases:
+  - name: preflight
+    description: Confirm the defect is still present and the blast radius is unchanged.
+    script: Scripts/rb_restore_vault_array_notnull.py
+    args: ["--correlation-id", "{{correlationId}}"]
+    expect:
+      result: DRY_RUN
+      vaultRowCount: 821
+    abortIf:
+      - vaultRowCount differs from expectedRowCount by more than 5%
+      - any column reports a NULL count higher than expectedBackfill
+      - alreadyApplied is true and no NULLs remain (nothing to do - stop, do not execute)
+
+  - name: apply
+    description: Backfill NULLs, restore DEFAULT, restore NOT NULL, record migration history.
+    requiresConfirmation: true
+    script: Scripts/rb_restore_vault_array_notnull.py
+    args: ["--execute", "--correlation-id", "{{correlationId}}"]
+    expect:
+      result: APPLIED
+
+verification:
+  - name: no-nulls-remain
+    check: every column in parameters.columns reports nullCount 0
+  - name: columns-not-null
+    check: information_schema reports is_nullable=NO for all four columns
+  - name: migration-recorded
+    check: __EFMigrationsHistory contains 20260914000001_RestoreVaultArrayNotNull
+  - name: endpoint-restored
+    check: GET https://api.korenet.cloud/api/v1/vaults no longer returns 500
+  - name: row-count-unchanged
+    check: Vaults row count equals the preflight value
+
+rollback:
+  automatic: false
+  note: >-
+    The apply phase is transactional and self-verifying - it rolls back in-process
+    unless every column ends NULL-free and NOT NULL, so a failed run leaves the
+    schema untouched. To reverse a SUCCESSFUL apply, drop the constraint and default
+    (the Down() of migration 20260914000001_RestoreVaultArrayNotNull) and delete the
+    history row. The backfilled values are not separately reversible: an empty array
+    is indistinguishable from the NULL it replaced, which is why preflight records
+    the exact affected row counts as evidence.
+  reverseSql: |
+    ALTER TABLE "Vaults" ALTER COLUMN "AuthorizedSigners" DROP NOT NULL;
+    ALTER TABLE "Vaults" ALTER COLUMN "PairedWallets"     DROP NOT NULL;
+    ALTER TABLE "Vaults" ALTER COLUMN "IssuedCards"       DROP NOT NULL;
+    ALTER TABLE "Vaults" ALTER COLUMN "IntegrationTags"   DROP NOT NULL;
+    ALTER TABLE "Vaults" ALTER COLUMN "AuthorizedSigners" DROP DEFAULT;
+    ALTER TABLE "Vaults" ALTER COLUMN "PairedWallets"     DROP DEFAULT;
+    ALTER TABLE "Vaults" ALTER COLUMN "IssuedCards"       DROP DEFAULT;
+    ALTER TABLE "Vaults" ALTER COLUMN "IntegrationTags"   DROP DEFAULT;
+    DELETE FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20260914000001_RestoreVaultArrayNotNull';
+
+evidence:
+  emit:
+    - preflight report JSON (row count, per-column NULL counts, nullability)
+    - apply report JSON (before/after nullability, migration recorded)
+  correlationIdRequired: true
+  topic: korenet-infrastructure-errors   # on failure only
+
+escalation:
+  onFailure: >-
+    The transaction rolls back, so the schema is unchanged and GET /api/v1/vaults stays
+    500 - the pre-existing state, not a new outage. Publish the failure to
+    korenet-infrastructure-errors with the correlationId and stop. Do not retry with a
+    widened scope.

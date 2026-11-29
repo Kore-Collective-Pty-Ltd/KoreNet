@@ -45,7 +45,9 @@ def test_poll_gl_posted_uses_lick_signed_post(monkeypatch):
 
     monkeypatch.setattr(runbook, "_req", fake_req)
     monkeypatch.setattr(runbook.time, "sleep", lambda *_a, **_k: None)
-    result = runbook.poll_gl_posted("https://api.korenet.cloud", {}, uetr="test-uetr", attempts=1)
+    result = runbook.poll_gl_posted(
+        "https://api.korenet.cloud", {}, uetr="test-uetr", attempts=1
+    )
     assert result["verified"] is True
     assert calls == [True]
 
@@ -61,9 +63,21 @@ def test_fnb_iso20022_uses_lick_and_jwt_headers(monkeypatch):
 
     def fake_headers(correlation_id, token, *, allow_override=False):
         assert token == "jwt-for-iso"
-        return {"Authorization": "Bearer jwt-for-iso", "X-Correlation-Id": correlation_id}
+        return {
+            "Authorization": "Bearer jwt-for-iso",
+            "X-Correlation-Id": correlation_id,
+        }
 
-    def fake_req(api_base, method, path, headers, body, use_lick=False):
+    def fake_req(
+        api_base,
+        method,
+        path,
+        headers,
+        body,
+        use_lick=False,
+        payment_id=None,
+        instruction=None,
+    ):
         calls.append((use_lick, path))
         if path.endswith("/pacs008/generate"):
             return {
@@ -97,13 +111,25 @@ def test_fnb_iso20022_uses_lick_and_jwt_headers(monkeypatch):
 def test_record_settlement_and_post_gl_calls_execute_then_post(monkeypatch):
     paths: list[str] = []
 
-    def fake_req(api_base, method, path, headers, body, use_lick=False):
+    def fake_req(
+        api_base,
+        method,
+        path,
+        headers,
+        body,
+        use_lick=False,
+        payment_id=None,
+        instruction=None,
+    ):
         paths.append(path)
         if path.endswith("/settlement/execute"):
             return {
                 "ok": True,
                 "status_code": 200,
-                "body": {"success": True, "data": {"settlementId": "019e6409-f0dc-7f1e-9f1f-0dda36f15c7f"}},
+                "body": {
+                    "success": True,
+                    "data": {"settlementId": "019e6409-f0dc-7f1e-9f1f-0dda36f15c7f"},
+                },
             }
         if path.endswith("/transfers/post"):
             return {"ok": True, "status_code": 200, "body": {"glPosted": True}}
