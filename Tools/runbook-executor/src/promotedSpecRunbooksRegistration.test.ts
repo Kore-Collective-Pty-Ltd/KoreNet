@@ -308,7 +308,34 @@ describe('promoted spec runbooks — real executors, no PENDING shadow', () => {
       expect(block).toContain('directExecutionSupported: false');
     }
     const pendingIds = pendingBlock.match(/RB-[A-Z0-9-]+/g) ?? [];
-    expect([...new Set(pendingIds)]).toEqual(['RB-UNIFIED-ORCH-LIVE-ENABLE-001', 'RB-DC10-AUTHORITY-CUTOVER-001']);
+    expect([...new Set(pendingIds)].sort()).toEqual([
+      'RB-DC10-AUTHORITY-CUTOVER-001',
+      'RB-UNIFIED-ORCH-LIVE-ENABLE-001',
+    ]);
+    // Shadow-only registration must not reintroduce a live execution binding.
+    const unifiedId = 'RB-UNIFIED-ORCH-LIVE-ENABLE-001';
+    expect(registry).not.toContain(`'${unifiedId}':`);
+    expect(index).not.toContain('dispatchUnifiedOrchLiveEnableRunbook');
+    const pendingRegistration = index.slice(
+      index.indexOf('const PENDING_SPEC_RUNBOOKS'),
+      index.indexOf('const PIPELINE_PROJECT_INDEX_RUNBOOKS'),
+    );
+    for (const field of [
+      'disabledForExecution: true',
+      'executable: false',
+      'directExecutionSupported: false',
+      'eligibleOnlyAfterArming: true',
+      'executionIntentRequired: true',
+    ]) {
+      expect(pendingRegistration).toContain(field);
+    }
+    const unifiedSpec = parse(readFileSync(resolve(ROOT, 'docs/runbooks', `${unifiedId}.yaml`), 'utf8'));
+    expect(unifiedSpec.spec).toMatchObject({
+      mode: 'shadowMode',
+      armed: false,
+      executeMode: false,
+      phase23Executable: false,
+    });
     const cutover = parse(readFileSync(resolve(ROOT, 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'), 'utf8'));
     expect(cutover.registration).toMatchObject({
       executable: false,

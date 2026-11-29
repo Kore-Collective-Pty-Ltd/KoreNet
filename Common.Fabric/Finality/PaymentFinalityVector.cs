@@ -43,19 +43,33 @@ public static class PaymentFinalityPolicy
     public const string LiquidityAvailability = "liquidityAvailability";
     public const string BeneficiaryCredit = "beneficiaryCredit";
     private const string Verified = "VERIFIED";
+    private static readonly string[] RequiredDimensions =
+    {
+        "instructionValidity", "instructionAcceptance", "bankProcessing",
+        "interbankSettlement", BeneficiaryCredit, "ledgerReconciliation",
+        LiquidityAvailability, "evidenceAuthenticity", "complianceAuthorization",
+        "finalityAssessment"
+    };
 
     public static bool IsFinal(PaymentFinalityVector? v) =>
         v is not null && v.SchemaVersion == SchemaVersion && v.Final && v.FinalityState == "FINAL"
-        && v.Dimensions.Count > 0 && v.Dimensions.Values.All(d => d.Status == Verified);
+        && v.ConvergenceState == "DELIVERY_FINAL" && v.Dimensions is not null
+        && RequiredDimensions.All(d => IsVerified(v, d))
+        && v.Dimensions.Values.All(d => d is not null && d.Status == Verified && d.VerificationOutcome == "PASS");
 
     public static bool IsVerified(PaymentFinalityVector? v, string dimension) =>
-        v is not null && v.SchemaVersion == SchemaVersion
-        && v.Dimensions.TryGetValue(dimension, out var d) && d.Status == Verified;
+        v is not null && v.SchemaVersion == SchemaVersion && v.Dimensions is not null
+        && v.Dimensions.TryGetValue(dimension, out var d) && d is not null
+        && d.Status == Verified && d.VerificationOutcome == "PASS"
+        && d.OutstandingConditions is { Count: 0 }
+        && (dimension != "evidenceAuthenticity" || d.EvidenceReferences is { Count: > 0 });
 
-    /// <summary>Liquidity may be treated as spendable only when credit and availability are both evidenced.</summary>
+    /// <summary>Spendability requires credit, availability, authenticated provenance and authorization.</summary>
     public static bool IsLiquiditySpendable(PaymentFinalityVector? v) =>
         IsVerified(v, BeneficiaryCredit) && IsVerified(v, LiquidityAvailability)
-        && v!.FinalityState is not ("DISPUTED" or "REFUTED");
+        && IsVerified(v, "evidenceAuthenticity") && IsVerified(v, "complianceAuthorization")
+        && v!.FinalityState is ("FINAL" or "NOT_FINAL")
+        && v.Dimensions.Values.All(d => d is not null && d.Status is not ("DISPUTED" or "REFUTED" or "RESTRICTED"));
 
     public static IReadOnlyList<string> OutstandingConditions(PaymentFinalityVector? v, string dimension) =>
         v is not null && v.Dimensions.TryGetValue(dimension, out var d)
@@ -86,8 +100,9 @@ public sealed class PaymentFinalityVectorClient(HttpClient http, ILogger<Payment
             if (!resp.IsSuccessStatusCode)
                 return PaymentFinalityLookup.Failed($"PCF returned {(int)resp.StatusCode}");
             var vector = await resp.Content.ReadFromJsonAsync<PaymentFinalityVector>(cancellationToken);
-            if (vector is null || vector.SchemaVersion != PaymentFinalityPolicy.SchemaVersion || vector.Dimensions is null)
-                return PaymentFinalityLookup.Failed("unrecognised finality vector schema");
+            if (vector is null || vector.SchemaVersion != PaymentFinalityPolicy.SchemaVersion || vector.Dimensions is null
+                || !string.Equals(vector.PaymentId, paymentId, StringComparison.Ordinal))
+                return PaymentFinalityLookup.Failed("unrecognised schema or mismatched payment identity");
             return new PaymentFinalityLookup(vector, null);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or NotSupportedException)
