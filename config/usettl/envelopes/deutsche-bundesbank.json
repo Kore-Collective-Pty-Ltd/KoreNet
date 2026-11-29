@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "deutsche-bundesbank:BAP-MARKDEFF-KORE-CENTRAL-DE-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "MARKDEFF",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-MARKDEFF-KORE-CENTRAL-DE-001",
+    "MARKDEFF"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "MARKDEFF",
+    "nodeId": "deutsche-bundesbank",
+    "pairingId": "BAP-MARKDEFF-KORE-CENTRAL-DE-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "deutsche-bundesbank-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "deutsche-bundesbank",
+      "bic": "MARKDEFF",
+      "bankName": "Deutsche Bundesbank",
+      "jurisdiction": "DE",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-MARKDEFF-KORE-CENTRAL-DE-001",
+      "routes": [
+        "SWIFT",
+        "SEPA",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "deutsche-bundesbank-agent-node",
+      "namespace": "bank-markdeff",
+      "cluster": "aks-korenet-banks-westeurope",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/26"
+    },
+    {
+      "ref": "config/desired-state/cluster-westeurope.banks.json",
+      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=deutsche-bundesbank-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "deutsche-bundesbank",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "6fe6820f-e336-5388-a20d-5085c43e09ab",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "5cfd6e8ab111c4c93cea5f626e01cad86c5a885450ba0ed76c28b786db9fc868"
+}
