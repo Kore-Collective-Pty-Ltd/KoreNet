@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "grindrod:BAP-GRIDZAJJ-KORE-ZA-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "GRIDZAJJ",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-GRIDZAJJ-KORE-ZA-001",
+    "GRIDZAJJ"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "GRIDZAJJ",
+    "nodeId": "grindrod",
+    "pairingId": "BAP-GRIDZAJJ-KORE-ZA-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "grindrod-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "grindrod",
+      "bic": "GRIDZAJJ",
+      "bankName": "Grindrod",
+      "jurisdiction": "ZA",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-GRIDZAJJ-KORE-ZA-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "grindrod-agent-node",
+      "namespace": "bank-gridzajj",
+      "cluster": "aks-korenet-banks-southafricanorth",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/36"
+    },
+    {
+      "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
+      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=grindrod-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "grindrod",
+    "topic": null,
+    "publishState": "NOT_PUBLISHED",
+    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+  },
+  "eventId": "a1d3f1d0-7e00-52c7-9507-ecdc92bdfdb1",
+  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "40ad77b5cc4a25ad5aaab61568eb9ea1bdb6b95045bd4dce468496017c6ac331"
+}

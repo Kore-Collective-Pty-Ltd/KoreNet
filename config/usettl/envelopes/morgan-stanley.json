@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "morgan-stanley:BAP-MSNYUS33-KORE-TREASURY-US-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "MSNYUS33",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-MSNYUS33-KORE-TREASURY-US-001",
+    "MSNYUS33"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "MSNYUS33",
+    "nodeId": "morgan-stanley",
+    "pairingId": "BAP-MSNYUS33-KORE-TREASURY-US-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "morgan-stanley-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "morgan-stanley",
+      "bic": "MSNYUS33",
+      "bankName": "Morgan Stanley",
+      "jurisdiction": "US",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-MSNYUS33-KORE-TREASURY-US-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "morgan-stanley-agent-node",
+      "namespace": "bank-msnyus33",
+      "cluster": "aks-korenet-banks-eastus",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/51"
+    },
+    {
+      "ref": "config/desired-state/cluster-eastus.banks.json",
+      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=morgan-stanley-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "morgan-stanley",
+    "topic": null,
+    "publishState": "NOT_PUBLISHED",
+    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+  },
+  "eventId": "f85e1f48-e5a0-568a-b074-00fc5415d983",
+  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "292e52bc099a43c2e3e0064597d99f077aceb1b5199a4e68af2da7ea5a2068d2"
+}
