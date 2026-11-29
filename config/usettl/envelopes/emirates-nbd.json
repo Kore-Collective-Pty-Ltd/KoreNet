@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "emirates-nbd",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "0e931d4f-a01b-5c0a-ade7-9b5609d18aee",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "470389db-aab2-55d3-9cf7-95ac4d1598f1",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "d587ae9e8f776b8f940ed29bcae697468586bd390ea784241bbc6922b2cded5d"
+  "idempotencyKey": "734c39fea646dc042de19dd27929076bfd73bf117738fd3700dbc92372e12faf"
 }

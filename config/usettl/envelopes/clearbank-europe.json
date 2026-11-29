@@ -86,13 +86,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "clearbank-europe",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4927effc-0a4b-5663-bb26-d9a2b5ac3fdc",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "1a1e71c8-a3c5-5fed-8180-326ca300ee7b",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "7d797970659cf5230a9a1ed87410cdeaeb5139b1d9bae6f8672c8beae2347ce3"
+  "idempotencyKey": "3b1f8e7d1ef7f6b4962ae4f950b150eabaad187b7430ed64385626308e4ccfcf"
 }

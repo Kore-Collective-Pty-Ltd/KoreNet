@@ -95,13 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bank-of-ceylon-london",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "d05f854e-9900-5309-a0fe-92db5a3a0323",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "4dbfc832-f09f-53d3-98c9-85be46237631",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "cbb995467db70e29c1504f801284a2aeaa46217ecbdcfbdae1e90847900ccfe1"
+  "idempotencyKey": "8bf42031ccc2795d5131d186229105538c4070584397a3d869e451b02227f6fe"
 }

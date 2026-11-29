@@ -8,7 +8,7 @@ description: >-
   publicly trusted identity. Preserve the existing attestation key. Issuance
   does not activate trust or authorize signatures, payments, or runbooks.
 dispatcher: Tools/runbook-executor/src/benjiiSigningCertificateRunbook.ts
-defaultDryRun: false
+defaultDryRun: true
 amendedBy: owner-directive-2026-11-22
 executablePosture: live-production
 liveRegistrationVerified: false

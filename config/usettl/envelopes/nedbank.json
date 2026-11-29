@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "nedbank",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "ffe250c4-5f29-5801-aaa1-ae5bf1a183c9",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "84877c7c-9b3c-5235-9c6a-a64e1fc56733",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "8a5ef60db542b5beaa6aae58c2d67f0a42fd4d5865c3e58c46ad02f508204e92"
+  "idempotencyKey": "66f6c877fa8fac9f450c5b5db0643eead1760ce35f52d245d2e6705b0c306993"
 }
