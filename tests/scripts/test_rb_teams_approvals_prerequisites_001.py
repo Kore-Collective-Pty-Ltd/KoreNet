@@ -47,7 +47,7 @@ def test_prerequisite_spec_is_inert_unregistered_and_unbound() -> None:
     assert spec["executable"] is False
     assert spec["disabledForExecutionByDefault"] is True
     assert spec["proposeOnly"] is True
-    assert spec["dryRunDefault"] is True
+    assert spec["dryRunDefault"] is False
     assert spec["movesMoney"] is False
     assert spec["implementation"] == {
         "executionPath": "none",
