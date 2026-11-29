@@ -67,6 +67,9 @@ public sealed class KrptValidationRuntimeTests
         public bool Fail { get; set; }
         public Func<CancellationToken, Task>? OnPublish { get; set; }
         public List<(string Topic, string Payload)> Events { get; } = [];
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();
