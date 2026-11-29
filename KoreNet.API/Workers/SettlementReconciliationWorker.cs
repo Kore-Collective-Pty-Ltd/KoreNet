@@ -6,6 +6,7 @@ using Common.Fabric.Audit;
 using Common.Fabric.SettlementTruth;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using Fabric.Data.Gates;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -113,6 +114,11 @@ public sealed class SettlementReconciliationWorker : BackgroundService
         var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var kipResync = scope.ServiceProvider.GetRequiredService<IKipResyncOrchestrator>();
         var auditTrail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+
+        // Latch-bound per cycle: reconciliation marks settlement_transactions rows
+        // reconciled through change tracking, and a write that cannot consult the
+        // latch cannot be stopped.
+        await AutonomyLatch.RequireAutonomyAsync(db, "settlement_reconciliation_cycle", ct);
 
         // The test/probe predicates are in the database query as well as the in-memory
         // sentinel filter. SQL Server is normally case-insensitive; the second pass makes
