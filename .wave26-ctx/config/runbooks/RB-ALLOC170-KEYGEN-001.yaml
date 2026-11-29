@@ -1,0 +1,94 @@
+# Keygen ceremony — RB-ALLOC170-KEYGEN-001
+# Generates the receiving addresses for KORESAFE-KC-USDT-VAULT-001 (ALLOC-170):
+# ETH/BSC shared EVM key, TRON, BTC, KoreChain 7777/7770. Private material is
+# pushed to koreconfigsa Key Vault as secrets under the genesis-signer custody
+# policy — never on disk, never in evidence. Output is an address BINDING
+# PROPOSAL that must be owner-sealed into
+# config/vaults/koresafe-kore-collective-usdt-vault.yaml before funding.
+runbookId: RB-ALLOC170-KEYGEN-001
+title: ALLOC-170 KoreSafe Vault Address Keygen + Binding Proposal
+version: "1.0.0"
+status: IMPLEMENTED
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ALLOC170-KEYGEN-001"
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false
+  production: true
+  blockedReason: >-
+    Generates live key material into Key Vault and proposes address bindings
+    that downstream disbursement/withdrawal runbooks will trust. Requires
+    CONFIRM_ALLOC170_KEYGEN=YES + signed approval envelope; dry-run default.
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false          # creates keys + bindings only — moves nothing
+  genesisActivation: false
+  registryMutation: true     # wallet spec binding proposal (owner seals it)
+  secretMutation: true       # Key Vault secret writes
+  rbacMutation: false
+  databaseMutation: false
+  ingressMutation: false
+
+implementation:
+  script: Scripts/rb_alloc170_keygen_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  runtimePrerequisites:
+    - KORESAFE_VAULT_URL or KORECHAIN_SIGNER_VAULT_URL (default koreconfigsa)
+    - Azure credential with secrets/set permission on koreconfigsa
+    - python deps: eth_account; coincurve optional for BTC P2PKH derivation
+    - CONFIRM_ALLOC170_KEYGEN=YES for execute mode
+
+phases:
+  preflight:
+    name: Gate verification
+    requires:
+      - exact_confirmation_phrase
+      - pnr_armed_and_killswitch_clear
+      - signed_approval_envelope
+      - keyvault_reachable           # az/DefaultAzureCredential resolves
+  execute:
+    name: Generate keys + push to Key Vault + emit binding proposal
+    note: >
+      One secp256k1 key per key-domain (evm shared across ETH/BSC/KoreChain;
+      tron; btc). set_secret per domain. Fail closed if any push fails —
+      partial key sets are never bound.
+  postflight:
+    name: Binding proposal + owner seal
+    emits:
+      - binding_proposal             # addresses + kvSecret names, no key material
+      - evidence_pack                # deployments/sovereign_evidence/alloc170-keygen-*
+      - audit_event                  # korenet-vault-errors on failure
+    note: >
+      Next step is manual: owner seals the proposed addresses into
+      config/vaults/koresafe-kore-collective-usdt-vault.yaml (flips its
+      addresses from PENDING to bound) — then ALLOC-170 becomes fundable
+      and RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001 preflight can proceed
+      to its on-chain-balance check.
+
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    vaultId:
+      const: KORESAFE-KC-USDT-VAULT-001
+    dry_run:
+      type: boolean
+      default: true
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction]
+      properties:
+        runbookId:
+          const: RB-ALLOC170-KEYGEN-001
+        requestedAction:
+          const: GENERATE_AND_BIND_VAULT_ADDRESSES

@@ -1,0 +1,111 @@
+{
+ "apiVersion": "v1",
+ "kind": "List",
+ "items": [
+  {
+   "apiVersion": "v1",
+   "kind": "ConfigMap",
+   "metadata": {
+    "name": "reserve-attestation-script",
+    "namespace": "korechain-mainnet",
+    "labels": {
+     "app.kubernetes.io/part-of": "korechain",
+     "korenet/runbook": "RB-RESERVE-ATTESTATION-001",
+     "korenet/phase": "reserve-attestation-register"
+    }
+   },
+   "data": {
+    "register-reserve-attestations.js": "// register-reserve-attestations.js \u2014 register the reserve-attestation set on\n// ReserveAttestationRegistry and verify the resulting active totals.\n//\n// Flow (fail-closed, idempotent):\n//   1. Resolve signer; require DEFAULT_ADMIN_ROLE for the grant step.\n//   2. If signer lacks ATTESTOR_ROLE -> governed grantAttestor(signer) tx.\n//   3. For each attestation entry: getAttestation(id).\n//      - state None            -> registerAttestation(id, kind, value, expiry, hash)\n//      - state Active + match  -> skip (idempotent re-run)\n//      - state Active + mismatch, or Revoked/Slashed/Expired -> FAIL.\n//        The contract forbids re-registration of a used id; we never overwrite.\n//   4. Post-verify: each attestation Active with exact fields, and\n//      totalActiveValueUsd6 == expected sum of active entries.\n//   5. Patch reserveAttestationEvidence into the evidence ConfigMap.\n//\n// Env:\n//   KORECHAIN_RPC_URL        - chain RPC (secret: rpcUrl)\n//   KORECHAIN_ADMIN_KEY      - admin private key hex (secret: adminKey)\n//   REGISTRY_ADDRESS         - ReserveAttestationRegistry address\n//   ATTESTATIONS_JSON        - JSON array [{attestationId, kindIndex, valueUsd6,\n//                              expiresAt, evidenceHash, slug?}]\n//   EXPECTED_TOTAL_USD6      - optional hard check on the post-run active total\n//   MONETARY_LAYER_ADDRESS   - optional: reads m0SovereignReserves for evidence\n//   DRY_RUN                  - 'true' prints calldata plan without sending txs\n//   EVIDENCE_CONFIGMAP_NAME      - default 'estate-deploy-evidence'\n//   EVIDENCE_CONFIGMAP_NAMESPACE - default 'korechain-mainnet'\n//   EVIDENCE_STDOUT_ONLY     - 'true' to print evidence instead of CM write\n// ---------------------------------------------------------------------------\nconst fs = require(\"fs\");\nconst https = require(\"https\");\nconst { ethers } = require(\"ethers\");\n\nconst SA_TOKEN_PATH = \"/var/run/secrets/kubernetes.io/serviceaccount/token\";\nconst SA_CA_PATH = \"/var/run/secrets/kubernetes.io/serviceaccount/ca.crt\";\nconst SA_NS_PATH = \"/var/run/secrets/kubernetes.io/serviceaccount/namespace\";\n\nconst STATE = { 0: \"None\", 1: \"Active\", 2: \"Expired\", 3: \"Revoked\", 4: \"Slashed\" };\n\nfunction kubeRequest(method, namespace, name, body) {\n  const token = fs.readFileSync(SA_TOKEN_PATH, \"utf8\").trim();\n  const ca = fs.readFileSync(SA_CA_PATH);\n  const host = process.env.KUBERNETES_SERVICE_HOST || \"kubernetes.default.svc\";\n  const port = process.env.KUBERNETES_SERVICE_PORT || \"443\";\n  const urlPath = `/api/v1/namespaces/${namespace}/configmaps/${name}`;\n  const data = body ? JSON.stringify(body) : null;\n  const options = {\n    host, port, path: urlPath, method, ca,\n    headers: {\n      Authorization: `Bearer ${token}`,\n      \"Content-Type\": method === \"PATCH\" ? \"application/merge-patch+json\" : \"application/json\",\n      ...(data ? { \"Content-Length\": Buffer.byteLength(data) } : {}),\n    },\n  };\n  return new Promise((resolve, reject) => {\n    const req = https.request(options, (res) => {\n      let buf = \"\";\n      res.on(\"data\", (c) => (buf += c));\n      res.on(\"end\", () => resolve({ status: res.statusCode, body: buf }));\n    });\n    req.on(\"error\", reject);\n    if (data) req.write(data);\n    req.end();\n  });\n}\n\nasync function patchEvidence(cmName, namespace, key, value) {\n  const res = await kubeRequest(\"PATCH\", namespace, cmName, {\n    data: { [key]: JSON.stringify(value) },\n  });\n  if (res.status >= 300) throw new Error(`ConfigMap patch failed (${res.status}): ${res.body}`);\n}\n\nfunction assertBytes32(v, field) {\n  if (typeof v !== \"string\" || !/^0x[0-9a-fA-F]{64}$/.test(v)) {\n    throw new Error(`${field} must be 0x-prefixed 32-byte hex, got ${v}`);\n  }\n}\n\nasync function main() {\n  const rpcUrl = process.env.KORECHAIN_RPC_URL;\n  const adminKey = process.env.KORECHAIN_ADMIN_KEY;\n  if (!rpcUrl) throw new Error(\"KORECHAIN_RPC_URL unset\");\n  if (!adminKey) throw new Error(\"KORECHAIN_ADMIN_KEY unset\");\n\n  const registryAddr = process.env.REGISTRY_ADDRESS\n    || \"0xdD83410759485F0890D5F8b82093ae69700f69CE\";\n  const raw = process.env.ATTESTATIONS_JSON;\n  if (!raw) throw new Error(\"ATTESTATIONS_JSON unset\");\n  const entries = JSON.parse(raw);\n  if (!Array.isArray(entries) || entries.length === 0) {\n    throw new Error(\"ATTESTATIONS_JSON must be a non-empty array\");\n  }\n  for (const e of entries) {\n    assertBytes32(e.attestationId, \"attestationId\");\n    assertBytes32(e.evidenceHash, \"evidenceHash\");\n    if (e.kindIndex < 0 || e.kindIndex > 4) throw new Error(`bad kindIndex ${e.kindIndex}`);\n    if (BigInt(e.valueUsd6) <= 0n) throw new Error(`non-positive valueUsd6 for ${e.slug || e.attestationId}`);\n    if (Number(e.expiresAt) <= Math.floor(Date.now() / 1000)) {\n      throw new Error(`expiresAt in the past for ${e.slug || e.attestationId}`);\n    }\n  }\n\n  const dryRun = process.env.DRY_RUN === \"true\";\n  const provider = new ethers.JsonRpcProvider(rpcUrl);\n  const signer = new ethers.Wallet(adminKey, provider);\n  const net = await provider.getNetwork();\n  if (net.chainId !== 7777n) throw new Error(`expected chain 7777, got ${net.chainId}`);\n\n  const registry = new ethers.Contract(registryAddr, [\n    \"function DEFAULT_ADMIN_ROLE() view returns (bytes32)\",\n    \"function ATTESTOR_ROLE() view returns (bytes32)\",\n    \"function hasRole(bytes32,address) view returns (bool)\",\n    \"function grantAttestor(address) external\",\n    \"function registerAttestation(bytes32 attestationId, uint8 kind, uint256 valueUsd6, uint64 expiresAt, bytes32 evidenceHash) external\",\n    \"function getAttestation(bytes32) view returns (tuple(bytes32 attestationId, uint8 kind, uint256 valueUsd6, uint64 issuedAt, uint64 expiresAt, address attestor, bytes32 evidenceHash, uint8 state))\",\n    \"function totalActiveValueUsd6() view returns (uint256)\",\n    \"function totalByKind(uint8) view returns (uint256)\",\n    \"function attestationCount() view returns (uint256)\",\n  ], signer);\n\n  const adminRole = await registry.DEFAULT_ADMIN_ROLE();\n  const attestorRole = await registry.ATTESTOR_ROLE();\n  const isAdmin = await registry.hasRole(adminRole, signer.address);\n  const isAttestor = await registry.hasRole(attestorRole, signer.address);\n  console.log(`[attest] chain=${net.chainId} registry=${registryAddr} signer=${signer.address} admin=${isAdmin} attestor=${isAttestor} entries=${entries.length} dryRun=${dryRun}`);\n\n  if (!isAttestor && !isAdmin) {\n    throw new Error(`signer ${signer.address} lacks ATTESTOR_ROLE and cannot self-grant (no DEFAULT_ADMIN_ROLE)`);\n  }\n\n  // Step 1: attestor grant (idempotent).\n  let grantTx = null;\n  if (!isAttestor) {\n    if (dryRun) {\n      console.log(`[attest] DRY-RUN would grantAttestor(${signer.address})`);\n    } else {\n      const tx = await registry.grantAttestor(signer.address);\n      const rc = await tx.wait();\n      if (rc.status !== 1) throw new Error(`grantAttestor reverted (tx ${tx.hash})`);\n      grantTx = tx.hash;\n      console.log(`[attest] granted ATTESTOR_ROLE tx=${tx.hash} block=${rc.blockNumber}`);\n    }\n  }\n\n  // Step 2: register entries (skip already-active identical rows; fail on conflict).\n  const results = [];\n  let expectedActiveDelta = 0n;\n  for (const e of entries) {\n    const existing = await registry.getAttestation(e.attestationId);\n    const st = Number(existing.state);\n    if (st === 1) {\n      const match = Number(existing.kind) === e.kindIndex\n        && existing.valueUsd6 === BigInt(e.valueUsd6)\n        && Number(existing.expiresAt) === Number(e.expiresAt)\n        && existing.evidenceHash.toLowerCase() === e.evidenceHash.toLowerCase();\n      if (!match) {\n        throw new Error(`attestation ${e.attestationId} already Active with different fields (id reuse conflict)`);\n      }\n      console.log(`[attest] skip ${e.slug || e.attestationId} already Active`);\n      results.push({ slug: e.slug, attestationId: e.attestationId, status: \"ALREADY_ACTIVE\" });\n      continue;\n    }\n    if (st !== 0) {\n      throw new Error(`attestation ${e.attestationId} in terminal state ${STATE[st]} \u2014 cannot re-register same id`);\n    }\n    if (dryRun) {\n      const data = registry.interface.encodeFunctionData(\"registerAttestation\", [\n        e.attestationId, e.kindIndex, e.valueUsd6, e.expiresAt, e.evidenceHash,\n      ]);\n      console.log(`[attest] DRY-RUN register ${e.slug || e.attestationId} kind=${e.kindIndex} value=${e.valueUsd6} calldata=${data.slice(0, 74)}\u2026`);\n      expectedActiveDelta += BigInt(e.valueUsd6);\n      results.push({ slug: e.slug, attestationId: e.attestationId, status: \"DRY_RUN\" });\n      continue;\n    }\n    const tx = await registry.registerAttestation(\n      e.attestationId, e.kindIndex, e.valueUsd6, e.expiresAt, e.evidenceHash\n    );\n    const rc = await tx.wait();\n    if (rc.status !== 1) throw new Error(`registerAttestation reverted for ${e.slug || e.attestationId} (tx ${tx.hash})`);\n    expectedActiveDelta += BigInt(e.valueUsd6);\n    console.log(`[attest] registered ${e.slug || e.attestationId} tx=${tx.hash} block=${rc.blockNumber}`);\n    results.push({ slug: e.slug, attestationId: e.attestationId, status: \"REGISTERED\", txHash: tx.hash, blockNumber: rc.blockNumber });\n  }\n\n  // Step 3: post-verify \u2014 read every entry back and check the aggregate.\n  const totalActive = await registry.totalActiveValueUsd6();\n  const count = await registry.attestationCount();\n  const verify = [];\n  if (!dryRun) {\n    for (const e of entries) {\n      const a = await registry.getAttestation(e.attestationId);\n      const ok = Number(a.state) === 1\n        && Number(a.kind) === e.kindIndex\n        && a.valueUsd6 === BigInt(e.valueUsd6)\n        && Number(a.expiresAt) === Number(e.expiresAt)\n        && a.evidenceHash.toLowerCase() === e.evidenceHash.toLowerCase();\n      verify.push({ slug: e.slug, attestationId: e.attestationId, onChain: ok });\n      if (!ok) throw new Error(`post-verify failed for ${e.slug || e.attestationId}`);\n    }\n    const expectedTotal = process.env.EXPECTED_TOTAL_USD6;\n    if (expectedTotal && totalActive !== BigInt(expectedTotal)) {\n      throw new Error(`totalActiveValueUsd6 ${totalActive} != expected ${expectedTotal}`);\n    }\n    console.log(`[attest] verified count=${count} totalActiveValueUsd6=${totalActive}`);\n  } else {\n    console.log(`[attest] DRY-RUN expectedActiveDelta=${expectedActiveDelta} currentTotal=${totalActive}`);\n  }\n\n  let m0 = null;\n  if (process.env.MONETARY_LAYER_ADDRESS) {\n    const ml = new ethers.Contract(process.env.MONETARY_LAYER_ADDRESS, [\n      \"function m0SovereignReserves() view returns (uint256)\",\n    ], provider);\n    m0 = (await ml.m0SovereignReserves()).toString();\n  }\n\n  const evidence = {\n    operation: \"reserveAttestationRegister\",\n    registry: registryAddr,\n    monetaryLayer: process.env.MONETARY_LAYER_ADDRESS || null,\n    signer: signer.address,\n    chainId: String(net.chainId),\n    attestorGrantTx: grantTx,\n    dryRun,\n    entries: results,\n    verify,\n    totalActiveValueUsd6: totalActive.toString(),\n    attestationCount: count.toString(),\n    m0SovereignReserves: m0,\n    completedAt: new Date().toISOString(),\n  };\n\n  const stdoutOnly = process.env.EVIDENCE_STDOUT_ONLY === \"true\" || !fs.existsSync(SA_TOKEN_PATH);\n  const namespace = process.env.EVIDENCE_CONFIGMAP_NAMESPACE\n    || (fs.existsSync(SA_NS_PATH) ? fs.readFileSync(SA_NS_PATH, \"utf8\").trim() : \"korechain-mainnet\");\n  const cmName = process.env.EVIDENCE_CONFIGMAP_NAME || \"estate-deploy-evidence\";\n  if (stdoutOnly || dryRun) {\n    console.log(JSON.stringify({ status: dryRun ? \"ATTESTATION_DRY_RUN\" : \"ATTESTATIONS_STDOUT_ONLY\", ...evidence }));\n  } else {\n    await patchEvidence(cmName, namespace, \"reserveAttestationEvidence\", evidence);\n    console.log(JSON.stringify({ status: \"ATTESTATIONS_REGISTERED\", configMap: `${namespace}/${cmName}`, totalActiveValueUsd6: totalActive.toString(), registered: results.filter(r => r.status === \"REGISTERED\").length }));\n  }\n}\n\nmain().catch((err) => {\n  console.error(JSON.stringify({ status: \"ATTESTATION_FAILED\", error: String(err && err.message || err) }));\n  process.exit(1);\n});\n"
+   }
+  },
+  {
+   "apiVersion": "batch/v1",
+   "kind": "Job",
+   "metadata": {
+    "name": "reserve-attestation-register",
+    "namespace": "korechain-mainnet",
+    "labels": {
+     "app.kubernetes.io/part-of": "korechain",
+     "korenet/runbook": "RB-RESERVE-ATTESTATION-001",
+     "korenet/phase": "reserve-attestation-register"
+    }
+   },
+   "spec": {
+    "backoffLimit": 0,
+    "ttlSecondsAfterFinished": 900,
+    "template": {
+     "spec": {
+      "restartPolicy": "Never",
+      "serviceAccountName": "estate-deployer",
+      "volumes": [
+       {
+        "name": "attest-script",
+        "configMap": {
+         "name": "reserve-attestation-script",
+         "defaultMode": 420
+        }
+       }
+      ],
+      "containers": [
+       {
+        "name": "attestation-register",
+        "image": "korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4",
+        "command": [
+         "node",
+         "/app/attest/register-reserve-attestations.js"
+        ],
+        "volumeMounts": [
+         {
+          "name": "attest-script",
+          "mountPath": "/app/attest",
+          "readOnly": true
+         }
+        ],
+        "env": [
+         {
+          "name": "KORECHAIN_RPC_URL",
+          "valueFrom": {
+           "secretKeyRef": {
+            "name": "korechain-genesis-deploy",
+            "key": "rpcUrl"
+           }
+          }
+         },
+         {
+          "name": "KORECHAIN_ADMIN_KEY",
+          "valueFrom": {
+           "secretKeyRef": {
+            "name": "korechain-genesis-deploy",
+            "key": "adminKey"
+           }
+          }
+         },
+         {
+          "name": "REGISTRY_ADDRESS",
+          "value": "0x05c632E2693038B8f2D659E0FFb4547717dAC8bD"
+         },
+         {
+          "name": "MONETARY_LAYER_ADDRESS",
+          "value": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f"
+         },
+         {
+          "name": "EXPECTED_TOTAL_USD6",
+          "value": "99000000000000000000000"
+         },
+         {
+          "name": "ATTESTATIONS_JSON",
+          "value": "[{\"slug\":\"sovt-magkota-residual-85q5\",\"attestationId\":\"0xd0fc3cf0f8fe753546c6718bbb4d297fed2df104aabc2e8b4f9afca940eed81d\",\"kindIndex\":3,\"valueUsd6\":\"85500000000000000000000\",\"expiresAt\":1823779820,\"evidenceHash\":\"0x32744eca9b14248160b41e55466e3aacd24469a8714454cc97450050e425475d\"},{\"slug\":\"sovt-burn-allocation-8q5\",\"attestationId\":\"0x77f5d3c5c10259b0852d3875e150bcd1d14256d311da71887610145ca0fb950c\",\"kindIndex\":3,\"valueUsd6\":\"8500000000000000000000\",\"expiresAt\":1823779820,\"evidenceHash\":\"0xb316e513b9815bf02891878493f89db384bde42234aa2ece0bfe90314b126e3f\"},{\"slug\":\"sovt-gold-grant-lending-5q\",\"attestationId\":\"0xd5d671ed0cca326274d268063c97fcb727326507cbbea8503dad7b2c002d796d\",\"kindIndex\":3,\"valueUsd6\":\"5000000000000000000000\",\"expiresAt\":1823779820,\"evidenceHash\":\"0xeab8a25bdf92de28c020c4956bb509874bd77ba4ae283943ce6fb6a9b8e4ebf0\"}]"
+         },
+         {
+          "name": "EVIDENCE_CONFIGMAP_NAME",
+          "value": "estate-deploy-evidence"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

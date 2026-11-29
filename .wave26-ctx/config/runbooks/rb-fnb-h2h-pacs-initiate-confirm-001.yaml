@@ -1,0 +1,155 @@
+runbookId: RB-FNB-H2H-PACS-INITIATE-CONFIRM-001
+title: FNB H2H ISO 20022 Payment Initiation with pacs.028 Confirmation Nudge
+version: "1.1.0"
+risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+corridor: fnb-h2h
+senderBic: FIRNZAJJ
+
+registration:
+  registered: true
+  registrationStatus: ACTIVE
+  # No transmit adapter is bound: services/shared/iso20022_rails.py BankApiConnector.transmit()
+  # raises RailError unconditionally (API_FIRST_BANK_CONNECTIVITY). This runbook builds,
+  # validates and stages messages; it cannot put one on the wire.
+  implementationStatus: BLOCKED_NO_TRANSMIT_ADAPTER
+  executable: false
+  directExecutionSupported: false
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-H2H-PACS-INITIATE-CONFIRM-001"
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_FNB_H2H_PACS_INITIATE_CONFIRM
+
+outputContract:
+  executionStatus: NOT_EXECUTED
+  instructionStatus: NOT_SUBMITTED
+  bankInstructionSent: false
+  paymentOrSettlementTriggered: false
+
+# Verified live on korenet-api 2026-07-31.
+channel:
+  baseUrlResolver: KoreNet.API/Services/FnbApiCredentialResolver.cs::ResolveBaseUrl
+  useSovereignStack: false          # true routes to the dead fnb.edge.korenet.cloud
+  resolvedBaseUrl: https://api.p.fnb.co.za/apigateway   # per FNB's issued KORE_COLLECTIVE.yaml
+  initiatePathEnv: FnbApi__Iso20022InitiatePath
+  statusPathEnv: FnbApi__Iso20022StatusPath
+  oauthScopeEnv: FnbApi__Iso20022Scope
+  liveFlagEnv: FNB_ISO20022_LIVE
+  credentials:
+    clientId: korenet-secrets/bank-fnb-client-id
+    clientSecret: korenet-secrets/bank-fnb-client-secret
+
+preflight:
+  - name: pnr_armed_and_kill_switch_clear
+  - name: oauth_token_acquire
+    note: EnsureOAuthConfigured throws if client id/secret absent — fail closed.
+  - name: entitlement_probe
+    note: >-
+      FNB credentials have never been exercised against api.p.fnb.co.za. Confirm the
+      ISO 20022 scope is entitled before any value-bearing message.
+  - name: uetr_mint
+    format: RFC4122-v4
+    note: UetrService raises UETR_GOVERNANCE_ENFORCEMENT if a value-bearing message lacks one.
+  - name: trn_persist
+    note: TRN and UETR must be persistent and searchable before send.
+  - name: duplicate_guard
+    note: Idempotency key required — a retry must never produce a second debit.
+
+sequence:
+  - step: 1
+    message: pain.001.001.09
+    direction: outbound
+    description: Customer credit transfer initiation to FNB.
+    requires: [bopCode, purposeCode, uetr, trn, debtorAccount, creditorAccount, creditorBic]
+  - step: 2
+    message: pain.002.001.10
+    direction: inbound
+    description: Initiation status acknowledgement. Record verbatim.
+    onReject: HALT
+  - step: 3
+    message: pacs.008.001.08
+    direction: outbound
+    description: FI-to-FI customer credit transfer. Same UETR as step 1.
+    gate: only_after_pain002_accepted
+  - step: 4
+    message: pacs.002.001.10
+    direction: inbound
+    description: Payment status report. ACSP/ACSC advances; RJCT halts.
+  - step: 5
+    message: pacs.028.001.03
+    direction: outbound
+    description: Payment status request — the confirmation nudge.
+    trigger: immediately_after_pacs008_ack
+    retry:
+      schedule: [2m, 5m, 15m, 60m]
+      maxAttempts: 4
+      note: Nudge only. Never re-sends pacs.008; a status request must not create a payment.
+  - step: 6
+    message: camt.054.001.08
+    direction: inbound
+    description: Debit/credit notification confirming settlement.
+  - step: 7
+    message: camt.053.001.08
+    direction: inbound
+    description: End-of-day statement for reconciliation truth.
+
+ingestion:
+  endpoint: POST /api/v1/sentinel/inbound/message
+  authEnv: SENTINEL_INBOUND_BANK_MESSAGE_SECRET
+  algorithm: HMAC-SHA256
+  correlateOn: [uetr, trn, endToEndId]
+
+reconciliation:
+  name: payment_confirmation_recon
+  runsAfter: step_5
+  compares:
+    - outbound pacs.008 amount/currency/creditor
+    - inbound pacs.002 status
+    - inbound camt.054 booked amount
+    - ledger posting
+  onMismatch: escalate_sentinel_krpt
+  emits:
+    - confirmation_recon_report
+    - unconfirmed_payment_exceptions
+
+monitoring:
+  sentinel: KRPT
+  escalateWhen:
+    - no pacs.002 within SLA
+    - pacs.028 exhausted with no terminal status
+    - camt.054 absent after settlement window
+    - any RJCT
+
+blockers:
+  - id: TRANSMIT_ADAPTER_ABSENT
+    detail: BankApiConnector.transmit() raises RailError; no HTTP client exists.
+    severity: FATAL
+  - id: ENTITLEMENT_UNVERIFIED
+    detail: FNB ISO 20022 scope entitlement never exercised against api.p.fnb.co.za.
+    severity: HIGH
+  - id: IDEMPOTENCY_CONTRACT_UNKNOWN
+    detail: FNB duplicate-submission semantics undocumented here; required before retry logic.
+    severity: HIGH
+
+authorityBoundary: >-
+  Tier-2 per docs/governance/agent-authority-tiers.md. No agent may supply the
+  confirmation phrase, mint an approval signature, arm PNR, or bind a transmit
+  adapter. Human operator authority only.
+
+limitations:
+  - executor wiring required for live execution

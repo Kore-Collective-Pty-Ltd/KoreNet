@@ -1,0 +1,65 @@
+runbookId: RB-KORENET-API-ROLLOUT-001
+title: KoreNet API Immutable Image Rollout
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORENET-API-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+  existingDeploymentRequired: true
+  imageOnly: true
+  modifiesCredentials: false
+  modifiesRbac: false
+  modifiesConfiguration: false
+
+target:
+  namespace: default
+  deployment: korenet-api
+  container: korenet-api
+  imageRepository: korenetsacr.azurecr.io/korenet-api
+
+requiredParameters:
+  - image
+  - rollbackImage
+  - sourceCommit
+  - rollbackOnFailure
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ROLLOUT_KORENET_API
+  verificationOnly: false
+  movesMoney: false
+
+verification:
+  - rollbackDigestAttestedByReadyPod
+  - serverSideImageDryRun
+  - rolloutStatus
+  - exactTargetDigest
+  - http://korenet-api.default.svc.cluster.local:8080/health/ready
+  - bodyEqualsHealthy
+
+limitations:
+  - Readiness does not attest downstream dependencies (databases, Service Bus, Key Vault, upstream intel feeds).
+  - Source commit and image provenance must be reviewed before signing approval.
+  - First deployment and credential provisioning are separate operations.
+
+rollback:
+  restoreImage: rollbackImage
+  verifyRollout: true
+  verifyReadyPodDigest: true
+  reportVerifiedOrFailed: true
+
+implementation:
+  executionPath: in-process-exact-target-rollout
+  module: Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts

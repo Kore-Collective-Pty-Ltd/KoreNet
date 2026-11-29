@@ -1,0 +1,75 @@
+# BHIVARE DIPAK JAYSING — EFG Bank (Luxembourg) S.A. beneficiary
+# Source: a single-page "Kontoauszug" image supplied by the owner on
+# 2026-10-09. That document FAILED internal consistency review (see
+# docs/bank-onboarding/efg-lu-swift-h2h.md, section 0) and is NOT acceptable
+# beneficiary evidence under BENEFICIARY_INDEPENDENTLY_VERIFIED.
+#
+# Everything below is recorded AS SUPPLIED. None of it is verified.
+
+beneficiaryId: BEN-EFG-902441002004
+status: OWNER_ATTESTED
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+# Owner attestation — Bryan Maiden asserted on 2026-10-10 that "the account
+# is correct" and instructed action. Recorded as the owner's decision. This
+# does NOT constitute bank-side verification: the source document's
+# inconsistencies stand, and the submit runbook's
+# BENEFICIARY_INDEPENDENTLY_VERIFIED precondition still requires bank-issued
+# confirmation (or explicit owner waiver of that precondition).
+ownerAttestation:
+  attestedAt: "2026-10-10"
+  attestedBy: "Bryan Maiden (owner)"
+  statement: "the account is correct and it is a 10m payment i am making; the other docs were provided to substantiate the account"
+  bankSideVerification: OUTSTANDING
+
+accountHolder:
+  fullName: "BHIVARE DIPAK JAYSING"
+  entity: null                      # statement names a person; address names a company
+  # The address block names "Allori Wealth Mangement Limited" (misspelled on
+  # the document), 41 Avenue John F. Kennedy, 1855 Luxembourg. The account
+  # holder / address relationship is unresolved.
+  registrationNumber: null
+  kycStatus: UNVERIFIED
+  amlStatus: UNSCREENED
+  sanctionsScreening: UNSCREENED
+
+account:
+  # Domestic-format account number only. No IBAN was supplied; LU IBAN must
+  # come from a bank-issued account confirmation, not derived.
+  accountNumber: "902441002004"
+  accountNumberAsSupplied: "908 441002 004 (908A-683410)"
+  accountName: "BHIVARE DIPAK JAYSING"
+  accountType: "MULTIPLEX-GESCHAEFTSKONTO"  # as labelled on the document
+  accountClass: BENEFICIARY_PAYOUT
+  accountStatus: UNVERIFIED
+  currency: EUR                     # per document; payment is instructed in USD
+  bankName: "EFG Bank (Luxembourg) S.A."
+  bankAddress: "56, Grand-Rue, L-2013 Luxembourg"
+  swiftCode: EFGBLULL               # published BIC — unverified against bank-issued sheet
+  branchCode: null
+  country: LU
+
+trustProfile:
+  trusted: false
+  allowedRails: []                  # nothing until verification completes
+
+vaultMapping:
+  vaultId: VAULT-EFGBLULL
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: UNVERIFIED
+
+evidence:
+  sourceDocument: "EFG Kontoauszug image supplied 2026-10-09"
+  documentType: SELF_ASSERTED_STATEMENT_IMAGE
+  documentDate: "2024-07-02"        # statement period 02 Jul 2024 – 02 Jul 2024
+  inconsistencies:
+    - "Single-day statement period showing zero transactions"
+    - "Written-out balance (~EUR 800.99M 'als am 01 Sep, 2018') contradicts the EUR 1,000,997,523.00 figure and predates the statement period by 6 years"
+    - "Account holder (person) does not match addressee (company)"
+    - "Addressee name misspelled: 'Mangement'"
+    - "Stamp text references 'Uti Banca International SA' integration, not a standard EFG verification stamp"
+    - "Document self-declares 'On-Line-Behauptung, keine erforderliche Unterschrift'"
+  verificationChannel: REQUIRED — bank-issued account confirmation or IBAN/name check via a channel independent of the instruction source
+  verificationStatus: FAILED_INTERNAL_REVIEW

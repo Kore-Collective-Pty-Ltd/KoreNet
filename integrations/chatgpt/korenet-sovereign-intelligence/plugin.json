@@ -1,40 +1,16 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "korenet-sovereign-intelligence",
-  "version": "0.3.0",
-  "description": "Read-only KoreNet fleet discovery and status with server-reported provenance, authenticated per-user through Microsoft Entra ID.",
-  "author": {
-    "name": "Kore Collective Pty Ltd",
-    "url": "https://korenet.cloud"
-  },
-  "homepage": "https://korenet.cloud",
-  "license": "Proprietary",
-  "keywords": [
-    "korenet",
-    "sovereign",
-    "fleet",
-    "settlement",
-    "observability",
-    "entra",
-    "oauth"
-  ],
+  "version": "0.2.0",
+  "description": "Read-only KoreNet fleet discovery and status with server-reported provenance.",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "KoreNet Sovereign Intelligence",
         "shortDescription": "KoreNet fleet discovery (read-only)",
-        "longDescription": "Read-only KoreNet fleet discovery, service status and evidence lookups through the Entra-authenticated, policy-filtered KoreNet MCP edge. Workspace-managed connector: each member signs in with their Microsoft Entra account on first use, and every call is enforced against the fail-closed ChatGPT tool policy. It cannot move money, settle, write ledgers or vaults, or send bank instructions.",
-        "developerName": "Kore Collective Pty Ltd",
+        "longDescription": "Read-only KoreNet fleet discovery, service status and evidence lookups through the Entra-authenticated, policy-filtered KoreNet MCP edge. It cannot move money, settle, write ledgers or vaults, or send bank instructions.",
         "category": "Productivity",
-        "capabilities": ["Read"],
-        "websiteURL": "https://korenet.cloud",
-        "defaultPrompt": [
-          "Call korenet.discover and show the fleet catalogue and provenance block.",
-          "Show KoreNet service health and readiness across the fleet."
-        ],
-        "brandColor": "#d4af37",
-        "composerIcon": "./assets/icon.png",
-        "logo": "./assets/logo.png"
+        "defaultPrompt": "Call korenet.discover and show the fleet catalogue and provenance block."
       }
     }
   }

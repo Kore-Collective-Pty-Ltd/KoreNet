@@ -12,6 +12,9 @@
     <Description>KoreReconcile Data - EF Core models, repositories, and migrations for nostro reconciliation</Description>
   </PropertyGroup>
   <ItemGroup>
+    <!-- PostgreSQL-era migrations predate the SQL Server baseline and must stay out of compilation. -->
+    <Compile Remove="Migrations\202602*.cs" />
+    <Compile Remove="Migrations\20260403100308_PendingModelSync_ReconcileDbContext*.cs" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
