@@ -1,0 +1,36 @@
+# Bryan Wayne Maiden — PayShap mobile proxy beneficiary
+# PayShap pay-to-mobile: 0738555959 (ShapID proxy — resolves to whichever
+# bank account the number is registered to at the receiving bank)
+
+beneficiaryId: BEN-PAYSHAP-0738555959
+status: ACTIVE
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Bryan Wayne Maiden"
+  kycStatus: VERIFIED
+  amlStatus: CLEAR
+  sanctionsScreening: CLEAR
+
+account:
+  proxyType: MOBILE_NUMBER        # PayShap ShapID proxy — no account number needed
+  proxy: "0738555959"
+  accountName: "Bryan Wayne Maiden"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  country: ZA
+  # bank resolved by PayShap proxy lookup at placement — the receiving bank
+  # holding the registered proxy settles it
+
+trustProfile:
+  trusted: true
+  allowedRails:
+    - PAYSHAP   # proxy payments are PayShap-only
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE
+
+notes: >
+  Owner-provided mobile number 2026-09-27. PayShap resolves the proxy at
+  placement — funds land in whichever account the number is registered to.

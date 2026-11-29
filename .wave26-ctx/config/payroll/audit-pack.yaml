@@ -1,0 +1,14 @@
+# Payroll audit pack generation defaults (RB-PAYROLL-FULL-AUDIT-PACK-V777)
+
+roster_source: merge
+# merge  = live CRM ACTIVE employees + Scribe submission-manifest contracts
+# crm    = CRM only
+# manifest = frozen Scribe snapshot (may lag imports)
+
+timeout_seconds: 14400
+progress_every: 10
+
+preflight:
+  # When manifestContracts < crmActiveEmployees, missingContracts are imported
+  # employees awaiting Scribe contract PDF generation.
+  refresh_contracts_runbook: RB-PAYROLL-EMPLOYMENT-CONTRACTS-SA-LABOUR-V1

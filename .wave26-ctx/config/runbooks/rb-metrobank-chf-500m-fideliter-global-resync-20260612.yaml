@@ -1,0 +1,98 @@
+# Metrobank Manila 500M CHF ? First Fideliter Holdings Inc + Global Resync
+# GFO-777 force settlement/post/release/finality/unification \x97 T+0 fully compensated OUR
+
+runbookId: RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612
+title: Metrobank 500M CHF Fideliter Global Resync (GFO-777 T+0)
+version: "1.1.0"
+risk: CRITICAL
+status: EXECUTABLE
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+
+description: |
+  Orchestrates Metrobank Manila CHF 500,000,000 T+0 intrabank transfer to First Fideliter
+  Holdings Inc with global release/resync, GFO-777 forced settlement pipeline, bank document
+  orchestration, and Metrobank APAC corridor handoff. Payload anchor:
+  bank_docs_output/MBTC-CHF-500M-FIDELITER-20260612/orchestrate_payload.json
+
+phases:
+  preflight:
+    name: Policy and PNR gate verification
+    requires:
+      - exact_confirmation_phrase
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - orchestrate_payload_present
+  execute:
+    name: Global resync + GFO-777 force pipeline + settlement + bank docs
+    steps:
+      - global_release_preflight
+      - global_full_resync
+      - gfo777_force_settlement_init
+      - gfo777_force_ledger_post
+      - gfo777_force_settle
+      - gfo777_force_release
+      - gfo777_force_finality
+      - gfo777_force_unification
+      - metrobank_chf_settlement_submit
+      - bank_doc_orchestrate
+      - metrobank_apac_corridor_handoff
+    note: Skipped when parameters.dryRun is true (payload seal only)
+  postflight:
+    name: Finality evidence and settlement SITREP publication
+    emits:
+      - settlement_execution_receipt
+      - global_resync_seal
+      - bank_doc_bundle_receipt
+      - corridor_handoff_ack
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud/api/v1
+  ORCHESTRATOR_ENDPOINT: https://orchestrator.korenet.cloud/api/v1
+  KORE_LICK_HMAC_KEY: "${KORE_LICK_HMAC_KEY}"
+  PNR_PREFLIGHT_TOKEN: "${PNR_PREFLIGHT_TOKEN}"
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-infrastructure-errors
+  settlementTopic: korenet-settlement-errors
+  paymentTopic: korenet-payment-errors
+
+transaction:
+  transactionId: MBTC-CHF-500M-FIDELITER-20260612
+  koreId: KORE-TXN-MBTC-500M-CHF-FIDELITER
+  uetr: c4f8a2e1-9b3d-4a7e-8f12-6d5e3b9a0c71
+  amount: 500000000
+  currency: CHF
+  beneficiaryName: First Fideliter Holdings Inc
+  beneficiaryAccount: "292-2-9200896-6"
+  beneficiarySwift: MBTCPHMMXXX
+  sourceAccount: KORE-NOSTRO-MBTC-CHF-001
+  sourceSwift: MBTCPHMMXXX
+  purpose: Fuel Investment
+  purposeCode: "6110"
+  settlementType: T+0 CASH INTRABANK BOOK TRANSFER - FULLY COMPENSATED
+  chargesCode: OUR
+  gfoCode: "777"
+  edgeNodeId: edge-metrobank-southeastasia
+
+parameters:
+  required:
+    - correlationId
+  optional:
+    - dryRun
+    - payloadPath
+    - evidenceTag
+    - skipBankDocs
+
+orchestratePayloadPath: bank_docs_output/MBTC-CHF-500M-FIDELITER-20260612/orchestrate_payload.json
+scriptPath: runbooks/RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612.py

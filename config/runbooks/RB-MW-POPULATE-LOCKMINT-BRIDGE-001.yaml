@@ -6,7 +6,6 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MW-POPULATE-LOCKMINT-BRIDGE-001"
 
 contract:
-  observeOnly: false
   movesMoney: true
   createsNonZeroBalance: true
   unlocksVault: false
@@ -15,7 +14,7 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: false
+  dryRunByDefault: true
   rollbackOnFailure: true
   notes: >-
     Origin lock is irreversible once the Locked event is consumed by a

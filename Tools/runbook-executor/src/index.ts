@@ -662,16 +662,6 @@ const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
 // execution lock, shadow validation) and publishes ONE pnr.ready / pnr.not.ready
 // verdict. READ + PUBLISH only; never moves money, never arms/disarms GO-LIVE.
 const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-001';
-// Cluster-local endpoint defaults for the readiness validator. These are runbook
-// parameters rather than pod environment because the Python handler intentionally
-// prefers explicit parameters over KORENET_API_BASE / PNR_PREFLIGHT_URL. The
-// approval envelope remains bound only to caller-supplied parameters; these fixed
-// defaults are merged immediately before subprocess dispatch, and explicit caller
-// values still win.
-const GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS: Record<string, unknown> = {
-  apiBase: 'http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000',
-  pnrBase: 'http://koreops-pnr.korenet.svc.cluster.local:8080',
-};
 // ONE KORE blueprint integrity + no-stub 5-tier validator (Steps 1/2/9/12).
 // READ + PUBLISH only; never moves money, never deploys, never merges, never
 // cuts over, never arms/disarms GO-LIVE. Emits a single one_kore.go / one_kore.no_go
@@ -1189,14 +1179,6 @@ function dispatchGoliveRemediationValidateRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_golive_remediation_validate_001.py');
-  // Merge executor-owned defaults only after the signed-envelope verification
-  // has bound the caller's exact request. Do not mutate `parameters`: the
-  // approval hash, persistence record and provenance must continue to describe
-  // what the caller signed. Explicit caller keys override these fixed defaults.
-  const subprocessParameters = {
-    ...GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
-    ...parameters,
-  };
 
   assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
@@ -1209,7 +1191,7 @@ function dispatchGoliveRemediationValidateRunbook(
       KORENET_RUNBOOK_ID: runbookId,
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(subprocessParameters),
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
     },
   });
 
@@ -3074,10 +3056,6 @@ type RunbookRegistration = {
   scriptPath?: string;
   requiredParams?: string[];
   optionalParams?: string[];
-  // Fixed executor-owned defaults merged into the subprocess parameter payload
-  // when the caller omits a key. Caller-supplied values take precedence. These
-  // defaults are constants in the reviewed executor source, not mutable pod env.
-  defaultParams?: Record<string, unknown>;
   movesMoney?: boolean;
   setsCustomerVisible?: boolean;
   idempotent?: boolean;
@@ -9743,7 +9721,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GOLIVE_REMEDIATION_VALIDATE_001', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
-    defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
   },
   {
     // READ + PUBLISH-only ONE KORE blueprint integrity + no-stub validator.
@@ -10941,8 +10918,7 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_golive_remediation_validate_001.py',
               requiredParams: [],
-              optionalParams: ['apiBase', 'pnrBase', 'authToken', 'pnrToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic', 'window'],
-              defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
+              optionalParams: ['apiBase', 'authToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic'],
               movesMoney: false,
               setsCustomerVisible: false,
               risk: 'LOW',

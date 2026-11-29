@@ -1,17 +1,9 @@
-# KoreNet Sovereign Intelligence — ChatGPT workspace connector package
+# KoreNet Sovereign Intelligence — ChatGPT connector package
 
 Status: **NOT CONNECTED.** No OpenAI workspace, ChatGPT app or connector
 registration exists yet (`SN-AI-CHATGPT` is `NOT_FOUND` in
 `config/supernodes/supernode-registry.v1.yaml`). Nothing in this package has
 been installed in ChatGPT or tested from ChatGPT.
-
-This is a **workspace-managed connector**: a workspace admin publishes it once
-and grants it to selected roles; each member is then prompted to sign in with
-their Microsoft Entra account the first time they use it (`policy.authentication:
-ON_USE` in `.agents/plugins/marketplace.json`). There is no shared bearer and no
-API key — every call carries the member's own delegated Entra token, verified
-at the edge against issuer, audience, tenant and the `user_impersonation`
-scope.
 
 ## What ChatGPT would connect to
 
@@ -49,53 +41,21 @@ Blocked on the items below; do these in order once they are unblocked.
    connector and approve the read-only scope above.
 2. **Entra admin:** on app registration `40509499-c09d-481f-ba4b-8e514efcad0f`
    (tenant `c44685be-fd01-4433-a3b6-c46d3e11b82c`) add the redirect URI that
-   ChatGPT shows when the connector is created (the workspace connector flow
-   uses `https://chatgpt.com/connector_platform_oauth` and per-install
-   `/connector/oauth/<id>` callbacks), and grant
-   `api://40509499-c09d-481f-ba4b-8e514efcad0f/user_impersonation` admin consent.
-   The `mcp.json` auth block already declares this client (`mode: "provided"`),
-   the Entra authorize/token endpoints and the `user_impersonation` scope, so
-   the workspace connector prompts each member for the Entra login on first
-   use. Enter the client secret in the ChatGPT connection form when prompted —
-   it is never stored in the package.
+   ChatGPT shows when the connector is created, and grant
+   `api://40509499-c09d-481f-ba4b-8e514efcad0f/user_impersonation`. Entra ID
+   does not support dynamic client registration, so ChatGPT must be given a
+   pre-registered client ID. Whether the ChatGPT workspace accepts a manual
+   client ID is **NOT VERIFIED**.
 3. **Platform engineering:** build and push `mcp/entra-edge:0.3.0` from
    `services/mcp-entra-edge/` and roll out `k8s.yaml` in an owner-approved
    window. Confirm `GET /readyz` reports the policy version.
-4. **Workspace administrator:** publish the plugin to the workspace — in the
-   ChatGPT desktop app the repo marketplace at `.agents/plugins/marketplace.json`
-   exposes it under **KoreNet Workspace** (`installation: AVAILABLE`,
-   `authentication: ON_USE`), then **Publish** it to the workspace and assign
-   roles. Members then get the Entra sign-in prompt on first use.
+4. **Workspace administrator:** add a custom MCP connector in ChatGPT with the
+   URL in `mcp.json`, OAuth authentication, and the metadata in `plugin.json`.
 5. **Evidence:** record a real ChatGPT `tools/list` and one `tools/call`
    through the edge (correlation IDs from the edge's
    `chatgpt.policy.decision` audit log) as `FEDERATION_HANDSHAKE` evidence on
    `SN-AI-CHATGPT`. Until then the node stays `NOT_FOUND` / `NOT_CERTIFIED`.
 
-`plugin.json` and `mcp.json` follow the Agent Plugins 1.0.0 schemas with the
-`com.openai` extension for OpenAI-specific auth and interface metadata. Whether
-ChatGPT imports the package directly versus requiring the connector to be
-entered by hand in workspace settings is **NOT VERIFIED** — the URL, OAuth
-client and scopes in `mcp.json` are the values to enter either way.
-
-## v0.4.0 — payroll module and OAuth entrance
-
-This version preserves the existing plugin name, single MCP endpoint and Entra
-OAuth client configuration. It adds a payroll operating skill for the gateway's
-already registered payroll.gross_preview, payroll.reconcile_statutory_draft and
-payroll.evidence_checklist tools. payroll.roster_summary and payroll.policy_summary
-remain in the closed READ_SENSITIVE tier. No access policy is widened. No employee
-registration or preload is implemented by this package.
-
-Workspace members should connect via the host's Microsoft Entra sign-in flow.
-The provided client ID, tenant-specific authorization/token URLs and delegated
-scope are registration metadata, not credentials. A client secret, if required,
-must be entered through the supported connection setup, never bundled. The edge
-publishes OAuth protected-resource and authorization-server metadata in
-services/mcp-entra-edge/app.py. Verify the live metadata, PKCE, callback URI,
-audience, tenant and delegated scope before changing the client mode. Do not
-switch to DCR/CIMD or the unfiltered gateway without a verified compatible
-registration flow. No static access token or bearer is required by the package.
-
-Managed workspace update: republish this source into the existing plugin,
-retaining its audience and app binding. Verify Entra sign-in and actual tools/list
-from the workspace; source merge does not prove deployment or connection.
+`mcp.json` and `plugin.json` follow the agent-plugins.org 1.0.0 schemas the
+original package used; whether ChatGPT imports them directly is **NOT
+VERIFIED** — the URL and auth type may need to be entered by hand.

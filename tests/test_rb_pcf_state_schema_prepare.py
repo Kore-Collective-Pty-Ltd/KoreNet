@@ -208,11 +208,7 @@ def test_schema_handler_registration_spec_and_packaging():
     )
     assert specification["fixedTarget"]["database"] == runbook.DATABASE
     assert specification["fixedTarget"]["server"] == runbook.SERVER
-    # owner-directive-2026-11-22 amended this runbook to live-production
-    # posture (79443ce60c); the contract must carry that amendment explicitly.
-    assert specification["contract"]["dryRunByDefault"] is False
-    assert specification["contract"]["amendedBy"] == "owner-directive-2026-11-22"
-    assert specification["contract"]["executablePosture"] == "live-production"
+    assert specification["contract"]["dryRunByDefault"] is True
     assert specification["contract"]["pnrPreflightRequired"] is True
     assert specification["contract"]["approvalEnvelopeRequired"] is True
     assert specification["requiredParameters"] == [

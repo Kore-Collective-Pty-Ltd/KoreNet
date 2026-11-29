@@ -1,0 +1,57 @@
+# EMP-001 January Payroll — VERIFICATION ONLY
+# RB-EMP001-JAN-PAYROLL-VERIFY-001
+#
+# Runnable through the runbook executor. This runbook is INCAPABLE of moving
+# money or setting any customer-visible / spendable state. It always runs in
+# forced dry-run + verification-only mode (the executor sets KORENET_DRY_RUN=1
+# and KORENET_VERIFICATION_ONLY=1; no parameter can disable this).
+#
+# What it does:
+#   - Runs preflight gates (EMP-001 KYC VERIFIED, sanctions CLEAR).
+#   - Checks for an INDEPENDENT Standard Bank credit confirmation (MT940/credit
+#     advice) supplied via KORENET_STDBANK_CREDIT_CONFIRMATION.
+#   - Emits the honest reconciliation (account/ledger/nostro/credit-line/M1/
+#     KMIRROR-ETH), classifying each leg confirmed vs pending.
+#   - Reports customer_visible_eligible = true ONLY if KYC+sanctions clear AND a
+#     genuine bank confirmation is present. It NEVER itself flips visibility.
+#
+# It will NEVER treat KMIRROR/ETH on-chain confirmation or an internal
+# ASSUMED_FULL_BANK_CREDIT record as a basis for customer-visible fiat.
+
+runbookId: RB-EMP001-JAN-PAYROLL-VERIFY-001
+title: EMP-001 January Payroll — Verification Only
+version: "1.0.0"
+risk: LOW
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EMP001-JAN-PAYROLL-VERIFY-001"
+
+mode: VERIFICATION_ONLY
+movesMoney: false
+setsCustomerVisible: false
+forcedDryRun: true
+
+phases:
+  execute:
+    name: Run gates + honest reconciliation (no state change)
+    scriptPath: Scripts/verify_emp001_january_payroll_runbook.py
+    emits:
+      - verification_result
+      - honest_reconciliation_document
+
+inputs:
+  optional:
+    - name: KORENET_STDBANK_CREDIT_CONFIRMATION
+      description: Path to a genuine, independent Standard Bank credit confirmation
+                   (MT940 / credit advice). Absent this, customer-visible is withheld.
+
+guardrails:
+  customer_visible_requires: standard_bank_independent_credit_confirmation
+  kmirror_eth_leg: on_chain_only_not_fiat_settlement
+  prohibited:
+    - "Moving money"
+    - "Setting customer-visible/spendable state"
+    - "Deriving fiat availability from KMIRROR or any self-issued token"
+    - "Using ASSUMED_FULL_BANK_CREDIT as a basis for visibility"
+
+artifacts:
+  verification_result: artifacts/reconciliation/emp001_january_verification_result.json
+  honest_reconciliation: artifacts/reconciliation/emp001_january_honest_reconciliation.json

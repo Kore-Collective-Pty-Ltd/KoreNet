@@ -1,0 +1,60 @@
+runbookId: RB-WILDCARD-TLS-REFRESH-001
+title: Renewed wildcardcloudcert Fleet Refresh
+version: "1.1.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-WILDCARD-TLS-REFRESH-001"
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
+
+contract:
+  movesMoney: false
+  financialExecution: false
+  setsCustomerVisible: true
+  sourceVault: korenet-kv
+  sourceCertificate: wildcardcloudcert4f0cf0a3-e0bb-478b-9662-f57498140f54
+  allowedSecretNames:
+    - wildcardcloudcert
+    - wildcardcloudcert-fullchain
+  excludedCertificateFamilies:
+    - bank-wildcard-korenet-cloud-tls
+    - twolevel-wildcard-korenet-cloud-tls
+
+requiredParameters:
+  - sourceCommit
+  - expectedCertificateSha256
+  - expectedNotAfter
+  - operatorIdentity
+  - reason
+  - executionIntentObject
+
+fixedCertificateIdentity:
+  sha256: fbe712b8674cddc98625790089e634ffc83f0bc5dc888fd68addec207a332c58
+  notAfter: "2027-02-14T15:40:08Z"
+  requiredDnsNames:
+    - "*.korenet.cloud"
+    - korenet.cloud
+
+execution:
+  workflow: .github/workflows/wildcard-tls-refresh-runbook.yml
+  authentication: GitHub App dispatch plus GitHub Actions OIDC
+  targetDiscovery: existing Ingress TLS references to the two allowed secret names
+  rollback: restore every existing secret snapshot and delete only secrets created by this run
+  auditTopic: korenet-infrastructure-errors
+
+gates:
+  - RS256 approval envelope bound to complete parameters
+  - exact confirmation phrase
+  - durable nonce consumption
+  - PNR Armed and kill-switch clear
+  - source commit equals current main
+  - Key Vault leaf SHA-256 and expiry equal approved identity
+  - leaf and private key match
+  - SAN includes wildcard and apex korenet.cloud
+
+postChecks:
+  - every discovered target secret has the approved renewed leaf
+  - critical public SNI endpoints serve the approved renewed leaf
+  - no bank or two-level wildcard certificate is modified
+  - structured correlation-bound workflow receipt is returned

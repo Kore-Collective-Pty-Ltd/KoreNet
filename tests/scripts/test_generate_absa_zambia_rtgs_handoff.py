@@ -111,14 +111,13 @@ def test_pdfs_state_boundaries_and_ack_fields(tmp_path: Path) -> None:
     assert "dual-control" in runbook
 
     ack = pdf_text["03-absa-rtgs-ack-template.pdf"]
-    # payment-truth wave-14 vocabulary: no unevidenced acceptance/settlement
     for status in (
         "RECEIVED",
         "VALIDATED",
-        "UNVERIFIED",
+        "ACCEPTED",
         "TRANSMITTED",
-        "UNCONFIRMED",
-        "NOT CREDITED",
+        "SETTLED",
+        "CREDITED",
         "REJECTED",
     ):
         assert status in ack

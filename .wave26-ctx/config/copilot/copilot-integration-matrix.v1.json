@@ -1,0 +1,1499 @@
+{
+  "schemaVersion": "1.0.0",
+  "workstream": "G",
+  "registryNode": "SN-AI-COPILOT-TEAMS",
+  "probeDate": "2026-11-22",
+  "summary": {
+    "platforms": 12,
+    "platformsCertified": 0,
+    "workflows": {
+      "GAP": 1,
+      "IMPLEMENTED": 10,
+      "PARTIAL": 6
+    },
+    "openBlockers": 17
+  },
+  "platforms": [
+    {
+      "id": "M365_COPILOT",
+      "name": "Microsoft 365 Copilot (declarative agents + API plugin)",
+      "interfaces": [
+        "DECLARATIVE_AGENT",
+        "API_PLUGIN_OPENAPI"
+      ],
+      "auth": "API plugin runtime auth type ApiKeyPluginVault (shared key, not per-user delegated); plugin backend api.korenet.cloud/health answered 200 on the probe date, Copilot-side publication not observed",
+      "status": "REPO_ONLY",
+      "probes": [],
+      "repoClaims": 3,
+      "blockers": [
+        {
+          "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+          "requirement": "Export the tenant Teams app catalog (Graph GET /appCatalogs/teamsApps?$filter=distributionMethod eq 'organization') showing the 56 KoreNet apps and versions",
+          "evidenceNeeded": "Graph response JSON committed under docs/omegafinal/evidence/ with retrieval timestamp"
+        },
+        {
+          "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+          "requirement": "Register an Entra OAuth plugin registration (OAuthPluginVault) so Copilot calls KoreNet with the end-user's delegated token instead of a shared API key",
+          "evidenceNeeded": "Teams Developer Portal plugin registration ID + Entra app ID"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "COPILOT_STUDIO",
+      "name": "Microsoft Copilot Studio",
+      "interfaces": [
+        "COPILOT_STUDIO_AGENT",
+        "POWER_PLATFORM_CONNECTOR"
+      ],
+      "auth": "Not provisioned - migration guide only",
+      "status": "NOT_FOUND",
+      "probes": [],
+      "repoClaims": 1,
+      "blockers": [
+        {
+          "owner": "Kore Collective Power Platform admin (Bryan Maiden)",
+          "requirement": "Create the Power Platform environment and Copilot Studio agents, or confirm none exist",
+          "evidenceNeeded": "Power Platform admin export of environments + bots (environment ID, bot schema names)"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "GITHUB_COPILOT",
+      "name": "GitHub Copilot custom agents",
+      "interfaces": [
+        "GITHUB_AGENT_MD"
+      ],
+      "auth": "GitHub org seat; repository-scoped",
+      "status": "REPO_ONLY",
+      "probes": [],
+      "repoClaims": 1,
+      "blockers": [
+        {
+          "owner": "Kore Collective GitHub org owner",
+          "requirement": "Confirm Copilot custom agents are enabled for the org and the 71 .github/agents files are loaded",
+          "evidenceNeeded": "GitHub org Copilot policy export"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "VSCODE",
+      "name": "Visual Studio Code (MCP clients)",
+      "interfaces": [
+        "MCP"
+      ],
+      "auth": "Developer workstation; MCP servers authenticate with Entra Workload Identity server-side",
+      "status": "REPO_ONLY",
+      "probes": [],
+      "repoClaims": 1,
+      "blockers": [
+        {
+          "owner": "Engineering",
+          "requirement": "Publish a signed .vscode/mcp.json client profile pointing at the governed MCP ingresses",
+          "evidenceNeeded": "Committed client profile + one recorded tools/list response per server"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "FOUNDRY",
+      "name": "Microsoft Foundry (Azure AI Foundry project agents)",
+      "interfaces": [
+        "FOUNDRY_AGENT_SERVICE",
+        "REST"
+      ],
+      "auth": "Entra Workload Identity (AzureAIFoundry.Module)",
+      "status": "DEGRADED",
+      "probes": [
+        "https://azureaifoundry.korenet.cloud/health -> 200",
+        "https://korehubservices.services.ai.azure.com/api/projects/korehubservices-project -> 404"
+      ],
+      "repoClaims": 3,
+      "blockers": [
+        {
+          "owner": "Kore Collective Azure subscription owner (Bryan Maiden)",
+          "requirement": "Confirm the korehubservices Foundry project exists and list its agents (az rest GET .../projects/korehubservices-project/assistants?api-version=v1)",
+          "evidenceNeeded": "Authenticated list of the 56 assistant IDs recorded in foundry-assistants.json"
+        },
+        {
+          "owner": "Engineering",
+          "requirement": "Rotate/repair the session service principal (token endpoint returned 401 for Graph and ARM scopes on 2026-11-22)",
+          "evidenceNeeded": "Successful client-credentials token for https://management.azure.com/.default"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "AZURE_AI_SERVICES",
+      "name": "Azure AI services",
+      "interfaces": [
+        "REST"
+      ],
+      "auth": "Entra Workload Identity",
+      "status": "REPO_ONLY",
+      "probes": [],
+      "repoClaims": 1,
+      "blockers": [
+        {
+          "owner": "Kore Collective Azure subscription owner (Bryan Maiden)",
+          "requirement": "Read-only ARM listing of Cognitive Services accounts and model deployments",
+          "evidenceNeeded": "az cognitiveservices account list output (names, kinds, deployments)"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "AZURE_BOT_SERVICE",
+      "name": "Azure Bot Service (Teams channel)",
+      "interfaces": [
+        "BOT_FRAMEWORK"
+      ],
+      "auth": "Bot Framework JWT on /api/messages",
+      "status": "LIVE_HTTP",
+      "probes": [
+        "https://teams-bot.korenet.cloud/health -> 200",
+        "https://teams-bot.korenet.cloud/api/messages -> 405"
+      ],
+      "repoClaims": 1,
+      "blockers": [
+        {
+          "owner": "Kore Collective Azure subscription owner (Bryan Maiden)",
+          "requirement": "Read-only listing of Microsoft.BotService/botServices with Teams channel enabled for the 56 bot IDs",
+          "evidenceNeeded": "az resource list --resource-type Microsoft.BotService/botServices output"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "TEAMS",
+      "name": "Microsoft Teams (apps, bots, approval cards)",
+      "interfaces": [
+        "TEAMS_APP",
+        "ADAPTIVE_CARD",
+        "REST"
+      ],
+      "auth": "Delegated Entra identity on decisions; M365AgentServiceAuthentication policy on agent routes",
+      "status": "LIVE_HTTP",
+      "probes": [
+        "https://teams.korenet.cloud/healthz -> 200",
+        "https://teams-approval.korenet.cloud/health -> 200",
+        "https://approvals.korenet.cloud/healthz -> 200"
+      ],
+      "repoClaims": 2,
+      "blockers": [
+        {
+          "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+          "requirement": "One recorded end-to-end approval: card delivered to a Teams channel, decided by a distinct approver, audit chain read back",
+          "evidenceNeeded": "GET /api/teams/m365-approvals/{ref}/audit output + Teams message ID"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "MICROSOFT_GRAPH",
+      "name": "Microsoft Graph (Work IQ MCP servers)",
+      "interfaces": [
+        "MCP",
+        "REST"
+      ],
+      "auth": "Entra Workload Identity (app-only) on the server",
+      "status": "LIVE_HTTP",
+      "probes": [
+        "https://mcp-workiq-copilot.korenet.cloud/healthz -> 200",
+        "https://mcp-workiq-teams.korenet.cloud/healthz -> 200",
+        "https://mcp-graph.korenet.cloud/healthz -> 400",
+        "https://mcp-foundry-toolkit.korenet.cloud/healthz -> 400"
+      ],
+      "repoClaims": 2,
+      "blockers": [
+        {
+          "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+          "requirement": "Export admin-consented Graph application permissions for the Work IQ workload identities",
+          "evidenceNeeded": "Graph GET /servicePrincipals/{id}/appRoleAssignments output"
+        },
+        {
+          "owner": "Engineering",
+          "requirement": "mcp-graph and mcp-foundry-toolkit ingresses answer 400 like an unclaimed host; bind or retire them",
+          "evidenceNeeded": "200 from /healthz or a retirement record"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "POWER_AUTOMATE",
+      "name": "Power Automate approvals",
+      "interfaces": [
+        "POWER_AUTOMATE_FLOW"
+      ],
+      "auth": "Import-time connection references (Approvals, Teams, SharePoint)",
+      "status": "REPO_ONLY",
+      "probes": [],
+      "repoClaims": 1,
+      "blockers": [
+        {
+          "owner": "Engineering",
+          "requirement": "Replace the synchronous 30/120 s FastAPI wait with an async callback + durable status contract (solution-contract.json blocker)",
+          "evidenceNeeded": "Merged change + contract flipped to liveDeploymentBlocked=false by the owner"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "ENTRA_ID",
+      "name": "Microsoft Entra ID",
+      "interfaces": [
+        "OIDC",
+        "WORKLOAD_IDENTITY"
+      ],
+      "auth": "webApplicationInfo api://teams-bot.korenet.cloud/<botId> per app",
+      "status": "REPO_ONLY",
+      "probes": [],
+      "repoClaims": 1,
+      "blockers": [
+        {
+          "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+          "requirement": "Export app registrations for the 56 webApplicationInfo IDs (identifierUris, signInAudience, consented scopes)",
+          "evidenceNeeded": "Graph GET /applications?$filter=appId in (...) output"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    },
+    {
+      "id": "DLP",
+      "name": "Organisational DLP (Power Platform + Purview)",
+      "interfaces": [
+        "POLICY"
+      ],
+      "auth": "n/a",
+      "status": "NOT_FOUND",
+      "probes": [],
+      "repoClaims": 0,
+      "blockers": [
+        {
+          "owner": "Kore Collective compliance owner (Bryan Maiden)",
+          "requirement": "Define Power Platform DLP policy classifying KoreNet connectors as Business and blocking consumer connectors; Purview label policy for Copilot grounding",
+          "evidenceNeeded": "Power Platform admin DLP policy export + Purview policy ID"
+        }
+      ],
+      "certification": "NOT_CERTIFIED"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "TEAMS_BOT",
+      "name": "Teams bots",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Teams/Services/TeamsMessageComposer.cs"
+      ]
+    },
+    {
+      "id": "ADAPTIVE_CARDS",
+      "name": "Adaptive Cards",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Teams/Services/AdaptiveCardFactory.cs"
+      ]
+    },
+    {
+      "id": "APPROVAL_CARD",
+      "name": "Approval cards",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Teams/Services/M365ApprovalService.cs"
+      ]
+    },
+    {
+      "id": "SEQUENTIAL_APPROVAL",
+      "name": "Sequential approvals",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Teams/Services/M365ApprovalService.cs"
+      ]
+    },
+    {
+      "id": "PARALLEL_APPROVAL",
+      "name": "Parallel approvals (quorum)",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Teams/Services/M365ApprovalService.cs"
+      ]
+    },
+    {
+      "id": "FOUR_EYES",
+      "name": "Four-eyes approvals",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Teams/Services/M365ApprovalService.cs"
+      ]
+    },
+    {
+      "id": "INCIDENT_CARD",
+      "name": "Incident cards",
+      "state": "PARTIAL",
+      "note": "Routed to the errors channel as a generic error card; no dedicated incident card",
+      "evidence": [
+        "KoreNet.Teams/Services/TeamsRoutingPolicy.cs",
+        "KoreNet.Teams/Services/AdaptiveCardFactory.cs"
+      ]
+    },
+    {
+      "id": "SETTLEMENT_EXCEPTION_CARD",
+      "name": "Settlement exception cards",
+      "state": "PARTIAL",
+      "note": "Bank escalation pack card only; approval category SETTLEMENT_RELEASE is four-eyes but has no dedicated exception card",
+      "evidence": [
+        "KoreNet.Teams/Services/AdaptiveCardFactory.cs",
+        "config/kalef/approval-cards.v1.yaml"
+      ]
+    },
+    {
+      "id": "BANK_ONBOARDING_CARD",
+      "name": "Bank onboarding cards",
+      "state": "PARTIAL",
+      "note": "Approval category only (rendered via generic M365 approval card)",
+      "evidence": [
+        "config/kalef/approval-cards.v1.yaml"
+      ]
+    },
+    {
+      "id": "SUPERNODE_ACTIVATION_CARD",
+      "name": "SuperNode activation cards",
+      "state": "PARTIAL",
+      "note": "Approval category only (rendered via generic M365 approval card)",
+      "evidence": [
+        "config/kalef/approval-cards.v1.yaml"
+      ]
+    },
+    {
+      "id": "DEPLOYMENT_APPROVAL_CARD",
+      "name": "Deployment approval cards",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Teams/Services/AdaptiveCardFactory.cs",
+        "config/kalef/approval-cards.v1.yaml"
+      ]
+    },
+    {
+      "id": "RISK_ESCALATION_CARD",
+      "name": "Risk escalation cards",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Teams/Services/AdaptiveCardFactory.cs"
+      ]
+    },
+    {
+      "id": "OPERATIONAL_DASHBOARD",
+      "name": "Operational dashboard",
+      "state": "PARTIAL",
+      "note": "REST/plugin read surface; no Teams tab or dashboard card",
+      "evidence": [
+        "MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-openapi.json"
+      ]
+    },
+    {
+      "id": "EXECUTIVE_DASHBOARD",
+      "name": "Executive dashboard",
+      "state": "GAP",
+      "note": "No executive dashboard surface in Teams/Copilot",
+      "evidence": []
+    },
+    {
+      "id": "TREASURY_DASHBOARD",
+      "name": "Treasury dashboard",
+      "state": "PARTIAL",
+      "note": "Read-only treasury positions operation; no Teams tab",
+      "evidence": [
+        "MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-openapi.json"
+      ]
+    },
+    {
+      "id": "CARD_DELIVERY_VIA_WORKFLOW",
+      "name": "Cards posted through a supported Teams workflow (not raw JSON)",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "Teams.Integration.Module/Controllers/M365ApprovalsController.cs",
+        "MSTeamsNotification.Module/TeamsAgentManifests/benjii-prime/declarative-agent-manifest.json"
+      ]
+    },
+    {
+      "id": "RETURN_TO_ORIGIN",
+      "name": "Responses return to the originating workflow",
+      "state": "IMPLEMENTED",
+      "note": "",
+      "evidence": [
+        "KoreNet.Shared/Teams/DTOs/M365ApprovalDtos.cs",
+        "KoreNet.Shared/Teams/DTOs/M365ApprovalDtos.cs"
+      ]
+    }
+  ],
+  "responseCapture": {
+    "dtoPath": "KoreNet.Shared/Teams/DTOs/M365ApprovalDtos.cs",
+    "fields": {
+      "responderIdentity": "actorAadId",
+      "outcome": "decisionString",
+      "timestamp": "decidedAt",
+      "approvalReference": "reference",
+      "comments": "comment",
+      "workflowCorrelationId": "correlationId",
+      "auditRecord": "auditHeadHash"
+    }
+  },
+  "federation": {
+    "participants": [
+      {
+        "id": "COPILOT",
+        "status": "REPO_ONLY",
+        "note": "See platforms M365_COPILOT / TEAMS"
+      },
+      {
+        "id": "CHATGPT",
+        "status": "NOT_VERIFIED",
+        "note": "No ChatGPT workspace, GPT or connector evidence in repo or tenant"
+      },
+      {
+        "id": "KORENET_FLEET",
+        "status": "REPO_ONLY",
+        "note": "56 canonical agents (infra/agent-registry/agents.yaml)"
+      },
+      {
+        "id": "GENERAL_BENJII_EXTERNAL",
+        "status": "NOT_VERIFIED",
+        "note": "The original external General Benjii identity is NOT VERIFIED; internal Benjii Prime is not a substitute"
+      }
+    ]
+  },
+  "manifestAudit": {
+    "canonicalAgents": 56,
+    "packages": 57,
+    "canonicalWithoutPackage": [],
+    "packagesOutsideRegistry": [
+      "koreops-comms"
+    ],
+    "githubAgents": 71,
+    "githubAgentsWithoutPackage": [
+      "automation-architect",
+      "builder-agent",
+      "csob-sk-bank",
+      "csob-sk-edge",
+      "csob-sk-rail",
+      "deployer-agent",
+      "efg-lu-bank",
+      "efg-lu-edge",
+      "efg-lu-rail",
+      "kalef",
+      "sgbd-bh-bank",
+      "sgbd-bh-edge",
+      "sgbd-bh-rail",
+      "smart-contract-auditor",
+      "worker-swarm"
+    ],
+    "pluginAuthTypes": {
+      "ApiKeyPluginVault": 56
+    },
+    "pluginPackages": 56,
+    "delegatedAuthAgents": 0,
+    "governanceEmbeddedAgents": 0,
+    "declarativeAgents": 56,
+    "pluginFunctions": 77,
+    "flaggedFunctions": {
+      "POSTGRESQL": [
+        "describePostgresTable",
+        "listPostgresSchemas",
+        "listPostgresTables",
+        "runPostgresQuery"
+      ],
+      "MCP_PASSTHROUGH": [
+        "invokeMcp"
+      ],
+      "MEMORY_WRITE": [
+        "writeMemory"
+      ],
+      "ORCHESTRATION": [
+        "orchestrate",
+        "primeOrchestrate",
+        "routeToAgent"
+      ],
+      "FINANCIAL_EXECUTION": [],
+      "UNRESOLVED_OPERATION": []
+    },
+    "agents": [
+      {
+        "slug": "admiral-togo",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "ananzi",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "anna",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "autonomous-operator",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "benjii-prime",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 77,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "bob-the-builder",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "bryan-fury",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "bunny",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "captain-balto",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "captain-benton",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "chain-index-agent",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "copilot-prime",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "corridor-agent",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "emperor-satoshi",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "eternal-dragon-kingdom",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "frontliners",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "graph-agent",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "hachiko",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "hardkore-team",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "hummingbird",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "hydration-agent",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "inspector-gadget",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "invisible-force",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "invisible-hand",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "king-kong",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "kore-ops-01",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "koredoctor",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "korehq",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "koremesh",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "korenet-fleet",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "koreops-comms",
+        "canonical": false,
+        "manifestVersion": "1.26",
+        "version": "90012.0.0",
+        "bot": false,
+        "webApplicationInfo": true,
+        "declarativeAgent": false,
+        "plugin": false,
+        "pluginAuth": [],
+        "pluginFunctions": 0,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "krypto",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "lex",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "liquidity-agent",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "liquidity-oracle-agent",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "livinci",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "livinci-codex",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "lord-vader",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "mass",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "morrison",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "omegafinal-certification-authority",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "omegafinal-librarian",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "omegafinal-training-director",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "orchestrator",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "quantum-satellite-mesh",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "sentinel",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "settlement-reconciliation-agent",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "sniff-sniff",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "sovereign-cloud",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "the-commander",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "the-dominatrix",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "the-jurist",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "the-oracle",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "the-scribe",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "the-tart",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "tokoloshe",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      },
+      {
+        "slug": "topology-agent",
+        "canonical": true,
+        "manifestVersion": "1.24",
+        "version": "90.0.0",
+        "bot": true,
+        "webApplicationInfo": true,
+        "declarativeAgent": true,
+        "plugin": true,
+        "pluginAuth": [
+          "ApiKeyPluginVault"
+        ],
+        "pluginFunctions": 69,
+        "governanceEmbedded": false
+      }
+    ]
+  },
+  "findings": [
+    "56/56 Copilot API plugins use a shared key (ApiKeyPluginVault) instead of delegated OAuth (Part VIII.1)",
+    "56/56 declarative agents do not embed the owner-control/kill-switch section (AGENTS.md 'Governance must travel with the agent')",
+    "PostgreSQL operations exposed although Azure SQL is the only persistence target: describePostgresTable, listPostgresSchemas, listPostgresTables, runPostgresQuery",
+    "generic MCP pass-through lets Copilot reach any MCP tool: invokeMcp",
+    "memory write exposed (Part XX: no unrestricted memory sharing): writeMemory",
+    "15 GitHub Copilot agents have no Teams/Copilot package: automation-architect, builder-agent, csob-sk-bank, csob-sk-edge, csob-sk-rail, deployer-agent, efg-lu-bank, efg-lu-edge, efg-lu-rail, kalef, sgbd-bh-bank, sgbd-bh-edge, sgbd-bh-rail, smart-contract-auditor, worker-swarm"
+  ],
+  "blockers": [
+    {
+      "scope": "M365_COPILOT",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Export the tenant Teams app catalog (Graph GET /appCatalogs/teamsApps?$filter=distributionMethod eq 'organization') showing the 56 KoreNet apps and versions",
+      "evidenceNeeded": "Graph response JSON committed under docs/omegafinal/evidence/ with retrieval timestamp"
+    },
+    {
+      "scope": "M365_COPILOT",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Register an Entra OAuth plugin registration (OAuthPluginVault) so Copilot calls KoreNet with the end-user's delegated token instead of a shared API key",
+      "evidenceNeeded": "Teams Developer Portal plugin registration ID + Entra app ID"
+    },
+    {
+      "scope": "COPILOT_STUDIO",
+      "owner": "Kore Collective Power Platform admin (Bryan Maiden)",
+      "requirement": "Create the Power Platform environment and Copilot Studio agents, or confirm none exist",
+      "evidenceNeeded": "Power Platform admin export of environments + bots (environment ID, bot schema names)"
+    },
+    {
+      "scope": "GITHUB_COPILOT",
+      "owner": "Kore Collective GitHub org owner",
+      "requirement": "Confirm Copilot custom agents are enabled for the org and the 71 .github/agents files are loaded",
+      "evidenceNeeded": "GitHub org Copilot policy export"
+    },
+    {
+      "scope": "VSCODE",
+      "owner": "Engineering",
+      "requirement": "Publish a signed .vscode/mcp.json client profile pointing at the governed MCP ingresses",
+      "evidenceNeeded": "Committed client profile + one recorded tools/list response per server"
+    },
+    {
+      "scope": "FOUNDRY",
+      "owner": "Kore Collective Azure subscription owner (Bryan Maiden)",
+      "requirement": "Confirm the korehubservices Foundry project exists and list its agents (az rest GET .../projects/korehubservices-project/assistants?api-version=v1)",
+      "evidenceNeeded": "Authenticated list of the 56 assistant IDs recorded in foundry-assistants.json"
+    },
+    {
+      "scope": "FOUNDRY",
+      "owner": "Engineering",
+      "requirement": "Rotate/repair the session service principal (token endpoint returned 401 for Graph and ARM scopes on 2026-11-22)",
+      "evidenceNeeded": "Successful client-credentials token for https://management.azure.com/.default"
+    },
+    {
+      "scope": "AZURE_AI_SERVICES",
+      "owner": "Kore Collective Azure subscription owner (Bryan Maiden)",
+      "requirement": "Read-only ARM listing of Cognitive Services accounts and model deployments",
+      "evidenceNeeded": "az cognitiveservices account list output (names, kinds, deployments)"
+    },
+    {
+      "scope": "AZURE_BOT_SERVICE",
+      "owner": "Kore Collective Azure subscription owner (Bryan Maiden)",
+      "requirement": "Read-only listing of Microsoft.BotService/botServices with Teams channel enabled for the 56 bot IDs",
+      "evidenceNeeded": "az resource list --resource-type Microsoft.BotService/botServices output"
+    },
+    {
+      "scope": "TEAMS",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "One recorded end-to-end approval: card delivered to a Teams channel, decided by a distinct approver, audit chain read back",
+      "evidenceNeeded": "GET /api/teams/m365-approvals/{ref}/audit output + Teams message ID"
+    },
+    {
+      "scope": "MICROSOFT_GRAPH",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Export admin-consented Graph application permissions for the Work IQ workload identities",
+      "evidenceNeeded": "Graph GET /servicePrincipals/{id}/appRoleAssignments output"
+    },
+    {
+      "scope": "MICROSOFT_GRAPH",
+      "owner": "Engineering",
+      "requirement": "mcp-graph and mcp-foundry-toolkit ingresses answer 400 like an unclaimed host; bind or retire them",
+      "evidenceNeeded": "200 from /healthz or a retirement record"
+    },
+    {
+      "scope": "POWER_AUTOMATE",
+      "owner": "Engineering",
+      "requirement": "Replace the synchronous 30/120 s FastAPI wait with an async callback + durable status contract (solution-contract.json blocker)",
+      "evidenceNeeded": "Merged change + contract flipped to liveDeploymentBlocked=false by the owner"
+    },
+    {
+      "scope": "ENTRA_ID",
+      "owner": "Kore Collective M365 tenant admin (Bryan Maiden)",
+      "requirement": "Export app registrations for the 56 webApplicationInfo IDs (identifierUris, signInAudience, consented scopes)",
+      "evidenceNeeded": "Graph GET /applications?$filter=appId in (...) output"
+    },
+    {
+      "scope": "DLP",
+      "owner": "Kore Collective compliance owner (Bryan Maiden)",
+      "requirement": "Define Power Platform DLP policy classifying KoreNet connectors as Business and blocking consumer connectors; Purview label policy for Copilot grounding",
+      "evidenceNeeded": "Power Platform admin DLP policy export + Purview policy ID"
+    },
+    {
+      "scope": "FEDERATION",
+      "owner": "Bryan Maiden (owner)",
+      "requirement": "Provide the ChatGPT workspace (Enterprise/Team) ID and the GPT/connector definitions to be federated",
+      "evidenceNeeded": "Workspace admin export; connector OAuth client registration"
+    },
+    {
+      "scope": "FEDERATION",
+      "owner": "Bryan Maiden (owner)",
+      "requirement": "Identify the external General Benjii operator and its verifiable identity (endpoint + signed attestation)",
+      "evidenceNeeded": "Operator, agentId, endpoint, evidenceRef per the registry federation contract"
+    }
+  ]
+}
