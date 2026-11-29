@@ -45,6 +45,16 @@ import { join } from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import {
+  createPayrollCrmReader,
+  payrollCrmConfigured,
+  payrollEvidenceChecklist,
+  payrollGrossPreview,
+  payrollPolicySummary,
+  payrollReconcileStatutoryDraft,
+  payrollRosterSummary,
+  type PayrollDraftRow,
+} from './payroll.js';
 
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
@@ -1568,6 +1578,115 @@ function createMcpServer(): McpServer {
     }
   );
 
+  // -------------------------------------------------------------------------
+  // Payroll — read-only surface ported in-gateway from Tools/mcp-payroll-server.
+  // Aggregate CRM reads need PAYROLL_CRM_API_KEY/CRM_API_KEY server-side; the
+  // compute tools are unpersisted and take caller-supplied figures only.
+  // -------------------------------------------------------------------------
+  const PAYROLL_DECIMAL = z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/);
+  const PAYROLL_ROW = z.object({
+    employeeRef: z.string().regex(/^EMP-[A-Z0-9-]{1,40}$/),
+    period: z.string(),
+    gross: PAYROLL_DECIMAL,
+    paye: PAYROLL_DECIMAL,
+    employeeUif: PAYROLL_DECIMAL,
+    employerUif: PAYROLL_DECIMAL,
+    sdl: PAYROLL_DECIMAL,
+    employeeBenefits: PAYROLL_DECIMAL,
+    employerBenefits: PAYROLL_DECIMAL,
+    calculationRef: z.string().optional(),
+  }).strict();
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payroll.roster_summary',
+    'Read the complete active CRM roster and return aggregate quality indicators only. No employee identifiers or banking details returned.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('payroll.roster_summary', corrId, async () =>
+        toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'crm-payroll', '/api/v1/payroll/roster/export', 'ALLOW_READ', 'aggregate-only roster snapshot via CRM export contract',
+          await payrollRosterSummary(createPayrollCrmReader())));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payroll.policy_summary',
+    'Read locked payroll configuration and benefits scheme count; not proof of employee registration or remittance.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('payroll.policy_summary', corrId, async () =>
+        toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'crm-payroll', '/api/payroll/config+/api/payroll/benefits/summary', 'ALLOW_READ', 'locked payroll config + benefit scheme count via CRM',
+          await payrollPolicySummary(createPayrollCrmReader())));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payroll.gross_preview',
+    'Calculate an unpersisted gross arrears preview; never writes net pay or executes payroll.',
+    {
+      monthlyGross: PAYROLL_DECIMAL,
+      months: z.number().int().min(1).max(120),
+      employeeCount: z.number().int().min(1).max(500),
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ monthlyGross, months, employeeCount, currency, correlationId }: { monthlyGross: string; months: number; employeeCount: number; currency: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('payroll.gross_preview', corrId, async () =>
+        toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'payroll.gross_preview', 'ALLOW_READ', 'unpersisted gross preview over caller-supplied inputs',
+          payrollGrossPreview({ monthlyGross, months, employeeCount, currency })));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payroll.reconcile_statutory_draft',
+    'Reconcile supplied ZAR payroll calculation amounts by employee/month. Does not calculate statutory rates, authenticate evidence or persist payroll.',
+    {
+      employeeCount: z.number().int().min(1).max(500),
+      periods: z.array(z.string()).min(1).max(120),
+      rows: z.array(PAYROLL_ROW).max(60000),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ employeeCount, periods, rows, correlationId }: { employeeCount: number; periods: string[]; rows: PayrollDraftRow[]; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('payroll.reconcile_statutory_draft', corrId, async () =>
+        toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'payroll.reconcile_statutory_draft', 'ALLOW_READ', 'unpersisted statutory draft reconciliation over caller-supplied rows',
+          payrollReconcileStatutoryDraft({ employeeCount, periods, rows })));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'payroll.evidence_checklist',
+    'Inventory opaque evidence references for employment, tax, benefits, CARB and gateways. Supplied references are never treated as verified.',
+    {
+      referenceIds: z.object({
+        employment: z.string().optional(),
+        bankOwnership: z.string().optional(),
+        taxCalculation: z.string().optional(),
+        benefits: z.string().optional(),
+        carb: z.string().optional(),
+        fastPass: z.string().optional(),
+        eternalGateway: z.string().optional(),
+        treatyEligibility: z.string().optional(),
+        funding: z.string().optional(),
+        approval: z.string().optional(),
+      }).strict(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ referenceIds, correlationId }: { referenceIds: Record<string, string | undefined>; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('payroll.evidence_checklist', corrId, async () =>
+        toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'payroll.evidence_checklist', 'ALLOW_READ', 'evidence reference inventory; nothing verified or persisted',
+          payrollEvidenceChecklist({ referenceIds })));
+    }
+  );
+
   // First-class named tools over the real fleet MCP servers (read-only).
   // Each maps to a verified tool name discovered via tools/list — never a stub.
   const FLEET_TOOLS: Array<{ name: string; desc: string; server: string; tool: string }> = [
@@ -1598,6 +1717,9 @@ function createMcpServer(): McpServer {
     { name: 'development.pull_requests', desc: 'List pull requests (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listPullRequests' },
     { name: 'development.issues', desc: 'List issues (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listIssues' },
     { name: 'development.workflow_runs', desc: 'List CI workflow runs (read). Args: {repo?, workflow?}.', server: 'github', tool: 'github_listWorkflowRuns' },
+    { name: 'fabric.query', desc: 'Query the Fabric transaction store (read-only). Args: {uetr} — ROUTE-{routeId} works for fleet routes.', server: 'fabric-proxy', tool: 'fabric_query' },
+    { name: 'fabric.health', desc: 'Deep health of the Fabric write gate: front proxy + back KoreNet API FabricDb (read-only).', server: 'fabric-proxy', tool: 'fabric_health' },
+    { name: 'fabric.repair', desc: 'Diagnose a Fabric-gate fault and PROPOSE a remediation (propose-only; never executes).', server: 'fabric-proxy', tool: 'fabric_repair' },
   ];
   for (const t of FLEET_TOOLS) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1876,6 +1998,21 @@ async function restDispatch(name: string, args: Record<string, unknown>, corrId:
         (await generalBenjiiRequest('GET', `/api/v1/benjii/command-center/history?limit=${encodeURIComponent(String(args.limit ?? 50))}${args.module ? `&module=${encodeURIComponent(String(args.module))}` : ''}`, null, corrId)).payload);
     case 'identity.passport':
       return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'identity.passport', 'IDENTITY_RECORD', 'issued sovereign identity bundle for the ChatGPT connector', { ...chatGptIdentityRecord(corrId), passportJwt: chatGptIdentityIssued() ? mintKorePassport(Math.floor(Date.now() / 1000)) : null });
+    case 'payroll.roster_summary':
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'crm-payroll', '/api/v1/payroll/roster/export', 'ALLOW_READ', 'aggregate-only roster snapshot via CRM export contract',
+        await payrollRosterSummary(createPayrollCrmReader()));
+    case 'payroll.policy_summary':
+      return toolResult(corrId, 'INTERNAL_AUTHORITATIVE', 'crm-payroll', '/api/payroll/config+/api/payroll/benefits/summary', 'ALLOW_READ', 'locked payroll config + benefit scheme count via CRM',
+        await payrollPolicySummary(createPayrollCrmReader()));
+    case 'payroll.gross_preview':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'payroll.gross_preview', 'ALLOW_READ', 'unpersisted gross preview over caller-supplied inputs',
+        payrollGrossPreview({ monthlyGross: String(args.monthlyGross ?? ''), months: Number(args.months), employeeCount: Number(args.employeeCount), currency: String(args.currency ?? '') }));
+    case 'payroll.reconcile_statutory_draft':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'payroll.reconcile_statutory_draft', 'ALLOW_READ', 'unpersisted statutory draft reconciliation over caller-supplied rows',
+        payrollReconcileStatutoryDraft({ employeeCount: Number(args.employeeCount), periods: (args.periods as string[]) ?? [], rows: (args.rows as PayrollDraftRow[]) ?? [] }));
+    case 'payroll.evidence_checklist':
+      return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'mcp-sovereign-gateway', 'payroll.evidence_checklist', 'ALLOW_READ', 'evidence reference inventory; nothing verified or persisted',
+        payrollEvidenceChecklist({ referenceIds: (args.referenceIds as Record<string, string | undefined>) ?? {} }));
     case 'global_benjii.ask':
       if (generalBenjiiConfigured()) {
         const command = {
@@ -1946,6 +2083,9 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
   'development.pull_requests': { server: 'github', tool: 'github_listPullRequests' },
   'development.issues': { server: 'github', tool: 'github_listIssues' },
   'development.workflow_runs': { server: 'github', tool: 'github_listWorkflowRuns' },
+  'fabric.query': { server: 'fabric-proxy', tool: 'fabric_query' },
+  'fabric.health': { server: 'fabric-proxy', tool: 'fabric_health' },
+  'fabric.repair': { server: 'fabric-proxy', tool: 'fabric_repair' },
 };
 
 const REST_TOOLS = [
@@ -1960,6 +2100,8 @@ const REST_TOOLS = [
   'nodedesk.crossing_create', 'nodedesk.crossing_status', 'nodedesk.crossings_list',
   'nodedesk.sovereign_status', 'nodedesk.sovereign_call', 'nodedesk.controlplane_call', 'nodedesk.teams_notify',
   'identity.passport',
+  'payroll.roster_summary', 'payroll.policy_summary', 'payroll.gross_preview',
+  'payroll.reconcile_statutory_draft', 'payroll.evidence_checklist',
   ...Object.keys(REST_FLEET),
 ];
 
@@ -1970,10 +2112,11 @@ const REST_TOOLS = [
 // implements the contract: real liveness/status data, an in-memory command
 // store, and the fleet LICK signature check on every request.
 // ---------------------------------------------------------------------------
-const FABRIC_FACADE_LICK_KEY = process.env['FABRIC_FACADE_LICK_KEY'] ?? 'NotMyCircu$_NotMyMonkey$';
+const FABRIC_FACADE_LICK_KEY = process.env['FABRIC_FACADE_LICK_KEY'] ?? '';
 const fabricCommandStore = new Map<string, Record<string, unknown>>();
 
 function fabricLickOk(req: ExpressRequest): boolean {
+  if (!FABRIC_FACADE_LICK_KEY) return false;
   const ts = String(req.header('x-lick-ts') ?? '');
   const sig = String(req.header('x-lick-sig') ?? '');
   if (!ts || !sig) return false;
@@ -2133,6 +2276,7 @@ app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({
   globalBenjiiEndpointConfigured: Boolean(GLOBAL_BENJII_FEDERATION_URL),
   benjiiDelegate: BENJII_DELEGATE_URL,
   inboundAuthEnforced: Boolean(INBOUND_AUTH_TOKEN),
+  payrollCrmConfigured: payrollCrmConfigured(),
   timestamp: new Date().toISOString(),
 }));
 app.get('/readyz', (_req, res) => {
@@ -2179,6 +2323,11 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'nodedesk.controlplane_call': { desc: 'Delegated fleet control-plane call: GET /api/v1/controlplane/<plane>[/<path>]', props: { plane: { type: 'string' }, path: { type: 'string' } }, required: ['plane'] },
   'nodedesk.teams_notify': { desc: 'STATE-CHANGING — relay a message to the Teams app webhook. Requires exact confirm: "CONFIRM TEAMS NOTIFY: <payload-sha256-prefix>"; call once without confirm to receive the required phrase', props: { message: { type: 'string' }, confirm: { type: 'string' } }, required: ['message'] },
   'identity.passport': { desc: 'The issued sovereign identity bundle for this ChatGPT connector: stable KoreID, CA-signed client-cert thumbprint, LICK key id, signed KorePassport JWT, biometric-binding status (honest NOT_APPLICABLE for software clients)', props: {} },
+  'payroll.roster_summary': { desc: 'Read the complete active CRM roster and return aggregate quality indicators only. No employee identifiers or banking details returned.', props: {} },
+  'payroll.policy_summary': { desc: 'Read locked payroll configuration and benefits scheme count; not proof of employee registration or remittance.', props: {} },
+  'payroll.gross_preview': { desc: 'Calculate an unpersisted gross arrears preview; never writes net pay or executes payroll.', props: { monthlyGross: { type: 'string' }, months: { type: 'integer' }, employeeCount: { type: 'integer' }, currency: { type: 'string' } }, required: ['monthlyGross', 'months', 'employeeCount', 'currency'] },
+  'payroll.reconcile_statutory_draft': { desc: 'Reconcile supplied ZAR payroll calculation amounts by employee/month. Does not calculate statutory rates, authenticate evidence or persist payroll.', props: { employeeCount: { type: 'integer' }, periods: { type: 'array', items: { type: 'string' } }, rows: { type: 'array', items: { type: 'object', additionalProperties: true } } }, required: ['employeeCount', 'periods', 'rows'] },
+  'payroll.evidence_checklist': { desc: 'Inventory opaque evidence references for employment, tax, benefits, CARB and gateways. Supplied references are never treated as verified.', props: { referenceIds: { type: 'object', additionalProperties: { type: 'string' } } }, required: ['referenceIds'] },
   'treasury.settlement_totals': { desc: 'Aggregate settlement totals per currency for a time window', props: { window: { type: 'string', description: 'e.g. 24h, 7d' } }, required: ['window'] },
   'treasury.settlement_pending': { desc: 'Pending settlement items', props: {} },
   'treasury.reconciliation': { desc: 'Settlement reconciliation report for a window', props: { window: { type: 'string' } } },
@@ -2206,6 +2355,9 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'development.pull_requests': { desc: 'List pull requests', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
   'development.issues': { desc: 'List GitHub issues', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
   'development.workflow_runs': { desc: 'List CI workflow runs', props: {} },
+  'fabric.query': { desc: 'Query the Fabric transaction store by UETR (read-only). Pass upstream args inside args, e.g. {"args":{"uetr":"..."}} — ROUTE-{routeId} works for fleet routes', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_query arguments, e.g. {"uetr":"..."}' } } },
+  'fabric.health': { desc: 'Deep health of the Fabric write gate (read-only)', props: { args: { type: 'object', additionalProperties: true } } },
+  'fabric.repair': { desc: 'Diagnose a Fabric-gate fault and propose a remediation (propose-only, never executes)', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_repair arguments (fault description/diagnostics)' } } },
 };
 
 function openApiDoc() {

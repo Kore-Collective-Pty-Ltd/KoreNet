@@ -506,6 +506,12 @@ namespace Fabric.Data.Data
 
         protected override void OnModelCreating(ModelBuilder model)
         {
+            // Module fold-in configurations (Data/Configuration/*Configurations.cs)
+            // carry keys, table mappings and indexes for the folded-in module
+            // entities. Without this the model fails to build — those entities are
+            // declared via DbSet on the FabricDbContext.* partials.
+            model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
+
             // Azure SQL is the sole provider: JSON/array storage maps to
             // nvarchar(max) (EF serialises primitive collections); unqualified
             // entities land in the `fabric` schema rather than dbo.

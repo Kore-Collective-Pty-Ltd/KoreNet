@@ -7,6 +7,7 @@ using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.Common;
 using System.Text.Json;
@@ -473,7 +474,41 @@ VALUES
             dispatchedAt = DateTime.UtcNow
         };
 
-        await _eventPublisher.PublishAsync(RailEventsTopic, envelope, ct);
+        var applicationProperties = BuildRailEventsApplicationProperties(agent.BankId);
+        if (applicationProperties is null)
+        {
+            // Fail-soft on the broker property only: the body still carries bankId (the bank
+            // agent's body-level scope guard is unchanged), but SQL-filtered <slug>-ledger-sync
+            // subscriptions cannot match this message.
+            _logger.LogWarning(
+                "Transfer {TransferId}: bank-agent node {NodeId} has no BankId; publishing instruction {InstructionId} to {Topic} without the bankId application property. correlationId={CorrelationId} causationId={CausationId}",
+                transfer.TransferId, agent.NodeId, instructionId, RailEventsTopic,
+                transfer.TransferId, $"usetle-dispatch:{transfer.TransferId}");
+            await _eventPublisher.PublishAsync(RailEventsTopic, envelope, ct);
+            return;
+        }
+
+        await _eventPublisher.PublishAsync(RailEventsTopic, envelope, applicationProperties, ct);
+    }
+
+    /// <summary>Broker-visible application property the per-bank SQL filter matches on.</summary>
+    internal const string BankIdApplicationProperty = "bankId";
+
+    /// <summary>
+    /// Builds the plain (unencrypted) Service Bus application properties for a rail-events
+    /// instruction: <c>bankId</c> = trimmed, upper-invariant body <c>bankId</c>, so per-bank
+    /// subscriptions can filter with <c>bankId = '&lt;KEY&gt;'</c>. Returns <c>null</c> when the
+    /// bank id is null/empty/whitespace (caller keeps the legacy no-property publish).
+    /// </summary>
+    internal static IReadOnlyDictionary<string, object>? BuildRailEventsApplicationProperties(string? bankId)
+    {
+        if (string.IsNullOrWhiteSpace(bankId))
+            return null;
+
+        return new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            [BankIdApplicationProperty] = bankId.Trim().ToUpperInvariant(),
+        };
     }
 
     // ── NOMFC postbox delivery (postman) ─────────────────────────────────────

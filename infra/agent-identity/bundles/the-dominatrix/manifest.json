@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/the-dominatrix/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-the-dominatrix",
-  "mtlsFingerprintSha256": "542A209AE744D8C5825EFF3BE613D9A02FAD221699A781378C17E1C6F1417891",
+  "mtlsFingerprintSha256": "F8F5721704C20901F9938BE703BC2E19898EEFFDA1CF8C0D3B11B7E51A86EDBC",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

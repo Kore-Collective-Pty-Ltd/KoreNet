@@ -32,16 +32,33 @@ namespace MLG.AnomalyHunt.Module
             using var scope = host.Services.CreateScope();
             var services = scope.ServiceProvider;
 
-            try
+            // Startup migration convoy fix (mirrors KoreNet.API): schema application is
+            // owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+            // migrate by default; the gate exists only for deliberately controlled,
+            // one-instance migration runs (e.g. a fresh database).
+            var startupMigrationsEnabled = string.Equals(
+                Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+                "true",
+                StringComparison.OrdinalIgnoreCase);
+            var startupLogger = services.GetRequiredService<ILogger<Program>>();
+            if (startupMigrationsEnabled)
             {
-                var dbContext = services.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-                await dbContext.Database.MigrateAsync();
+                try
+                {
+                    var dbContext = services.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+                    await dbContext.Database.MigrateAsync();
+                    startupLogger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+                }
+                catch (Exception migrationEx)
+                {
+                    startupLogger.LogError(migrationEx,
+                        "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+                }
             }
-            catch (Exception ex)
+            else
             {
-                var logger = services.GetRequiredService<ILogger<Program>>();
-                logger.LogCritical(ex, "FATAL: Database migration failed. Refusing to start.");
-                throw;
+                startupLogger.LogInformation(
+                    "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
             }
 
             // If CLI args provided → run batch command and exit (e.g. kubectl exec or Job)

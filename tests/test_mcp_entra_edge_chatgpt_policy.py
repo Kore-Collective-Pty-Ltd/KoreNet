@@ -92,9 +92,16 @@ def _call(name, args=None, msg_id=7):
 # --- policy file ---------------------------------------------------------
 
 
-def test_policy_file_loads_and_only_read_tier_is_exposed():
+def test_policy_file_loads_and_only_non_prohibited_tiers_are_exposed():
     policy = chatgpt_policy.load_policy(POLICY_FILE)
-    assert policy.exposed_tiers == {"READ"}
+    # Owner decision 2026-11-29 ("all"): every non-prohibited tier is exposed.
+    assert policy.exposed_tiers == {
+        "READ",
+        "READ_SENSITIVE",
+        "MEMORY_READ",
+        "FEDERATION_QUERY",
+        "WORKFLOW_INITIATION",
+    }
     for tool in ("korenet.mcp_invoke", "korenet.mcp_call", "korenet.mcp_tools"):
         assert policy.tier_of(tool) == "UNBOUNDED_PROXY"
     assert policy.tier_of("benjii.ask") == "WORKFLOW_INITIATION"
@@ -112,31 +119,14 @@ def test_every_gateway_tool_is_classified():
     assert not unclassified, f"classify these in {POLICY_FILE.name}: {unclassified}"
 
 
-def test_no_write_or_financial_tool_is_exposed():
+def test_no_prohibited_tier_tool_is_exposed():
     policy = chatgpt_policy.load_policy(POLICY_FILE)
-    verbs = {
-        "pay",
-        "transfer",
-        "settle",
-        "execute",
-        "instruct",
-        "arm",
-        "write",
-        "submit",
-    }
-    verbs |= {
-        "release",
-        "send",
-        "initiate",
-        "approve",
-        "create",
-        "update",
-        "delete",
-        "call",
-    }
+    prohibited = {"UNBOUNDED_PROXY", "FINANCIAL_EXECUTION"}
     exposed = [t for t in policy.tools if policy.is_exposed(t)]
     assert exposed
-    assert not [t for t in exposed if verbs & set(t.split(".", 1)[1].split("_"))]
+    assert not [
+        t for t in exposed if policy.tier_of(t) in prohibited
+    ], "prohibited-tier tools must never reach ChatGPT (rule XX.12)"
 
 
 def _write(tmp_path, mutate):
@@ -218,15 +208,33 @@ def test_read_tool_is_forwarded_with_correlation_id(edge):
 
 
 @pytest.mark.parametrize(
+    "tool",
+    [
+        "benjii.ask",
+        "global_benjii.ask",
+        "agents.memory_search",
+        "bank.recent_transactions",
+        "payroll.roster_summary",
+        "nodedesk.crossing_create",
+    ],
+)
+def test_owner_opened_tier_tools_are_forwarded(edge, tool):
+    """Owner decision 2026-11-29 opened all non-prohibited tiers to ChatGPT."""
+    _, upstream, client = edge
+    resp = client.post("/mcp", headers=AUTH, json=_call(tool))
+    assert resp.status_code == 200
+    assert "error" not in resp.json()
+    assert len(upstream.calls) == 1
+
+
+@pytest.mark.parametrize(
     "tool,tier",
     [
         ("korenet.mcp_invoke", "UNBOUNDED_PROXY"),
         ("korenet.mcp_call", "UNBOUNDED_PROXY"),
         ("korenet.mcp_tools", "UNBOUNDED_PROXY"),
-        ("benjii.ask", "WORKFLOW_INITIATION"),
-        ("global_benjii.ask", "FEDERATION_QUERY"),
-        ("agents.memory_search", "MEMORY_READ"),
-        ("bank.recent_transactions", "READ_SENSITIVE"),
+        ("nodedesk.sovereign_call", "UNBOUNDED_PROXY"),
+        ("nodedesk.controlplane_call", "UNBOUNDED_PROXY"),
         ("treasury.initiate_payment", None),
     ],
 )
@@ -298,8 +306,9 @@ def test_tools_list_is_filtered_to_exposed_tools(edge):
         "/mcp", headers=AUTH, json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"}
     )
     tools = resp.json()["result"]["tools"]
-    assert [t["name"] for t in tools] == ["korenet.discover"]
+    assert [t["name"] for t in tools] == ["korenet.discover", "benjii.ask"]
     assert tools[0]["annotations"]["readOnlyHint"] is True
+    assert "annotations" not in tools[1]
 
 
 def test_tools_list_over_sse_is_filtered(edge):
@@ -313,7 +322,7 @@ def test_tools_list_over_sse_is_filtered(edge):
     )
     data_line = next(l for l in resp.text.split("\n") if l.startswith("data:"))
     names = [t["name"] for t in json.loads(data_line[5:])["result"]["tools"]]
-    assert names == ["korenet.discover"]
+    assert names == ["korenet.discover", "benjii.ask"]
 
 
 def test_upstream_errors_pass_through_unchanged(edge):

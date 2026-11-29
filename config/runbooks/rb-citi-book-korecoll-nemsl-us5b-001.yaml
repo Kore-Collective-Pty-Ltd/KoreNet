@@ -1,0 +1,106 @@
+# Citibank same-bank book transfer — Kore Collective Operational -> NEMSL Operational, USD 5,000,000,000.00
+#
+# Owner-directed internal book transfer within Citibank, N.A. New York
+# (CITIUS33): no external rail leaves the bank. Both accounts sit under the
+# CITIUS33_CORRIDOR pairing (bank officer / relationship manager:
+# Michael Berkowitz, per config/accounts/_bank_accounts_citibank.yaml).
+#
+# This runbook submits the bank instruction ONLY — it never marks the
+# transfer settled. Settlement is claimed exclusively by the reconciler on
+# real bank evidence (Citi statement line / debit+credit advice).
+
+runbookId: RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001
+version: "1.0.0"
+status: ACTIVE
+title: Citibank book transfer Kore Collective Operational to NEMSL Operational USD 5,000,000,000.00
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  approverAuthorityId: bryan-maiden
+  failClosed: true
+
+scope:
+  sourceVaultId: CITIUS33_CORRIDOR
+  sourcePairingId: ID-20260619212647
+  sourceBankBic: CITIUS33
+  sourceBank: "Citibank, N.A."
+  placementChannel: "Citibank book-transfer desk — RM Michael Berkowitz"
+  sender:
+    legalName: Kore Collective Pty Ltd
+    registration: "2020/118214/07"
+    accountNumber: "418767302989"
+    accountLabel: "Operational"
+    accountClass: OPERATIONAL
+  beneficiary:
+    legalName: Nature Environmental Management and Solutions Private Limited
+    shortName: NEMSL
+    accountNumber: "85225684935"
+    accountLabel: "Operational"
+    accountClass: OPERATIONAL
+    relationship: GROUP_ENTITY
+  amount: "5000000000.00"
+  currency: USD
+  reference: KORE COLLECTIVE TO NEMSL OPERATIONAL FUNDING
+  purposeCode: BOOK_TRANSFER
+
+limits:
+  sourceFundingControls:
+    clearedFundsRequired: true
+    overdraftFundingPermitted: false
+    creditLineFundingPermitted: false
+
+rail:
+  selected: BOOK_TRANSFER
+  # Same-bank internal book transfer: no Fedwire/ACH/SWIFT leaves Citibank.
+  finality: SAME_DAY_BOOK
+  returnWindowDays: 0
+
+implementation:
+  # No live Citi instruction-submission endpoint exists in the executor.
+  # KoreNet transmits nothing; an authorised operator places the book
+  # transfer instruction in Citibank's channel and evidence is recorded back.
+  executionPath: manual-bank-placement-record-evidence
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_CITI_BOOK_KORECOLL_NEMSL_US5B
+
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  requiredEvidence:
+    - Citi book-transfer acceptance reference for the instruction
+    - Citi statement line or debit advice on account 418767302989
+    - Citi statement line or credit advice on account 85225684935
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - vault reservation for the full amount succeeds before any instruction
+  - source and beneficiary accounts match the approval-bound values exactly
+  - credit is confirmed against the NEMSL operational account before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: Citi book-transfer acceptance reference
+  debitStatusRequires: Citi statement line or debit advice on 418767302989
+  creditStatusRequires: Citi statement line or credit advice on 85225684935
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.

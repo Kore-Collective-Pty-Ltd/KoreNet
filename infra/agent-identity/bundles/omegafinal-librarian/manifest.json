@@ -1,0 +1,26 @@
+{
+  "agentSlug": "omegafinal-librarian",
+  "botId": "c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063",
+  "displayName": "OMEGAFINAL Librarian",
+  "correlationId": "f2e8a38e-cfe0-472c-97bb-b2baef752fd7",
+  "provisionedAt": "2026-11-24T23:27:25.447794+00:00",
+  "lickSignerId": "omegafinal-librarian",
+  "lickHmacKeyRef": "agents/omegafinal-librarian/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-omegafinal-librarian",
+  "mtlsFingerprintSha256": "846CBE1E3759BF111E213FB81155B1DA87A405A56972E3B72B358EA39A93191E",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "library.integrity.finding",
+    "library.catalog.updated"
+  ]
+}
