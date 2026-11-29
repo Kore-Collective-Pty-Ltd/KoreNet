@@ -99,6 +99,15 @@ spec:
           kind: PersistentVolumeClaim
           jsonPointers:
             - /spec
+            - /metadata/annotations
+            - /metadata/labels
+        # ServiceAccount annotations are operator-managed out-of-band (workload
+        # identity client IDs, CSI bindings); the chart renders placeholders.
+        - group: ""
+          kind: ServiceAccount
+          jsonPointers:
+            - /metadata/annotations
+            - /metadata/labels
         # Replica counts are governed by the scale-control corpus
         # (config/scale-control/instructions + DSM approved targets), not by
         # chart values — self-heal must never scale a workload up or down.
