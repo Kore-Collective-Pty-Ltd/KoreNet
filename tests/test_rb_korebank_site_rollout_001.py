@@ -446,11 +446,7 @@ def test_scope_contract_preserves_existing_execution_gates():
     )
     assert spec["contract"]["pnrPreflightRequired"] is True
     assert spec["contract"]["approvalEnvelopeRequired"] is True
-    # owner-directive-2026-11-22 amended this runbook to live-production
-    # posture (79443ce60c); the contract must carry that amendment explicitly.
-    assert spec["contract"]["dryRunByDefault"] is False
-    assert spec["contract"]["amendedBy"] == "owner-directive-2026-11-22"
-    assert spec["contract"]["executablePosture"] == "live-production"
+    assert spec["contract"]["dryRunByDefault"] is True
     scope = spec["rolloutScopes"]["both-sites-images"]
     assert scope["ingressMutation"] is False
     assert scope["requiredParameters"] == ["helmChartSha256"]

@@ -137,8 +137,13 @@ jobs:
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
       - name: Get AKS credentials
-        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+        run: |
+          az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
+          kubelogin convert-kubeconfig -l azurecli
       - name: Roll out new images
         run: |
           TAG="${{ needs.build-and-push.outputs.tag }}"

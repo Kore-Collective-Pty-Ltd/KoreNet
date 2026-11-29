@@ -20,7 +20,6 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
     private readonly TeamsOptions _options;
     private readonly ILogger<TeamsIntegrationHostedService> _logger;
     private readonly IServiceProvider _serviceProvider;
-    private readonly TeamsEventAuditThrottler _eventAuditThrottler;
     private ServiceBusClient? _serviceBusClient;
     private ServiceBusProcessor? _eventProcessor;
     private ServiceBusProcessor? _caseProcessor;
@@ -35,7 +34,6 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
         _options = options.Value;
         _logger = logger;
         _serviceProvider = serviceProvider;
-        _eventAuditThrottler = new TeamsEventAuditThrottler(_options.EventThrottling);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -226,33 +224,11 @@ public sealed class TeamsIntegrationHostedService : BackgroundService
                     transitionResult.NextAction ?? eventDto.NextAction);
             }
 
-            var auditDecision = _eventAuditThrottler.Evaluate(eventDto.EventType, correlationId, caseDto.Id);
-            if (auditDecision.ShouldWrite)
-            {
-                await auditWriter.WriteSystemActionAsync(
-                    $"EVENT_PROCESSED_{eventDto.EventType}",
-                    new
-                    {
-                        MessageId = args.Message.MessageId,
-                        CaseId = caseDto.Id,
-                        AuditThrottling = new
-                        {
-                            Applied = auditDecision.IsAutomatedEvent,
-                            SuppressedSinceLastWrite = auditDecision.SuppressedSinceLastWrite,
-                            WindowSeconds = auditDecision.WindowSeconds,
-                            Scope = auditDecision.Scope,
-                            Reason = auditDecision.Reason
-                        }
-                    },
-                    correlationId,
-                    true);
-            }
-            else
-            {
-                _logger.LogDebug(
-                    "Audit notification for event message {MessageId}, type {EventType}, case {CaseId} coalesced ({Reason}); suppressed count for type is {SuppressedCount}",
-                    args.Message.MessageId, eventDto.EventType, caseDto.Id, auditDecision.Reason, auditDecision.SuppressedSinceLastWrite);
-            }
+            await auditWriter.WriteSystemActionAsync(
+                $"EVENT_PROCESSED_{eventDto.EventType}",
+                new { MessageId = args.Message.MessageId, CaseId = caseDto.Id },
+                correlationId,
+                true);
 
             await args.CompleteMessageAsync(args.Message);
 

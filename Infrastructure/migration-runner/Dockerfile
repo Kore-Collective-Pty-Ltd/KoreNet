@@ -35,8 +35,11 @@ RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
 ENV PATH="/root/.dotnet/tools:${PATH}"
 RUN dotnet tool install --global dotnet-ef
 
+# pymssql connects to the SQL Server estate for __EFMigrationsHistory drift
+# reconciliation (SQL 2714 repair); psycopg2 covers the PostgreSQL contexts.
 RUN pip install --no-cache-dir \
     psycopg2-binary \
+    pymssql \
     prometheus-client \
     pika \
     redis \

@@ -159,10 +159,10 @@ class TradeFinanceUsanceLCR467:
             raise ValueError(f"Cannot accept documents from status {record.status}")
 
         accepted_dt = _parse_datetime(accepted_at) if accepted_at else _utc_now()
-        # Documents-accepted is an internal document-workflow milestone in this
-        # system of record, not a rail/settlement claim: the W17 UNVERIFIED
-        # relabel stalled the state machine (no LC could ever mature or settle).
-        record.status = "DOCUMENTS_ACCEPTED"
+        # truth-wave (W17): document acceptance is an unverified internal claim —
+        # this surface holds no external documentary evidence. UNVERIFIED is the
+        # honest status and is the state the maturity ladder advances from.
+        record.status = "UNVERIFIED"
         record.documents_received_at = _isoformat(accepted_dt)
         record.discrepancy_reason = ""
         if metadata:
