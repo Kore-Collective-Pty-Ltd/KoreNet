@@ -232,7 +232,7 @@ class TestSupervisorRun:
         )
         report = sup.run()
         assert report.status == "COMPLETED"
-        assert report.master_genesis["status"] == "COMPLETED"
+        assert report.master_genesis["status"] == "NOT_EVIDENCED"  # truth-wave: no evidence of external genesis outcomes
         assert report.master_genesis["phase_count"] == 13
         assert report.daemons == []
         assert report.lick_signature
@@ -332,7 +332,7 @@ class TestSupervisorRun:
         assert observed_stop.is_set()
         assert report.status == "COMPLETED"
         assert report.daemons[0]["name"] == "ticker"
-        assert report.daemons[0]["status"] == "COMPLETED"
+        assert report.daemons[0]["status"] == "NOT_EVIDENCED"  # truth-wave: daemon outcome not evidenced
         assert report.daemons[0]["result"]["ticks"] >= 1
 
     def test_daemon_failure_marks_supervisor_failed(self, tmp_path: Path):

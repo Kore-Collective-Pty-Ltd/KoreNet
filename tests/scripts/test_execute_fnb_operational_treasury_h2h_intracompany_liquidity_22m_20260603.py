@@ -68,7 +68,9 @@ def test_runtime_transfers_are_verified_and_redacted(monkeypatch: pytest.MonkeyP
     assert exit_code == 0
 
     payload = json.loads(capsys.readouterr().out)
-    assert payload["status"] == "SUBMITTED"
+    # the dispatcher performs no rail dispatch; INSTRUCTION_RECORDED is the
+    # honest terminal status (SUBMITTED would fabricate a transport claim)
+    assert payload["status"] == "INSTRUCTION_RECORDED"
     rendered = json.dumps(payload)
     assert "63143136273" not in rendered
     assert "63193789155" not in rendered

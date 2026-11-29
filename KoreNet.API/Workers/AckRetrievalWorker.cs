@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Fabric.Data.Data;
 using Fabric.Data.Entities;
+using Fabric.Data.Gates;
 using Fabric.Data.Repositories;
 using KoreNet.API.Messaging;
 using KoreNet.API.Services;
@@ -113,6 +114,21 @@ public sealed class AckRetrievalWorker : BackgroundService
         var gpi = sp.GetRequiredService<ISwiftGpiTrackerService>();
         var httpFactory = sp.GetRequiredService<IHttpClientFactory>();
         var config = sp.GetRequiredService<IConfiguration>();
+
+        // Latch first: retrieval writes settlement metadata rows, and a write
+        // that cannot consult the latch cannot be stopped. Checked before any
+        // scan or mutation, mirroring MovementOrchestratorWorker.
+        try
+        {
+            await AutonomyLatch.RequireAutonomyAsync(db, "ack_retrieval_cycle", ct);
+        }
+        catch (AutonomyHaltedException halted)
+        {
+            _logger.LogWarning(
+                "AckRetrievalWorker paused: autonomy latch is {State}. No rows scanned or written.",
+                halted.State);
+            return;
+        }
 
         var pcfUrl = config["AckRetrieval:PcfEvidenceUrl"];
         var cutoff = DateTime.UtcNow.AddMinutes(-graceMinutes);

@@ -764,7 +764,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
         anchor_hash = hashlib.sha256(
             f"{self.vault_id}|{self.escrow_id}|{TOTAL_FUNDING}|{datetime.now().isoformat()}".encode()
         ).hexdigest()
-        tx_hash = f"0x{uuid.uuid4().hex[:64]}"
+        integrity_digest = f"0x{uuid.uuid4().hex[:64]}"
 
         blockchain_anchor = {
             "anchor_id": f"BA-{uuid.uuid4().hex[:12].upper()}",
@@ -773,7 +773,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             "chain": BLOCKCHAIN_CONFIG["chain"],
             "network": BLOCKCHAIN_CONFIG["network"],
             "anchor_hash": anchor_hash,
-            "transaction_hash": tx_hash,
+            "transaction_hash": integrity_digest,
             "contract_address": BLOCKCHAIN_CONFIG["anchor_contract"],
             "block_number": 19000000 + int(time.time()) % 1000000,
             "confirmations": BLOCKCHAIN_CONFIG["confirmation_blocks"],
@@ -791,7 +791,7 @@ class AfricanBankingCorpTreasuryOrchestrator:
             },
         }
 
-        self.log_operation("Blockchain Anchoring", "SUCCESS", {"tx_hash": tx_hash})
+        self.log_operation("Blockchain Anchoring", "SUCCESS", {"tx_hash": integrity_digest})
         self.results["blockchain_anchor"] = blockchain_anchor
         return blockchain_anchor
 
