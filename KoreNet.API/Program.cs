@@ -2812,6 +2812,12 @@ var vectorZuluJwtTvp = new TokenValidationParameters
 builder.Services.AddAuthentication()
     .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.AgentApiKeyAuthenticationHandler>(
         KoreNet.API.Auth.AgentApiKeyAuthenticationHandler.SchemeName,
+        _ => { })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.ServiceAuthAuthenticationHandler>(
+        KoreNet.API.Auth.ServiceAuthAuthenticationHandler.SchemeName,
+        _ => { })
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, KoreNet.API.Auth.LickAuthenticationHandler>(
+        KoreNet.API.Auth.LickAuthenticationHandler.SchemeName,
         _ => { });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
