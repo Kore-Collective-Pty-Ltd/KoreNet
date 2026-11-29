@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "central-bank-eswatini:BAP-SWAZSZMB-KORE-CENTRAL-SZ-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "SWAZSZMB",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-SWAZSZMB-KORE-CENTRAL-SZ-001",
+    "SWAZSZMB"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "SWAZSZMB",
+    "nodeId": "central-bank-eswatini",
+    "pairingId": "BAP-SWAZSZMB-KORE-CENTRAL-SZ-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "central-bank-eswatini-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "central-bank-eswatini",
+      "bic": "SWAZSZMB",
+      "bankName": "Central Bank Eswatini",
+      "jurisdiction": "SZ",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-SWAZSZMB-KORE-CENTRAL-SZ-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "central-bank-eswatini-agent-node",
+      "namespace": "bank-swazszmb",
+      "cluster": "aks-korenet-banks-southafricanorth",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/17"
+    },
+    {
+      "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
+      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=central-bank-eswatini-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "central-bank-eswatini",
+    "topic": null,
+    "publishState": "NOT_PUBLISHED",
+    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+  },
+  "eventId": "2d3bcb48-d1f3-5fd8-9f97-4ac6129dee09",
+  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "98b8dab0594193d039bdc4454609a579bd77dadfc61930d1ff9b25b894666256"
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "bochk:BAP-BKCHHKHH-KORE-HK-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "BKCHHKHH",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-BKCHHKHH-KORE-HK-001",
+    "BKCHHKHH"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "BKCHHKHH",
+    "nodeId": "bochk",
+    "pairingId": "BAP-BKCHHKHH-KORE-HK-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "bochk-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "bochk",
+      "bic": "BKCHHKHH",
+      "bankName": "Bochk",
+      "jurisdiction": "HK",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-BKCHHKHH-KORE-HK-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "bochk-agent-node",
+      "namespace": "bank-bkchhkhh",
+      "cluster": "aks-korenet-banks-eastasia",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/13"
+    },
+    {
+      "ref": "config/desired-state/cluster-eastasia.banks.json",
+      "sha256": "e62f4d73f9c65647700634cc60f2cba79cf762bab75870931c9fa376ffb4ef67",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=bochk-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "bochk",
+    "topic": null,
+    "publishState": "NOT_PUBLISHED",
+    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+  },
+  "eventId": "3f8b4684-e939-5f58-869a-6151347b9c6f",
+  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "1f6aa96978cc168f895671f8d2ba35e145f9995e66c47bc59e9ee70561667f74"
+}
