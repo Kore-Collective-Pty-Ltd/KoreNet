@@ -1,0 +1,115 @@
+# Bank proxy — black-box absorption layer for external bank/rail integrations.
+#
+# Doctrine: provenance-preserving, fail-closed, never a simulator. An endpoint
+# with nothing behind it refuses loudly with CHANNEL_NOT_PROVISIONED; it never
+# synthesizes a bank response. Money-movement authorisation stays with the
+# gated runbook executor — the proxy only carries already-authorised traffic.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bank-proxy
+  namespace: korenet
+  labels:
+    azure.workload.identity/use: "true"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bank-proxy
+  namespace: korenet
+  labels:
+    app: bank-proxy
+    version: "1.0.0"
+    layer: "integrations"
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 100%
+  selector:
+    matchLabels:
+      app: bank-proxy
+  template:
+    metadata:
+      labels:
+        app: bank-proxy
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-proxy
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bank-proxy
+          image: korenetsacr.azurecr.io/bank-proxy:1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: DSERVER_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: bank-proxy-secrets
+                  key: dserver-endpoint
+                  optional: true
+            - name: DSERVER_CLIENT_CERT_SECRET
+              value: "korenet-client-cert"
+            - name: PROXY_CHANNEL_BINDINGS
+              valueFrom:
+                configMapKeyRef:
+                  name: bank-proxy-channels
+                  key: bindings.json
+                  optional: true
+          envFrom:
+            # Per-desk signing secrets PROXY_DESK_SECRET_<DESK> projected from
+            # Key Vault via CSI — never inline. Absent secret = desk unenrolled
+            # = traffic refused, never accepted unauthenticated.
+            - secretRef:
+                name: bank-proxy-desk-secrets
+                optional: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bank-proxy
+  namespace: korenet
+  labels:
+    app: bank-proxy
+spec:
+  selector:
+    app: bank-proxy
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

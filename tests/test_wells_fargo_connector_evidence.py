@@ -3,8 +3,14 @@ from types import SimpleNamespace
 import pytest
 
 from korenet_infrastructure.banking_rails import base
-from korenet_infrastructure.banking_rails.base import BankingRailType, PaymentRequest, PaymentStatus
-from korenet_infrastructure.banking_rails.wells_fargo_connector import WellsFargoConnector
+from korenet_infrastructure.banking_rails.base import (
+    BankingRailType,
+    PaymentRequest,
+    PaymentStatus,
+)
+from korenet_infrastructure.banking_rails.wells_fargo_connector import (
+    WellsFargoConnector,
+)
 from korenet_infrastructure.middleware import event_bus_singleton
 
 
@@ -41,7 +47,11 @@ def test_unverified_submission_is_indeterminate_and_never_fabricates_evidence(
     def post(url, payload, **kwargs):
         state["posts"] += 1
         assert payload["reference"] == "customer-reference"
-        return {"ok": 200 <= http_status < 300, "status_code": http_status, "body": "unverified"}
+        return {
+            "ok": 200 <= http_status < 300,
+            "status_code": http_status,
+            "body": "unverified",
+        }
 
     monkeypatch.setattr(connector, "_http_post", post)
     request = PaymentRequest(
@@ -78,7 +88,9 @@ def test_outcome_reports_event_publication_failure(monkeypatch):
     monkeypatch.setattr(event_bus_singleton, "_publish", lambda *_: False)
     connector = WellsFargoConnector()
     monkeypatch.setattr(
-        connector, "_http_post", lambda *args, **kwargs: {"ok": True, "status_code": 200, "body": ""}
+        connector,
+        "_http_post",
+        lambda *args, **kwargs: {"ok": True, "status_code": 200, "body": ""},
     )
     request = PaymentRequest(
         kore_id="test-operation",
