@@ -853,7 +853,7 @@ public sealed class M365ApprovalService : IM365ApprovalService
     private async Task AcquireAdvisoryLockAsync(string dedupKey, CancellationToken cancellationToken)
     {
         if (!_database.Database.IsSqlServer()) return;
-        // SQL Server application lock — held for the ambient transaction,
+        // SQL Server application lock â€” held for the ambient transaction,
         // the same mutual-exclusion semantics pg_advisory_xact_lock provided.
         var lockResource = $"teams-m365-approval:{dedupKey}";
         await _database.Database.ExecuteSqlInterpolatedAsync(
