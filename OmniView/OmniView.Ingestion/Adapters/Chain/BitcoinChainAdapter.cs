@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
@@ -29,8 +30,12 @@ namespace OmniView.Ingestion.Adapters.Chain
             IHttpClientFactory httpClientFactory)
         {
             _logger = logger;
+            // Configuration binder appends configured entries after pre-populated defaults;
+            // prefer the entry that actually carries configuration (non-empty RpcUrl).
             _config = config.Value.KoreNetSources.KoreChain.ChainIndexers
-                .Find(c => c.Name == "BTC_INDEXER") ?? new ChainIndexerConfig { Enabled = false };
+                .Where(c => c.Name == "BTC_INDEXER")
+                .OrderByDescending(c => !string.IsNullOrEmpty(c.RpcUrl))
+                .FirstOrDefault() ?? new ChainIndexerConfig { Enabled = false };
             _httpClient = httpClientFactory.CreateClient("BitcoinChain");
         }
 
