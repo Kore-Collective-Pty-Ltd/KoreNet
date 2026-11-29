@@ -2,7 +2,7 @@ using Common.Fabric.Configuration;
 
 namespace KoreOps.Module.Services;
 
-public static class KoreOpsPostgres
+public static class KoreOpsStore
 {
     /// <summary>
     /// Resolves the managed Azure SQL connection string for KoreOps read-only
