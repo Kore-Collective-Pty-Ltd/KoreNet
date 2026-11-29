@@ -117,6 +117,28 @@ public sealed class TeamsRelease777InvokeHandlerTests
         Assert.Null(capture.Body);
     }
 
+    [Theory]
+    [InlineData("korenet.sas.evidencepac.evaluate")]
+    [InlineData("korenet.sas.evidencepac.go_live")]
+    [InlineData("korenet.sas.transaction.execute")]
+    [InlineData("korenet.sas.transaction.receipt")]
+    public async Task ForwardsSasCardActionsThroughTheRelease777EvidenceBridge(string verb)
+    {
+        var config = Configuration("https://example.invalid/api/korenet/orchestrator/release777/invoke");
+        using var capture = new CaptureHandler();
+        var handler = CreateHandler(config, capture, out var turn, verb);
+
+        var response = await handler.TryHandleAsync(turn.Object, CancellationToken.None);
+
+        Assert.NotNull(response);
+        Assert.NotNull(capture.Body);
+        var forwarded = JObject.Parse(capture.Body!)["value"]!;
+        Assert.Equal(verb, forwarded["action"]!["verb"]!.Value<string>());
+        Assert.Equal(Actor, forwarded["actorAadId"]!.Value<string>());
+        Assert.Equal(capture.CorrelationId, forwarded["correlationId"]!.Value<string>());
+        Assert.Null(capture.Authorization);
+    }
+
     private static IConfiguration Configuration(string endpoint, bool useRootTenantFallback = false)
     {
         var values = new Dictionary<string, string?>
