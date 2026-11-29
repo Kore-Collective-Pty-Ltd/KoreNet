@@ -81,6 +81,9 @@ class BankingRailType(Enum):
     UAEFTS = "UAEFTS"  # UAE Funds Transfer System
     IPP = "IPP"  # UAE Instant Payment Platform
 
+    # Payment providers (non-bank rails)
+    AKOPAY = "AKOPAY"  # AkoPay external payment provider rail
+
     # Crypto
     USDT_TRC20 = "USDT_TRC20"  # USDT on Tron
     USDT_ERC20 = "USDT_ERC20"  # USDT on Ethereum
