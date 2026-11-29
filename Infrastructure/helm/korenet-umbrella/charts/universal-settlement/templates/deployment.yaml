@@ -28,6 +28,9 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
     spec:
+      {{- if .Values.serviceAccountName }}
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      {{- end }}
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone
@@ -47,7 +50,14 @@ spec:
               containerPort: {{ .Values.service.grpcPort }}
               protocol: TCP
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+            - name: Sentinel__ConfigBasePath
+              value: /config
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "Sentinel__ConfigBasePath" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -111,13 +121,22 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: korenet-secrets
-                  key: database-connection-string
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
             - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: database-connection-string
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
             - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
@@ -155,6 +174,10 @@ spec:
             - name: sentinel-config
               mountPath: /config/sentinel
               readOnly: true
+            {{- if .Values.pnrStatePersistence.enabled }}
+            - name: pnr-golive-state
+              mountPath: /var/lib/korenet/pnr-state
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
@@ -169,8 +192,13 @@ spec:
         - name: sentinel-config
           configMap:
             name: korenet-sentinel-yaml
+        {{- if .Values.pnrStatePersistence.enabled }}
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: {{ .Values.pnrStatePersistence.claimName }}
+        {{- end }}
 ---
-{{- if .Values.autoscaling.enabled }}
+{{- if (.Values.autoscaling | default dict).enabled }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:

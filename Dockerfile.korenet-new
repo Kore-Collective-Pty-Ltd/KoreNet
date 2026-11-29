@@ -24,7 +24,7 @@ WORKDIR /src/KoreNet
 RUN dotnet publish "KoreNet.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 # Runtime stage
-FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
 # Install protobuf compiler for runtime proto generation if needed

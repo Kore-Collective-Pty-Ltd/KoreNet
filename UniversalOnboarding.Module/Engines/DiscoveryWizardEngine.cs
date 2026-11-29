@@ -219,7 +219,7 @@ public class DiscoveryWizardEngine
     private static readonly List<string> Kinds = new()
     {
         "USER", "TENANT", "KINGDOM", "COUNTRY", "BANK", "VENDOR",
-        "ENTITY", "BENEFICIARY", "REGULATOR", "KORENATION_ENTITY"
+        "ENTITY", "BENEFICIARY", "REGULATOR", "KORENATION_ENTITY", "USETTL"
     };
 
     private static readonly List<WizardQuestion> AllQuestions = new()

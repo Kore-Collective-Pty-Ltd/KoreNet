@@ -529,7 +529,7 @@ namespace OmniView.Module.Controllers
     {
         public string Network { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
-        public string? TxHash { get; set; }
+        public string? IntegrityDigest { get; set; }
         public int Confirmations { get; set; }
         public long BlockNumber { get; set; }
     }

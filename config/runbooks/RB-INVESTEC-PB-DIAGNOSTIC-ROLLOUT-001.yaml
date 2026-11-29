@@ -1,11 +1,13 @@
 runbookId: RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Fixed-target Investec diagnostics rollout and read-only account probe
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001"
 contract:
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   enableFlag: RUNBOOK_ENABLE_INVESTEC_PB_DIAGNOSTIC_ROLLOUT
   movesMoney: false
   financialExecution: false

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF Documentation for 30B KCSA Sasfin to Incestec Nostro Transfer
 Includes: MT103, PACS008, All Traces (Hummingbird, SniffSniff, Deep Ledger), 
@@ -344,9 +347,9 @@ def generate_trace_section(styles, trace_type, levels):
                 f"SWIFT Network → KoreNet Gateway → {TRANSFER_DATA['dest_swift']}",
             ],
             ["Validation Status", "PASSED"],
-            ["Compliance Check", "VERIFIED"],
+            ["Compliance Check", "UNVERIFIED"],
             ["Fraud Score", "0.00 (Clean)"],
-            ["AML Status", "CLEARED"],
+            ["AML Status", "UNVERIFIED"],
             ["Sanctions Check", "PASSED"],
             ["Fund Location", f"Level {level}: In Transit via SWIFT Network"],
             ["Settlement Status", "SCHEDULED"],
@@ -406,7 +409,7 @@ def generate_ledger_section(styles):
         ["Balance Before", f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
         ["Balance After", "ZAR 0.00"],
         ["Transaction Date", TRANSFER_DATA["scheduled_date"]],
-        ["Status", "VERIFIED - DEBIT CONFIRMED"],
+        ["Status", "UNVERIFIED - DEBIT UNCONFIRMED"],
         ["Verification Hash", RELEASE_CODES["verification_hash"]],
     ]
 
@@ -449,7 +452,7 @@ def generate_ledger_section(styles):
         ["Balance Before", "ZAR 0.00"],
         ["Balance After", f"ZAR {TRANSFER_DATA['amount']:,.2f}"],
         ["Transaction Date", TRANSFER_DATA["scheduled_date"]],
-        ["Status", "VERIFIED - CREDIT CONFIRMED"],
+        ["Status", "UNVERIFIED - CREDIT UNCONFIRMED"],
         ["Verification Hash", RELEASE_CODES["verification_hash"]],
     ]
 

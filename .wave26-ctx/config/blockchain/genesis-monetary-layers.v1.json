@@ -1,0 +1,80 @@
+{
+  "version": "1.0.0",
+  "x-superseded": "RETIRED CHAIN (genesis 0xf2ce5d75) — superseded by genesis-monetary-layers.v2.json for new chain 7777 genesis 0xaef706e7. All addresses/supply figures here describe the retired chain.",
+  "sequenceId": "RB-GENESIS-MASTER-SEQUENCE-001",
+  "chainId": 7777,
+  "description": "Canonical M0-M4 supply/currency definitions for the genesis master sequence. M0-M2 are on-chain and executor-verified by live eth_call; M3-M4 are reporting-layer aggregates whose issuance/currency shape requires owner input and fail closed until supplied. Controller: MonetaryLayerV2 0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79.",
+  "reserveModel": {
+    "reserveRatioBps": 10000,
+    "invariant": "m1Circulating * 10000 <= m0SovereignReserves * reserveRatioBps",
+    "verifySelectors": {
+      "m0SovereignReserves()": "0x08e87c4b",
+      "genesisSeedComplete()": "0x3d4440cc",
+      "m1Circulating()": "0x88f4ba46",
+      "m1TotalMinted()": "0xae90aeb1",
+      "reserveRatioBps()": "0xc383d344",
+      "totalMintOperations()": "0x99f223a3",
+      "totalSupply()": "0x18160ddd",
+      "decimals()": "0x313ce567"
+    }
+  },
+  "layers": [
+    {
+      "layer": "M0",
+      "kind": "sovereign-reserve-counter",
+      "role": "Atomic tokens — the central-bank reserve layer. M1 capacity derives from M0 via the declared multiplier.",
+      "currency": { "symbol": "KRES-M0", "unit": "USD-6", "decimals": 6, "name": "KoreNet Sovereign Reserve Counter (non-transferable accounting layer)" },
+      "carrier": "MonetaryLayerV2.m0SovereignReserves",
+      "supply": { "status": "VERIFIED_ON_CHAIN", "expectedBaseUnits": "5000000000000000000000", "expectedTokens": 5000000000000000, "seededVia": "seedGenesis (tx 0x7e8ddcbdd8e2a4bbf626811ee4b660e271561679b0db9104a452f5fb3d20bac6, block 1013)", "genesisSeedComplete": true }
+    },
+    {
+      "layer": "M1",
+      "kind": "stablecoin",
+      "role": "Canonical backing layer — the reserve-backed instrument.",
+      "binding": "M1 total_supply cannot exceed the multiplier-derived capacity of M0 (reserveModel.reserveRatioBps; verified on-chain by the reserve-ratio invariant).",
+      "currency": { "symbol": "KUSDv2", "decimals": 6, "name": "KoreStable v2" },
+      "carrier": { "contract": "KoreStableV2", "address": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb", "runtimeCodeSha256": "e8d8b2391a5a4f221b237ea160475ae5a571f154d0c55a9cdf379ac3d3233cd9" },
+      "supply": {
+        "status": "VERIFIED_ON_CHAIN",
+        "expectedBaseUnits": "5000000000000000000000",
+        "expectedTokens": 5000000000000000,
+        "schedule": "config/blockchain/m1-issuance-entries.v2.json",
+        "supplyScheduleSha256": "d143a1e5d30b8ba31267c48641a97617ace4dea931c5819072cc45dff90337ba",
+        "tranches": [
+          { "role": "LOCKED_SOVEREIGN_RESERVE", "beneficiary": "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8", "amountBaseUnits": "2000000000000000000000" },
+          { "role": "ECONOMY_FLOAT", "beneficiary": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70", "amountBaseUnits": "500000000000000000000" },
+          { "role": "AFRICA_ALLOCATION", "beneficiary": "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad", "amountBaseUnits": "500000000000000000000" },
+          { "role": "BANK_VAULT_SEEDING_M1", "beneficiary": "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De", "amountBaseUnits": "2000000000000000000000" }
+        ]
+      }
+    },
+    {
+      "layer": "M2",
+      "kind": "sovereign-reserve-token",
+      "role": "Broad money.",
+      "binding": "Not directly bound to M0; M2 velocity informs VELOCITY_TARGET sculpting.",
+      "currency": { "symbol": "KSOVv2", "decimals": 6, "name": "KoreSovereign v2" },
+      "carrier": { "contract": "KoreSovereignV2", "address": "0x572C02fdA78B51F6659c77A658f79E036171F74F", "runtimeCodeSha256": "d9bfa58f01d1d4de745c5d86edade58b454e1caad0a3e433795c3b4e220874bb" },
+      "supply": { "status": "VERIFIED_ON_CHAIN", "expectedBaseUnits": "0", "expectedTokens": 0, "note": "M2 token supply is issued/retired through MonetaryLayerV2.mintM2/burnM2 under OPERATOR_ROLE; genesis state is zero supply." }
+    },
+    {
+      "layer": "M3",
+      "kind": "signal-layer",
+      "role": "Institutional layer — informs institutional orders via ExchangeLiquidity.Module.",
+      "currency": {},
+      "supply": { "status": "SIGNAL_LAYER", "note": "M3 carries no minted supply; it is an institutional signal consumed by ExchangeLiquidity.Module. Any asserted supply figure requires explicit owner-approved definition and must fail closed if read as VERIFIED_ON_CHAIN." }
+    },
+    {
+      "layer": "M4",
+      "kind": "signal-layer",
+      "role": "Total-liquidity layer — informs long-horizon sculpting.",
+      "currency": {},
+      "supply": { "status": "SIGNAL_LAYER", "note": "M4 carries no minted supply; it is the long-horizon liquidity signal. Same owner-gated posture as M3 for any asserted figure." }
+    }
+  ],
+  "notes": [
+    "M3/M4 semantics follow the canonical taxonomy in config/tenants/global-bank-of-commerce-antigua.yaml monetaryReporting.layers.",
+    "The 2Q LOCKED_SOVEREIGN_RESERVE beneficiary is the KoreTimelock contract itself; spendable only via its propose/execute flow.",
+    "No value in this file is asserted by the executor without an on-chain read or an owner-supplied figure carried in execution parameters."
+  ]
+}

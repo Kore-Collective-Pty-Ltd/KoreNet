@@ -126,7 +126,13 @@ jobs:
             KoreBridge.Module \
             KoreNet.Common \
             src/KoreNet.Messaging \
-            Fabric.Data/Protos \
+            Fabric.Data \
+            RailSync.Contracts \
+            KoreNet.Sentinel.Contracts \
+            Directory.Build.props \
+            Directory.Build.targets \
+            Directory.Packages.props \
+            global.json \
             Infrastructure/docker/Dockerfile.universal-core \
             Infrastructure/docker/Dockerfile.universal-node \
             Infrastructure/blockchain/Dockerfile.universal-validator \

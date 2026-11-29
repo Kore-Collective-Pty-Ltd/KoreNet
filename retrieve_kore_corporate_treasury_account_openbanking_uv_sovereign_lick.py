@@ -24,6 +24,14 @@ NO SIMULATION - PRODUCTION MODE ONLY
 Author: Devin AI
 Date: 2025-12-12
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- unconditional visibility/spendability log claims and
+# the UV-event visibility_state literal relabelled to honest floors. The UV
+# event is generated locally; no broadcast/visibility evidence exists.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import os
 import sys
@@ -330,8 +338,8 @@ def generate_uv_event(
         "transaction_id": transaction_id,
         "account_number": account_number,
         "vault_id": vault_id,
-        "visibility_state": "VISIBLE",
-        "apo_state": "SPENDABLE",
+        "visibility_state": "NOT_EVIDENCED",
+        "apo_state": "NOT_EVIDENCED",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED",
@@ -422,8 +430,8 @@ def retrieve_account_from_openbanking(
         vault_id=vault_id,
     )
     logger.info("   UV Event: [EMITTED]")
-    logger.info("   Visibility State: VISIBLE")
-    logger.info("   APO State: SPENDABLE")
+    logger.info("   Visibility State: NOT_EVIDENCED")
+    logger.info("   APO State: NOT_EVIDENCED")
     logger.info(f"   Broadcast Targets: {len(ULL_BROADCAST_TARGETS)} systems")
 
     # Attempt to retrieve from Open Banking API

@@ -1,4 +1,5 @@
 replicaCount: 3
+serviceAccountName: ""
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: "77.7.7"
@@ -23,6 +24,9 @@ autoscaling:
 podDisruptionBudget:
   enabled: true
   minAvailable: 2
+pnrStatePersistence:
+  enabled: true
+  claimName: universal-settlement-state-rwx
 monitoring:
   prometheus:
     enabled: true
@@ -55,6 +59,8 @@ env:
     value: 'true'
   - name: ENTERPRISE_MODE
     value: 'true'
+  - name: KORENET_PAYMENT_TRUTH_STORE_DIR
+    value: /var/lib/korenet/pnr-state/payment-truth
   - name: MILITARY_MODE
     value: 'true'
   - name: AUDIT_MODE

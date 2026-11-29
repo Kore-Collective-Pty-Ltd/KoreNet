@@ -55,7 +55,7 @@ def generate_kcsa_vault_data() -> Dict[str, Any]:
         "bond_backing": {
             "status": "✓ CALLABLE SURETY BONDS ACTIVE",
             "certificates": "✓ VALID UNTIL 2030-07-21",
-            "audit_trail": "✓ MERKLE ROOT VERIFIED",
+            "audit_trail": "✓ MERKLE ROOT NOT_EVIDENCED",
         },
         "system_status": {
             "korenet_api": "✓ OPERATIONAL",
