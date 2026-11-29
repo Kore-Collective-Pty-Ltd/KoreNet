@@ -1,0 +1,28 @@
+{
+  "agentSlug": "autonomous-operator",
+  "botId": "838c2000-0daf-43db-a934-62a84806f0ab",
+  "displayName": "Autonomous Operator",
+  "correlationId": "69165dea-24f1-4b48-be36-6e0ab9f811c7",
+  "provisionedAt": "2026-11-24T23:26:10.940684+00:00",
+  "lickSignerId": "autonomous-operator",
+  "lickHmacKeyRef": "agents/autonomous-operator/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-autonomous-operator",
+  "mtlsFingerprintSha256": "30F13B94AC9E1B1A51EA3BEFE71CEA6B1BE7B231782FDE44DC21F1C77CDBD312",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-payment-errors",
+    "korenet-settlement-errors",
+    "korenet-compliance-errors"
+  ],
+  "domainTopics": [
+    "korenet-infrastructure-events"
+  ]
+}
