@@ -1,0 +1,58 @@
+# SMBC / Marine Foundation Account — CSRB Sovereign Perpetual Grant Vaults
+# Restated declaration for ALLOC-210 / ALLOC-211 under sealed amendment v1.27.
+version: "1.0.0"
+status: SEEDED_PAIRED_INITIALIZED
+mode: FAIL_CLOSED
+declarationId: SMBC-MARINE-CSRB-VAULTS-001
+
+bank:
+  name: Sumitomo Mitsui Banking Corporation
+  swiftBic: SMBCJPJT
+  jurisdiction: JP
+  bankNodeId: smbc
+
+grant:
+  registerRef: config/blockchain/csrb-allocation-register.v1.27-amendments.json
+  beneficiaryRef: config/beneficiaries/marine-corporation-japan.yaml
+  beneficiary: Marine Corporation (Japan)
+  receivingAccount: Marine Foundation Account
+  purpose: sovereign perpetual grant - projects and humanitarian work
+  totalAmount: "90000000000000"
+  currency: USD
+  vaultClass: Sovereign Perpetual Grant Vault
+  legs:
+    - allocationId: ALLOC-210
+      amount: "45000000000000"
+      disbursement: AUTHORIZED-ALL-FOUR-VAULTS-2026-11-28
+    - allocationId: ALLOC-211
+      amount: "45000000000000"
+      disbursement: AUTHORIZED-ALL-FOUR-VAULTS-2026-11-28
+
+vaults:
+  - vault_id: CSRB-USD-ALLOC-210
+    currency: USD
+    vault_type: sovereign_perpetual_grant
+    bank_name: Sumitomo Mitsui Banking Corporation
+    account_ref: SMBCJPJT-PAIRED-ALLOC-210
+    allocationId: ALLOC-210
+    pairedWallet: SMBCJPJT-PAIRED-ALLOC-210
+    nodePairing: smbc
+    initialized: true
+    peered: true
+    synced: true
+  - vault_id: CSRB-USD-ALLOC-211
+    currency: USD
+    vault_type: sovereign_perpetual_grant
+    bank_name: Sumitomo Mitsui Banking Corporation
+    account_ref: SMBCJPJT-PAIRED-ALLOC-211
+    allocationId: ALLOC-211
+    pairedWallet: SMBCJPJT-PAIRED-ALLOC-211
+    nodePairing: smbc
+    initialized: true
+    peered: true
+    synced: true
+
+truthContract:
+  declarationLayer: seed/pair/initialize record
+  spendabilityRequires: authenticated bank-side credit confirmation
+  noExternalSettlementAssertion: true

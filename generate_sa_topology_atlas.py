@@ -170,7 +170,7 @@ SA_WELCOME_PACK_SLUGS = {
 # welcome-pack. Sourced from
 #   Infrastructure/banks/terraform/inputs-prod/banks-by-region/southafricanorth/
 SA_REGISTRY_ONLY_BANKS = {
-    "POSCZAJJ": ("Postbank SOC Limited", "100100", "ZAR"),
+    "POSKZAJJ": ("Postbank SOC Limited", "100100", "ZAR"),
     "SCBLZAJJ": ("Standard Chartered Bank — Johannesburg Branch", "730020", "ZAR"),
     "HSBCZAJJ": ("HSBC Bank plc — Johannesburg Branch", "587100", "ZAR"),
     "SARBZAJP": ("South African Reserve Bank", "999999", "ZAR"),
@@ -570,7 +570,7 @@ _SA_REG_NUMBERS = {
     "DISCZAJJ": "2017/067775/06",
     "SCBLZAJJ": "2003/020177/06",
     "HSBCZAJJ": "1995/008137/10",
-    "POSCZAJJ": "2010/008954/06",
+    "POSKZAJJ": "2010/008954/06",
     "SARBZAJP": "1989/002840/06",
 }
 
@@ -588,7 +588,7 @@ _SA_BRANCH_NAMES = {
     "DISCZAJJ": "Discovery Bank Sandton",
     "SCBLZAJJ": "Standard Chartered Sandton Branch",
     "HSBCZAJJ": "HSBC Bank plc Johannesburg Branch",
-    "POSCZAJJ": "Postbank Pretoria Head Office",
+    "POSKZAJJ": "Postbank Pretoria Head Office",
     "SARBZAJP": "South African Reserve Bank Head Office",
 }
 
@@ -606,13 +606,13 @@ _SA_BRANCH_ADDRS = {
     "DISCZAJJ": "1 Discovery Place, Sandton, 2196",
     "SCBLZAJJ": "2nd Floor, 115 West Street, Sandton, 2196",
     "HSBCZAJJ": "1 Mutual Place, 107 Rivonia Road, Sandton, 2196",
-    "POSCZAJJ": "497 Stanza Bopape Street, Arcadia, Pretoria, 0083",
+    "POSKZAJJ": "497 Stanza Bopape Street, Arcadia, Pretoria, 0083",
     "SARBZAJP": "370 Helen Joseph Street, Pretoria, 0002",
 }
 
 _REG_COLORS = {
     "SARBZAJP": "#1B3D2F",
-    "POSCZAJJ": "#1E3A5F",
+    "POSKZAJJ": "#1E3A5F",
     "SCBLZAJJ": "#0473EA",
     "HSBCZAJJ": "#DB0011",
 }

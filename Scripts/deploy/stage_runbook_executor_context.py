@@ -50,7 +50,11 @@ def copy_sources(dockerfile: Path) -> list[str]:
 
 def safe_relative_path(value: str) -> Path:
     path = Path(value)
-    if path.anchor or ".." in path.parts:
+    # A leading slash is absolute in Dockerfile semantics regardless of the
+    # host platform: on Windows Path("/x").is_absolute() is False, which would
+    # otherwise let a rooted source slip through as if context-relative.
+    rooted = value.startswith(("/", "\\"))
+    if path.is_absolute() or rooted or ".." in path.parts:
         raise StagingError(f"COPY source must stay inside the repository: {value}")
     return path
 
@@ -87,7 +91,9 @@ def stage_payload_context(repo_root: Path, stage_root: Path) -> None:
         src_value = raw_line.split("|", 1)[0].strip()
         source = repo_root / safe_relative_path(src_value)
         if not source.is_file():
-            raise StagingError(f"Payload manifest source is not a file: {src_value}")
+            raise StagingError(
+                f"Payload manifest source is not a file: {src_value}"
+            )
         copy_path(source, payload_root / src_value)
 
 
@@ -125,7 +131,7 @@ def stage_context(repo_root: Path, stage_root: Path, dockerfile_relative: Path) 
     copy_path(dockerfile, stage_root / dockerfile_relative)
 
     for source_pattern in copy_sources(dockerfile):
-        if source_pattern.rstrip("/") == "payload-context":
+        if source_pattern.rstrip('/') == 'payload-context':
             continue
         relative_pattern = safe_relative_path(source_pattern)
         matches = [

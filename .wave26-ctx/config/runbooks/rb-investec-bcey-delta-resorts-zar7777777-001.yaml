@@ -1,0 +1,187 @@
+# Runbook — Investec nostro 50023258486 -> Bank of Ceylon Maldives, Delta Resorts
+# Owner instruction 2026-10-06. Beneficiary declaration exists as
+# config/beneficiaries/delta-resorts-maldives-beneficiary.yaml (PROPOSED /
+# FAIL_CLOSED / UNTRUSTED — see preconditions below).
+#
+# CROSS-BORDER LEG. Unlike the domestic siblings in this batch (FNB, SBSA,
+# Capitec, Hawman, Kore Collective — all SAMOS_RTGS ZAR), the destination is a
+# USD account at Bank of Ceylon, Male. SAMOS is a domestic ZAR rail and cannot
+# reach it. The instruction is a SWIFT customer credit transfer (MT103) with
+# serial USD cover (MT202COV) through the stated correspondent chain, funded by
+# a ZAR debit on the Investec nostro with bank-side conversion.
+
+runbookId: RB-INVESTEC-BCEY-DELTA-RESORTS-ZAR7777777-001
+version: "1.0.0"
+# Reinstated 2026-10-06 per owner instruction ("you can also do ceylon") —
+# now a THIRD leg alongside Kore Chain (RB-INVESTEC-FNB-KORE-CHAIN-...) and
+# BW Maiden (RB-INVESTEC-FNB-BW-MAIDEN-...). Preconditions DR-ONB-01..04 still
+# apply: beneficiary remains UNTRUSTED/NOT_SCREENED until gated onboarding,
+# independent BoC confirmation and screening evidence land.
+status: ACTIVE
+title: Investec Nostro 50023258486 to Delta Resorts Bank of Ceylon ZAR 7,777,777.77 via SWIFT FFC
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-BCEY-DELTA-RESORTS-ZAR7777777-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  # 2026-10-07 owner directive: source switched from the FNB nostro at
+  # Investec to the Standard Bank nostro account.
+  sourceVaultId: STANDBANK_ZAR_CORRIDOR
+  sourcePairingId: PAIR-SBZAZAJJ
+  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
+  sourceNostroAccount: "421058796"
+  sourceBankBic: SBZAZAJJ
+  beneficiaryId: BCEYMVMV-BENEFICIARY-DELTA-RESORTS-001
+  beneficiaryName: DELTA RESORTS (PVT) LTD
+  beneficiaryBic: BCEYMVMV
+  beneficiaryBank: Bank of Ceylon
+  beneficiaryCountry: MV
+  beneficiaryAccountSuffix: "9633"
+  amount: "7777777.77"
+  currency: ZAR
+  instructedCurrency: ZAR
+  creditCurrency: USD
+  fx: BANK_SIDE_CONVERSION_AT_EXECUTION  # ZAR debited at nostro; USD credited to beneficiary. Rate is bank evidence, not config.
+  reference: FFC DELTA RESORTS PVT LTD ACCT 6320339633
+  purposeCode: SUPP
+
+parties:
+  destination:
+    beneficiaryId: BCEYMVMV-BENEFICIARY-DELTA-RESORTS-001
+    accountName: "DELTA RESORTS (PVT) LTD"
+    accountNumber: "6320339633"
+    accountCurrency: USD
+    bank: Bank of Ceylon
+    branch: MALE, MALDIVES
+    bic: BCEYMVMV
+    configRef: config/beneficiaries/delta-resorts-maldives-beneficiary.yaml
+    verification: AS-STATED-UNVERIFIED
+  correspondentChainUsd:
+    - BKTRUS33   # Deutsche Bank Trust Company Americas (stated: "DEUTSCHE BANK TRUST")
+    - HANYUS33   # registry: HABIB AMERICAN BANK; sheet states "HABIB BANK" - name mismatch on file (risk flag DR-04)
+
+# Configured limits only; not evidence that cleared funds exist.
+limits:
+  configuredMaxSingleTransaction: "50000000"
+  configuredDailyLimit: "100000000"
+  amountWithinConfiguredSingleLimit: true
+
+rail:
+  selected: SWIFT_MT103
+  cover: MT202COV          # serial method - cover through USD correspondent chain above
+  chargeBearer: SHA
+  excluded:
+    - SAMOS_RTGS           # domestic ZAR RTGS - cannot reach MV beneficiary
+    - PAYSHAP              # domestic low-value
+    - PASA_EFT             # domestic batch
+
+settlementStack:
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    # Rail Termination Node: the destination bank agent that terminates the leg
+    # and emits beneficiary-bank credit evidence. NO Maldives bank agent or edge
+    # node exists for BCEYMVMV (blocker BOCMV-04 in the vault pairing file), so
+    # there is no RTN to terminate this leg and no automated credit evidence.
+    # Credit evidence must arrive by manual bank confirmation instead.
+    available: false
+    blocker: BOCMV-04
+  qgmAnchor:
+    chain: KoreChain
+    sealOn: INSTRUCTION_RECORDED
+    finaliseOn: CONFIRMED_BANK_CREDIT
+
+preconditions:
+  # Hard blockers carried from the beneficiary file. All must clear before this
+  # runbook is eligible for arming; an owner instruction does not substitute for
+  # missing evidence.
+  beneficiaryTrusted: false
+  blockers:
+    - id: DR-ONB-01
+      detail: >-
+        Beneficiary is PROPOSED/UNTRUSTED/NOT_SCREENED with paymentAuthority NONE.
+        Trust is conferred only by a completed gated onboarding (precedent:
+        RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001) requiring cisSha256 +
+        bankConfirmationSha256 - both NOT_SUPPLIED for Delta Resorts.
+    - id: DR-ONB-02
+      detail: >-
+        Bank-details sheet is self-declared counterparty letterhead dated
+        2024-02-25, page 01 of 05 only. Account numbers and correspondent chain
+        are stale and unconfirmed with Bank of Ceylon on an independent channel.
+    - id: DR-ONB-03
+      detail: >-
+        Sanctions/PEP/adverse-media screening on DELTA RESORTS (PVT) LTD and
+        MR. ISMAIL WASEEM not on file.
+    - id: DR-ONB-04
+      detail: >-
+        No Bank of Ceylon edge/connector/RTN exists; no balance or statement can
+        be reconciled. Credit evidence is manual only.
+
+implementation:
+  # No live Investec beneficiary-payment endpoint exists (production OAuth 401,
+  # see RB-INVESTEC-ZA-PAYMENT-TEST-001) and no Maldives bank connector exists.
+  # KoreNet transmits nothing; an authorised human places the SWIFT MT103 (+cover)
+  # instruction at Investec and evidence is recorded back through the pacs.002
+  # surface.
+  executionPath: manual-bank-placement-record-evidence
+  registrationStatus: PENDING_IMPLEMENTATION
+  implementationStatus: PENDING
+  disableEnv: RUNBOOK_DISABLE_INVESTEC_BCEY_DELTA_RESORTS_ZAR7777777
+
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/investec/iso20022/inbound/pacs002
+  requiredEvidence:
+    - Investec debit advice or statement line on nostro 50023258486
+    - SWIFT MT103 acknowledgement (ACK) and MT202COV cover confirmation where used
+    - Bank of Ceylon credit advice or statement line on account 6320339633
+    - Bank reference or UETR issued for the instruction
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - preconditions.beneficiaryTrusted is true (gated onboarding completed)
+  - vault reservation for the full amount succeeds before any instruction
+  - beneficiary account, BIC and bank match the approval-bound request
+  - correspondent chain confirmed with Bank of Ceylon on an independent channel
+  - bank returns a stable reference or UETR
+  - credit is confirmed by beneficiary-bank evidence before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: Investec receipt / MT103 ACK with stable reference
+  debitStatusRequires: Investec nostro statement line or debit advice
+  creditStatusRequires: Bank of Ceylon credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
+
+authorityBoundary: >-
+  Tier-2 bank instruction. No agent may supply the confirmation phrase, create or
+  sign the approval envelope, arm PNR, clear the kill switch, mark the beneficiary
+  trusted, or fabricate bank evidence. Authorised human operators only.

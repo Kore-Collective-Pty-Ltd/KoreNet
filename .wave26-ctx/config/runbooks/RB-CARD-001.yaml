@@ -1,0 +1,30 @@
+# Client Services Card Controls — declared by KORENET-UNIFIED-PRODUCTION-001
+# Source of truth: config/unified-production/korenet-unified-production-001.json
+
+runbookId: RB-CARD-001
+title: Client Services Card Controls
+version: "1.1.0"
+status: DECLARED
+risk: HIGH
+configurationAuthority: KORENET-UNIFIED-PRODUCTION-001
+configurationPath: config/unified-production/korenet-unified-production-001.json
+contract:
+  movesMoney: false
+  observeOnly: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+binding:
+  configurationSection: cardControls
+  relatedSections:
+    - actions
+    - authorization
+    - display
+    - clientMapping
+    - systemOfRecord
+limitations:
+  - Declared by KORENET-UNIFIED-PRODUCTION-001 runbooks.index; executor wiring is not yet provisioned.
+  - Observe-only specification; evaluates configuration semantics and never mutates production state.
+  - Execution, when provisioned, requires PNR preflight, approval envelope, and execution intent per contract.

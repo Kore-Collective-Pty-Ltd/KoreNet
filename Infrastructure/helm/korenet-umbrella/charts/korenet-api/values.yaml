@@ -256,7 +256,19 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+# PNR go-live state persistence (mirrors universal-settlement.pnrStatePersistence).
+# When enabled the pod mounts a PVC at mountPath and PNR_GOLIVE_STATE_PATH is
+# injected pointing at <mountPath>/<stateFileName>. claimName defaults to
+# "<release>-korenet-api-pnr-state" when empty. The PVC itself is provisioned
+# out-of-band (it is not rendered by this chart).
+pnrStatePersistence:
+  enabled: false
+  claimName: ""
+  mountPath: /app/state/pnr
+  stateFileName: golive-state.json
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: ConnectionStrings__KoreNetDb
     valueFrom:
       secretKeyRef:
@@ -911,11 +923,18 @@ persistence:
   size: 10Gi
 # Durable SettlementTruth payment-truth guard store (evidence register,
 # internal-outcome decision ledger, dedupe/atomicity guards). Mounted at
-# /var/lib/payment-truth and exported as KORENET_PAYMENT_TRUTH_STORE_DIR.
+# mountPath and exported as KORENET_PAYMENT_TRUTH_STORE_DIR.
 # Required in Production — PaymentTruthStores fails closed without it.
+# existingClaim binds a pre-provisioned PVC (e.g. the shared
+# korenet-api-payment-truth Azure Files share also mounted by the
+# standalone korenet-api deployment) instead of rendering a new PVC —
+# keeps the cross-deployment settlement-fact journal unified.
 paymentTruth:
   enabled: true
-  storageClass: managed-premium
+  existingClaim: korenet-api-payment-truth
+  mountPath: /app/payment-truth
+  accessMode: ReadWriteMany
+  storageClass: azurefile-csi
   storageSize: 1Gi
 sentinel:
   enabled: true
