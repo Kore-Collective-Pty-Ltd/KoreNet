@@ -1,6 +1,7 @@
 using Quest.Module.Services;
 using Common.Fabric.Messaging;
 using Common.Fabric;
+using Fabric.Data;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
@@ -32,12 +33,14 @@ builder.Services.AddSwaggerGen(c =>
 // Add module services
 builder.Services.AddScoped<IQuestService, QuestService>();
 
-// QUEST training harness and its chain-backed attestation store.
-// Production binds KoreChainQuestTrainingAttestationStore so every
-// attestation is anchored on the KoreChain decision log; unit tests and
-// local development may override with InMemoryQuestTrainingAttestationStore.
-builder.Services.AddSingleton<IQuestTrainingAttestationStore, KoreChainQuestTrainingAttestationStore>();
-builder.Services.AddSingleton<IQuestTrainingHarness, QuestTrainingHarness>();
+// QUEST training harness and its durable attestation store. Production binds
+// EfQuestTrainingAttestationStore so every attestation is still anchored on the
+// KoreChain decision log while the coverage-query projection is durable in the
+// shared Fabric database across replicas and restarts. Unit tests and local
+// development may override with InMemoryQuestTrainingAttestationStore.
+builder.Services.AddFabricData(builder.Configuration);
+builder.Services.AddScoped<IQuestTrainingAttestationStore, EfQuestTrainingAttestationStore>();
+builder.Services.AddScoped<IQuestTrainingHarness, QuestTrainingHarness>();
 
 
 builder.WebHost.ConfigureKestrel(options =>
