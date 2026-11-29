@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "macquarie:BAP-MACQAU2S-KORE-AU-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "MACQAU2S",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-MACQAU2S-KORE-AU-001",
+    "MACQAU2S"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "MACQAU2S",
+    "nodeId": "macquarie",
+    "pairingId": "BAP-MACQAU2S-KORE-AU-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "macquarie-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "macquarie",
+      "bic": "MACQAU2S",
+      "bankName": "Macquarie",
+      "jurisdiction": "AU",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-MACQAU2S-KORE-AU-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "macquarie-agent-node",
+      "namespace": "bank-macqau2s",
+      "cluster": "aks-korenet-banks-australiasoutheast",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/47"
+    },
+    {
+      "ref": "config/desired-state/cluster-australiasoutheast.banks.json",
+      "sha256": "5c3f158f171943d8e992147a83b449be4a8d32cd84921dc804f4b82a15ef8531",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=macquarie-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "macquarie",
+    "topic": null,
+    "publishState": "NOT_PUBLISHED",
+    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+  },
+  "eventId": "32deafb4-e793-5d24-9044-d2c3c40f1607",
+  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "4b1a2d0c1ffcfb98a7880d85c8c88fe4131d1504427d9792bb358db0602094ab"
+}

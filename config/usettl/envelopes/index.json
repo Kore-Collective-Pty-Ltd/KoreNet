@@ -1,0 +1,1174 @@
+{
+  "schemaVersion": "777.1.1",
+  "schemaRef": {
+    "ref": "config/usettl/ecosystem-envelope.777.1.1.schema.json",
+    "sha256": "defd8a9e7812eb98003a5c37506542db6883e2ab942ab8e74c995dda05e96d75"
+  },
+  "registryRef": {
+    "ref": "config/usettl/member-bank-roots.json",
+    "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e"
+  },
+  "environment": "production",
+  "memberCount": 75,
+  "byMembership": {
+    "ADMITTED": 69,
+    "FOUNDING": 6
+  },
+  "byMemberNodeState": {
+    "BLOCKED": 75
+  },
+  "byDeskDeploymentEvidence": {
+    "DECLARED_ONLY": 23,
+    "LIVE_INVENTORY_RECORDED": 52
+  },
+  "members": [
+    {
+      "bankNodeId": "abn-amro",
+      "bic": "ABNANL2A",
+      "membership": "FOUNDING",
+      "file": "abn-amro.json",
+      "eventId": "042e0260-1979-5f64-9393-0243daca0a8a",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "abn-amro-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "absa",
+      "bic": "ABSAZAJJ",
+      "membership": "ADMITTED",
+      "file": "absa.json",
+      "eventId": "2bcc27f5-db5d-51b1-893a-1a1ff79f3e3a",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "absa-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "absa-uganda",
+      "bic": "BARCUGKX",
+      "membership": "ADMITTED",
+      "file": "absa-uganda.json",
+      "eventId": "a9d15fd2-ad3a-5a61-bfaf-12fe542d149f",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "absa-uganda-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "adcb",
+      "bic": "ADCBAEAA",
+      "membership": "ADMITTED",
+      "file": "adcb.json",
+      "eventId": "8bfd4ece-5cd6-5ea6-ba0e-b878ba8d66a2",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "adcb-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "african-bank",
+      "bic": "AFRCZAJJ",
+      "membership": "ADMITTED",
+      "file": "african-bank.json",
+      "eventId": "1417f586-7f90-5355-adba-f7f705383315",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "african-bank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "bangladesh-bank",
+      "bic": "BBLBBDDH",
+      "membership": "ADMITTED",
+      "file": "bangladesh-bank.json",
+      "eventId": "45e89dd8-a9c3-51de-a44a-f1d4d111b584",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "bangladesh-bank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "bank-of-america",
+      "bic": "BOFAUS3N",
+      "membership": "ADMITTED",
+      "file": "bank-of-america.json",
+      "eventId": "4b415330-3e30-542c-8ff1-9be5baf7cfdc",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "bank-of-america-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "bank-of-ceylon-london",
+      "bic": "BCEYGB2L",
+      "membership": "ADMITTED",
+      "file": "bank-of-ceylon-london.json",
+      "eventId": "d05f854e-9900-5309-a0fe-92db5a3a0323",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "bank-of-ceylon-london-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "bank-of-uganda",
+      "bic": "UGBAUGKA",
+      "membership": "ADMITTED",
+      "file": "bank-of-uganda.json",
+      "eventId": "f1738c1c-3c18-51aa-a68c-f62c4a6da365",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "bank-of-uganda-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "barclays",
+      "bic": "BARCGB22",
+      "membership": "FOUNDING",
+      "file": "barclays.json",
+      "eventId": "aad0096b-44a5-5f49-ac09-ef495eb80683",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "barclays-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "bidvest",
+      "bic": "BIDBZAJJ",
+      "membership": "ADMITTED",
+      "file": "bidvest.json",
+      "eventId": "e9fe5827-bd29-5b31-b9e4-0a73e6229e16",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "bidvest-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "bni",
+      "bic": "BNINIDJA",
+      "membership": "ADMITTED",
+      "file": "bni.json",
+      "eventId": "15841dcf-02f0-587e-bd32-c4f01345a0ef",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "bni-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "bny-mellon",
+      "bic": "IRVTUS3N",
+      "membership": "ADMITTED",
+      "file": "bny-mellon.json",
+      "eventId": "7eb73a6a-5b0d-5a5a-b10f-aef106d978a2",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "bny-mellon-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "bochk",
+      "bic": "BKCHHKHH",
+      "membership": "ADMITTED",
+      "file": "bochk.json",
+      "eventId": "3f8b4684-e939-5f58-869a-6151347b9c6f",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "bochk-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "boj",
+      "bic": "BOJPJPJT",
+      "membership": "ADMITTED",
+      "file": "boj.json",
+      "eventId": "5e49adb2-d890-586e-96ef-6a8c9a6e75bb",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "boj-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "capital-one",
+      "bic": "HIBKUS44",
+      "membership": "ADMITTED",
+      "file": "capital-one.json",
+      "eventId": "42be6bed-d456-5109-8515-b736cda6bcb4",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "capital-one-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "capitec",
+      "bic": "CABLZAJJ",
+      "membership": "ADMITTED",
+      "file": "capitec.json",
+      "eventId": "fec53204-9f3f-5ef8-b8fa-add58bfe974e",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "capitec-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "central-bank-eswatini",
+      "bic": "SWAZSZMB",
+      "membership": "ADMITTED",
+      "file": "central-bank-eswatini.json",
+      "eventId": "2d3bcb48-d1f3-5fd8-9f97-4ac6129dee09",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "central-bank-eswatini-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "central-bank-oman",
+      "bic": "CBOMOMRU",
+      "membership": "ADMITTED",
+      "file": "central-bank-oman.json",
+      "eventId": "c01a8537-fab3-5e35-8120-4ba79bf4752f",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "central-bank-oman-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "central-bank-uae",
+      "bic": "CBAUAEAA",
+      "membership": "ADMITTED",
+      "file": "central-bank-uae.json",
+      "eventId": "06ca0051-887f-5a3c-96e7-11d00b2cef82",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "central-bank-uae-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "charles-schwab",
+      "bic": "CSCHUS6S",
+      "membership": "ADMITTED",
+      "file": "charles-schwab.json",
+      "eventId": "038793cf-e1d6-57af-8662-e74dc9c0b3a3",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "charles-schwab-ny-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "citibank",
+      "bic": "CITIUS33",
+      "membership": "ADMITTED",
+      "file": "citibank.json",
+      "eventId": "759cca5c-9e00-518d-99f0-705b44dbd5d6",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "citibank-ny-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "clearbank-europe",
+      "bic": "CLRBNL2A",
+      "membership": "ADMITTED",
+      "file": "clearbank-europe.json",
+      "eventId": "4927effc-0a4b-5663-bb26-d9a2b5ac3fdc",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "clearbank-europe-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "de-nederlandse-bank",
+      "bic": "FLORNL2A",
+      "membership": "ADMITTED",
+      "file": "de-nederlandse-bank.json",
+      "eventId": "8b4602cc-8ad4-5c45-bda1-c4996532059f",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "de-nederlandse-bank-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "deutsche-bank",
+      "bic": "DEUTDEDB",
+      "membership": "ADMITTED",
+      "file": "deutsche-bank.json",
+      "eventId": "1713db62-95fb-5f4d-9b61-84a7d24f7342",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "deutsche-bank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "deutsche-bank-deutdeff",
+      "bic": "DEUTDEFF",
+      "membership": "ADMITTED",
+      "file": "deutsche-bank-deutdeff.json",
+      "eventId": "470d09dc-dc26-5cb4-b26b-a51d0ba4d5b3",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "deutsche-bank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "deutsche-bundesbank",
+      "bic": "MARKDEFF",
+      "membership": "ADMITTED",
+      "file": "deutsche-bundesbank.json",
+      "eventId": "d0c07e3d-ca61-5091-a3d2-79939d7d8b86",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "deutsche-bundesbank-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "dev-bank-maldives",
+      "bic": "DMADMVMV",
+      "membership": "ADMITTED",
+      "file": "dev-bank-maldives.json",
+      "eventId": "5c1e0cb1-5732-56c6-b53d-994cb6556e42",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "dev-bank-maldives-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "discovery",
+      "bic": "DISCZAJJ",
+      "membership": "ADMITTED",
+      "file": "discovery.json",
+      "eventId": "8f63b85d-50f5-5ea0-a96e-ce7b15f55c88",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "discovery-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "ecb",
+      "bic": "ECBFDEFF",
+      "membership": "ADMITTED",
+      "file": "ecb.json",
+      "eventId": "1f47376f-b462-52a8-85ff-a6026fcde33d",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "ecb-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "emirates-nbd",
+      "bic": "EBILAEAD",
+      "membership": "ADMITTED",
+      "file": "emirates-nbd.json",
+      "eventId": "0e931d4f-a01b-5c0a-ade7-9b5609d18aee",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "emirates-nbd-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "federal-reserve",
+      "bic": "FRNYUS33",
+      "membership": "ADMITTED",
+      "file": "federal-reserve.json",
+      "eventId": "a05cb5d8-7852-52e8-a8b1-19eb039279d0",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "federal-reserve-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "first-abu-dhabi",
+      "bic": "NBADOMAS",
+      "membership": "ADMITTED",
+      "file": "first-abu-dhabi.json",
+      "eventId": "d9a82d33-ab08-591c-b4d7-6e7197531b4c",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "first-abu-dhabi-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "fnb",
+      "bic": "FIRNZAJJ",
+      "membership": "ADMITTED",
+      "file": "fnb.json",
+      "eventId": "5f128bb3-0bc9-5426-89ce-dee2c5c75ef1",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "korenet-edge",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "global-bank-commerce",
+      "bic": "GBCLAGAG",
+      "membership": "ADMITTED",
+      "file": "global-bank-commerce.json",
+      "eventId": "172a2ff5-6bce-5064-8631-385d5112de3b",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "global-bank-commerce-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "goldman-sachs",
+      "bic": "GOLDUS33",
+      "membership": "ADMITTED",
+      "file": "goldman-sachs.json",
+      "eventId": "e30d9088-6a17-59e2-ad64-cbcf1e6be502",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "goldman-sachs-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "grindrod",
+      "bic": "GRIDZAJJ",
+      "membership": "ADMITTED",
+      "file": "grindrod.json",
+      "eventId": "a1d3f1d0-7e00-52c7-9507-ecdc92bdfdb1",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "grindrod-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "hamilton-reserve",
+      "bic": "HAMRKN22",
+      "membership": "ADMITTED",
+      "file": "hamilton-reserve.json",
+      "eventId": "b4250780-3281-510a-b303-a01e316c180f",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "hamilton-reserve-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "hsbc",
+      "bic": "MIDLGB22",
+      "membership": "ADMITTED",
+      "file": "hsbc.json",
+      "eventId": "eeb306f1-fb0a-551e-9101-f31a16f88376",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "hsbc-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "hsbc-uk",
+      "bic": "HBUKGB4B",
+      "membership": "ADMITTED",
+      "file": "hsbc-uk.json",
+      "eventId": "96492bee-f133-5965-9cf0-e88ce2d3b324",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "hsbc-uk-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "idbi",
+      "bic": "IBKLINBB",
+      "membership": "ADMITTED",
+      "file": "idbi.json",
+      "eventId": "51aaff51-22fe-5c86-8f3d-7aee92719701",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "idbi-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "ing",
+      "bic": "INGBNL2A",
+      "membership": "ADMITTED",
+      "file": "ing.json",
+      "eventId": "88c73418-ac85-5f9b-a959-e59c23b9b85d",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "ing-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "investec",
+      "bic": "IVESZAJJ",
+      "membership": "ADMITTED",
+      "file": "investec.json",
+      "eventId": "ee93c58e-547c-595c-860a-42d5b50f18fd",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "investec-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "ithala",
+      "bic": "ITHLZAJJ",
+      "membership": "ADMITTED",
+      "file": "ithala.json",
+      "eventId": "548e6423-46dc-563e-9fcf-975e293ba6d4",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "ithala-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "jpmorgan",
+      "bic": "CHASUS33",
+      "membership": "FOUNDING",
+      "file": "jpmorgan.json",
+      "eventId": "fbd18edd-a3e6-5a70-8a77-f258d373f62d",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "jpmorgan-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "lgt",
+      "bic": "LGTBLI22",
+      "membership": "ADMITTED",
+      "file": "lgt.json",
+      "eventId": "18ba6a28-bc6e-51f2-a964-6f175b286682",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "lgt-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "lloyds-uk",
+      "bic": "LOYDGB2L",
+      "membership": "ADMITTED",
+      "file": "lloyds-uk.json",
+      "eventId": "024bbc94-eafd-5bd0-b64c-bc8401652bc7",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "lloyds-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "macquarie",
+      "bic": "MACQAU2S",
+      "membership": "ADMITTED",
+      "file": "macquarie.json",
+      "eventId": "32deafb4-e793-5d24-9044-d2c3c40f1607",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "macquarie-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "mercantile",
+      "bic": "LISAZAJJ",
+      "membership": "ADMITTED",
+      "file": "mercantile.json",
+      "eventId": "091fece0-69cc-5f40-9a0b-2186c06b054f",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "mercantile-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "metrobank",
+      "bic": "MBTCPHMM",
+      "membership": "FOUNDING",
+      "file": "metrobank.json",
+      "eventId": "e63d8189-8ca2-520a-8d59-cad1ac171656",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "metrobank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "modhumoti",
+      "bic": "MODHBDDH",
+      "membership": "FOUNDING",
+      "file": "modhumoti.json",
+      "eventId": "79e3a392-6fc0-5711-8fbb-220b290f5c78",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "modhumoti-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "morgan-stanley",
+      "bic": "MSNYUS33",
+      "membership": "ADMITTED",
+      "file": "morgan-stanley.json",
+      "eventId": "f85e1f48-e5a0-568a-b074-00fc5415d983",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "morgan-stanley-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "nedbank",
+      "bic": "NEDSZAJJ",
+      "membership": "ADMITTED",
+      "file": "nedbank.json",
+      "eventId": "ffe250c4-5f29-5801-aaa1-ae5bf1a183c9",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "nedbank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "pnc",
+      "bic": "PNCCUS33",
+      "membership": "ADMITTED",
+      "file": "pnc.json",
+      "eventId": "d8e42c28-6067-5c2b-85d2-5af204ba372a",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "pnc-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "postbank",
+      "bic": "POSKZAJJ",
+      "membership": "ADMITTED",
+      "file": "postbank.json",
+      "eventId": "36b17903-beef-52f6-8719-9971e652b6ac",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "postbank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "rabobank",
+      "bic": "RABONL2U",
+      "membership": "ADMITTED",
+      "file": "rabobank.json",
+      "eventId": "ac2f3560-76fb-52a5-9ff8-6460b23c1219",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "rabobank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "rbc",
+      "bic": "ROYCCAT2",
+      "membership": "FOUNDING",
+      "file": "rbc.json",
+      "eventId": "40a77341-6dcd-57dd-bf96-a9dc7d8f8771",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "rbc-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "revolut",
+      "bic": "REVONL22",
+      "membership": "ADMITTED",
+      "file": "revolut.json",
+      "eventId": "54d5f9fa-b03b-5a44-813c-3fffbcc62ed6",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "revolut-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "rmb",
+      "bic": "FIRNZAJJ",
+      "membership": "ADMITTED",
+      "file": "rmb.json",
+      "eventId": "55366b49-25f9-5a1a-aa43-8fc13693e7d2",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "rmb-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "sarb",
+      "bic": "SARBZAJP",
+      "membership": "ADMITTED",
+      "file": "sarb.json",
+      "eventId": "b33bf435-9fb9-5647-8ad2-c39feda21935",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "sarb-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "sasfin",
+      "bic": "SASFZAJJ",
+      "membership": "ADMITTED",
+      "file": "sasfin.json",
+      "eventId": "97705f2c-9158-5b5a-8dd3-217bd9af4f18",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "sasfin-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "smbc",
+      "bic": "SMBCJPJT",
+      "membership": "ADMITTED",
+      "file": "smbc.json",
+      "eventId": "4d2b9e14-350f-5267-a2fa-f40cdb4d6019",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "smbc-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "sohar-international",
+      "bic": "BSOTOMRU",
+      "membership": "ADMITTED",
+      "file": "sohar-international.json",
+      "eventId": "c402efa8-1b62-50d5-b5bf-6ce01c629455",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "sohar-international-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "stanbic-uganda",
+      "bic": "SBICUGKX",
+      "membership": "ADMITTED",
+      "file": "stanbic-uganda.json",
+      "eventId": "65bd7d6a-4b9c-5d86-bc5d-8f62b06a0609",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "stanbic-uganda-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "standard-bank-eswatini",
+      "bic": "SBICSZMX",
+      "membership": "ADMITTED",
+      "file": "standard-bank-eswatini.json",
+      "eventId": "d3229182-7967-5637-91bf-e3ed0f54628b",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "standard-bank-eswatini-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "standardbank",
+      "bic": "SBZAZAJJ",
+      "membership": "ADMITTED",
+      "file": "standardbank.json",
+      "eventId": "7b1c314b-103e-5362-a494-86545650ec56",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "standardbank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "state-street",
+      "bic": "SBOSUS33",
+      "membership": "ADMITTED",
+      "file": "state-street.json",
+      "eventId": "e6aaea4c-2bde-58de-8b31-76c4a37752c6",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "state-street-agent-node",
+      "deskDeploymentEvidence": "DECLARED_ONLY",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "td-bank",
+      "bic": "TDOMUS33",
+      "membership": "ADMITTED",
+      "file": "td-bank.json",
+      "eventId": "20500a24-1f50-56dd-8cb4-591dfdcab0a0",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "td-bank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "truist",
+      "bic": "TRUSUS33",
+      "membership": "ADMITTED",
+      "file": "truist.json",
+      "eventId": "078c8f2b-944a-5517-8018-e5378553a2e1",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "truist-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "tymebank",
+      "bic": "CBZAZAJJ",
+      "membership": "ADMITTED",
+      "file": "tymebank.json",
+      "eventId": "3426f9aa-c639-5627-a3d5-0846e7321180",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "tymebank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "ubank",
+      "bic": "UBANZAJJ",
+      "membership": "ADMITTED",
+      "file": "ubank.json",
+      "eventId": "ca93972a-cf8a-5fff-b109-f119f2f04680",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "ubank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "us-bancorp",
+      "bic": "USBKUS44",
+      "membership": "ADMITTED",
+      "file": "us-bancorp.json",
+      "eventId": "6539075c-79c2-5a1f-a0b2-9f3464369bc2",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "us-bancorp-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "wells-fargo",
+      "bic": "WFBIUS6S",
+      "membership": "ADMITTED",
+      "file": "wells-fargo.json",
+      "eventId": "dab466cc-cae0-56c0-9c9b-ce662e38ab56",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "wells-fargo-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "zerobank",
+      "bic": "ZERMZAJJ",
+      "membership": "ADMITTED",
+      "file": "zerobank.json",
+      "eventId": "062ba295-a274-5bf5-8131-cc04b628dd38",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "zerobank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    },
+    {
+      "bankNodeId": "zurich-cantonal-bank",
+      "bic": "ZKBKCHZZ",
+      "membership": "ADMITTED",
+      "file": "zurich-cantonal-bank.json",
+      "eventId": "17c47e53-dc82-5ecc-a145-ffd8bdc0892f",
+      "evidenceState": "WAITING_FOR_SOURCE",
+      "memberNodeState": "BLOCKED",
+      "agentNode": "zurich-kantonalbank-agent-node",
+      "deskDeploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "blockedReasons": [
+        "NO_PAIRING_MANIFEST_ON_DISK",
+        "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+      ]
+    }
+  ]
+}
