@@ -12,14 +12,13 @@ parentRunbook: RB-ALLOC193-IBUTHO-SAMOS-001
 relatedEvidence: deployments/sovereign_evidence/IBUTHO-LEG2D-DUPLICATE-EVIDENCE-PACK.md
 
 contract:
-  observeOnly: false
   movesMoney: true             # live SAMOS RTGS submission — R1,000,000,000 ZAR
   setsCustomerVisible: true
   idempotent: false            # single-shot; correlationId + bankLegId unique per run
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: false
+  dryRunByDefault: true
   rollbackOnFailure: false     # RTGS settlement is irrevocable once dispatched
   sandboxTestExecuted: false
 

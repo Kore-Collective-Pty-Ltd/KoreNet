@@ -7,12 +7,8 @@ ROOT = Path(__file__).parents[1]
 
 
 def test_runbook_executor_teams_webhook_is_secret_backed():
-    deployment = next(
-        iter(
-            yaml.safe_load_all(
-                (ROOT / "deploy/k8s/mcp-runbook-executor/deployment.yaml").read_text(encoding="utf-8")
-            )
-        )
+    deployment = yaml.safe_load(
+        (ROOT / "deploy/k8s/mcp-runbook-executor/deployment.yaml").read_text(encoding="utf-8")
     )
     container = deployment["spec"]["template"]["spec"]["containers"][0]
     env = {item["name"]: item for item in container["env"]}

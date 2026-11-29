@@ -1,0 +1,60 @@
+runbookId: RB-FNB-DUPLICATE-PAIRING-RETIRE-001
+version: "1.1.0"
+status: ACTIVE
+title: FNB Duplicate Bank Account Pairing Retirement
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-DUPLICATE-PAIRING-RETIRE-001"
+summary: >
+  FNB account 62890547123 carries two active BankAccountPairings rows created
+  80 minutes apart on 2026-06-19, both pointing at the same vault and differing
+  only in the BankName string. Any consumer joining on account number sees the
+  account twice. This deactivates the later duplicate and keeps the earlier row.
+  No balance, vault, or link record is touched.
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  atomic: true
+  fixedScope: true
+target:
+  accountNumber: "62890547123"
+  vaultId: FIRNZAJJ_CORRIDOR
+  keepPairingId: ID-20260619201421
+  retirePairingId: ID-20260619213418
+  disposition: DEACTIVATED_NOT_DELETED
+preconditions:
+  # Both rows must still point at the same vault. A divergent VaultId means they
+  # are no longer duplicates and this runbook must not run.
+  - exactly two pairing rows exist for the account
+  - both rows carry the pinned vault id
+  - both rows are currently active
+  - the retire and keep ids match the pinned values
+persistence:
+  transactionTables:
+    - public.BankAccountPairings
+  balancesMutated: false
+  rowsDeleted: 0
+implementation:
+  executionPath: fixed-scope-atomic-postgres
+  scriptPath: Scripts/rb_fnb_duplicate_pairing_retire_001.py
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_FNB_DUPLICATE_PAIRING_RETIRE
+acceptance:
+  - refuses unless exactly two rows exist for the account
+  - refuses if the two rows point at different vaults
+  - the kept row remains active and unmodified apart from LastModified
+  - the retired row is deactivated, never deleted
+  - exactly one active pairing remains for the account
+  - no balance, vault, nostro, payment, or settlement value is mutated
+notes: >
+  This does not repoint the account onto a real vault. FIRNZAJJ_CORRIDOR is a
+  locked XXX-currency placeholder from the 2026-09-03 import, and no FNB ZAR
+  vault matching the 628905 prefix exists, so no evidenced target is available.
+  Deduplication is independently correct and is not blocked by that.
