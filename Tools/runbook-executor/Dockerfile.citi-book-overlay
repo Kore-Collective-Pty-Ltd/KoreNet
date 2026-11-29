@@ -1,0 +1,30 @@
+# Overlay build for mcp/runbook-executor — RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001.
+#
+# Rebuilds dist/ from source and layers it onto the exact live prod image
+# (digest-pinned), then adds ONLY the new runbook spec + handler script.
+# Every other artifact (baked runbook scripts, node_modules, evidence) is
+# inherited unchanged from the known-good image.
+#
+# Build context: repo root.
+
+# --- Stage 1: compile dist from current source ---
+FROM node:20-alpine AS builder
+WORKDIR /app
+ENV NODE_OPTIONS=--max-old-space-size=4096
+COPY Tools/runbook-executor/package*.json ./
+RUN npm install --ignore-scripts
+COPY Tools/runbook-executor/tsconfig.json ./
+COPY Tools/runbook-executor/src/ ./src/
+RUN npm run build
+
+# --- Stage 2: overlay onto live prod image ---
+FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:5b7213a437883a17f276150baa3be77d4f2cf478e219d5c9cd9fde1e1b63854e
+USER root
+WORKDIR /app
+
+COPY --from=builder /app/dist ./dist
+COPY Tools/runbook-executor/runtime/executor-persistence.mssql.sql ./runtime/executor-persistence.mssql.sql
+COPY config/runbooks/rb-citi-book-korecoll-nemsl-us5b-001.yaml ./config/runbooks/rb-citi-book-korecoll-nemsl-us5b-001.yaml
+COPY Scripts/rb_citi_book_korecoll_nemsl_us5b_001.py ./Scripts/rb_citi_book_korecoll_nemsl_us5b_001.py
+
+USER mcpuser

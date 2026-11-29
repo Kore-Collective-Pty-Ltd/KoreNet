@@ -36,14 +36,17 @@ keyVault:
 # Backend (Elixir + Phoenix indexer + API) ----------------------------------------
 backend:
   env:
+    # Index the real KoreChain (korechain-mainnet validators, chainId 7777).
+    # The in-namespace korechain-besu StatefulSet is the legacy/empty chain
+    # (genesis 0x2c1946…, block 0) — pointing here indexes nothing.
     - name: ETHEREUM_JSONRPC_VARIANT
       value: besu
     - name: ETHEREUM_JSONRPC_HTTP_URL
-      value: "http://korechain-besu:8545"
+      value: "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545"
     - name: ETHEREUM_JSONRPC_TRACE_URL
-      value: "http://korechain-besu:8545"
+      value: "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545"
     - name: ETHEREUM_JSONRPC_WS_URL
-      value: "ws://korechain-besu:8546"
+      value: "ws://korechain-rpc.korechain-mainnet.svc.cluster.local:8546"
     - name: NETWORK
       value: "KoreChain"
     - name: SUBNETWORK
