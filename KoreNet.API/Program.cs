@@ -95,6 +95,33 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONM
 }
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
+// Capitec H2H Key Vault aliases (CAPITEC-H2H-CLIENT-ID / -SECRET / -API-KEY / -API-BASE-URL,
+// CAPITEC-H2H-ARMED, CAPITEC-TRANSPORT-CERT-PFX, CAPITEC-TRUSTED-TOPOLOGY*, ...) hot-reloaded
+// from koreconfigsa so arming the rail takes effect without a pod restart. Non-fatal when the
+// workload identity is absent (local dev): the transmit path stays fail-closed regardless
+// because every guard re-resolves from configuration at call time.
+if (KoreNet.API.Services.Capitec.CapitecKeyVaultCredentialFactory.TryCreate(
+        builder.Configuration, out var capitecKvCredential, out var capitecKvReason)
+    && capitecKvCredential is not null)
+{
+    var capitecVaultUrl = builder.Configuration["Azure:KeyVault:Url"]
+        ?? $"https://{builder.Configuration["Azure:KeyVault:Name"] ?? builder.Configuration["KeyVault:Name"] ?? "koreconfigsa"}.vault.azure.net";
+    KoreNet.API.Services.Capitec.CapitecKeyVaultConfigurationExtensions.AddCapitecKeyVault(
+        builder.Configuration,
+        new Uri(capitecVaultUrl),
+        capitecKvCredential,
+        TimeSpan.FromMinutes(5));
+}
+else
+{
+    Console.Error.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+    {
+        level = "warning",
+        eventType = "CAPITEC_KEYVAULT_PROVIDER_SKIPPED",
+        detail = capitecKvReason,
+        timestampUtc = DateTimeOffset.UtcNow,
+    }));
+}
 static bool IsMissingOrPlaceholder(string? value)
 {
     if (string.IsNullOrWhiteSpace(value)) return true;
@@ -2270,6 +2297,28 @@ builder.Services.AddScoped<KoreNet.API.Services.IFnbEWalletService, KoreNet.API.
 builder.Services.AddHttpClient("FnbEWallet");
 builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
+// Capitec H2H ISO20022 dispatch stack — mirrors the Standard Bank rail wiring above.
+// Every gate is fail-closed: the rail transmits only when credentials are captured AND armed.
+builder.Services.AddScoped<KoreNet.API.Services.ICapitecH2HApiService, KoreNet.API.Services.CapitecH2HApiService>();
+builder.Services.AddSingleton<KoreNet.API.Services.ICapitecIso20022AckStore, KoreNet.API.Services.CapitecIso20022LedgerAckStore>();
+builder.Services.AddScoped<KoreNet.API.Services.ICapitecIso20022OrchestrationService, KoreNet.API.Services.CapitecIso20022OrchestrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CapitecH2HApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        // Capitec's gateway authenticates the caller by client certificate; without it the
+        // TLS handshake fails before any OAuth token is presented.
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.CapitecApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
+builder.Services.AddScoped<KoreNet.API.Services.Capitec.ICapitecBankAckPersister, KoreNet.API.Services.Capitec.CapitecBankAckPersister>();
+// Capitec per-rail arm/disarm control surface (production/H2H arming is runbook-gated).
+builder.Services.AddScoped<KoreNet.API.Services.Capitec.ICapitecRailArmingService, KoreNet.API.Services.Capitec.CapitecRailArmingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 // builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>(); // Service not implemented
@@ -2477,6 +2526,10 @@ builder.Services.AddSingleton<KoreNet.API.Services.ISovereignTierService, KoreNe
 builder.Services.AddRailSyncModule();
 // Treasury Transfer Orchestrator Services
 builder.Services.AddTreasuryTransferOrchestrator();
+// Registration-only reconciliation writers: record already-dispatched instructions without
+// publishing to a bus, invoking a rail provider, posting ledger entries, or settling.
+builder.Services.AddScoped<KoreNet.API.Services.IPaymentInstructionRegistrationService, KoreNet.API.Services.PaymentInstructionRegistrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICanonicalPaymentRegistrationService, KoreNet.API.Services.CanonicalPaymentRegistrationService>();
 // RealTimeSettlementService already registered above
 // Transaction Processor Services
 builder.Services.AddScoped<KoreNet.API.Services.ITransactionProcessorService, KoreNet.API.Services.TransactionProcessorService>();
@@ -3037,21 +3090,37 @@ app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstr
 // Apply Sentinel Ledger Finality schema (ledger_finality.*) before workers start.
 // Fail-closed: workers already require these tables; a migration failure must
 // surface at startup rather than as continuous query errors.
-await app.Services.EnsureLedgerFinalityDatabaseAsync();
-// Apply Sentinel Escalation schema (SentinelCases / SentinelEscalationEvents /
-// SentinelTimers). The EF migrations were previously never invoked, so the
-// tables could be absent. Non-fatal on failure: the schema may already exist
-// without migration history (baseline CREATE would conflict), and the API must
-// not crash-loop over an already-working schema — Sentinel endpoints surface
-// any genuine gap at request time.
-try
+// Startup migration convoy fix (2026-11-27): with 300+ replicas starting
+// simultaneously, the EF migration applock convoy deadlocks Azure SQL
+// (sp_releaseapplock times out under contention; idle pooled sessions keep
+// the session-scoped lock). Tables already exist in production; the check is
+// pure overhead. Gate it: run only when explicitly enabled, default skip.
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    await app.Services.ApplySentinelMigrationsAsync();
+    await app.Services.EnsureLedgerFinalityDatabaseAsync();
+
+    // Apply Sentinel Escalation schema (SentinelCases / SentinelEscalationEvents /
+    // SentinelTimers) only in the same explicitly-enabled migration mode. This
+    // path uses EF migrations and therefore participates in the same
+    // __EFMigrationsLock applock convoy; it must not run on every replica startup.
+    try
+    {
+        await app.Services.ApplySentinelMigrationsAsync();
+    }
+    catch (Exception sentinelMigrationEx)
+    {
+        app.Logger.LogError(sentinelMigrationEx,
+            "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
+    }
 }
-catch (Exception sentinelMigrationEx)
+else
 {
-    app.Logger.LogError(sentinelMigrationEx,
-        "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 app.Use(async (context, next) =>
 {

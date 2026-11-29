@@ -126,7 +126,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-omniview-server|mcp-omniview-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-onboarding-server|mcp-onboarding-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-onekore-server|mcp-onekore-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-pnr-server|mcp-pnr-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-postgres-server|mcp-postgres-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-redis-server|mcp-redis-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-sentinel-monitor-server|mcp-sentinel-monitor-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-sentinel-server|mcp-sentinel-server#0
@@ -315,11 +314,8 @@ WORKLOAD_MULTIPLE_OWNERS|deploy/omega20/supplychain-intelligence|mcp-supplychain
 WORKLOAD_MULTIPLE_OWNERS|deploy/omega20/supplychain-intelligence|omega20-supplychain-intelligence#0
 WORKLOAD_MULTIPLE_OWNERS|deploy/omega40/churn-intelligence|mcp-churn-intelligence#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|bitcoin-node#0
-WORKLOAD_MULTIPLE_OWNERS|deploy|korebridge#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|koreid#0
-WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-akskoreneet-korebridge#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-infrastructure-fastapi#0
-WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-korenet-api#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|koreoracle#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|koreorchestrator#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korepassport#0
@@ -374,7 +370,6 @@ WORKLOAD_MULTIPLE_OWNERS|manifests/modules/stablecoin-module|stablecoin#0
 WORKLOAD_MULTIPLE_OWNERS|manifests/modules/stripe-webhook|stripehook#0
 WORKLOAD_MULTIPLE_OWNERS|manifests/modules/treasury-module|treasury#0
 WORKLOAD_MULTIPLE_OWNERS|ops/autoheal-controller|autoheal-controller#0
-WORKLOAD_MULTIPLE_OWNERS|ops/patches|korenet-korenet-api#0
 WORKLOAD_MULTIPLE_OWNERS|services/admin-portal|admin-portal#0
 WORKLOAD_MULTIPLE_OWNERS|services/african-ai-engine|african-ai-engine#0
 WORKLOAD_MULTIPLE_OWNERS|services/bank-dashboard|bank-dashboard#0
