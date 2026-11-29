@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifactId": "KORENET-TREASURY-777-WORKFLOW",
+  "publicationId": "KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3",
+  "status": "EXECUTION_READY_PENDING_AUTHORITATIVE_RUNTIME_RECEIPTS",
+  "deployUnit": "TREASURY",
+  "deployStage": "DEPLOY_TREASURY_WORKFLOW",
+  "owners": ["CRM", "KCM2"],
+  "errorTopic": "korenet-settlement-errors",
+  "dataAccess": {
+    "reads": "postgres-mcp",
+    "writes": "fabric-proxy-mcp",
+    "monetaryType": "DECIMAL_STRING"
+  },
+  "canonicalGraph": {
+    "nodes": [
+      "LegalEntity",
+      "TreasuryPosition",
+      "FundingAccount",
+      "NostroVostro",
+      "Vault",
+      "Mirror",
+      "RailOrNetwork",
+      "Beneficiary",
+      "ExternalReference",
+      "SettlementFinality",
+      "KoreLedger",
+      "Reconciliation",
+      "AuditReceipt"
+    ],
+    "edges": [
+      {"from": "LegalEntity", "to": "TreasuryPosition", "relation": "owns"},
+      {"from": "TreasuryPosition", "to": "FundingAccount", "relation": "heldIn"},
+      {"from": "FundingAccount", "to": "NostroVostro", "relation": "correspondentOf"},
+      {"from": "FundingAccount", "to": "Vault", "relation": "backs"},
+      {"from": "Vault", "to": "Mirror", "relation": "mirroredBy"},
+      {"from": "FundingAccount", "to": "RailOrNetwork", "relation": "routesVia"},
+      {"from": "RailOrNetwork", "to": "Beneficiary", "relation": "credits"},
+      {"from": "RailOrNetwork", "to": "ExternalReference", "relation": "tracks"},
+      {"from": "ExternalReference", "to": "SettlementFinality", "relation": "proves"},
+      {"from": "SettlementFinality", "to": "KoreLedger", "relation": "postsTo"},
+      {"from": "KoreLedger", "to": "Reconciliation", "relation": "reconciledBy"},
+      {"from": "Reconciliation", "to": "AuditReceipt", "relation": "attestedBy"}
+    ]
+  },
+  "rules": {
+    "mirrorRule": "ONE_ECONOMIC_VALUE_NO_DOUBLE_COUNTING",
+    "selfSettleEligibleOnlyWhenVerified": true,
+    "usettleInternalFinalityDistinctFromExternalBankCredit": true,
+    "tPlus0FinalRequiresExternalFinalityLedgerAndZeroVariance": true,
+    "reserveBeforeInstruction": true
+  },
+  "stateMachine": {
+    "initial": "DISCOVERED",
+    "terminal": ["FINAL"],
+    "failure": ["FAILED"],
+    "states": [
+      "DISCOVERED",
+      "MAPPED",
+      "RESERVED",
+      "INSTRUCTED",
+      "RECONCILING",
+      "EXTERNALLY_FINAL",
+      "LEDGER_POSTED",
+      "FINAL",
+      "FAILED"
+    ],
+    "transitions": [
+      {"from": "DISCOVERED", "to": "MAPPED", "requires": ["authoritativeFundingAccountMapping", "nostroVostroLocated"]},
+      {"from": "MAPPED", "to": "RESERVED", "requires": ["sourceVaultReservationBooked", "mirrorZeroDoubleCount"], "gated": true, "runbookId": "RB-K777-TREASURY-RESERVE"},
+      {"from": "RESERVED", "to": "INSTRUCTED", "requires": ["approvedRail", "beneficiaryVerified", "complianceCleared"], "gated": true, "runbookId": "RB-K777-TREASURY-INSTRUCT"},
+      {"from": "INSTRUCTED", "to": "EXTERNALLY_FINAL", "requires": ["externalFinalityVerified"]},
+      {"from": "INSTRUCTED", "to": "RECONCILING", "requires": ["processorOutcomeUnknown"]},
+      {"from": "INSTRUCTED", "to": "FAILED", "requires": ["externalRejectionVerified"]},
+      {"from": "RECONCILING", "to": "EXTERNALLY_FINAL", "requires": ["externalFinalityVerified"]},
+      {"from": "RECONCILING", "to": "FAILED", "requires": ["externalRejectionVerified"]},
+      {"from": "EXTERNALLY_FINAL", "to": "LEDGER_POSTED", "requires": ["ledgerPostingVerified"]},
+      {"from": "LEDGER_POSTED", "to": "FINAL", "requires": ["reconciliationVariance0.00"]}
+    ]
+  },
+  "readback": {"receiptKind": "treasury-workflow-readback", "stage": "READBACK_EACH_SITE"},
+  "acceptance": {"receiptKind": "treasury-zero-double-count-check", "stage": "RUN_PER_SITE_ACCEPTANCE"},
+  "pendingLiveEvidence": [
+    "Treasury workflow runtime receipt",
+    "authoritative Treasury funding/account mappings"
+  ]
+}

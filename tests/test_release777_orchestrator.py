@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import time
+import uuid
 from pathlib import Path
 
 os.environ.setdefault("KORENET_ADMIN_PASSWORD", "test-admin-password")
@@ -156,6 +157,128 @@ def test_release777_health_route_is_registered(tmp_path, monkeypatch):
     assert body["service"] == "release777-orchestrator"
     assert body["mode"] == "EVIDENCE_GATED_NO_DIRECT_EXECUTION"
     assert "korenet.777.full.auto" in body["verbs"]
+    assert "korenet.sas.transaction.execute" in body["sasVerbs"]
+
+
+def test_sas_card_contract_exposes_all_four_evidence_gated_actions(
+    tmp_path, monkeypatch
+):
+    root = Path(__file__).resolve().parents[1]
+    target = tmp_path / "config" / "releases"
+    target.mkdir(parents=True)
+    (target / "777-sovereign-sas-evidencepac-card.v1.json").write_text(
+        (root / "config/releases/777-sovereign-sas-evidencepac-card.v1.json").read_text(
+            encoding="utf-8"
+        ),
+        encoding="utf-8",
+    )
+    evidence = tmp_path / "config" / "evidence"
+    evidence.mkdir(parents=True)
+    (evidence / "korenet-sas-evidencepac-receipt-dependencies.json").write_text(
+        (
+            root / "config/evidence/korenet-sas-evidencepac-receipt-dependencies.json"
+        ).read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(release777, "_REPO_ROOT", tmp_path)
+
+    card = release777._load_sas_card()
+    assert {
+        action["verb"] for action in card["actions"]
+    } == release777.SUPPORTED_SAS_VERBS
+    assert all(action["type"] == "Action.Execute" for action in card["actions"])
+
+
+def test_sas_transaction_execute_action_holds_without_signed_receipts_and_never_executes(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(release777, "_REPO_ROOT", tmp_path)
+    monkeypatch.setattr(release777, "_persist_best_effort", lambda response: None)
+    evidence_dir = tmp_path / "config" / "evidence"
+    evidence_dir.mkdir(parents=True)
+    matrix_path = (
+        Path(__file__).resolve().parents[1]
+        / "config"
+        / "evidence"
+        / "korenet-sas-evidencepac-receipt-dependencies.json"
+    )
+    shutil.copyfile(
+        matrix_path, evidence_dir / "korenet-sas-evidencepac-receipt-dependencies.json"
+    )
+    monkeypatch.setattr(
+        release777,
+        "pnr_preflight",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(
+            AssertionError("PNR must not run when receipt dependencies are missing")
+        ),
+    )
+    monkeypatch.setenv("KORENET_ADMIN_PASSWORD", "test-admin-password")
+    monkeypatch.setenv("KORENET_JWT_SECRET", "test-jwt-secret")
+    key = base64.b64encode(b"test-release777-lick-key").decode()
+    monkeypatch.setenv("KORE_LICK_HMAC_KEY", key)
+    payload = {
+        "type": "invoke",
+        "name": "adaptiveCard/action",
+        "value": {
+            "actorAadId": ACTOR,
+            "action": {
+                "type": "Action.Execute",
+                "verb": "korenet.sas.transaction.execute",
+                "data": {
+                    "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+                    "matrixVersion": "1.0.0",
+                    "releaseClass": "777",
+                    "requireReceiptDependencies": True,
+                    "rejectDuplicateTransactions": True,
+                    "ambiguousTransferAutoReplay": False,
+                    "failClosed": True,
+                    "correlationId": str(uuid.uuid4()),
+                },
+            },
+        },
+    }
+    body = json.dumps(payload, separators=(",", ":")).encode()
+    timestamp = str(int(time.time()))
+    canonical = json.dumps(json.loads(body), separators=(",", ":"), ensure_ascii=False)
+    signature = hmac.new(
+        base64.b64decode(key), (canonical + "\n" + timestamp).encode(), hashlib.sha256
+    ).hexdigest()
+    app = create_app(
+        paypack_output_dir=str(tmp_path / "paypacks"),
+        docs_output_dir=str(tmp_path / "docs"),
+        enable_rail_dispatcher=False,
+    )
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/api/korenet/orchestrator/release777/invoke",
+            content=body,
+            headers={
+                "content-type": "application/json",
+                "x-lick-sig": signature,
+                "x-lick-ts": timestamp,
+                "x-lick-variant": "test",
+            },
+        )
+
+    assert response.status_code == 200
+    response_body = response.json()
+    assert response_body["statusCode"] == 200
+    result = response_body["orchestration"]
+    assert result["decision"] == "HOLD"
+    assert result["identityGate"]["status"] == "PASS"
+    assert result["pnrGate"]["status"] == "NOT_EVALUATED"
+    assert result["executionBoundary"]["executed"] is False
+    assert result["executionBoundary"]["transactionSubmitted"] is False
+    assert result["executionBoundary"]["executionAuthorized"] is False
+    assert result["idempotencyKey"]
+    assert {
+        "FUNCTION_HOLD:korenet.sas.sftp.reconcile",
+        "FUNCTION_HOLD:korenet.sas.transaction.verify",
+        "FUNCTION_HOLD:korenet.sas.sftp.upload",
+        "FUNCTION_HOLD:korenet.sas.remote.verify",
+        "FUNCTION_HOLD:korenet.sas.transaction.receipt",
+    }.issubset(set(result["blockingReasons"]))
 
 
 def test_release777_missing_evidence_is_hold_not_pass(tmp_path, monkeypatch):
@@ -608,6 +731,48 @@ def test_release777_card_route_returns_validated_contract(tmp_path, monkeypatch)
     assert body["executionBoundary"] == "validation_status_and_runbook_proposal_only"
     assert body["card"]["version"] == "1.5"
     assert body["card"]["refresh"]["action"]["fallback"]["type"] == "Action.Submit"
+
+
+def test_sas_card_route_returns_validated_card_and_matrix_metadata(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("KORENET_ADMIN_PASSWORD", "test-admin-password")
+    monkeypatch.setenv("KORENET_JWT_SECRET", "test-jwt-secret")
+    key = base64.b64encode(b"test-release777-lick-key").decode()
+    monkeypatch.setenv("KORE_LICK_HMAC_KEY", key)
+
+    app = create_app(
+        paypack_output_dir=str(tmp_path / "paypacks"),
+        docs_output_dir=str(tmp_path / "docs"),
+        enable_rail_dispatcher=False,
+    )
+    timestamp = str(int(time.time()))
+    signature = hmac.new(
+        base64.b64decode(key), ("\n" + timestamp).encode(), hashlib.sha256
+    ).hexdigest()
+
+    with TestClient(app) as client:
+        response = client.get(
+            "/api/korenet/orchestrator/release777/sas/card",
+            headers={
+                "x-lick-sig": signature,
+                "x-lick-ts": timestamp,
+                "x-lick-variant": "test",
+            },
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["eventType"] == "release777.sas.card.loaded"
+    assert body["matrixId"] == "korenet.sas.evidencepac.receipt-dependencies"
+    assert body["card"]["version"] == "1.5"
+    assert {action["verb"] for action in body["card"]["actions"]} == (
+        release777.SUPPORTED_SAS_VERBS
+    )
+    assert all(
+        action["data"]["correlationId"] == body["correlationId"]
+        for action in body["card"]["actions"]
+    )
 
 
 def test_release777_blocked_evidence_outcome_is_hold(tmp_path, monkeypatch):
