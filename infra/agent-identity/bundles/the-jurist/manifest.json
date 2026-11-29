@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/the-jurist/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-the-jurist",
-  "mtlsFingerprintSha256": "6A1BA6B3FA37BCBA7BED639D38F69905080AD6D48D68929112BEA95E4D5EE48F",
+  "mtlsFingerprintSha256": "608AF10FA1DB5BFA216A2705E37368AAB2FB89F2FAA003322ED18086CA70B247",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

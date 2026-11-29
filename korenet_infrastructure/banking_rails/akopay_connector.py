@@ -60,7 +60,9 @@ VERSION = "1.0.0"
 AKOPAY_PROVIDER = "akopay"
 
 AKOPAY_BIC = os.environ.get("AKOPAY_BIC", "AKOPUS33XXX")
-AKOPAY_BASE_URL = os.environ.get("AKOPAY_BASE_URL", "https://api.akopay.io/v1").rstrip("/")
+AKOPAY_BASE_URL = os.environ.get("AKOPAY_BASE_URL", "https://api.akopay.io/v1").rstrip(
+    "/"
+)
 
 # Provider status -> canonical PaymentStatus. Unknown statuses map to
 # PROCESSING rather than a terminal state — never fabricate settlement.
@@ -165,20 +167,26 @@ class AkoPayConnector(BankingRailConnector):
     # HTTP helpers (requests preferred, urllib fallback — house style)
     # ------------------------------------------------------------------
 
-    def _http_get(self, path: str, params: Optional[Dict[str, Any]] = None, timeout: int = 20) -> Dict[str, Any]:
+    def _http_get(
+        self, path: str, params: Optional[Dict[str, Any]] = None, timeout: int = 20
+    ) -> Dict[str, Any]:
         url = f"{self._api_base_url}/{path.lstrip('/')}"
         headers = self._auth_headers()
         try:
             import requests
 
-            resp = requests.get(url, params=params or None, headers=headers, timeout=timeout)
+            resp = requests.get(
+                url, params=params or None, headers=headers, timeout=timeout
+            )
             try:
                 body = resp.json()
             except Exception:
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
         except Exception as exc:  # noqa: BLE001 - fall through to urllib
-            logger.warning("AkoPay GET via requests failed, falling through to urllib: %s", exc)
+            logger.warning(
+                "AkoPay GET via requests failed, falling through to urllib: %s", exc
+            )
         try:
             import urllib.parse
             import urllib.request
@@ -192,7 +200,9 @@ class AkoPayConnector(BankingRailConnector):
         except Exception as e:
             return {"status_code": 0, "ok": False, "body": {"error": str(e)}}
 
-    def _http_post(self, path: str, payload: Dict[str, Any], timeout: int = 30) -> Dict[str, Any]:
+    def _http_post(
+        self, path: str, payload: Dict[str, Any], timeout: int = 30
+    ) -> Dict[str, Any]:
         url = f"{self._api_base_url}/{path.lstrip('/')}"
         headers = self._auth_headers()
         sig = self._sign_outbound(payload)
@@ -208,7 +218,9 @@ class AkoPayConnector(BankingRailConnector):
                 body = {"raw": resp.text}
             return {"status_code": resp.status_code, "ok": resp.ok, "body": body}
         except Exception as exc:  # noqa: BLE001 - fall through to urllib
-            logger.warning("AkoPay POST via requests failed, falling through to urllib: %s", exc)
+            logger.warning(
+                "AkoPay POST via requests failed, falling through to urllib: %s", exc
+            )
         try:
             import urllib.request
 
@@ -246,9 +258,7 @@ class AkoPayConnector(BankingRailConnector):
         # HTTP error statuses (401/403/404/5xx) still mean the rail exists but
         # credentials may be wrong — mark DEGRADED rather than silently passing.
         self._connected = True
-        self._connectivity_status = (
-            "CONNECTED" if probe["ok"] else "DEGRADED"
-        )
+        self._connectivity_status = "CONNECTED" if probe["ok"] else "DEGRADED"
         logger.info(
             "AkoPay connector connected: %s (probe http %s)",
             self._api_base_url,
@@ -274,7 +284,9 @@ class AkoPayConnector(BankingRailConnector):
             errors.append("Missing currency")
         return errors
 
-    def _build_payout_payload(self, request: PaymentRequest, rail_payment_id: str) -> Dict[str, Any]:
+    def _build_payout_payload(
+        self, request: PaymentRequest, rail_payment_id: str
+    ) -> Dict[str, Any]:
         meta = dict(request.metadata or {})
         meta.setdefault("source", "korenet")
         meta.setdefault("kore_id", request.kore_id)
@@ -348,7 +360,11 @@ class AkoPayConnector(BankingRailConnector):
 
         if not result["ok"]:
             body = result["body"]
-            msg = body.get("message") or body.get("error") or str(body)[:300] if isinstance(body, dict) else str(body)[:300]
+            msg = (
+                body.get("message") or body.get("error") or str(body)[:300]
+                if isinstance(body, dict)
+                else str(body)[:300]
+            )
             logger.error(
                 "AkoPay payout submission failed [%s]: %s",
                 result["status_code"],
@@ -388,7 +404,11 @@ class AkoPayConnector(BankingRailConnector):
             rail_type=self._rail_type,
             submitted_at=now,
             acknowledged_at=now if status != PaymentStatus.SUBMITTED else "",
-            confirmation_number=str(body.get("confirmation_number", "")) if isinstance(body, dict) else "",
+            confirmation_number=(
+                str(body.get("confirmation_number", ""))
+                if isinstance(body, dict)
+                else ""
+            ),
             raw_response={
                 "provider": AKOPAY_PROVIDER,
                 "http_status": result["status_code"],
@@ -424,18 +444,30 @@ class AkoPayConnector(BankingRailConnector):
                 rail_type=self._rail_type,
                 raw_response={"http_status": result["status_code"], "body": body},
             )
-        data = body.get("data") if isinstance(body, dict) and isinstance(body.get("data"), dict) else body
+        data = (
+            body.get("data")
+            if isinstance(body, dict) and isinstance(body.get("data"), dict)
+            else body
+        )
         raw_status = data.get("status", "") if isinstance(data, dict) else ""
         status = self._map_status(raw_status)
         resp = PaymentResponse(
             rail_payment_id=rail_payment_id,
-            rail_reference=str(data.get("reference", "")) if isinstance(data, dict) else "",
+            rail_reference=(
+                str(data.get("reference", "")) if isinstance(data, dict) else ""
+            ),
             status=status,
             rail_status=str(raw_status or "unknown").upper(),
             status_message=f"AkoPay payout status: {raw_status or 'unknown'}",
             rail_type=self._rail_type,
-            settlement_reference=str(data.get("settlement_reference", "")) if isinstance(data, dict) else "",
-            settled_at=str(data.get("settled_at", "")) if isinstance(data, dict) else "",
+            settlement_reference=(
+                str(data.get("settlement_reference", ""))
+                if isinstance(data, dict)
+                else ""
+            ),
+            settled_at=(
+                str(data.get("settled_at", "")) if isinstance(data, dict) else ""
+            ),
             raw_response=body if isinstance(body, dict) else {"body": body},
         )
         self._payment_history[rail_payment_id] = resp
@@ -452,7 +484,9 @@ class AkoPayConnector(BankingRailConnector):
         slip = SlipCapture(
             kore_id="",
             uetr="",
-            slip_type="AKOPAY_PAYOUT_RECEIPT" if result["ok"] else "AKOPAY_SLIP_UNAVAILABLE",
+            slip_type=(
+                "AKOPAY_PAYOUT_RECEIPT" if result["ok"] else "AKOPAY_SLIP_UNAVAILABLE"
+            ),
             bank_name="AkoPay",
             confirmation_number=rail_payment_id,
             reference_number=rail_payment_id,
@@ -472,7 +506,9 @@ class AkoPayConnector(BankingRailConnector):
             slip.uetr = cached.uetr
         return slip
 
-    def validate_beneficiary(self, account: str, branch: str, account_type: str) -> Dict[str, Any]:
+    def validate_beneficiary(
+        self, account: str, branch: str, account_type: str
+    ) -> Dict[str, Any]:
         """Validate a beneficiary destination on the AkoPay rail."""
         payload = {
             "account": account,
@@ -489,7 +525,9 @@ class AkoPayConnector(BankingRailConnector):
             "account_type": account_type,
             "provider": AKOPAY_PROVIDER,
             "message": body.get("message", "AkoPay beneficiary validation"),
-            "errors": body.get("errors", []) if isinstance(body.get("errors"), list) else [],
+            "errors": (
+                body.get("errors", []) if isinstance(body.get("errors"), list) else []
+            ),
             "http_status": result["status_code"],
         }
 
@@ -515,7 +553,10 @@ class AkoPayConnector(BankingRailConnector):
         """Normalise an AkoPay callback into the canonical payment event shape."""
         data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
         event_type = str(
-            payload.get("type") or payload.get("event") or data.get("status") or "unknown"
+            payload.get("type")
+            or payload.get("event")
+            or data.get("status")
+            or "unknown"
         )
         payment_id = self._extract_payment_id(payload) or str(
             data.get("rail_payment_id", "") or data.get("reference", "")
@@ -529,12 +570,16 @@ class AkoPayConnector(BankingRailConnector):
             "amount": data.get("amount"),
             "currency": data.get("currency"),
             "reference": data.get("reference", ""),
-            "kore_id": (data.get("metadata") or {}).get("kore_id", "")
-            if isinstance(data.get("metadata"), dict)
-            else "",
-            "uetr": (data.get("metadata") or {}).get("uetr", "")
-            if isinstance(data.get("metadata"), dict)
-            else "",
+            "kore_id": (
+                (data.get("metadata") or {}).get("kore_id", "")
+                if isinstance(data.get("metadata"), dict)
+                else ""
+            ),
+            "uetr": (
+                (data.get("metadata") or {}).get("uetr", "")
+                if isinstance(data.get("metadata"), dict)
+                else ""
+            ),
             "received_at": _utcnow(),
             "payload": payload,
         }
@@ -543,7 +588,9 @@ class AkoPayConnector(BankingRailConnector):
     # Optional statement retrieval (fail-closed unless explicitly enabled)
     # ------------------------------------------------------------------
 
-    def fetch_statement(self, account: str, *, since: Optional[str] = None, until: Optional[str] = None) -> Any:
+    def fetch_statement(
+        self, account: str, *, since: Optional[str] = None, until: Optional[str] = None
+    ) -> Any:
         """Retrieve a normalised statement from the AkoPay API.
 
         FAIL CLOSED by default: raises StatementRetrievalUnavailableError unless
