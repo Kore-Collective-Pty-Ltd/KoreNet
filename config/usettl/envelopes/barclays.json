@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "barclays",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "aad0096b-44a5-5f49-ac09-ef495eb80683",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "37a240f5-aef4-5856-9955-c79322f17c90",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "a0a042560c61cd7ff331154209d1d35cc1bb1c914de374d7def0f68212546343"
+  "idempotencyKey": "dc686ae8f28ac2e1ac0ccdcb39fade1a7d4f97a91804b8c85b4094a13bf623bb"
 }

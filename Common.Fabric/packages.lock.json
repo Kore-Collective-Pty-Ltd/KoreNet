@@ -72,7 +72,7 @@
       },
       "Grpc.Core": {
         "type": "Direct",
-        "requested": "[2.*, )",
+        "requested": "[2.46.6, )",
         "resolved": "2.46.6",
         "contentHash": "ZoRg3KmOJ2urTF4+u3H0b1Yv10xzz2Y/flFWS2tnRmj8dbKLeiJaSRqu4LOBD3ova90evqLkVZ85kUkC4JT4lw==",
         "dependencies": {
@@ -81,9 +81,9 @@
       },
       "Grpc.Core.Api": {
         "type": "Direct",
-        "requested": "[2.*, )",
-        "resolved": "2.85.0",
-        "contentHash": "cpYu/nw/QhwHcRZMJbYD8lEllKrdwYMiDS4U3oH61nhYPUMNkcCcef4ulv11svHvTBThYV+ju332N9bCrfe7cQ=="
+        "requested": "[2.71.0, )",
+        "resolved": "2.71.0",
+        "contentHash": "QquqUC37yxsDzd1QaDRsH2+uuznWPTS8CVE2Yzwl3CvU4geTNkolQXoVN812M2IwT6zpv3jsZRc9ExJFNFslTg=="
       },
       "Grpc.Net.Client": {
         "type": "Direct",

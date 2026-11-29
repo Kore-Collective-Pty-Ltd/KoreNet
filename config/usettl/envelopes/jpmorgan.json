@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "jpmorgan",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "fbd18edd-a3e6-5a70-8a77-f258d373f62d",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "04f59ac7-bb17-5f30-81e4-cfa9dfbe9939",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "c7f3586fb1c5737ebe2fac2ae5459d309e7d29f8d0fc9bde00df600c8ba85b09"
+  "idempotencyKey": "882f6cd83339c0ffdb67ec9c511d4f2f4731c37e5dbd59ba5890cc96095c3479"
 }

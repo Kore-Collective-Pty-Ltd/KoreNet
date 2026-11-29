@@ -100,10 +100,13 @@ def main():
             # ResolveTransferAsync only does a PK lookup on TransferId — the
             # RTN envelope's instructionId must carry it
             "transferId": tid,
+            # The finality projection resolves the payment_finalities row by
+            # KoreId first; kore_id = 'KORE-US-' + TransferId for this family
+            "koreId": f"KORE-US-{tid}",
             # endToEndId wins accountServicerReference; fresh suffix keeps the
             # credit entry out of every prior entry dedup key
-            "endToEndId": f"{instr_id}-LEDGERR2",
-            "externalReference": f"LEDGERR2-{instr_id}",
+            "endToEndId": f"{instr_id}-LEDGERR4",
+            "externalReference": f"LEDGERR4-{instr_id}",
             "narrative": f"USETLE treasury hydration post {tid}",
             "valueDate": "2026-11-28",
         }

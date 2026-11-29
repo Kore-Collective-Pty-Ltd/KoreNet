@@ -286,6 +286,9 @@ public sealed class KrptUetrRuntimeTests
         public Task? Pending { get; set; }
         public Action? OnPublish { get; set; }
         public List<(string Topic, object Payload)> Events { get; } = [];
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             Events.Add((topic, payload));

@@ -96,13 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "dev-bank-maldives",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "5c1e0cb1-5732-56c6-b53d-994cb6556e42",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "13696b51-3596-586c-a24a-f3cc2bae9700",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "77ada898a932765d8891ce0bd346cc2ef59199ff53d82d29c1569b2db8b62a95"
+  "idempotencyKey": "e1b164a2483e40e6acf8b85d32cae9a8790d7d5e4dab932cb155ac23afe4135a"
 }
