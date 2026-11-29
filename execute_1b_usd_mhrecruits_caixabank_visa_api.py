@@ -2147,7 +2147,7 @@ def execute_blockchain_anchor(
 ) -> Dict[str, Any]:
     """Blockchain Anchor"""
     logger.info("BLOCKCHAIN ANCHOR")
-    tx_hash = hashlib.sha256(
+    integrity_digest = hashlib.sha256(
         json.dumps(transaction_record, sort_keys=True, default=str).encode()
     ).hexdigest()
     payload = {
@@ -2156,7 +2156,7 @@ def execute_blockchain_anchor(
         "trn": trn,
         "amount": AMOUNT_USD,
         "currency": CURRENCY,
-        "hash": tx_hash,
+        "hash": integrity_digest,
     }
     result = korenet_post("blockchain/anchor", payload, "BLOCKCHAIN_ANCHOR")
     transaction_record["blockchain_anchor"] = result

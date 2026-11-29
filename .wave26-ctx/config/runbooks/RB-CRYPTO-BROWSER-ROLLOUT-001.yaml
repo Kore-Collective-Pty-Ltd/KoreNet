@@ -1,0 +1,57 @@
+runbookId: RB-CRYPTO-BROWSER-ROLLOUT-001
+version: "1.1.0"
+status: CANDIDATE
+title: Three-Host Crypto Browser Authentication Rollout
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRYPTO-BROWSER-ROLLOUT-001"
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  executionIntentRequired: true
+  rollbackOnFailure: true
+target:
+  namespace: default
+  deployment: dex-dashboard
+  container: dex-dashboard
+  image: korenetsacr.azurecr.io/dex-dashboard@sha256:428eeecac2db1b475c9287527f4519d6e4a6295ad572a2b6aa164660cb13e317
+  hosts:
+    - cryptohost.korenet.cloud
+    - cryptohostservice.korenet.cloud
+    - crypto.korenet.cloud
+requiredParameters:
+  - image
+  - rollbackImage
+  - expectedSnapshotSha256
+  - rollbackOnFailure
+  - executionIntentObject
+optionalParameters:
+  - execute
+preconditions:
+  - exactSnapshotAndObjectIdentities
+  - noCompetingExactHostIngressOwners
+  - sharedWildcardPreservedAndIncludedInSnapshot
+  - allThreeEntraCallbacksRegistered
+  - readyContainerRollbackDigestAttested
+  - stablePortalSecretReferences
+  - provisionedDurableRunbookEvidenceDirectory
+  - reviewedExecutorPermissionsForExactTargets
+  - serverSideDryRunAllChanges
+verification:
+  - directAdapterRejectsAnonymousAndForgedHeaders
+  - sameHostLoginRedirect
+  - microsoftAuthorizeClientAndCallbackMatch
+  - anonymousMixedCaseApiRejectedWithoutRedirect
+  - realM365UserSessionRequiresSeparateOperatorVerification
+rollback:
+  order: restoreIngressesBeforeDexImage
+  image: attestedImmutableRollbackImage
+  concurrency: refuseChangedUidOrConfiguration
+  uncertainWrite: retainAdapterAndRequireJournalRecovery
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_crypto_browser_rollout_001.py

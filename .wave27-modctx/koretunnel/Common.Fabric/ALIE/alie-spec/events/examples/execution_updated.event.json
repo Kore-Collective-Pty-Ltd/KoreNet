@@ -1,0 +1,26 @@
+{
+  "specversion": "1.0",
+  "id": "c3d4e5f6-a7b8-9012-cdef-123456789012",
+  "type": "alie.execution.updated.v1",
+  "source": "https://alie.korenet.cloud",
+  "subject": "OBJ-TREA-USD00001",
+  "time": "2026-02-14T12:00:03.450Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "execution_id": "EXE-20260214-D4E5F6A7",
+    "objective_id": "OBJ-TREA-USD00001",
+    "decision_id": "DEC-20260214-A1B2C3D4",
+    "status": "filled",
+    "previous_status": "submitted",
+    "instrument": "US-TBILL-3M",
+    "venue": "TRACE",
+    "side": "buy",
+    "notional": 2500000,
+    "filled_notional": 2500000,
+    "average_price": 99.875,
+    "timestamp": "2026-02-14T12:00:03.450Z"
+  },
+  "correlation_id": "c0ffee00-dead-beef-cafe-123456789abc",
+  "partitionkey": "OBJ-TREA-USD00001",
+  "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+}
