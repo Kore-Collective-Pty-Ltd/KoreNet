@@ -1277,15 +1277,8 @@ def main() -> int:
             return 1
         body = json.dumps(payload).encode()
         url = f"{SINK_BASE}/api/v1/{domain}/snapshot"
-        status, resp = 0, b""
-        for attempt in range(5):
-            status, resp = http_request("PUT", url, mint_jwt(), body)
-            print(f"{domain}: PUT attempt {attempt + 1} -> {status} {resp[:200]!r}")
-            if status < 300:
-                break
-            if status not in (429, 500, 502, 503, 504):
-                break
-            time.sleep(min(90, 15 * (2 ** attempt)))
+        status, resp = http_request("PUT", url, mint_jwt(), body)
+        print(f"{domain}: PUT -> {status} {resp[:200]!r}")
         if status >= 300:
             return 1
     return 0

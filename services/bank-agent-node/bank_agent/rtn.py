@@ -477,51 +477,6 @@ def build_evidence_envelope(
     }
 
 
-def _callback_headers(body: bytes, correlation_id: str) -> Dict[str, str]:
-    """Auth + integrity headers shared by the evidence and transfer-
-    registration callbacks: HMAC signature, bearer token, agent API key."""
-    headers = {
-        "Content-Type": "application/json; charset=utf-8",
-        "X-Correlation-Id": correlation_id,
-    }
-    secret = os.environ.get("ICI_WEBHOOK_SECRET", "")
-    if secret:
-        headers["X-Kore-Signature"] = "sha256=" + hmac.new(
-            secret.encode("utf-8"), body, hashlib.sha256
-        ).hexdigest()
-    token = os.environ.get("RTN_CALLBACK_TOKEN", "")
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    api_key = os.environ.get("RTN_CALLBACK_API_KEY", "")
-    if api_key:
-        headers["X-Api-Key"] = api_key
-    return headers
-
-
-def _post_with_retry(url: str, body: bytes, headers: Dict[str, str],
-                     timeout: float) -> httpx.Response:
-    """POST with bounded retries on transient transport errors; a non-2xx
-    response is returned, not raised."""
-    last_exc: Optional[Exception] = None
-    for attempt in range(1, _CALLBACK_ATTEMPTS + 1):
-        try:
-            return httpx.post(url, content=body, headers=headers,
-                              timeout=timeout)
-        except httpx.TransportError as exc:
-            last_exc = exc
-            if attempt >= _CALLBACK_ATTEMPTS:
-                raise
-            delay = _CALLBACK_BACKOFF_S * (2 ** (attempt - 1)) + random.uniform(
-                0, _CALLBACK_BACKOFF_S
-            )
-            logger.warning(
-                "rtn callback attempt %d/%d failed (%s); retrying in %.2fs",
-                attempt, _CALLBACK_ATTEMPTS, exc, delay,
-            )
-            time.sleep(delay)
-    raise last_exc  # type: ignore[misc]
-
-
 def post_rtn_evidence(
     universal_settlement_url: str,
     evidence_path: str,
@@ -534,64 +489,47 @@ def post_rtn_evidence(
     endpoint is not deployed — that is reported, not hidden)."""
     if timeout is None:
         timeout = _CALLBACK_TIMEOUT_S
+    secret = os.environ.get("ICI_WEBHOOK_SECRET", "")
     body = json.dumps(envelope, separators=(",", ":"), sort_keys=True,
                       default=str).encode("utf-8")
-    headers = _callback_headers(body, envelope["correlationId"])
+    headers = {
+        "Content-Type": "application/json; charset=utf-8",
+        "X-Correlation-Id": envelope["correlationId"],
+    }
+    if secret:
+        headers["X-Kore-Signature"] = "sha256=" + hmac.new(
+            secret.encode("utf-8"), body, hashlib.sha256
+        ).hexdigest()
+    token = os.environ.get("RTN_CALLBACK_TOKEN", "")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    api_key = os.environ.get("RTN_CALLBACK_API_KEY", "")
+    if api_key:
+        headers["X-Api-Key"] = api_key
     url = universal_settlement_url.rstrip("/") + evidence_path
-    resp = _post_with_retry(url, body, headers, timeout)
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, _CALLBACK_ATTEMPTS + 1):
+        try:
+            resp = httpx.post(url, content=body, headers=headers,
+                              timeout=timeout)
+            break
+        except httpx.TransportError as exc:
+            last_exc = exc
+            if attempt >= _CALLBACK_ATTEMPTS:
+                raise
+            delay = _CALLBACK_BACKOFF_S * (2 ** (attempt - 1)) + random.uniform(
+                0, _CALLBACK_BACKOFF_S
+            )
+            logger.warning(
+                "rtn callback attempt %d/%d failed (%s); retrying in %.2fs",
+                attempt, _CALLBACK_ATTEMPTS, exc, delay,
+            )
+            time.sleep(delay)
+    else:
+        raise last_exc  # type: ignore[misc]
     return {
         "httpStatus": resp.status_code,
         "correlationId": envelope["correlationId"],
         "callbackResponse": resp.text[:300],
         "callbackUrl": url,
-    }
-
-
-def register_rtn_transfer(
-    universal_settlement_url: str,
-    evidence_path: str,
-    envelope: Dict[str, Any],
-    timeout: Optional[float] = None,
-) -> Dict[str, Any]:
-    """Register the bank-rail transfer for RTN evidence correlation.
-
-    Terminal evidence fails closed (404) when no transfer matches
-    instructionId / koreId / uetr. Registering first — idempotent on
-    instructionId — lets the evidence correlate. Registration is
-    best-effort: a non-2xx is reported, never raised, so evidence flow is
-    never blocked by the registration leg.
-    """
-    instruction_id = envelope.get("instructionId")
-    amount = envelope.get("amount")
-    currency = envelope.get("currency")
-    if not instruction_id or amount is None or not currency:
-        return {"registered": False, "reason": "insufficient correlation fields"}
-    if timeout is None:
-        timeout = _CALLBACK_TIMEOUT_S
-    registration = {
-        "instructionId": instruction_id,
-        "uetr": envelope.get("uetr"),
-        "koreId": envelope.get("koreId"),
-        "endToEndId": envelope.get("endToEndId"),
-        "bankCode": envelope.get("bankCode") or envelope.get("bankId"),
-        "bankId": envelope.get("bankId"),
-        "nodeId": envelope.get("nodeId"),
-        "providerReference": envelope.get("providerReference"),
-        "amount": amount,
-        "currency": currency,
-        "correlationId": envelope["correlationId"],
-        "observedAt": envelope.get("observedAt"),
-    }
-    body = json.dumps(registration, separators=(",", ":"), sort_keys=True,
-                      default=str).encode("utf-8")
-    headers = _callback_headers(body, envelope["correlationId"])
-    url = (universal_settlement_url.rstrip("/")
-           + evidence_path.rstrip("/") + "/transfers")
-    resp = _post_with_retry(url, body, headers, timeout)
-    return {
-        "registered": resp.status_code in (200, 201),
-        "httpStatus": resp.status_code,
-        "correlationId": envelope["correlationId"],
-        "registrationUrl": url,
-        "registrationResponse": resp.text[:300],
     }

@@ -93,6 +93,9 @@ namespace KoreNet.API.Services
         }
         public async Task<TreasuryTransfer> RegisterRtnTransferAsync(TreasuryTransfer transfer, CancellationToken ct = default)
         {
+            // Latch-bound per write: this method persists a TreasuryTransfer row,
+            // and a write that cannot consult the latch cannot be stopped.
+            await AutonomyLatch.RequireAutonomyAsync(_context, "treasury_register_rtn_transfer", ct);
             if (string.IsNullOrWhiteSpace(transfer.TransferId))
                 throw new ArgumentException("RTN transfer registration requires a stable TransferId", nameof(transfer));
             var existing = await _context.TreasuryTransfers.FindAsync([transfer.TransferId], ct);

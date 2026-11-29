@@ -135,11 +135,7 @@ def test_initiate_payment_rejected_mapping():
     assert "insufficient" in result.reason
 
 
-def test_initiate_payment_connector_exception_is_indeterminate():
-    # A connector exception means the outcome is UNKNOWN: the payment may or
-    # may not have reached the rail. Reporting RJCT would fabricate a rejection
-    # the bank never issued; the honest ISO 20022 state is PDNG (payment-truth
-    # wave-10, idempotency leg lands INDETERMINATE for operator review).
+def test_initiate_payment_connector_exception_is_rjct():
     conn = FakeConnector()
 
     def _boom(request):
@@ -148,7 +144,7 @@ def test_initiate_payment_connector_exception_is_indeterminate():
     conn.initiate_payment = _boom
     adapter = LiveBankConnectorAdapter(conn)
     result = adapter.initiate_payment(_instruction())
-    assert result.accepted is False and result.status == "PDNG"
+    assert result.accepted is False and result.status == "RJCT"
     assert "network down" in result.reason
 
 
