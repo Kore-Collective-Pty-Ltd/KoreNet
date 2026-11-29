@@ -519,7 +519,7 @@ def test_treasury_workflow_gates_reservation_and_enforces_zero_variance():
         doc,
         "MAPPED",
         "RESERVED",
-        {"sourceVaultReservationBooked": True, "mirrorZeroDoubleCount": True},
+        {"reservationAmountApproved": True, "mirrorZeroDoubleCount": True},
         CID,
     )
     assert reserve["allowed"] is False and reserve["state"] == "MAPPED"
@@ -527,6 +527,15 @@ def test_treasury_workflow_gates_reservation_and_enforces_zero_variance():
         reserve["proposal"]["confirmationPhrase"]
         == "CONFIRM RUNBOOK EXECUTION: RB-K777-TREASURY-RESERVE"
     )
+    unbooked = advance(
+        doc,
+        "RESERVED",
+        "INSTRUCTED",
+        {"approvedRail": True, "beneficiaryVerified": True, "complianceCleared": True},
+        CID,
+    )
+    assert unbooked["missing"] == ["sourceVaultReservationBooked"]
+    assert unbooked["proposal"] is None
 
     assert (
         advance(doc, "LEDGER_POSTED", "FINAL", {"reconciliationVariance": "0.00"}, CID)[
