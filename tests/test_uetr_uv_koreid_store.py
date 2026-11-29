@@ -37,7 +37,8 @@ def failover_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def test_map_portal_status_to_uv_state():
     assert map_portal_status_to_uv_state("SPENDABLE") == "SPENDABLE"
-    assert map_portal_status_to_uv_state("POSTED") == "SETTLED"
+    # POSTED is a book-posting claim, not settlement evidence: honest UV state is AVAILABLE (486e72d177)
+    assert map_portal_status_to_uv_state("POSTED") == "AVAILABLE"
     assert map_portal_status_to_uv_state("", "FULLY_VISIBLE") == "SPENDABLE"
 
 
