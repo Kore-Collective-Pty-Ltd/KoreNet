@@ -40,7 +40,10 @@ def _utcnow() -> str:
 # Key Vault certificate resolution
 # ---------------------------------------------------------------------------
 
-def pkcs12_to_pem(bundle_b64: str, password: Optional[str] = None) -> Tuple[Optional[str], Optional[str]]:
+
+def pkcs12_to_pem(
+    bundle_b64: str, password: Optional[str] = None
+) -> Tuple[Optional[str], Optional[str]]:
     """Convert a base64 PKCS#12 bundle to (cert_pem, key_pem).
 
     Returns (None, None) when the input is not a valid bundle. Never logs
@@ -48,9 +51,14 @@ def pkcs12_to_pem(bundle_b64: str, password: Optional[str] = None) -> Tuple[Opti
     """
     try:
         import base64
+
         from cryptography.hazmat.primitives.serialization import (
-            Encoding, NoEncryption, PrivateFormat, pkcs12,
+            Encoding,
+            NoEncryption,
+            PrivateFormat,
+            pkcs12,
         )
+
         raw = base64.b64decode(bundle_b64)
         pw = password.encode() if password else None
         key, cert, _chain = pkcs12.load_key_and_certificates(raw, pw)
@@ -59,7 +67,9 @@ def pkcs12_to_pem(bundle_b64: str, password: Optional[str] = None) -> Tuple[Opti
         cert_pem = cert.public_bytes(Encoding.PEM).decode()
         key_pem = ""
         if key is not None:
-            key_pem = key.private_bytes(Encoding.PEM, PrivateFormat.TraditionalOpenSSL, NoEncryption()).decode()
+            key_pem = key.private_bytes(
+                Encoding.PEM, PrivateFormat.TraditionalOpenSSL, NoEncryption()
+            ).decode()
         return cert_pem, key_pem
     except Exception:
         return None, None
@@ -107,6 +117,7 @@ def materialize_cert_pair(cert_pem: str, key_pem: str) -> Optional[str]:
 # Adapters
 # ---------------------------------------------------------------------------
 
+
 class ChannelAdapter:
     """Base adapter. Never fabricates. Refusals are explicit and structured."""
 
@@ -118,10 +129,14 @@ class ChannelAdapter:
     def status(self) -> Dict[str, Any]:
         raise NotImplementedError
 
-    async def submit(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+    async def submit(
+        self, payload: Dict[str, Any], correlation_id: str
+    ) -> Dict[str, Any]:
         raise NotImplementedError
 
-    async def ingest_evidence(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+    async def ingest_evidence(
+        self, payload: Dict[str, Any], correlation_id: str
+    ) -> Dict[str, Any]:
         raise NotImplementedError
 
 
@@ -156,7 +171,9 @@ class DserverIsoAdapter(ChannelAdapter):
     def __init__(self, bic: str) -> None:
         super().__init__(bic)
         self.endpoint = os.environ.get("DSERVER_ENDPOINT", "").rstrip("/")
-        self.vault_url = os.environ.get("DSERVER_VAULT_URL", "https://korenet-kv.vault.azure.net")
+        self.vault_url = os.environ.get(
+            "DSERVER_VAULT_URL", "https://korenet-kv.vault.azure.net"
+        )
         self.cert_secret = os.environ.get("DSERVER_CLIENT_CERT_SECRET", "")
         self.key_secret = os.environ.get("DSERVER_CLIENT_KEY_SECRET", "")
         self.hmac_secret = os.environ.get("DSERVER_HMAC_SECRET", "")
@@ -186,15 +203,21 @@ class DserverIsoAdapter(ChannelAdapter):
         }
 
     def _sign(self, body: bytes) -> str:
-        return "sha256=" + hmac.new(
-            self.hmac_secret.encode("utf-8"), body, hashlib.sha256
-        ).hexdigest()
+        return (
+            "sha256="
+            + hmac.new(
+                self.hmac_secret.encode("utf-8"), body, hashlib.sha256
+            ).hexdigest()
+        )
 
     def _load_cert_path(self) -> Tuple[Optional[str], Optional[str]]:
         """Resolve client cert material. Returns (cert_path, error)."""
         cert_pem = fetch_kv_secret(self.vault_url, self.cert_secret)
         if not cert_pem:
-            return None, f"client cert not resolvable from Key Vault secret '{self.cert_secret}'"
+            return (
+                None,
+                f"client cert not resolvable from Key Vault secret '{self.cert_secret}'",
+            )
         key_pem_embedded = ""
         if "BEGIN CERTIFICATE" not in cert_pem:
             # Not PEM-armoured — try base64 PKCS#12 bundle.
@@ -218,7 +241,9 @@ class DserverIsoAdapter(ChannelAdapter):
             return None, "failed to materialise client certificate"
         return path, None
 
-    async def submit(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+    async def submit(
+        self, payload: Dict[str, Any], correlation_id: str
+    ) -> Dict[str, Any]:
         unmet = self._unmet()
         if unmet:
             return {
@@ -237,7 +262,9 @@ class DserverIsoAdapter(ChannelAdapter):
             body = iso_document.encode("utf-8")
             content_type = "application/xml"
         else:
-            body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+            body = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode(
+                "utf-8"
+            )
             content_type = "application/json"
 
         cert_path, cert_error = self._load_cert_path()
@@ -249,7 +276,11 @@ class DserverIsoAdapter(ChannelAdapter):
                 "fabricated": False,
             }
 
-        verify: Any = self.ca_bundle if self.ca_bundle and os.path.exists(self.ca_bundle) else True
+        verify: Any = (
+            self.ca_bundle
+            if self.ca_bundle and os.path.exists(self.ca_bundle)
+            else True
+        )
         url = self.endpoint + "/inbound/iso20022"
         headers = {
             "Content-Type": content_type,
@@ -270,10 +301,15 @@ class DserverIsoAdapter(ChannelAdapter):
                     attempts = attempt
                     try:
                         resp = await client.post(url, content=body, headers=headers)
-                    except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout) as exc:
+                    except (
+                        httpx.ConnectError,
+                        httpx.ConnectTimeout,
+                        httpx.ReadTimeout,
+                    ) as exc:
                         last_transport_error = f"{type(exc).__name__}: {exc}"
                         if attempt < self.MAX_RETRIES:
                             import asyncio as _aio
+
                             await _aio.sleep(min(2 ** (attempt - 1), 8))
                         continue  # transport failure — bounded retry, backoff above
                     except httpx.HTTPError as exc:
@@ -284,7 +320,9 @@ class DserverIsoAdapter(ChannelAdapter):
                     body_hash = hashlib.sha256(resp.content).hexdigest()
                     accepted = 200 <= resp.status_code < 300
                     return {
-                        "outcome": "CARRIED" if accepted else "CARRIED_REJECTED_BY_ENDPOINT",
+                        "outcome": (
+                            "CARRIED" if accepted else "CARRIED_REJECTED_BY_ENDPOINT"
+                        ),
                         "channel": self.channel_kind,
                         "provenance": "EXTERNAL_ATTESTED",
                         "endpointHttpStatus": resp.status_code,
@@ -312,7 +350,9 @@ class DserverIsoAdapter(ChannelAdapter):
             "fabricated": False,
         }
 
-    async def ingest_evidence(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+    async def ingest_evidence(
+        self, payload: Dict[str, Any], correlation_id: str
+    ) -> Dict[str, Any]:
         return {
             "outcome": "EVIDENCE_RECORDED",
             "provenance": payload.get("declaredOrigin", "UNDECLARED"),
@@ -342,7 +382,9 @@ class StatementExportAdapter(ChannelAdapter):
             "at": _utcnow(),
         }
 
-    async def submit(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+    async def submit(
+        self, payload: Dict[str, Any], correlation_id: str
+    ) -> Dict[str, Any]:
         return {
             "outcome": "REFUSED",
             "reason": "statement-export is a read-only evidence channel — it cannot carry payment instructions",
@@ -390,12 +432,22 @@ class StatementExportAdapter(ChannelAdapter):
                 amount = float(amt_txt)
             except ValueError:
                 continue
-            entries.append({
-                "date": d,
-                "amount": amount,
-                "description": row[i_desc].strip() if i_desc is not None and len(row) > i_desc else "",
-                "balance": row[i_bal].strip() if i_bal is not None and len(row) > i_bal else None,
-            })
+            entries.append(
+                {
+                    "date": d,
+                    "amount": amount,
+                    "description": (
+                        row[i_desc].strip()
+                        if i_desc is not None and len(row) > i_desc
+                        else ""
+                    ),
+                    "balance": (
+                        row[i_bal].strip()
+                        if i_bal is not None and len(row) > i_bal
+                        else None
+                    ),
+                }
+            )
         return entries
 
     @staticmethod
@@ -409,9 +461,7 @@ class StatementExportAdapter(ChannelAdapter):
             if line.startswith(":61:"):
                 body = line[4:].strip()
                 # :61: <valuedate><entrydate?><dcmark><amount>N<trtype><ref>
-                m = re.match(
-                    r"(\d{6})(\d{4})?(R?[CD])([\d,]+)N(\w{3})(\S*)", body
-                )
+                m = re.match(r"(\d{6})(\d{4})?(R?[CD])([\d,]+)N(\w{3})(\S*)", body)
                 if m:
                     valuedate, _entrydate, dcmark, amount_txt, _trtype, ref = m.groups()
                     try:
@@ -427,12 +477,14 @@ class StatementExportAdapter(ChannelAdapter):
                         narrative = lines[i + 1][4:].strip()
                         i += 1
                     yy = valuedate[:2]
-                    entries.append({
-                        "date": f"20{yy}-{valuedate[2:4]}-{valuedate[4:6]}",
-                        "amount": amount,
-                        "description": narrative,
-                        "reference": ref or None,
-                    })
+                    entries.append(
+                        {
+                            "date": f"20{yy}-{valuedate[2:4]}-{valuedate[4:6]}",
+                            "amount": amount,
+                            "description": narrative,
+                            "reference": ref or None,
+                        }
+                    )
             i += 1
         return entries
 
@@ -448,6 +500,7 @@ class StatementExportAdapter(ChannelAdapter):
         if root.tag.startswith("{"):
             ns = root.tag[: root.tag.index("}") + 1]
         for ntry in root.iter(f"{ns}Ntry"):
+
             def txt(tag: str) -> str:
                 el = ntry.find(f"{ns}{tag}")
                 return (el.text or "").strip() if el is not None and el.text else ""
@@ -463,38 +516,59 @@ class StatementExportAdapter(ChannelAdapter):
             if cdt_dbt == "DBIT":
                 amount = -amount
             booking = ntry.find(f"{ns}BookgDt/{ns}Dt")
-            date = (booking.text or "").strip() if booking is not None and booking.text else ""
+            date = (
+                (booking.text or "").strip()
+                if booking is not None and booking.text
+                else ""
+            )
             refs = ntry.find(f"{ns}NtryDtls/{ns}TxDtls/{ns}Refs/{ns}EndToEndId")
             rmt = ntry.find(f"{ns}NtryDtls/{ns}TxDtls/{ns}RmtInf/{ns}Ustrd")
-            entries.append({
-                "date": date,
-                "amount": amount,
-                "description": (rmt.text or "").strip() if rmt is not None and rmt.text else "",
-                "reference": (refs.text or "").strip() if refs is not None and refs.text else None,
-            })
+            entries.append(
+                {
+                    "date": date,
+                    "amount": amount,
+                    "description": (
+                        (rmt.text or "").strip() if rmt is not None and rmt.text else ""
+                    ),
+                    "reference": (
+                        (refs.text or "").strip()
+                        if refs is not None and refs.text
+                        else None
+                    ),
+                }
+            )
         return entries
 
     @staticmethod
     def _parse_ofx(content: str) -> List[Dict[str, Any]]:
         """OFX/QFX bank statement: STMTTRN blocks (tagged, optionally SGML-unclosed)."""
         entries: List[Dict[str, Any]] = []
-        for block in re.findall(r"<STMTTRN>(.*?)</STMTTRN>", content, re.DOTALL | re.IGNORECASE):
+        for block in re.findall(
+            r"<STMTTRN>(.*?)</STMTTRN>", content, re.DOTALL | re.IGNORECASE
+        ):
+
             def tag(name: str) -> str:
                 m = re.search(rf"<{name}>([^<\r\n]+)", block, re.IGNORECASE)
                 return m.group(1).strip() if m else ""
 
             raw_date = tag("DTPOSTED")[:8]
-            date = f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}" if len(raw_date) == 8 else raw_date
+            date = (
+                f"{raw_date[:4]}-{raw_date[4:6]}-{raw_date[6:8]}"
+                if len(raw_date) == 8
+                else raw_date
+            )
             try:
                 amount = float(tag("TRNAMT") or "0")
             except ValueError:
                 amount = 0.0
-            entries.append({
-                "date": date,
-                "amount": amount,
-                "description": tag("NAME") or tag("MEMO"),
-                "reference": tag("FITID") or None,
-            })
+            entries.append(
+                {
+                    "date": date,
+                    "amount": amount,
+                    "description": tag("NAME") or tag("MEMO"),
+                    "reference": tag("FITID") or None,
+                }
+            )
         return entries
 
     @staticmethod
@@ -511,24 +585,31 @@ class StatementExportAdapter(ChannelAdapter):
                     amount = float(amts[0].replace(",", ""))
                 except ValueError:
                     continue
-                entries.append({
-                    "date": dm.group(1),
-                    "amount": amount,
-                    "description": line.strip()[:200],
-                    "reference": None,
-                })
+                entries.append(
+                    {
+                        "date": dm.group(1),
+                        "amount": amount,
+                        "description": line.strip()[:200],
+                        "reference": None,
+                    }
+                )
         return entries
 
     # ----- endpoint --------------------------------------------------------
 
-    async def ingest_evidence(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+    async def ingest_evidence(
+        self, payload: Dict[str, Any], correlation_id: str
+    ) -> Dict[str, Any]:
         content = payload.get("content", "")
         fmt = payload.get("format", "")
         if not content or fmt not in ("csv", "camt053", "pdf-text", "ofx", "mt940"):
             return {
                 "outcome": "REFUSED",
                 "reason": "evidence payload incomplete",
-                "unmetRequirements": ["content", "format in csv/camt053/pdf-text/ofx/mt940"],
+                "unmetRequirements": [
+                    "content",
+                    "format in csv/camt053/pdf-text/ofx/mt940",
+                ],
                 "provenance": "INTERNAL_OBSERVATION",
                 "fabricated": False,
             }
@@ -554,7 +635,10 @@ class StatementExportAdapter(ChannelAdapter):
             "evidenceBytes": len(content),
             "evidenceSha256": raw_sha256,
             "parsedEntryCount": len(entries),
-            "parsedTotals": {"credits": round(total_in, 2), "debits": round(total_out, 2)},
+            "parsedTotals": {
+                "credits": round(total_in, 2),
+                "debits": round(total_out, 2),
+            },
             "entries": entries[:500],
             "note": "entries normalised for downstream reconciliation matching; parse fidelity depends on export quality",
             "fabricated": False,
@@ -598,7 +682,9 @@ class KorenetRailIsoAdapter(ChannelAdapter):
         self.base_url = os.environ.get(
             "RAIL_BASE_URL", "http://korenet-api.default.svc.cluster.local"
         ).rstrip("/")
-        self.vault_url = os.environ.get("RAIL_VAULT_URL", "https://korenet-kv.vault.azure.net")
+        self.vault_url = os.environ.get(
+            "RAIL_VAULT_URL", "https://korenet-kv.vault.azure.net"
+        )
         self.lick_kv_secret = (
             os.environ.get("RAIL_LICK_KEY_SECRET_NAME")
             or os.environ.get("RAIL_LICK_KEY_SECRET")
@@ -624,6 +710,7 @@ class KorenetRailIsoAdapter(ChannelAdapter):
         """Mirror both fleet sides: base64-decoded key bytes when the stored
         value is valid base64 of sufficient length, raw UTF-8 otherwise."""
         import base64 as _b64
+
         try:
             key_bytes = _b64.b64decode(key_str, validate=True)
             if len(key_bytes) < 16:
@@ -706,7 +793,9 @@ class KorenetRailIsoAdapter(ChannelAdapter):
 
     # ----- carry ------------------------------------------------------------
 
-    async def submit(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+    async def submit(
+        self, payload: Dict[str, Any], correlation_id: str
+    ) -> Dict[str, Any]:
         unmet = self._unmet()
         if unmet:
             return {
@@ -731,6 +820,7 @@ class KorenetRailIsoAdapter(ChannelAdapter):
         uetr_generated = False
         if not uetr:
             import uuid as _uuid
+
             uetr = str(_uuid.uuid4())
             uetr_generated = True
 
@@ -773,6 +863,7 @@ class KorenetRailIsoAdapter(ChannelAdapter):
         key_bytes = self._key_bytes(key_str)
 
         import time as _time
+
         ts = int(_time.time())
         canonical = self._canonical_body(initiation)
         body = canonical.encode("utf-8")
@@ -794,10 +885,15 @@ class KorenetRailIsoAdapter(ChannelAdapter):
                 attempts = attempt
                 try:
                     resp = await client.post(url, content=body, headers=headers)
-                except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout) as exc:
+                except (
+                    httpx.ConnectError,
+                    httpx.ConnectTimeout,
+                    httpx.ReadTimeout,
+                ) as exc:
                     last_transport_error = f"{type(exc).__name__}: {exc}"
                     if attempt < self.MAX_RETRIES:
                         import asyncio as _aio
+
                         await _aio.sleep(min(2 ** (attempt - 1), 8))
                     continue
                 except httpx.HTTPError as exc:
@@ -807,7 +903,9 @@ class KorenetRailIsoAdapter(ChannelAdapter):
                 body_hash = hashlib.sha256(resp.content).hexdigest()
                 accepted = 200 <= resp.status_code < 300
                 result: Dict[str, Any] = {
-                    "outcome": "CARRIED" if accepted else "CARRIED_REJECTED_BY_ENDPOINT",
+                    "outcome": (
+                        "CARRIED" if accepted else "CARRIED_REJECTED_BY_ENDPOINT"
+                    ),
                     "channel": self.channel_kind,
                     "bank": self.bank,
                     "provenance": "EXTERNAL_ATTESTED",
@@ -825,7 +923,12 @@ class KorenetRailIsoAdapter(ChannelAdapter):
                     try:
                         rj = json.loads(resp.text)
                         if isinstance(rj, dict):
-                            for fk in ("standardBankPaymentId", "uetr", "status", "koreId"):
+                            for fk in (
+                                "standardBankPaymentId",
+                                "uetr",
+                                "status",
+                                "koreId",
+                            ):
                                 if rj.get(fk) is not None:
                                     result[f"rail_{fk}"] = rj[fk]
                     except Exception:
@@ -842,7 +945,9 @@ class KorenetRailIsoAdapter(ChannelAdapter):
             "fabricated": False,
         }
 
-    async def ingest_evidence(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+    async def ingest_evidence(
+        self, payload: Dict[str, Any], correlation_id: str
+    ) -> Dict[str, Any]:
         return {
             "outcome": "EVIDENCE_RECORDED",
             "provenance": payload.get("declaredOrigin", "UNDECLARED"),

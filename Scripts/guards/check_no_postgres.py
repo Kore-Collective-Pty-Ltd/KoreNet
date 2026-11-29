@@ -109,6 +109,7 @@ def main() -> int:
                         violations.append(f"{f}:{n}: [{desc}] {line.strip()[:140]}")
         except OSError:
             continue
+
     # Baseline keying is line-number-free: keys are `file: [desc]` and matching
     # is count-based. Line-keyed baselines broke on every unrelated edit that
     # shifted a file's line numbers (perpetual re-pin whack-a-mole). Count
