@@ -24,6 +24,8 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -39,7 +41,29 @@ READ_URL = os.getenv(
 )
 
 
+# Error text that marks a permanent refusal — never retried. Anything else
+# from the mirror leg (read_failed, timeouts, upstream 5xx) is treated as
+# transient and retried, matching the source-read posture.
+_PERMANENT_MARKERS = (
+    "401", "403", "unauthorized", "forbidden", "permission",
+    "authentication", "denied", "not authorized", "invalid agent",
+    "invalid query", "not whitelisted", "not permitted", "bad request",
+)
+
+
+def _permanent_read_error(msg: str) -> bool:
+    low = msg.lower()
+    return any(marker in low for marker in _PERMANENT_MARKERS)
+
+
 def omegafinal_read(query: str, parameters: dict, correlation_id: str):
+    """POST the whitelisted internal read with retry/backoff.
+
+    5 attempts, exponential backoff capped at 45s (same schedule as the
+    source fabric read in the deployed variant). HTTP 4xx (except 408/429)
+    and permanent refusal text raise immediately; transient failures
+    retry. Raises the last error after the final attempt — fail-closed.
+    """
     body = json.dumps(
         {
             "query": query,
@@ -48,14 +72,36 @@ def omegafinal_read(query: str, parameters: dict, correlation_id: str):
             "agentId": "omegafinal-stage-a-daily-verdict",
         }
     ).encode("utf-8")
-    req = urllib.request.Request(
-        READ_URL, data=body, headers={"Content-Type": "application/json"}, method="POST"
-    )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        doc = json.loads(resp.read().decode("utf-8"))
-    if not doc.get("success"):
-        raise RuntimeError(f"omegafinal read refused: {doc.get('error')}")
-    return doc.get("resultSets")
+    last_exc = None
+    for attempt in range(5):
+        try:
+            req = urllib.request.Request(
+                READ_URL, data=body, headers={"Content-Type": "application/json"}, method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                doc = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            # 4xx (except 408/429) is a permanent refusal — do not retry.
+            if 400 <= exc.code < 500 and exc.code not in (408, 429):
+                raise
+            last_exc = exc
+        except Exception as exc:
+            # URLError, socket timeouts, DNS, JSON decode — transient.
+            if _permanent_read_error(str(exc)):
+                raise
+            last_exc = exc
+        else:
+            if doc.get("success"):
+                return doc.get("resultSets")
+            err = str(doc.get("error") or "unknown")
+            exc = RuntimeError(f"omegafinal read refused: {err}")
+            if _permanent_read_error(err):
+                raise exc
+            last_exc = exc
+        if attempt == 4:
+            break
+        time.sleep(min(45, 5 * (2 ** attempt)))
+    raise last_exc
 
 
 def main() -> int:
