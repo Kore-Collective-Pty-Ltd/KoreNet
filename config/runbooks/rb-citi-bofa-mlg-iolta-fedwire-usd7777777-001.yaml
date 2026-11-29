@@ -6,9 +6,6 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001"
 
 contract:
-  observeOnly: false
-  dryRunByDefault: false
-  executionIntentRequired: true
   movesMoney: true
   submitsBankInstructions: true
   mutatesBalances: true

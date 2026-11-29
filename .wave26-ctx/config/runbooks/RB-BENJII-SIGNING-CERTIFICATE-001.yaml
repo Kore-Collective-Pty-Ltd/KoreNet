@@ -1,0 +1,79 @@
+id: RB-BENJII-SIGNING-CERTIFICATE-001
+title: Benjii Separate Evidence Signing Certificate
+version: "1.1.0"
+classification: CRITICAL
+description: >-
+  Provision a separate non-exportable EC P-256 certificate in koreconfigsa for
+  evidence attestation. This is an internally self-signed certificate, not a
+  publicly trusted identity. Preserve the existing attestation key. Issuance
+  does not activate trust or authorize signatures, payments, or runbooks.
+dispatcher: Tools/runbook-executor/src/benjiiSigningCertificateRunbook.ts
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
+liveRegistrationVerified: false
+target:
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  vault: https://koreconfigsa.vault.azure.net
+  certificateName: benjii-prime-evidence-signing
+  preservedKeyName: agent-benjii-prime-attestation
+policy:
+  issuerName: Self
+  subject: CN=Benjii Prime Evidence Signing
+  keyType: EC
+  keyCurveName: P-256
+  exportable: false
+  reuseKey: false
+  keyUsage: [digitalSignature]
+  enhancedKeyUsage: []
+  lifetimeActions:
+    - action: EmailContacts
+      daysBeforeExpiry: 30
+  validityInMonths: 12
+execution:
+  confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-BENJII-SIGNING-CERTIFICATE-001'
+  requiresSignedApprovalEnvelope: true
+  requiresPnrArmed: true
+  requiresKillSwitchClear: true
+  requiresDurablePersistence: true
+  defaultDisabledFlag: RUNBOOK_DISABLE_BENJII_SIGNING_CERTIFICATE
+  requiredLiveFlag: BENJII_SIGNING_CERTIFICATE_ALLOW_CREATE
+  automaticRetry: false
+parameters:
+  required:
+    - tenantId
+    - causationId
+    - idempotencyId
+    - expectedAttestationKeyId
+    - expectedAttestationPublicKeySha256
+    - executionIntentObject
+  optional: [execute]
+  intentAction: CREATE_SEPARATE_BENJII_EVIDENCE_CERTIFICATE
+  publicKeyDigestEncoding: SHA256 of DER SubjectPublicKeyInfo, lowercase hex
+verification:
+  - Original key version and public key match the signed expectations before and after issuance
+  - No existing target key, secret versions or pending operation may be overwritten
+  - Certificate and managed key IDs, public keys, policy and validity match
+  - Certificate verifies its own signature and is not a CA
+  - New public key differs from the preserved attestation key
+  - Public certificate and SHA256 fingerprint are recorded for owner review
+permissions:
+  existingIdentityOnly: true
+  certificateOperations: [read, create]
+  keyOperations: [read-public-metadata]
+  secretOperations: [list-version-metadata]
+  secretValueReads: false
+  privateKeyExport: false
+  rbacChanges: false
+  mtlsTrustChanges: false
+  signingAuthorityChanges: false
+failure:
+  state: UNKNOWN
+  auditTopic: korenet-vault-errors
+  reconciliation: Inspect public certificate, key and pending-operation metadata; never blindly reissue
+  automaticDeletionOrRollback: false
+promotion:
+  ownerReviewRequired: true
+  automaticTrustPinUpdate: false
+  originalKeyMigration: false
+  note: A reviewed fingerprint and explicit key-binding change are required before V4 attestation use

@@ -1,0 +1,136 @@
+# BankAccountProfile Schema Definition
+# KoreNet Account Expansion Layer - Config-Only Architecture
+# Version: 1.0.0
+#
+# This schema defines the structure for bank account profiles.
+# Each bank in config/banks/ has a corresponding account profile here
+# that defines the ledger accounts provisioned for that bank.
+
+schema:
+  version: "1.0.0"
+  description: "BankAccountProfile schema for KoreNet account expansion layer"
+
+BankAccountProfile:
+  bankCode:
+    type: string
+    required: true
+    description: "Must match a bankCode in config/banks/"
+    pattern: "^[A-Z0-9_]{2,20}$"
+
+  bankName:
+    type: string
+    required: true
+
+  swiftCode:
+    type: string
+    required: true
+    pattern: "^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$"
+
+  baseCurrency:
+    type: string
+    required: true
+    pattern: "^[A-Z]{3,5}$"
+
+  ledgerModelType:
+    type: string
+    required: true
+    enum: ["NOSTRO_VOSTRO", "CORRESPONDENT", "DIRECT", "HYBRID"]
+
+  accounts:
+    type: array
+    required: true
+    items:
+      type: object
+      properties:
+        accountId:
+          type: string
+          required: true
+          description: "Unique account identifier (e.g., FNB-TREASURY-ZAR)"
+        accountName:
+          type: string
+          required: true
+        accountType:
+          type: string
+          required: true
+          enum: ["ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE", "NOSTRO", "VOSTRO", "SUSPENSE", "CONTROL"]
+        accountClass:
+          type: string
+          required: true
+          enum: ["TREASURY", "SETTLEMENT", "OPERATING", "RESERVE", "ESCROW", "COLLATERAL", "FEE", "SUSPENSE", "CUSTODY", "TRADING"]
+        currency:
+          type: string
+          required: true
+          pattern: "^[A-Z]{3,5}$"
+        glCode:
+          type: string
+          required: true
+          description: "General Ledger code for this account"
+        status:
+          type: string
+          enum: ["ACTIVE", "SUSPENDED", "CLOSED", "FROZEN", "PENDING"]
+          default: "ACTIVE"
+        koreId:
+          type: string
+          description: "KoreNet unique identifier for compliance tracking"
+        visibilityState:
+          type: string
+          # W24: NOT_EVIDENCED added — SPENDABLE claims are fail-safe relabelled
+          # to it; enum retains ladder states for legitimate pipeline position.
+          enum: ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE", "NOT_EVIDENCED"]
+          default: "NOT_EVIDENCED"
+        syncTargets:
+          type: array
+          items:
+            type: string
+          description: "Ledger sync targets (ULL, UBL, CoreLedger, etc.)"
+        overdraftAllowed:
+          type: boolean
+          default: false
+        overdraftLimit:
+          type: number
+          default: 0
+        minimumBalance:
+          type: number
+          default: 0
+        dailyLimit:
+          type: number
+        kycStatus:
+          type: string
+          enum: ["VERIFIED", "PENDING", "FAILED"]
+          default: "PENDING"
+        amlStatus:
+          type: string
+          enum: ["CLEARED", "PENDING", "FLAGGED"]
+          default: "PENDING"
+        corridorVaultId:
+          type: string
+          description: "Corridor vault for this account currency (e.g. CITIUS33_USD_CORRIDOR)"
+        hostAccountNumber:
+          type: string
+          description: "Host bank account number at correspondent"
+        edgeNodeId:
+          type: string
+          description: "Regional edge node for corridor settlement"
+
+  ledgerSyncTargets:
+    type: array
+    required: true
+    items:
+      type: string
+    description: "Global sync targets for all accounts in this bank"
+
+  complianceStatus:
+    type: object
+    properties:
+      kycStatus:
+        type: string
+        enum: ["VERIFIED", "PENDING", "FAILED"]
+      amlStatus:
+        type: string
+        enum: ["CLEARED", "PENDING", "FLAGGED"]
+      sanctionsScreening:
+        type: string
+        enum: ["CLEARED", "PENDING", "FLAGGED"]
+      lastReviewDate:
+        type: string
+        description: "ISO 8601 date of last compliance review"
