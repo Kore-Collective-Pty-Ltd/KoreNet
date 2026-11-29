@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "korenet-sovereign-intelligence",
-  "version": "0.4.0",
-  "description": "Read-only KoreNet fleet discovery, status and payroll planning with server-reported provenance and per-user Microsoft Entra authentication.",
+  "version": "0.6.0",
+  "description": "KoreNet sovereign fleet intelligence, USettle Node Desk crossings and payroll planning \u2014 read-mostly, Entra-authenticated per user.",
   "author": {
     "name": "Kore Collective Pty Ltd",
     "url": "https://korenet.cloud"
@@ -25,8 +25,8 @@
     "com.openai": {
       "interface": {
         "displayName": "KoreNet Sovereign Intelligence",
-        "shortDescription": "Fleet and payroll visibility",
-        "longDescription": "KoreNet fleet discovery, service status, evidence lookups and non-disbursing payroll planning through the Entra-authenticated, policy-filtered MCP edge. Payroll tools depend on deployed gateway discovery and access policy. CRM roster and policy reads remain restricted. No employee registration, salary preloading, money movement, settlement, ledger or vault writes, or bank instructions.",
+        "shortDescription": "KoreNet sovereign fleet, Node Desk & payroll intelligence",
+        "longDescription": "KoreNet sovereign intelligence through the Entra-authenticated, policy-filtered MCP edge: fleet discovery and health, treasury and bank observability, Fabric transaction store, knowledge graph, agent memory, GitHub development state, USettle Node Desk USETTL membership and crossings, payroll planning, and two-way messaging with fleet agents and the General Benjii Command Center (ask/inbox/command status, Teams notifications). Each member signs in with their Microsoft Entra account on first use; every call is enforced against the fail-closed ChatGPT tool policy. It cannot move money, settle, write ledgers or vaults, or send bank instructions.",
         "developerName": "Kore Collective Pty Ltd",
         "category": "Productivity",
         "capabilities": [
@@ -35,7 +35,11 @@
         "websiteURL": "https://korenet.cloud",
         "defaultPrompt": [
           "Call korenet.discover and show the fleet catalogue and provenance block.",
-          "Show KoreNet service health and readiness across the fleet."
+          "Show KoreNet service health and readiness across the fleet.",
+          "List USETTL member banks and recent Node Desk crossings.",
+          "Preview gross payroll arrears for a monthly gross, period count and headcount.",
+          "Check Fabric write-gate health and query a transaction by UETR.",
+          "Ask Benjii Prime for a fleet status summary, then check agents.inbox for the reply."
         ],
         "brandColor": "#d4af37",
         "composerIcon": "./assets/icon.png",

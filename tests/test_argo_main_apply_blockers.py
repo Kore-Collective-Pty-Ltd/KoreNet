@@ -29,9 +29,5 @@ def test_hex_address_env_values_keep_string_types():
         template = (
             UMBRELLA / "charts" / chart / "templates" / "deployment.yaml"
         ).read_text()
-        # items must be serialised with toJson so hex addresses stay strings;
-        # either the plain range form or the reserved-key-filtered $item form.
-        assert (
-            "- {{ . | toJson }}" in template or "- {{ $item | toJson }}" in template
-        )
+        assert "- {{ . | toJson }}" in template
         assert "toYaml .Values.env" not in template

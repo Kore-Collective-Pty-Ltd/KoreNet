@@ -62,7 +62,14 @@ public sealed class SwiftConfirmationEscalationWorker : BackgroundService
         }
 
         // Tiers evaluated highest-age-first so the most severe breached tier wins.
-        var tiers = _options.Tiers.OrderByDescending(t => t.AfterHours).ToList();
+        // Configuration binder appends configured entries after pre-populated defaults
+        // instead of replacing them; deduplicate by label preferring the LAST entry per
+        // label, since appended entries are the ones carrying configuration.
+        var tiers = _options.Tiers
+            .GroupBy(t => t.Label, StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.Last())
+            .OrderByDescending(t => t.AfterHours)
+            .ToList();
         _logger.LogInformation(
             "SWIFT confirmation-escalation worker started (SHADOW MODE). interval={IntervalSeconds}s maxPerCycle={Max} tiers={Tiers} source=koreswiftnet",
             _options.PollInterval.TotalSeconds, _options.MaxPerCycle,

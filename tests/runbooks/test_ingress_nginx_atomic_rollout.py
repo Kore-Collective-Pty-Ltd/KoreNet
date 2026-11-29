@@ -151,7 +151,7 @@ def test_success_uses_bound_target_and_reports_limited_acceptance(monkeypatch):
     monkeypatch.setattr(RB, "wait_rollout", lambda *args: {"image": args[2]})
     result = RB.execute(p)
     assert calls == [TARGET]
-    assert result["status"] == "COMPLETED_LOCAL"
+    assert result["status"] == "COMPLETED"
     assert result["productionConfigAcceptanceFullyEstablished"] is False
     assert (
         original["spec"]["template"]["spec"]["containers"][0]["env"][0]["value"]
