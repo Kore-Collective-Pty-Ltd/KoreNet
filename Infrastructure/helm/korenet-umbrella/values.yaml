@@ -2963,6 +2963,7 @@ migration-runner:
 # envFrom migration-runner-config). Set enabled: false to stop managing.
 migrationRunnerCron:
   enabled: true
+  suspend: true
   schedule: "0 2 * * *"
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
