@@ -27,7 +27,7 @@ def test_mcp_readiness_exercises_the_authenticated_backend_chain() -> None:
     deployment = next(
         doc
         for doc in yaml.safe_load_all(read("deploy/k8s/mcp-koreoracle/deployment.yaml"))
-        if isinstance(doc, dict) and doc.get("kind") == "Deployment"
+        if doc and doc.get("kind") == "Deployment"
     )
     pod = deployment["spec"]["template"]
     container = pod["spec"]["containers"][0]

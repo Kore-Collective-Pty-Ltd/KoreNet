@@ -77,7 +77,7 @@ def test_both_executor_modes_preserve_evidence_across_pod_replacement() -> None:
         deployment = next(
             doc
             for doc in yaml.safe_load_all((root / filename).read_text(encoding="utf-8"))
-            if isinstance(doc, dict) and doc.get("kind") == "Deployment"
+            if doc and doc.get("kind") == "Deployment"
         )
         spec = deployment["spec"]["template"]["spec"]
         volumes = {volume["name"]: volume for volume in spec["volumes"]}
