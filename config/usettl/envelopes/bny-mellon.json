@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bny-mellon",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "7eb73a6a-5b0d-5a5a-b10f-aef106d978a2",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "2df65377-126e-509e-bb0a-b7f1d6b8136b",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "4648dd9de995aee324b5ccbc77661ddba387382073e06df875c8cc0694e9da60"
+  "idempotencyKey": "71705c967e9765ee1682d0ceb2b3b6df42d31d1ee5df24936830a0e7892bc383"
 }

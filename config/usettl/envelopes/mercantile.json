@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "mercantile",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "091fece0-69cc-5f40-9a0b-2186c06b054f",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "7b63261a-1ef8-5177-a10c-731250c5a180",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "e68a0fd197182ba943aae5facd2ebc345e2cb05ee76b7d5829df947426a94f75"
+  "idempotencyKey": "4cad79453f2e96df26956e70b5cd94a3ed14faf4f0c42c3b9937f1fd0f910e20"
 }

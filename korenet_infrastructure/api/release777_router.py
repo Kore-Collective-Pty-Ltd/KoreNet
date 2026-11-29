@@ -29,6 +29,9 @@ from korenet_infrastructure.api._sovereign_gate import (
     utc_now,
 )
 from korenet_infrastructure.middleware.auth_middleware import bearer_auth_dependency
+from korenet_infrastructure.services.receipt_dependency_evaluator import (
+    evaluate_receipt_dependencies,
+)
 
 logger = logging.getLogger("KoreNet.Release777")
 
@@ -1477,6 +1480,63 @@ async def release777_status(
     auth: Dict[str, Any] = Depends(bearer_auth_dependency),
 ) -> Dict[str, Any]:
     return _evaluate_release777(payload, auth)
+
+
+@release777_router.post("/receipt-dependencies/evaluate")
+async def release777_receipt_dependencies(
+    payload: Dict[str, Any] = Body(default_factory=dict),
+    auth: Dict[str, Any] = Depends(bearer_auth_dependency),
+) -> Dict[str, Any]:
+    """Evaluate an evidence receipt chain without creating or replaying it."""
+    correlation_id = str(payload.get("correlationId") or uuid.uuid4())
+    function_name = str(payload.get("function") or "")
+    receipts = payload.get("receipts")
+    if not isinstance(receipts, (dict, list)):
+        return {
+            "status": "HOLD",
+            "decision": "HOLD",
+            "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+            "function": function_name,
+            "correlationId": correlation_id,
+            "blockingReasons": ["RECEIPTS_MUST_BE_OBJECT_OR_LIST"],
+            "executionAuthorized": False,
+        }
+    try:
+        return evaluate_receipt_dependencies(
+            function_name=function_name,
+            receipts=receipts,
+            runtime_digest=(
+                str(payload["runtimeDigest"])
+                if isinstance(payload.get("runtimeDigest"), str)
+                else None
+            ),
+            config_digest=(
+                str(payload["configDigest"])
+                if isinstance(payload.get("configDigest"), str)
+                else None
+            ),
+            correlation_id=correlation_id,
+        )
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        event = emit_error_event(
+            code="RELEASE777_RECEIPT_DEPENDENCY_INVALID",
+            message="Receipt dependency evaluation failed",
+            category="compliance",
+            correlation_id=correlation_id,
+            source=_SOURCE,
+            severity="HIGH",
+            context={"errorType": type(exc).__name__},
+        )
+        return {
+            "status": "HOLD",
+            "decision": "HOLD",
+            "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+            "function": function_name,
+            "correlationId": correlation_id,
+            "blockingReasons": ["RECEIPT_DEPENDENCY_EVALUATION_FAILED"],
+            "executionAuthorized": False,
+            "error": event["error"],
+        }
 
 
 @release777_router.post("/invoke")

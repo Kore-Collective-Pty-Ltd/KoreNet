@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "zurich-cantonal-bank",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "17c47e53-dc82-5ecc-a145-ffd8bdc0892f",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "82c1c460-3ccd-5069-be33-65d9fd42ecb8",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "42e4d9176c04943c6b964a1bf4b1b577d70f6e05801ee6432e8e139e13630f1f"
+  "idempotencyKey": "c3cc133c8dcef0e8a442c79ff89203d79e1443aa93cb8d8ed69f412f0352bfa3"
 }

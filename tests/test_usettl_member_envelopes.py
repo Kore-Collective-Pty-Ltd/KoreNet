@@ -270,6 +270,39 @@ class BuilderTests(unittest.TestCase):
         with self.assertRaises(builder.EnvelopeBuildError):
             builder.plan(self.tmp, AS_OF, "production")
 
+    def test_envelopes_route_to_member_topic(self):
+        self.build()
+        routing = self.envelope("alpha")["routing"]
+        self.assertEqual((routing["namespace"], routing["topic"]), ("korenet-servicebus", "usettl-member-events"))
+
+    def test_publish_sends_every_envelope_with_event_id_and_records_receipt(self):
+        self.build()
+        sent = []
+        receipt = builder.publish(self.tmp, builder.plan(self.tmp, AS_OF, "production"), sent.extend)
+        self.assertEqual(len(sent), 2)
+        alpha = self.envelope("alpha")
+        msg = next(m for m in sent if m["application_properties"]["bankNodeId"] == "alpha")
+        self.assertEqual(msg["message_id"], alpha["eventId"])
+        self.assertEqual(msg["application_properties"]["memberNodeState"], "MEMBER_NODE_SIGNED_OFF")
+        self.assertEqual(json.loads(msg["body"]), alpha)
+        self.assertTrue((self.tmp / receipt["receiptRef"]).is_file())
+
+    def test_publish_refuses_out_of_sync_envelopes_and_surfaces_send_failures(self):
+        self.build()
+        (self.tmp / builder.OUT_DIR_REL / "gone.json").write_text("{}", encoding="utf-8")
+        sent = []
+        with self.assertRaises(builder.EnvelopeBuildError):
+            builder.publish(self.tmp, builder.plan(self.tmp, AS_OF, "production"), sent.extend)
+        self.assertEqual(sent, [])
+        (self.tmp / builder.OUT_DIR_REL / "gone.json").unlink()
+
+        def broken(_messages):
+            raise ConnectionError("unauthorized")
+
+        with self.assertRaises(builder.EnvelopeBuildError):
+            builder.publish(self.tmp, builder.plan(self.tmp, AS_OF, "production"), broken)
+        self.assertFalse((self.tmp / builder.PUBLISH_RECEIPTS_DIR_REL).exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "modhumoti",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "79e3a392-6fc0-5711-8fbb-220b290f5c78",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "8a8a3a9b-0ea3-546f-bdc9-60a462398dc7",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "476eefeda955708f4efb1529321e69c77f7690d1beed5ffc81ae2cadbe463701"
+  "idempotencyKey": "f5071001b4bea6245b47148f52038106702c350f05111e92de0576c4852a2c8e"
 }

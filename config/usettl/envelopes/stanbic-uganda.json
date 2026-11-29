@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "stanbic-uganda",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "65bd7d6a-4b9c-5d86-bc5d-8f62b06a0609",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "36a402ec-9e32-5ac4-b987-d1ec75ab6cb5",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "55e47146fe7705220358604a123e9eddca95aa34dc952b3281a4de0d3c7b3f38"
+  "idempotencyKey": "0dc367b6408eff9d32980be865db9afa1f5488c0d32259a865da5ab8943c48f0"
 }
