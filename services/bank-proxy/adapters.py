@@ -40,6 +40,31 @@ def _utcnow() -> str:
 # Key Vault certificate resolution
 # ---------------------------------------------------------------------------
 
+def pkcs12_to_pem(bundle_b64: str, password: Optional[str] = None) -> Tuple[Optional[str], Optional[str]]:
+    """Convert a base64 PKCS#12 bundle to (cert_pem, key_pem).
+
+    Returns (None, None) when the input is not a valid bundle. Never logs
+    key material.
+    """
+    try:
+        import base64
+        from cryptography.hazmat.primitives.serialization import (
+            Encoding, NoEncryption, PrivateFormat, pkcs12,
+        )
+        raw = base64.b64decode(bundle_b64)
+        pw = password.encode() if password else None
+        key, cert, _chain = pkcs12.load_key_and_certificates(raw, pw)
+        if cert is None:
+            return None, None
+        cert_pem = cert.public_bytes(Encoding.PEM).decode()
+        key_pem = ""
+        if key is not None:
+            key_pem = key.private_bytes(Encoding.PEM, PrivateFormat.TraditionalOpenSSL, NoEncryption()).decode()
+        return cert_pem, key_pem
+    except Exception:
+        return None, None
+
+
 def fetch_kv_secret(vault_url: str, secret_name: str) -> Optional[str]:
     """Fetch a secret value from Azure Key Vault via Workload Identity.
 
@@ -170,9 +195,18 @@ class DserverIsoAdapter(ChannelAdapter):
         cert_pem = fetch_kv_secret(self.vault_url, self.cert_secret)
         if not cert_pem:
             return None, f"client cert not resolvable from Key Vault secret '{self.cert_secret}'"
-        key_pem = ""
+        key_pem_embedded = ""
+        if "BEGIN CERTIFICATE" not in cert_pem:
+            # Not PEM-armoured — try base64 PKCS#12 bundle.
+            pw = os.environ.get("DSERVER_CLIENT_CERT_PASSWORD") or None
+            conv_cert, conv_key = pkcs12_to_pem(cert_pem.strip(), pw)
+            if conv_cert is None:
+                return None, "client cert is neither PEM nor a decodable PKCS#12 bundle"
+            cert_pem = conv_cert
+            key_pem_embedded = conv_key or ""
+        key_pem = key_pem_embedded
         if self.key_secret:
-            key_pem = fetch_kv_secret(self.vault_url, self.key_secret) or ""
+            key_pem = fetch_kv_secret(self.vault_url, self.key_secret) or key_pem
         if not key_pem:
             # Some deployments carry cert+key in one PEM.
             if "PRIVATE KEY" in cert_pem:
