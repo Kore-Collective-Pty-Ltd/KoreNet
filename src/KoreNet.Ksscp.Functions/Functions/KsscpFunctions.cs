@@ -118,7 +118,7 @@ public sealed class KsscpFunctions
         }
     }
 
-    /// <summary>POST /api/ksscp/evidence — append evidence to the graph (§36). The record carries its own dimension and authority class.</summary>
+    /// <summary>POST /api/ksscp/evidence — append internal corroborating evidence to the graph (§36). External authority requires a separate authenticated verifier.</summary>
     [Function("KsscpEvidence")]
     public async Task<HttpResponseData> Evidence(
         [HttpTrigger(AuthorizationLevel.Function, "post", Route = "ksscp/evidence")] HttpRequestData req,
@@ -128,6 +128,10 @@ public sealed class KsscpFunctions
         if (evidence is null || string.IsNullOrWhiteSpace(evidence.KoreId))
             return await Respond(req, HttpStatusCode.BadRequest,
                 new { error = "evidence with koreId required" });
+
+        if (evidence.AuthorityClass != EvidenceClass.H)
+            return await Respond(req, HttpStatusCode.Forbidden,
+                new { error = "Unverified evidence ingress accepts internal corroboration only; authenticated institutional evidence verification is required." });
 
         var appended = await _graph.AppendAsync(
             evidence with { CorrelationId = evidence.CorrelationId ?? Correlation(req) }, Correlation(req), ct);
@@ -144,6 +148,9 @@ public sealed class KsscpFunctions
         if (evidence is null || string.IsNullOrWhiteSpace(evidence.KoreId))
             throw new InvalidOperationException(
                 "ksscp-evidence message lacks a valid evidence record — abandoned for retry/dead-letter");
+        if (evidence.AuthorityClass != EvidenceClass.H)
+            throw new InvalidOperationException(
+                "Unverified evidence authority rejected; authenticated institutional evidence verification is required. Retry/dead-letter under existing bus policy.");
         await _graph.AppendAsync(evidence, evidence.CorrelationId ?? evidence.KoreId, ct);
     }
 
