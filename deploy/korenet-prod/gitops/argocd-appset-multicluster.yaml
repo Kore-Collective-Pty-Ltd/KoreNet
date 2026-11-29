@@ -108,6 +108,9 @@ spec:
           jsonPointers:
             - /metadata/annotations
             - /metadata/labels
+            - /automountServiceAccountToken
+            - /imagePullSecrets
+            - /secrets
         # Replica counts are governed by the scale-control corpus
         # (config/scale-control/instructions + DSM approved targets), not by
         # chart values — self-heal must never scale a workload up or down.
