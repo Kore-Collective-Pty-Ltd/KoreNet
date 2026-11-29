@@ -561,6 +561,292 @@ class StatementExportAdapter(ChannelAdapter):
         }
 
 
+class KorenetRailIsoAdapter(ChannelAdapter):
+    """ISO 20022 initiation channel via the in-cluster KoreNet rail controllers.
+
+    The rail controllers (e.g. /api/v1/standardbank/iso20022/initiate) are the
+    real per-bank H2H integrations: liquidity reservation, OAuth2 + TLS to the
+    bank's host-to-host endpoint, bank payment-id evidence, pain.002/pacs.002
+    webhook return path. This adapter absorbs the proxy's byte-exact ISO carry
+    into that channel's initiation envelope.
+
+    Why in-cluster: the fleet zero-trust gate admits cluster-internal callers
+    by trusted CIDR — no public-ingress mTLS is required or used. The machine
+    principal is established by LICK HMAC, the fleet's machine-auth contract:
+    X-Lick-Sig / X-Lick-Ts, HMAC-SHA256 over "canonical\n{ts}" where canonical
+    is compact sorted JSON — byte-identical to the proven fleet Python callers
+    (korenet_infrastructure/banking_rails/base.py).
+
+    Honesty discipline:
+      * any HTTP response — even an error — is a real round-trip and is
+        reported as EXTERNAL_ATTESTED; transport failure is UNREACHABLE
+      * no retry of a received response — duplication risk on payment traffic
+      * if the pain.001 carries no UETR one is generated and that fact is
+        reported, never hidden
+      * the adapter never claims bank acceptance — acceptance semantics are
+        the controller's own response, surfaced verbatim
+    """
+
+    channel_kind = "korenet-rail-iso20022"
+
+    MAX_RETRIES = 3
+    TIMEOUT = 30.0
+
+    def __init__(self, bic: str, bank: str = "standardbank") -> None:
+        super().__init__(bic)
+        self.bank = bank.lower()
+        self.base_url = os.environ.get(
+            "RAIL_BASE_URL", "http://korenet-api.default.svc.cluster.local"
+        ).rstrip("/")
+        self.vault_url = os.environ.get("RAIL_VAULT_URL", "https://korenet-kv.vault.azure.net")
+        self.lick_kv_secret = os.environ.get("RAIL_LICK_KEY_SECRET", "LICK-HMAC-KEY")
+        self._lick_key_str = (
+            os.environ.get("RAIL_LICK_KEY")
+            or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+            or os.environ.get("KORE_LICK_HMAC_KEY")
+            or os.environ.get("LICK_HMAC_SECRET")
+            or ""
+        )
+
+    # ----- configuration / key resolution ----------------------------------
+
+    def _resolve_lick_key_str(self) -> Optional[str]:
+        if self._lick_key_str:
+            return self._lick_key_str
+        return fetch_kv_secret(self.vault_url, self.lick_kv_secret)
+
+    @staticmethod
+    def _key_bytes(key_str: str) -> bytes:
+        """Mirror both fleet sides: base64-decoded key bytes when the stored
+        value is valid base64 of sufficient length, raw UTF-8 otherwise."""
+        import base64 as _b64
+        try:
+            key_bytes = _b64.b64decode(key_str, validate=True)
+            if len(key_bytes) < 16:
+                raise ValueError("decoded key too short; treating as raw string")
+            return key_bytes
+        except Exception:
+            return key_str.encode("utf-8")
+
+    def _unmet(self) -> List[str]:
+        unmet = []
+        if not self.base_url:
+            unmet.append("RAIL_BASE_URL configured")
+        if not self.bank:
+            unmet.append("rail bank slug (binding suffix or RAIL_BANK)")
+        if not self._resolve_lick_key_str():
+            unmet.append("LICK HMAC key resolvable (env or Key Vault)")
+        return unmet
+
+    def status(self) -> Dict[str, Any]:
+        unmet = self._unmet()
+        return {
+            "bic": self.bic,
+            "channel": self.channel_kind,
+            "bank": self.bank,
+            "status": "CHANNEL_NOT_PROVISIONED" if unmet else "CONFIGURED_UNVERIFIED",
+            "endpoint_configured": bool(self.base_url),
+            "provenance": "INTERNAL_OBSERVATION",
+            "note": "CONFIGURED_UNVERIFIED means config present but no live round-trip has evidenced the far end",
+            "unmetRequirements": unmet,
+            "at": _utcnow(),
+        }
+
+    # ----- LICK signing (proven fleet contract) ----------------------------
+
+    @staticmethod
+    def _canonical_body(payload: Dict[str, Any]) -> str:
+        """Canonical signing form — verified live against the fleet LICK verifier.
+
+        Compact sorted JSON, then the System.Text.Json default-encoder escaping
+        the server's canonicalisation applies when it re-serialises the parsed
+        body: '<' '>' '&' apostrophe and embedded quotes become uppercase
+        \\uXXXX escapes. Structural JSON quotes are never touched — embedded
+        quotes arrive as \\" in the json.dumps output and only those are
+        rewritten. Verified empirically: without this transform the verifier
+        rejects XML-carrying bodies; with it, auth passes end-to-end.
+        """
+        s = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        out: List[str] = []
+        i = 0
+        while i < len(s):
+            ch = s[i]
+            if ch == "\\" and i + 1 < len(s) and s[i + 1] == '"':
+                out.append("\\u0022")
+                i += 2
+                continue
+            if ch in "<>&'":
+                out.append("\\u%04X" % ord(ch))
+                i += 1
+                continue
+            out.append(ch)
+            i += 1
+        return "".join(out)
+
+    def _lick_sign(self, canonical: str, ts: int, key_bytes: bytes) -> str:
+        return hmac.new(
+            key_bytes, (canonical + "\n" + str(ts)).encode("utf-8"), hashlib.sha256
+        ).hexdigest()
+
+    # ----- ISO extraction ---------------------------------------------------
+
+    @staticmethod
+    def _extract_uetr(xml: str) -> Optional[str]:
+        m = re.search(r"<UETR>([0-9a-fA-F-]{36})</UETR>", xml)
+        return m.group(1) if m else None
+
+    @staticmethod
+    def _extract_end_to_end_id(xml: str) -> Optional[str]:
+        m = re.search(r"<EndToEndId>([^<]{1,35})</EndToEndId>", xml)
+        return m.group(1) if m else None
+
+    # ----- carry ------------------------------------------------------------
+
+    async def submit(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+        unmet = self._unmet()
+        if unmet:
+            return {
+                "outcome": "REFUSED",
+                "reason": "channel not provisioned — nothing was carried anywhere",
+                "unmetRequirements": unmet,
+                "provenance": "INTERNAL_OBSERVATION",
+                "fabricated": False,
+            }
+
+        iso_document = payload.get("isoDocument")
+        if not (isinstance(iso_document, str) and iso_document.strip().startswith("<")):
+            return {
+                "outcome": "REFUSED",
+                "reason": "no ISO XML document in payload — the rail channel carries pain.001 XML; nothing was sent",
+                "unmetRequirements": ["isoDocument containing the pain.001 XML"],
+                "provenance": "INTERNAL_OBSERVATION",
+                "fabricated": False,
+            }
+
+        uetr = self._extract_uetr(iso_document)
+        uetr_generated = False
+        if not uetr:
+            import uuid as _uuid
+            uetr = str(_uuid.uuid4())
+            uetr_generated = True
+
+        end_to_end = self._extract_end_to_end_id(iso_document)
+
+        initiation: Dict[str, Any] = {
+            "pain001Xml": iso_document,
+            "uetr": uetr,
+            "koreId": payload.get("koreId") or end_to_end,
+            "runbookId": payload.get("runbookId"),
+            "transactionId": payload.get("transactionId") or end_to_end,
+            "correlationId": correlation_id,
+            "idempotencyKey": payload.get("idempotencyKey") or f"bank-proxy:{uetr}",
+            "currency": payload.get("currency", "ZAR"),
+            "channel": payload.get("channel", "HOST_TO_HOST"),
+        }
+        # Optional fields only when supplied — absent means absent, never invented.
+        for src, dst in (
+            ("orderingAccountId", "orderingAccountId"),
+            ("beneficiaryBic", "beneficiaryBic"),
+            ("beneficiaryAccount", "beneficiaryAccount"),
+            ("beneficiaryName", "beneficiaryName"),
+            ("senderAccount", "senderAccount"),
+            ("amount", "amount"),
+            ("paymentType", "paymentType"),
+            ("sourceVaultId", "sourceVaultId"),
+        ):
+            if payload.get(src) is not None:
+                initiation[dst] = payload[src]
+        initiation = {k: v for k, v in initiation.items() if v is not None}
+
+        key_str = self._resolve_lick_key_str()
+        if not key_str:
+            return {
+                "outcome": "REFUSED",
+                "reason": "LICK HMAC key unresolvable at call time — nothing carried",
+                "provenance": "INTERNAL_OBSERVATION",
+                "fabricated": False,
+            }
+        key_bytes = self._key_bytes(key_str)
+
+        import time as _time
+        ts = int(_time.time())
+        canonical = self._canonical_body(initiation)
+        body = canonical.encode("utf-8")
+        headers = {
+            "Content-Type": "application/json",
+            "X-Lick-Sig": self._lick_sign(canonical, ts, key_bytes),
+            "X-Lick-Ts": str(ts),
+            "X-Correlation-Id": correlation_id,
+            "X-KoreNet-Channel": self.channel_kind,
+            "X-KoreNet-BIC": self.bic,
+            "User-Agent": "KoreNet-BankProxy/1.3",
+        }
+        url = f"{self.base_url}/api/v1/{self.bank}/iso20022/initiate"
+
+        last_transport_error = ""
+        attempts = 0
+        async with httpx.AsyncClient(timeout=self.TIMEOUT) as client:
+            for attempt in range(1, self.MAX_RETRIES + 1):
+                attempts = attempt
+                try:
+                    resp = await client.post(url, content=body, headers=headers)
+                except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ReadTimeout) as exc:
+                    last_transport_error = f"{type(exc).__name__}: {exc}"
+                    if attempt < self.MAX_RETRIES:
+                        import asyncio as _aio
+                        await _aio.sleep(min(2 ** (attempt - 1), 8))
+                    continue
+                except httpx.HTTPError as exc:
+                    last_transport_error = f"{type(exc).__name__}: {exc}"
+                    break
+
+                body_hash = hashlib.sha256(resp.content).hexdigest()
+                accepted = 200 <= resp.status_code < 300
+                result: Dict[str, Any] = {
+                    "outcome": "CARRIED" if accepted else "CARRIED_REJECTED_BY_ENDPOINT",
+                    "channel": self.channel_kind,
+                    "bank": self.bank,
+                    "provenance": "EXTERNAL_ATTESTED",
+                    "endpointHttpStatus": resp.status_code,
+                    "endpointResponseSha256": body_hash,
+                    "endpointResponseBytes": len(resp.content),
+                    "endpointResponsePreview": resp.text[:500],
+                    "uetr": uetr,
+                    "uetrGeneratedByProxy": uetr_generated,
+                    "attempts": attempt,
+                    "note": "the rail controller answered; bank acceptance semantics belong to its own response, surfaced verbatim",
+                    "fabricated": False,
+                }
+                if accepted:
+                    try:
+                        rj = json.loads(resp.text)
+                        if isinstance(rj, dict):
+                            for fk in ("standardBankPaymentId", "uetr", "status", "koreId"):
+                                if rj.get(fk) is not None:
+                                    result[f"rail_{fk}"] = rj[fk]
+                    except Exception:
+                        pass
+                return result
+                # No retry of received responses — duplication risk on payment traffic.
+
+        return {
+            "outcome": "UNREACHABLE",
+            "reason": "no round-trip completed — the endpoint never answered; nothing was carried",
+            "transportError": last_transport_error,
+            "attempts": attempts,
+            "provenance": "INTERNAL_OBSERVATION",
+            "fabricated": False,
+        }
+
+    async def ingest_evidence(self, payload: Dict[str, Any], correlation_id: str) -> Dict[str, Any]:
+        return {
+            "outcome": "EVIDENCE_RECORDED",
+            "provenance": payload.get("declaredOrigin", "UNDECLARED"),
+            "note": "evidence recorded with declared origin only — no provenance upgrade",
+            "fabricated": False,
+        }
+
+
 class AdapterRegistry:
     """Resolution of institution → adapter. Absence of an adapter is first-class truth."""
 
@@ -582,6 +868,11 @@ class AdapterRegistry:
             return DserverIsoAdapter(bic)
         if kind == "statement-export":
             return StatementExportAdapter(bic)
+        if kind.startswith("korenet-rail-iso20022"):
+            bank = "standardbank"
+            if ":" in kind:
+                bank = kind.split(":", 1)[1].strip().lower() or bank
+            return KorenetRailIsoAdapter(bic, bank=bank)
         return None
 
     def registered_channels(self) -> Dict[str, str]:

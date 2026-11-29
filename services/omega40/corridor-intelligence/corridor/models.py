@@ -67,6 +67,7 @@ class CorridorStatus(str, Enum):
     HEALTHY = "HEALTHY"
     DEGRADED = "DEGRADED"
     FAILING = "FAILING"
+    IDLE = "IDLE"
 
 
 class CorridorScore(_Base):
@@ -146,6 +147,7 @@ class CorridorReport(_Base):
     all_healthy: bool = Field(alias="allHealthy")
     degraded_count: int = Field(alias="degradedCount")
     failing_count: int = Field(alias="failingCount")
+    idle_count: int = Field(default=0, alias="idleCount")
     breach_count: int = Field(alias="breachCount")
     corridors: List[CorridorScore] = Field(default_factory=list)
     proposals: List[RunbookProposal] = Field(default_factory=list)

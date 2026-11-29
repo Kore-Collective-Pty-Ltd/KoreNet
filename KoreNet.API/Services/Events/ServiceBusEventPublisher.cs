@@ -25,6 +25,17 @@ namespace KoreNet.API.Messaging
             "sentinel-events"
         };
 
+        /// <summary>
+        /// Topics that exist only on the SIGNAL namespace (korenet-servicebus — the client built from
+        /// <c>Events:ServiceBus:*</c>) and are published to the topic of the same name with NO bond
+        /// fallback. <c>rail-events</c> carries bank-bound instructions to the per-bank
+        /// <c>&lt;bank&gt;-ledger-sync</c> subscriptions read by the bank agents.
+        /// </summary>
+        private static readonly HashSet<string> SignalBusTopics = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "rail-events"
+        };
+
         private readonly ILogger<ServiceBusEventPublisher> _logger;
         private readonly ServiceBusClient? _signalClient;
         private readonly ServiceBusClient? _bondClient;
@@ -111,12 +122,29 @@ namespace KoreNet.API.Messaging
                 _logger.LogWarning("ServiceBusEventPublisher: No Workload-Identity FQDN and no managed connection string found; publisher disabled (fail-closed)");
         }
 
-        public async Task PublishAsync(string topic, object payload, CancellationToken ct = default)
+        public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
+            => PublishCoreAsync(topic, payload, applicationProperties: null, ct);
+
+        public Task PublishAsync(
+            string topic,
+            object payload,
+            IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default)
+        {
+            ArgumentNullException.ThrowIfNull(applicationProperties);
+            return PublishCoreAsync(topic, payload, applicationProperties, ct);
+        }
+
+        private async Task PublishCoreAsync(
+            string topic,
+            object payload,
+            IReadOnlyDictionary<string, object>? applicationProperties,
+            CancellationToken ct)
         {
             var client = ResolveClient(topic);
             if (!_isConnected || client == null)
             {
-                _logger.LogWarning("ServiceBusEventPublisher: Not connected, skipping publish for topic: {Topic}", topic);
+                _logger.LogWarning("ServiceBusEventPublisher: Not connected, skipping publish for topic: {Topic} (bus={Bus})", topic, ResolveBus(topic));
                 throw new InvalidOperationException("Service Bus not connected");
             }
 
@@ -126,15 +154,7 @@ namespace KoreNet.API.Messaging
                 var cacheKey = $"{client.FullyQualifiedNamespace}|{destination}";
                 var sender = _senders.GetOrAdd(cacheKey, _ => client.CreateSender(destination));
 
-                var body = JsonSerializer.Serialize(payload);
-                var message = new ServiceBusMessage(Encoding.UTF8.GetBytes(body))
-                {
-                    Subject = topic,
-                    ContentType = "application/json",
-                    MessageId = $"ID-{Guid.NewGuid():N}"
-                };
-
-                ApplyEnvelopeProperties(message, payload);
+                var message = BuildMessage(topic, payload, applicationProperties, _logger);
 
                 await sender.SendMessageAsync(message, ct);
                 _logger.LogDebug(
@@ -153,16 +173,41 @@ namespace KoreNet.API.Messaging
             }
         }
 
-        private ServiceBusClient? ResolveClient(string topic)
+        private ServiceBusClient? ResolveClient(string topic) => ResolveBus(topic) switch
         {
-            if (ServiceBusTopics.Contains(topic))
-                return _bondClient ?? _signalClient;
+            // No bond fallback: the topic only exists on the signal namespace; publishing it on
+            // the bond namespace would be a silent misroute. Null => "not connected" (fail-closed).
+            BusSelection.SignalOnly => _signalClient,
+            BusSelection.BondPreferred => _bondClient ?? _signalClient,
+            _ => _signalClient ?? _bondClient,
+        };
 
-            return _signalClient ?? _bondClient;
+        private string ResolveDestination(string topic) => ResolveDestination(topic, _defaultQueueName);
+
+        /// <summary>Which Service Bus client a topic is published through.</summary>
+        internal enum BusSelection
+        {
+            /// <summary>Signal client, falling back to bond (legacy default for all other names).</summary>
+            SignalPreferred,
+            /// <summary>Bond client, falling back to signal (<see cref="ServiceBusTopics"/>).</summary>
+            BondPreferred,
+            /// <summary>Signal client only, no fallback (<see cref="SignalBusTopics"/>).</summary>
+            SignalOnly,
         }
 
-        private string ResolveDestination(string topic)
+        internal static BusSelection ResolveBus(string topic)
         {
+            if (SignalBusTopics.Contains(topic))
+                return BusSelection.SignalOnly;
+
+            return ServiceBusTopics.Contains(topic) ? BusSelection.BondPreferred : BusSelection.SignalPreferred;
+        }
+
+        internal static string ResolveDestination(string topic, string defaultQueueName)
+        {
+            if (SignalBusTopics.TryGetValue(topic, out var signalTopic))
+                return signalTopic;
+
             if (ServiceBusTopics.Contains(topic))
                 return topic;
 
@@ -170,7 +215,63 @@ namespace KoreNet.API.Messaging
                 topic.StartsWith("quest-", StringComparison.OrdinalIgnoreCase))
                 return topic;
 
-            return NormalizeQueueName(topic);
+            return NormalizeQueueName(topic, defaultQueueName);
+        }
+
+        /// <summary>
+        /// Envelope-managed application properties. Caller-supplied properties never override these
+        /// (they are derived from the payload so consumers can trust them to match the body).
+        /// </summary>
+        private static readonly HashSet<string> EnvelopeManagedProperties = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "correlationId",
+            "causationId",
+            "schemaVersion",
+        };
+
+        /// <summary>
+        /// Builds the outbound message. The body is the plain JSON serialisation of
+        /// <paramref name="payload"/> (no encryption in this publisher); caller-supplied
+        /// <paramref name="applicationProperties"/> are copied verbatim as broker-visible
+        /// properties after the envelope properties, so SQL subscription filters can read them.
+        /// </summary>
+        internal static ServiceBusMessage BuildMessage(
+            string topic,
+            object payload,
+            IReadOnlyDictionary<string, object>? applicationProperties,
+            ILogger? logger = null)
+        {
+            var body = JsonSerializer.Serialize(payload);
+            var message = new ServiceBusMessage(Encoding.UTF8.GetBytes(body))
+            {
+                Subject = topic,
+                ContentType = "application/json",
+                MessageId = $"ID-{Guid.NewGuid():N}"
+            };
+
+            ApplyEnvelopeProperties(message, payload);
+
+            if (applicationProperties is not null)
+            {
+                foreach (var (key, value) in applicationProperties)
+                {
+                    if (string.IsNullOrWhiteSpace(key))
+                        throw new ArgumentException("Application property keys must be non-empty.", nameof(applicationProperties));
+                    if (value is null)
+                        throw new ArgumentException($"Application property '{key}' must not be null.", nameof(applicationProperties));
+                    if (EnvelopeManagedProperties.Contains(key))
+                    {
+                        logger?.LogWarning(
+                            "ServiceBusEventPublisher: ignoring caller application property {Property} on topic {Topic}; it is envelope-managed. correlationId={CorrelationId}",
+                            key, topic, message.CorrelationId);
+                        continue;
+                    }
+
+                    message.ApplicationProperties[key] = value;
+                }
+            }
+
+            return message;
         }
 
         private static void ApplyEnvelopeProperties(ServiceBusMessage message, object payload)
@@ -206,7 +307,7 @@ namespace KoreNet.API.Messaging
                 message.ApplicationProperties["causationId"] = causationId;
         }
 
-        private string NormalizeQueueName(string topic)
+        private static string NormalizeQueueName(string topic, string defaultQueueName)
         {
             if (topic.StartsWith("vault.", StringComparison.Ordinal)) return "korenet.vault.events";
             if (topic.StartsWith("bank.", StringComparison.Ordinal)) return "korenet.bank.events";
@@ -215,7 +316,7 @@ namespace KoreNet.API.Messaging
             if (topic.StartsWith("gbcc.", StringComparison.Ordinal)) return topic;
             if (topic.StartsWith("treasury.", StringComparison.Ordinal)) return topic;
 
-            return _defaultQueueName;
+            return defaultQueueName;
         }
 
         public Task<bool> HealthAsync(CancellationToken ct = default)
