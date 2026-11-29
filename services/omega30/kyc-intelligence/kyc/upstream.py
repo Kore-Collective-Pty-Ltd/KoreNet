@@ -99,8 +99,7 @@ class KycClient:
             ) from exc
 
         payload.setdefault("capturedAt", datetime.now(timezone.utc).isoformat())
-        payload = {k: v for k, v in payload.items()
-                   if k in KycSnapshot.model_fields}
+        payload = {k: v for k, v in payload.items() if k in KycSnapshot.model_fields}
         try:
             return KycSnapshot.model_validate(payload)
         except Exception as exc:
