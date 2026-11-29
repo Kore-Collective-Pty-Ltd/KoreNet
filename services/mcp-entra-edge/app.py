@@ -130,6 +130,53 @@ def auth_server():
     }
 
 
+@app.get("/.well-known/ai-plugin.json")
+def ai_plugin_manifest():
+    """Legacy ChatGPT plugin discovery (pre-Agents format).
+
+    Older ChatGPT surfaces still probe /.well-known/ai-plugin.json on the
+    connector host. Auth delegates to the same Entra OAuth metadata served
+    above; token endpoint discovery resolves via
+    /.well-known/oauth-authorization-server on this host.
+    """
+    base = "https://mcp-sovereign-entra.korenet.cloud"
+    return {
+        "schema_version": "v1",
+        "name_for_model": "korenet_sovereign",
+        "name_for_human": "KoreNet Sovereign Intelligence",
+        "description_for_model": (
+            "Governed KoreNet fleet surface: discovery, health, treasury, "
+            "bank network, knowledge graph, agent memory, Node Desk USETTL "
+            "membership and crossings, and payroll planning. Every result "
+            "carries a provenance envelope; surface originClassification "
+            "honestly. Financial execution, ledger/vault writes and bank "
+            "instructions are not available."
+        ),
+        "description_for_human": (
+            "Live KoreNet sovereign intelligence — fleet status, treasury, "
+            "bank network, Node Desk crossings and payroll planning — "
+            "authenticated per user with Microsoft Entra ID."
+        ),
+        "auth": {
+            "type": "oauth",
+            "client_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
+            "scope": (
+                "openid profile email offline_access "
+                f"api://{CLIENT_ID}/user_impersonation"
+            ),
+            "authorization_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
+            "authorization_content_type": "application/json",
+        },
+        "api": {
+            "type": "openapi",
+            "url": "https://mcp-sovereign.korenet.cloud/openapi.json",
+        },
+        "logo_url": "https://mcp-sovereign.korenet.cloud/logo.png",
+        "contact_email": "ops@korenet.cloud",
+        "legal_info_url": f"{base}/health",
+    }
+
+
 def verify_token(token: str) -> dict:
     signing_key = jwks.get_signing_key_from_jwt(token)
     claims = jwt.decode(
