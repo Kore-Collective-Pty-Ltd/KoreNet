@@ -155,6 +155,9 @@ public sealed class KrptUetrOutboxRegistrationTests
         public bool FailAudit { get; set; }
         public bool FailReporting { get; set; }
 
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();
