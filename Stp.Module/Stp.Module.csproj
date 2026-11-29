@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Stp.Module</RootNamespace>
+    <AssemblyName>Stp.Module</AssemblyName>
+    <Version>7.7.7</Version>
+    <Authors>Kore Collective</Authors>
+    <Company>Kore Collective (Pty) Ltd</Company>
+    <Description>KoreNet unified straight-through transfer, clearing and settlement engine — no discretionary Kore-side holds (handoff KORE-NO-INTERNAL-HOLDS-STP-FIX-001)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\KoreNet.Messaging\KoreNet.Messaging.csproj" />
+  </ItemGroup>
+
+</Project>

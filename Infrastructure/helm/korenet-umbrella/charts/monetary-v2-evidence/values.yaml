@@ -1,0 +1,81 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/korenet-monetary-v2-evidence
+  pullPolicy: Always
+  tag: "77.7.7"
+  digest: ""
+nameOverride: ''
+fullnameOverride: ''
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ''
+podAnnotations: {}
+podSecurityContext:
+  fsGroup: 2000
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+  seccompProfile:
+    type: RuntimeDefault
+service:
+  type: ClusterIP
+  http:
+    port: 8080
+    targetPort: 8080
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+  hosts:
+  - host: monetary-v2.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - secretName: wildcardcloudcert-fullchain
+    hosts:
+    - monetary-v2.korenet.cloud
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+nodeSelector: {}
+tolerations: []
+affinity: {}
+env:
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
+  - name: ASPNETCORE_URLS
+    value: http://+:8080
+  - name: KORECHAIN_RPC_URL
+    value: https://rpc.korenet.cloud
+  - name: ETHEREUM_RPC_URL
+    value: https://ethereum-rpc.publicnode.com
+  - name: AMITIS_RPC_URL
+    value: ''
+  - name: MonetaryV2Evidence__SnapshotTtlSeconds
+    value: '15'
+  - name: MonetaryV2Evidence__LedgerPath
+    value: /app/data/supply-ledger.jsonl
+metrics:
+  enabled: true
+  port: 9090
+  path: /metrics

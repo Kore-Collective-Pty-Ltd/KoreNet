@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
@@ -13,7 +13,7 @@ namespace Sentinel.LedgerFinality.Tests.Integration;
 
 public class StateMachineIntegrationTests : IDisposable
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly IPostingAttestationService _attestationService;
@@ -29,11 +29,11 @@ public class StateMachineIntegrationTests : IDisposable
 
     public StateMachineIntegrationTests()
     {
-        var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_Integration_{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new LedgerFinalityDbContext(options);
+        _dbContext = new FabricDbContext(options);
         _dbContext.Database.EnsureCreated();
 
         _loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
@@ -182,7 +182,7 @@ public class StateMachineIntegrationTests : IDisposable
 
         await _slaClockService.ProcessBreachedEntriesAsync();
 
-        var actionLogs = await _dbContext.AutoActionLogs
+        var actionLogs = await _dbContext.LedgerFinalityAutoActionLogs
             .Where(a => a.TransactionId == transaction.Id)
             .ToListAsync();
         actionLogs.Should().NotBeEmpty();
@@ -221,7 +221,7 @@ public class StateMachineIntegrationTests : IDisposable
         driftNarrative.DriftDetected.Should().BeTrue();
         driftNarrative.CredibilityBreachTriggered.Should().BeTrue();
 
-        var violations = await _dbContext.ViolationEvents
+        var violations = await _dbContext.LedgerFinalityViolationEvents
             .Where(v => v.TransactionId == transaction.Id)
             .ToListAsync();
         violations.Should().ContainSingle(v => v.ViolationType == LedgerViolationType.NARRATIVE_DRIFT);
@@ -256,12 +256,12 @@ public class StateMachineIntegrationTests : IDisposable
             Statement = "Unable to post due to internal compliance review"
         });
 
-        var violations = await _dbContext.ViolationEvents
+        var violations = await _dbContext.LedgerFinalityViolationEvents
             .Where(v => v.TransactionId == transaction.Id)
             .ToListAsync();
         violations.Should().ContainSingle(v => v.ViolationType == LedgerViolationType.ATTESTATION_REFUSED);
 
-        var updatedAttestation = await _dbContext.PostingAttestations.FindAsync(attestation.Id);
+        var updatedAttestation = await _dbContext.LedgerFinalityPostingAttestations.FindAsync(attestation.Id);
         updatedAttestation!.HasTriggeredEscalation.Should().BeTrue();
     }
 
@@ -397,7 +397,7 @@ public class StateMachineIntegrationTests : IDisposable
             HasTriggeredAutoEscalation = false,
             RecordHash = Guid.NewGuid().ToString()
         };
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
         await _dbContext.SaveChangesAsync();
 
         await _sentinelService.ProcessViolationAsync(violation.Id);
@@ -464,7 +464,7 @@ public class StateMachineIntegrationTests : IDisposable
         finalTransaction.PostingAttestations.Should().NotBeEmpty();
         finalTransaction.NarrativeLocks.Should().NotBeEmpty();
 
-        var slaEntries = await _dbContext.HardSlaClockEntries
+        var slaEntries = await _dbContext.LedgerFinalityHardSlaClockEntries
             .Where(e => e.TransactionId == transaction.Id)
             .ToListAsync();
         slaEntries.Should().NotBeEmpty();
