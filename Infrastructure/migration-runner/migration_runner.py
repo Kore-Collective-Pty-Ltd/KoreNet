@@ -34,15 +34,10 @@ except ImportError:
     PROMETHEUS_AVAILABLE = False
     logging.warning("prometheus_client not available, metrics disabled")
 
-try:
-    from azure.servicebus import ServiceBusClient, ServiceBusMessage
-
-    AZURE_SERVICEBUS_AVAILABLE = True
-except ImportError:
-    AZURE_SERVICEBUS_AVAILABLE = False
-    logging.warning(
-        "azure-servicebus not available, Azure Service Bus integration disabled"
-    )
+# NOTE: azure-servicebus is intentionally not imported - nothing in this runner
+# publishes to Service Bus (MessageBusIntegration uses RabbitMQ/Redis only), so
+# the SDK is not a pip dependency. AZURE_SERVICEBUS_* env vars below are kept
+# for forward compatibility.
 
 # Legacy RabbitMQ support (deprecated - use Azure Service Bus)
 try:
@@ -96,6 +91,22 @@ ENABLE_EF_MIGRATIONS = os.getenv("ENABLE_EF_MIGRATIONS", "true").lower() == "tru
 EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
 EF_MIGRATION_ID = "efcore-all-contexts"
 EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
+
+# Generated-migration persistence: when 'dotnet ef database update' reports
+# pending model changes, the runner scaffolds a migration, applies it, and
+# stores the generated files in Azure Blob so the next run hydrates them back
+# into the baked (read-only) source tree. Without persistence the generated
+# migration would be lost with the container and the DB history row would
+# reference code that no longer exists.
+GENERATED_MIGRATIONS_CONTAINER = os.getenv(
+    "MIGRATION_ARTIFACT_CONTAINER", ""
+).strip()
+MIGRATION_AUTO_ADD = os.getenv("MIGRATION_AUTO_ADD", "true").lower() == "true"
+STORAGE_CONNECTION_STRING = (
+    os.getenv("Azure__Storage__ConnectionString")
+    or os.getenv("STORAGE_CONNECTION_STRING")
+    or ""
+).strip()
 
 # Full registry of all EF Core projects — each has an IDesignTimeDbContextFactory.
 # The runner iterates this list and calls 'dotnet ef database update' per project.
@@ -282,6 +293,11 @@ EF_PROJECTS_EXEMPT = {
     # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
     # folder rather than a migratable project.
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
+    # SQL Server EF Core projects (Microsoft.EntityFrameworkCore.SqlServer /
+    # Elsa.Persistence.EFCore.SqlServer). 'dotnet ef database update' here targets
+    # SQL Server, not the PostgreSQL estate this runner migrates.
+    "KoreWorkflow.Fabric.Module",
+    "src/KoreNet.AzureSql",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
@@ -309,6 +325,19 @@ SQL_SOURCES_DEFERRED: Dict[str, str] = {
     "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - cannot run on PostgreSQL",
     "src/KoreNet.Data/Migrations/Scripts": "PostgreSQL append-only enforcement owned by the dedicated Kustomize migration job after KoreNet.Data EF migrations; 002 is a rollback-only validation probe, not a schema migration. Keep out of unordered bulk execution.",
     "migrations-sql": "17 'dotnet ef migrations script --idempotent' outputs, one per DbContext, whose only DML is __EFMigrationsHistory bookkeeping; the same migrations are applied through EF_PROJECTS via 'dotnet ef database update', so scanning these would apply them a second time outside EF's own ordering",
+    # T-SQL service migrations (NVARCHAR / uniqueidentifier / SCHEMA_ID /
+    # Latin1_General_100_BIN2 collation / ISJSON / SYSUTCDATETIME) owned by the
+    # individual service deployments - cannot execute against PostgreSQL.
+    "services/crm-portal/migrations": "T-SQL dialect (NVARCHAR, SCHEMA_ID, uniqueidentifier, ISJSON) - SQL Server service schema owned by crm-portal deployment",
+    "services/crm-portal/migrations/grants": "T-SQL grants for the crm-portal SQL Server schema",
+    "services/crm-portal/migrations/rollback": "T-SQL rollback scripts for the crm-portal SQL Server schema",
+    "services/fnb-agent-node/migrations": "T-SQL (001_sqlserver.sql) - SQL Server service schema owned by fnb-agent-node deployment",
+    "services/golden-age-system/migrations": "T-SQL service schema owned by golden-age-system deployment",
+    "services/inward-confirmation-ingestor/db/migrations": "T-SQL (001_inward_evidence_sqlserver.sql) - SQL Server service schema",
+    "services/ncd-portal/migrations": "T-SQL service schema (ncd.Documents/Identifiers, ISJSON, uniqueidentifier) owned by ncd-portal deployment",
+    "services/payment-confirmation-fabric/pcf/migrations": "T-SQL service schema (pcf.StateRecords/StateHistory) owned by payment-confirmation-fabric deployment",
+    "services/tier-one-trading/migrations": "T-SQL (001_workspace_sqlserver.sql) - SQL Server service schema owned by tier-one-trading deployment",
+    "src/KoreNet.Ksscp/Persistence/Migrations": "T-SQL service schema (ksscp.Registry/RegistryHistory, Latin1_General_100_BIN2 collation) owned by KoreNet.Ksscp",
 }
 
 
@@ -854,6 +883,30 @@ def _build_ef_conn(conn_parts: Dict[str, str]) -> str:
     )
 
 
+def _resolve_ef_connection_string(conn_parts: Dict[str, str]) -> str:
+    """Resolve the connection string passed to 'dotnet ef database update'.
+
+    The estate's system of record is SQL Server (KoreDb rejects non-SqlClient
+    providers), and every design-time factory resolves its own connection
+    string from KORENET_SQL_CONNECTION_STRING / *_DB_CONNECTION env vars.
+    Passing an Npgsql-format --connection override makes SqlClient fail with
+    "Keyword not supported: 'host'", so prefer the SQL Server env vars and
+    only fall back to the Npgsql string for legacy/PG-only contexts.
+    """
+    for var in (
+        "KORENET_SQL_CONNECTION_STRING",
+        "KORENET_SQL_SERVER_CONNECTION_STRING",
+        "AZURE_SQL_CONNECTION_STRING",
+        "FABRIC_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
+        "SQLSERVER_CONNECTION_STRING",
+    ):
+        value = (os.getenv(var) or "").strip()
+        if value:
+            return value
+    return _build_ef_conn(conn_parts)
+
+
 def _ensure_dotnet_ef(env: Dict[str, str]) -> Optional[str]:
     """Ensure dotnet-ef tool is available. Returns error string or None."""
     ef_check = subprocess.run(
@@ -890,6 +943,120 @@ def _ensure_dotnet_ef(env: Dict[str, str]) -> Optional[str]:
     ).strip()
 
 
+def _blob_container():
+    """Return a BlobServiceClient container for generated-migration artifacts.
+
+    Returns None when unconfigured or the SDK is unavailable - callers treat
+    that as 'no persistence', in which case auto-add stays disabled because a
+    generated migration that cannot be persisted would leave the database
+    history referencing code that does not exist in the image.
+    """
+    if not GENERATED_MIGRATIONS_CONTAINER or not STORAGE_CONNECTION_STRING:
+        return None
+    try:
+        from azure.storage.blob import BlobServiceClient
+    except ImportError:
+        # Older images predate the pip dependency - install at runtime so the
+        # feature works before the next image rebuild.
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "pip", "install", "-q", "azure-storage-blob"],
+                check=True, timeout=300,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            from azure.storage.blob import BlobServiceClient
+        except Exception:
+            logging.getLogger("MigrationRunner.EF").warning(
+                "azure-storage-blob unavailable; generated-migration persistence disabled"
+            )
+            return None
+    try:
+        service = BlobServiceClient.from_connection_string(STORAGE_CONNECTION_STRING)
+        return service.get_container_client(GENERATED_MIGRATIONS_CONTAINER)
+    except Exception as exc:
+        logging.getLogger("MigrationRunner.EF").warning(
+            "Blob artifact store unavailable: %s", exc
+        )
+        return None
+
+
+def _project_migrations_dir(proj_path: str) -> str:
+    return os.path.join(os.path.dirname(proj_path), "Migrations")
+
+
+def _find_migrations_output_dir(proj_path: str) -> str:
+    """Locate the directory holding the project's EF model snapshot so new
+    migrations land next to existing ones (some projects use Data/Migrations
+    or Migrations/EF subfolders)."""
+    proj_dir = os.path.dirname(proj_path)
+    for dirpath, _dirnames, filenames in os.walk(proj_dir):
+        if any(name.endswith("ModelSnapshot.cs") for name in filenames):
+            return os.path.relpath(dirpath, proj_dir)
+    return "Migrations"
+
+
+def hydrate_generated_migrations(logger) -> int:
+    """Download previously generated migrations from blob into the baked tree."""
+    container = _blob_container()
+    if container is None:
+        return 0
+    hydrated = 0
+    for proj in EF_PROJECTS:
+        proj_path = os.path.join(SCRIPTS_DIR, proj["rel_path"].replace("/", os.sep))
+        prefix = f"ef-generated-migrations/{proj['id']}/"
+        try:
+            blobs = list(container.list_blobs(name_starts_with=prefix))
+        except Exception as exc:
+            logger.warning("[EF] artifact list failed for %s: %s", proj["id"], exc)
+            continue
+        mdir = _project_migrations_dir(proj_path)
+        for blob in blobs:
+            rel = blob.name[len(prefix):]
+            if not rel or rel.startswith(".."):
+                continue
+            dest = os.path.join(mdir, rel.replace("/", os.sep))
+            try:
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                data = container.download_blob(blob.name).readall()
+                with open(dest, "wb") as fh:
+                    fh.write(data)
+                hydrated += 1
+            except Exception as exc:
+                logger.warning("[EF] artifact download failed %s: %s", blob.name, exc)
+    if hydrated:
+        logger.info("[EF] Hydrated %d generated migration file(s) from blob", hydrated)
+    return hydrated
+
+
+def upload_project_migrations(container, proj: Dict[str, Any], proj_path: str) -> int:
+    """Upload every .cs file under the project's Migrations dir to blob."""
+    mdir = _project_migrations_dir(proj_path)
+    if not os.path.isdir(mdir):
+        return 0
+    uploaded = 0
+    for dirpath, _dirnames, filenames in os.walk(mdir):
+        for fn in filenames:
+            if not fn.endswith(".cs"):
+                continue
+            full = os.path.join(dirpath, fn)
+            rel = os.path.relpath(full, mdir).replace(os.sep, "/")
+            blob_name = f"ef-generated-migrations/{proj['id']}/{rel}"
+            try:
+                with open(full, "rb") as fh:
+                    container.upload_blob(blob_name, fh, overwrite=True)
+                uploaded += 1
+            except Exception as exc:
+                logging.getLogger("MigrationRunner.EF").warning(
+                    "[EF] artifact upload failed %s: %s", blob_name, exc
+                )
+    return uploaded
+
+
+def _has_pending_model_changes(output: str) -> bool:
+    lowered = (output or "").lower()
+    return "pending changes" in lowered or "pendingmodelchanges" in lowered
+
+
 def execute_ef_migrations(
     conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
@@ -918,10 +1085,11 @@ def execute_ef_migrations(
         aggregate["Errors"] = "dotnet CLI not found in PATH"
         return aggregate
 
-    conn = _build_ef_conn(conn_parts)
+    conn = _resolve_ef_connection_string(conn_parts)
+    pg_conn = POSTGRES_CONNECTION_STRING or conn
     env = os.environ.copy()
-    env["KORENET_POSTGRESQL_CONNECTION"] = conn
-    env["POSTGRES_CONNECTION_STRING"] = conn
+    env["KORENET_POSTGRESQL_CONNECTION"] = pg_conn
+    env["POSTGRES_CONNECTION_STRING"] = pg_conn
     env["PATH"] = (
         env.get("PATH", "") + os.pathsep + os.path.expanduser("~/.dotnet/tools")
     )
@@ -936,6 +1104,14 @@ def execute_ef_migrations(
     summary_lines: List[str] = []
     failed_contexts: List[str] = []
 
+    artifact_container = _blob_container() if MIGRATION_AUTO_ADD else None
+    if MIGRATION_AUTO_ADD and artifact_container is None:
+        logger.warning(
+            "[EF] MIGRATION_AUTO_ADD enabled but no artifact store configured "
+            "(MIGRATION_ARTIFACT_CONTAINER + storage conn string); auto-add disabled"
+        )
+    hydrate_generated_migrations(logger)
+
     for proj in EF_PROJECTS:
         proj_path = os.path.join(SCRIPTS_DIR, proj["rel_path"].replace("/", os.sep))
         context = proj["context"]
@@ -949,15 +1125,40 @@ def execute_ef_migrations(
         }
 
         if not os.path.isfile(proj_path):
+            # A registered project missing from the baked image is a broken
+            # deployment, not a skip - fail the aggregate so the job cannot
+            # report a vacuous success.
             msg = f"Project file not found: {proj_path}"
-            logger.warning(f"[EF] SKIP {context}: {msg}")
+            logger.error(f"[EF] FAIL {context}: {msg}")
             proj_result["error"] = msg
             aggregate["Projects"].append(proj_result)
-            summary_lines.append(f"  SKIP  {context}: file not found")
+            summary_lines.append(f"  FAIL  {context}: project file not found")
+            failed_contexts.append(context)
+            aggregate["Success"] = False
             continue
 
         logger.info(f"[EF] Applying migrations: {context} ({proj_path})")
         try:
+            # obj/ is excluded from the image (no project.assets.json), and
+            # 'dotnet ef' does not restore implicitly - restore first or every
+            # project fails with NETSDK1004.
+            restore = subprocess.run(
+                ["dotnet", "restore", proj_path, "--nologo"],
+                capture_output=True, text=True, timeout=900, env=env,
+            )
+            if restore.returncode != 0:
+                routput = ((restore.stdout or "") + (restore.stderr or "")).strip()
+                proj_result["error"] = f"dotnet restore failed (exit {restore.returncode})"
+                proj_result["output"] = routput[-3000:] if routput else ""
+                logger.error(
+                    f"[EF] FAIL {context} (restore exit {restore.returncode}): {routput[-500:]}"
+                )
+                summary_lines.append(f"  FAIL  {context}: dotnet restore exit {restore.returncode}")
+                failed_contexts.append(context)
+                aggregate["Success"] = False
+                aggregate["Projects"].append(proj_result)
+                continue
+
             cmd = [
                 "dotnet",
                 "ef",
@@ -978,6 +1179,71 @@ def execute_ef_migrations(
             output = ((proc.stdout or "") + (proc.stderr or "")).strip()
             proj_result["output"] = output[-3000:] if output else ""
             proj_result["Success"] = proc.returncode == 0
+
+            # PendingModelChangesWarning: the model drifted from the snapshot.
+            # Scaffold a migration, retry update once, then persist the
+            # generated files to blob so the next run hydrates them.
+            if (
+                proc.returncode != 0
+                and artifact_container is not None
+                and _has_pending_model_changes(output)
+            ):
+                mig_name = (
+                    f"AutoModelSync_{datetime.now(timezone.utc):%Y%m%d%H%M%S}"
+                )
+                out_dir = _find_migrations_output_dir(proj_path)
+                logger.warning(
+                    "[EF] %s has pending model changes; scaffolding %s in %s",
+                    context, mig_name, out_dir,
+                )
+                add_cmd = [
+                    "dotnet", "ef", "migrations", "add", mig_name,
+                    "--project", proj_path,
+                    "--startup-project", proj_path,
+                    "--context", context,
+                    "--output-dir", out_dir,
+                ]
+                add_proc = subprocess.run(
+                    add_cmd, capture_output=True, text=True, timeout=1200, env=env
+                )
+                add_output = ((add_proc.stdout or "") + (add_proc.stderr or "")).strip()
+                if add_proc.returncode != 0:
+                    proj_result["output"] += (
+                        f"\n--- migrations add failed (exit {add_proc.returncode}) ---\n"
+                        + add_output[-2000:]
+                    )
+                    logger.error(
+                        "[EF] FAIL %s (migrations add exit %s): %s",
+                        context, add_proc.returncode, add_output[-400:],
+                    )
+                else:
+                    retry = subprocess.run(
+                        cmd, capture_output=True, text=True, timeout=1200, env=env
+                    )
+                    retry_output = ((retry.stdout or "") + (retry.stderr or "")).strip()
+                    proj_result["output"] += (
+                        f"\n--- auto migration {mig_name} applied, retry update ---\n"
+                        + retry_output[-2000:]
+                    )
+                    if retry.returncode == 0:
+                        uploaded = upload_project_migrations(
+                            artifact_container, proj, proj_path
+                        )
+                        proj_result["Success"] = True
+                        logger.info(
+                            "[EF] OK  %s (auto-added %s, uploaded %d artifact file(s))",
+                            context, mig_name, uploaded,
+                        )
+                        summary_lines.append(
+                            f"  OK    {context} (auto-migration {mig_name}, {uploaded} files persisted)"
+                        )
+                        aggregate["Projects"].append(proj_result)
+                        continue
+                    logger.error(
+                        "[EF] FAIL %s (update retry exit %s after auto-add): %s",
+                        context, retry.returncode, retry_output[-400:],
+                    )
+
             if proc.returncode == 0:
                 logger.info(f"[EF] OK  {context}")
                 summary_lines.append(f"  OK    {context}")
@@ -1176,14 +1442,17 @@ def main():
     logger.info(f"Found {total_scripts} migration scripts")
 
     if total_scripts == 0:
-        logger.warning("No migration scripts found")
+        # Zero scripts means the baked repository is missing or the source
+        # lists are stale - that is a failed run, not a successful no-op.
+        logger.error(f"No migration scripts found in {SCRIPTS_DIR}")
         teams.send_notification(
             "Migration Runner - No Scripts Found",
             f"No migration scripts found in {SCRIPTS_DIR}",
-            "warning",
+            "error",
         )
         monitoring.is_alive = False
-        return
+        message_bus.close()
+        sys.exit(1)
 
     message_bus.publish_migration_event(
         "batch_started",

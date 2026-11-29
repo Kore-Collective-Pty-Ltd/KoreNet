@@ -14,6 +14,19 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# --- scale-control gate (owner directive) ---------------------------------
+# Any scale-down (Replicas < 1) must cite an authenticated human instruction
+# artifact: config/scale-control/instructions/<KORENET_SCALE_INSTRUCTION_ID>.json.
+if ($Replicas -lt 1) {
+    if (-not $env:KORENET_SCALE_INSTRUCTION_ID) {
+        throw "KORENET_SCALE_INSTRUCTION_ID is required — scale-down needs an authenticated human instruction"
+    }
+    $gate = Join-Path $PSScriptRoot "..\..\Scripts\scale_instruction_gate.py"
+    python $gate $env:KORENET_SCALE_INSTRUCTION_ID | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "scale-control instruction rejected or expired" }
+}
+# --------------------------------------------------------------------------
+
 function Test-DeploymentReady {
     param([string]$Name, [string]$Namespace)
     $ready = kubectl get deploy $Name -n $Namespace -o jsonpath='{.status.readyReplicas}' 2>$null

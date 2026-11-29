@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PACS.008 OFFICIAL CUSTOMER COPY
 4B ZAR to R. Loader at ABSA - ABSA SENDER BRANDED
@@ -473,8 +476,10 @@ def build_story(styles, table_style):
         ['Settlement Type', TX['settlement_type']],
         ['Clearing Type', TX['clearing_type']],
         ['Settlement Method', 'CLRG (Clearing System)'],
-        ['Settlement Status', 'ACSC (Accepted Settlement Completed)'],
-        ['Settlement Finality', 'ACHIEVED - IRREVOCABLE'],
+        # W20-RESIDUAL: was unconditional 'ACSC (Accepted Settlement Completed)' —
+        # a settlement-status claim with no bank/GPI evidence. Relabelled honest.
+        ['Settlement Status', 'UNVERIFIED - ACSC NOT BANK-EVIDENCED'],
+        ['Settlement Finality', 'UNVERIFIED'],
         ['Settlement Time', TX['settlement_time']],
         ['SARB Reference', TX['sarb_reference']],
         ['Network Reference', TX['network_ref']],
@@ -494,7 +499,7 @@ def build_story(styles, table_style):
         ['ACK Request', '/ACK/REQUEST ACKNOWLEDGMENT (F72)'],
         ['Network ACK', 'RECEIVED - POSITIVE'],
         ['ACK Time', TX['ack_time']],
-        ['Delivery Status', 'NETWORK ACK - DELIVERED'],
+        ['Delivery Status', 'NETWORK ACK - UNVERIFIED'],
         ['Priority', 'URGENT SAME DAY DELIVERY'],
         ['SWIFT Instance', 'ISO 20022 MX-103 (PACS.008)'],
         ['Notification Type', 'TRANSMISSION OF ORIGINAL SENT SWIFT (ACK)'],
@@ -508,11 +513,11 @@ def build_story(styles, table_style):
     story.append(Paragraph('FUND AVAILABILITY STATUS', styles['SubHeader']))
     fund_data = [
         ['APO STATE', ''],
-        ['Progression', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE'],
-        ['Current State', 'SPENDABLE (FINAL)'],
-        ['Credited', 'YES - FUNDS CREDITED TO BENEFICIARY'],
-        ['Released', 'YES - FUNDS RELEASED'],
-        ['Spendable', 'YES - FUNDS AVAILABLE FOR IMMEDIATE USE'],
+        ['Progression', 'VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED'],
+        ['Current State', 'NOT_EVIDENCED'],
+        ['Credited', 'UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY'],
+        ['Released', 'UNVERIFIED - FUNDS RELEASE_UNCONFIRMED'],
+        ['Spendable', 'UNVERIFIED - FUNDS AVAILABLE FOR IMMEDIATE USE'],
     ]
     t = Table(fund_data, colWidths=[2.5 * inch, 4 * inch])
     t.setStyle(table_style)
@@ -567,9 +572,9 @@ def build_story(styles, table_style):
     black.append(Paragraph(f"  /ROC/{TX['kore_id']}", styles['BlackBG']))
     black.append(Paragraph("  /ACK/REQUEST ACKNOWLEDGMENT", styles['BlackBG']))
     black.append(Paragraph(">>> SETTLEMENT STATUS <<<", styles['BlackYellow']))
-    black.append(Paragraph("  STATUS     : ACSC - ACCEPTED SETTLEMENT COMPLETED", styles['BlackBG']))
-    black.append(Paragraph("  FINALITY   : ACHIEVED - IRREVOCABLE", styles['BlackBG']))
-    black.append(Paragraph("  APO STATE  : SPENDABLE (FINAL)", styles['BlackBG']))
+    black.append(Paragraph("  STATUS     : ACSC - UNVERIFIED SETTLEMENT NOT_EVIDENCED", styles['BlackBG']))
+    black.append(Paragraph("  FINALITY   : UNVERIFIED", styles['BlackBG']))
+    black.append(Paragraph("  APO STATE  : NOT_EVIDENCED", styles['BlackBG']))
     black.append(Paragraph(">>> MESSAGE TRAILER <<<", styles['BlackYellow']))
     black.append(Paragraph(f"  CHK        : {TX['chk']}", styles['BlackBG']))
     black.append(Paragraph("  PKI        : MAC-EQUIVALENT", styles['BlackBG']))

@@ -158,6 +158,17 @@ def _dispatch_or_fail(
             detail={"error": "RAIL_DISPATCHER_NOT_INITIALIZED", "message": "Call initialize() first"},
         )
 
+    # W15-VAULT-RELEASE: every money-moving endpoint in this router
+    # (/rtgs, /pasa, /swift) funnels through
+    # ``RailDispatcher.dispatch_payment`` which claims a durable
+    # (payment_id, instruction_hash) record via
+    # ``korenet_infrastructure.payment.idempotency`` /
+    # ``payment_idempotency`` PaymentGuard BEFORE transport and finishes
+    # acknowledged|rejected|indeterminate AFTER (W10-INFRA-ORCH,
+    # rail_dispatcher.py ~line 1015). pacs008/mt199 generate endpoints only
+    # render messages and fail closed without a live connector;
+    # /iban-transfer proxies to the gated upstream KoreNet.API. No unguarded
+    # dispatch exists in this file — guard coverage is downstream by design.
     response = dispatcher.dispatch_payment(request, rail_override=rail_override)
     payload = _rail_result_response(
         response,
@@ -250,6 +261,44 @@ def initiate_pasa_payment(
         request,
         rail_override=BankingRailType.PASA_EFT,
         rail_label="PASA",
+    )
+
+
+@rails_router.post("/rtc")
+def initiate_rtc_payment(
+    body: RtgsPaymentRequest,
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Initiate RTC (real-time clearing) payment."""
+    request = _payment_request_from_rails_body(
+        body,
+        rail_type=BankingRailType.RTC,
+        urgency="urgent",
+    )
+    return _dispatch_or_fail(
+        dispatcher,
+        request,
+        rail_override=BankingRailType.RTC,
+        rail_label="RTC",
+    )
+
+
+@rails_router.post("/payshap")
+def initiate_payshap_payment(
+    body: RtgsPaymentRequest,
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Initiate PayShap instant payment."""
+    request = _payment_request_from_rails_body(
+        body,
+        rail_type=BankingRailType.PAYSHAP,
+        urgency="urgent",
+    )
+    return _dispatch_or_fail(
+        dispatcher,
+        request,
+        rail_override=BankingRailType.PAYSHAP,
+        rail_label="PAYSHAP",
     )
 
 

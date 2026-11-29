@@ -21,7 +21,7 @@ from uuid import uuid4
 
 from .config import Settings
 from .events import emit_error, emit_event
-from .idempotency import DedupCache
+from .idempotency import build_dedup_cache
 from .models import RequestType
 from .service import handle_request
 from .sources import Sources
@@ -37,7 +37,9 @@ class ConfirmationRequestConsumer:
         self._settings = settings
         self._task: Optional[asyncio.Task] = None
         self._stop = asyncio.Event()
-        self._dedup = DedupCache(settings.dedup_cache_size)
+        # Durable by default (JsonlDedupCache on payment_truth.JsonlDedupeStore);
+        # falls back to bounded in-memory DedupCache when PCR_DEDUP_STORE=memory.
+        self._dedup = build_dedup_cache(settings)
 
     @property
     def enabled(self) -> bool:
@@ -202,9 +204,13 @@ class ConfirmationRequestConsumer:
                 payload=outcome.to_dict(),
                 topic=self._settings.response_topic,
             )
-            await receiver.complete_message(msg)
+            # Record dedup BEFORE completing: a crash between complete and
+            # dedup-add would redeliver an already-resolved request and emit
+            # a duplicate BankConfirmationRequestResolved. Adding first means
+            # a crash before complete is healed by the dedup-skip path above.
             if self._settings.dedup_enabled and dedup_key:
                 self._dedup.add(dedup_key)
+            await receiver.complete_message(msg)
         except Exception as exc:  # transient — allow redelivery
             emit_error(
                 self._settings,

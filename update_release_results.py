@@ -17,7 +17,7 @@ def update_release_results():
     results["release"]["timestamp"] = datetime.datetime.now(timezone.utc).isoformat() + "Z"
 
     results["priority_vault"]["holdBalance"] = 0.0
-    results["priority_vault"]["status"] = "RELEASED"
+    results["priority_vault"]["status"] = "RELEASE_UNCONFIRMED"
 
     results["ledger_sync"] = {
         "status": "SUCCESS",

@@ -1,4 +1,5 @@
 ﻿using System;
+using Fabric.Data.Data;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -30,14 +31,14 @@ namespace PaymentFinality.Module.Services.External
     public class CustomerPortalService : ICustomerPortalService, IDisposable
     {
         private readonly ILogger<CustomerPortalService> _logger;
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly string _portalEndpoint;
         private readonly GrpcChannel? _grpcChannel;
         private readonly HttpClient? _httpClient;
 
         public CustomerPortalService(
             ILogger<CustomerPortalService> logger,
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             string portalEndpoint = "https://portal-api.korenet.cloud:443")
         {
             _logger = logger;

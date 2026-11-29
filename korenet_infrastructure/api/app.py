@@ -2628,6 +2628,11 @@ def create_app(
     # surfaces live outside create_app and resolve these via app.state).
     app.state.rail_dispatcher = rail_dispatcher
     app.state.payment_interceptor = interceptor
+    try:
+        from unified_settlement.korenet_wiring import set_rail_dispatcher
+        set_rail_dispatcher(rail_dispatcher)
+    except Exception as _rd_exc:  # noqa: BLE001 - settlement rail stays inert
+        logger.warning("rail dispatcher injection into unified settlement failed: %s", _rd_exc)
 
     # ── Sovereign Engines Router ─────────────────────────────────
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
@@ -2665,6 +2670,7 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.kcm1_go_live_router import kcm1_go_live_router
+    from korenet_infrastructure.api.release777_router import release777_router
     from korenet_infrastructure.api.unified_production_router import (
         unified_production_router,
     )
@@ -2682,6 +2688,7 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(kcm1_go_live_router)
+    app.include_router(release777_router)
     from korenet_infrastructure.api.m365_approvals_router import (
         m365_approvals_router,
     )
@@ -2691,6 +2698,15 @@ def create_app(
     app.include_router(unified_production_router)
     # Settlement roots (ZAR EFT/RTGS, USD ACH/FEDWIRE) - fail-closed engine.
     app.include_router(settlement_roots_router)
+    # Unified ISO20022/DLT settlement fix (ISO20022-DLT-UNIFIED-SETTLEMENT-001).
+    # Evaluation endpoints open to all payment services; submit is restricted
+    # to live-fire activated actors (BENJII_PRIME / KORENET_PRIME /
+    # HARDKORE_TEAM) inside the router and engine.
+    from korenet_infrastructure.api.unified_settlement_router import (
+        unified_settlement_router,
+    )
+
+    app.include_router(unified_settlement_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2739,6 +2755,12 @@ def create_app(
     from bank_dashboard_endpoints import router as bank_dashboard_router
 
     app.include_router(bank_dashboard_router)
+
+    # Bank Root RACI — governance enforcement surface (read/evaluate only,
+    # fail-closed). Lives in api/fastapi; same sys.path dir as bank dashboard.
+    from bank_root_raci_endpoints import router as bank_root_raci_router
+
+    app.include_router(bank_root_raci_router)
 
     # OmegaFinal internal read — bounded named-query mirror read for the
     # Stage-A daily verdict + vault demote runbook (allowlist, SELECT-only).
@@ -75645,9 +75667,10 @@ def _build_investec_payment_screen_data(screen_type: str) -> Dict[str, Any]:
                 "beneficiaryCountry": "ZA",
                 "paymentType": "MT103 — Single Customer Credit Transfer",
                 "settlementType": "RTGS T+0",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
+                "simulated": True,
                 "initiatedAt": now,
-                "settledAt": now,
+                "settledAt": None,  # W15: settlement not evidenced
                 "railPaymentId": f"SWIFT-GPI-{cfg['uetr'][:8].upper()}",
                 "riskClassification": "domestic",
                 "complianceStatus": "CLEARED",
@@ -75750,9 +75773,10 @@ def _build_cov202_screen_data(screen_theme: str) -> Dict[str, Any]:
                 "transmissionMode": "SWIFT_ALLIANCE_ACCESS",
                 "transmissionStatus": "TRANSMITTED",
                 "settlementType": "RTGS T+0",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
+                "simulated": True,
                 "initiatedAt": now,
-                "settledAt": now,
+                "settledAt": None,  # W15: settlement not evidenced
                 "deepRootTrace": [e.to_dict() for e in trace],
                 "auditTrail": [e.to_dict() for e in audit],
                 "paypack": pp.to_dict(),
@@ -75775,57 +75799,57 @@ def _build_cov202_screen_data(screen_theme: str) -> Dict[str, Any]:
     }
 
 
-@app.get("/api/v1/investec/payments/bluescreen", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/bluescreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payments_bluescreen():
     """Investec payment bluescreen — sovereign operations view."""
     return _build_investec_payment_screen_data("bluescreen")
 
 
-@app.get("/api/v1/investec/payments/whitescreen", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/whitescreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payments_whitescreen():
     """Investec payment whitescreen — compliance documentation view."""
     return _build_investec_payment_screen_data("whitescreen")
 
 
-@app.get("/api/v1/investec/payments/yellowscreen", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/yellowscreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payments_yellowscreen():
     """Investec payment yellowscreen — sovereign treasury view."""
     return _build_investec_payment_screen_data("yellowscreen")
 
 
-@app.get("/api/v1/investec/payments/blackscreen", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/blackscreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payments_blackscreen():
     """Investec payment blackscreen — terminal operations view."""
     return _build_investec_payment_screen_data("blackscreen")
 
 
-@app.get("/api/v1/investec/cov202/bluescreen", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/bluescreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_bluescreen():
     """Investec COV 202 bluescreen — sovereign operations view."""
     return _build_cov202_screen_data("blue")
 
 
-@app.get("/api/v1/investec/cov202/whitescreen", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/whitescreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_whitescreen():
     """Investec COV 202 whitescreen — compliance documentation view."""
     return _build_cov202_screen_data("white")
 
 
-@app.get("/api/v1/investec/cov202/yellowscreen", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/yellowscreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_yellowscreen():
     """Investec COV 202 yellowscreen — sovereign treasury view."""
     return _build_cov202_screen_data("yellow")
 
 
-@app.get("/api/v1/investec/cov202/blackscreen", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/blackscreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_blackscreen():
     """Investec COV 202 blackscreen — terminal operations view."""
     return _build_cov202_screen_data("black")
 
 
-@app.get("/api/v1/investec/payments/{payment_id}/zip", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/{payment_id}/zip", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payment_zip(payment_id: str):
-    """Download bank-issued TXT documents as ZIP for an Investec payment."""
+    """Download SIMULATED demo TXT documents as ZIP for an Investec payment (not bank-issued)."""
     payment_configs = {
         "INV-PAY-29B-001": {
             "kore_id": "KORE-INV-29B-001",
@@ -75863,14 +75887,14 @@ async def investec_payment_zip(payment_id: str):
         iter([zip_bytes]),
         media_type="application/zip",
         headers={
-            "Content-Disposition": f"attachment; filename={payment_id}_bank_issued_documents.zip"
+            "Content-Disposition": f"attachment; filename={payment_id}_SIMULATED_demo_documents.zip"
         },
     )
 
 
-@app.get("/api/v1/investec/cov202/{payment_id}/zip", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/{payment_id}/zip", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_zip(payment_id: str):
-    """Download bank-issued TXT documents as ZIP for a COV 202 cover payment."""
+    """Download SIMULATED demo TXT documents as ZIP for a COV 202 cover payment (not bank-issued)."""
     payment_configs = {
         "COV202-29B-001": {
             "kore_id": "KORE-COV202-29B-001",
@@ -75910,7 +75934,7 @@ async def investec_cov202_zip(payment_id: str):
         iter([zip_bytes]),
         media_type="application/zip",
         headers={
-            "Content-Disposition": f"attachment; filename={payment_id}_bank_issued_documents.zip"
+            "Content-Disposition": f"attachment; filename={payment_id}_SIMULATED_demo_documents.zip"
         },
     )
 
@@ -75966,7 +75990,7 @@ _ALL_PAYMENT_IDS = {
 }
 
 
-@app.get("/api/v1/investec/paypack/{payment_id}/pdf", tags=["Investec PayPack"])
+@app.get("/api/v1/investec/paypack/{payment_id}/pdf", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec PayPack"])
 async def investec_paypack_pdf(payment_id: str):
     """Generate PayPack v7.7.7 PDF with all screens, deep root traces, and audit trails embedded."""
     cfg = _ALL_PAYMENT_IDS.get(payment_id)
@@ -76020,7 +76044,8 @@ async def investec_paypack_pdf(payment_id: str):
             "settlement_id": f"SETT-{payment_id}",
             "proof_hash": _lick_hash(f"{payment_id}:settlement:proof"),
             "settled_at": now,
-            "status": "SETTLED",
+            "status": "SIMULATED_SETTLED",
+            "simulated": True,
         },
         compliance={
             "compliance_id": f"COMP-{payment_id}",

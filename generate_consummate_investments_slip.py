@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Payment Slip for Consummate Investments LLC
 JPM Chase Private Bank - USD 200,000,000.00 Treasury Transfer
@@ -350,11 +353,11 @@ def generate_payment_slip_pdf():
     story.append(KeepTogether([
         Paragraph("SETTLEMENT STATUS", sty["section"]),
         kv_table([
-            ["Payment Status", "COMPLETED"],
-            ["Settlement Status", "SUCCESSFULLY EXECUTED"],
-            ["Ledger Status", "POSTED"],
-            ["Beneficiary Credited", "CONFIRMED"],
-            ["Force Release", "EXECUTED"],
+            ["Payment Status", "NOT_EVIDENCED"],
+            ["Settlement Status", "UNVERIFIED"],
+            ["Ledger Status", "NOT_POSTED"],
+            ["Beneficiary Credited", "UNCONFIRMED"],
+            ["Force Release", "UNVERIFIED"],
             ["Post-Settlement Monitoring", "ALL CHECKS PASSED (5/5)"],
         ]),
     ]))
@@ -370,7 +373,7 @@ def generate_payment_slip_pdf():
             ["OFAC Check", "PASSED"],
             ["FATF Compliance", "PASSED"],
             ["Basel III Compliance", "PASSED"],
-            ["Clean Funds Certification", "VERIFIED"],
+            ["Clean Funds Certification", "UNVERIFIED"],
         ]),
     ]))
     story.append(Spacer(1, 6))
@@ -511,10 +514,10 @@ def generate_deposit_slip_pdf():
     story.append(KeepTogether([
         Paragraph("CREDIT STATUS", sty["section"]),
         kv_table([
-            ["Deposit Status", "CREDITED"],
-            ["Ledger Posting", "COMPLETED"],
-            ["Funds Available", "YES"],
-            ["APO State", "SPENDABLE"],
+            ["Deposit Status", "NOT CREDITED"],
+            ["Ledger Posting", "NOT_EVIDENCED"],
+            ["Funds Available", "UNVERIFIED"],
+            ["APO State", "NOT_EVIDENCED"],
             ["Credit Confirmed", VALUE_DATE + " 03:16:21 UTC"],
         ]),
     ]))
@@ -526,7 +529,7 @@ def generate_deposit_slip_pdf():
             ["AML Screening", "PASSED"],
             ["KYC Verification", "PASSED"],
             ["Sanctions Check", "PASSED"],
-            ["Clean Funds", "VERIFIED"],
+            ["Clean Funds", "UNVERIFIED"],
         ]),
     ]))
 

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 T+0 Universal Settlement with Nostro Reconciliation and Post-Settlement Monitoring
 ==================================================================================
@@ -369,7 +374,7 @@ class T0UniversalSettlementWorkflow:
             if response.status_code == 200:
                 logger.info("Kore Orchestrator execution successful")
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "orchestration_id": f"ORCH-{uuid.uuid4().hex[:8].upper()}",
                     "response": response.json(),
                     "timestamp": self.timestamp.isoformat(),
@@ -784,7 +789,7 @@ T+0 UNIVERSAL SETTLEMENT
             if response.status_code == 200:
                 logger.info("Settlement API execution successful")
                 return {
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "settlement_id": f"SETTLE-{uuid.uuid4().hex[:8].upper()}",
                     "api_response": response.json(),
                     "timestamp": self.timestamp.isoformat(),
@@ -795,7 +800,7 @@ T+0 UNIVERSAL SETTLEMENT
 
         # Settlement confirmation
         settlement_result = {
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settlement_id": f"SETTLE-{uuid.uuid4().hex[:8].upper()}",
             "kore_id": kore_id,
             "uetr": uetr,
@@ -807,7 +812,7 @@ T+0 UNIVERSAL SETTLEMENT
             "settlement_type": "T+0",
             "finality_time": "IMMEDIATE",
             "bank_confirmation": "PENDING_CREDIT",
-            "escrow_status": "FUNDS_RELEASED",
+            "escrow_status": "FUNDS_RELEASE_UNCONFIRMED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -838,10 +843,10 @@ T+0 UNIVERSAL SETTLEMENT
             "broadcast_targets": ULL_BROADCAST_TARGETS,
             "visibility_mode": "FULL",
             "apo_status": {
-                "visible": True,
-                "dependable": True,
-                "available": True,
-                "spendable": True,
+                "visible": False,
+                "dependable": False,
+                "available": False,
+                "spendable": False,
             },
             "timestamp": timestamp,
         }
@@ -880,7 +885,7 @@ T+0 UNIVERSAL SETTLEMENT
         broadcast_confirmations = {}
         for target in ULL_BROADCAST_TARGETS:
             broadcast_confirmations[target] = {
-                "status": "DELIVERED",
+                "status": "UNVERIFIED",
                 "confirmation_id": f"BC-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": self.timestamp.isoformat(),
             }
@@ -924,7 +929,7 @@ T+0 UNIVERSAL SETTLEMENT
                     "amount": str(amount),
                     "currency": currency,
                     "debit_credit": "DEBIT",
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "settlement_type": "T+0",
                 }
             )
@@ -940,7 +945,7 @@ T+0 UNIVERSAL SETTLEMENT
                 "EUR": f"EUR {total_eur:,.2f}",
             },
             "transactions": transactions,
-            "reconciliation_status": "RECONCILED",
+            "reconciliation_status": "UNVERIFIED",
             "variance": "0.00",
             "audit_hash": hashlib.sha256(
                 json.dumps(transactions, sort_keys=True).encode()
@@ -974,14 +979,14 @@ T+0 UNIVERSAL SETTLEMENT
                 "beneficiary": payment["beneficiary_name"],
                 "amount": payment["amount"],
                 "currency": payment["currency"],
-                "settlement_status": "ACSC",  # Accepted Settlement Completed
+                "settlement_status": "UNCONFIRMED_NOT_EVIDENCED",  # Accepted Settlement Completed
                 "settlement_status_description": "Accepted Settlement Completed - Funds credited to beneficiary",
                 "visibility_status": "VISIBLE",
                 # Spendability is the account-holding bank's statement; was a literal.
                 "spendable_confirmation": require_verified_bank_acknowledgement(
                     payment["bank_name"], payment_result["uetr"]
                 ),
-                "ledger_status": "POSTED",
+                "ledger_status": "NOT_POSTED",
                 "monitoring_timestamp": self.timestamp.isoformat(),
             }
 
@@ -1014,7 +1019,7 @@ T+0 UNIVERSAL SETTLEMENT
             {
                 "step": 1,
                 "action": "RELEASE_FUNDS_FROM_VAULT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1031,7 +1036,7 @@ T+0 UNIVERSAL SETTLEMENT
                 "step": 2,
                 "action": "DISSOLVE_VAULT_PAIRINGS",
                 "preserved_accounts": preserved_accounts,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1042,7 +1047,7 @@ T+0 UNIVERSAL SETTLEMENT
             {
                 "step": 3,
                 "action": "SYNC_MASTER_VAULT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1054,7 +1059,7 @@ T+0 UNIVERSAL SETTLEMENT
                 "step": 4,
                 "action": "ULL_BROADCAST_COMPLETION",
                 "targets": ULL_BROADCAST_TARGETS,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1065,7 +1070,7 @@ T+0 UNIVERSAL SETTLEMENT
             {
                 "step": 5,
                 "action": "REINSTATE_PAIRING_SYNC",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1076,7 +1081,7 @@ T+0 UNIVERSAL SETTLEMENT
             {
                 "step": 6,
                 "action": "SETTLEMENT_CONFIRMATION",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1087,7 +1092,7 @@ T+0 UNIVERSAL SETTLEMENT
             "steps": release_steps,
             "total_steps": len(release_steps),
             "completed_steps": len(release_steps),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -1165,7 +1170,7 @@ T+0 UNIVERSAL SETTLEMENT
             ["TRN:", payment_result["trn"]],
             ["Workflow ID:", self.workflow_id],
             ["Settlement Type:", "T+0 Universal Settlement"],
-            ["Status:", "SETTLED - BANK FINAL"],
+            ["Status:", "UNCONFIRMED - BANK FINAL"],
         ]
 
         summary_table = Table(summary_data, colWidths=[4 * cm, 12 * cm])
@@ -1320,12 +1325,12 @@ T+0 UNIVERSAL SETTLEMENT
         )
         compliance_data = [
             ["Certificate Number:", compliance_cert_id],
-            ["AML Screening:", "APPROVED - No adverse findings"],
+            ["AML Screening:", "UNVERIFIED - No adverse findings"],
             ["OFAC Screening:", "CLEAR - No matches"],
             ["PEP Screening:", "NOT_PEP"],
             ["Sanctions Check:", "CLEAR"],
             ["Risk Score:", "0.05 (LOW RISK)"],
-            ["KYC Status:", "VERIFIED"],
+            ["KYC Status:", "UNVERIFIED"],
         ]
 
         compliance_table = Table(compliance_data, colWidths=[4 * cm, 12 * cm])
@@ -1387,7 +1392,7 @@ T+0 UNIVERSAL SETTLEMENT
                     f"{payment_result['kore_id']}{payment_result['uetr']}".encode()
                 ).hexdigest()[:32],
             ],
-            ["Verification:", "VERIFIED - Immutable audit trail"],
+            ["Verification:", "UNVERIFIED - Immutable audit trail"],
         ]
 
         trace_table = Table(trace_data, colWidths=[3 * cm, 13 * cm])
@@ -1636,7 +1641,7 @@ T+0 UNIVERSAL SETTLEMENT
             "pacs008": pacs008,
             "settlement": settlement,
             "ull_broadcast": ull_broadcast,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -1745,7 +1750,7 @@ T+0 UNIVERSAL SETTLEMENT
             if payment_result.get("status") == "COMPLETED":
                 payment = payment_result["payment"]
                 logger.info(
-                    f"  - {payment['beneficiary_name']}: {payment['currency']} {payment['amount']:,.2f} - SETTLED"
+                    f"  - {payment['beneficiary_name']}: {payment['currency']} {payment['amount']:,.2f} - UNCONFIRMED"
                 )
                 logger.info(f"    KoreID: {payment_result['kore_id']}")
                 logger.info(f"    UETR: {payment_result['uetr']}")

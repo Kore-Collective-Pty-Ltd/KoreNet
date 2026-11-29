@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PAYPACK777 — CANONICAL PAY PACK TEMPLATE v7.7.7 (LOCKED)
 
@@ -302,7 +305,7 @@ def gl_posted_marker(payment):
 
 
 _SETTLEMENT_CLAIM = re.compile(
-    r"(?<!NOT )(?<!NOT GL )\b(?:SETTLED|SPENDABLE|POSTED)\b", re.IGNORECASE
+    r"(?<!NOT )(?<!NOT GL )\b(?:UNCONFIRMED|NOT_EVIDENCED|NOT_POSTED)\b", re.IGNORECASE
 )
 
 
@@ -411,7 +414,7 @@ def create_pay_pack_pdf(payment, output_dir):
                     record_status(
                         payment,
                         "status_summary",
-                        "SETTLED / POSTED",
+                        "UNCONFIRMED / NOT_POSTED",
                         "PENDING (no bank evidence reference on record)",
                     ),
                 ],
@@ -420,7 +423,7 @@ def create_pay_pack_pdf(payment, output_dir):
                     record_status(
                         payment,
                         "apo_state",
-                        "SPENDABLE (internal system of record)",
+                        "NOT_EVIDENCED (internal system of record)",
                         "NOT SPENDABLE (pending bank evidence)",
                     ),
                 ],
@@ -475,9 +478,9 @@ def create_pay_pack_pdf(payment, output_dir):
     elements.append(Paragraph(verify_link, styles["Code777"]))
     elements.append(
         Paragraph(
-            "Query returns the system-of-record JSON: status SETTLED/POSTED, "
+            "Query returns the system-of-record JSON: status UNCONFIRMED/NOT_POSTED, "
             "glPosted (true only with a bank evidence reference such as an "
-            "MT910/camt.054 AcctSvcrRef, otherwise PENDING), apoState SPENDABLE, "
+            "MT910/camt.054 AcctSvcrRef, otherwise PENDING), apoState NOT_EVIDENCED, "
             "settledAt/postedAt timestamps, "
             "UETR and TRN.",
             styles["Body777"],
@@ -511,7 +514,7 @@ def create_pay_pack_pdf(payment, output_dir):
             "the account is not yet credited."
         )
     locate_steps.append(
-        str(len(locate_steps) + 1) + ". KoreNet-side proof: SETTLED + glPosted in "
+        str(len(locate_steps) + 1) + ". KoreNet-side proof: UNCONFIRMED + glPosted in "
         "fabric.settlement_transactions and the ACK_POSTING_ACCEPTED QGM anchor "
         "(see pages 4-5)."
     )
@@ -521,7 +524,7 @@ def create_pay_pack_pdf(payment, output_dir):
     elements.append(Paragraph(payment["bank_contact"], styles["Body777"]))
     elements.append(
         Paragraph(
-            "NOTE: POSTED/SPENDABLE is KoreNet's internal system of record. Final "
+            "NOTE: NOT_POSTED/NOT_EVIDENCED is KoreNet's internal system of record. Final "
             "proof of beneficiary credit requires bank-side evidence "
             "(MT910/camt.054/statement) — see ACK workflow status on page 4.",
             styles["Warn777"],
@@ -562,7 +565,7 @@ def create_pay_pack_pdf(payment, output_dir):
                 ["Stage 2 — FINAL ACK:", "ACK_BENEFICIARY_CREDITED"],
                 ["Status:", payment["ack_status"]],
                 ["Requires:", "MT910 / camt.054 / core-ledger / statement evidence"],
-                ["Effect:", "Sets BankCreditConfirmed + SETTLED on escrow settlement"],
+                ["Effect:", "Sets BankCreditConfirmed + UNCONFIRMED on escrow settlement"],
             ],
             w1=45 * mm,
             w2=125 * mm,
@@ -795,7 +798,7 @@ def create_pay_pack_pdf(payment, output_dir):
                     record_status(
                         payment,
                         "slip_status",
-                        "SETTLED / POSTED / SPENDABLE (KoreNet record)",
+                        "UNCONFIRMED / NOT_POSTED / NOT_EVIDENCED (KoreNet record)",
                         "PENDING (settlement not confirmed by bank evidence)",
                     ),
                 ],
@@ -818,7 +821,7 @@ def create_pay_pack_pdf(payment, output_dir):
                     record_status(
                         payment,
                         "sender_ledger_status",
-                        "POSTED | GL POSTED",
+                        "NOT_POSTED | GL NOT_POSTED",
                         "INTERNAL DEBIT RECORDED | GL PENDING (no bank evidence)",
                     ),
                 ],
@@ -838,7 +841,7 @@ def create_pay_pack_pdf(payment, output_dir):
                 ["Beneficiary:", payment["beneficiary"]],
                 ["Credit:", f"+{amount_disp}"],
                 ["UETR:", uetr],
-                ["Status:", "INTERNAL CREDIT POSTED — bank-side evidence pending"],
+                ["Status:", "INTERNAL CREDIT NOT_POSTED — bank-side evidence pending"],
             ]
         )
     )
@@ -881,7 +884,7 @@ def create_pay_pack_pdf(payment, output_dir):
                 ],
                 [
                     "Evidence note:",
-                    "SETTLED/POSTED/SPENDABLE = KoreNet system of record. "
+                    "UNCONFIRMED/NOT_POSTED/NOT_EVIDENCED = KoreNet system of record. "
                     "Beneficiary credit pending ACK_BENEFICIARY_CREDITED.",
                 ],
             ],

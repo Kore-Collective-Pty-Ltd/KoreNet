@@ -1,13 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: activation
   namespace: default
   labels:
     app: activation
     version: "7.7.7"
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: activation
@@ -111,3 +114,17 @@ spec:
             name: activation
             port:
               number: 8080
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: activation-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: activation
