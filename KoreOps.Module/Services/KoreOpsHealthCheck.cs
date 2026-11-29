@@ -4,7 +4,7 @@ using KoreNet.Common.Persistence;
 
 namespace KoreOps.Module.Services;
 
-public sealed class KoreOpsPostgresHealthCheck(DbDataSource dataSource, ILogger<KoreOpsPostgresHealthCheck> logger) : IHealthCheck
+public sealed class KoreOpsHealthCheck(DbDataSource dataSource, ILogger<KoreOpsHealthCheck> logger) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {

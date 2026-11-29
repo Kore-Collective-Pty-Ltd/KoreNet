@@ -29,10 +29,10 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var sqlConnectionString = KoreOpsPostgres.Resolve(builder.Configuration);
+var sqlConnectionString = KoreOpsStore.Resolve(builder.Configuration);
 KoreOpsEncryptionConfiguration.Validate(builder.Configuration);
 builder.Services.AddSingleton(_ => KoreDb.CreateDataSource(sqlConnectionString));
-builder.Services.AddHealthChecks().AddCheck<KoreOpsPostgresHealthCheck>("azure-sql", tags: new[] { "ready" });
+builder.Services.AddHealthChecks().AddCheck<KoreOpsHealthCheck>("azure-sql", tags: new[] { "ready" });
 builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 

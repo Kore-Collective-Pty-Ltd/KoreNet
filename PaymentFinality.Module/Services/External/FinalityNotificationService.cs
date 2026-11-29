@@ -304,10 +304,5 @@ namespace PaymentFinality.Module.Services.External
             if (_disposed) return;
             DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
-
-        public void Dispose()
-        {
-            DisposeAsync().AsTask().GetAwaiter().GetResult();
-        }
     }
 }
