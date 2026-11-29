@@ -22,14 +22,25 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Mapping, Optional
 
-from iso20022 import validate_iban, validate_bic, generate_uetr
 from money import Money, MoneyError
 
+from iso20022 import generate_uetr, validate_bic, validate_iban
+
 __all__ = [
-    "LedgerError", "AccountType", "PaymentState", "DomainEvent",
-    "AccountOpened", "JournalPosted", "AccountFrozen",
-    "PaymentDrafted", "PaymentValidated", "PaymentProposed", "PaymentRejected",
-    "Ledger", "PaymentOrder", "JournalLeg",
+    "LedgerError",
+    "AccountType",
+    "PaymentState",
+    "DomainEvent",
+    "AccountOpened",
+    "JournalPosted",
+    "AccountFrozen",
+    "PaymentDrafted",
+    "PaymentValidated",
+    "PaymentProposed",
+    "PaymentRejected",
+    "Ledger",
+    "PaymentOrder",
+    "JournalLeg",
 ]
 
 
@@ -42,11 +53,11 @@ class LedgerError(Exception):
 
 
 class AccountType(str, enum.Enum):
-    ASSET = "asset"          # debit-normal
+    ASSET = "asset"  # debit-normal
     LIABILITY = "liability"  # credit-normal
-    EQUITY = "equity"        # credit-normal
-    REVENUE = "revenue"      # credit-normal
-    EXPENSE = "expense"      # debit-normal
+    EQUITY = "equity"  # credit-normal
+    REVENUE = "revenue"  # credit-normal
+    EXPENSE = "expense"  # debit-normal
 
     @property
     def debit_normal(self) -> bool:
@@ -56,11 +67,12 @@ class AccountType(str, enum.Enum):
 class PaymentState(str, enum.Enum):
     DRAFT = "draft"
     VALIDATED = "validated"
-    PROPOSED = "proposed"     # awaiting gated execution — terminal in this service
+    PROPOSED = "proposed"  # awaiting gated execution — terminal in this service
     REJECTED = "rejected"
 
 
 # --------------------------------------------------------------------------- events
+
 
 @dataclass(frozen=True)
 class DomainEvent:
@@ -72,17 +84,25 @@ class DomainEvent:
     @property
     def event_type(self) -> str:
         name = type(self).__name__
-        snake = "".join(("_" + c.lower()) if c.isupper() else c for c in name).lstrip("_")
+        snake = "".join(("_" + c.lower()) if c.isupper() else c for c in name).lstrip(
+            "_"
+        )
         return f"korenet.banking.{snake}.v1"
 
     def envelope(self) -> Dict[str, Any]:
-        payload = {k: v for k, v in self.__dict__.items()
-                   if k not in {"aggregate_id", "correlation_id", "event_id", "occurred_at"}}
+        payload = {
+            k: v
+            for k, v in self.__dict__.items()
+            if k not in {"aggregate_id", "correlation_id", "event_id", "occurred_at"}
+        }
         return {
             "$schema": "https://schemas.korenet.cloud/envelope/v1.json",
-            "eventId": self.event_id, "eventType": self.event_type,
-            "aggregateId": self.aggregate_id, "correlationId": self.correlation_id,
-            "occurredAt": self.occurred_at.isoformat(), "source": "korebank-ledger",
+            "eventId": self.event_id,
+            "eventType": self.event_type,
+            "aggregateId": self.aggregate_id,
+            "correlationId": self.correlation_id,
+            "occurredAt": self.occurred_at.isoformat(),
+            "source": "korebank-ledger",
             "payload": _jsonable(payload),
         }
 
@@ -90,12 +110,15 @@ class DomainEvent:
 @dataclass(frozen=True)
 class JournalLeg:
     account_id: str
-    direction: str          # "debit" | "credit"
+    direction: str  # "debit" | "credit"
     amount: Money
 
     def to_dict(self) -> Dict[str, Any]:
-        return {"accountId": self.account_id, "direction": self.direction,
-                "amount": self.amount.to_dict()}
+        return {
+            "accountId": self.account_id,
+            "direction": self.direction,
+            "amount": self.amount.to_dict(),
+        }
 
 
 @dataclass(frozen=True)
@@ -104,7 +127,7 @@ class AccountOpened(DomainEvent):
     account_type: str = AccountType.ASSET.value
     currency: str = "USD"
     holder_kore_id: str = ""
-    overdraft_limit: str = "0"   # Decimal string in account currency
+    overdraft_limit: str = "0"  # Decimal string in account currency
 
 
 @dataclass(frozen=True)
@@ -140,8 +163,8 @@ class PaymentValidated(DomainEvent):
 @dataclass(frozen=True)
 class PaymentProposed(DomainEvent):
     uetr: str = ""
-    runbook_id: str = ""         # the gated runbook that WOULD execute it
-    pacs008: str = ""            # the built (untransmitted) message
+    runbook_id: str = ""  # the gated runbook that WOULD execute it
+    pacs008: str = ""  # the built (untransmitted) message
 
 
 @dataclass(frozen=True)
@@ -151,6 +174,7 @@ class PaymentRejected(DomainEvent):
 
 
 # --------------------------------------------------------------------------- Ledger aggregate
+
 
 @dataclass
 class _Account:
@@ -183,9 +207,16 @@ class Ledger:
 
     # -- commands ----------------------------------------------------------------
 
-    def open_account(self, *, account_id: str, account_type: str, currency: str,
-                     holder_kore_id: str, overdraft_limit: str = "0",
-                     correlation_id: str) -> AccountOpened:
+    def open_account(
+        self,
+        *,
+        account_id: str,
+        account_type: str,
+        currency: str,
+        holder_kore_id: str,
+        overdraft_limit: str = "0",
+        correlation_id: str,
+    ) -> AccountOpened:
         if account_id in self.accounts:
             raise LedgerError(f"account exists: {account_id}")
         try:
@@ -193,15 +224,26 @@ class Ledger:
             Money.of(overdraft_limit, currency)  # validate scale/currency
         except (ValueError, MoneyError) as exc:
             raise LedgerError(str(exc)) from exc
-        evt = AccountOpened(aggregate_id=self.aggregate_id, correlation_id=correlation_id,
-                            account_id=account_id, account_type=account_type,
-                            currency=currency, holder_kore_id=holder_kore_id,
-                            overdraft_limit=overdraft_limit)
+        evt = AccountOpened(
+            aggregate_id=self.aggregate_id,
+            correlation_id=correlation_id,
+            account_id=account_id,
+            account_type=account_type,
+            currency=currency,
+            holder_kore_id=holder_kore_id,
+            overdraft_limit=overdraft_limit,
+        )
         self.apply(evt)
         return evt
 
-    def post_journal(self, *, journal_id: str, legs: List[JournalLeg], narrative: str,
-                     correlation_id: str) -> JournalPosted:
+    def post_journal(
+        self,
+        *,
+        journal_id: str,
+        legs: List[JournalLeg],
+        narrative: str,
+        correlation_id: str,
+    ) -> JournalPosted:
         """Post a balanced double-entry journal atomically (fail-closed)."""
         if not legs or len(legs) < 2:
             raise LedgerError("a journal requires at least two legs")
@@ -228,26 +270,36 @@ class Ledger:
                 raise LedgerError(f"invalid direction: {leg.direction}")
         if debit_total.amount != credit_total.amount:
             raise LedgerError(
-                f"journal does not balance: debits {debit_total} != credits {credit_total}")
+                f"journal does not balance: debits {debit_total} != credits {credit_total}"
+            )
 
         # dry-run balance check for overdraft (fail-closed before emitting event)
         self._check_balances(legs)
 
-        evt = JournalPosted(aggregate_id=self.aggregate_id, correlation_id=correlation_id,
-                            journal_id=journal_id, legs=[l.to_dict() for l in legs],
-                            narrative=narrative)
+        evt = JournalPosted(
+            aggregate_id=self.aggregate_id,
+            correlation_id=correlation_id,
+            journal_id=journal_id,
+            legs=[l.to_dict() for l in legs],
+            narrative=narrative,
+        )
         self.apply(evt)
         return evt
 
-    def freeze_account(self, *, account_id: str, reason: str,
-                       correlation_id: str) -> AccountFrozen:
+    def freeze_account(
+        self, *, account_id: str, reason: str, correlation_id: str
+    ) -> AccountFrozen:
         acct = self.accounts.get(account_id)
         if acct is None:
             raise LedgerError(f"unknown account: {account_id}")
         if acct.frozen:
             raise LedgerError(f"already frozen: {account_id}")
-        evt = AccountFrozen(aggregate_id=self.aggregate_id, correlation_id=correlation_id,
-                            account_id=account_id, reason=reason)
+        evt = AccountFrozen(
+            aggregate_id=self.aggregate_id,
+            correlation_id=correlation_id,
+            account_id=account_id,
+            reason=reason,
+        )
         self.apply(evt)
         return evt
 
@@ -269,7 +321,8 @@ class Ledger:
             if acct.debit_normal_flag and new_bal.amount < -acct.overdraft_limit.amount:
                 raise LedgerError(
                     f"overdraft exceeded on {account_id}: {new_bal} < "
-                    f"-{acct.overdraft_limit}")
+                    f"-{acct.overdraft_limit}"
+                )
 
     # -- event application -------------------------------------------------------
 
@@ -282,10 +335,13 @@ class Ledger:
 
     def _apply_AccountOpened(self, e: AccountOpened) -> None:
         self.accounts[e.account_id] = _Account(
-            account_id=e.account_id, account_type=AccountType(e.account_type),
-            currency=e.currency, holder_kore_id=e.holder_kore_id,
+            account_id=e.account_id,
+            account_type=AccountType(e.account_type),
+            currency=e.currency,
+            holder_kore_id=e.holder_kore_id,
             overdraft_limit=Money.of(e.overdraft_limit, e.currency),
-            balance=Money.zero(e.currency))
+            balance=Money.zero(e.currency),
+        )
 
     def _apply_JournalPosted(self, e: JournalPosted) -> None:
         for leg_d in e.legs:
@@ -306,13 +362,19 @@ class Ledger:
 
     def snapshot(self) -> Dict[str, Any]:
         return {
-            "aggregateId": self.aggregate_id, "version": self.version,
-            "accounts": {aid: {"type": a.account_type.value, "currency": a.currency,
-                               "holderKoreId": a.holder_kore_id,
-                               "balance": a.balance.to_dict(),
-                               "overdraftLimit": a.overdraft_limit.to_dict(),
-                               "frozen": a.frozen}
-                         for aid, a in self.accounts.items()},
+            "aggregateId": self.aggregate_id,
+            "version": self.version,
+            "accounts": {
+                aid: {
+                    "type": a.account_type.value,
+                    "currency": a.currency,
+                    "holderKoreId": a.holder_kore_id,
+                    "balance": a.balance.to_dict(),
+                    "overdraftLimit": a.overdraft_limit.to_dict(),
+                    "frozen": a.frozen,
+                }
+                for aid, a in self.accounts.items()
+            },
             "journalCount": len(self.journals),
         }
 
@@ -326,6 +388,7 @@ _Account.debit_normal_flag = property(_dn)  # type: ignore[attr-defined]
 
 
 # --------------------------------------------------------------------------- PaymentOrder aggregate
+
 
 @dataclass
 class PaymentOrder:
@@ -343,10 +406,19 @@ class PaymentOrder:
     version: int = 0
 
     @classmethod
-    def draft(cls, *, amount: Money, debtor_iban: str, debtor_agent_bic: str,
-              creditor_name: str, creditor_iban: str, creditor_agent_bic: str,
-              remittance_info: str, correlation_id: str,
-              aggregate_id: Optional[str] = None) -> "tuple[PaymentOrder, PaymentDrafted]":
+    def draft(
+        cls,
+        *,
+        amount: Money,
+        debtor_iban: str,
+        debtor_agent_bic: str,
+        creditor_name: str,
+        creditor_iban: str,
+        creditor_agent_bic: str,
+        remittance_info: str,
+        correlation_id: str,
+        aggregate_id: Optional[str] = None,
+    ) -> "tuple[PaymentOrder, PaymentDrafted]":
         if amount.is_negative or amount.is_zero:
             raise LedgerError("payment amount must be positive")
         if not validate_iban(debtor_iban) or not validate_iban(creditor_iban):
@@ -355,11 +427,17 @@ class PaymentOrder:
             raise LedgerError("invalid debtor/creditor BIC")
         agg_id = aggregate_id or str(uuid.uuid4())
         evt = PaymentDrafted(
-            aggregate_id=agg_id, correlation_id=correlation_id, uetr=generate_uetr(),
-            amount=amount.to_dict(), debtor_iban=debtor_iban.upper(),
-            debtor_agent_bic=debtor_agent_bic.upper(), creditor_name=creditor_name,
-            creditor_iban=creditor_iban.upper(), creditor_agent_bic=creditor_agent_bic.upper(),
-            remittance_info=remittance_info)
+            aggregate_id=agg_id,
+            correlation_id=correlation_id,
+            uetr=generate_uetr(),
+            amount=amount.to_dict(),
+            debtor_iban=debtor_iban.upper(),
+            debtor_agent_bic=debtor_agent_bic.upper(),
+            creditor_name=creditor_name,
+            creditor_iban=creditor_iban.upper(),
+            creditor_agent_bic=creditor_agent_bic.upper(),
+            remittance_info=remittance_info,
+        )
         po = cls(aggregate_id=agg_id)
         po.apply(evt)
         return po, evt
@@ -374,26 +452,41 @@ class PaymentOrder:
     def validate(self, *, correlation_id: str) -> PaymentValidated:
         if self.state != PaymentState.DRAFT:
             raise LedgerError(f"can only validate a DRAFT (state={self.state.value})")
-        evt = PaymentValidated(aggregate_id=self.aggregate_id,
-                               correlation_id=correlation_id, uetr=self.uetr)
+        evt = PaymentValidated(
+            aggregate_id=self.aggregate_id,
+            correlation_id=correlation_id,
+            uetr=self.uetr,
+        )
         self.apply(evt)
         return evt
 
-    def propose(self, *, pacs008: str, runbook_id: str,
-                correlation_id: str) -> PaymentProposed:
+    def propose(
+        self, *, pacs008: str, runbook_id: str, correlation_id: str
+    ) -> PaymentProposed:
         """Propose for gated execution. This is TERMINAL here — no execution occurs."""
         if self.state != PaymentState.VALIDATED:
-            raise LedgerError(f"can only propose a VALIDATED payment (state={self.state.value})")
-        evt = PaymentProposed(aggregate_id=self.aggregate_id, correlation_id=correlation_id,
-                              uetr=self.uetr, runbook_id=runbook_id, pacs008=pacs008)
+            raise LedgerError(
+                f"can only propose a VALIDATED payment (state={self.state.value})"
+            )
+        evt = PaymentProposed(
+            aggregate_id=self.aggregate_id,
+            correlation_id=correlation_id,
+            uetr=self.uetr,
+            runbook_id=runbook_id,
+            pacs008=pacs008,
+        )
         self.apply(evt)
         return evt
 
     def reject(self, *, reason: str, correlation_id: str) -> PaymentRejected:
         if self.state in (PaymentState.PROPOSED, PaymentState.REJECTED):
             raise LedgerError(f"cannot reject from state {self.state.value}")
-        evt = PaymentRejected(aggregate_id=self.aggregate_id, correlation_id=correlation_id,
-                              uetr=self.uetr, reason=reason)
+        evt = PaymentRejected(
+            aggregate_id=self.aggregate_id,
+            correlation_id=correlation_id,
+            uetr=self.uetr,
+            reason=reason,
+        )
         self.apply(evt)
         return evt
 
@@ -427,13 +520,16 @@ class PaymentOrder:
 
     def snapshot(self) -> Dict[str, Any]:
         return {
-            "aggregateId": self.aggregate_id, "uetr": self.uetr,
+            "aggregateId": self.aggregate_id,
+            "uetr": self.uetr,
             "state": self.state.value,
             "amount": self.amount.to_dict() if self.amount else None,
-            "debtorIban": self.debtor_iban, "creditorIban": self.creditor_iban,
+            "debtorIban": self.debtor_iban,
+            "creditorIban": self.creditor_iban,
             "creditorName": self.creditor_name,
             "creditorAgentBic": self.creditor_agent_bic,
-            "runbookId": self.runbook_id, "version": self.version,
+            "runbookId": self.runbook_id,
+            "version": self.version,
         }
 
 
