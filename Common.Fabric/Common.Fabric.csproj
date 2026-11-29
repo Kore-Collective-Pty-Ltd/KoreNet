@@ -33,7 +33,6 @@
       <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
       <PackageReference Include="Azure.Messaging.EventHubs" Version="5.11.5" />
       <PackageReference Include="Microsoft.ApplicationInsights" Version="2.22.0" />
-      <PackageReference Include="Npgsql" Version="10.0.0" />
       <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
             <PackageReference Include="Polly" Version="8.2.0" />
             <PackageReference Include="Polly.Extensions" Version="8.2.0" />
@@ -59,7 +58,7 @@
     <PackageReference Include="Grpc.Tools" Version="2.85.0" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>
-    
+
     <Protobuf Include="ALIE/alie-spec/proto/alie.v1.proto" GrpcServices="Both" />
     <!-- The PEP reads this at runtime; without it in the output the policy denies everything. -->
     <Content Include="ALIE/alie-spec/pep/opa/data.static.json">

@@ -234,7 +234,7 @@ public class Wave5Tests : IClassFixture<KsscpFixture>
         var results = await feeds.IngestStatementAsync(
             [new StatementEntry
             {
-                Reference = "REF-1", EndToEndId = "E2E-42", Direction = "C",
+                Reference = "REF-1", EndToEndId = "E2E-42", Direction = "C", AccountIdentifier = "test-account",
                 Amount = 750000m, Currency = "ZAR", SourceFormat = "camt"
             }],
             ledger,
@@ -251,6 +251,8 @@ public class Wave5Tests : IClassFixture<KsscpFixture>
 
         var chain = await graph.GetChainAsync(koreId);
         chain.Should().ContainSingle(e => e.Dimension == TruthDimension.CorePosting);
+        chain.Single().AuthorityClass.Should().Be(EvidenceClass.H);
+        chain.Single().Accounts.Should().Be("test-account");
     }
 
     [Fact]
@@ -275,6 +277,38 @@ public class Wave5Tests : IClassFixture<KsscpFixture>
 
         results[0].Correlated.Should().BeFalse();
         results[0].KoreId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Conflicting_feed_identifiers_are_not_correlated()
+    {
+        var identity = _f.Get<ICanonicalTransactionIdentityService>();
+        var feeds = _f.Get<ITruthFeedService>();
+        var ledger = _f.Get<LedgerTruthService>();
+        var a = Guid.NewGuid().ToString();
+        var b = Guid.NewGuid().ToString();
+        await identity.RegisterAsync(new CanonicalTransactionIdentity
+        {
+            KoreId = "KORE-" + a, Uetr = a
+        }, KsscpFixture.Correlation());
+        await identity.RegisterAsync(new CanonicalTransactionIdentity
+        {
+            KoreId = "KORE-" + b, EndToEndId = b
+        }, KsscpFixture.Correlation());
+
+        var results = await feeds.IngestStatementAsync(
+            [new StatementEntry
+            {
+                Reference = "REF-" + a, Uetr = a, EndToEndId = b,
+                Direction = "C", Amount = 1m
+            }], ledger, new TruthFeedContext
+            {
+                InstitutionId = "BANK-ZA-01", SourceSystem = "offline-test",
+                AuthorityClass = EvidenceClass.B, Jurisdiction = "ZA"
+            }, KsscpFixture.Correlation());
+
+        results.Single().Correlated.Should().BeFalse();
+        results.Single().EvidenceId.Should().BeNull();
     }
 
     // --- Pairing manifest + command center ----------------------------------------
