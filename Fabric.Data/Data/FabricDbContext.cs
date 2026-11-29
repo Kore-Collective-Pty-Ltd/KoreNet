@@ -1,4 +1,4 @@
-using Fabric.Data.Entities;
+﻿using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
@@ -26,15 +26,17 @@ namespace Fabric.Data.Data
 {
     public partial class FabricDbContext : DbContext
     {
+        // Direct FabricDbContext resolution must receive the generic options type:
+        // EF Core validates options.ContextType against the concrete context when
+        // multiple DbContext types are registered. Keep this public ctor for DI.
         public FabricDbContext(DbContextOptions<FabricDbContext> opts) : base(opts) { }
-        /// <summary>
-        /// Non-generic options ctor for derived compatibility shims (e.g. module
-        /// DbContexts folded into this shared model). EF only enforces the
-        /// context-type check on <see cref="DbContextOptions{TContext}"/>; the
-        /// non-generic path lets a derived shim reuse its own registered options.
-        /// </summary>
-        protected FabricDbContext(DbContextOptions opts) : base(opts) { }
 
+        // Backward-compat module shims (LedgerDbContext, SentinelDbContext,
+        // PaymentFinalityDbContext, TeamsApprovalDbContext, ...) inherit this context
+        // and receive DbContextOptions<TShim>, which is not convertible to
+        // DbContextOptions<FabricDbContext>. Protected non-generic construction lets
+        // those shims compile without exposing an ambiguous ctor to DI.
+        protected FabricDbContext(DbContextOptions opts) : base(opts) { }
         public DbSet<VaultRecord> Vaults { get; set; }
         public DbSet<IdentityRecord> Identities { get; set; }
         public DbSet<ValueRecord> Values { get; set; }
@@ -48,6 +50,7 @@ namespace Fabric.Data.Data
         public DbSet<ULLSnapshotEntity> ULLSnapshots { get; set; }
         public DbSet<StagedTransactionEntity> StagedTransactions { get; set; }
         public DbSet<SettlementTransactionEntity> SettlementTransactions { get; set; }
+        public DbSet<TransferHoldEntity> TransferHolds { get; set; }
 
         public DbSet<KoreSequence> KoreSequences { get; set; }
         public DbSet<KoreGuidRegistry> KoreGuidRegistry { get; set; }
@@ -3717,6 +3720,18 @@ namespace Fabric.Data.Data
             // file is never edited for a fold-in. Must run before the SQL Server
             // post-pass below so those entities' store types are rewritten too.
             model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
+
+            // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer holds live in the
+            // settlement schema so revalidation reads one consistent domain.
+            model.Entity<TransferHoldEntity>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.HoldId).IsUnique();
+                entity.HasIndex(e => e.TransferId);
+                entity.HasIndex(e => e.State);
+                entity.HasIndex(e => new { e.TransferId, e.State });
+                entity.HasIndex(e => e.PlacedAtUtc);
+            });
 
             // Post-pass: entities also pin PostgreSQL store types via
             // [Column(TypeName=...)] attributes and fluent calls outside this
