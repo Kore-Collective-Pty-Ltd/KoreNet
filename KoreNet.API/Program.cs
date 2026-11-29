@@ -712,8 +712,26 @@ if (koreNetSql.TrustServerCertificate ||
     throw new InvalidOperationException(
         "[DB-CONNECTION] SQL Server TLS encryption and certificate validation are mandatory.");
 }
-builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-    options.UseSqlServer(koreNetSql.ConnectionString));
+builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>((sp, options) =>
+{
+    options.UseSqlServer(koreNetSql.ConnectionString);
+    // KoreNetDbContext is the single EF instance per scope (FabricDbContext forwards
+    // to it below), so the same ISaveChangesInterceptor pipeline AddFabricData wires
+    // for FabricDbContext (e.g. OmegaFinalVaultMirrorInterceptor Stage C dual-write)
+    // must attach here as well — otherwise mirror writes would silently stop firing.
+    var interceptors = sp.GetServices<Microsoft.EntityFrameworkCore.Diagnostics.ISaveChangesInterceptor>();
+    foreach (var icpt in interceptors)
+        options.AddInterceptors(icpt);
+});
+// KoreNetDbContext subclasses FabricDbContext against the same database. Without this
+// forwarding registration, each scope materialises TWO independent contexts whose
+// connection strings resolve through different env-var precedence chains — a
+// split-brain/write-divergence hazard, plus duplicate change trackers over the same
+// rows. Forward FabricDbContext resolution (controllers, onboarding, asset services)
+// to the KoreNetDbContext instance so one scope = one context = one database.
+// Registered after AddFabricData(), so single injection of FabricDbContext lands here.
+builder.Services.AddScoped<Fabric.Data.Data.FabricDbContext>(
+    sp => sp.GetRequiredService<KoreNet.API.Data.KoreNetDbContext>());
 // Connection source for direct-ADO call sites (internal fabric execute path,
 // core-ledger and insurance-evidence reads). Azure SQL is authoritative.
 builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
