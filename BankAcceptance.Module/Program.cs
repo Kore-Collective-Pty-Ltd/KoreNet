@@ -38,6 +38,8 @@ else
 {
     builder.Services.AddSingleton<IBankEngagementStore, InMemoryBankEngagementStore>();
 }
+builder.Services.AddHealthChecks()
+    .AddCheck<EngagementStoreHealthCheck>("engagement-store");
 builder.Services.AddSingleton<IBankAcceptanceEngine, BankAcceptanceEngine>();
 builder.Services.AddSingleton<IAcceptanceWorkflow, AcceptanceWorkflow>();
 builder.Services.AddSingleton<IAcceptancePackageSectionProvider, NoOpSectionProvider>();
@@ -64,10 +66,16 @@ else
         "connection string for production.");
 }
 
-app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
-app.MapGet("/readyz", () => Results.Ok(new { status = "ready" }));
-app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
-app.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }));
+// Liveness answers "is the process up"; readiness answers "can it serve".
+// Readiness is gated on the engagement store answering a real query — a pod
+// whose store is unreachable must drop out of rotation, not return a literal 200.
+app.MapHealthChecks("/healthz");
+app.MapHealthChecks("/readyz");
+app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => false,
+});
+app.MapHealthChecks("/health/ready");
 
 app.MapPost("/engagements",
     async (CreateEngagementRequest req, IBankAcceptanceEngine engine, CancellationToken ct) =>
@@ -178,4 +186,32 @@ internal sealed class NoOpSectionProvider : IAcceptancePackageSectionProvider
     public Task<IReadOnlyList<AcceptancePackageSection>> GetSectionsAsync(
         string institutionId, CancellationToken ct = default) =>
         Task.FromResult<IReadOnlyList<AcceptancePackageSection>>(Array.Empty<AcceptancePackageSection>());
+}
+
+
+/// <summary>
+/// Readiness probe backed by the engagement store: executes a real list query
+/// so a pod whose backing store is unreachable reports unready instead of a
+/// literal 200.
+/// </summary>
+internal sealed class EngagementStoreHealthCheck : Microsoft.Extensions.Diagnostics.HealthChecks.IHealthCheck
+{
+    private readonly IBankEngagementStore _store;
+
+    public EngagementStoreHealthCheck(IBankEngagementStore store) => _store = store;
+
+    public async Task<Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult> CheckHealthAsync(
+        Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckContext context,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await _store.ListByStateAsync(AcceptanceLifecycleState.BankDiscovered, cancellationToken);
+            return Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy();
+        }
+        catch (Exception ex)
+        {
+            return Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Unhealthy(exception: ex);
+        }
+    }
 }

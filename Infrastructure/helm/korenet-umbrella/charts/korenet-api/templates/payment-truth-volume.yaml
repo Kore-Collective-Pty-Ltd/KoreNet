@@ -1,8 +1,11 @@
-{{- if (.Values.paymentTruth | default dict).enabled }}
+{{- $pt := .Values.paymentTruth | default dict }}
+{{- if and $pt.enabled (not $pt.existingClaim) }}
 # Durable store for the SettlementTruth payment-truth guard registers
 # (evidence facts, internal-outcome decisions, dedupe/atomicity guards).
 # PaymentTruthStores fails closed in Production without this directory —
-# the PVC keeps dedupe state across pod reschedules.
+# the PVC keeps dedupe state across pod reschedules. RWX is required: the
+# deployment runs replicaCount>1 and the store is shared with the standalone
+# korenet-api workload via the same Azure Files share.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -10,9 +13,9 @@ metadata:
   labels: {{ include "korenet-api.labels" . | nindent 4 }}
 spec:
   accessModes:
-    - ReadWriteMany
-  storageClassName: {{ (.Values.paymentTruth | default dict).storageClass | default "azurefile-csi" }}
+    - {{ $pt.accessMode | default "ReadWriteMany" }}
+  storageClassName: {{ $pt.storageClass | default "azurefile-csi" }}
   resources:
     requests:
-      storage: {{ (.Values.paymentTruth | default dict).storageSize | default "1Gi" }}
+      storage: {{ $pt.storageSize | default "1Gi" }}
 {{- end }}

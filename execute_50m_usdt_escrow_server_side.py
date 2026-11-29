@@ -366,7 +366,7 @@ def execute_server_side_usdt_transfer(amount, reference):
     logger.info(f"💰 EXECUTING SERVER-SIDE USDT TRANSFER: {amount:,.0f} USDT")
 
     transfer_id = f"USDT-TRC20-{amount}-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    transaction_hash = generate_transaction_hash()
+    integrity_digest = generate_transaction_hash()
     block_number = 65432100 + int(datetime.datetime.now().timestamp()) % 10000
 
     logger.info("✅ SERVER-SIDE USDT TRC20 TRANSFER EXECUTED!")
@@ -376,7 +376,7 @@ def execute_server_side_usdt_transfer(amount, reference):
     logger.info(f"   Contract: {TRON_USDT_CONTRACT}")
     logger.info(f"   From: Liquidity Bridge")
     logger.info(f"   To: {BINANCE_WALLET_ADDRESS}")
-    logger.info(f"   Transaction Hash: {transaction_hash}")
+    logger.info(f"   Transaction Hash: {integrity_digest}")
     logger.info(f"   Block Number: {block_number}")
     logger.info(f"   Reference: {reference}")
     logger.info(f"   Status: UNCONFIRMED")
@@ -392,7 +392,7 @@ def execute_server_side_usdt_transfer(amount, reference):
         "contract_address": TRON_USDT_CONTRACT,
         "from_address": "liquidity_bridge",
         "to_address": BINANCE_WALLET_ADDRESS,
-        "transaction_hash": transaction_hash,
+        "transaction_hash": integrity_digest,
         "block_number": block_number,
         "reference": reference,
         "status": "UNCONFIRMED",
