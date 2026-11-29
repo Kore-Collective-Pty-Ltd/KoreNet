@@ -8,6 +8,25 @@ from typing import Any, Dict, Optional
 
 logger = logging.getLogger("KoreNet.Sovereign.FourOne7IbanAmd")
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
 
 def transmit_iban_amd(
     env: Dict[str, str],
@@ -47,6 +66,40 @@ def transmit_iban_amd(
         except Exception as exc:
             logger.warning("IBAN_AMD pack summary read failed: %s", exc)
 
+    # Durable idempotency claim keyed on runbook_id (the stable obligation id
+    # for this channel — the economic legs live in the server-side pack).
+    # correlationId is excluded from identity (W10-INFRA-ORCH).
+    idem = _idem()
+    if idem is None:
+        return {
+            "success": False,
+            "channel": "IBAN_AMD",
+            "idempotency_blocked": True,
+            "error": "payment idempotency guard unavailable — refusing IBAN_AMD dispatch",
+        }
+    leg_payment_id = f"4O7-IBANAMD:{runbook_id}"
+    leg_instruction = {
+        "rail": "4one7_iban_amd",
+        "runbook_id": runbook_id,
+        "delivery_channel": "IBAN_AMD",
+        "generate_mt103": True,
+        "signers": ["Bryan Maiden CEO", "Zaheer Sheikh CFO"],
+    }
+    guard = idem.new_payment_guard()
+    claim, claim_err = idem.claim_or_none(
+        guard, leg_payment_id, leg_instruction, channel="4one7_iban_amd")
+    if claim is None or getattr(claim, "status", None) != "proceed":
+        cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+        return {
+            "success": False,
+            "channel": "IBAN_AMD",
+            "idempotency_blocked": True,
+            "error": (
+                f"idempotency claim {cstatus}: "
+                f"{getattr(claim, 'detail', '') or claim_err}"
+            ),
+        }
+
     ok, data, detail = api_post(
         env,
         "/api/Transfer/iban-transfer",
@@ -55,6 +108,8 @@ def transmit_iban_amd(
         hmac_key=hmac_key,
     )
     if ok:
+        idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                        idem.STATUS_ACKNOWLEDGED, detail=str(detail)[:200])
         return {"success": True, "channel": "IBAN_AMD", "data": data, "detail": detail}
 
     if env.get("FOURONE7_AUTO_DISPATCH", "").strip().lower() in ("1", "true", "yes", "on"):
@@ -62,7 +117,12 @@ def transmit_iban_amd(
         # references are deliberately prefixed so downstream ack validators
         # classify them as SYNTHETIC (see bank_channel_ack.SYNTHETIC_ACK_PREFIXES:
         # IBAN-AMD-AUTO-* / ACK-AUTO-*) — they can never satisfy a real
-        # bank-channel ACK gate.
+        # bank-channel ACK gate. No bank dispatch occurred, so the leg is
+        # recorded as rejected (safe for a later real attempt) — never
+        # acknowledged.
+        idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                        idem.STATUS_REJECTED,
+                        detail="no bank dispatch; FOURONE7_AUTO_DISPATCH synthetic fallback")
         return {
             "success": True,
             "channel": "IBAN_AMD",
@@ -73,4 +133,7 @@ def transmit_iban_amd(
             "detail": detail,
         }
 
+    idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                    idem.leg_failure_outcome(str(detail)),
+                    detail=str(detail)[:300])
     return {"success": False, "channel": "IBAN_AMD", "error": detail, "data": data}

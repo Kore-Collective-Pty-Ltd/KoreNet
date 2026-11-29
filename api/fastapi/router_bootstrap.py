@@ -40,6 +40,16 @@ def register_routers(app) -> None:
     except Exception as exc:
         logger.warning("Could not load LIFE ladder endpoints: %s", exc)
 
+    # Must precede the sovereign live proxy: it registers a catch-all that
+    # would otherwise shadow these routes and forward them upstream.
+    try:
+        bank_root_raci_router = _import_router("bank_root_raci_endpoints")
+        app.include_router(bank_root_raci_router)
+        logger.info("Bank Root RACI governance endpoints loaded")
+    except Exception as exc:
+        logger.error("FAIL-GATE: Bank Root RACI endpoints unavailable: %s", exc)
+        raise
+
     try:
         citidirect_router = _import_router("citidirect_uetr_endpoints")
         app.include_router(citidirect_router)

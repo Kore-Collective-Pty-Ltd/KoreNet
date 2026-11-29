@@ -146,27 +146,14 @@ def wait_for_workflow(
 
 
 def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
-    response = github.github_json(
-        "GET",
-        f"/repos/{github.GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts",
+    archive_url = github.wait_for_run_artifact_url(
         token,
+        run_id,
+        f"search-events-image-build-receipt-{correlation_id}",
+        "Search image-build receipt artifact is missing",
     )
-    artifacts = response.get("artifacts") if isinstance(response, dict) else None
-    expected_name = f"search-events-image-build-receipt-{correlation_id}"
-    artifact = next(
-        (
-            item
-            for item in artifacts or []
-            if isinstance(item, dict)
-            and item.get("name") == expected_name
-            and item.get("expired") is False
-        ),
-        None,
-    )
-    if artifact is None or not isinstance(artifact.get("archive_download_url"), str):
-        raise RunbookError("Search image-build receipt artifact is missing", 14)
     _, archive = github.github_request(
-        "GET", artifact["archive_download_url"], token, expected_statuses=(200,)
+        "GET", archive_url, token, expected_statuses=(200,)
     )
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:

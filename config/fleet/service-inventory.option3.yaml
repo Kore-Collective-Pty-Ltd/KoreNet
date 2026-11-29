@@ -1,7 +1,7 @@
 version: 1
 mode: option3
 strategy: hybrid
-updatedAt: 2026-06-03T00:00:00Z
+updatedAt: 2026-11-28T00:00:00Z
 description: >-
   Canonical service and fleet inventory for option 3 rollout: all fleet agents plus
   service apps, implemented as a shared core with service-specific adapters.
@@ -45,7 +45,7 @@ serviceDomains:
   - name: identity-admin-tenant
     services: [superadmin, admin, koreid, tenant]
   - name: portals
-    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, academy, suite, omniview, signing]
+    services: [one, koreone, cards, vaults, banking, banks, ncd, crm, wise, benjii, kcm1, academy, suite, omniview, signing]
   - name: payments-settlement
     services: [payments, korebank-ledger, escrow, atomic-settlement, bonds, stablecoin]
   - name: routing-bridges
@@ -178,6 +178,36 @@ services:
       root: 200
       health: 200
     adapterHints: [auth-entrypoint, crm-contacts, ncd-sync]
+
+  - key: wise
+    aliases: [wise-portal]
+    host: wise.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 403
+      health: 200
+    adapterHints: [zero-trust]
+
+  - key: benjii
+    aliases: [benjii-dashboard]
+    host: benjii.korenet.cloud
+    namespace: korenet
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [auth-entrypoint]
+
+  - key: kcm1
+    aliases: [kcm1-frontend, kcm1-portal]
+    host: kcm1.korenet.cloud
+    namespace: default
+    domain: portals
+    expected:
+      root: 200
+      health: 200
+    adapterHints: [requires-remediation]
 
   - key: academy
     aliases: [koreacademy]

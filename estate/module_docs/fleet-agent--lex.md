@@ -1,17 +1,17 @@
 # lex
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00540 |
+| Module ID | KORE-MOD-00250 |
 | Kind | fleet-agent |
 | Category | compliance |
 | Family | unclassified |
 | Path | `.github/agents/lex.agent.md` |
-| Files / size | 1 / 8496 B |
+| Files / size | 1 / 9000 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | compliance-enforcement-sovereignty |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/lex.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00540` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00250` for the full
 evidence map backing every truth state above.

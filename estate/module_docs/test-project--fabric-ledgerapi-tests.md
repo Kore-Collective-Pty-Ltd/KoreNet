@@ -1,17 +1,17 @@
 # Fabric.LedgerApi.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-09T00:19:24.464976+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-07051 |
+| Module ID | KORE-MOD-06796 |
 | Kind | test-project |
 | Category | edge |
 | Family | unclassified |
 | Path | `Fabric.LedgerApi.Tests` |
-| Files / size | 5 / 99240 B |
+| Files / size | 5 / 99374 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | fabric.ledgerapi, koreledger.module |
 | Academy families | core-platform, ledger-chain-bridge |
@@ -26,5 +26,5 @@ Implementation lives at `Fabric.LedgerApi.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-07051` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06796` for the full
 evidence map backing every truth state above.

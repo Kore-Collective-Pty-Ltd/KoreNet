@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Final Pack PDF for $250B USD Direct Common Account Cash Transfer
 to Capitoline Energy Partners Limited at HSBC UK
@@ -141,4 +144,4 @@ if __name__ == "__main__":
     print(f"Account: {TX_250B_USD['beneficiary_account']} ({TX_250B_USD['beneficiary_bank']})")
     print(f"IBAN: {TX_250B_USD['beneficiary_iban']}")
     print(f"Settlement Type: {TX_250B_USD['settlement_type']}")
-    print(f"Status: COMPLETED - CREDITED - SPENDABLE")
+    print(f"Status: NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED")

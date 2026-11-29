@@ -7,14 +7,15 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Fabric.Data;
 using MLG.AnomalyHunt.Module.CLI;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
 using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Evidence;
 using MLG.AnomalyHunt.Module.Ingestion;
 using MLG.AnomalyHunt.Module.Services;
 
+using KoreNet.Common.Persistence;
 namespace MLG.AnomalyHunt.Module
 {
     /// <summary>
@@ -26,9 +27,6 @@ namespace MLG.AnomalyHunt.Module
     {
                 public static async Task<int> Main(string[] args)
                 {
-                    // Enable legacy timestamp behavior for Npgsql to handle DateTime without UTC kind
-                    AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-
                     var host = CreateHostBuilder(args).Build();
 
             using var scope = host.Services.CreateScope();
@@ -36,7 +34,7 @@ namespace MLG.AnomalyHunt.Module
 
             try
             {
-                var dbContext = services.GetRequiredService<MLGAnomalyHuntDbContext>();
+                var dbContext = services.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
                 await dbContext.Database.MigrateAsync();
             }
             catch (Exception ex)
@@ -95,27 +93,10 @@ namespace MLG.AnomalyHunt.Module
             configuration.GetSection("MLGAnomalyHunt").Bind(config);
             services.AddSingleton(config);
 
-                        var connectionString = configuration.GetConnectionString("MLGAnomalyHunt")
-                            ?? Environment.GetEnvironmentVariable("MLG_DATABASE_CONNECTION_STRING")
-                            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
-
-                        // Append password from environment variable if not already in connection string
-                        var dbPassword = Environment.GetEnvironmentVariable("MLG_DATABASE_PASSWORD")
-                            ?? Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
-                        if (!string.IsNullOrEmpty(dbPassword) && !connectionString.Contains("Password=", StringComparison.OrdinalIgnoreCase))
-                        {
-                            connectionString = $"{connectionString};Password={dbPassword}";
-                        }
-
-            if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("[DB-CONNECTION] Azure PostgreSQL connection string is required for MLG AnomalyHunt.");
-
-            services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
-                options.UseNpgsql(connectionString, npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(3);
-                    npgsqlOptions.CommandTimeout(60);
-                }).ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
+                        // Persistence — all data access via the shared Fabric data layer (SQL Server).
+            // AddFabricData resolves ConnectionStrings:FabricDb (or KORENET_SQL_CONNECTION_STRING /
+            // FABRIC_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
+            services.AddFabricData(configuration);
 
             services.AddScoped<CSVStatementAdapter>();
             services.AddScoped<SwiftGpiAdapter>();

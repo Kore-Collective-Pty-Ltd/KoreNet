@@ -1,19 +1,19 @@
 # KoreNet.Sovereign.Core
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00783 |
+| Module ID | KORE-MOD-00495 |
 | Kind | module |
 | Category | sovereign |
 | Family | KoreNet |
 | Path | `KoreNet.Sovereign.Core` |
-| Files / size | 52 / 3099844 B |
+| Files / size | 25 / 533726 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
-| Dependencies | common.fabric, korenet.ledger.core |
+| Dependencies | common.fabric, fabric.data, korenet.ledger.core |
 | Academy families | core-platform, compliance-enforcement-sovereignty |
 | OmegaFinal mechanism | k8s workload (observed) |
 | Completion | 100.0% |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.Sovereign.Core`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00783` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00495` for the full
 evidence map backing every truth state above.

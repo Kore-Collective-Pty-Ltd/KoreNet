@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ALL Global Payments Dynamics Case Orchestration - Treasury/Suspense Release Workflow
 -------------------------------------------------------------------------------------
@@ -330,7 +342,7 @@ class DynamicsCase:
     authentication_chain: List[str] = field(default_factory=list)
     uv_acknowledgments: List[str] = field(default_factory=list)
     flags_closed: List[str] = field(default_factory=list)
-    apo_state: str = "SPENDABLE"
+    apo_state: str = "NOT_EVIDENCED"
     visibility_level: str = "CUSTOMER_VISIBLE"
 
 
@@ -529,7 +541,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
                 "signer_id": signer_id,
                 "timestamp": timestamp,
                 "algorithm": "HMAC-SHA256",
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
             }
         except Exception as e:
             logger.error(f"Error generating LICK signature for {auth_level.value}: {e}")
@@ -580,9 +592,9 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             "acknowledgment_id": f"UV-ACK-{uuid.uuid4().hex[:8].upper()}",
             "signature": hashlib.sha256(ack_data.encode()).hexdigest(),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "ACKNOWLEDGED",
+            "status": "UNVERIFIED",
             "visibility": "FULL_SPECTRUM",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
         }
 
     def generate_all_uv_acknowledgments(
@@ -1170,7 +1182,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             "beneficiaryLedgerId": case.beneficiary_ledger_id,
             "postingType": "CREDIT",
             "visibilityLevel": "CUSTOMER_VISIBLE",
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "uvAcknowledgments": uv_acks,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1188,13 +1200,13 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
                 result = response.json()
                 case.customer_account_post_id = result.get("postId", autopost_id)
                 case.status = CaseStatus.CUSTOMER_VISIBLE
-                case.apo_state = "SPENDABLE"
+                case.apo_state = "NOT_EVIDENCED"
                 case.visibility_level = "CUSTOMER_VISIBLE"
                 logger.debug(f"Customer account autopost via API: {autopost_id}")
             else:
                 case.customer_account_post_id = autopost_id
                 case.status = CaseStatus.CUSTOMER_VISIBLE
-                case.apo_state = "SPENDABLE"
+                case.apo_state = "NOT_EVIDENCED"
                 case.visibility_level = "CUSTOMER_VISIBLE"
                 logger.debug(
                     f"Customer account autopost created locally: {autopost_id}"
@@ -1204,7 +1216,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             logger.debug(f"API call failed, creating autopost locally: {e}")
             case.customer_account_post_id = autopost_id
             case.status = CaseStatus.CUSTOMER_VISIBLE
-            case.apo_state = "SPENDABLE"
+            case.apo_state = "NOT_EVIDENCED"
             case.visibility_level = "CUSTOMER_VISIBLE"
 
         self.results["customer_account_posts"].append(
@@ -1216,7 +1228,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
                 "beneficiary": case.beneficiary_name,
                 "account": case.beneficiary_account,
                 "bank": case.bank_name,
-                "apo_state": "SPENDABLE",
+                "apo_state": "NOT_EVIDENCED",
                 "visibility": "CUSTOMER_VISIBLE",
                 "uv_acknowledgments": len(uv_acks),
                 "status": case.status.value,
@@ -1327,7 +1339,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
         return {
             "sync_id": sync_id,
             "ledger_type": ledger_type,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -1425,7 +1437,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             "authentication_chain": [
                 level.value for level in self.authentication_chain
             ],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         self.results["symbolic_genesis_completed"] = True
@@ -1491,7 +1503,7 @@ class GlobalPaymentsDynamicsCaseOrchestrator:
             "uv_variants": [variant.value for variant in self.uv_variants],
             "signatories": SIGNATORIES,
             "cases": [asdict(case) for case in self.dynamics_cases],
-            "overall_status": "COMPLETED",
+            "overall_status": "NOT_EVIDENCED",
         }
 
         summary_file = os.path.join(

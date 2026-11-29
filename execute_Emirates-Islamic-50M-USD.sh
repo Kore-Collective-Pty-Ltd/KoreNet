@@ -1,6 +1,6 @@
 #!/bin/sh
 curl -v -X POST http://10.224.1.179:80/api/v1/transfer/execute \
-  -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwiZW1haWwiOiJicnlhbkBrb3JlbmV0LmNsb3VkIiwibmFtZSI6IkJyeWFuIE1haWRlbiIsInJvbGVzIjoic3VwZXJhZG1pbix2YXVsdDpjcmVhdGUsdHJhbnNmZXI6ZXhlY3V0ZSxibG9ja2NoYWluOnByb2R1Y3Rpb24sa29yZXZhdWx0LndyaXRlLHRyYW5zZmVycy5yZWFkLHRyYW5zZmVycy53cml0ZSIsImlzcyI6ImtvcmVuZXQuY2xvdWQiLCJhdWQiOiJhcGkua29yZW5ldC5jbG91ZCIsImlhdCI6MTc2MDk0MjExNiwiZXhwIjoxNzYxMDI4NTE2LCJuYmYiOjE3NjA5NDIxMTYsImp0aSI6InByb2QtMTc2MDk0MjExNiJ9.XgZlbL0MRdfLq_SROTJ50JQrEzTemByHmKOWomR7r6k' \
+  -H 'Authorization: Bearer ${KORENET_SUPERADMIN_JWT:?KORENET_SUPERADMIN_JWT env var required (W26 credential scrub)}' \
   -H 'Content-Type: application/json' \
   -H 'x-lick-ts: 1760942116528' \
   -H 'x-lick-sig: dabb8e1aaa16c69af57aeb9265243bdf166eb60efa5ff45d0aea4ca1d0e74144' \

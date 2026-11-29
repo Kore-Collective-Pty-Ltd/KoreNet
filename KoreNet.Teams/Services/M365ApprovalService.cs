@@ -818,24 +818,23 @@ public sealed class M365ApprovalService : IM365ApprovalService
         string idOrReference, CancellationToken cancellationToken)
     {
         _database.ChangeTracker.Clear();
-        if (_database.Database.IsNpgsql())
-        {
-            return LockRequestPostgresAsync(idOrReference, cancellationToken);
-        }
-        return FindNonPostgresAsync(idOrReference, cancellationToken);
+        return LockRequestPostgresAsync(idOrReference, cancellationToken);
     }
 
     private async Task<TeamsM365ApprovalRequestEntity> LockRequestPostgresAsync(
         string idOrReference, CancellationToken cancellationToken)
     {
+        var isSqlServer = _database.Database.IsSqlServer();
         TeamsM365ApprovalRequestEntity? locked;
         if (Guid.TryParse(idOrReference, out var id))
-            locked = await _database.M365Requests.FromSqlInterpolated(
-                $"SELECT * FROM teams.m365_approval_request WHERE id = {id} FOR UPDATE")
+            locked = await (isSqlServer
+                    ? _database.M365Requests.FromSqlInterpolated($"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK) WHERE id = {id}")
+                    : _database.M365Requests.FromSqlInterpolated($"SELECT * FROM teams.m365_approval_request WHERE id = {id} FOR UPDATE"))
                 .SingleOrDefaultAsync(cancellationToken);
         else
-            locked = await _database.M365Requests.FromSqlInterpolated(
-                $"SELECT * FROM teams.m365_approval_request WHERE reference = {idOrReference.Trim()} FOR UPDATE")
+            locked = await (isSqlServer
+                    ? _database.M365Requests.FromSqlInterpolated($"SELECT * FROM teams.m365_approval_request WITH (UPDLOCK) WHERE reference = {idOrReference.Trim()}")
+                    : _database.M365Requests.FromSqlInterpolated($"SELECT * FROM teams.m365_approval_request WHERE reference = {idOrReference.Trim()} FOR UPDATE"))
                 .SingleOrDefaultAsync(cancellationToken);
         return locked ?? throw new InvalidOperationException("Approval request not found");
     }
@@ -851,11 +850,13 @@ public sealed class M365ApprovalService : IM365ApprovalService
 
     private async Task AcquireAdvisoryLockAsync(string dedupKey, CancellationToken cancellationToken)
     {
-        if (!_database.Database.IsNpgsql()) return;
-        var lockKey = unchecked((long)Convert.ToUInt64(
-            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dedupKey)))[..16], 16));
-        await _database.Database.ExecuteSqlInterpolatedAsync(
-            $"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
+        // The return code is authoritative: a failed lock must never permit mutation.
+        await _database.Database.ExecuteSqlInterpolatedAsync($"""
+            DECLARE @result int;
+            EXEC @result = sys.sp_getapplock @Resource = {dedupKey}, @LockMode = 'Exclusive',
+                @LockOwner = 'Transaction', @LockTimeout = 10000;
+            IF @result < 0 THROW 51000, 'Approval lock was not acquired', 1;
+            """, cancellationToken);
     }
 
     private async Task<string> NextReferenceAsync(DateTime now, CancellationToken cancellationToken)

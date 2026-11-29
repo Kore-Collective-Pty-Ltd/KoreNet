@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Proof of Payment (POP) Generator
 ===============================================
@@ -100,7 +103,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-02",
@@ -116,7 +119,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-03",
@@ -132,7 +135,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-04",
@@ -148,7 +151,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-05",
@@ -164,7 +167,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-06",
@@ -180,7 +183,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-07",
@@ -196,7 +199,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-08",
@@ -212,7 +215,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-09",
@@ -228,7 +231,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     {
         "payment_id": "DB-MULTI-10",
@@ -244,7 +247,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     # S2S 500M EUR transfer
     {
@@ -278,7 +281,7 @@ DEUTSCHE_BANK_PAYMENTS = [
         "source_account": "KORE-TREASURY-EUR-001",
         "uetr": "9ebf4b0d-6ba1-47dc-aed0-acd13e73df73",
         "kore_id": f"KORE-NCD-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
 ]
 
@@ -301,7 +304,7 @@ ABN_AMRO_PAYMENTS = [
         "source_account": "GB82BARC20000012345678",
         "uetr": "48f9691f-f9bd-46ea-bbad-2b6fd39af665",
         "kore_id": "KORE-TXN-ED885155-7E47",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     # Wieglia 250M EUR (from prior transaction)
     {
@@ -318,7 +321,7 @@ ABN_AMRO_PAYMENTS = [
         "source_account": "KORE-TREASURY-EUR-001",
         "uetr": "3c226aa6-f09c-4fad-b407-dc6cedf79561",
         "kore_id": "KORE-TXN-012BEC93-1709",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
     # Deutsche Bank to ABN AMRO (Wieglia 40M EUR from multipayment)
     {
@@ -335,7 +338,7 @@ ABN_AMRO_PAYMENTS = [
         "source_account": "DE89370400440532013000",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
 ]
 
@@ -392,7 +395,7 @@ BNY_MELLON_PAYMENTS = [
         "source_account": "KORE-TREASURY-EUR-001",
         "uetr": str(uuid.uuid4()),
         "kore_id": f"KORE-BNYM-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
     },
 ]
 
@@ -415,7 +418,7 @@ TD_BANK_PAYMENTS = [
         "source_account": "KORE-TREASURY-USD-001",
         "uetr": "024dade8-e7d7-457d-a050-db9286543bef",
         "kore_id": "KORE-TD-252426FED0F3",
-        "status": "SETTLED",
+        "status": "UNCONFIRMED",
         "routing_number": "031101266",
     },
 ]

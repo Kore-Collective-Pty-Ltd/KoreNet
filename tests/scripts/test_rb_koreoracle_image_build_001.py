@@ -57,11 +57,23 @@ def test_backend_context_stages_pinned_files_and_cleans_after_failure(
 ) -> None:
     git = shutil.which("git")
     assert git, "Git is required for the build-context regression"
-    bash = (
-        str(Path(git).resolve().parents[1] / "bin" / "bash.exe")
-        if os.name == "nt"
-        else shutil.which("bash")
-    )
+    if os.name == "nt":
+        # git may resolve to <root>/mingw64/bin/git.exe or <root>/cmd/git.exe;
+        # the bundled bash lives in <root>/bin or <root>/usr/bin.
+        bash = next(
+            (
+                str(candidate)
+                for parent in Path(git).resolve().parents
+                for candidate in (
+                    parent / "bin" / "bash.exe",
+                    parent / "usr" / "bin" / "bash.exe",
+                )
+                if candidate.is_file()
+            ),
+            None,
+        )
+    else:
+        bash = shutil.which("bash")
     assert bash and Path(bash).is_file(), "Bash is required for the workflow regression"
     checkout = tmp_path / "checkout"
     checkout.mkdir()

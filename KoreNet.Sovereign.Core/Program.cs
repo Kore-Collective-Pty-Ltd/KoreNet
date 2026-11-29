@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using KoreNet.Sovereign.Core.Data;
+using Fabric.Data;
+using Fabric.Data.Data;
 using KoreNet.Sovereign.Core.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
@@ -8,18 +9,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
-builder.Services.AddDbContext<SovereignDbContext>(options =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("SovereignDb")
-        ?? Environment.GetEnvironmentVariable("SOVEREIGN_DB_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[PRODUCTION ENFORCEMENT] SovereignDb connection string is required. " +
-            "Set ConnectionStrings:SovereignDb or SOVEREIGN_DB_CONNECTION_STRING. No localhost fallback allowed.");
-    options.UseNpgsql(connectionString);
-});
+// Persistence — all data access via the shared Fabric data layer (SQL Server).
+// AddFabricData resolves ConnectionStrings:FabricDb (or KORENET_SQL_CONNECTION_STRING /
+// FABRIC_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<SovereignDbContext>("sovereign-db");
+    .AddDbContextCheck<FabricDbContext>("sovereign-db");
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
@@ -36,6 +32,35 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<DigitalAssetControlContextProvider>();
 
 var app = builder.Build();
+
+// Ensure the sovereign schema exists on startup (mirrors the AccountsOrchestrator module pattern).
+try
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+    await dbContext.Database.MigrateAsync();
+    var startupLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SovereignCore.Startup");
+    startupLogger.LogInformation("Sovereign Core database migrations applied successfully");
+}
+catch (Exception ex)
+{
+    var startupLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("SovereignCore.Startup");
+    startupLogger.LogWarning(ex, "Error applying database migrations - attempting to ensure database is created");
+
+    // Fallback: try to create the database if migrations fail
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        await dbContext.Database.EnsureCreatedAsync();
+        startupLogger.LogInformation("Sovereign Core database created successfully");
+    }
+    catch (Exception createEx)
+    {
+        startupLogger.LogError(createEx, "Failed to create database - sovereign records will not be persisted");
+    }
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 

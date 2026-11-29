@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Dixon Attorneys FNB 0 ZAR Test Payment - PRODUCTION MODE
 Test payment validation before main transfers
@@ -134,7 +135,7 @@ class DixonFNB0ZARTestPayment:
             if response.status_code in [200, 201, 202]:
                 logger.info("✅ Test payment sent successfully")
                 result_data = response.json() if response.content else {}
-                return {"status": "SUCCESS", "response": result_data}
+                return {"status": "NOT_EVIDENCED", "response": result_data}
             else:
                 logger.warning(
                     f"⚠️ Test payment returned {response.status_code}: {response.text}"

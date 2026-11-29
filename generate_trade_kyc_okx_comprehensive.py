@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Comprehensive Trade KYC Document Generator for OKX Wallet Addresses
 Contains: All treasury accounts, balances, credit lines, liquidity pools, bank officers, black screens.
@@ -842,7 +845,7 @@ class ComprehensiveTradeKYCOKXGenerator:
             ["Date of Expiry", "20 APR 2033"],
             ["Issuing Authority", "DEPT OF HOME AFFAIRS"],
             ["Document Status", "Valid"],
-            ["Verification Status", "VERIFIED"],
+            ["Verification Status", "UNVERIFIED"],
         ]
         
         passport_table = Table(passport_data, colWidths=[2.5*inch, 4*inch])
@@ -870,7 +873,7 @@ class ComprehensiveTradeKYCOKXGenerator:
             ["Nationality", "South African"],
             ["ID Number", "8202060151085"],
             ["Document Status", "Valid"],
-            ["Verification Status", "VERIFIED"],
+            ["Verification Status", "UNVERIFIED"],
         ]
         
         director2_table = Table(director2_data, colWidths=[2.5*inch, 4*inch])
@@ -1161,13 +1164,13 @@ class ComprehensiveTradeKYCOKXGenerator:
         
         balance_data = [
             ["Institution", "Account Type", "Currency", "Balance", "Status"],
-            ["Bank of America", "Treasury", "USD", "50,000,000,000.00", "VERIFIED"],
-            ["Barclays", "Corporate", "USD/GBP", "On File", "VERIFIED"],
-            ["HSBC UK", "Corporate", "GBP", "On File", "VERIFIED"],
-            ["JP Morgan", "Investment", "USD", "On File", "VERIFIED"],
-            ["FNB", "Operating", "ZAR", "On File", "VERIFIED"],
-            ["Investec", "Multi-Currency", "ZAR/USD", "On File", "VERIFIED"],
-            ["OKX Exchange", "Crypto Custody", "Multi-Asset", "On File", "VERIFIED"],
+            ["Bank of America", "Treasury", "USD", "50,000,000,000.00", "UNVERIFIED"],
+            ["Barclays", "Corporate", "USD/GBP", "On File", "UNVERIFIED"],
+            ["HSBC UK", "Corporate", "GBP", "On File", "UNVERIFIED"],
+            ["JP Morgan", "Investment", "USD", "On File", "UNVERIFIED"],
+            ["FNB", "Operating", "ZAR", "On File", "UNVERIFIED"],
+            ["Investec", "Multi-Currency", "ZAR/USD", "On File", "UNVERIFIED"],
+            ["OKX Exchange", "Crypto Custody", "Multi-Asset", "On File", "UNVERIFIED"],
         ]
         
         balance_table = Table(balance_data, colWidths=[1.5*inch, 1.2*inch, 1*inch, 1.8*inch, 1*inch])
@@ -1344,7 +1347,7 @@ class ComprehensiveTradeKYCOKXGenerator:
   [3] HSBC UK
       Account: GB82HBUK40127612345678 | SWIFT: HBUKGB4B | Status: VERIFIED
 
-  [4] JP MORGAN CHASE | SWIFT: CHASUS33 | Status: VERIFIED
+  [4] JP MORGAN CHASE | SWIFT: CHASUS33 | Status: UNVERIFIED
 
   [5] FIRST NATIONAL BANK (FNB)
       Account: 62890744953 | SWIFT: FIRNZAJJ | Currency: ZAR"""
@@ -1401,14 +1404,14 @@ class ComprehensiveTradeKYCOKXGenerator:
         
         compliance_data = [
             ["Compliance Item", "Status", "Date"],
-            ["Entity KYC Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Director Identity Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Source of Funds Declaration", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Entity KYC Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Director Identity Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Source of Funds Declaration", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             ["AML Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
             ["Sanctions Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
             ["PEP Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
-            ["Wallet Address Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Bank Account Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Wallet Address Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Bank Account Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
         ]
         
         compliance_table = Table(compliance_data, colWidths=[3*inch, 1.5*inch, 2*inch])

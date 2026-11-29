@@ -58,6 +58,8 @@ namespace KoreNet.API.Controllers
 
     [Route("api/v1/transfer")]
 
+    [Authorize]
+
     public partial class KoreTransferController : ControllerBase
 
     {
@@ -148,7 +150,7 @@ namespace KoreNet.API.Controllers
 
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
 
             var pid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{transferId[^8..]}";
 
@@ -216,7 +218,7 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("Step 1/6: Creating escrow contract for transfer {TransferId}", transferId);
 
-                
+
 
                 var escrowRequest = new CreateEscrowRequest
 
@@ -246,7 +248,7 @@ namespace KoreNet.API.Controllers
 
                 var escrowResult = await _escrowService.CreateEscrowAsync(escrowRequest, cancellationToken);
 
-                
+
 
                 if (!escrowResult.Success)
 
@@ -272,7 +274,7 @@ namespace KoreNet.API.Controllers
 
 
 
-                _logger.LogInformation("Escrow created: {EscrowId}, Contract: {ContractAddress}", 
+                _logger.LogInformation("Escrow created: {EscrowId}, Contract: {ContractAddress}",
 
                     escrowResult.EscrowId, escrowResult.ContractAddress);
 
@@ -282,7 +284,7 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("Step 2/6: Locking funds in escrow {EscrowId}", escrowResult.EscrowId);
 
-                
+
 
                 var lockRequest = new Models.EscrowLockRequest
 
@@ -308,11 +310,11 @@ namespace KoreNet.API.Controllers
 
                 };
 
-                
+
 
                 var lockResult = await _escrowService.LockFundsAsync(lockRequest, cancellationToken);
 
-                
+
 
                 if (!lockResult.Success)
 
@@ -328,7 +330,7 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("Step 3/6: Verifying compliance for transfer {TransferId}", transferId);
 
-                
+
 
                 var complianceHash = GenerateComplianceHash(request);
 
@@ -338,7 +340,7 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("Step 4/6: Anchoring transfer to KoreChain {TransferId}", transferId);
 
-                
+
 
                 var artifacts = new List<(string Type, string Uri, string Hash)>
 
@@ -410,11 +412,11 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("Step 5/6: Releasing escrow funds for transfer {TransferId}", transferId);
 
-                
+
 
                 var releaseResult = await _escrowService.ReleaseEscrowAsync(escrowResult.EscrowId, cancellationToken);
 
-                
+
 
                 if (!releaseResult.Success)
 
@@ -430,7 +432,7 @@ namespace KoreNet.API.Controllers
 
                 _logger.LogInformation("Step 6/6: Broadcasting to ULL for transfer {TransferId}", transferId);
 
-                
+
 
                 try
 
@@ -850,9 +852,9 @@ namespace KoreNet.API.Controllers
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 
@@ -1189,7 +1191,7 @@ namespace KoreNet.API.Controllers
 
         public string TransferId { get; set; } = string.Empty;
 
-    
+
 
 
 
@@ -1202,4 +1204,3 @@ namespace KoreNet.API.Controllers
     }
 
 }
-

@@ -1,0 +1,219 @@
+version: 1
+mode: option3
+strategy: hybrid
+updatedAt: 2026-06-03T00:00:00Z
+description: >-
+  Concrete service-adapter profiles for option 3. These profiles translate adapter hints
+  into machine-readable verification, rollout, and remediation behavior.
+
+references:
+  inventory: config/fleet/service-inventory.option3.yaml
+  contract: config/fleet/hybrid-shared-contract.option3.yaml
+  zeroTrustRunbook: docs/ops/sovereign-api-nginx-403-runbook.md
+  watchdog: infra/mcp-watchdog/mcp-servers.json
+
+profiles:
+  auth-entrypoint:
+    purpose: Services whose root path commonly redirects to login or a portal shell
+    services:
+      - superadmin
+      - one
+      - cards
+      - vaults
+      - banking
+      - banks
+      - crypto
+      - dex
+      - exchange
+    probes:
+      root:
+        path: /
+        acceptedStatusCodes: [200, 302]
+      health:
+        path: /health
+        acceptedStatusCodes: [200]
+      authWorkflow:
+        path: /auth/login
+        acceptedStatusCodes: [200, 302]
+        required: true
+    rollout:
+      blocksWaveCompletionOnFailure: true
+      failureCategory: infrastructure
+      notes:
+        - Do not treat a healthy login shell as proof that authenticated workflows succeed
+        - Banking requires the fx-adapter probe in addition to auth-entrypoint probes
+
+  zero-trust:
+    purpose: Services intentionally protected by edge policy or ingress client-auth posture
+    services:
+      - korevalues
+      - korepulse
+      - korenext
+      - koreoracle
+      - kesf
+      - stablecoin
+    probes:
+      root:
+        path: /
+        acceptedStatusCodes: [401, 403]
+      health:
+        path: /health
+        acceptedStatusCodes: [200]
+      ready:
+        path: /health/ready
+        acceptedStatusCodes: [200, 404]
+        required: false
+    rollout:
+      blocksWaveCompletionOnFailure: true
+      failureCategory: infrastructure
+      notes:
+        - A 403 at root may indicate correct zero-trust posture rather than outage
+        - Verification should distinguish nginx edge rejection from application-level auth rejection
+
+  api-first:
+    purpose: Services where API contract and health are more important than browser-root UX
+    services:
+      - korenow
+      - korechain
+      - korebridge
+      - korebank-ledger
+      - atomic-settlement
+      - escrow
+      - bonds
+      - flashloan
+    probes:
+      root:
+        path: /
+        acceptedStatusCodes: [200, 404]
+      health:
+        path: /health
+        acceptedStatusCodes: [200]
+      live:
+        path: /health/live
+        acceptedStatusCodes: [200, 404]
+        required: false
+    rollout:
+      blocksWaveCompletionOnFailure: true
+      failureCategory: infrastructure
+
+  requires-remediation:
+    purpose: Known broken or degraded services that must not silently pass rollout gates
+    services:
+      - korerouter
+      - smartcontracts
+      - atomicswap
+    probes:
+      root:
+        path: /
+        acceptedStatusCodes: [200, 302, 401, 403]
+      health:
+        path: /health
+        acceptedStatusCodes: [200]
+    rollout:
+      blocksWaveCompletionOnFailure: true
+      failureCategory: infrastructure
+      publishErrorEvent: true
+      notes:
+        - Known timeout and 503 states remain tracked debt until remediated
+        - Services in this profile are explicitly not rollout-complete while failing
+
+  fx-adapter:
+    purpose: Banking-specific verification for canonical FX/BFF route alignment
+    services:
+      - banking
+    probes:
+      authWorkflow:
+        path: /auth/login
+        acceptedStatusCodes: [200, 302]
+      canonicalFxRates:
+        host: https://api.korenet.cloud
+        path: /api/banking/fx/rates
+        acceptedStatusCodes: [200]
+      legacyFxRates:
+        host: https://api.korenet.cloud
+        path: /api/fx/rates
+        acceptedStatusCodes: [200]
+        required: false
+    rollout:
+      blocksWaveCompletionOnFailure: true
+      failureCategory: infrastructure
+      notes:
+        - Canonical BFF route must remain aligned with authenticated banking flows
+        - Legacy route is informational unless explicitly re-adopted as canonical
+
+  tenant-provisioning:
+    purpose: Services that participate in tenant onboarding, tenancy propagation, or tenant policy enforcement
+    services:
+      - tenant
+      - admin
+      - superadmin
+      - koreid
+      - banking
+      - vaults
+      - payments
+      - exchange
+      - dex
+    tenancy:
+      requiredHeaders:
+        - X-Tenant-Id
+        - X-Tenant-Slug
+        - X-Correlation-ID
+      requiredLabels:
+        - tenant
+        - corridor
+      isolationChecks:
+        - tenant-scoped routing
+        - tenant-scoped metrics labels
+        - tenant onboarding contract
+    rollout:
+      blocksWaveCompletionOnFailure: true
+      failureCategory: compliance
+
+waveAssignments:
+  identity-admin-tenant:
+    primaryProfiles: [tenant-provisioning, auth-entrypoint]
+    services: [superadmin, admin, koreid, tenant]
+  portals:
+    primaryProfiles: [auth-entrypoint, fx-adapter, tenant-provisioning]
+    services: [one, koreone, cards, vaults, banking, banks]
+  payments-settlement:
+    primaryProfiles: [api-first, zero-trust, tenant-provisioning]
+    services: [payments, escrow, atomic-settlement, bonds, stablecoin]
+  routing-bridges:
+    primaryProfiles: [zero-trust, requires-remediation, api-first]
+    services: [korerouter, korebridge, koreoracle, korenext]
+  crypto-chain:
+    primaryProfiles: [auth-entrypoint, api-first, requires-remediation, tenant-provisioning]
+    services: [crypto, cryptohost, korechain, explorer, smartcontracts, flashloan, atomicswap, dex, exchange]
+  telemetry-analytics:
+    primaryProfiles: [zero-trust, api-first]
+    services: [korenow, korevalues, korepulse]
+
+  sovereign-ecosystem:
+    purpose: Full-stack vault/payments/sovereign/portal cross-integration with live probes
+    services:
+      - vaults
+      - payments
+      - korechain
+      - korebridge
+      - omega777
+      - banking
+    probes:
+      vaultEcosystem:
+        host: https://api.korenet.cloud
+        path: /api/v1/vault-ecosystem/health
+        acceptedStatusCodes: [200]
+      sovereignEcosystem:
+        host: https://api.korenet.cloud
+        path: /api/v1/sovereign/ecosystem/health
+        acceptedStatusCodes: [200]
+      paymentsHealth:
+        host: https://api.korenet.cloud
+        path: /api/payments/v1/health
+        acceptedStatusCodes: [200]
+    rollout:
+      blocksWaveCompletionOnFailure: false
+      failureCategory: infrastructure
+      notes:
+        - Uses live HTTP probes; degraded external fleet does not block FastAPI deploy
+        - dataPolicy LIVE_SOURCES_ONLY_NO_MOCKS enforced in orchestrator responses

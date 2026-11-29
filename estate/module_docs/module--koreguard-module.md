@@ -1,17 +1,17 @@
 # KoreGuard.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:35:52.089279+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00746 |
+| Module ID | KORE-MOD-00458 |
 | Kind | module |
 | Category | security |
 | Family | KoreNet |
 | Path | `KoreGuard.Module` |
-| Files / size | 25 / 225153 B |
+| Files / size | 25 / 225982 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | common.fabric, korechain.validators, korenet.messaging |
 | Academy families | identity-signing-access |
@@ -26,5 +26,5 @@ Implementation lives at `KoreGuard.Module`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00746` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00458` for the full
 evidence map backing every truth state above.

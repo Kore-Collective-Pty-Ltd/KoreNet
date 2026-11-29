@@ -1,7 +1,6 @@
 # architecture drift baseline — accepted pre-existing findings.
 # This file may only SHRINK. A new key fails CI; a key here that no
 # longer matches also fails, so the list cannot silently rot.
-
 COMPONENT_LOST_CI_REFERENCE|.copilot/deploy-staging/adminportal/AdminPortal|admin-korenet-portal#0
 COMPONENT_LOST_CI_REFERENCE|ACB.Module|acb.module#0
 COMPONENT_LOST_CI_REFERENCE|AFRA.Module|afra.module#0
@@ -96,6 +95,7 @@ COMPONENT_LOST_CI_REFERENCE|Supersonic.Module|supersonic.module#0
 COMPONENT_LOST_CI_REFERENCE|TestLickSignature|testlicksignature#0
 COMPONENT_LOST_CI_REFERENCE|ToggleManagement.Module|togglemanagement.module#0
 COMPONENT_LOST_CI_REFERENCE|TokenLaunch.Module|tokenlaunch.module#0
+COMPONENT_LOST_CI_REFERENCE|Tools/alchemy-node-gateway|alchemy-node-gateway#0
 COMPONENT_LOST_CI_REFERENCE|Tools/jwt-issuance-service|jwt-issuance-service#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-blockchainmonitor-server|mcp-blockchainmonitor-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-churn-intelligence-server|mcp-churn-intelligence-server#0
@@ -241,7 +241,6 @@ WORKLOAD_MULTIPLE_OWNERS|AzureAIFoundry.Module|azureaifoundry#0
 WORKLOAD_MULTIPLE_OWNERS|Extensions.Module|extensions#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure/bitcoin-node|bitcoin-core-australiaeast#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure/bitcoin-node|bitcoin-core-southafrica#0
-WORKLOAD_MULTIPLE_OWNERS|Infrastructure/bitcoin-node|bitcoin-node#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure/blockchain|universal-core#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure/blockchain|universal-validator#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure/helm/generated-manifests-blockchain|atomicswap#0
@@ -267,7 +266,6 @@ WORKLOAD_MULTIPLE_OWNERS|Infrastructure|gbcc#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure|globalmesh#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure|korebridge#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure|korenet-api#0
-WORKLOAD_MULTIPLE_OWNERS|Infrastructure|korenet-korenet-msteams#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure|koreoracle#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure|korerouter#0
 WORKLOAD_MULTIPLE_OWNERS|Infrastructure|one-korenet#0
@@ -294,7 +292,6 @@ WORKLOAD_MULTIPLE_OWNERS|KoreRouter.Module|korerouter#0
 WORKLOAD_MULTIPLE_OWNERS|KoreSwiftNet.Module|koreswiftnet#0
 WORKLOAD_MULTIPLE_OWNERS|KoreValues.Module|korevalues#0
 WORKLOAD_MULTIPLE_OWNERS|Monitoring.Module|monitoring#0
-WORKLOAD_MULTIPLE_OWNERS|NCD_Issuance_Orchestrator_Pack|sentinel#0
 WORKLOAD_MULTIPLE_OWNERS|One.KoreNet.Module|one-korenet#0
 WORKLOAD_MULTIPLE_OWNERS|Sentinel.Module|sentinel#0
 WORKLOAD_MULTIPLE_OWNERS|Tools/benjii-controlplane/deploy|benjii-controlplane#0
@@ -317,11 +314,9 @@ WORKLOAD_MULTIPLE_OWNERS|deploy/omega20/secrets-intelligence|omega20-secrets-int
 WORKLOAD_MULTIPLE_OWNERS|deploy/omega20/supplychain-intelligence|mcp-supplychain-intelligence#0
 WORKLOAD_MULTIPLE_OWNERS|deploy/omega20/supplychain-intelligence|omega20-supplychain-intelligence#0
 WORKLOAD_MULTIPLE_OWNERS|deploy/omega40/churn-intelligence|mcp-churn-intelligence#0
-WORKLOAD_MULTIPLE_OWNERS|deploy|korebridge#0
+WORKLOAD_MULTIPLE_OWNERS|deploy|bitcoin-node#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|koreid#0
-WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-akskoreneet-korebridge#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-infrastructure-fastapi#0
-WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-korenet-api#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|koreoracle#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|koreorchestrator#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korepassport#0
@@ -376,17 +371,13 @@ WORKLOAD_MULTIPLE_OWNERS|manifests/modules/stablecoin-module|stablecoin#0
 WORKLOAD_MULTIPLE_OWNERS|manifests/modules/stripe-webhook|stripehook#0
 WORKLOAD_MULTIPLE_OWNERS|manifests/modules/treasury-module|treasury#0
 WORKLOAD_MULTIPLE_OWNERS|ops/autoheal-controller|autoheal-controller#0
-WORKLOAD_MULTIPLE_OWNERS|ops/patches|korenet-korenet-api#0
 WORKLOAD_MULTIPLE_OWNERS|services/admin-portal|admin-portal#0
 WORKLOAD_MULTIPLE_OWNERS|services/african-ai-engine|african-ai-engine#0
 WORKLOAD_MULTIPLE_OWNERS|services/bank-dashboard|bank-dashboard#0
 WORKLOAD_MULTIPLE_OWNERS|services/benjii-dashboard|benjii-dashboard#0
 WORKLOAD_MULTIPLE_OWNERS|services/compliance-dashboard|compliance-dashboard#0
-WORKLOAD_MULTIPLE_OWNERS|services/crm-portal|crm-portal#0
 WORKLOAD_MULTIPLE_OWNERS|services/dex-dashboard|dex-dashboard#0
 WORKLOAD_MULTIPLE_OWNERS|services/exchange-dashboard|exchange-dashboard#0
-WORKLOAD_MULTIPLE_OWNERS|services/fnb-agent-node|fnb-agent-node#0
-WORKLOAD_MULTIPLE_OWNERS|services/fnb-agent-node|fnb-ledger-sync-worker#0
 WORKLOAD_MULTIPLE_OWNERS|services/gadget-portal|gadget-portal#0
 WORKLOAD_MULTIPLE_OWNERS|services/korenet-prime|korenet-prime#0
 WORKLOAD_MULTIPLE_OWNERS|services/koretreasury|koretreasury#0

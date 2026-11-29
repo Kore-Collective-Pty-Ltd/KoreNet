@@ -1,0 +1,117 @@
+{
+  "metadata": {
+    "labels": {
+      "app.kubernetes.io/instance": "korenet-akskoreneet",
+      "app.kubernetes.io/name": "teams-approval-integration",
+      "governance": "teams-approval",
+      "orchestration": "military"
+    }
+  },
+  "spec": {
+    "containers": [
+      {
+        "env": [
+          {
+            "name": "PRODUCTION_MODE",
+            "value": "true"
+          },
+          {
+            "name": "GOVERNANCE_EMAIL",
+            "value": "bryan@korenet.cloud"
+          },
+          {
+            "name": "LICK_ENABLED",
+            "value": "true"
+          },
+          {
+            "name": "EVENTBUS_ENABLED",
+            "value": "true"
+          },
+          {
+            "name": "SERVICEBUS_CONNECTION_STRING",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "azure-servicebus-connection-string",
+                "name": "korenet-secrets"
+              }
+            }
+          },
+          {
+            "name": "AZURE_SERVICEBUS_CONNECTION_STRING",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "azure-servicebus-connection-string",
+                "name": "korenet-secrets"
+              }
+            }
+          },
+          {
+            "name": "ConnectionStrings__FabricSqlDb",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "sql-connection-string",
+                "name": "korenet-secrets"
+              }
+            }
+          },
+          {
+            "name": "MicrosoftGraph__TenantId",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "MicrosoftGraph__TenantId",
+                "name": "korenet-secrets"
+              }
+            }
+          },
+          {
+            "name": "MicrosoftGraph__ClientId",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "MicrosoftGraph__ClientId",
+                "name": "korenet-secrets"
+              }
+            }
+          },
+          {
+            "name": "MicrosoftGraph__ClientSecret",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "MicrosoftGraph__ClientSecret",
+                "name": "korenet-secrets"
+              }
+            }
+          }
+        ],
+        "image": "korenetsacr.azurecr.io/korenet-api@sha256:ac7ad4685f5e2df7d1fc9507dcb8db8776a8d277cf06d4148b9e8c2f7f62debc",
+        "imagePullPolicy": "IfNotPresent",
+        "name": "teams-approval-integration",
+        "ports": [
+          {
+            "containerPort": 8080,
+            "name": "http",
+            "protocol": "TCP"
+          }
+        ],
+        "resources": {
+          "limits": {
+            "cpu": "500m",
+            "memory": "512Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "256Mi"
+          }
+        },
+        "terminationMessagePath": "/dev/termination-log",
+        "terminationMessagePolicy": "File"
+      }
+    ],
+    "dnsPolicy": "ClusterFirst",
+    "restartPolicy": "Always",
+    "schedulerName": "default-scheduler",
+    "securityContext": {},
+    "serviceAccount": "korenet-deploy",
+    "serviceAccountName": "korenet-deploy",
+    "terminationGracePeriodSeconds": 30
+  }
+}

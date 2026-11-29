@@ -1,17 +1,17 @@
 # inward-collector
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-08T23:13:30.270901+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06957 |
+| Module ID | KORE-MOD-06697 |
 | Kind | service-app |
 | Category | platform |
 | Family | unclassified |
 | Path | `services/inward-collector` |
-| Files / size | 13 / 35588 B |
+| Files / size | 13 / 36127 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `services/inward-collector`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06957` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06697` for the full
 evidence map backing every truth state above.

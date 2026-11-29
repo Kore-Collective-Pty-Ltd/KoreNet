@@ -5,13 +5,13 @@ Centralized webhook processing for all external providers through Fabric-first a
 """
 
 import asyncio
-import json
-import logging
-from typing import Dict, Any, List, Optional, Callable
-from datetime import datetime, timezone
 import hashlib
 import hmac
+import json
+import logging
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Callable, Dict, List, Optional
 
 
 @dataclass
@@ -235,6 +235,7 @@ class WebhookManager:
                 "eagleflycard": "EAGLEFLYCARD_WEBHOOK_SECRET",
                 "ovex": "OVEX_WEBHOOK_SECRET",
                 "binance": "BINANCE_WEBHOOK_SECRET",
+                "akopay": "AKOPAY_WEBHOOK_SECRET",
             }
 
             secret = os.getenv(secret_env_vars.get(provider_id), "")
@@ -281,6 +282,8 @@ class WebhookManager:
                 )
             elif provider_id == "coinbase":
                 return self._verify_coinbase_signature(webhook_data, secret)
+            elif provider_id == "akopay":
+                return self._verify_akopay_signature(webhook_data, secret)
             else:
                 return self._verify_generic_hmac_signature(
                     webhook_data, secret, provided_signature
@@ -302,6 +305,26 @@ class WebhookManager:
             )
             expected_signature = hmac.new(
                 secret.encode(), payload.encode(), hashlib.sha256
+            ).hexdigest()
+
+            return hmac.compare_digest(provided_signature, expected_signature)
+
+        except Exception:
+            return False
+
+    def _verify_akopay_signature(
+        self, webhook_data: Dict[str, Any], secret: str
+    ) -> bool:
+        """Verify AkoPay webhook signature — HMAC SHA256 hex over the raw body."""
+
+        try:
+            provided_signature = webhook_data.get("signature", "")
+            raw_body = webhook_data.get("raw_body", "")
+            if not provided_signature or not raw_body:
+                return False
+
+            expected_signature = hmac.new(
+                secret.encode(), raw_body.encode(), hashlib.sha256
             ).hexdigest()
 
             return hmac.compare_digest(provided_signature, expected_signature)
@@ -423,6 +446,8 @@ class WebhookManager:
             return webhook_data.get("subscription_name", "unknown")
         elif provider_id == "revolut":
             return webhook_data.get("event_type", "unknown")
+        elif provider_id == "akopay":
+            return webhook_data.get("event", "unknown")
         else:
             return webhook_data.get("event_type", webhook_data.get("type", "unknown"))
 

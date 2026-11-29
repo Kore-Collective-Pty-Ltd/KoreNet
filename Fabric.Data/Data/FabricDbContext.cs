@@ -1,4 +1,4 @@
-using Fabric.Data.Entities;
+﻿using Fabric.Data.Entities;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Entities.PostSettlement;
 using Fabric.Data.Entities.Dashboard;
@@ -14,6 +14,7 @@ using Fabric.Data.Entities.AssetLifecycle;
 using Fabric.Data.Entities.UnifiedOnboarding;
 
 using Fabric.Data.Entities.LedgerAssertion;
+using Fabric.Data.Entities.Sentinel;
 using RailSync.Module.Entities;
 
 using System;
@@ -25,7 +26,17 @@ namespace Fabric.Data.Data
 {
     public partial class FabricDbContext : DbContext
     {
+        // Direct FabricDbContext resolution must receive the generic options type:
+        // EF Core validates options.ContextType against the concrete context when
+        // multiple DbContext types are registered. Keep this public ctor for DI.
         public FabricDbContext(DbContextOptions<FabricDbContext> opts) : base(opts) { }
+
+        // Backward-compat module shims (LedgerDbContext, SentinelDbContext,
+        // PaymentFinalityDbContext, TeamsApprovalDbContext, ...) inherit this context
+        // and receive DbContextOptions<TShim>, which is not convertible to
+        // DbContextOptions<FabricDbContext>. Protected non-generic construction lets
+        // those shims compile without exposing an ambiguous ctor to DI.
+        protected FabricDbContext(DbContextOptions opts) : base(opts) { }
         public DbSet<VaultRecord> Vaults { get; set; }
         public DbSet<IdentityRecord> Identities { get; set; }
         public DbSet<ValueRecord> Values { get; set; }
@@ -39,6 +50,7 @@ namespace Fabric.Data.Data
         public DbSet<ULLSnapshotEntity> ULLSnapshots { get; set; }
         public DbSet<StagedTransactionEntity> StagedTransactions { get; set; }
         public DbSet<SettlementTransactionEntity> SettlementTransactions { get; set; }
+        public DbSet<TransferHoldEntity> TransferHolds { get; set; }
 
         public DbSet<KoreSequence> KoreSequences { get; set; }
         public DbSet<KoreGuidRegistry> KoreGuidRegistry { get; set; }
@@ -192,6 +204,11 @@ namespace Fabric.Data.Data
         public DbSet<BankFeedCursorEntity> BankFeedCursors { get; set; }
         public DbSet<SentinelRuleEntity> SentinelRules { get; set; }
         public DbSet<SentinelRuleExecutionEntity> SentinelRuleExecutions { get; set; }
+        public DbSet<SentinelAnomalyEntity> SentinelAnomalies { get; set; }
+        public DbSet<SentinelPendingTransactionEntity> SentinelPendingTransactions { get; set; }
+        public DbSet<SentinelTransactionStateEntity> SentinelTransactionStates { get; set; }
+        public DbSet<SentinelLockStateEntity> SentinelLockStates { get; set; }
+        public DbSet<SentinelBalanceStateEntity> SentinelBalanceStates { get; set; }
         public DbSet<ApprovalRequestEntity> ApprovalRequests { get; set; }
         public DbSet<ApprovalStepEntity> ApprovalSteps { get; set; }
         public DbSet<ApprovalAuditHashEntity> ApprovalAuditHashes { get; set; }
@@ -479,13 +496,6 @@ namespace Fabric.Data.Data
         public DbSet<SettlementProvenTimeEntity> SettlementProvenTimes { get; set; }
         public DbSet<AfricanRailCrossingStateEntity> AfricanRailCrossingStates { get; set; }
         public DbSet<GatewayOverrideEntity> GatewayOverrides { get; set; }
-
-        // ── Escrow domain (migrated from Escrow.Module private schema) ────────
-        public DbSet<EscrowEntity> Escrows { get; set; }
-        public DbSet<ConditionEntity> Conditions { get; set; }
-        public DbSet<SignatureEntity> Signatures { get; set; }
-        public DbSet<DisputeEntity> Disputes { get; set; }
-        public DbSet<AnchorEntity> Anchors { get; set; }
 
         // Tolerant parse for the free-text BankAccountPairings.Jurisdiction column
         // (enum names, numeric strings and legacy values on both providers).
@@ -3530,6 +3540,65 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.TenantId);
             });
 
+            // Sentinel anomaly document store: existing fabric.sentinel_* tables
+            // (db/azure-sql/002_fabric_api_parity.sql).
+            model.Entity<SentinelAnomalyEntity>(entity =>
+            {
+                entity.ToTable("sentinel_anomalies", "fabric");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
+                entity.Property(e => e.AnomalyId).HasColumnName("anomaly_id").HasMaxLength(64).IsRequired();
+                entity.Property(e => e.EpochId).HasColumnName("epoch_id").HasMaxLength(64);
+                entity.Property(e => e.VaultId).HasColumnName("vault_id").HasMaxLength(100);
+                entity.Property(e => e.AnomalyType).HasColumnName("anomaly_type").HasMaxLength(50).IsRequired();
+                entity.Property(e => e.Severity).HasColumnName("severity").HasMaxLength(30).IsRequired();
+                entity.Property(e => e.Status).HasColumnName("status").HasMaxLength(30).IsRequired();
+                entity.Property(e => e.Description).HasColumnName("description").HasMaxLength(1000);
+                entity.Property(e => e.DetectedAt).HasColumnName("detected_at").HasColumnType("datetime2");
+                entity.Property(e => e.EvidenceJson).HasColumnName("evidence_json").HasColumnType(jsonColumnType);
+                entity.HasIndex(e => e.AnomalyId).IsUnique().HasDatabaseName("UQ_sentinel_anomaly");
+                entity.HasIndex(e => e.Status).HasDatabaseName("IX_sentinel_anom_status");
+            });
+
+            model.Entity<SentinelPendingTransactionEntity>(entity =>
+            {
+                entity.ToTable("sentinel_pending_transactions", "fabric");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
+                entity.Property(e => e.VaultId).HasColumnName("vault_id").HasMaxLength(100).IsRequired();
+                entity.Property(e => e.EpochId).HasColumnName("epoch_id").HasMaxLength(64).IsRequired();
+                entity.Property(e => e.EvidenceJson).HasColumnName("evidence_json").HasColumnType(jsonColumnType).IsRequired();
+                entity.HasIndex(e => new { e.VaultId, e.EpochId }).HasDatabaseName("IX_sentinel_pending_vault");
+            });
+
+            model.Entity<SentinelTransactionStateEntity>(entity =>
+            {
+                entity.ToTable("sentinel_transaction_states", "fabric");
+                entity.HasKey(e => e.TransactionId);
+                entity.Property(e => e.TransactionId).HasColumnName("transaction_id").HasMaxLength(100);
+                entity.Property(e => e.StateJson).HasColumnName("state_json").HasColumnType(jsonColumnType).IsRequired();
+            });
+
+            model.Entity<SentinelLockStateEntity>(entity =>
+            {
+                entity.ToTable("sentinel_lock_states", "fabric");
+                entity.HasKey(e => new { e.TransactionId, e.VaultId });
+                entity.Property(e => e.TransactionId).HasColumnName("transaction_id").HasMaxLength(100);
+                entity.Property(e => e.VaultId).HasColumnName("vault_id").HasMaxLength(100);
+                entity.Property(e => e.StateJson).HasColumnName("state_json").HasColumnType(jsonColumnType).IsRequired();
+            });
+
+            model.Entity<SentinelBalanceStateEntity>(entity =>
+            {
+                entity.ToTable("sentinel_balance_states", "fabric");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedOnAdd();
+                entity.Property(e => e.VaultId).HasColumnName("vault_id").HasMaxLength(100).IsRequired();
+                entity.Property(e => e.RecordedAt).HasColumnName("recorded_at").HasColumnType("datetime2");
+                entity.Property(e => e.StateJson).HasColumnName("state_json").HasColumnType(jsonColumnType).IsRequired();
+                entity.HasIndex(e => new { e.VaultId, e.RecordedAt }).HasDatabaseName("IX_sentinel_balance_vault");
+            });
+
             model.Entity<SentinelChatConversationEntity>(entity =>
             {
                 entity.ToTable("sentinel_chat_conversations");
@@ -3651,6 +3720,18 @@ namespace Fabric.Data.Data
             // file is never edited for a fold-in. Must run before the SQL Server
             // post-pass below so those entities' store types are rewritten too.
             model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
+
+            // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer holds live in the
+            // settlement schema so revalidation reads one consistent domain.
+            model.Entity<TransferHoldEntity>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.HasIndex(e => e.HoldId).IsUnique();
+                entity.HasIndex(e => e.TransferId);
+                entity.HasIndex(e => e.State);
+                entity.HasIndex(e => new { e.TransferId, e.State });
+                entity.HasIndex(e => e.PlacedAtUtc);
+            });
 
             // Post-pass: entities also pin PostgreSQL store types via
             // [Column(TypeName=...)] attributes and fluent calls outside this
