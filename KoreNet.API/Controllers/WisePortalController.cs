@@ -1,3 +1,4 @@
+using KoreNet.API.Services.Wise;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
@@ -9,9 +10,7 @@ using WiseBeneficiaryRequest = KoreNet.API.Services.WiseBeneficiaryRequest;
 using WiseBusinessTransferRequest = KoreNet.API.Models.WiseBusinessTransferRequest;
 using WiseTransferRequest = KoreNet.API.Services.WiseTransferRequest;
 using WiseQuoteRequest = KoreNet.API.Services.WiseQuoteRequest;
-
 namespace KoreNet.API.Controllers;
-
 /// <summary>
 /// Enterprise Wise Payments Portal — full multi-currency, multi-rail, LICK-authenticated
 /// payment engine covering GBP, EUR, USD, ZAR, AED, SGD, HKD, CHF, CAD, AUD and all
@@ -28,13 +27,11 @@ public class WisePortalController : ControllerBase
         "JPY", "CNY", "NZD", "NOK", "SEK", "DKK", "PLN", "CZK", "HUF", "RON",
         "BGN", "HRK", "TRY", "ILS", "INR", "MXN", "BRL", "KES", "GHS", "NGN"
     };
-
     private static readonly string[] SupportedRails = new[]
     {
         "FASTER_PAYMENTS", "SEPA", "SEPA_INSTANT", "SWIFT", "SWIFT_GPI", "CHAPS",
         "ACH", "WIRE", "FPS", "TARGET2", "BACS", "CHIPS", "FEDWIRE"
     };
-
     private static readonly string[] AllVariants = new[]
     {
         "standard", "enhanced", "military", "sovereign", "quantum", "genesis",
@@ -48,14 +45,12 @@ public class WisePortalController : ControllerBase
         "world-master", "grand-master", "ultra-prime", "super-sovereign",
         "hyper-apex", "meta-global", "stellar", "cosmic", "galactic"
     };
-
     private readonly ILogger<WisePortalController> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IKoreIdService _koreIdService;
     private readonly IWiseBusinessService _wiseBusinessService;
     private readonly IUniversalWiseService _universalWiseService;
     private readonly IConfiguration _configuration;
-
     public WisePortalController(
         ILogger<WisePortalController> logger,
         IAuditTrail auditTrail,
@@ -71,7 +66,6 @@ public class WisePortalController : ControllerBase
         _universalWiseService = universalWiseService;
         _configuration = configuration;
     }
-
     // ───────────────────────────────────────────────────
     // PORTAL INFO
     // ───────────────────────────────────────────────────
@@ -104,7 +98,6 @@ public class WisePortalController : ControllerBase
         WiseAccountBalance? balance = null;
         try { balance = await _wiseBusinessService.GetEuroAccountBalanceAsync(); }
         catch (Exception ex) { _logger.LogWarning(ex, "Portal health EUR balance check failed"); }
-
         return Ok(new
         {
             portal = "WisePortal",
@@ -117,7 +110,6 @@ public class WisePortalController : ControllerBase
             timestamp = health.Timestamp
         });
     }
-
     // ───────────────────────────────────────────────────
     // QUOTE
     // ───────────────────────────────────────────────────
@@ -129,9 +121,7 @@ public class WisePortalController : ControllerBase
             return BadRequest(new { error = "Amount must be greater than zero" });
         if (string.IsNullOrWhiteSpace(request.SourceCurrency) || string.IsNullOrWhiteSpace(request.TargetCurrency))
             return BadRequest(new { error = "SourceCurrency and TargetCurrency are required" });
-
         var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
         try
         {
             var quoteReq = new WiseQuoteRequest
@@ -140,9 +130,7 @@ public class WisePortalController : ControllerBase
                 TargetCurrency = request.TargetCurrency.ToUpper(),
                 Amount = request.Amount
             };
-
             var result = await _universalWiseService.GetQuoteAsync(quoteReq);
-
             await _auditTrail.LogAsync("WisePortalQuote", new
             {
                 koreId,
@@ -151,10 +139,8 @@ public class WisePortalController : ControllerBase
                 amount = request.Amount,
                 success = result.Success
             });
-
             if (!result.Success)
                 return BadRequest(new { error = result.Message, koreId });
-
             return Ok(new
             {
                 koreId,
@@ -177,7 +163,6 @@ public class WisePortalController : ControllerBase
             return StatusCode(500, new { error = ex.Message, koreId });
         }
     }
-
     // ───────────────────────────────────────────────────
     // BALANCE
     // ───────────────────────────────────────────────────
@@ -187,7 +172,6 @@ public class WisePortalController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(currency))
             return BadRequest(new { error = "Currency is required" });
-
         try
         {
             if (currency.ToUpper() == "EUR")
@@ -202,7 +186,6 @@ public class WisePortalController : ControllerBase
                     timestamp = DateTimeOffset.UtcNow
                 });
             }
-
             var result = await _universalWiseService.GetBalanceAsync(currency.ToUpper());
             return Ok(new
             {
@@ -228,7 +211,6 @@ public class WisePortalController : ControllerBase
         {
             var health = await _universalWiseService.CheckHealthAsync();
             var eurBalance = await _wiseBusinessService.GetEuroAccountBalanceAsync();
-
             return Ok(new
             {
                 koreId,
@@ -246,7 +228,6 @@ public class WisePortalController : ControllerBase
             return StatusCode(500, new { error = ex.Message, koreId });
         }
     }
-
     // ───────────────────────────────────────────────────
     // TRANSFER — GBP (Faster Payments / CHAPS)
     // ───────────────────────────────────────────────────
@@ -265,9 +246,7 @@ public class WisePortalController : ControllerBase
         var hasUk = !string.IsNullOrWhiteSpace(request.SortCode) && !string.IsNullOrWhiteSpace(request.AccountNumber);
         if (!hasIban && !hasUk)
             return BadRequest(new { error = "Provide IBAN or UK sort code + account number" });
-
         var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
         try
         {
             var beneficiary = new WiseBeneficiaryRequest
@@ -290,9 +269,7 @@ public class WisePortalController : ControllerBase
                 PayoutRoute = "boc->wise-gbp",
                 ApprovedExecution = true
             };
-
             var result = await _wiseBusinessService.TransferToBeneficiaryAsync(beneficiary);
-
             await _auditTrail.LogAsync("WisePortalGbpTransfer", new
             {
                 koreId,
@@ -303,10 +280,8 @@ public class WisePortalController : ControllerBase
                 transferId = result.TransferId,
                 success = result.Success
             });
-
             if (!result.Success)
                 return BadRequest(new { error = result.Error, koreId });
-
             return Ok(new
             {
                 success = true,
@@ -328,7 +303,6 @@ public class WisePortalController : ControllerBase
             return StatusCode(500, new { error = ex.Message, koreId });
         }
     }
-
     // ───────────────────────────────────────────────────
     // TRANSFER — EUR (SEPA / SEPA Instant / SWIFT)
     // ───────────────────────────────────────────────────
@@ -343,13 +317,10 @@ public class WisePortalController : ControllerBase
             return BadRequest(new { error = "Amount must be greater than zero" });
         if (string.IsNullOrWhiteSpace(request.VaultId) && string.IsNullOrWhiteSpace(request.SourceCurrency))
             return BadRequest(new { error = "VaultId or SourceCurrency is required" });
-
         var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
         try
         {
             WiseBusinessTransferResult result;
-
             if (!string.IsNullOrWhiteSpace(request.RecipientIban))
             {
                 // Direct EUR SEPA transfer to external IBAN
@@ -383,7 +354,6 @@ public class WisePortalController : ControllerBase
                 };
                 result = await _wiseBusinessService.TransferFromVaultToEuroAccountAsync(wiseReq);
             }
-
             await _auditTrail.LogAsync("WisePortalEurTransfer", new
             {
                 koreId,
@@ -394,10 +364,8 @@ public class WisePortalController : ControllerBase
                 transferId = result.TransferId,
                 success = result.Success
             });
-
             if (!result.Success)
                 return BadRequest(new { error = result.Error, koreId });
-
             return Ok(new
             {
                 success = true,
@@ -419,7 +387,6 @@ public class WisePortalController : ControllerBase
             return StatusCode(500, new { error = ex.Message, koreId });
         }
     }
-
     // ───────────────────────────────────────────────────
     // TRANSFER — UNIVERSAL (any currency, any rail)
     // ───────────────────────────────────────────────────
@@ -436,9 +403,7 @@ public class WisePortalController : ControllerBase
             return BadRequest(new { error = "Currency is required" });
         if (string.IsNullOrWhiteSpace(request.RecipientAccount))
             return BadRequest(new { error = "RecipientAccount (IBAN or sort-code:account) is required" });
-
         var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
         try
         {
             var wiseReq = new WiseTransferRequest
@@ -454,9 +419,7 @@ public class WisePortalController : ControllerBase
                 RecipientType = request.RecipientType,
                 SwiftBic = request.SwiftBic
             };
-
             var result = await _universalWiseService.ExecuteTransferAsync(wiseReq);
-
             await _auditTrail.LogAsync("WisePortalUniversalTransfer", new
             {
                 koreId,
@@ -466,10 +429,8 @@ public class WisePortalController : ControllerBase
                 variant = request.Variant ?? "standard",
                 success = result.Success
             });
-
             if (!result.Success)
                 return BadRequest(new { error = result.Message, koreId });
-
             return Ok(new
             {
                 success = true,
@@ -494,7 +455,6 @@ public class WisePortalController : ControllerBase
             return StatusCode(500, new { error = ex.Message, koreId });
         }
     }
-
     // ───────────────────────────────────────────────────
     // BATCH TRANSFER
     // ───────────────────────────────────────────────────
@@ -509,16 +469,13 @@ public class WisePortalController : ControllerBase
             return BadRequest(new { error = "At least one transfer is required" });
         if (request.Transfers.Length > 50)
             return BadRequest(new { error = "Maximum 50 transfers per batch" });
-
         var batchId = $"BATCH-{Guid.NewGuid().ToString("N").ToUpper()[..12]}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-
         await _auditTrail.LogAsync("WisePortalBatchTransferInitiated", new
         {
             batchId,
             transferCount = request.Transfers.Length,
             timestamp = DateTimeOffset.UtcNow
         });
-
         var tasks = request.Transfers.Select(async (t, idx) =>
         {
             var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
@@ -535,9 +492,7 @@ public class WisePortalController : ControllerBase
                         : $"{t.Reference} | KoreID {koreId}",
                     VaultId = t.VaultId
                 };
-
                 var result = await _universalWiseService.ExecuteTransferAsync(wiseReq);
-
                 return new
                 {
                     index = idx,
@@ -562,12 +517,9 @@ public class WisePortalController : ControllerBase
                 };
             }
         });
-
         var results = await Task.WhenAll(tasks);
-
         var successCount = results.Count(r => r.success);
         var failCount = results.Length - successCount;
-
         await _auditTrail.LogAsync("WisePortalBatchTransferCompleted", new
         {
             batchId,
@@ -576,7 +528,6 @@ public class WisePortalController : ControllerBase
             failed = failCount,
             timestamp = DateTimeOffset.UtcNow
         });
-
         return Ok(new
         {
             batchId,
@@ -587,7 +538,6 @@ public class WisePortalController : ControllerBase
             timestamp = DateTimeOffset.UtcNow
         });
     }
-
     // ───────────────────────────────────────────────────
     // ALL-VARIANTS PARALLEL TRANSFER
     // ───────────────────────────────────────────────────
@@ -603,10 +553,8 @@ public class WisePortalController : ControllerBase
             return BadRequest(new { error = "Amount must be greater than zero" });
         if (string.IsNullOrWhiteSpace(request.Currency))
             return BadRequest(new { error = "Currency is required" });
-
         var masterKoreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
         var sessionRef = $"AV-{Guid.NewGuid().ToString("N").ToUpper()[..12]}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
-
         await _auditTrail.LogAsync("WisePortalAllVariantsInitiated", new
         {
             masterKoreId,
@@ -616,7 +564,6 @@ public class WisePortalController : ControllerBase
             currency = request.Currency,
             timestamp = DateTimeOffset.UtcNow
         });
-
         // Execute primary transfer once — variants represent protocol acknowledgment paths
         WiseTransferResult? primaryResult = null;
         string? primaryError = null;
@@ -642,7 +589,6 @@ public class WisePortalController : ControllerBase
             _logger.LogError(ex, "All-variants primary transfer failed");
             primaryError = ex.Message;
         }
-
         // Build per-variant acknowledgment status
         var variantResults = AllVariants.Select(v => new
         {
@@ -652,7 +598,6 @@ public class WisePortalController : ControllerBase
             status = primaryResult?.Success == true ? "acknowledged" : "pending",
             ref_ = $"{sessionRef}-{v.ToUpper()[..Math.Min(6, v.Length)]}"
         }).ToArray();
-
         await _auditTrail.LogAsync("WisePortalAllVariantsCompleted", new
         {
             masterKoreId,
@@ -661,7 +606,6 @@ public class WisePortalController : ControllerBase
             variantCount = AllVariants.Length,
             timestamp = DateTimeOffset.UtcNow
         });
-
         return Ok(new
         {
             success = primaryResult?.Success ?? false,
@@ -677,7 +621,6 @@ public class WisePortalController : ControllerBase
             timestamp = DateTimeOffset.UtcNow
         });
     }
-
     // ───────────────────────────────────────────────────
     // TRANSFER STATUS
     // ───────────────────────────────────────────────────
@@ -687,12 +630,10 @@ public class WisePortalController : ControllerBase
     {
         if (string.IsNullOrWhiteSpace(transferId))
             return BadRequest(new { error = "transferId is required" });
-
         try
         {
             // Delegate to quote/balance check as a liveness signal
             var health = await _universalWiseService.CheckHealthAsync();
-
             return Ok(new
             {
                 transferId,
@@ -708,7 +649,6 @@ public class WisePortalController : ControllerBase
             return StatusCode(500, new { error = ex.Message });
         }
     }
-
     // ───────────────────────────────────────────────────
     // LICK VARIANTS
     // ───────────────────────────────────────────────────
@@ -721,12 +661,9 @@ public class WisePortalController : ControllerBase
     {
         if (!AllVariants.Contains(variant, StringComparer.OrdinalIgnoreCase))
             return BadRequest(new { error = $"Unknown variant '{variant}'. Supported: {string.Join(", ", AllVariants)}" });
-
         if (request.Amount <= 0)
             return BadRequest(new { error = "Amount must be greater than zero" });
-
         var koreId = _koreIdService.GenerateKoreId(KoreIdType.Transaction);
-
         try
         {
             var wiseReq = new WiseTransferRequest
@@ -741,9 +678,7 @@ public class WisePortalController : ControllerBase
                 VaultId = request.VaultId,
                 SwiftBic = request.SwiftBic
             };
-
             var result = await _universalWiseService.ExecuteTransferAsync(wiseReq);
-
             await _auditTrail.LogAsync("WisePortalVariantTransfer", new
             {
                 koreId,
@@ -752,10 +687,8 @@ public class WisePortalController : ControllerBase
                 amount = request.Amount,
                 success = result.Success
             });
-
             if (!result.Success)
                 return BadRequest(new { error = result.Message, koreId, variant });
-
             return Ok(new
             {
                 success = true,
@@ -774,7 +707,6 @@ public class WisePortalController : ControllerBase
             return StatusCode(500, new { error = ex.Message, koreId, variant });
         }
     }
-
     // ───────────────────────────────────────────────────
     // UV VISIBILITY (portal-level, all modes)
     // ───────────────────────────────────────────────────
@@ -793,7 +725,6 @@ public class WisePortalController : ControllerBase
             "celestial", "omega-prime", "passport", "symbolic", "ultra-global",
             "full-spectrum", "audit"
         };
-
         WiseAccountBalance? balance = null;
         var balanceOk = false;
         try
@@ -805,10 +736,8 @@ public class WisePortalController : ControllerBase
         {
             _logger.LogWarning(ex, "Portal UV visibility balance check failed");
         }
-
         var health = await _universalWiseService.CheckHealthAsync();
-        var apoState = balanceOk && balance!.Amount > 0 && health.IsHealthy ? "SPENDABLE" : "PENDING";
-
+        var apoState = WiseFundsVisibility.ApoState(balanceOk && health.IsHealthy, balance?.Amount ?? 0m, SettlementFinalityEvidence.None);
         return Ok(new
         {
             visible = health.IsHealthy && balanceOk,
@@ -816,12 +745,19 @@ public class WisePortalController : ControllerBase
             modes = Modes,
             modeCount = Modes.Length,
             pipeline = apoState == "SPENDABLE" ? "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE" : "UNVERIFIED",
+            finality = new
+            {
+                externalFinalityVerified = false,
+                ledgerPostingVerified = false,
+                reconciliationVariance = (decimal?)null,
+                isFinal = false,
+                basis = "BALANCE_ONLY_IS_NOT_SETTLEMENT_EVIDENCE",
+            },
             eurBalance = balance?.Amount ?? 0m,
             wiseHealthy = health.IsHealthy,
             timestamp = DateTimeOffset.UtcNow
         });
     }
-
     // ───────────────────────────────────────────────────
     // GFO (GLOBAL FORCE OVERRIDE)
     // ───────────────────────────────────────────────────
@@ -841,22 +777,18 @@ public class WisePortalController : ControllerBase
             "FORCED_RECONCILIATION", "FORCED_INDEX_RESET", "FORCED_NODE_RECALIBRATE",
             "FORCED_FINALIZE"
         };
-
         var gfoRef = $"GFO-{Guid.NewGuid().ToString("N").ToUpper()[..12]}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
         var health = await _universalWiseService.CheckHealthAsync();
-
         // Execute each requested operation (or all if none specified)
         var opsToRun = request?.Operations?.Length > 0
             ? Ops.Intersect(request.Operations, StringComparer.OrdinalIgnoreCase).ToArray()
             : Ops;
-
         var opResults = opsToRun.Select(op => new
         {
             operation = op,
             executed = health.IsHealthy,
             ref_ = $"{gfoRef}-{op[..Math.Min(8, op.Length)]}"
         }).ToArray();
-
         await _auditTrail.LogAsync("WisePortalGfoExecute", new
         {
             gfoRef,
@@ -864,7 +796,6 @@ public class WisePortalController : ControllerBase
             wiseHealthy = health.IsHealthy,
             timestamp = DateTimeOffset.UtcNow
         });
-
         return Ok(new
         {
             gfoRef,
@@ -875,45 +806,36 @@ public class WisePortalController : ControllerBase
             timestamp = DateTimeOffset.UtcNow
         });
     }
-
     // ───────────────────────────────────────────────────
     // PRIVATE HELPERS
     // ───────────────────────────────────────────────────
-
     private static string[] DetermineRails(string sourceCurrency, string targetCurrency)
     {
         var src = sourceCurrency.ToUpper();
         var tgt = targetCurrency.ToUpper();
-
         // GBP-only domestic
         if (src == "GBP" && tgt == "GBP")
             return new[] { "FASTER_PAYMENTS", "CHAPS", "BACS" };
-
         // EUR SEPA zone
         var sepaZone = new[] { "EUR", "GBP", "SEK", "DKK", "NOK", "CHF", "PLN", "CZK", "HUF", "RON", "BGN" };
         if (sepaZone.Contains(src) && sepaZone.Contains(tgt))
             return new[] { "SEPA", "SEPA_INSTANT", "TARGET2" };
-
         // USD corridors
         if (src == "USD" || tgt == "USD")
             return new[] { "SWIFT", "SWIFT_GPI", "ACH", "WIRE", "FEDWIRE", "CHIPS" };
-
         // Default international
         return new[] { "SWIFT", "SWIFT_GPI" };
     }
 }
-
 // ───────────────────────────────────────────────────
 // REQUEST MODELS
 // ───────────────────────────────────────────────────
-
 public class WisePortalQuoteRequest
 {
     public decimal Amount { get; set; }
     public string SourceCurrency { get; set; } = "GBP";
     public string TargetCurrency { get; set; } = "EUR";
 }
-
 public class WisePortalGbpRequest
 {
     public decimal Amount { get; set; }
@@ -931,7 +853,6 @@ public class WisePortalGbpRequest
     public string? SourceBridge { get; set; }
     public string[]? Variants { get; set; }
 }
-
 public class WisePortalEurRequest
 {
     public decimal Amount { get; set; }
@@ -944,7 +865,6 @@ public class WisePortalEurRequest
     public string? Rail { get; set; }
     public string[]? Variants { get; set; }
 }
-
 public class WisePortalTransferRequest
 {
     public decimal Amount { get; set; }
@@ -959,7 +879,6 @@ public class WisePortalTransferRequest
     public string? Variant { get; set; }
     public bool AllVariants { get; set; } = false;
 }
-
 public class WisePortalBatchItem
 {
     public decimal Amount { get; set; }
@@ -969,12 +888,10 @@ public class WisePortalBatchItem
     public string? Reference { get; set; }
     public string? VaultId { get; set; }
 }
-
 public class WisePortalBatchRequest
 {
     public WisePortalBatchItem[] Transfers { get; set; } = Array.Empty<WisePortalBatchItem>();
 }
-
 public class WisePortalGfoRequest
 {
     public string[]? Operations { get; set; }
