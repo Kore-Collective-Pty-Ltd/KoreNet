@@ -1,0 +1,10 @@
+{
+  "canonical_sha256": "0c0cae678fceb0c7c99949d4fceb0f6b2581613d7fb1f8cb2c36f8be7074e4d7",
+  "evidence": {
+    "identity_class": "BIOMETRIC",
+    "identity_id": "11112605/05540001-3482-0a1b-03e8-0001500011f7",
+    "subject": "Biometric: UBS Group AG",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "70848ef9f733776497c4fdb6758c27a45ffb548db584401a7b783823481b39dc"
+}
