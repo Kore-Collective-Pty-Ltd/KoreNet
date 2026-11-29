@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,8 +31,12 @@ namespace OmniView.Ingestion.Adapters.Chain
             IOptions<OmniViewConfiguration> config)
         {
             _logger = logger;
+            // Configuration binder appends configured entries after pre-populated defaults;
+            // prefer the entry that actually carries configuration (non-empty RpcUrl).
             _config = config.Value.KoreNetSources.KoreChain.ChainIndexers
-                .Find(c => c.Name == "ETH_INDEXER") ?? new ChainIndexerConfig { Enabled = false };
+                .Where(c => c.Name == "ETH_INDEXER")
+                .OrderByDescending(c => !string.IsNullOrEmpty(c.RpcUrl))
+                .FirstOrDefault() ?? new ChainIndexerConfig { Enabled = false };
         }
 
         private Web3 GetWeb3()
