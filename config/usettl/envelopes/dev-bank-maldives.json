@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "dev-bank-maldives:BAP-DMADMVMV-KORE-DEV-MV-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "DMADMVMV",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-DMADMVMV-KORE-DEV-MV-001",
+    "DMADMVMV"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "DMADMVMV",
+    "nodeId": "dev-bank-maldives",
+    "pairingId": "BAP-DMADMVMV-KORE-DEV-MV-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "AGENT_NODE_DESK_DECLARED_NOT_OBSERVED",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "dev-bank-maldives-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "dev-bank-maldives",
+      "bic": "DMADMVMV",
+      "bankName": "Dev Bank Maldives",
+      "jurisdiction": "MV",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-DMADMVMV-KORE-DEV-MV-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/dev-bank-maldives.json",
+      "pairingId": "BAP-DMADMVMV-KORE-DEV-MV-001",
+      "issuedAt": "2026-11-13T00:00:00Z",
+      "expiresAt": "2027-11-13T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "dev-bank-maldives-agent-node",
+      "namespace": "bank-dmadmvmv",
+      "cluster": "aks-korenet-banks-westeurope",
+      "deploymentEvidence": "DECLARED_ONLY",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/27"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/dev-bank-maldives.json",
+      "sha256": "5056bd4d39be6c57f5b240c617def71c73cb2ee13bc08f6e4870443d1c385021",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-westeurope.banks.json",
+      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=dev-bank-maldives-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "dev-bank-maldives",
+    "topic": null,
+    "publishState": "NOT_PUBLISHED",
+    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+  },
+  "eventId": "5c1e0cb1-5732-56c6-b53d-994cb6556e42",
+  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "77ada898a932765d8891ce0bd346cc2ef59199ff53d82d29c1569b2db8b62a95"
+}

@@ -33,6 +33,7 @@ from .base import (
 )
 from .bny_mellon_connector import BNYMellonConnector
 from .bofa_connector import BofaConnector
+from .barclays_connector import BarclaysConnector
 from .capital_one_connector import CapitalOneConnector
 from .capitec_connector import CapitecConnector
 from .citibank_connector import CitibankConnector
@@ -42,6 +43,7 @@ from .csob_sk_collector import CollectedFile, CsobSkSftpCollector
 from .csob_sk_connector import CsobSkConnector
 from .csob_sk_ledger_sync import CsobSkLedgerSync, LedgerSyncResult
 from .csob_sk_pain002 import Pain002ParseError, Pain002Report, parse_pain002
+from .deutsche_bank_connector import DeutscheBankConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
@@ -77,6 +79,8 @@ __all__ = [
     "SlipCapture",
     "SARailConnector",
     "BofaConnector",
+    "BarclaysConnector",
+    "DeutscheBankConnector",
     "StandardBankConnector",
     "StandardBankCollector",
     "StandardBankCollectorConfig",
