@@ -141,7 +141,10 @@ def test_spec_matches_the_handler_allow_lists():
     assert spec["implementation"]["scriptPath"] == (
         "Scripts/rb_standardbank_credential_identity_provision_001.py"
     )
-    assert spec["contract"]["dryRunByDefault"] is True
+    # owner-directive-2026-11-22 live-production conversion (RB-CONVERT)
+    assert spec["contract"]["dryRunByDefault"] is False
+    assert spec["contract"]["amendedBy"] == "owner-directive-2026-11-22"
+    assert spec["contract"]["executablePosture"] == "live-production"
     assert spec["contract"]["movesMoney"] is False
     declared_roles = {
         str(key).lower() for key in spec["allowLists"]["roleDefinitionIds"]
