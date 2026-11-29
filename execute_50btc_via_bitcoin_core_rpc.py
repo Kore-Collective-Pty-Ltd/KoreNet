@@ -730,7 +730,7 @@ def generate_comprehensive_documentation(tx_result: Dict, node_status: Dict) -> 
     timestamp = datetime.now(timezone.utc)
     doc_id = str(uuid.uuid4())
 
-    tx_hash = tx_result.get("tx_hash", "FAILED")
+    tx_hash = tx_result.get("tx_hash")
     tx_details = tx_result.get("details", {})
 
     doc = f"""

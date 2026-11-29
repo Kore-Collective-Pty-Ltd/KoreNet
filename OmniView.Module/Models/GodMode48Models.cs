@@ -302,7 +302,7 @@ namespace OmniView.Module.Models
     public class BlockchainAnchorResult
     {
         public bool Success { get; set; }
-        public string TxHash { get; set; } = string.Empty;
+        public string IntegrityDigest { get; set; } = string.Empty;
         public string Network { get; set; } = string.Empty;
         public long? BlockNumber { get; set; }
         public DateTime AnchoredAt { get; set; }

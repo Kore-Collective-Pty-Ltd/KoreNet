@@ -503,6 +503,9 @@ def post_rtn_evidence(
     token = os.environ.get("RTN_CALLBACK_TOKEN", "")
     if token:
         headers["Authorization"] = f"Bearer {token}"
+    api_key = os.environ.get("RTN_CALLBACK_API_KEY", "")
+    if api_key:
+        headers["X-Api-Key"] = api_key
     url = universal_settlement_url.rstrip("/") + evidence_path
     last_exc: Optional[Exception] = None
     for attempt in range(1, _CALLBACK_ATTEMPTS + 1):
