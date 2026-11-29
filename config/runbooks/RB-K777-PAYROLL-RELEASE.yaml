@@ -1,0 +1,121 @@
+# KoreNet 7.7.7 multi-site install — RB-K777-PAYROLL-RELEASE
+# ---------------------------------------------------------------------------
+# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
+# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
+# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
+# declares the path for review and executes nothing on load.
+#
+# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
+# per-execution approval follows release/korenet-777/approval-policy.json.
+
+runbookId: RB-K777-PAYROLL-RELEASE
+title: 7.7.7 KORENET-PAYROLL-777-WORKFLOW FUNDING_RESERVED -> RELEASED (release)
+version: 0.1.0
+status: DRAFT
+risk: CRITICAL
+confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-PAYROLL-RELEASE'
+executable: false
+disabledForExecution: true
+ratifiedBy: null
+proposedBy: korenet_infrastructure.release777
+release:
+  publicationId: KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3
+  manifest: release/korenet-777/manifest.json
+  manifestDigest: sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f
+  workflowTransition:
+    artifactId: KORENET-PAYROLL-777-WORKFLOW
+    from: FUNDING_RESERVED
+    to: RELEASED
+    file: release/korenet-777/artifacts/payroll-777-workflow.json
+  scopes:
+  - PAYROLL
+contract:
+  movesMoney: true
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dualApprovalRequired: false
+  autoRollbackOnFailure: false
+  observeOnly: false
+  dryRunByDefault: false
+approvalPolicy:
+  policy: release/korenet-777/approval-policy.json
+  policyId: KORENET-777-APPROVAL-BANDS
+  amountBasis: INSTRUCTION_TOTAL_IN_INSTRUCTION_CURRENCY
+  comparison: STRICTLY_GREATER_THAN
+  bands:
+  - tier: STANDARD
+    above: '0.00'
+    namedApprovers: 0
+    ownerRequired: false
+  - tier: APPROVER
+    above: '5000000.00'
+    namedApprovers: 1
+    ownerRequired: false
+  - tier: OWNER
+    above: '500000000.00'
+    namedApprovers: 1
+    ownerRequired: true
+  - tier: QUORUM
+    above: '5000000000.00'
+    namedApprovers: 2
+    ownerRequired: true
+  undeterminedAmountTier: QUORUM
+  automatedApproversCount: false
+errorTopic: korenet-payment-errors
+purpose: Perform the gated release step of KORENET-PAYROLL-777-WORKFLOW (FUNDING_RESERVED -> RELEASED).
+  Requires proof the reservation was booked, then sends via the selected rail with no silent fallback;
+  settlement is via Satoshi settlement and is FINAL only on authenticated external evidence, ledger posting
+  and zero reconciliation variance.
+safetyBoundary:
+  invariants:
+  - no_execution_without_exact_confirmation_phrase
+  - pnr_preflight_armed_and_kill_switch_clear
+  - rs256_approval_envelope_from_enrolled_authority
+  - evidence_recorded_as_release777_receipts_never_asserted
+  - secrets_by_key_vault_reference_only_never_read_into_logs
+  - errors_published_to_mapped_eventbus_topic
+  - standing_payment_flow_reserve_then_send_then_satoshi_settle
+  - amounts_are_decimal_strings_operator_supplied_never_inferred
+  - no_direct_database_writes_fabric_proxy_only
+  - unknown_outcome_reconciles_no_blind_retry
+  - iso_sent_is_not_final
+  - t_plus_0_final_requires_external_finality_ledger_and_zero_variance
+preconditions:
+- python -m korenet_infrastructure.release777 advance --workflow payroll --from FUNDING_RESERVED --to
+  RELEASED returns this proposal (missing=[])
+- evidence.sourceVaultReservationBooked is true
+- evidence.beneficiaryEvidenceVerified is true
+- evidence.releaseApproved is true
+- bundleDecision is GO (deployment verified) — deployment GO does not by itself imply financial finality
+- named approvals satisfy the amount band for the instruction total (python -m korenet_infrastructure.release777
+  approval --amount <total> --approvals <file>)
+steps:
+- id: 1
+  name: reverify_preconditions
+  tier: tier1_read
+  action: Re-evaluate the transition requirements from live evidence at execution time.
+- id: 2
+  name: release
+  tier: tier2_human_gated
+  action: Execute through the approved execution service only (Fabric write gate); never a direct script.
+- id: 3
+  name: readback
+  tier: tier1_read
+  action: Authoritative readback of the resulting vault/instruction state.
+- id: 4
+  name: record_evidence
+  tier: tier1_write_evidence
+  action: Record the outcome as workflow evidence; unknown outcome moves to RECONCILING.
+evidenceProduced:
+- workflowEvidence: instructionReference
+evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
+enablementPending:
+- bind_reviewed_execution_handler
+- register_in_executor_index_ts
+- ratify_via_human_pr
+- redeploy_mcp_runbook_executor
+- enforce_amount_band_approvals_in_executor
