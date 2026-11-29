@@ -70,6 +70,17 @@ namespace KoreNet.API.Messaging
             }
         }
 
+        public Task PublishAsync(
+            string topic,
+            object payload,
+            IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default)
+        {
+            // Redis pub/sub has no broker-side message properties; the payload is published unchanged.
+            ArgumentNullException.ThrowIfNull(applicationProperties);
+            return PublishAsync(topic, payload, ct);
+        }
+
         public Task<bool> HealthAsync(CancellationToken ct = default)
         {
             try

@@ -23,7 +23,9 @@ public sealed class TeamsRelease777InvokeHandler(IConfiguration configuration, I
         "korenet.777.full.auto",
         "korenet.777.status",
         "korenet.777.bootstrap",
-        "korenet.777.auto_go_live"
+        "korenet.777.auto_go_live",
+        "korenet.sovereign.bank.install",
+        "korenet.sovereign.bank.go_live"
     };
 
     public async Task<InvokeResponse?> TryHandleAsync(ITurnContext<IInvokeActivity> turn, CancellationToken cancellationToken)
@@ -50,12 +52,16 @@ public sealed class TeamsRelease777InvokeHandler(IConfiguration configuration, I
 
         var connection = configuration["Teams:Release777:OAuthConnectionName"]
             ?? configuration["Teams:ApprovalBridge:OAuthConnectionName"];
-        var endpoint = configuration["Teams:Release777:Endpoint"];
+        var endpoint = verb is "korenet.sovereign.bank.install" or "korenet.sovereign.bank.go_live"
+            ? configuration["Teams:SovereignBank:Endpoint"]
+            : configuration["Teams:Release777:Endpoint"];
         if (string.IsNullOrWhiteSpace(connection) || !Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
             || uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo)
             || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment)
-            || uri.AbsolutePath != "/api/korenet/orchestrator/release777/invoke")
-            return Error(503, "Release777 orchestrator configuration is incomplete");
+            || (verb is "korenet.sovereign.bank.install" or "korenet.sovereign.bank.go_live"
+                ? uri.AbsolutePath != "/api/korenet/orchestrator/sovereign-bank/invoke"
+                : uri.AbsolutePath != "/api/korenet/orchestrator/release777/invoke"))
+            return Error(503, "Orchestrator configuration is incomplete");
         var tokens = turn.TurnState.Get<UserTokenClient>();
         if (tokens is null) return Error(503, "Bot delegated token service unavailable");
 
