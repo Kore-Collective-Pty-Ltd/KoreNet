@@ -151,6 +151,16 @@ import {
   type BofAPrologisH2HResult,
 } from './bofaPrologisH2HRunbook';
 import {
+  CAPITEC_H2H_PAIN001_TEST_RUNBOOK_ID,
+  executeCapitecH2HPain001,
+  type CapitecH2HPain001Result,
+} from './capitecH2HPain001Runbook';
+import {
+  STB_PAIN001_INNOVATORS_RUNBOOK_ID,
+  executeStbPain001Innovators,
+  type StbPain001InnovatorsResult,
+} from './stbPain001InnovatorsRunbook';
+import {
   executeFnbFourOne7R10m,
   FNB_FOURONE7_R10M_RUNBOOK_ID,
   type FnbFourOne7R10mResult,
@@ -652,13 +662,21 @@ const CORRIDOR_RESCORE_RUNBOOK_ID = 'RB-CORRIDOR-RESCORE-001';
 // execution lock, shadow validation) and publishes ONE pnr.ready / pnr.not.ready
 // verdict. READ + PUBLISH only; never moves money, never arms/disarms GO-LIVE.
 const GOLIVE_REMEDIATION_VALIDATE_RUNBOOK_ID = 'RB-GOLIVE-REMEDIATION-VALIDATE-001';
+// Cluster-local endpoint defaults for the readiness validator. These are runbook
+// parameters rather than pod environment because the Python handler intentionally
+// prefers explicit parameters over KORENET_API_BASE / PNR_PREFLIGHT_URL. The
+// approval envelope remains bound only to caller-supplied parameters; these fixed
+// defaults are merged immediately before subprocess dispatch, and explicit caller
+// values still win.
+const GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS: Record<string, unknown> = {
+  apiBase: 'http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000',
+  pnrBase: 'http://koreops-pnr.korenet.svc.cluster.local:8080',
+};
 // ONE KORE blueprint integrity + no-stub 5-tier validator (Steps 1/2/9/12).
 // READ + PUBLISH only; never moves money, never deploys, never merges, never
 // cuts over, never arms/disarms GO-LIVE. Emits a single one_kore.go / one_kore.no_go
 // verdict. Fail-closed: any missing/unverified component => NO_GO.
 const ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID = 'RB-ONE-KORE-BLUEPRINT-VALIDATE-001';
-const STB_PAIN001_INNOVATORS_RUNBOOK_ID = 'RB-STB-PAIN001-INNOVATORS-2720M-ZAR-001';
-const CAPITEC_H2H_PAIN001_TEST_RUNBOOK_ID = 'RB-CAPITEC-H2H-PAIN001-TEST-001';
 const INVESTEC_ZA_PAYMENT_TEST_RUNBOOK_ID = 'RB-INVESTEC-ZA-PAYMENT-TEST-001';
 // KoreID lookup registry apply (base kore_* tables + Tier-2 registry). Idempotent,
 // DRY-RUN by default; REFERENCE-DATA only — never moves money, never customer-visible.
@@ -1171,6 +1189,14 @@ function dispatchGoliveRemediationValidateRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_golive_remediation_validate_001.py');
+  // Merge executor-owned defaults only after the signed-envelope verification
+  // has bound the caller's exact request. Do not mutate `parameters`: the
+  // approval hash, persistence record and provenance must continue to describe
+  // what the caller signed. Explicit caller keys override these fixed defaults.
+  const subprocessParameters = {
+    ...GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
+    ...parameters,
+  };
 
   assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
@@ -1183,7 +1209,7 @@ function dispatchGoliveRemediationValidateRunbook(
       KORENET_RUNBOOK_ID: runbookId,
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
-      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(subprocessParameters),
     },
   });
 
@@ -3048,6 +3074,10 @@ type RunbookRegistration = {
   scriptPath?: string;
   requiredParams?: string[];
   optionalParams?: string[];
+  // Fixed executor-owned defaults merged into the subprocess parameter payload
+  // when the caller omits a key. Caller-supplied values take precedence. These
+  // defaults are constants in the reviewed executor source, not mutable pod env.
+  defaultParams?: Record<string, unknown>;
   movesMoney?: boolean;
   setsCustomerVisible?: boolean;
   idempotent?: boolean;
@@ -3112,6 +3142,8 @@ type RunbookExecutionResult =
   | GlobalVaultPairMirrorRunbookResult
   | UniversalSovereignCascadeResult
   | BofAPrologisH2HResult
+  | CapitecH2HPain001Result
+  | StbPain001InnovatorsResult
   | FnbFourOne7R10mResult
   | FnbR1EftResult
   | FnbThoriumEftResult
@@ -3248,6 +3280,18 @@ function isBofAPrologisH2HResult(
   result: RunbookExecutionResult
 ): result is BofAPrologisH2HResult {
   return result.runbookId === BOFA_PROLOGIS_H2H_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
+function isCapitecH2HPain001Result(
+  result: RunbookExecutionResult
+): result is CapitecH2HPain001Result {
+  return result.runbookId === CAPITEC_H2H_PAIN001_TEST_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
+function isStbPain001InnovatorsResult(
+  result: RunbookExecutionResult
+): result is StbPain001InnovatorsResult {
+  return result.runbookId === STB_PAIN001_INNOVATORS_RUNBOOK_ID && 'bankInstructionSent' in result;
 }
 
 function isMlgIoltaWfAchResult(
@@ -4149,11 +4193,12 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     runbookId: STB_PAIN001_INNOVATORS_RUNBOOK_ID,
     title: 'Standard Bank ZAR 2,720,007,000 pain.001 Initiation to Innovators & Trail Blazers Holdings',
     registered: true,
-    disabledForExecution: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STB_PAIN001_INNOVATORS', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
-    executable: false,
+    executable: true,
     verificationOnly: false,
+    executionPath: 'in-process-mtls-oauth-h2h',
     requiredParams: [
       'tenant',
       'uetr',
@@ -4172,21 +4217,24 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ],
     movesMoney: true,
     setsCustomerVisible: true,
-    directExecutionSupported: false,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
     risk: 'CRITICAL',
     specPath: 'config/runbooks/rb-stb-pain001-innovators-2720m-zar-001.yaml',
-    registrationStatus: 'PENDING_IMPLEMENTATION',
-    implementationStatus: 'PENDING',
-    note: 'REGISTRATION-ONLY. BLOCKED_BANK_ENDPOINT_METADATA_TRANSPORT_AND_ARMING. H2H credentials exist, but the configured API host is NXDOMAIN, the H2H OAuth URL is absent, trusted-topology/AP-number admission is unset with no QWAC/OBWAC alternative, and the H2H rail is disarmed. No execution handler is registered.',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Tier-2 mTLS + OAuth H2H pain.001 submission (dual control, ZAR 2.72bn). Armed in registry; the handler still fails closed until STANDARD_BANK_H2H_ARMED=true, resolvable bank-supplied API base + OAuth URLs are in allowed hosts, and trusted-topology/AP-number admission or a bank-issued PKCS#12 is projected from Key Vault.',
   },
   {
     runbookId: CAPITEC_H2H_PAIN001_TEST_RUNBOOK_ID,
     title: 'Capitec H2H pain.001 Test Credit Transfer (ZAR 1,000)',
     registered: true,
-    disabledForExecution: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CAPITEC_H2H_PAIN001_TEST', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
-    executable: false,
+    executable: true,
+    executionPath: 'in-process-mtls-oauth-h2h',
     requiredParams: [
       'tenant',
       'uetr',
@@ -4203,12 +4251,14 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ],
     movesMoney: true,
     setsCustomerVisible: true,
-    directExecutionSupported: false,
+    directExecutionSupported: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
     risk: 'CRITICAL',
     specPath: 'config/runbooks/rb-capitec-h2h-pain001-test-001.yaml',
-    registrationStatus: 'PENDING_IMPLEMENTATION',
-    implementationStatus: 'PENDING',
-    note: 'REGISTRATION-ONLY. BLOCKED_PLACEHOLDER_CREDENTIALS_AND_NO_ENDPOINT. CapitecApiCredentialResolver rejects an id==secret pair, and the H2H endpoint is deliberately not defaulted. The submit service is unwritten until Capitec supplies the endpoint contract. A ZAR 1,000 test payment carries the full Tier-2 gate.',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Tier-2 mTLS + OAuth H2H pain.001 test submission (ZAR 1,000). Armed in registry; the handler fails closed until Capitec supplies the endpoint contract and bank-issued OAuth credentials are projected from Key Vault — a client id equal to its secret is rejected.',
   },
   {
     runbookId: INVESTEC_ZA_PAYMENT_TEST_RUNBOOK_ID,
@@ -9693,6 +9743,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_GOLIVE_REMEDIATION_VALIDATE_001', false),
     eligibleOnlyAfterArming: false,
     executionIntentRequired: true,
+    defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
   },
   {
     // READ + PUBLISH-only ONE KORE blueprint integrity + no-stub validator.
@@ -10342,6 +10393,25 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     };
   }
 
+  if (isCapitecH2HPain001Result(result) || isStbPain001InnovatorsResult(result)) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      verificationOnly: result.verificationOnly,
+      movementExecuted: result.movementExecuted,
+      bankInstructionSent: result.bankInstructionSent,
+      paymentOrSettlementTriggered: result.paymentOrSettlementTriggered,
+      executionStatus: result.executionStatus,
+      uetr: result.uetr,
+      endToEndId: result.endToEndId,
+      messageId: result.messageId,
+      bankPaymentId: result.bankPaymentId,
+      bankStatus: result.bankStatus,
+    };
+  }
+
   if (isMlgIoltaWfAchResult(result)) {
     return {
       status: result.status,
@@ -10871,7 +10941,8 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_golive_remediation_validate_001.py',
               requiredParams: [],
-              optionalParams: ['apiBase', 'authToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic'],
+              optionalParams: ['apiBase', 'pnrBase', 'authToken', 'pnrToken', 'crmStatusUrl', 'oracleStatusUrl', 'shadowStatusUrl', 'dryRun', 'approvedExecution', 'namespace', 'topic', 'window'],
+              defaultParams: GOLIVE_REMEDIATION_VALIDATE_DEFAULT_PARAMS,
               movesMoney: false,
               setsCustomerVisible: false,
               risk: 'LOW',
@@ -17810,6 +17881,22 @@ function createMcpServer(): McpServer {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
       // and kill-switch gates above have passed before mTLS/OAuth submission.
       result = await executeBofAPrologisH2H({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === STB_PAIN001_INNOVATORS_RUNBOOK_ID) {
+      // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
+      // dual-control and kill-switch gates above have passed before mTLS/OAuth
+      // submission. The handler still fails closed on the STB H2H arm flag,
+      // endpoint allowlist and transport admission.
+      result = await executeStbPain001Innovators({
+        parameters,
+        correlationId: corrId,
+      });
+    } else if (runbookId === CAPITEC_H2H_PAIN001_TEST_RUNBOOK_ID) {
+      // Tier-2 execution. Same gate stack; the handler fails closed on missing
+      // Capitec credentials, endpoint allowlist and transport admission.
+      result = await executeCapitecH2HPain001({
         parameters,
         correlationId: corrId,
       });

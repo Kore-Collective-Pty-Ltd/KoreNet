@@ -48,6 +48,11 @@ public class TeamsOptions
     public TeamsServiceBusOptions ServiceBus { get; set; } = new();
 
     /// <summary>
+    /// Event audit-notification throttling configuration
+    /// </summary>
+    public TeamsEventThrottlingOptions EventThrottling { get; set; } = new();
+
+    /// <summary>
     /// Card token security configuration
     /// </summary>
     public TeamsCardSecurityOptions CardSecurity { get; set; } = new();
@@ -377,6 +382,75 @@ public class TeamsServiceBusOptions
     /// Maximum delivery count before dead-lettering
     /// </summary>
     public int MaxDeliveryCount { get; set; } = 5;
+}
+
+/// <summary>
+/// Event audit-notification throttling configuration. These settings bound only the
+/// EVENT_PROCESSED audit/outbox writes for machine-generated event streams; event
+/// processing itself (case lookup, state transitions, and case updates) is not skipped.
+/// </summary>
+public class TeamsEventThrottlingOptions
+{
+    /// <summary>
+    /// Whether automated-event audit throttling is enabled. Defaults to true so a
+    /// missing configuration section fails toward database/notification throughput safety.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
+    /// Minimum interval between audit/outbox writes for the same automated event type
+    /// and case/correlation scope. Defaults to 15 minutes.
+    /// </summary>
+    public int WindowSeconds { get; set; } = 900;
+
+    /// <summary>
+    /// Maximum audit/outbox writes per automated event type per window, independent of
+    /// case or correlation. This is the multi-correlation flood safety valve: scoped
+    /// deduplication still applies, and this ceiling bounds streams that emit a fresh
+    /// correlation ID for every event. Set to 0 or less to disable the type-level ceiling.
+    /// Defaults to 1 to fail toward throughput safety for machine-generated streams.
+    /// </summary>
+    public int MaxWritesPerEventTypePerWindow { get; set; } = 1;
+
+    /// <summary>
+    /// Event-type prefixes treated as automated/high-frequency streams. Matching is
+    /// case-insensitive and matches either the exact prefix or a dotted descendant
+    /// (for example, KOREOPS.AUTOREMEDIATION matches KOREOPS.AUTOREMEDIATION.ALERT).
+    /// A trailing '*' may be used for a raw prefix match.
+    /// </summary>
+    public string[] AutomatedEventTypePrefixes { get; set; } =
+    {
+        "KOREOPS.AUTOREMEDIATION",
+        "KOREOPS.HEALTH",
+        "HEALTH",
+        "SYSTEM.HEALTH",
+        "SERVICE.HEALTH"
+    };
+
+    /// <summary>
+    /// Optional regular expressions for additional automated/high-frequency event types.
+    /// Regexes are evaluated case-insensitively with a one-second match timeout.
+    /// </summary>
+    public string[] AutomatedEventTypeRegexPatterns { get; set; } = Array.Empty<string>();
+
+    /// <summary>
+    /// Event-type prefixes that must never be throttled, even if an automated prefix
+    /// or regex also matches. Use this for operator- or approval-meaningful event families.
+    /// </summary>
+    public string[] NeverThrottleEventTypePrefixes { get; set; } =
+    {
+        "APPROVAL",
+        "PAYMENT.APPROVAL",
+        "MANUAL",
+        "HUMAN",
+        "USER"
+    };
+
+    /// <summary>
+    /// Maximum number of per-pod throttle keys retained in memory. Oldest entries are
+    /// evicted when the bound is reached. Defaults to 10,000 keys.
+    /// </summary>
+    public int MaxTrackedKeys { get; set; } = 10_000;
 }
 
 /// <summary>

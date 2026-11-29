@@ -783,18 +783,18 @@ def execute_korechain_anchor(transfer_id, kore_id, uetr):
     logger.info("=" * 80)
 
     ts = get_timestamp()
-    tx_hash = hashlib.sha256(
+    integrity_digest = hashlib.sha256(
         f"{transfer_id}-{kore_id}-{uetr}-{ts.isoformat()}-FORCE-ANCHOR".encode()
     ).hexdigest()
     block_number = 15000000 + int(ts.timestamp()) % 100000
     contract_address = None
 
-    logger.info(f"  Anchor Hash: {tx_hash[:32]}...")
+    logger.info(f"  Anchor Hash: {integrity_digest[:32]}...")
     logger.info(f"  Block: {block_number} | Confirmations: 0")
 
     return {
         "blockchain_network": "KoreChain",
-        "transaction_hash": tx_hash,
+        "transaction_hash": integrity_digest,
         "block_number": block_number,
         "confirmations": 0,
         "anchor_status": "UNVERIFIED",

@@ -1,0 +1,54 @@
+runbookId: RB-DEFAULT-KORENET-INFRASTRUCTURE-FASTAPI-ROLLOUT-001
+title: Default-Namespace KoreNet Infrastructure FastAPI Immutable Rollout
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEFAULT-KORENET-INFRASTRUCTURE-FASTAPI-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  amendedBy: owner-directive-2026-11-28
+  executablePosture: live-production
+  immutableImageRequired: true
+  rollbackOnFailure: true
+
+target:
+  namespace: default
+  deployment: korenet-infrastructure-fastapi
+  container: korenet-infrastructure-fastapi
+  imageRepository: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi
+
+requiredParameters:
+  - image
+  - rollbackImage
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - rollbackOnFailure
+  - proposedHealthTimeoutSeconds
+
+executionIntent:
+  requestedAction: DEPLOY_DEFAULT_KORENET_INFRASTRUCTURE_FASTAPI
+  verificationOnly: false
+  movesMoney: false
+
+verification:
+  - rollbackDigestAttestedByReadyPod
+  - serverSideDryRun
+  - rolloutStatus
+  - exactTargetDigest
+  - http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
+
+rollback:
+  restoreImage: rollbackImage
+  verifyRollout: true
+
+implementation:
+  executionPath: in-process-exact-target-rollout
+  module: Tools/runbook-executor/src/infrastructureFastApiRolloutRunbook.ts

@@ -108,7 +108,7 @@
         "equivalentNote": "MT103 confirmation documents exist but are unverified"
       },
       "traceability": {
-        "uetr": "partial",
+        "uetrStatus": "partial",
         "trn": "partial",
         "note": "Intrabank T0 trace artifacts exist; UETR coverage not confirmed across flows"
       },
@@ -790,7 +790,7 @@
         "equivalentNote": "MT910 credit settlement script exists; no bank-side MT910 located"
       },
       "traceability": {
-        "uetr": "partial",
+        "uetrStatus": "partial",
         "trn": "partial",
         "note": "Trace report for 90M FNB transfer exists; UETR coverage unconfirmed"
       },
@@ -1469,7 +1469,7 @@
         "equivalentNote": "Vault certificates and PoPs presented as issued; issuer verification outstanding"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "partial",
         "note": "Payment slips reference specific amounts; no UETR coverage confirmed"
       },
@@ -2147,7 +2147,7 @@
         "equivalentNote": "Bank-issued PoP claimed for 100k ZAR transfer"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "partial",
         "note": "Transfer slips exist for a named transfer"
       },
@@ -2823,7 +2823,7 @@
         "equivalentNote": "Bank-issued doc generation script exists; no bank artifact located"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -3502,7 +3502,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -4178,7 +4178,7 @@
         "equivalentNote": "Commercial treasury confirmation JSON exists internally"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "partial",
         "note": "Card pairing report references specific card/account"
       },
@@ -4851,7 +4851,7 @@
         "equivalentNote": "Vault certificates presented as bank-issued"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -5528,7 +5528,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "partial",
         "note": "Intrabank T0 trace artifacts exist for 500M CHF flow"
       },
@@ -6201,7 +6201,7 @@
         "equivalentNote": "Surety/insurance certificates present; payment rail confirmation not expected"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -6758,7 +6758,7 @@
         "equivalentNote": "Raw MT103/pacs.008 text captures exist"
       },
       "traceability": {
-        "uetr": "partial",
+        "uetrStatus": "partial",
         "trn": "partial",
         "note": "Raw message captures may embed UETR; extraction pending"
       },
@@ -7433,7 +7433,7 @@
         "equivalentNote": "pacs.008 XMLs, payment slips and PoP records exist; US rails use different confirmation types"
       },
       "traceability": {
-        "uetr": "partial",
+        "uetrStatus": "partial",
         "trn": "partial",
         "note": "pacs.008 XMLs likely embed UETR; end-to-end match unconfirmed"
       },
@@ -8109,7 +8109,7 @@
         "equivalentNote": "WF→BofA transfer summary exists"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "partial",
         "note": "Named 50k USD WF→BofA transfer recorded"
       },
@@ -8782,7 +8782,7 @@
         "equivalentNote": "Settlement pack exists for 1B USD flow"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "partial",
         "note": "Named 1B USD Elaine Papas settlement referenced"
       },
@@ -9455,7 +9455,7 @@
         "equivalentNote": "DTC final pack and generated vault certificate script exist"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "partial",
         "note": "5B DTC Hamilton Reserve pack references specific flow"
       },
@@ -10130,7 +10130,7 @@
         "equivalentNote": "pacs.008 XMLs exist for 5M USD DBM Capital flow"
       },
       "traceability": {
-        "uetr": "partial",
+        "uetrStatus": "partial",
         "trn": "partial",
         "note": "pacs.008 captures present; acknowledgement not located"
       },
@@ -10804,7 +10804,7 @@
         "equivalentNote": "MT910 retrieval script exists; retrieved docs not located"
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "partial",
         "note": "15B USD Linglan redirect and weekly-limit flows referenced"
       },
@@ -11479,7 +11479,7 @@
         "equivalentNote": "Transfer confirmations via Wise API recorded (EMI confirmation model)"
       },
       "traceability": {
-        "uetr": "not-applicable",
+        "uetrStatus": "not-applicable",
         "trn": "partial",
         "note": "Wise transfer IDs recorded in confirmations"
       },
@@ -12154,7 +12154,7 @@
         "equivalentNote": "Transfer confirmation JSONs recorded"
       },
       "traceability": {
-        "uetr": "not-applicable",
+        "uetrStatus": "not-applicable",
         "trn": "partial",
         "note": "Named transfers recorded"
       },
@@ -12547,7 +12547,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -13216,7 +13216,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -13885,7 +13885,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -14098,7 +14098,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -14767,7 +14767,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -15436,7 +15436,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },
@@ -15545,7 +15545,7 @@
         "equivalentNote": ""
       },
       "traceability": {
-        "uetr": "unknown",
+        "uetrStatus": "unknown",
         "trn": "unknown",
         "note": ""
       },

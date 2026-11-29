@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -279,7 +279,7 @@ namespace KoreNet.API.Controllers
                     currency = transaction.Currency,
                     senderInstitution = "",
                     receiverInstitution = transaction.BankName ?? "",
-                    uetr = transaction.Uetr ?? "",
+                    uetr = transaction.Uetr,
                     fedwireRef = "",
                     lastEvidenceAt = transaction.SettledAt,
                     slaDeadline = (DateTime?)null,
