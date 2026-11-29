@@ -1,3 +1,7 @@
+# W19-COMPLETED truthNote: process_payment txn record previously asserted
+# "status": "COMPLETED" with no rail/ledger evidence; relabelled
+# "NOT_EVIDENCED" to match the W17-TRUTH convention used by sibling
+# bank_* scaffold services. Scaffold holds no bank connectivity.
 """
 China Construction Bank — Asia-Pacific Integration Service
 Production-grade bank configuration with vault, corridors, NCD, compliance.
@@ -45,7 +49,7 @@ class CcbService:
             "to_bic": to_bic,
             "amount": amount,
             "currency": currency,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         }
         self._transactions.append(txn)

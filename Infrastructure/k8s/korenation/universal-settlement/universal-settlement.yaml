@@ -131,6 +131,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "5"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-settlement
   namespace: universal-settlement
   labels:
@@ -379,3 +382,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-settlement-pdb
+  namespace: universal-settlement
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: universal-settlement

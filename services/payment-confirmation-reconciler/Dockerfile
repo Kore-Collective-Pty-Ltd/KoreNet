@@ -20,6 +20,13 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY pcr ./pcr
+# fencing.py is a vendored copy of services/shared/fencing.py (leader election
+# for the reconcile loop) — keep it byte-identical.
+# payment_truth.py + koreid.py are vendored copies of services/shared/ providing
+# the durable JsonlDedupeStore backing pcr.idempotency — keep byte-identical.
+COPY fencing.py ./fencing.py
+COPY payment_truth.py ./payment_truth.py
+COPY koreid.py ./koreid.py
 
 USER pcr
 

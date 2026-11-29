@@ -52,6 +52,9 @@ subjects:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-verification
   namespace: korenet-copilot
   labels:
@@ -59,7 +62,7 @@ metadata:
     app.kubernetes.io/name: mcp-verification
     app.kubernetes.io/part-of: korenet-mcp-fleet
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-verification
@@ -196,3 +199,17 @@ spec:
                 name: mcp-verification
                 port:
                   number: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-verification-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-verification

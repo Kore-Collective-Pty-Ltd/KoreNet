@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 100M USD SWIFT MT103 Direct Cash Wire Transfer to Citibank
 Comprehensive T+0 Settlement with Escrow and Kore Orchestrator
@@ -655,10 +658,10 @@ T+0 FLASH SETTLEMENT
         • Compliance Status: APPROVED<br/><br/>
 
         <b>Approvals Log:</b><br/>
-        • Primary Authority: General Benjii - APPROVED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})<br/>
-        • Secondary Authority: BW Maiden - APPROVED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})<br/>
-        • System Authority: settlement.executor@korenet.vip - APPROVED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})<br/>
-        • Compliance Officer: compliance@korenet.cloud - VERIFIED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})
+        • Primary Authority: General Benjii - UNVERIFIED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})<br/>
+        • Secondary Authority: BW Maiden - UNVERIFIED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})<br/>
+        • System Authority: settlement.executor@korenet.vip - UNVERIFIED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})<br/>
+        • Compliance Officer: compliance@korenet.cloud - UNVERIFIED ({self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')})
         """
 
         story.append(Paragraph(compliance_info, body_style))
@@ -924,10 +927,10 @@ T+0 FLASH SETTLEMENT
             "settlement_type": "T+0",
             "risk_classification": self.risk_classification,
             "workflow_status": {
-                "vault_transfer": "COMPLETED",
-                "release_workflow": "COMPLETED",
-                "kip_resync": "COMPLETED",
-                "pdf_generation": "COMPLETED",
+                "vault_transfer": "NOT_EVIDENCED",
+                "release_workflow": "NOT_EVIDENCED",
+                "kip_resync": "NOT_EVIDENCED",
+                "pdf_generation": "NOT_EVIDENCED",
             },
             "documentation": {
                 "pdf_filename": pdf_filename,

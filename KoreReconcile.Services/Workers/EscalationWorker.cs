@@ -135,6 +135,21 @@ namespace KoreReconcile.Services.Workers
 
             var context = BuildEscalationContext(transaction, legs, evidence, incident);
             var instructionPayload = escalationGenerator.GeneratePayload(context);
+
+            // W7 truth wiring: dispatched payloads assert observed debit/credit
+            // facts to banks — embed the canonical settlement-evidence
+            // projection so recipients see verified evidence classes, not just
+            // pipeline observations. Fail-closed: unresolved store → UNVERIFIED.
+            var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+                new[]
+                {
+                    KoreReconcileTruthGuards.PaymentIdentityFor(transaction),
+                    transaction.Uetr,
+                    transaction.KoreId
+                },
+                cancellationToken);
+            instructionPayload.SettlementTruth = SettlementTruthPayloadMapper.ToSection(truthReport);
+
             var payloadJson = JsonSerializer.Serialize(instructionPayload, _jsonOptions);
 
             await incidentRepo.UpdateInstructionPayloadAsync(

@@ -1,0 +1,293 @@
+# ABSA Bank - Account Profile
+# KoreNet Bank Account Configuration
+# Corresponding accounts for ABSA (config/banks/absa.yaml)
+
+bankCode: ABSA
+bankName: "Absa Bank Limited"
+swiftCode: "ABSAZAJJ"
+baseCurrency: "ZAR"
+ledgerModelType: "NOSTRO_VOSTRO"
+
+accounts:
+  - accountId: "ABSA-TREASURY-ZAR"
+    accountName: "ABSA Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "ZAR"
+    glCode: "GL-ABSA-CR-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-TREASURY-ZAR-001"
+    visibilityState: "NOT_EVIDENCED"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: true
+    overdraftLimit: 100000000
+    minimumBalance: 25000
+    dailyLimit: 3000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-SETTLEMENT-ZAR"
+    accountName: "ABSA Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "ZAR"
+    glCode: "GL-ABSA-CR-EFT"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-SETTLEMENT-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 3000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-NOSTRO-ZAR"
+    accountName: "ABSA Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-ABSA-CR-SWIFT"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-NOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: true
+    overdraftLimit: 100000000
+    minimumBalance: 25000
+    dailyLimit: 3000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-VOSTRO-ZAR"
+    accountName: "ABSA Vostro Account"
+    accountType: "VOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-ABSA-CR-INT"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-VOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 3000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-CORRESPONDENT-ZAR"
+    accountName: "ABSA Correspondent Account"
+    accountType: "ASSET"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-ABSA-CR-CORR"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-CORR-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 3000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-SUSPENSE-ZAR"
+    accountName: "ABSA Suspense Account"
+    accountType: "SUSPENSE"
+    accountClass: "SUSPENSE"
+    currency: "ZAR"
+    glCode: "GL-ABSA-SUS-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-SUSPENSE-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 750000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-ESCROW-ZAR"
+    accountName: "ABSA Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "ZAR"
+    glCode: "GL-ABSA-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-ESCROW-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 750000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-COLLATERAL-ZAR"
+    accountName: "ABSA Collateral Account"
+    accountType: "ASSET"
+    accountClass: "COLLATERAL"
+    currency: "ZAR"
+    glCode: "GL-ABSA-COL-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-COLLATERAL-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 750000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-FEE-ZAR"
+    accountName: "ABSA Fee Collection Account"
+    accountType: "REVENUE"
+    accountClass: "FEE"
+    currency: "ZAR"
+    glCode: "GL-ABSA-FEE-001"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-FEE-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 150000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-NOSTRO-USD"
+    accountName: "ABSA Nostro USD Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "USD"
+    glCode: "GL-ABSA-CR-SWIFT-USD"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-NOSTRO-USD-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 150000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-NOSTRO-EUR"
+    accountName: "ABSA Nostro EUR Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "EUR"
+    glCode: "GL-ABSA-CR-SWIFT-EUR"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-NOSTRO-EUR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 150000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+  - accountId: "ABSA-NOSTRO-GBP"
+    accountName: "ABSA Nostro GBP Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "GBP"
+    glCode: "GL-ABSA-CR-SWIFT-GBP"
+    status: "ACTIVE"
+    koreId: "KORE-ABSA-NOSTRO-GBP-001"
+    visibilityState: "AVAILABLE"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "TreasuryLedger"
+      - "ComplianceLedger"
+    overdraftAllowed: false
+    overdraftLimit: 0
+    minimumBalance: 0
+    dailyLimit: 150000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+ledgerSyncTargets:
+  - "ULL"
+  - "UBL"
+  - "CoreLedger"
+  - "KoreLedger"
+  - "TreasuryLedger"
+  - "ComplianceLedger"
+
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
+  lastReviewDate: "2026-02-20"

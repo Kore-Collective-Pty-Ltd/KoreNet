@@ -54,6 +54,22 @@
     <Compile Include="Repositories/Dashboard/EscalationEventRepository.cs" />
     <!-- Repositories/Services/*: all use Common.Fabric → EXCLUDED -->
     <!-- Services/*: all use Common.Fabric → EXCLUDED -->
+    <!-- EF migrations: compile only the SQL Server baseline chain. The EF/, SqlServer/,
+         and pre-20261005 root migration sets are PostgreSQL-era or parallel legacy series. -->
+    <Compile Include="Migrations\20261005092932_SqlServerBaseline*.cs" />
+    <Compile Include="Migrations\20261112085320_TransferHolds*.cs" />
+    <Compile Include="Migrations\FabricDbContextModelSnapshot.cs" />
+    <Compile Remove="Migrations\EF\**\*.cs" />
+    <Compile Remove="Migrations\SqlServer\**\*.cs" />
+    <Compile Remove="Migrations\202601*.cs" />
+    <Compile Remove="Migrations\202602*.cs" />
+    <Compile Remove="Migrations\202603*.cs" />
+    <Compile Remove="Migrations\202604*.cs" />
+    <Compile Remove="Migrations\202605*.cs" />
+    <Compile Remove="Migrations\202606*.cs" />
+    <Compile Remove="Migrations\202607*.cs" />
+    <Compile Remove="Migrations\202608*.cs" />
+    <Compile Remove="Migrations\202609*.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
@@ -81,6 +97,8 @@
     <!-- Entities only. Referencing RailSync.Module (a Web SDK app) leaked its
          Program type into every downstream consumer as CS0436. -->
     <ProjectReference Include="../RailSync.Contracts/RailSync.Contracts.csproj" />
+    <!-- Sentinel Escalation entities reference contract enums (AckStatus, SentinelState, etc.) -->
+    <ProjectReference Include="../KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">

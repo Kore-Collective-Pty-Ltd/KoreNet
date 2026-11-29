@@ -1,0 +1,97 @@
+{
+ "generatedUtc": "2026-11-12T00:06:30Z",
+ "action": "ULL ledger-sync broadcast + GPI evidence re-verification post fleet recovery",
+ "legs": [
+  {
+   "beneficiary": "Cyrus Technology (GAB H2H)",
+   "amount": "USD 9,500,000",
+   "uetr": "KORE-INT-UETR-60550234-202611071823336415",
+   "escrowId": "0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+   "ullSync": "SYNCED 2026-11-12T00:06:22Z",
+   "gpi": {
+    "escrowLock": true,
+    "bankAck": false,
+    "statementEntry": false,
+    "canonicalReconciled": false,
+    "reconciled": true,
+    "evidenceState": "available"
+   }
+  },
+  {
+   "beneficiary": "Khadija Islam Trading L.L.C (Emirates Islamic)",
+   "amount": "USD 7,777,777.77",
+   "uetr": "KORE-INT-UETR-10007A5C-202611092142113475",
+   "escrowId": "0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa",
+   "ullSync": "SYNCED 2026-11-12T00:06:22Z",
+   "gpi": {
+    "escrowLock": true,
+    "bankAck": false,
+    "statementEntry": false,
+    "canonicalReconciled": false,
+    "reconciled": true,
+    "evidenceState": "available"
+   }
+  },
+  {
+   "beneficiary": "Bryan Wayne Maiden (FNB)",
+   "amount": "ZAR 7,777,777.77",
+   "uetr": "KORE-INT-UETR-E166350F-202611092142462245",
+   "escrowId": "0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370",
+   "ullSync": "SYNCED 2026-11-12T00:06:22Z",
+   "gpi": {
+    "escrowLock": true,
+    "bankAck": false,
+    "statementEntry": false,
+    "canonicalReconciled": false,
+    "reconciled": true,
+    "evidenceState": "available"
+   }
+  },
+  {
+   "beneficiary": "Kore Chain Pty Ltd (FNB)",
+   "amount": "ZAR 7,777,777.77",
+   "uetr": "KORE-INT-UETR-987124A2-202611092144346108",
+   "escrowId": "0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d",
+   "ullSync": "SYNCED 2026-11-12T00:06:22Z",
+   "gpi": {
+    "escrowLock": true,
+    "bankAck": false,
+    "statementEntry": false,
+    "canonicalReconciled": false,
+    "reconciled": true,
+    "evidenceState": "available"
+   }
+  },
+  {
+   "beneficiary": "Kore Collective Pty Ltd (FNB)",
+   "amount": "ZAR 7,777,777.77",
+   "uetr": "KORE-INT-UETR-86AF1D6E-202611092145065683",
+   "escrowId": "0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64",
+   "ullSync": "SYNCED 2026-11-12T00:06:23Z",
+   "gpi": {
+    "escrowLock": true,
+    "bankAck": false,
+    "statementEntry": false,
+    "canonicalReconciled": false,
+    "reconciled": true,
+    "evidenceState": "available"
+   }
+  },
+  {
+   "beneficiary": "Kore Collective Pty Ltd (Capitec)",
+   "amount": "ZAR 7,777,777.77",
+   "uetr": "KORE-INT-UETR-11EB55CD-202611092145417152",
+   "escrowId": "0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf",
+   "ullSync": "SYNCED 2026-11-12T00:06:23Z",
+   "gpi": {
+    "escrowLock": true,
+    "bankAck": false,
+    "statementEntry": false,
+    "canonicalReconciled": false,
+    "reconciled": true,
+    "evidenceState": "available"
+   }
+  }
+ ],
+ "notes": "All six legs SETTLED_INTERNAL on escrow.EscrowSettlements (Azure SQL), VaultDebitSucceeded=true, COMMITTED treasury reservations. ULL broadcast returned SYNCED for every UETR. GPI oracle resolves every UETR to its escrow record (escrowLock=true, reconciled via escrowLock). bankAck/statementEntry/canonicalReconciled remain false: no external bank evidence received. Internal ledger settlement is not external bank credit."
+}

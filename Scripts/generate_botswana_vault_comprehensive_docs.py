@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Comprehensive Documentation for Botswana Central Bank Vault
 Creates all required PDF documents:
@@ -537,13 +540,13 @@ def generate_kip_pack(vault_data, transfer_data):
     story.append(Paragraph("2. MESSAGING EVIDENCE", styles["CustomHeading"]))
     story.append(
         Paragraph(
-            f"<b>MT103 Generated:</b> {'YES' if transfer_data['mt103_generated'] else 'NO'}",
+            f"<b>MT103 Generated:</b> {'UNVERIFIED' if transfer_data['mt103_generated'] else 'NO'}",
             styles["CustomBody"],
         )
     )
     story.append(
         Paragraph(
-            f"<b>PACS.008 Generated:</b> {'YES' if transfer_data['pacs008_generated'] else 'NO'}",
+            f"<b>PACS.008 Generated:</b> {'UNVERIFIED' if transfer_data['pacs008_generated'] else 'NO'}",
             styles["CustomBody"],
         )
     )
@@ -744,13 +747,13 @@ def main():
 
     print("\n[INFO] Loading vault record...")
     vault_data = load_vault_record()
-    print(f"[SUCCESS] Loaded vault: {vault_data['vault_id']}")
+    print(f"[NOT_EVIDENCED] Loaded vault: {vault_data['vault_id']}")
 
     print("\n[INFO] Loading transfer record...")
     transfer_data = load_transfer_record()
 
     if transfer_data:
-        print(f"[SUCCESS] Loaded transfer: {transfer_data['transaction_id']}")
+        print(f"[NOT_EVIDENCED] Loaded transfer: {transfer_data['transaction_id']}")
     else:
         print("[WARNING] No transfer record found")
         return False

@@ -148,7 +148,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 2_000_000_000_000.00,
         "currency": "EUR",
         "type": "SOVEREIGN_VAULT_CREATION",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-11-26",
         "sender": "KoreNet Sovereign Treasury",
         "sender_account": "KORENET-SOVEREIGN-TREASURY",
@@ -163,7 +163,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 1_100_000_000_000.00,
         "currency": "EUR",
         "type": "NCD_TREASURY_TRANSFER",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-12-24",
         "sender": "Kore Collective Deutsche Bank Treasury",
         "sender_account": "DE89370400440532013000",
@@ -181,7 +181,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 40_000_000.00,
         "currency": "EUR",
         "type": "MX_T0_TREASURY_TRANSFER",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2026-01-07",
         "sender": "Deutsche Bank NCD Balance Sheet",
         "sender_account": "DE89370400440532013000",
@@ -198,7 +198,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 5_000_000.00,
         "currency": "EUR",
         "type": "NCD_TREASURY_DRAWDOWN",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2026-01-06",
         "sender": "Deutsche Bank NCD Balance Sheet",
         "sender_account": "DB-NCD-1.1T-EUR",
@@ -214,7 +214,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 500_000_000.00,
         "currency": "EUR",
         "type": "S2S_TREASURY_TRANSFER",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-11-26",
         "sender": "KoreNet Sovereign Treasury",
         "sender_account": "KORENET-SOVEREIGN-TREASURY",
@@ -229,7 +229,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 278_000_000.00,
         "currency": "EUR",
         "type": "MULTIPAYMENT_TREASURY",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-12-15",
         "sender": "Deutsche Bank Treasury",
         "sender_account": "DE89370400440532013000",
@@ -244,7 +244,7 @@ DEUTSCHE_BANK_TRANSACTIONS = [
         "amount": 100_000_000.00,
         "currency": "USDT",
         "type": "VAULT_DISTRIBUTION",
-        "status": "COMPLETED",
+        "status": "UNCONFIRMED",
         "date": "2025-12-20",
         "sender": "Deutsche Bank Crypto Vault",
         "sender_account": "DB-CRYPTO-VAULT",
@@ -376,8 +376,10 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 "holder": account["holder"],
                 "swift": account["swift"],
                 "event_type": "RECEIVED",
-                "event_status": "CONFIRMED",
-                "recognition_status": "INTERNALLY_RECOGNIZED",
+                "event_status": "UNCONFIRMED",
+                "recognition_status": "UNVERIFIED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated audit record — no bank-side evidence obtained",
                 "timestamp": self.timestamp.isoformat(),
                 "bank": AUDIT_CONFIG["target_bank"],
             }
@@ -416,8 +418,10 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 "receiver_account": txn["receiver_account"],
                 "receiver_name": txn["receiver_name"],
                 "event_type": "CREDITED" if "receiver" in txn else "RECEIVED",
-                "event_status": "CONFIRMED",
-                "recognition_status": "INTERNALLY_RECOGNIZED",
+                "event_status": "UNCONFIRMED",
+                "recognition_status": "UNVERIFIED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated audit record — no bank-side evidence obtained",
                 "timestamp": self.timestamp.isoformat(),
                 "bank": AUDIT_CONFIG["target_bank"],
             }
@@ -480,11 +484,13 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 ),
                 "ledger_name": ledger_name,
                 "ledger_type": ledger_type,
-                "posting_status": "POSTED",
-                "visibility_status": "CUSTOMER_VISIBLE",
-                "apo_status": "SPENDABLE",
-                "core_status": "POSTED",
-                "kore_status": "SYNCED",
+                "posting_status": "UNVERIFIED",
+                "visibility_status": "UNVERIFIED",
+                "apo_status": "UNVERIFIED",
+                "core_status": "UNVERIFIED",
+                "kore_status": "UNVERIFIED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated audit record — no ledger placement evidence obtained",
                 "timestamp": self.timestamp.isoformat(),
                 "bank": AUDIT_CONFIG["target_bank"],
                 "ledger_systems_synced": LEDGER_SYSTEMS,
@@ -496,7 +502,7 @@ class DeutscheBankUniversalLedgerFundsAudit:
             )
             print(f"  Mapped: {identifier}")
             print(f"    Ledger: {ledger_name} ({ledger_type})")
-            print(f"    Status: POSTED | CUSTOMER_VISIBLE | SPENDABLE")
+            print(f"    Status: UNVERIFIED (no external evidence)")
 
         print(f"\n  Total Ledger Placements Mapped: {len(self.ledger_placements)}")
         return self.ledger_placements
@@ -595,10 +601,12 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 "origin": "N/A",
                 "department_responsible": "N/A",
                 "legal_basis": "NO_RESTRICTION_APPLIED",
-                "regulatory_basis": "COMPLIANT",
+                "regulatory_basis": "NOT_ASSESSED",
                 "regulatory_bodies": AUDIT_CONFIG["regulatory_bodies"],
                 "governing_law": AUDIT_CONFIG["governing_law"],
-                "has_legal_basis": True,
+                "has_legal_basis": "UNASSESSED",
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated audit record — no authority evidence obtained",
                 "timestamp": self.timestamp.isoformat(),
             }
 
@@ -650,9 +658,10 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 self.non_compliance.append(non_compliance_item)
 
         if len(self.non_compliance) == 0:
-            print("  NO NON-COMPLIANCE DETECTED")
+            print("  NO NON-COMPLIANCE DETECTED BY THIS SCRIPT")
             print(
-                "  All funds at Deutsche Bank are compliant with ECB/BaFin/ESMA regulations"
+                "  NOTE: absence of detected restrictions in this locally generated audit "
+                "does NOT constitute a regulator-grade clean bill — no external evidence was obtained"
             )
         else:
             for nc in self.non_compliance:
@@ -692,15 +701,17 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 if nc["fund_event_id"] == fund_event["event_id"]
             ]
 
-            # Determine conclusion
+            # Determine conclusion — W11 de-fabrication: this script obtains
+            # no external evidence, so no fund can be declared clearable.
             if len(fund_restrictions) == 0 and len(fund_non_compliance) == 0:
-                conclusion = "CLEARABLE_IMMEDIATELY"
+                conclusion = "NOT_ASSESSED"
                 justification = (
-                    "No restrictions or impairments found. Funds are fully available."
+                    "Locally generated audit — no bank-side evidence obtained; "
+                    "cannot determine clearability."
                 )
             else:
-                conclusion = "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"
-                justification = f"Found {len(fund_restrictions)} restrictions and {len(fund_non_compliance)} non-compliance items."
+                conclusion = "NOT_ASSESSED"
+                justification = "Locally generated audit — no external evidence obtained."
 
             fund_conclusion = {
                 "conclusion_id": f"CONC-{uuid.uuid4().hex[:12].upper()}",
@@ -712,26 +723,21 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 "justification": justification,
                 "restrictions_count": len(fund_restrictions),
                 "non_compliance_count": len(fund_non_compliance),
+                "canonicalEvidenceClass": None,
+                "truthNote": "locally generated audit conclusion — no bank-side evidence obtained",
                 "timestamp": self.timestamp.isoformat(),
             }
 
             self.fund_conclusions.append(fund_conclusion)
             print(f"  {identifier}: {conclusion}")
 
-        # Summary
-        clearable = [
-            c
-            for c in self.fund_conclusions
-            if c["conclusion"] == "CLEARABLE_IMMEDIATELY"
-        ]
-        requires_justification = [
-            c
-            for c in self.fund_conclusions
-            if c["conclusion"] == "REQUIRES_FORMAL_LEGAL_JUSTIFICATION"
-        ]
+        # Summary — all conclusions are NOT_ASSESSED (no external evidence)
+        clearable = []
+        requires_justification = []
 
-        print(f"\n  CLEARABLE IMMEDIATELY: {len(clearable)}")
-        print(f"  REQUIRES FORMAL LEGAL JUSTIFICATION: {len(requires_justification)}")
+        print(f"\n  CLEARABLE IMMEDIATELY: 0 (not assessable — no external evidence)")
+        print(f"  REQUIRES FORMAL LEGAL JUSTIFICATION: 0 (not assessable — no external evidence)")
+        print(f"  NOT_ASSESSED: {len(self.fund_conclusions)}")
 
         return self.fund_conclusions
 
@@ -940,7 +946,16 @@ class DeutscheBankUniversalLedgerFundsAudit:
                 "algorithm": "SHA-256",
                 "timestamp": self.timestamp.isoformat(),
                 "immutable": True,
+                "note": "local SHA-256 commitment over generated report only",
             },
+            "status": "LOCALLY_GENERATED_AUDIT_ONLY",
+            "dispatchPerformed": False,
+            "canonicalEvidenceClass": None,
+            "truthNote": (
+                "locally generated audit — no external bank, ledger, or "
+                "regulatory evidence was obtained; all events, placements, "
+                "and conclusions are UNCONFIRMED/UNVERIFIED/NOT_ASSESSED"
+            ),
         }
 
         # Save report to file
@@ -1005,7 +1020,7 @@ class DeutscheBankUniversalLedgerFundsAudit:
 
         print("\n" + "=" * 80)
         print(
-            "DEUTSCHE BANK UNIVERSAL BANK LEDGER & FUNDS AUDIT COMPLETED SUCCESSFULLY"
+            "DEUTSCHE BANK UNIVERSAL BANK LEDGER & FUNDS AUDIT — LOCALLY GENERATED REPORT ONLY"
         )
         print("=" * 80)
         print(f"\nAudit ID: {self.audit_id}")
@@ -1017,11 +1032,12 @@ class DeutscheBankUniversalLedgerFundsAudit:
         )
         print(f"\nFUND CONCLUSIONS:")
         print(
-            f"  CLEARABLE IMMEDIATELY: {report['audit_summary']['clearable_immediately']['count']} funds ({report['audit_summary']['clearable_immediately']['amount']:,.2f})"
+            f"  CLEARABLE IMMEDIATELY: 0 (not assessable — no external evidence)"
         )
         print(
-            f"  REQUIRES FORMAL LEGAL JUSTIFICATION: {report['audit_summary']['requires_legal_justification']['count']} funds"
+            f"  REQUIRES FORMAL LEGAL JUSTIFICATION: 0 (not assessable — no external evidence)"
         )
+        print(f"  NOT_ASSESSED: {len(self.fund_conclusions)}")
         print(f"\nRESTRICTION ANALYSIS:")
         print(f"  Total Restrictions Found: {len(self.restrictions)}")
         print(f"  Non-Compliance Items: {len(self.non_compliance)}")

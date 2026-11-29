@@ -1,0 +1,302 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="2c514cc6-a983-47e8-99ab-c1c5c6155a74" name="bryan@LAPTOP-DFF851HO 2026-02-19 02:00:40" runUser="LAPTOP-DFF851HO\bryan" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-02-19T02:00:40.8127738+02:00" queuing="2026-02-19T02:00:40.8127743+02:00" start="2026-02-19T01:58:58.6341526+02:00" finish="2026-02-19T02:00:41.4794234+02:00" />
+  <TestSettings name="default" id="76ac0df6-d57a-4afc-96f6-da404b5a151f">
+    <Deployment runDeploymentRoot="bryan_LAPTOP-DFF851HO_2026-02-19_02_00_40" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="960a29f8-a2a1-43d8-b264-67ffc52a04c9" testId="569db3a3-5c25-3fd9-a7a4-af2f575feb46" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetActivatedSystems_ShouldReturnAllSystems" computerName="LAPTOP-DFF851HO" duration="00:00:00.0325589" startTime="2026-02-19T02:00:41.0973880+02:00" endTime="2026-02-19T02:00:41.0973888+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="960a29f8-a2a1-43d8-b264-67ffc52a04c9" />
+    <UnitTestResult executionId="57c29cc8-a076-4f24-90e1-b4cccac48d29" testId="110b1eea-a788-77d3-632d-87a45ff3f2bf" testName="KoreNet.API.Tests.OrchestrationIntegrationTests.MetricsEndpoint_ShouldIncludeHttpMetrics" computerName="LAPTOP-DFF851HO" duration="00:00:00.0661694" startTime="2026-02-19T02:00:40.9705278+02:00" endTime="2026-02-19T02:00:40.9705285+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="57c29cc8-a076-4f24-90e1-b4cccac48d29" />
+    <UnitTestResult executionId="cbb6ef6e-ce14-4fcc-839d-db76b387fe26" testId="78e6fb9d-a8ce-4e3f-55f1-05fb50c2f9fb" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccountsByCurrency_USD_ShouldReturnUSDAccounts" computerName="LAPTOP-DFF851HO" duration="00:00:00.0224846" startTime="2026-02-19T02:00:41.1322270+02:00" endTime="2026-02-19T02:00:41.1322274+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cbb6ef6e-ce14-4fcc-839d-db76b387fe26">
+      <Output>
+        <ErrorInfo>
+          <Message>System.Net.Http.HttpRequestException : Response status code does not indicate success: 404 (Not Found).</Message>
+          <StackTrace>   at System.Net.Http.HttpResponseMessage.EnsureSuccessStatusCode()&#xD;
+   at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccountsByCurrency_USD_ShouldReturnUSDAccounts() in C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs:line 170&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="e2230175-8de6-4320-8603-87607cd3183d" testId="3c9193c8-f3f6-09d6-b8ca-40f030efe57b" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.ProcessKoreNowPayment_ValidRequest_ShouldReturnSuccess" computerName="LAPTOP-DFF851HO" duration="00:00:00.0549186" startTime="2026-02-19T02:00:41.0635733+02:00" endTime="2026-02-19T02:00:41.0635737+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e2230175-8de6-4320-8603-87607cd3183d" />
+    <UnitTestResult executionId="584a5f3a-e0fa-4bd1-9781-f75727006410" testId="794f4817-f45e-4e1a-0db6-b27f36bb8f24" testName="KoreNet.API.Tests.OrchestrationIntegrationTests.ApiMetricsController_ShouldRedirectToMetricsEndpoint" computerName="LAPTOP-DFF851HO" duration="00:01:08.6393514" startTime="2026-02-19T02:00:40.5201910+02:00" endTime="2026-02-19T02:00:40.5202295+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="584a5f3a-e0fa-4bd1-9781-f75727006410" />
+    <UnitTestResult executionId="b735ebf3-afdc-4f48-87fb-000f14fac0ca" testId="2881c2bc-6177-2b0f-38ce-5bc30ae3fcc1" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.InitializeKoreNowPatch7777_ShouldReturnSuccess" computerName="LAPTOP-DFF851HO" duration="00:00:00.0266110" startTime="2026-02-19T02:00:41.0073040+02:00" endTime="2026-02-19T02:00:41.0073045+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b735ebf3-afdc-4f48-87fb-000f14fac0ca" />
+    <UnitTestResult executionId="54cb13cc-b7ee-4766-b661-cf744ac94820" testId="b2382c73-ccf6-afba-dfd9-b424ade8be2e" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetKoreIdBinding_ShouldReturnCorrectBinding" computerName="LAPTOP-DFF851HO" duration="00:00:00.0152581" startTime="2026-02-19T02:00:41.1926481+02:00" endTime="2026-02-19T02:00:41.1926485+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="54cb13cc-b7ee-4766-b661-cf744ac94820" />
+    <UnitTestResult executionId="c694483b-f08f-46c0-9f4e-b9e0c62ec158" testId="d7016586-68d7-4fcf-db5b-d239b8498aae" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.ValidateCorrespondentAccount_ValidAccount_ShouldReturnTrue" computerName="LAPTOP-DFF851HO" duration="00:00:00.0075265" startTime="2026-02-19T02:00:41.1060852+02:00" endTime="2026-02-19T02:00:41.1060857+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c694483b-f08f-46c0-9f4e-b9e0c62ec158" />
+    <UnitTestResult executionId="71c55c94-050b-46c3-8f7a-84bec6c4f0f2" testId="9cd12ea2-5722-4608-7e68-56e87dc7e4f4" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetPaymentSystems_ShouldReturnAllIntegratedSystems" computerName="LAPTOP-DFF851HO" duration="00:00:00.0742443" startTime="2026-02-19T02:00:40.8513444+02:00" endTime="2026-02-19T02:00:40.8513448+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="71c55c94-050b-46c3-8f7a-84bec6c4f0f2">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Contains() Failure: Item not found in collection&#xD;
+Collection: []&#xD;
+Not found:  "SWIFT"</Message>
+          <StackTrace>   at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetPaymentSystems_ShouldReturnAllIntegratedSystems() in C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs:line 432&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8c0f5762-2ec7-4f22-96a9-bd85ce8eea0a" testId="f95bafeb-56fc-e102-be77-bc0e452e041a" testName="KoreNet.API.Tests.KoreIdControllerTests.Generate_ShouldReturnStructuredKoreIdResponse" computerName="LAPTOP-DFF851HO" duration="00:01:08.7722454" startTime="2026-02-19T02:00:40.6265252+02:00" endTime="2026-02-19T02:00:40.6265257+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8c0f5762-2ec7-4f22-96a9-bd85ce8eea0a" />
+    <UnitTestResult executionId="3be56bb1-8866-4fa4-9aaa-b88ba1cca072" testId="3874c317-6f64-e1b8-930b-818e6abc6191" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccounts_ShouldReturnAllAccounts" computerName="LAPTOP-DFF851HO" duration="00:00:00.1275474" startTime="2026-02-19T02:00:40.7730833+02:00" endTime="2026-02-19T02:00:40.7730838+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3be56bb1-8866-4fa4-9aaa-b88ba1cca072">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.True() Failure&#xD;
+Expected: True&#xD;
+Actual:   False</Message>
+          <StackTrace>   at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccounts_ShouldReturnAllAccounts() in C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs:line 140&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="43054ceb-debe-463b-816c-feb2787d09d2" testId="032ae4f4-ed16-cbfd-aac4-0c0bf1069a2c" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetBankOfCommonwealthConfig_ShouldReturnValidConfiguration" computerName="LAPTOP-DFF851HO" duration="00:00:00.0437091" startTime="2026-02-19T02:00:41.1760859+02:00" endTime="2026-02-19T02:00:41.1760863+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="43054ceb-debe-463b-816c-feb2787d09d2" />
+    <UnitTestResult executionId="528aa5b1-95f4-4f75-bc8e-7c929fd542ba" testId="1541b8f7-01aa-11e9-c0e4-22a6839b32aa" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetLedgerMapping_ShouldGenerateCorrectMapping" computerName="LAPTOP-DFF851HO" duration="00:01:08.7232282" startTime="2026-02-19T02:00:40.5844694+02:00" endTime="2026-02-19T02:00:40.5844700+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="528aa5b1-95f4-4f75-bc8e-7c929fd542ba" />
+    <UnitTestResult executionId="9dfef17c-9d82-4e7c-8f4c-a4e6cab0ab4a" testId="99663269-5f29-5aa6-3418-4645fbce925f" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetExchanges_ShouldReturnAllSyncedExchanges" computerName="LAPTOP-DFF851HO" duration="00:00:00.0415727" startTime="2026-02-19T02:00:40.9001634+02:00" endTime="2026-02-19T02:00:40.9001639+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9dfef17c-9d82-4e7c-8f4c-a4e6cab0ab4a">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Contains() Failure: Item not found in collection&#xD;
+Collection: []&#xD;
+Not found:  "Binance"</Message>
+          <StackTrace>   at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetExchanges_ShouldReturnAllSyncedExchanges() in C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs:line 478&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="50b5d735-c513-4bb3-82ec-285753633da6" testId="0aecebb2-1ccc-a7e2-1c52-ba9cfc6f12da" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.ValidateCorrespondentAccount_InvalidAccount_ShouldReturnFalse" computerName="LAPTOP-DFF851HO" duration="00:00:00.0797427" startTime="2026-02-19T02:00:40.9790944+02:00" endTime="2026-02-19T02:00:40.9790948+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="50b5d735-c513-4bb3-82ec-285753633da6" />
+    <UnitTestResult executionId="817d73be-235a-47c4-9ec2-5aaa1bbaac1a" testId="9ad4bd92-4084-df8c-9dd5-e33c23017a80" testName="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.KoreNowGlobalPatchService_ShouldBeRegisteredInDI" computerName="LAPTOP-DFF851HO" duration="00:00:00.0166426" startTime="2026-02-19T02:00:40.7772443+02:00" endTime="2026-02-19T02:00:40.7772449+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="817d73be-235a-47c4-9ec2-5aaa1bbaac1a">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.IsType() Failure: Value is not the exact type&#xD;
+Expected: typeof(KoreNet.API.Services.KoreNowGlobalPatchService)&#xD;
+Actual:   typeof(KoreNet.API.Tests.FakeKoreNowGlobalPatchService)</Message>
+          <StackTrace>   at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.KoreNowGlobalPatchService_ShouldBeRegisteredInDI() in C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs:line 554&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="061a4b7c-8f3c-439f-a90f-c8b7c2a9a2c9" testId="d77249fe-1127-5433-2913-0d4b06176ae9" testName="KoreNet.API.Tests.OrchestrationIntegrationTests.MetricsEndpoint_ShouldReturnPrometheusFormat" computerName="LAPTOP-DFF851HO" duration="00:00:00.3856377" startTime="2026-02-19T02:00:40.9004653+02:00" endTime="2026-02-19T02:00:40.9004655+02:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="061a4b7c-8f3c-439f-a90f-c8b7c2a9a2c9" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetKoreIdBinding_ShouldReturnCorrectBinding" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="b2382c73-ccf6-afba-dfd9-b424ade8be2e">
+      <Execution id="54cb13cc-b7ee-4766-b661-cf744ac94820" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="GetKoreIdBinding_ShouldReturnCorrectBinding" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.OrchestrationIntegrationTests.MetricsEndpoint_ShouldIncludeHttpMetrics" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="110b1eea-a788-77d3-632d-87a45ff3f2bf">
+      <Execution id="57c29cc8-a076-4f24-90e1-b4cccac48d29" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.OrchestrationIntegrationTests" name="MetricsEndpoint_ShouldIncludeHttpMetrics" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccountsByCurrency_USD_ShouldReturnUSDAccounts" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="78e6fb9d-a8ce-4e3f-55f1-05fb50c2f9fb">
+      <Execution id="cbb6ef6e-ce14-4fcc-839d-db76b387fe26" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="GetCorrespondentAccountsByCurrency_USD_ShouldReturnUSDAccounts" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetExchanges_ShouldReturnAllSyncedExchanges" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="99663269-5f29-5aa6-3418-4645fbce925f">
+      <Execution id="9dfef17c-9d82-4e7c-8f4c-a4e6cab0ab4a" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="GetExchanges_ShouldReturnAllSyncedExchanges" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.OrchestrationIntegrationTests.ApiMetricsController_ShouldRedirectToMetricsEndpoint" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="794f4817-f45e-4e1a-0db6-b27f36bb8f24">
+      <Execution id="584a5f3a-e0fa-4bd1-9781-f75727006410" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.OrchestrationIntegrationTests" name="ApiMetricsController_ShouldRedirectToMetricsEndpoint" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.OrchestrationIntegrationTests.MetricsEndpoint_ShouldReturnPrometheusFormat" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="d77249fe-1127-5433-2913-0d4b06176ae9">
+      <Execution id="061a4b7c-8f3c-439f-a90f-c8b7c2a9a2c9" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.OrchestrationIntegrationTests" name="MetricsEndpoint_ShouldReturnPrometheusFormat" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.ValidateCorrespondentAccount_ValidAccount_ShouldReturnTrue" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="d7016586-68d7-4fcf-db5b-d239b8498aae">
+      <Execution id="c694483b-f08f-46c0-9f4e-b9e0c62ec158" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="ValidateCorrespondentAccount_ValidAccount_ShouldReturnTrue" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreIdControllerTests.Generate_ShouldReturnStructuredKoreIdResponse" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="f95bafeb-56fc-e102-be77-bc0e452e041a">
+      <Execution id="8c0f5762-2ec7-4f22-96a9-bd85ce8eea0a" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreIdControllerTests" name="Generate_ShouldReturnStructuredKoreIdResponse" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.InitializeKoreNowPatch7777_ShouldReturnSuccess" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="2881c2bc-6177-2b0f-38ce-5bc30ae3fcc1">
+      <Execution id="b735ebf3-afdc-4f48-87fb-000f14fac0ca" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="InitializeKoreNowPatch7777_ShouldReturnSuccess" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.KoreNowGlobalPatchService_ShouldBeRegisteredInDI" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="9ad4bd92-4084-df8c-9dd5-e33c23017a80">
+      <Execution id="817d73be-235a-47c4-9ec2-5aaa1bbaac1a" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="KoreNowGlobalPatchService_ShouldBeRegisteredInDI" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetActivatedSystems_ShouldReturnAllSystems" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="569db3a3-5c25-3fd9-a7a4-af2f575feb46">
+      <Execution id="960a29f8-a2a1-43d8-b264-67ffc52a04c9" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="GetActivatedSystems_ShouldReturnAllSystems" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.ProcessKoreNowPayment_ValidRequest_ShouldReturnSuccess" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="3c9193c8-f3f6-09d6-b8ca-40f030efe57b">
+      <Execution id="e2230175-8de6-4320-8603-87607cd3183d" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="ProcessKoreNowPayment_ValidRequest_ShouldReturnSuccess" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetLedgerMapping_ShouldGenerateCorrectMapping" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="1541b8f7-01aa-11e9-c0e4-22a6839b32aa">
+      <Execution id="528aa5b1-95f4-4f75-bc8e-7c929fd542ba" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="GetLedgerMapping_ShouldGenerateCorrectMapping" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetPaymentSystems_ShouldReturnAllIntegratedSystems" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="9cd12ea2-5722-4608-7e68-56e87dc7e4f4">
+      <Execution id="71c55c94-050b-46c3-8f7a-84bec6c4f0f2" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="GetPaymentSystems_ShouldReturnAllIntegratedSystems" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccounts_ShouldReturnAllAccounts" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="3874c317-6f64-e1b8-930b-818e6abc6191">
+      <Execution id="3be56bb1-8866-4fa4-9aaa-b88ba1cca072" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="GetCorrespondentAccounts_ShouldReturnAllAccounts" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.ValidateCorrespondentAccount_InvalidAccount_ShouldReturnFalse" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="0aecebb2-1ccc-a7e2-1c52-ba9cfc6f12da">
+      <Execution id="50b5d735-c513-4bb3-82ec-285753633da6" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="ValidateCorrespondentAccount_InvalidAccount_ShouldReturnFalse" />
+    </UnitTest>
+    <UnitTest name="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetBankOfCommonwealthConfig_ShouldReturnValidConfiguration" storage="c:\code\korenet\korenet\korenet.api\bin\debug\net9.0\korenet.api.dll" id="032ae4f4-ed16-cbfd-aac4-0c0bf1069a2c">
+      <Execution id="43054ceb-debe-463b-816c-feb2787d09d2" />
+      <TestMethod codeBase="C:\Code\KoreNet\KoreNet\KoreNet.API\bin\Debug\net9.0\KoreNet.API.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest" name="GetBankOfCommonwealthConfig_ShouldReturnValidConfiguration" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="569db3a3-5c25-3fd9-a7a4-af2f575feb46" executionId="960a29f8-a2a1-43d8-b264-67ffc52a04c9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="110b1eea-a788-77d3-632d-87a45ff3f2bf" executionId="57c29cc8-a076-4f24-90e1-b4cccac48d29" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="78e6fb9d-a8ce-4e3f-55f1-05fb50c2f9fb" executionId="cbb6ef6e-ce14-4fcc-839d-db76b387fe26" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3c9193c8-f3f6-09d6-b8ca-40f030efe57b" executionId="e2230175-8de6-4320-8603-87607cd3183d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="794f4817-f45e-4e1a-0db6-b27f36bb8f24" executionId="584a5f3a-e0fa-4bd1-9781-f75727006410" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2881c2bc-6177-2b0f-38ce-5bc30ae3fcc1" executionId="b735ebf3-afdc-4f48-87fb-000f14fac0ca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b2382c73-ccf6-afba-dfd9-b424ade8be2e" executionId="54cb13cc-b7ee-4766-b661-cf744ac94820" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d7016586-68d7-4fcf-db5b-d239b8498aae" executionId="c694483b-f08f-46c0-9f4e-b9e0c62ec158" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9cd12ea2-5722-4608-7e68-56e87dc7e4f4" executionId="71c55c94-050b-46c3-8f7a-84bec6c4f0f2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f95bafeb-56fc-e102-be77-bc0e452e041a" executionId="8c0f5762-2ec7-4f22-96a9-bd85ce8eea0a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3874c317-6f64-e1b8-930b-818e6abc6191" executionId="3be56bb1-8866-4fa4-9aaa-b88ba1cca072" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="032ae4f4-ed16-cbfd-aac4-0c0bf1069a2c" executionId="43054ceb-debe-463b-816c-feb2787d09d2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1541b8f7-01aa-11e9-c0e4-22a6839b32aa" executionId="528aa5b1-95f4-4f75-bc8e-7c929fd542ba" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="99663269-5f29-5aa6-3418-4645fbce925f" executionId="9dfef17c-9d82-4e7c-8f4c-a4e6cab0ab4a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0aecebb2-1ccc-a7e2-1c52-ba9cfc6f12da" executionId="50b5d735-c513-4bb3-82ec-285753633da6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9ad4bd92-4084-df8c-9dd5-e33c23017a80" executionId="817d73be-235a-47c4-9ec2-5aaa1bbaac1a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d77249fe-1127-5433-2913-0d4b06176ae9" executionId="061a4b7c-8f3c-439f-a90f-c8b7c2a9a2c9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="17" executed="17" passed="12" failed="5" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.01] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 9.0.13)&#xD;
+[xUnit.net 00:00:27.37]   Discovering: KoreNet.API&#xD;
+[xUnit.net 00:00:29.51]   Discovered:  KoreNet.API&#xD;
+[xUnit.net 00:00:29.53]   Starting:    KoreNet.API&#xD;
+info: KoreNet.API.Services.ServiceBusPdfJobQueue[0]&#xD;
+      ServiceBusPdfJobQueue initialized with managed identity for korenet-servicebus.servicebus.windows.net&#xD;
+info: KoreNet.API.Services.ServiceBusPdfJobQueue[0]&#xD;
+      ServiceBusPdfJobQueue initialized with managed identity for korenet-servicebus.servicebus.windows.net&#xD;
+info: KoreNet.API.Services.ServiceBusPdfJobQueue[0]&#xD;
+      ServiceBusPdfJobQueue initialized with managed identity for korenet-servicebus.servicebus.windows.net&#xD;
+EncryptionService: No key found in config, generating new key&#xD;
+EncryptionService: No key found in config, generating new key&#xD;
+EncryptionService: No key found in config, generating new key&#xD;
+EncryptionService: Successfully decoded Base64 key, byte length: 32&#xD;
+EncryptionService: Successfully decoded Base64 key, byte length: 32&#xD;
+EncryptionService: Successfully decoded Base64 key, byte length: 32&#xD;
+EncryptionService: Final key size: 32 bytes&#xD;
+EncryptionService: Final key size: 32 bytes&#xD;
+EncryptionService: Final key size: 32 bytes&#xD;
+info: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      PromptExecutionQueueService started&#xD;
+info: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      PromptExecutionQueueService started&#xD;
+warn: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Azure Service Bus connection string not configured, skipping transaction event listener&#xD;
+warn: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Azure Service Bus connection string not configured, skipping transaction event listener&#xD;
+info: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      PromptExecutionQueueService started&#xD;
+warn: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Azure Service Bus connection string not configured, skipping transaction event listener&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://0.0.0.0:80&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://0.0.0.0:80&#xD;
+info: Microsoft.Hosting.Lifetime[14]&#xD;
+      Now listening on: http://0.0.0.0:80&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+warn: Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]&#xD;
+      Failed to determine the https port for redirect.&#xD;
+info: KoreNet.API.Controllers.MetricsController[0]&#xD;
+      Metrics endpoint called - redirecting to prometheus-net /metrics&#xD;
+info: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Stopping Service Bus transaction event listener&#xD;
+info: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Stopping Service Bus transaction event listener&#xD;
+fail: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      Error in queue processing loop&#xD;
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.&#xD;
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in C:\Code\KoreNet\KoreNet\KoreNet.API\Services\PromptExecutionQueueService.cs:line 88&#xD;
+info: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      PromptExecutionQueueService stopped&#xD;
+[xUnit.net 00:01:38.75]       Assert.True() Failure&#xD;
+[xUnit.net 00:01:38.75]       Expected: True&#xD;
+[xUnit.net 00:01:38.75]       Actual:   False&#xD;
+[xUnit.net 00:01:38.75]       Stack Trace:&#xD;
+[xUnit.net 00:01:38.76]         C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs(140,0): at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccounts_ShouldReturnAllAccounts()&#xD;
+[xUnit.net 00:01:38.76]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:01:38.76]       Assert.IsType() Failure: Value is not the exact type&#xD;
+[xUnit.net 00:01:38.76]       Expected: typeof(KoreNet.API.Services.KoreNowGlobalPatchService)&#xD;
+[xUnit.net 00:01:38.76]       Actual:   typeof(KoreNet.API.Tests.FakeKoreNowGlobalPatchService)&#xD;
+[xUnit.net 00:01:38.76]       Stack Trace:&#xD;
+[xUnit.net 00:01:38.76]         C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs(554,0): at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.KoreNowGlobalPatchService_ShouldBeRegisteredInDI()&#xD;
+[xUnit.net 00:01:38.76]            at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+[xUnit.net 00:01:38.76]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:01:38.84]       Assert.Contains() Failure: Item not found in collection&#xD;
+[xUnit.net 00:01:38.84]       Collection: []&#xD;
+[xUnit.net 00:01:38.84]       Not found:  "SWIFT"&#xD;
+[xUnit.net 00:01:38.84]       Stack Trace:&#xD;
+[xUnit.net 00:01:38.84]         C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs(432,0): at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetPaymentSystems_ShouldReturnAllIntegratedSystems()&#xD;
+[xUnit.net 00:01:38.84]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:01:38.88]       Assert.Contains() Failure: Item not found in collection&#xD;
+[xUnit.net 00:01:38.88]       Collection: []&#xD;
+[xUnit.net 00:01:38.88]       Not found:  "Binance"&#xD;
+[xUnit.net 00:01:38.88]       Stack Trace:&#xD;
+[xUnit.net 00:01:38.88]         C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs(478,0): at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetExchanges_ShouldReturnAllSyncedExchanges()&#xD;
+[xUnit.net 00:01:38.88]         --- End of stack trace from previous location ---&#xD;
+info: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Stopping Service Bus transaction event listener&#xD;
+info: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Stopping Service Bus transaction event listener&#xD;
+fail: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      Error in queue processing loop&#xD;
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.&#xD;
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in C:\Code\KoreNet\KoreNet\KoreNet.API\Services\PromptExecutionQueueService.cs:line 88&#xD;
+info: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      PromptExecutionQueueService stopped&#xD;
+info: KoreNet.API.Controllers.KoreNowController[0]&#xD;
+      Initializing KoreNow Global Patch 7777&#xD;
+[xUnit.net 00:01:39.12]       System.Net.Http.HttpRequestException : Response status code does not indicate success: 404 (Not Found).&#xD;
+[xUnit.net 00:01:39.12]       Stack Trace:&#xD;
+[xUnit.net 00:01:39.12]            at System.Net.Http.HttpResponseMessage.EnsureSuccessStatusCode()&#xD;
+[xUnit.net 00:01:39.12]         C:\Code\KoreNet\KoreNet\KoreNet.API\Tests\KoreNowGlobalPatchIntegrationTest.cs(170,0): at KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccountsByCurrency_USD_ShouldReturnUSDAccounts()&#xD;
+[xUnit.net 00:01:39.12]         --- End of stack trace from previous location ---&#xD;
+info: KoreNet.API.Controllers.KoreNowController[0]&#xD;
+      Retrieving Bank of Commonwealth configuration for KoreNow Global Patch 7777&#xD;
+info: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Stopping Service Bus transaction event listener&#xD;
+info: KoreNet.API.Services.ServiceBusTransactionEventListenerService[0]&#xD;
+      Stopping Service Bus transaction event listener&#xD;
+fail: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      Error in queue processing loop&#xD;
+      System.Threading.Tasks.TaskCanceledException: A task was canceled.&#xD;
+         at KoreNet.API.Services.PromptExecutionQueueService.ExecuteAsync(CancellationToken stoppingToken) in C:\Code\KoreNet\KoreNet\KoreNet.API\Services\PromptExecutionQueueService.cs:line 88&#xD;
+info: KoreNet.API.Services.PromptExecutionQueueService[0]&#xD;
+      PromptExecutionQueueService stopped&#xD;
+[xUnit.net 00:01:39.20]   Finished:    KoreNet.API&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="LAPTOP-DFF851HO" outcome="Error" timestamp="2026-02-19T02:00:40.8562022+02:00">
+        <Text>[xUnit.net 00:01:38.75]     KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccounts_ShouldReturnAllAccounts [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-DFF851HO" outcome="Error" timestamp="2026-02-19T02:00:40.8578662+02:00">
+        <Text>[xUnit.net 00:01:38.76]     KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.KoreNowGlobalPatchService_ShouldBeRegisteredInDI [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-DFF851HO" outcome="Error" timestamp="2026-02-19T02:00:40.8620352+02:00">
+        <Text>[xUnit.net 00:01:38.84]     KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetPaymentSystems_ShouldReturnAllIntegratedSystems [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-DFF851HO" outcome="Error" timestamp="2026-02-19T02:00:40.8965316+02:00">
+        <Text>[xUnit.net 00:01:38.88]     KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetExchanges_ShouldReturnAllSyncedExchanges [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="LAPTOP-DFF851HO" outcome="Error" timestamp="2026-02-19T02:00:41.1319886+02:00">
+        <Text>[xUnit.net 00:01:39.12]     KoreNet.API.Tests.KoreNowGlobalPatchIntegrationTest.GetCorrespondentAccountsByCurrency_USD_ShouldReturnUSDAccounts [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

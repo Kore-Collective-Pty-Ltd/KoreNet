@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank of South Africa Limited — Branded & Verifiable Bank Statement
 ============================================================================
@@ -410,7 +413,7 @@ def generate_quantum_handshake(account_number: str, vault_id: str) -> Dict[str, 
             "phase_4_seal": {"handshake_seal": seal},
         },
         "shared_secret": shared_secret,
-        "status": "VERIFIED — 4-phase handshake complete",
+        "status": "UNVERIFIED — 4-phase handshake complete",
     }
 
 
@@ -474,7 +477,7 @@ def generate_sovereign_authority_seal(account_number: str) -> Dict[str, Any]:
         "threshold": "ALL SIGNERS REQUIRED",
         "signers": ["General Benjii", "BW Maiden"],
         "seal_hash": seal_hash,
-        "status": "SEALED — MULTI-SIGNATURE VERIFIED",
+        "status": "SEALED — MULTI-SIGNATURE UNVERIFIED",
     }
 
 
@@ -957,8 +960,8 @@ class StandardBankBrandedStatementPDF:
             ["Beneficiary Branch:", "008105 (SANDTON CITY)"],
             ["Settlement Type:", "T+0 (Same Day Settlement)"],
             ["Payment Rail:", "PACS.008 ISO 20022 MX"],
-            ["Settlement Status:", "SETTLED — FINAL"],
-            ["GFO Stage:", "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL"],
+            ["Settlement Status:", "UNCONFIRMED — FINAL"],
+            ["GFO Stage:", "GFO35 NOT_EVIDENCED / GFO36 FINAL_AUDIT_SEAL"],
             ["Value Date:", "2026-04-28"],
             ["Settlement Date:", "2026-04-28"],
             ["Purpose Code:", "SOVEREIGN_TREASURY_DISBURSEMENT"],
