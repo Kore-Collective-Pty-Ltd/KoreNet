@@ -104,7 +104,7 @@ Levels: NONE < ADVISORY < PROPOSE < GATED (confirmation phrase + PNR preflight, 
 | `liquidity-oracle-agent` | Liquidity Oracle Agent | PRODUCTION | SPECIALIST | worker | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |
 | `livinci` | Livinci | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `livinci-codex` | LiVinci Codex | PRODUCTION | SPECIALIST | delegatedAuthority | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
-| `lord-vader` | Lord Vader | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
+| `lord-vader` | Lord Vader | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | DISPLAY_NAME_DRIFT, ENTRA_PROVISIONING_UNRECORDED |
 | `mass` | MASS | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `morrison` | Morrison | PRODUCTION | SPECIALIST | - | REPO_ONLY | 5 | ENTRA_PROVISIONING_UNRECORDED |
 | `omegafinal-certification-authority` | OMEGAFINAL Certification Authority | PRODUCTION | SPECIALIST | - | REPO_ONLY | 0 | ENTRA_PROVISIONING_UNRECORDED |

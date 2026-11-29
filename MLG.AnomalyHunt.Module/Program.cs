@@ -7,9 +7,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Fabric.Data;
 using MLG.AnomalyHunt.Module.CLI;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
 using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Evidence;
 using MLG.AnomalyHunt.Module.Ingestion;
@@ -34,7 +34,7 @@ namespace MLG.AnomalyHunt.Module
 
             try
             {
-                var dbContext = services.GetRequiredService<MLGAnomalyHuntDbContext>();
+                var dbContext = services.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
                 await dbContext.Database.MigrateAsync();
             }
             catch (Exception ex)
@@ -93,18 +93,10 @@ namespace MLG.AnomalyHunt.Module
             configuration.GetSection("MLGAnomalyHunt").Bind(config);
             services.AddSingleton(config);
 
-                        var connectionString = KoreDb.ResolveConnectionString(configuration, "MLGAnomalyHunt")
-                            ?? throw new InvalidOperationException("SQL Server connection string is not configured; the hardcoded fallback was removed (fail closed).");
-
-            if (string.IsNullOrWhiteSpace(connectionString))
-                throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required for MLG AnomalyHunt.");
-
-            services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
-                options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(3);
-                    npgsqlOptions.CommandTimeout(60);
-                }).ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
+                        // Persistence — all data access via the shared Fabric data layer (SQL Server).
+            // AddFabricData resolves ConnectionStrings:FabricDb (or KORENET_SQL_CONNECTION_STRING /
+            // FABRIC_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
+            services.AddFabricData(configuration);
 
             services.AddScoped<CSVStatementAdapter>();
             services.AddScoped<SwiftGpiAdapter>();

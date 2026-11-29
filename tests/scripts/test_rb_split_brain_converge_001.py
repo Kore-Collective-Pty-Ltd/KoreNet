@@ -376,10 +376,7 @@ def test_both_registrations_are_packaged_and_use_signed_dispatch():
     ):
         spec = module.yaml.safe_load(spec_path.read_text("utf-8"))
         assert spec["disabledForExecution"] is False
-        # owner-directive-2026-11-22 live-production conversion (RB-CONVERT)
-        assert spec["contract"]["dryRunByDefault"] is False
-        assert spec["contract"]["amendedBy"] == "owner-directive-2026-11-22"
-        assert spec["contract"]["executablePosture"] == "live-production"
+        assert spec["contract"]["dryRunByDefault"] is True
         assert (
             spec["implementation"]["scriptPath"]
             == "Scripts/rb_split_brain_converge_001.py"

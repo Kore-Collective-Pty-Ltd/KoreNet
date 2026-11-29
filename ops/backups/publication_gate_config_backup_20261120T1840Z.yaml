@@ -1,0 +1,1485 @@
+# Publication gate configuration backup - 2026-11-20
+# Source: akskoreneet-admin / default namespace
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    autoheal.korenet.cloud/enabled: "true"
+    autoheal.korenet.cloud/enabledAt: "2026-07-18T05:36:37Z"
+    autoheal.korenet.cloud/enabledBy: copilot-prime
+    deployment.kubernetes.io/revision: "278"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"cardportal","version":"7.7.7"},"name":"cardportal","namespace":"default"},"spec":{"replicas":1,"selector":{"matchLabels":{"app":"cardportal"}},"template":{"metadata":{"labels":{"app":"cardportal","version":"7.7.7"}},"spec":{"containers":[{"env":[{"name":"ASPNETCORE_URLS","value":"http://+:8080"},{"name":"DOTNET_ENVIRONMENT","value":"Production"},{"name":"Grpc__Port","value":"50051"}],"envFrom":[{"secretRef":{"name":"korenet-secrets","optional":true}}],"image":"korenetsacr.azurecr.io/korenet/cardportal:7.7.7","livenessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"initialDelaySeconds":10,"periodSeconds":30},"name":"cardportal","ports":[{"containerPort":8080,"name":"http"},{"containerPort":50051,"name":"grpc"}],"readinessProbe":{"exec":{"command":["/bin/sh","-c","true"]},"initialDelaySeconds":5,"periodSeconds":10},"resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}}}],"serviceAccountName":"korenet-deploy"}}}}
+    meta.helm.sh/release-name: korenet
+    meta.helm.sh/release-namespace: default
+  creationTimestamp: "2026-04-16T14:44:43Z"
+  generation: 282
+  labels:
+    app: cardportal
+    app.kubernetes.io/managed-by: Helm
+    korenet.io/apex-elite: "true"
+    korenet.io/eternal: "true"
+    korenet.io/omega777: enabled
+    korenet.io/sovereign-tier: quantum-master-sovereign
+    korenet.io/supreme: "true"
+    version: 7.7.7
+  name: cardportal
+  namespace: default
+  resourceVersion: "1499785974"
+  uid: 3f480445-a61e-4df0-b34c-c0f467fbcdda
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: cardportal
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        korenet.io/restartedAt: "2026-11-13T21:35:21.049084+00:00"
+        kubectl.kubernetes.io/restartedAt: "2026-11-17T16:47:11Z"
+      creationTimestamp: null
+      labels:
+        app: cardportal
+        azure.workload.identity/use: "true"
+        version: 7.7.7
+    spec:
+      containers:
+      - command:
+        - gunicorn
+        - --bind
+        - 0.0.0.0:8090
+        - --workers
+        - "2"
+        - --timeout
+        - "60"
+        - --access-logfile
+        - '-'
+        - app:app
+        env:
+        - name: ALPHAOMEGA_ENABLED
+          value: "true"
+        - name: APEX_SOVEREIGN_MODE
+          value: "true"
+        - name: ENHANCED_INTEGRATION
+          value: "true"
+        - name: ENTERPRISE_MODE
+          value: "true"
+        - name: EXPERT_MODE
+          value: "true"
+        - name: GRANDMASTER_MODE
+          value: "true"
+        - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: MILITARY_MODE
+          value: "true"
+        - name: MILITARY_SOVEREIGN_MODE
+          value: "true"
+        - name: OMEGA777_ENABLED
+          value: "true"
+        - name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: OMNIVERSAL_WORKLOAD_EXPERT
+          value: "true"
+        - name: ORCHESTRATED_MODE
+          value: "true"
+        - name: PRIMEVAL_MODE
+          value: "true"
+        - name: PRIMEVAL_SOVEREIGN_MODE
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT_ENABLED
+          value: "true"
+        - name: QUANTUM_MODE
+          value: "true"
+        - name: SOVEREIGN_APEX_MODE
+          value: "true"
+        - name: WORLD_MODE
+          value: "true"
+        - name: ORCHESTRATION_LEVEL
+          value: Military
+        - name: LICK__HmacKey
+          valueFrom:
+            secretKeyRef:
+              key: UNIVERSAL_LICK_HMAC_KEY
+              name: korenet-secrets
+              optional: true
+        - name: AFRICAN_AI_TIER
+          value: sovereign_apex
+        - name: UBUNTU_MODE
+          value: enabled
+        - name: AGENT_NAME
+          value: cardportal
+        - name: PORT
+          value: "8090"
+        - name: AFRICAN_AI_URL
+          value: http://african-ai-engine:8090
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_TENANT_ID
+              name: korenet-portal-auth
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_JWT_SECRET
+              name: korenet-portal-auth
+        - name: KORENET_SERVICE_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_SERVICE_SECRET
+              name: korenet-portal-auth
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: AUTH_SESSION_SECRET
+              name: korenet-portal-auth
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_CLIENT_ID
+              name: korenet-portal-auth
+        - name: AZURE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_CLIENT_SECRET
+              name: korenet-portal-auth
+        - name: NO_MOCKS
+          value: "true"
+        - name: NO_STUBS
+          value: "true"
+        - name: NO_SIMULATION
+          value: "true"
+        - name: PRODUCTION_MODE
+          value: "true"
+        - name: STRICT_PRODUCTION
+          value: "true"
+        - name: FAIL_CLOSED_ON_KEYVAULT_ERROR
+          value: "true"
+        - name: AUTH_SUPERADMIN_EMAILS
+          value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
+        - name: KORE_DB_PROVIDER
+          value: sqlserver
+        - name: FABRIC_DB_PROVIDER
+          value: sqlserver
+        - name: CRM_PAYROLL_API_URL
+          value: http://crm-portal.default.svc.cluster.local:8080/
+        - name: CRM_PAYROLL_SERVICE_KEY
+          valueFrom:
+            secretKeyRef:
+              key: CRM_PAYROLL_SERVICE_KEY
+              name: korenet-secrets
+        envFrom:
+        - secretRef:
+            name: korenet-sql-connection
+        image: korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559
+        imagePullPolicy: Always
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8090
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 1
+        name: african-ai-sidecar
+        ports:
+        - containerPort: 8090
+          name: african-ai
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8090
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 15
+          successThreshold: 1
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: 150m
+            memory: 192Mi
+          requests:
+            cpu: 25m
+            memory: 48Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          runAsNonRoot: true
+          runAsUser: 1000
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      - env:
+        - name: ALPHAOMEGA_ENABLED
+          value: "true"
+        - name: APEX_SOVEREIGN_MODE
+          value: "true"
+        - name: ENHANCED_INTEGRATION
+          value: "true"
+        - name: ENTERPRISE_MODE
+          value: "true"
+        - name: EXPERT_MODE
+          value: "true"
+        - name: GRANDMASTER_MODE
+          value: "true"
+        - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: MILITARY_MODE
+          value: "true"
+        - name: MILITARY_SOVEREIGN_MODE
+          value: "true"
+        - name: OMEGA777_ENABLED
+          value: "true"
+        - name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: OMNIVERSAL_WORKLOAD_EXPERT
+          value: "true"
+        - name: ORCHESTRATED_MODE
+          value: "true"
+        - name: PRIMEVAL_MODE
+          value: "true"
+        - name: PRIMEVAL_SOVEREIGN_MODE
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT_ENABLED
+          value: "true"
+        - name: QUANTUM_MODE
+          value: "true"
+        - name: SOVEREIGN_APEX_MODE
+          value: "true"
+        - name: WORLD_MODE
+          value: "true"
+        - name: ORCHESTRATION_LEVEL
+          value: Military
+        - name: KORENET_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_SQL_CONNECTION_STRING
+              name: korenet-sql-connection
+        - name: AZURE_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_TENANT_ID
+              name: korenet-portal-auth
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_JWT_SECRET
+              name: korenet-portal-auth
+        - name: KORENET_SERVICE_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_SERVICE_SECRET
+              name: korenet-portal-auth
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: AUTH_SESSION_SECRET
+              name: korenet-portal-auth
+        - name: AZURE_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_CLIENT_ID
+              name: korenet-portal-auth
+        - name: AZURE_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_CLIENT_SECRET
+              name: korenet-portal-auth
+        - name: NO_MOCKS
+          value: "true"
+        - name: NO_STUBS
+          value: "true"
+        - name: NO_SIMULATION
+          value: "true"
+        - name: PRODUCTION_MODE
+          value: "true"
+        - name: STRICT_PRODUCTION
+          value: "true"
+        - name: FAIL_CLOSED_ON_KEYVAULT_ERROR
+          value: "true"
+        - name: AUTH_REQUIRE_M365_DOMAIN
+          value: korenet.cloud
+        - name: KORENET_AUTH_COOKIE_SECURE
+          value: "true"
+        - name: AUTH_SUPERADMIN_EMAILS
+          value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
+        - name: AZURE_AD_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_AD_CLIENT_ID
+              name: korenet-secrets
+        - name: AZURE_AD_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_AD_CLIENT_SECRET
+              name: korenet-secrets
+        - name: AZURE_AD_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_AD_TENANT_ID
+              name: korenet-secrets
+        - name: DATABASE_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: database-connection-string
+              name: korenet-secrets
+        - name: ConnectionStrings__FabricDb
+          valueFrom:
+            secretKeyRef:
+              key: database-connection-string
+              name: korenet-secrets
+        image: korenetsacr.azurecr.io/korenet/cardportal:7.7.8-treasury
+        imagePullPolicy: IfNotPresent
+        name: cardportal
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: korenet-deploy
+      serviceAccountName: korenet-deploy
+      terminationGracePeriodSeconds: 30
+status:
+  availableReplicas: 1
+  conditions:
+  - lastTransitionTime: "2026-11-13T21:37:36Z"
+    lastUpdateTime: "2026-11-13T21:37:36Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2026-05-14T19:34:07Z"
+    lastUpdateTime: "2026-11-17T16:47:48Z"
+    message: ReplicaSet "cardportal-659c74b8dc" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 282
+  readyReplicas: 1
+  replicas: 1
+  updatedReplicas: 1
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "21"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"kcm1-frontend","app.kubernetes.io/name":"kcm1-frontend","app.kubernetes.io/part-of":"kcm1"},"name":"kcm1-frontend","namespace":"default"},"spec":{"replicas":2,"revisionHistoryLimit":3,"selector":{"matchLabels":{"app":"kcm1-frontend"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"labels":{"app":"kcm1-frontend","app.kubernetes.io/name":"kcm1-frontend","app.kubernetes.io/part-of":"kcm1"}},"spec":{"containers":[{"image":"korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:d050853f9c05b0776b41999d3935188855a4c52dd37f3af14bf4b5f3ea6bda37","imagePullPolicy":"IfNotPresent","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":10,"periodSeconds":20,"timeoutSeconds":3},"name":"kcm1-frontend","ports":[{"containerPort":80,"name":"http"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/health","port":"http"},"initialDelaySeconds":3,"periodSeconds":10,"timeoutSeconds":3},"resources":{"limits":{"cpu":"300m","memory":"256Mi"},"requests":{"cpu":"50m","memory":"64Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"add":["NET_BIND_SERVICE","CHOWN","SETUID","SETGID"],"drop":["ALL"]}}}],"securityContext":{"runAsNonRoot":false,"seccompProfile":{"type":"RuntimeDefault"}}}}}}
+  creationTimestamp: "2026-08-12T23:30:50Z"
+  generation: 21
+  labels:
+    app: kcm1-frontend
+    app.kubernetes.io/name: kcm1-frontend
+    app.kubernetes.io/part-of: kcm1
+  name: kcm1-frontend
+  namespace: default
+  resourceVersion: "1500084685"
+  uid: d9c3f08b-8db1-4d97-8297-89d60675b72c
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 2
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: kcm1-frontend
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: "2026-11-02T02:00:11+02:00"
+      creationTimestamp: null
+      labels:
+        app: kcm1-frontend
+        app.kubernetes.io/name: kcm1-frontend
+        app.kubernetes.io/part-of: kcm1
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+      - env:
+        - name: ALPHAOMEGA_ENABLED
+          value: "true"
+        - name: APEX_SOVEREIGN_MODE
+          value: "true"
+        - name: ENHANCED_INTEGRATION
+          value: "true"
+        - name: ENTERPRISE_MODE
+          value: "true"
+        - name: EXPERT_MODE
+          value: "true"
+        - name: GRANDMASTER_MODE
+          value: "true"
+        - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: MILITARY_MODE
+          value: "true"
+        - name: MILITARY_SOVEREIGN_MODE
+          value: "true"
+        - name: OMEGA777_ENABLED
+          value: "true"
+        - name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: OMNIVERSAL_WORKLOAD_EXPERT
+          value: "true"
+        - name: ORCHESTRATED_MODE
+          value: "true"
+        - name: PRIMEVAL_MODE
+          value: "true"
+        - name: PRIMEVAL_SOVEREIGN_MODE
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT_ENABLED
+          value: "true"
+        - name: QUANTUM_MODE
+          value: "true"
+        - name: SOVEREIGN_APEX_MODE
+          value: "true"
+        - name: WORLD_MODE
+          value: "true"
+        - name: ORCHESTRATION_LEVEL
+          value: Military
+        image: korenetsacr.azurecr.io/korenet/kcm1-frontend:77.7.8-treasury
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 20
+          successThreshold: 1
+          timeoutSeconds: 3
+        name: kcm1-frontend
+        ports:
+        - containerPort: 80
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 3
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: 300m
+            memory: 256Mi
+          requests:
+            cpu: 50m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            add:
+            - NET_BIND_SERVICE
+            - CHOWN
+            - SETUID
+            - SETGID
+            drop:
+            - ALL
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        runAsNonRoot: false
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccount: korenet-deploy
+      serviceAccountName: korenet-deploy
+      terminationGracePeriodSeconds: 30
+status:
+  availableReplicas: 2
+  conditions:
+  - lastTransitionTime: "2026-08-12T23:30:50Z"
+    lastUpdateTime: "2026-11-15T18:32:16Z"
+    message: ReplicaSet "kcm1-frontend-66bb48dcc9" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  - lastTransitionTime: "2026-11-17T18:01:50Z"
+    lastUpdateTime: "2026-11-17T18:01:50Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  observedGeneration: 21
+  readyReplicas: 2
+  replicas: 2
+  updatedReplicas: 2
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    autoheal.korenet.cloud/enabled: "true"
+    autoheal.korenet.cloud/enabledAt: "2026-07-18T05:37:06Z"
+    autoheal.korenet.cloud/enabledBy: copilot-prime
+    deployment.kubernetes.io/revision: "791"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"crm-portal","app.kubernetes.io/component":"crm","app.kubernetes.io/name":"crm-portal","app.kubernetes.io/part-of":"korenet","korenet.io/layer":"layer3"},"name":"crm-portal","namespace":"default"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"crm-portal"}},"strategy":{"rollingUpdate":{"maxSurge":1,"maxUnavailable":0},"type":"RollingUpdate"},"template":{"metadata":{"annotations":{"prometheus.io/path":"/metrics","prometheus.io/port":"8080","prometheus.io/scrape":"true"},"labels":{"app":"crm-portal","app.kubernetes.io/name":"crm-portal","app.kubernetes.io/part-of":"korenet","azure.workload.identity/use":"true"}},"spec":{"containers":[{"env":[{"name":"KORENET_API_URL","value":"http://korenet-api.default.svc.cluster.local:8080"},{"name":"NCD_PORTAL_URL","value":"http://ncd-portal.default.svc.cluster.local:8080"},{"name":"NCD_PORTAL_PUBLIC_URL","value":"https://ncd.korenet.cloud"},{"name":"CRM_PORTAL_PUBLIC_URL","value":"https://crm.korenet.cloud"},{"name":"ORCHESTRATION_LEVEL","value":"Military"},{"name":"MILITARY_MODE","value":"true"},{"name":"ENTERPRISE_MODE","value":"true"},{"name":"WORLD_MODE","value":"true"},{"name":"EXPERT_MODE","value":"true"},{"name":"GRANDMASTER_MODE","value":"true"},{"name":"OMEGA_ULTRA_PRIME_INFINITY_ENABLED","value":"true"},{"name":"OMEGA777_ENABLED","value":"true"},{"name":"LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED","value":"true"},{"name":"AUTH_SESSION_SECRET","valueFrom":{"secretKeyRef":{"key":"KORENET_SIGNING_KEY","name":"korenet-secrets"}}},{"name":"AUTH_ALLOW_ALL_M365_USERS","value":"true"},{"name":"AUTH_REQUIRE_M365_DOMAIN","value":""},{"name":"KORENET_SERVICE_SECRET","valueFrom":{"secretKeyRef":{"key":"CRM_PAYROLL_SERVICE_KEY","name":"korenet-secrets","optional":true}}},{"name":"CRM_API_KEY","valueFrom":{"secretKeyRef":{"key":"CRM_PAYROLL_SERVICE_KEY","name":"korenet-secrets","optional":true}}}],"envFrom":[{"secretRef":{"name":"korenet-secrets","optional":false}}],"image":"korenetsacr.azurecr.io/crm-portal:77.7.63-ultra","imagePullPolicy":"Always","livenessProbe":{"failureThreshold":3,"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":30,"periodSeconds":20,"timeoutSeconds":5},"name":"crm-portal","ports":[{"containerPort":8080,"name":"http","protocol":"TCP"}],"readinessProbe":{"failureThreshold":3,"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":15,"periodSeconds":10,"timeoutSeconds":5},"resources":{"limits":{"cpu":"1500m","memory":"2Gi"},"requests":{"cpu":"200m","memory":"512Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}},"startupProbe":{"failureThreshold":18,"httpGet":{"path":"/health","port":8080},"initialDelaySeconds":20,"periodSeconds":10,"timeoutSeconds":5},"volumeMounts":[{"mountPath":"/tmp/gunicorn","name":"tmp-dir"}]}],"securityContext":{"fsGroup":1001,"runAsGroup":1001,"runAsNonRoot":true,"runAsUser":1001,"seccompProfile":{"type":"RuntimeDefault"}},"serviceAccountName":"crm-portal-sa","volumes":[{"emptyDir":{},"name":"tmp-dir"}]}}}}
+    kubernetes.io/change-cause: control-center pane (renderControlCenter wired to
+      /api/apex-elite/*); rebuilt from clean origin/main app.py to avoid concurrent-session
+      run_async NameError
+  creationTimestamp: "2026-05-26T08:00:38Z"
+  generation: 802
+  labels:
+    app: crm-portal
+    app.kubernetes.io/component: crm
+    app.kubernetes.io/name: crm-portal
+    app.kubernetes.io/part-of: korenet
+    korenet.io/apex-elite: "true"
+    korenet.io/eternal: "true"
+    korenet.io/layer: layer3
+    korenet.io/omega777: enabled
+    korenet.io/sovereign-tier: quantum-master-sovereign
+    korenet.io/supreme: "true"
+  name: crm-portal
+  namespace: default
+  resourceVersion: "1512320959"
+  uid: 11f1e6b2-c455-463e-a1ea-e54900aa98fd
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 2
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: crm-portal
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        korenet.io/restartedAt: "2026-11-17T06:34:09.678498+00:00"
+        kubectl.kubernetes.io/restartedAt: "2026-11-18T03:26:30+02:00"
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
+        prometheus.io/scrape: "true"
+      creationTimestamp: null
+      labels:
+        app: crm-portal
+        app.kubernetes.io/name: crm-portal
+        app.kubernetes.io/part-of: korenet
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+      - env:
+        - name: KORENET_CRM_CRYPTO_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_CRM_SQL_CONNECTION_STRING
+              name: korenet-secrets
+        - name: KORENET_CRM_CRYPTO_SQL_CONNECTION
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_CRM_SQL_CONNECTION_STRING
+              name: korenet-secrets
+        - name: ALPHAOMEGA_ENABLED
+          value: "true"
+        - name: APEX_SOVEREIGN_MODE
+          value: "true"
+        - name: ENHANCED_INTEGRATION
+          value: "true"
+        - name: MILITARY_SOVEREIGN_MODE
+          value: "true"
+        - name: OMNIVERSAL_WORKLOAD_EXPERT
+          value: "true"
+        - name: ORCHESTRATED_MODE
+          value: "true"
+        - name: PRIMEVAL_MODE
+          value: "true"
+        - name: PRIMEVAL_SOVEREIGN_MODE
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT
+          value: "true"
+        - name: QUANTUM_GLOBAL_AUDIT_ENABLED
+          value: "true"
+        - name: QUANTUM_MODE
+          value: "true"
+        - name: SOVEREIGN_APEX_MODE
+          value: "true"
+        - name: LICK__HmacKey
+          valueFrom:
+            secretKeyRef:
+              key: UNIVERSAL_LICK_HMAC_KEY
+              name: korenet-secrets
+              optional: true
+        - name: MAIL_SENDER_UPN
+          valueFrom:
+            secretKeyRef:
+              key: CRM_MAIL_SENDER_UPN
+              name: korenet-secrets
+        - name: KORENET_OMEGAFINAL_PRODUCT_FABRIC_PATH
+          value: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
+        - name: KORENET_API_URL
+          value: http://korenet-api.default.svc.cluster.local:8080
+        - name: NCD_PORTAL_URL
+          value: http://ncd-portal.default.svc.cluster.local:8080
+        - name: NO_MOCKS
+          value: "true"
+        - name: NO_STUBS
+          value: "true"
+        - name: NO_SIMULATION
+          value: "true"
+        - name: PRODUCTION_MODE
+          value: "true"
+        - name: STRICT_PRODUCTION
+          value: "true"
+        - name: FAIL_CLOSED_ON_KEYVAULT_ERROR
+          value: "true"
+        - name: KORENET_AUTH_COOKIE_SECURE
+          value: "true"
+        - name: AUTH_SUPERADMIN_EMAILS
+          value: millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud,thabiso.mokoena@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud,lara@korenet.cloud,luke@korenet.cloud,francis@korenet.cloud,kris@korenet.cloud,michael@korenet.cloud,morrisonbank@korenet.cloud
+        - name: NCD_PORTAL_PUBLIC_URL
+          value: https://ncd.korenet.cloud
+        - name: CRM_PORTAL_PUBLIC_URL
+          value: https://crm.korenet.cloud
+        - name: ORCHESTRATION_LEVEL
+          value: Military
+        - name: MILITARY_MODE
+          value: "true"
+        - name: ENTERPRISE_MODE
+          value: "true"
+        - name: WORLD_MODE
+          value: "true"
+        - name: EXPERT_MODE
+          value: "true"
+        - name: GRANDMASTER_MODE
+          value: "true"
+        - name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: OMEGA777_ENABLED
+          value: "true"
+        - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: "true"
+        - name: AUTH_SESSION_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_SIGNING_KEY
+              name: korenet-secrets
+        - name: AUTH_ALLOW_ALL_M365_USERS
+          value: "false"
+        - name: KORENET_SERVICE_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_SERVICE_SECRET
+              name: korenet-portal-auth
+        - name: CRM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: CRM_PAYROLL_SERVICE_KEY
+              name: korenet-secrets
+              optional: true
+        - name: CRM_ADMIN_EMAILS
+          value: millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud
+        - name: AUTH_ALLOWED_M365_DOMAINS
+          value: korenet.cloud,korecollective.co.za,korenet.vip,korechain.cloud
+        - name: CRM_OAUTH_CANONICAL_HOST
+          value: crm.korenet.cloud
+        - name: AUTH_SESSION_COOKIE_DOMAIN
+          value: .korenet.cloud
+        - name: AUTH_SESSION_COOKIE_SAMESITE
+          value: None
+        - name: AUTH_REQUIRE_M365_DOMAIN
+          value: korenet.cloud
+        - name: M365_CLIENT_ID
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_CLIENT_ID
+              name: korenet-secrets
+              optional: true
+        - name: KORENET_CRM_TENANT_ID
+          valueFrom:
+            secretKeyRef:
+              key: AZURE_TENANT_ID
+              name: korenet-secrets
+        - name: AZURE_CLIENT_ID
+          value: 806affba-91cf-427b-b5bd-2442e24b4961
+        - name: KORENET_JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: jwt-secret
+              name: korenet-secrets
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+            optional: false
+        image: korenetsacr.azurecr.io/crm-portal@sha256:2cd77aacbdeb9e379c7cd824554f48ab3dd56cbaa092b8b45f3da7063b9b173f
+        imagePullPolicy: Always
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 20
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: crm-portal
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 15
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        resources:
+          limits:
+            cpu: 1500m
+            memory: 2Gi
+          requests:
+            cpu: 200m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        startupProbe:
+          failureThreshold: 18
+          httpGet:
+            path: /health
+            port: 8080
+            scheme: HTTP
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /etc/korenet/product-fabric/omegafinal_product_fabric.v1.json
+          name: omegafinal-product-fabric
+          readOnly: true
+          subPath: omegafinal_product_fabric.v1.json
+        - mountPath: /shared/korenet_auth.py
+          name: korenet-auth-fix
+          readOnly: true
+          subPath: korenet_auth.py
+        - mountPath: /tmp/gunicorn
+          name: tmp-dir
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 1001
+        runAsGroup: 1001
+        runAsNonRoot: true
+        runAsUser: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccount: korenet-deploy
+      serviceAccountName: korenet-deploy
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - configMap:
+          defaultMode: 420
+          items:
+          - key: omegafinal_product_fabric.v1.json
+            path: omegafinal_product_fabric.v1.json
+          name: omegafinal-product-fabric-v1
+        name: omegafinal-product-fabric
+      - configMap:
+          defaultMode: 292
+          name: crm-korenet-auth-fix
+        name: korenet-auth-fix
+      - emptyDir: {}
+        name: tmp-dir
+status:
+  availableReplicas: 2
+  conditions:
+  - lastTransitionTime: "2026-10-18T11:33:36Z"
+    lastUpdateTime: "2026-11-18T01:28:31Z"
+    message: ReplicaSet "crm-portal-7648787cbc" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  - lastTransitionTime: "2026-11-20T17:41:29Z"
+    lastUpdateTime: "2026-11-20T17:41:29Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  observedGeneration: 802
+  readyReplicas: 2
+  replicas: 2
+  updatedReplicas: 2
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    korenet.cloud/role: CARD_CONTROL_AUTHORITY
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"korenet.cloud/role":"CARD_CONTROL_AUTHORITY","nginx.ingress.kubernetes.io/affinity":"cookie","nginx.ingress.kubernetes.io/affinity-mode":"persistent","nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/session-cookie-expires":"28800","nginx.ingress.kubernetes.io/session-cookie-max-age":"28800","nginx.ingress.kubernetes.io/session-cookie-name":"KORENET_AFFINITY","nginx.ingress.kubernetes.io/session-cookie-path":"/","nginx.ingress.kubernetes.io/session-cookie-samesite":"Lax"},"name":"korenet-card-authority","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"host":"card.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"cardportal","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["card.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+  creationTimestamp: "2026-11-15T04:19:51Z"
+  generation: 1
+  name: korenet-card-authority
+  namespace: default
+  resourceVersion: "1489551119"
+  uid: 790c7a2e-da68-4791-b253-2fab94ed1b99
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: card.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: cardportal
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - card.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/backend-protocol":"HTTP"},"name":"korenet-kcm1","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"host":"kcm1.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"korenet-api","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["kcm1.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+  creationTimestamp: "2026-06-29T03:36:42Z"
+  generation: 9
+  name: korenet-kcm1
+  namespace: default
+  resourceVersion: "1082179786"
+  uid: 9a8d62d9-671f-4001-b499-6112e8c0dbd5
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: kcm1.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: kcm1-frontend
+            port:
+              number: 80
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - kcm1.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/affinity":"cookie","nginx.ingress.kubernetes.io/affinity-mode":"persistent","nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/session-cookie-expires":"28800","nginx.ingress.kubernetes.io/session-cookie-max-age":"28800","nginx.ingress.kubernetes.io/session-cookie-name":"KORENET_AFFINITY","nginx.ingress.kubernetes.io/session-cookie-path":"/","nginx.ingress.kubernetes.io/session-cookie-samesite":"Lax"},"name":"korenet-kcm2","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"host":"kcm2.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"cardportal","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["kcm2.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+  creationTimestamp: "2026-07-28T19:46:15Z"
+  generation: 1
+  name: korenet-kcm2
+  namespace: default
+  resourceVersion: "1018013675"
+  uid: bce31c12-ddd2-4890-866a-0203a3807b24
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: kcm2.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: cardportal
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - kcm2.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    korenet.cloud/zero-trust: portal-m365
+    korenet.io/canonical-route: ingress-nginx-controller-172.191.98.135
+    korenet.io/guardrail: single-crm-route-only
+    korenet.io/retired-routes: app-routing-system-nginx-51.8.44.138,korecrm-helm-ingress
+    korenet.io/tls-source: godaddy-wildcard-fullchain
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"korenet.io/canonical-route":"ingress-nginx-controller-172.191.98.135","korenet.io/guardrail":"single-crm-route-only","korenet.io/retired-routes":"app-routing-system-nginx-51.8.44.138,korecrm-helm-ingress","korenet.io/tls-source":"godaddy-wildcard-fullchain","kubernetes.io/ingress.class":"nginx","nginx.ingress.kubernetes.io/configuration-snippet":"more_set_headers \"Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\";\nmore_set_headers \"X-Frame-Options: SAMEORIGIN\";\nmore_set_headers \"X-Content-Type-Options: nosniff\";\nmore_set_headers \"Referrer-Policy: strict-origin-when-cross-origin\";\nmore_set_headers \"X-XSS-Protection: 1; mode=block\";\n","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/proxy-body-size":"100m","nginx.ingress.kubernetes.io/proxy-connect-timeout":"300","nginx.ingress.kubernetes.io/proxy-read-timeout":"300","nginx.ingress.kubernetes.io/proxy-send-timeout":"300","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"name":"crm-portal","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"host":"crm.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"crm-portal","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["crm.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/affinity: cookie
+    nginx.ingress.kubernetes.io/affinity-mode: persistent
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+      more_set_headers "X-Frame-Options: SAMEORIGIN";
+      more_set_headers "X-Content-Type-Options: nosniff";
+      more_set_headers "Referrer-Policy: strict-origin-when-cross-origin";
+      more_set_headers "X-XSS-Protection: 1; mode=block";
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/limit-connections: "20"
+    nginx.ingress.kubernetes.io/limit-rps: "50"
+    nginx.ingress.kubernetes.io/proxy-body-size: 100m
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    nginx.ingress.kubernetes.io/session-cookie-expires: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-max-age: "28800"
+    nginx.ingress.kubernetes.io/session-cookie-name: KORENET_AFFINITY
+    nginx.ingress.kubernetes.io/session-cookie-path: /
+    nginx.ingress.kubernetes.io/session-cookie-samesite: Lax
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  creationTimestamp: "2026-05-26T08:00:38Z"
+  generation: 5
+  name: crm-portal
+  namespace: default
+  resourceVersion: "1218386360"
+  uid: cdd41dce-5b64-446b-9513-663bec74f21d
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: crm.korenet.cloud
+    http:
+      paths:
+      - backend:
+          service:
+            name: crm-portal
+            port:
+              number: 8080
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - crm.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+status:
+  loadBalancer:
+    ingress:
+    - ip: 172.191.98.135
+COMPUTED VALUES:
+affinity: {}
+autoscaling:
+  enabled: false
+defaultMode: ASSERTIVE
+enforcementModes:
+  assertive:
+    description: Demand posting - issue notices
+    enabled: true
+  enforcement:
+    description: Withdrawal + regulator escalation
+    enabled: true
+  passive:
+    description: Monitor only - no automatic actions
+    enabled: true
+enhancedCrossIntegration:
+  blockchain:
+    atomicSwap:
+      enabled: true
+      endpoint: http://atomicswap.korenet.svc:80
+    bitcoinNode:
+      enabled: true
+      endpoint: http://bitcoin-node.korenet.svc:80
+    cryptohost:
+      enabled: true
+      endpoint: http://cryptohostservice.korenet.svc:80
+    ethereumNode:
+      enabled: true
+      endpoint: http://ethereum-node.korenet.svc:80
+    flashloan:
+      enabled: true
+      endpoint: http://flashloan.korenet.svc:80
+    flashmint:
+      enabled: true
+      endpoint: http://flashmint.korenet.svc:80
+    korechain:
+      enabled: true
+      endpoint: http://korechain-api.korenet.svc:80
+    korechainValidators:
+      enabled: true
+      endpoint: http://korechain-validators.korenet.svc:80
+    smartContracts:
+      enabled: true
+      endpoint: http://smartcontracts.korenet.svc:80
+    stablecoin:
+      enabled: true
+      endpoint: http://stablecoin.korenet.svc:80
+    tokenization:
+      enabled: true
+      endpoint: http://tokenization.korenet.svc:80
+  bridges:
+    blockchainSwiftBridge:
+      enabled: true
+      endpoint: http://blockchainswiftbridge.korenet.svc:80
+    bridgeBscPolygon:
+      enabled: true
+      endpoint: http://bridge-bsc-polygon.korenet.svc:80
+    bridgeEthBtc:
+      enabled: true
+      endpoint: http://bridge-eth-btc.korenet.svc:80
+    bridgeTronEth:
+      enabled: true
+      endpoint: http://bridge-tron-eth.korenet.svc:80
+    digitalBridge:
+      enabled: true
+      endpoint: http://digitalbridge.korenet.svc:80
+    fiatBridge:
+      enabled: true
+      endpoint: http://fiatbridge.korenet.svc:80
+    omniBridge:
+      enabled: true
+      endpoint: http://omnibridge.korenet.svc:80
+    sovereignBridge:
+      enabled: true
+      endpoint: http://sovereignbridge.korenet.svc:80
+    vale:
+      enabled: true
+      endpoint: http://vale.korenet.svc:80
+  compliance:
+    compliance:
+      enabled: true
+      endpoint: http://compliance.korenet.svc:80
+    compliancePolicy:
+      enabled: true
+      endpoint: http://compliance-policy.korenet.svc:80
+    gbcc:
+      enabled: true
+      endpoint: http://gbcc.korenet.svc:80
+    governanceAudit:
+      enabled: true
+      endpoint: http://governance-audit.korenet.svc:80
+  exchange:
+    koredex:
+      enabled: true
+      endpoint: http://koredex.korenet.svc:80
+    koreexchange:
+      enabled: true
+      endpoint: http://koreexchange.korenet.svc:80
+    onofframp:
+      enabled: true
+      endpoint: http://onofframp.korenet.svc:80
+    spotCommodityExchange:
+      enabled: true
+      endpoint: http://spot-commodity-exchange.korenet.svc:80
+  globalPassport:
+    enabled: true
+    endpoint: http://globalpassport.korenet.svc:80
+  koreoracle:
+    enabled: true
+    endpoint: http://koreoracle.korenet.svc:80
+  ledgers:
+    koreledger:
+      enabled: true
+      endpoint: http://koreledger.korenet.svc:80
+    ledgerCore:
+      enabled: true
+      endpoint: http://ledger-core.korenet.svc:80
+    ledgerTruth:
+      enabled: true
+      endpoint: http://ledger-truth.korenet.svc:80
+    ull:
+      enabled: true
+      endpoint: http://ull.korenet.svc:80
+  mesh:
+    globalmesh:
+      enabled: true
+      endpoint: http://globalmesh.korenet.svc:80
+    koremesh:
+      enabled: true
+      endpoint: http://koremesh.korenet.svc:80
+    korequantum:
+      enabled: true
+      endpoint: http://korequantum.korenet.svc:80
+    quantumHandshake:
+      enabled: true
+      endpoint: http://quantum-handshake.korenet.svc:80
+  monitoring:
+    hummingbird:
+      enabled: true
+      endpoint: http://hummingbird.korenet.svc:80
+    sentinel:
+      enabled: true
+      endpoint: http://sentinel.korenet.svc:80
+    sentinelLiveMonitor:
+      enabled: true
+      endpoint: http://sentinel-live-monitor.korenet.svc:80
+    sentinelOmniview:
+      enabled: true
+      endpoint: http://sentinel-omniview.korenet.svc:80
+    sniffsniff:
+      enabled: true
+      endpoint: http://sniffsniff.korenet.svc:80
+  orchestrators:
+    accountsOrchestrator:
+      enabled: true
+      endpoint: http://accounts-orchestrator.korenet.svc:80
+    centralOrchestration:
+      enabled: true
+      endpoint: http://central-orchestration.korenet.svc:80
+    enterpriseOrchestration:
+      enabled: true
+      endpoint: http://enterprise-orchestration.korenet.svc:80
+    koreOrchestrator:
+      enabled: true
+      endpoint: http://koreorchestrator.korenet.svc:80
+  payments:
+    korepay:
+      enabled: true
+      endpoint: http://korepay.korenet.svc:80
+    korepayx:
+      enabled: true
+      endpoint: http://korepayx.korenet.svc:80
+    korerouter:
+      enabled: true
+      endpoint: http://korerouter.korenet.svc:80
+    payments:
+      enabled: true
+      endpoint: http://payments.korenet.svc:80
+  security:
+    koreguard:
+      enabled: true
+      endpoint: http://koreguard.korenet.svc:80
+    securityEnforcement:
+      enabled: true
+      endpoint: http://security-enforcement.korenet.svc:80
+    threatDefense:
+      enabled: true
+      endpoint: http://threat-defense.korenet.svc:80
+    watchdog:
+      enabled: true
+      endpoint: http://watchdog.korenet.svc:80
+  settlement:
+    koresettlement:
+      enabled: true
+      endpoint: http://koresettlement.korenet.svc:80
+    omnifinal:
+      enabled: true
+      endpoint: http://omnifinal-mx.korenet.svc:80
+    settlementAuthority:
+      enabled: true
+      endpoint: http://settlement-authority.korenet.svc:80
+    universalSettlement:
+      enabled: true
+      endpoint: http://universal-settlement.korenet.svc:80
+  treasury:
+    escrow:
+      enabled: true
+      endpoint: http://escrow.korenet.svc:80
+    posting:
+      enabled: true
+      endpoint: http://posting.korenet.svc:80
+    treasury:
+      enabled: true
+      endpoint: http://treasury.korenet.svc:80
+env:
+- name: SENTINEL_MODE
+  value: AUTONOMOUS
+- name: SENTINEL_ENABLED
+  value: "true"
+- name: ENFORCEMENT_MODE
+  value: ENFORCEMENT
+- name: BLOCKCHAIN_MODE
+  value: PRODUCTION
+- name: LICK_VARIANT
+  value: sovereign
+escalationTiers:
+  tier0:
+    actions:
+    - start_ack_timer
+    - correlate_ids
+    - passive_poll_external
+    autoTrigger: true
+    name: OBSERVATION
+    slaHours: 24
+  tier1:
+    actions:
+    - generate_technical_inquiry_pack
+    - notify_ops_light
+    autoTrigger: true
+    name: TECHNICAL_NUDGE
+    slaHours: 48
+  tier2:
+    actions:
+    - compile_ops_evidence_pack
+    - request_block_classification
+    autoTrigger: true
+    name: OPERATIONS_ESCALATION
+    slaHours: 72
+  tier3:
+    actions:
+    - generate_compliance_notice
+    - log_for_audit
+    autoTrigger: true
+    name: COMPLIANCE_NOTICE
+    slaHours: 120
+  tier4:
+    actions:
+    - generate_executive_brief
+    - notify_executive_channel
+    autoTrigger: true
+    name: EXECUTIVE_NOTICE
+    slaHours: 168
+  tier5:
+    actions:
+    - assemble_regulatory_pack
+    - freeze_replay_actions
+    autoTrigger: false
+    humanGateRequired: true
+    name: REGULATORY_READINESS
+    slaHours: 0
+globalPolicies:
+  accuseNever: true
+  escalationMonotonic: true
+  evidenceRequired: true
+  noSilentFailures: true
+  recordAlways: true
+healthStub:
+  command:
+  - /bin/bash
+  - -c
+  - |
+    perl -e 'use Socket; $body=q({"status":"healthy","version":"77.7.7"}); $len=length($body); socket(S,PF_INET,SOCK_STREAM,getprotobyname("tcp")); setsockopt(S,SOL_SOCKET,SO_REUSEADDR,1); bind(S,sockaddr_in(80,INADDR_ANY)); listen(S,5); while(accept(C,S)){print C "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: $len\r\n\r\n$body"; close(C)}'
+  enabled: true
+humanGate:
+  allowDelegation: false
+  enforceStrictIdentity: true
+  mode: SINGLE_STEP
+  requiredActor: bryan@korenet.cloud
+image:
+  pullPolicy: IfNotPresent
+  repository: korenetsacr.azurecr.io/sentinel-enforce
+  tag: 77.7.7
+imagePullSecrets:
+- name: acr-secret
+ingress:
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  className: nginx
+  enabled: true
+  hosts:
+  - host: sentinel-enforce.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  - host: enforcement.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
+  tls:
+  - hosts:
+    - sentinel-enforce.korenet.cloud
+    - enforcement.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+lick:
+  enabled: true
+  variants:
+  - any
+  - uv
+  - omniView
+  - omegaCelestial
+  - omegaUltraPrimeInfinity
+  - omegaCelestialSovereign0
+  - universal
+  - sovereign
+  - world
+nodeSelector: {}
+omegaUltraSovereign:
+  edition: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex
+    Sovereign Quantum Global Audit M365 Certified
+  enabled: true
+  features:
+    auditMode: true
+    enterpriseMode: true
+    expertMode: true
+    globalPassport: true
+    koreHQ: true
+    koreNation: true
+    koreNow: true
+    koreSociety: true
+    militaryAudit: true
+    omniversal: true
+    omnivision: true
+    oneKore: true
+    quantumHandshake: true
+    quantumMode: true
+    sentinel: true
+    symbolicAiMl: true
+    universalPassport: true
+    worldMode: true
+  tier: World Expert Enterprise Military Primeval Grandmaster Omega Ultra Apex Sovereign
+    Quantum Global Audit
+omniversalIntegration:
+  aiMl:
+    devinAI: true
+    enabled: true
+    hummingbird: true
+    koreAI: true
+    nvidiaAI: true
+    sentinelPersonas: true
+    sniffSniff: true
+  crossModule:
+    azureServiceBus: true
+    enabled: true
+    grpc: true
+    redis: true
+  enabled: true
+  monitoring:
+    auditTrail: true
+    enabled: true
+    korePulse: true
+    structuredLogging: true
+  orchestration:
+    enabled: true
+    eventDriven: true
+    messageBus: true
+  validation:
+    compliance: true
+    enabled: true
+    koreId: true
+    policy: true
+probes:
+  liveness:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 10
+    periodSeconds: 15
+  readiness:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 5
+    periodSeconds: 10
+remediation:
+  skipConfigVolumes: true
+  skipHydrationConfigMaps: true
+replicaCount: 1
+resources:
+  limits:
+    cpu: "2"
+    memory: 2Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+sentinelRules:
+  ackWithoutPosting:
+    actions:
+    - issue_posting_demand_notice
+    - prepare_withdrawal_instruction
+    - escalate_to_bank_treasury_ops
+    - package_regulator_evidence_bundle
+    enabled: true
+    trigger: ACK exists AND posting not completed within SLA
+  ledgerMismatch:
+    action: forensic_pack
+    enabled: true
+    trigger: Ledger balance mismatch detected
+  repeatPattern:
+    action: regulator_auto_brief
+    enabled: true
+    trigger: Repeat incident pattern detected
+  t0Breach:
+    action: treasury_escalation
+    enabled: true
+    trigger: T+0 SLA breach
+  t1Breach:
+    action: withdrawal_prep
+    enabled: true
+    trigger: T+1 SLA breach
+service:
+  grpc:
+    port: 50051
+    targetPort: 50051
+  http:
+    port: 80
+    targetPort: 80
+  type: ClusterIP
+serviceAccount:
+  automount: true
+  create: true
+  name: sentinel-enforce
+tolerations: []
+uvAuth:
+  enabled: true
+  modes:
+  - standard
+  - enhanced
+  - military
+  - sovereign
+  - quantum
+  - enterprise
+  - expert
+  - world

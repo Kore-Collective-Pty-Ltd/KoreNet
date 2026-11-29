@@ -1,0 +1,36 @@
+# Bryan Wayne Maiden — FNB beneficiary (second account)
+# Provided by owner 2026-09-27
+
+beneficiaryId: BEN-FNB-0607430003
+status: ACTIVE
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Bryan Wayne Maiden"
+  entity: "Kore Collective Pty Ltd"
+  kycStatus: VERIFIED
+  amlStatus: CLEAR
+  sanctionsScreening: CLEAR
+
+account:
+  accountNumber: "0607430003"
+  accountName: "Bryan Wayne Maiden"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "First National Bank"
+  swiftCode: FIRNZAJJ
+  country: ZA
+
+trustProfile:
+  trusted: true
+  allowedRails:
+    - PAYSHAP
+    - SAMOS_RTGS
+    - PASA_EFT
+
+vaultMapping:
+  vaultId: FNB-ZAR-VAULT-BW-MAIDEN-0607430003
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE

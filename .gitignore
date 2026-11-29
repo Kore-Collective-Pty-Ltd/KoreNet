@@ -203,8 +203,3 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 /Infrastructure/blockchain/rendered/tiered-fleet/tier3-only/
 /services/treasury-token-control-plane/data/
 /services/treasury-token-control-plane/symbolic/
-
-# generated ACR/build-context mirrors — never source
-.vp-ctx/
-.wave26-ctx/
-.wave27-modctx/
