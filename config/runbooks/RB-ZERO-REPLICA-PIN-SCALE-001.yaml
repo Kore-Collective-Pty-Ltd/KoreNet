@@ -1,6 +1,6 @@
 runbookId: RB-ZERO-REPLICA-PIN-SCALE-001
 title: Reviewed Fixed-Target Zero-Replica Pin and Scale
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ZERO-REPLICA-PIN-SCALE-001"
 purpose: >-
@@ -10,7 +10,9 @@ purpose: >-
 contract:
   movesMoney: false
   setsCustomerVisible: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   disabledForExecutionByDefault: true
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true

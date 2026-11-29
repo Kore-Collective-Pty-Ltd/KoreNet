@@ -8,6 +8,10 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.3" />
@@ -43,9 +47,7 @@
         </ItemGroup>
   <ItemGroup>
     <!-- Genesis adapter is implemented on a separate branch; excluded here until it lands. -->
-    <Compile Include="**/*.cs"
-             Exclude="bin/**;obj/**;
-                      Genesis/GenesisGrpcServices.cs" />
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**;&#xA;                      Genesis/GenesisGrpcServices.cs" />
   </ItemGroup>
   <ItemGroup>
 <PackageReference Include="Grpc.Core" Version="2.*" />

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Trade KYC Document Generator for OKX Wallet Addresses
 Comprehensive Trade KYC with board resolution authorizing Bryan Wayne Maiden to sign for trade.
@@ -690,15 +693,15 @@ class TradeKYCOKXWalletsGenerator:
         
         compliance_data = [
             ["Compliance Item", "Status", "Verification Date"],
-            ["Entity KYC Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Director Identity Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["Source of Funds Declaration", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Entity KYC Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Director Identity Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Source of Funds Declaration", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             ["AML Screening (Directors)", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
             ["Sanctions Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
             ["PEP Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
             ["Adverse Media Check", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
-            ["Wallet Address Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
-            ["OKX Account Verification", "VERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Wallet Address Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["OKX Account Verification", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
         ]
         
         compliance_table = Table(compliance_data, colWidths=[3*inch, 1.5*inch, 2*inch])

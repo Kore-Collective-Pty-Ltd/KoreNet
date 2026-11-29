@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF pack for bond calls with release notes
 """
@@ -494,7 +497,7 @@ class BondCallComprehensivePDFGenerator:
             f"{bond_id}{self.generation_date}{notary_timestamp}".encode()
         ).hexdigest()
 
-        blockchain_tx_hash = hashlib.sha256(
+        integrity_digest = hashlib.sha256(
             f"KORE-CHAIN-{bond_id}-{transfer_id}".encode()
         ).hexdigest()
 
@@ -521,7 +524,7 @@ class BondCallComprehensivePDFGenerator:
         <b>Notarization Hash:</b> {notarization_hash}<br/>
         <b>Digital Seal Code:</b> {digital_seal_code}<br/>
         <b>Notary Certificate Number:</b> {notary_cert_number}<br/>
-        <b>Blockchain Transaction Hash:</b> {blockchain_tx_hash}<br/>
+        <b>Blockchain Transaction Hash:</b> {integrity_digest}<br/>
         <br/>
         <b>Blockchain Anchoring:</b><br/>
         • Primary Hash: {notarization_hash}<br/>
@@ -653,7 +656,7 @@ def main():
         "net_amount": 1620000000.0,
         "deduction_amount": 180000000.0,
         "execution_timestamp": datetime.datetime.now(timezone.utc).isoformat(),
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "beneficiary": {
             "company_name": "CZ GLOBAL INC",
             "registration_number": "85-3728979",

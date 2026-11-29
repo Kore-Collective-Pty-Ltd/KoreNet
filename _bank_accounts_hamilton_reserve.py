@@ -33,7 +33,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Marcus Pemberton",
         "bank_officer": "Victoria Chen",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "HAM-TREASURY-EUR-RESERVE",
@@ -51,7 +51,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Marcus Pemberton",
         "bank_officer": "Victoria Chen",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "HAM-TREASURY-NOSTRO-USD",
@@ -69,7 +69,7 @@ TREASURY_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Marcus Pemberton",
         "bank_officer": "Victoria Chen",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -90,7 +90,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Marcus Pemberton",
         "bank_officer": "Victoria Chen",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "HAM-OPS-ESCROW-EUR",
@@ -108,7 +108,7 @@ OPERATIONAL_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Marcus Pemberton",
         "bank_officer": "Victoria Chen",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 

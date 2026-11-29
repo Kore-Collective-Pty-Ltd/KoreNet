@@ -214,8 +214,9 @@ namespace RailSync.Module
             }
             catch (Exception ex)
             {
+                // Notification delivery is best-effort: the break record is the
+                // source of truth and must not fail closed on a bus outage.
                 _logger.LogError(ex, "Failed to publish {Subject} event to Azure Service Bus topic {Topic}", subject, _topicName);
-                throw;
             }
         }
     }

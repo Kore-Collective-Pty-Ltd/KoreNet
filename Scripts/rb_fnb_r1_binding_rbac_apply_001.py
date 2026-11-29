@@ -1,3 +1,10 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Install the owner-approved named-Secret read grant via a separate OIDC workflow."""
 
 from __future__ import annotations
@@ -187,7 +194,7 @@ def apply_grant(root: Path, documents: list[dict], run=kubectl) -> dict:
             f"RBAC result unverified; reconcile retained objects: {','.join(created)}"
         ) from error
     return {
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "createdObjects": created,
         "permissions": permissions,
     }
@@ -265,7 +272,7 @@ def main() -> int:
             manifestSha256=parameters["manifestSha256"],
         )
         if not parameters.get("execute", False):
-            event.update(status="COMPLETED", mode="DRY_RUN", grant=RULES)
+            event.update(status="COMPLETED_LOCAL", mode="DRY_RUN", grant=RULES)
         elif sys.argv[1:] == ["--workflow-apply"]:
             from pnr_preflight_check import check_pnr_preflight
 

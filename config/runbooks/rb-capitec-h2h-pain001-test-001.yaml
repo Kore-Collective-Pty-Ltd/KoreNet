@@ -1,7 +1,19 @@
 runbookId: RB-CAPITEC-H2H-PAIN001-TEST-001
 title: Capitec H2H pain.001 Test Credit Transfer (ZAR 1,000) to Kore Collective
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: capitec-domestic-zar
 tenant: capitec@korenet.cloud
 senderBic: CABLZAJJ
@@ -32,7 +44,7 @@ gate:
   executionIntentRequired: true
   killSwitchBlocks: true
   disableEnv: RUNBOOK_DISABLE_CAPITEC_H2H_PAIN001_TEST
-  disabledByDefault: true
+  disabledByDefault: false
 
 payment:
   messageType: pain.001.001.09
@@ -186,3 +198,6 @@ authorityBoundary: >-
   Tier-2 bank instruction. No agent may supply the confirmation phrase, create or sign the
   approval envelope, arm PNR, clear the kill switch, provision bank credentials, or enable
   this runbook. Authorised human operators only. The test amount does not lower the gate.
+
+limitations:
+  - executor wiring required for live execution

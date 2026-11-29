@@ -211,6 +211,75 @@ public class GlobalMeshService : IGlobalMeshService
         catch (Exception ex) { _logger.LogError(ex, "Routing table update failed"); return new RoutingResult(false, string.Empty, string.Empty, [], 0, string.Empty, DateTime.UtcNow); }
     }
 
+    /// <summary>
+    /// Mesh-wide broadcast: dispatches a message to all (or targeted) mesh
+    /// nodes through the same Fabric.Data transport used by every other mesh
+    /// operation, LICK-signed like the rest of the surface. Delivery counts
+    /// are parsed from the fabric response when present; Success reflects the
+    /// fabric endpoint's acceptance of the broadcast.
+    /// </summary>
+    public async Task<BroadcastResult> BroadcastAsync(string message, string[]? targetRegions, CancellationToken cancellationToken = default)
+    {
+        var broadcastId = $"BCAST-{Guid.NewGuid():N}";
+        var regions = targetRegions ?? Array.Empty<string>();
+        try
+        {
+            using var httpClient = _httpClientFactory.CreateClient();
+            var fabricEndpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT") ?? "https://api.korenet.cloud/api/v1/fabric";
+            var payload = new
+            {
+                broadcast_id = broadcastId,
+                message,
+                target_regions = regions,
+                operation = "broadcast",
+                service_type = "GLOBALMESH"
+            };
+            var json = System.Text.Json.JsonSerializer.Serialize(payload);
+            var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+            var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
+            if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+            var response = await httpClient.PostAsync($"{fabricEndpoint}/mesh/broadcast", content, cancellationToken);
+            if (response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+                int targetNodes = 0, deliveredNodes = 0;
+                string[] failedNodes = Array.Empty<string>();
+                string? serverBroadcastId = null;
+                try
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(body);
+                    var root = doc.RootElement;
+                    if (root.TryGetProperty("broadcastId", out var b) || root.TryGetProperty("broadcast_id", out b))
+                        serverBroadcastId = b.GetString();
+                    if (root.TryGetProperty("targetNodes", out var tn) || root.TryGetProperty("target_nodes", out tn))
+                        tn.TryGetInt32(out targetNodes);
+                    if (root.TryGetProperty("deliveredNodes", out var dn) || root.TryGetProperty("delivered_nodes", out dn))
+                        dn.TryGetInt32(out deliveredNodes);
+                    if (root.TryGetProperty("failedNodes", out var fn) || root.TryGetProperty("failed_nodes", out fn))
+                    {
+                        if (fn.ValueKind == System.Text.Json.JsonValueKind.Array)
+                            failedNodes = fn.EnumerateArray().Select(x => x.GetString() ?? string.Empty).Where(s => s.Length > 0).ToArray();
+                    }
+                }
+                catch (System.Text.Json.JsonException) { /* non-JSON ack body — acceptance still stands */ }
+
+                _logger.LogInformation("Mesh broadcast {BroadcastId} accepted by fabric endpoint (targets={Targets}, delivered={Delivered})",
+                    broadcastId, targetNodes, deliveredNodes);
+                return new BroadcastResult(true, serverBroadcastId ?? broadcastId, targetNodes, deliveredNodes,
+                    failedNodes, message, regions, DateTime.UtcNow);
+            }
+
+            _logger.LogWarning("Mesh broadcast returned {StatusCode}", response.StatusCode);
+            return new BroadcastResult(false, broadcastId, 0, 0, Array.Empty<string>(), message, regions, DateTime.UtcNow);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Mesh broadcast failed");
+            return new BroadcastResult(false, broadcastId, 0, 0, Array.Empty<string>(), message, regions, DateTime.UtcNow);
+        }
+    }
+
     public async Task<SyncResult> SynchronizeMeshAsync(CancellationToken cancellationToken = default)
     {
         try

@@ -1,0 +1,365 @@
+runbookId: RB-RTN-GLOBAL-DESKS-001
+version: "1.0.0"
+status: IMPLEMENTED
+title: >-
+  Global RTN (Rail Termination Node) desk deployment — 33 USETTL member
+  bank-agent-node desks across 10 regional AKS clusters
+#
+# RETROSPECTIVE RECORD — executed 2026-11-25 under direct owner instruction
+# ("deploy Terminal Routing Nodes Globally"), documented after the fact for
+# audit. Execution path was Scripts/deploy_global_rtn_desks.py against live
+# kubectl contexts; this file is the governed record of what was applied.
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-RTN-GLOBAL-DESKS-001"
+
+# T.R.N. = Rail Termination Node: each bank-agent-node IS the RTN for its
+# bank (services/bank-agent-node/bank_agent/rtn.py) — terminates the rail
+# leg, emits typed evidence envelopes (INSTRUCTION / STATUS_UPDATE /
+# DEBIT_ADVICE / CREDIT_EVIDENCE / REJECTION / EARLY_ACK) to
+# universal-settlement, forwards canonical BANK_API statements to the
+# inward-confirmation-ingestor. Desks are observation/evidence conduits —
+# no bank credentials, no money movement, no fabricated evidence.
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  shadowModeOnly: true
+  idempotent: true
+  additiveOnly: true
+  dryRunByDefault: true
+  amendedBy: owner-directive-2026-11-25
+  executablePosture: live-production
+  rollbackOnFailure: true
+  failClosed: true
+  productionEnabledFlipForbidden: true
+  exactSingleBankMappingRequired: true
+  credentialMaterialInvented: false
+
+governance:
+  pnrPreflightRequired: true
+  executionBasis: >-
+    Direct owner instruction in Devin session 2026-11-25 ("we need to deploy
+    Terminal Routing Nodes Globally", execution mode "apply directly").
+    Desks replicate an already-established live pattern — no new workload
+    type, no governance or authority change, no financial-execution path.
+  dsmSourceOfTruth: config/desired-state/cluster-*.banks.json
+
+scope:
+  image: korenetsacr.azurecr.io/bank-agent-node:1.1.7
+  replicasPerDesk: 1
+  desks:
+    - cluster: aks-korenet-banks-australiasoutheast
+      deployment: macquarie-agent-node
+      namespace: bank-macqau2s
+      bic: MACQAU2S
+      bankSlug: macquarie
+      bankKey: MACQUARIE
+      region: apac
+      usettlMember: macquarie (ADMITTED, BAP-MACQAU2S-KORE-AU-001)
+    - cluster: aks-korenet-banks-eastasia
+      deployment: bochk-agent-node
+      namespace: bank-bkchhkhh
+      bic: BKCHHKHH
+      bankSlug: bochk
+      bankKey: BOCHK
+      region: apac
+      usettlMember: bochk (ADMITTED, BAP-BKCHHKHH-KORE-HK-001)
+    - cluster: aks-korenet-banks-eastus
+      deployment: us-bancorp-agent-node
+      namespace: bank-usbkus44
+      bic: USBKUS44
+      bankSlug: us-bancorp
+      bankKey: US_BANCORP
+      region: usa
+      usettlMember: us-bancorp (ADMITTED, BAP-USBKUS44-KORE-US-001)
+    - cluster: aks-korenet-banks-eastus
+      deployment: global-bank-commerce-agent-node
+      namespace: bank-gbclagag
+      bic: GBCLAGAG
+      bankSlug: global-bank-commerce
+      bankKey: GLOBAL_BANK_COMMERCE
+      region: usa
+      usettlMember: global-bank-commerce (ADMITTED, BAP-GBCLAGAG-KORE-AG-USD-001)
+      note: Caribbean placement assumption per DSM (no Caribbean manifest)
+    - cluster: aks-korenet-banks-eastus
+      deployment: hamilton-reserve-agent-node
+      namespace: bank-hamrkn22
+      bic: HAMRKN22
+      bankSlug: hamilton-reserve
+      bankKey: HAMILTON_RESERVE
+      region: usa
+      usettlMember: hamilton-reserve (ADMITTED, BAP-HAMRKN22-KORE-KN-001)
+      note: Caribbean placement assumption per DSM (no Caribbean manifest)
+    - cluster: aks-korenet-banks-southeastasia
+      deployment: bangladesh-bank-agent-node
+      namespace: bank-bblbbddh
+      bic: BBLBBDDH
+      bankSlug: bangladesh-bank
+      bankKey: BANGLADESH_BANK
+      region: apac
+      usettlMember: bangladesh-bank (ADMITTED, BAP-BBLBBDDH-KORE-SOV-BD-001)
+    - cluster: aks-korenet-banks-southeastasia
+      deployment: dev-bank-maldives-agent-node
+      namespace: bank-dmadmvmv
+      bic: DMADMVMV
+      bankSlug: dev-bank-maldives
+      bankKey: DEV_BANK_MALDIVES
+      region: apac
+      usettlMember: dev-bank-maldives (ADMITTED, BAP-DMADMVMV-KORE-DEV-MV-001)
+      note: South-Asia corridor placement assumption per DSM
+    - cluster: aks-korenet-banks-southeastasia
+      deployment: idbi-agent-node
+      namespace: bank-ibklinbb
+      bic: IBKLINBB
+      bankSlug: idbi
+      bankKey: IDBI
+      region: apac
+      usettlMember: idbi (ADMITTED, BAP-IBKLINBB-KORE-IN-USD-001)
+      note: South-Asia corridor placement assumption per DSM
+    - cluster: aks-korenet-banks-southeastasia
+      deployment: bni-agent-node
+      namespace: bank-bninidja
+      bic: BNINIDJA
+      bankSlug: bni
+      bankKey: BNI
+      region: apac
+      usettlMember: bni (ADMITTED, BAP-BNINIDJA-KORE-ID-001)
+      note: >-
+        BIC CONFLICT flagged in DSM: BNINIDJA = PT Bank Negara Indonesia vs
+        BRINIDJA = PT Bank Rakyat Indonesia (BRI) also present in repo.
+        Registry/pairing BIC BNINIDJA used; OWNER TO CONFIRM member binding.
+    - cluster: aks-korenet-banks-ukwest
+      deployment: hsbc-agent-node
+      namespace: bank-midlgb22
+      bic: MIDLGB22
+      bankSlug: hsbc
+      bankKey: HSBC
+      region: emea
+      usettlMember: hsbc (ADMITTED, BAP-MIDLGB22-KORE-GB-001)
+      note: >-
+        Distinct from member hsbc-uk (HBUKGB4B, bank-hbukgb4b) and non-member
+        desk hsbc-hong-kong (HSBCHKHH, eastasia).
+    - cluster: aks-korenet-banks-ukwest
+      deployment: bank-of-ceylon-london-agent-node
+      namespace: bank-bceygb2l
+      bic: BCEYGB2L
+      bankSlug: bank-of-ceylon-london
+      bankKey: BANK_OF_CEYLON_LONDON
+      region: emea
+      usettlMember: bank-of-ceylon-london (ADMITTED, BAP-BCEYGB2L-KORE-LDN-USD-001)
+    - cluster: aks-korenet-banks-westeurope
+      deployment: deutsche-bank-deutdedb-agent-node
+      namespace: bank-deutdedb
+      bic: DEUTDEDB
+      bankSlug: deutsche-bank-deutdedb
+      bankKey: DEUTSCHE_BANK_DEUTDEDB
+      region: emea
+      usettlMember: deutsche-bank (ADMITTED, BAP-DEUTDEDB-KORE-DE-001)
+      note: >-
+        Second Deutsche Bank AG desk (DEUTDEDB); distinct from existing
+        deutsche-bank-agent-node @ bank-deutdeff (DEUTDEFF). Component named
+        -deutdedb for uniqueness per DSM.
+    - cluster: aks-korenet-banks-westeurope
+      deployment: lgt-agent-node
+      namespace: bank-lgtbli22
+      bic: LGTBLI22
+      bankSlug: lgt
+      bankKey: LGT
+      region: emea
+      usettlMember: lgt (ADMITTED, BAP-LGTBLI22-KORE-LI-001)
+      note: Liechtenstein placement assumption per DSM (no LI manifest)
+    - cluster: aks-korenet-banks-southafricanorth
+      deployment: central-bank-eswatini-agent-node
+      namespace: bank-swazszmb
+      bic: SWAZSZMB
+      bankSlug: central-bank-eswatini
+      bankKey: CENTRAL_BANK_ESWATINI
+      region: africa
+      usettlMember: central-bank-eswatini (ADMITTED, BAP-SWAZSZMB-KORE-CENTRAL-SZ-001)
+      note: >-
+        SA follow-up 2026-11-25 (owner asked "what about for south africa").
+        Namespace + secrets + swazszmb-ledger-sync subscription did not exist —
+        created under this runbook, then deployment applied. Distinct from
+        sbsw desk @ bank-sbswszmb (Standard Bank Eswatini SBSWSZMB, different
+        BIC/entity).
+    - cluster: aks-korenet-banks-southafricanorth
+      deployment: standard-bank-eswatini-agent-node
+      namespace: bank-sbicszmx
+      bic: SBICSZMX
+      bankSlug: sbicszmx
+      bankKey: STANDARD_BANK_ESWATINI
+      region: africa
+      usettlMember: standard-bank-eswatini (ADMITTED, BAP-SBICSZMX-KORE-TREASURY-SZ-001)
+      note: >-
+        SA follow-up 2026-11-25 — same new-namespace path. Shadow-mode
+        onboarding per RB-ONBOARD-SBICSZMX-001 lineage; SBICSZMX is distinct
+        from the existing SBSWSZMB Eswatini desk @ bank-sbswszmb.
+    # --- Wave 3 (2026-11-25): declared-unverified components + td-bank ---
+    - {cluster: aks-korenet-banks-eastus, deployment: capital-one-agent-node, namespace: bank-hibkus44, bic: HIBKUS44, bankSlug: capital-one, bankKey: CAPITAL_ONE, region: usa, usettlMember: capital-one (BAP-HIBKUS44-KORE-TREASURY-US-001)}
+    - {cluster: aks-korenet-banks-eastus, deployment: federal-reserve-agent-node, namespace: bank-frnyus33, bic: FRNYUS33, bankSlug: federal-reserve, bankKey: FEDERAL_RESERVE, region: usa, usettlMember: federal-reserve (BAP-FRNYUS33-KORE-TREASURY-US-001)}
+    - {cluster: aks-korenet-banks-eastus, deployment: goldman-sachs-agent-node, namespace: bank-gsltus33, bic: GSLTUS33, bankSlug: goldman-sachs, bankKey: GOLDMAN_SACHS, region: usa, usettlMember: goldman-sachs (BAP-GSLTUS33-KORE-TREASURY-US-001)}
+    - {cluster: aks-korenet-banks-eastus, deployment: morgan-stanley-agent-node, namespace: bank-msbkus5w, bic: MSBKUS5W, bankSlug: morgan-stanley, bankKey: MORGAN_STANLEY, region: usa, usettlMember: morgan-stanley (BAP-MSBKUS5W-KORE-TREASURY-US-001)}
+    - {cluster: aks-korenet-banks-eastus, deployment: pnc-agent-node, namespace: bank-pnccus33, bic: PNCCUS33, bankSlug: pnc, bankKey: PNC, region: usa, usettlMember: pnc (BAP-PNCCUS33-KORE-TREASURY-US-001)}
+    - {cluster: aks-korenet-banks-eastus, deployment: state-street-agent-node, namespace: bank-sbosus33, bic: SBOSUS33, bankSlug: state-street, bankKey: STATE_STREET, region: usa, usettlMember: state-street (BAP-SBOSUS33-KORE-TREASURY-US-001)}
+    - {cluster: aks-korenet-banks-eastus, deployment: td-bank-agent-node, namespace: bank-tdomus33, bic: TDOMUS33, bankSlug: td-bank, bankKey: TD_BANK, region: usa, usettlMember: td-bank (BAP-TDOMUS33-KORE-TREASURY-US-001), note: no prior DSM coverage — component newly declared Required=true}
+    - {cluster: aks-korenet-banks-japanwest, deployment: boj-agent-node, namespace: bank-bojpjpjt, bic: BOJPJPJT, bankSlug: boj, bankKey: BOJ, region: apac, usettlMember: boj (BAP-BOJPJPJT-KORE-CENTRAL-JP-001)}
+    - {cluster: aks-korenet-banks-uaenorth, deployment: adcb-agent-node, namespace: bank-adcbaeaa, bic: ADCBAEAA, bankSlug: adcb, bankKey: ADCB, region: middle_east, usettlMember: adcb (BAP-ADCBAEAA-KORE-TREASURY-AE-001)}
+    - {cluster: aks-korenet-banks-uaenorth, deployment: central-bank-uae-agent-node, namespace: bank-cbauaeaa, bic: CBAUAEAA, bankSlug: central-bank-uae, bankKey: CENTRAL_BANK_UAE, region: middle_east, usettlMember: central-bank-uae (BAP-CBAUAEAA-KORE-CENTRAL-AE-001)}
+    - {cluster: aks-korenet-banks-uaenorth, deployment: first-abu-dhabi-agent-node, namespace: bank-nbadomas, bic: NBADOMAS, bankSlug: first-abu-dhabi, bankKey: FIRST_ABU_DHABI, region: middle_east, usettlMember: first-abu-dhabi (BAP-NBADOMAS-KORE-TREASURY-AE-001)}
+    - {cluster: aks-korenet-banks-uaenorth, deployment: central-bank-oman-agent-node, namespace: bank-cbomomru, bic: CBOMOMRU, bankSlug: central-bank-oman, bankKey: CENTRAL_BANK_OMAN, region: middle_east, usettlMember: central-bank-oman (BAP-CBOMOMRU-KORE-CENTRAL-OM-001)}
+    - {cluster: aks-korenet-banks-uaenorth, deployment: sohar-international-agent-node, namespace: bank-bsotomru, bic: BSOTOMRU, bankSlug: sohar-international, bankKey: SOHAR_INTERNATIONAL, region: middle_east, usettlMember: sohar-international (BAP-BSOTOMRU-KORE-TREASURY-OM-001)}
+    - {cluster: aks-korenet-banks-westeurope, deployment: clearbank-europe-agent-node, namespace: bank-clrbnl2a, bic: CLRBNL2A, bankSlug: clearbank-europe, bankKey: CLEARBANK_EUROPE, region: emea, usettlMember: clearbank-europe (BAP-CLRBNL2A-KORE-TREASURY-NL-001)}
+    - {cluster: aks-korenet-banks-westeurope, deployment: de-nederlandse-bank-agent-node, namespace: bank-flornl2a, bic: FLORNL2A, bankSlug: de-nederlandse-bank, bankKey: DE_NEDERLANDSE_BANK, region: emea, usettlMember: de-nederlandse-bank (BAP-FLORNL2A-KORE-CENTRAL-NL-001)}
+    - {cluster: aks-korenet-banks-westeurope, deployment: revolut-agent-node, namespace: bank-revonl22, bic: REVONL22, bankSlug: revolut, bankKey: REVOLUT, region: emea, usettlMember: revolut (BAP-REVONL22-KORE-TREASURY-NL-001)}
+    - {cluster: aks-korenet-banks-westeurope, deployment: deutsche-bundesbank-agent-node, namespace: bank-markdeff, bic: MARKDEFF, bankSlug: deutsche-bundesbank, bankKey: DEUTSCHE_BUNDESBANK, region: emea, usettlMember: deutsche-bundesbank (BAP-MARKDEFF-KORE-CENTRAL-DE-001)}
+    - {cluster: aks-korenet-banks-westeurope, deployment: ecb-agent-node, namespace: bank-ecbfdeff, bic: ECBFDEFF, bankSlug: ecb, bankKey: ECB, region: emea, usettlMember: ecb (BAP-ECBFDEFF-KORE-CENTRAL-EU-001)}
+
+perDeskSteps:
+  - "namespace bank-<bic> created with label korenet.io/bank-namespace=true"
+  - >-
+    secret edge-gateway-secrets (keys iciWebhookSecret, serviceBusConnection)
+    copied verbatim from a sibling live desk namespace on the SAME cluster —
+    values never printed or invented
+  - >-
+    Service Bus subscription <slug>-ledger-sync created on topic rail-events
+    (korenet-servicebus / korenetprod) if absent
+  - >-
+    Deployment <name>-agent-node applied — env identical in shape to live
+    desks (KORENET_EDGE_NODE_ID=agent-<slug>, KORENET_BANK_*, ICI_WEBHOOK_URL,
+    UNIVERSAL_SETTLEMENT_URL, rail-events subscription, optional secret refs,
+    imagePullSecrets acr-pull-secret)
+
+verification:
+  executedAtUtc: "2026-11-25"
+  script: Scripts/deploy_global_rtn_desks.py (--dry-run then --execute)
+  evidence: deployments/sovereign_evidence/rtn_global_desks/rtn_global_desks_result.json
+  rollout: >-
+    13 desks rolled out 1/1 on 2026-11-25; 2 Eswatini desks later the same
+    day; wave-3 added 18 more (17 declared-unverified + td-bank). All 33
+    verified readyReplicas/spec.replicas = 1/1. eastus nodepool1 hit
+    max-pods(30) mid-wave — added Standard_D2s_v6 user node pool "desks"
+    (DSv3 family quota exhausted in eastus); pending pods scheduled
+    immediately.
+  imageVerified: korenetsacr.azurecr.io/bank-agent-node:1.1.7 (spot-checked pods ready=true)
+  dsmReconciliation: >-
+    Post-deploy sweep of all config/desired-state/cluster-*.banks.json:
+    92/92 declared Deployment components present and fully ready across all
+    10 regional banks clusters; 0 missing, 0 not-ready. The 13 desks flipped
+    Required false->true with edgeDeployment=deployed + observedImage recorded
+    and per-manifest Amendments entries (by Devin-RTN-global-desks).
+    SA follow-up: cluster-sa-southafricanorth.banks.json went 50 ready /
+    2 missing -> 52 ready / 0 missing after the two Eswatini desks deployed;
+    both flipped Required false->true with observedImage + amendment.
+    Wave-3: 17 declared-unverified components (eastus x6, japanwest x1,
+    uaenorth x5, westeurope x5) flipped Required false->true after verified
+    1/1 rollout; td-bank-agent-node newly declared Required=true.
+    Final sweep: 112/112 declared Deployment components present and fully
+    ready across all manifests (91 at 1/1 + 21 edge-trio components at 2/2).
+  duplicateRetirement: >-
+    Wave-3 initially deployed 11 desks that duplicated already-live legacy
+    desks under different BIC namespaces (10 ZA members + modhumoti). The
+    legacy desks consume the SAME <slug>-ledger-sync subscriptions, so the
+    duplicates created competing consumers. All 11 duplicate namespaces
+    (bank-afriza21, bank-disczaj2, bank-gridzaj1, bank-ithazajj,
+    bank-sbzazajp, bank-srbpzajp, bank-sasfzaj1, bank-tymezaj1,
+    bank-ubanzaj1, bank-zerbzajj on southafricanorth; bank-modhbddh on
+    southeastasia) were deleted ~1h after creation; legacy desks unaffected.
+
+bankSidePending: >-
+  No bank credentials exist for any of the 33 desks — they run in
+  observation/evidence mode only, reporting degraded readiness via
+  unmetRequirements until bank-side channel issuance (Workload Identity,
+  Entra SQL principals, TLS material, edge mTLS gateway, DNS publication,
+  rails-provisioning registry rows) completes under per-bank onboarding
+  runbooks. Same posture as all sibling desks.
+
+flags:
+  - "BNI BIC conflict (BNINIDJA vs BRINIDJA) — deployed per registry; owner confirmation pending"
+  - "Regional placement assumptions: LGT->westeurope, dev-bank-maldives/idbi->sea-southeastasia, global-bank-commerce/hamilton-reserve->eastus"
+  - "deutsche-bank-deutdedb is a distinct legal-entity desk (DEUTDEDB) alongside DEUTDEFF"
+  - "hsbc (MIDLGB22) desk is distinct from hsbc-uk (HBUKGB4B) member desk"
+  - >-
+    BIC conflicts — PARTIALLY REMEDIATED 2026-11-26: registry
+    member-bank-roots.json corrected to canonical live BICs for 8 members
+    verified against ISO 9362/repo BIC directory (W6 ruling re-applied
+    after regeneration lost it): african-bank AFRCZAJJ, tymebank CBZAZAJJ,
+    discovery DISCZAJJ, grindrod GRIDZAJJ, sarb SARBZAJP, sasfin SASFZAJJ,
+    zerobank ZERMZAJJ, bidvest BIDBZAJJ (registry already canonical; live
+    env patched BIDVZAJJ->BIDBZAJJ). discovery live env was LOYDZA2X
+    (Lloyds BIC mislabel from corridor stubs) — patched to DISCZAJJ and
+    corridor mislabel remediation in progress. Generator scripts
+    (generate_usettl_member_packs.py, gen_usettl_bank_pdfs*.py) updated so
+    regeneration won't reintroduce drift. WAVE-2 REMEDIATION 2026-11-27
+    (PR #8663 + live sweep): postbank POSCZAJJ, ubank UBANZAJJ, ithala
+    ITHLZAJJ canonicalized in registry/config (SBZAZAJP was postbank-corrupt,
+    not a SARB alias); rail_dispatcher gained POSCZAJJ->postbank. Live
+    akskoreneet/korenet swept: bidvest-agent-node + edge-bidvest env
+    BIDVZAJJ->BIDBZAJJ, edge-discovery env LOYDZA2X->DISCZAJJ (missed in
+    wave-1), postbank-agent-node empty BIC -> POSCZAJJ; bidvest-pairing-
+    manifest secret, korenet-payroll-pairing CM and regional-edge-nginx-sa
+    bidvest.conf patched; all 11 ZA pairing manifests verified canonical;
+    full CM/Secret rescan for 13 stale-BIC patterns clean. STILL OPEN
+    (unverified either side, bank confirmation required): postbank
+    POSKZAJJ RESOLVED 2026-11-27 (owner decision): Postbank has no
+    independent SWIFT BIC — official channels settle via Standard Bank
+    SBZAZAJJ; third-party directory lists own BIC POSKZAJJ (Pretoria).
+    Owner selected POSKZAJJ. Applied live: korenet/postbank-agent-node +
+    bank-posczajj postbank-agent-node/korenet-edge-bank-agent env
+    POSCZAJJ->POSKZAJJ; postbank-pairing-manifest secret created
+    (BAP-POSKZAJJ-KORE-PAYROLL-001) and KORENET_PAIRING_MANIFEST wiring
+    added — postbank was the only member desk without a KSSCP binding.
+    Registry/rail_dispatcher/institutions.json updated (follow-up PR).
+    NAMESPACE RENAMED 2026-11-27 (owner instruction): bank-posczajj ->
+    bank-poskzajj on southafricanorth — korenet-edge helm release
+    reinstalled (chart 7.7.8, same user values, swiftBic=POSKZAJJ), all 4
+    edge deployments 2/2 + postbank-agent-node 1/1 verified; new Entra
+    federated credential fc-edge-postbank-poskzajj added to managed
+    identity id-edge-postbank-observer (workload-identity subject is
+    namespace-scoped — required for edge-node SQL token); old ns deleted.
+    STILL OPEN (unverified either side, bank confirmation required):
+    ubank UBANZAJJ-vs-YOUBZAJJ lineage note (uBank absorbed by African
+    Bank 2022 — live desk runs UBANZAJJ), ithala entity licensing.
+    Entity-binding decisions still open: barclays
+    BARCGB22/BUKBGB22, goldman-sachs GSLTUS33/GOLDUS33/GSCMUS33,
+    morgan-stanley MSBKUS5W/MSNYUS33, revolut REVONL22/REVOGB21 (possible
+    second desk bank-revogb21 per RB-ONBOARD-REVOGB21-001), bni
+    BNINIDJA-vs-BRI confirmation.
+  - >-
+    aks-korenet-banks-eastus capacity: nodepool1 (1x Standard_D4s_v3) hit
+    max-pods=30; added user node pool "desks" (1x Standard_D2s_v6) on
+    2026-11-25. DSv3 quota exhausted in eastus — scale-up of nodepool1
+    blocked until quota increase.
+  - >-
+    TD BANK DUPLICATE CONSUMER (owner decision required): two live
+    td-bank-agent-node deployments consume td-bank-ledger-sync —
+    bank-tdomus33/TDOMUS33 (eastus, this runbook, matches registry member
+    td-bank BIC TDOMUS33) and bank-tdomcatt/TDOMCATT (canadacentral, legacy
+    desk admitted as unregistered). TDOMCATT is TD's Canadian BIC — likely a
+    distinct entity desk misbound to the member subscription. Resolution
+    options: repoint canada desk to tdomcatt-ledger-sync, retire one desk,
+    or confirm single-member binding. OWNER DECISION 2026-11-25: keep both
+    desks running and consuming td-bank-ledger-sync; flagged for later
+    reconciliation — accepted split-consumer posture.
+  - >-
+    bidvest BIC mismatch RESOLVED 2026-11-26: registry was already canonical
+    (BIDBZAJJ); live desk env patched BIDVZAJJ->BIDBZAJJ on
+    bank-bidbzajj/bidvest-agent-node, rolled out 1/1.
+  - >-
+    DSM baseline hygiene fixed 2026-11-25: edgeAbsentNamespaces updated in
+    all 10 banks manifests for every RTN desk namespace lacking edge trios;
+    sa-southafricanorth Baseline.source corrected to 31 namespaces;
+    westeurope Baseline.source corrected (bank-flornl2a no longer an empty
+    shell). cluster-sa-southafricanorth.korenet.json retains 213
+    Required:false components — documented korenet-ns posture, outside the
+    banks-manifest sweep scope.
+
+rollback:
+  perDesk: >-
+    kubectl --context <cluster> delete deploy <name> -n <namespace>; delete
+    ns <namespace>; az servicebus topic subscription delete -n
+    <slug>-ledger-sync --topic-name rail-events --namespace-name
+    korenet-servicebus --resource-group korenetprod
+  blastRadius: additive-only; no existing workload touched; each desk is
+    isolated in its own bank-<bic> namespace

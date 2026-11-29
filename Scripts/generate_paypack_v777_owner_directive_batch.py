@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """PAYPACK777 v7.7.7 — owner directive batch (2026-10-12/13).
 
 Generates locked-template Final Pack PDFs for:
@@ -86,7 +89,7 @@ USD_GLOBALPI_COMMON = {
     'escrow_id': 'ESC-GLOBALPI-LSI-20261007-001',
     'release_id': 'REL-GLOBALPI-20261007',
     'settlement_tx_id': 'GLOBALPI-LSI-20261007-001',
-    'compliance_cert': 'CC-GLOBALPI-CLEARED-20261007',
+    'compliance_cert': 'CC-GLOBALPI-UNVERIFIED-20261007',
     'primary_pid': 'PID-P-OWNER-DIRECTIVE-2026-10-07',
     'secondary_pid': 'PID-S-DUAL-APPROVAL-PENDING',
     # Sender account resolves from Key Vault at execution; pack prints ref only.
@@ -99,7 +102,7 @@ IBUTHO_COMMON = {
     'formatted_amount': 'R500,000,000,000.00',
     'amount_words': ('FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY'),
     'value_date': '2026-05-02',
-    'settlement_type': ('INTERNAL USETTLE LEDGER SETTLED (SETTLED_INTERNAL) - '
+    'settlement_type': ('INTERNAL USETTLE LEDGER UNCONFIRMED (SETTLED_INTERNAL) - '
                         'SAMOS RAIL SUBMISSION REJECTED AT 1.1T SINGLE INSTRUCTION; '
                         'LEG SCHEDULE RESUBMISSION PENDING - NO EXTERNAL BANK EVIDENCE'),
     'purpose': 'CSRB ALLOC-193 IBUTHO DEFENCE SETTLEMENT',

@@ -7,8 +7,11 @@ metadata:
     app.kubernetes.io/name: kors-golive
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/version: {{ .Chart.AppVersion }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
-  replicas: {{ .Values.replicaCount }}
+  replicas: {{ max 2 (.Values.replicaCount | default 2) }}
   selector:
     matchLabels:
       app.kubernetes.io/name: kors-golive

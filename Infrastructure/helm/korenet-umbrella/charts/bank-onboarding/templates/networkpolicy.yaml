@@ -1,4 +1,4 @@
-{{- if .Values.isolation.networkPolicy.enabled }}
+{{- if (.Values.isolation | default dict).networkPolicy.enabled }}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -32,7 +32,7 @@ spec:
             cidr: {{ index .Values.isolation.networkPolicy.allowedCIDRs 0 }}
       ports:
         - protocol: TCP
-          port: 5432
+          port: 1433
         - protocol: TCP
           port: 443
         - protocol: TCP

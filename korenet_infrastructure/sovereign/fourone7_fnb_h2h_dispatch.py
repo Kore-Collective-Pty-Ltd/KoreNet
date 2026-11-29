@@ -19,6 +19,37 @@ from korenet_infrastructure.sovereign.fourone7_live_swift_dispatch import (
 
 logger = logging.getLogger("KoreNet.Sovereign.FourOne7FnbH2H")
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
+def _idem_blocked(runbook_id: str, corr: str, reason: str) -> Dict[str, Any]:
+    return {
+        "runbook_id": runbook_id,
+        "correlation_id": corr,
+        "channel": "FNB_H2H",
+        "success": False,
+        "transmitted": False,
+        "idempotency_blocked": True,
+        "error": reason,
+    }
+
 
 def transmit_fnb_h2h(
     env: Dict[str, str],
@@ -52,6 +83,33 @@ def transmit_fnb_h2h(
 
     corr = correlation_id or f"4one7-fnb-h2h-{runbook_id}"
     txn_id = env.get("FOURONE7_TXN_ID", "KORE-TXN-190526/45362728-8B8A")
+
+    # Durable idempotency claim keyed on the stable UETR (W10-INFRA-ORCH).
+    import hashlib as _hashlib
+
+    idem = _idem()
+    if idem is None:
+        return _idem_blocked(
+            runbook_id, corr,
+            "payment idempotency guard unavailable — refusing FNB H2H dispatch")
+    leg_payment_id = f"4O7-FNB-H2H:{loaded['uetr']}"
+    leg_instruction = {
+        "rail": "4one7_fnb_h2h",
+        "uetr": loaded["uetr"],
+        "runbook_id": runbook_id,
+        "transaction_id": txn_id,
+        "pain001_sha256": _hashlib.sha256(
+            loaded["pain001_xml"].encode("utf-8")).hexdigest(),
+    }
+    guard = idem.new_payment_guard()
+    claim, claim_err = idem.claim_or_none(
+        guard, leg_payment_id, leg_instruction, channel="4one7_fnb_h2h")
+    if claim is None or getattr(claim, "status", None) != "proceed":
+        cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+        return _idem_blocked(
+            runbook_id, corr,
+            f"idempotency claim {cstatus}: "
+            f"{getattr(claim, 'detail', '') or claim_err}")
 
     payload = {
         "runbookId": runbook_id,
@@ -94,6 +152,17 @@ def transmit_fnb_h2h(
         "success": success,
         "ack_state": ack_state,
     }
+
+    # Record leg outcome: real accept (HTTP<400 + body.success) -> acknowledged;
+    # 4xx -> rejected; everything else -> indeterminate.
+    if success:
+        _outcome = idem.STATUS_ACKNOWLEDGED
+    elif 400 <= int(status or 0) < 500:
+        _outcome = idem.STATUS_REJECTED
+    else:
+        _outcome = idem.STATUS_INDETERMINATE
+    idem.finish_leg(guard, leg_payment_id, leg_instruction, _outcome,
+                    detail=f"http={status} success={success} ack_state={'yes' if ack_state else 'no'}")
 
     if success and ack_state:
         _seal_fnb_acks(pack_dir, ack_state, hmac_key, result)

@@ -542,7 +542,7 @@ if __name__ == "__main__":
 
             generate_transfer_confirmation(result, legacy_transfer_request, vault_id)
 
-            sys.exit(True)
+            sys.exit(0)
 
         else:
 
@@ -560,13 +560,13 @@ if __name__ == "__main__":
 
                 print(f"Raw response: {response.text}")
 
-            sys.exit(False)
+            sys.exit(1)
 
     except Exception as e:
 
         print(f"❌ NOMFC transfer error [registered: The 4one7 Movement NPO]: {e}")
 
-        sys.exit(False)
+        sys.exit(1)
 
 
 def generate_transfer_confirmation(result, request, vault_id):

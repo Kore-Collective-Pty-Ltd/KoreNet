@@ -980,6 +980,24 @@
 			"tools": [
 				"*"
 			]
+		},
+		"kalef-mcp": {
+			"command": "node",
+			"args": [
+				"Tools/kalef-mcp-lick-bridge/bridge.js"
+			],
+			"env": {
+				"KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mcp"
+			}
+		},
+		"mqsga-mcp": {
+			"command": "node",
+			"args": [
+				"Tools/kalef-mcp-lick-bridge/bridge.js"
+			],
+			"env": {
+				"KALEF_MCP_URL": "https://mcp-kalef.korenet.cloud/mqsga/mcp"
+			}
 		}
 	}
 }
