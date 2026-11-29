@@ -1018,7 +1018,10 @@ spec:
         - name: AZURE_CLIENT_ID
           value: ba42ea46-b325-423a-81c2-86312933808a
         - name: StandardBankCredentials__ManagedIdentityClientId
-          value: ba42ea46-b325-423a-81c2-86312933808a
+          valueFrom:
+            secretKeyRef:
+              key: azure-client-id
+              name: korenet-secrets
         - name: FNB_PORTAL_CREDENTIALS_UPLOAD_TOKEN
           valueFrom:
             secretKeyRef:

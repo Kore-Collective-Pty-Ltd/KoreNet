@@ -203,7 +203,10 @@ spec:
           value: 806affba-91cf-427b-b5bd-2442e24b4961
         - name: AZURE_CLIENT_SECRET
         - name: AUTH_SESSION_SECRET
-          value: ECB6D10A47D5780736F639789462B1C718DE1E5C
+          valueFrom:
+            secretKeyRef:
+              key: AUTH_SESSION_SECRET
+              name: korenet-portal-auth
         - name: AUTH_REQUIRE_M365_DOMAIN
           value: korenet.cloud
         - name: KORENET_AUTH_COOKIE_SECURE
@@ -899,7 +902,10 @@ spec:
           value: 806affba-91cf-427b-b5bd-2442e24b4961
         - name: AZURE_CLIENT_SECRET
         - name: AUTH_SESSION_SECRET
-          value: ECB6D10A47D5780736F639789462B1C718DE1E5C
+          valueFrom:
+            secretKeyRef:
+              key: AUTH_SESSION_SECRET
+              name: korenet-portal-auth
         - name: AUTH_REQUIRE_M365_DOMAIN
           value: korenet.cloud
         - name: KORENET_AUTH_COOKIE_SECURE
@@ -1254,7 +1260,10 @@ spec:
         - name: AZURE_CLIENT_ID
           value: 806affba-91cf-427b-b5bd-2442e24b4961
         - name: AUTH_SESSION_SECRET
-          value: ECB6D10A47D5780736F639789462B1C718DE1E5C
+          valueFrom:
+            secretKeyRef:
+              key: AUTH_SESSION_SECRET
+              name: korenet-portal-auth
         - name: AUTH_REQUIRE_M365_DOMAIN
           value: korenet.cloud
         - name: KORENET_AUTH_COOKIE_SECURE
@@ -2118,7 +2127,10 @@ spec:
         - name: AZURE_CLIENT_ID
           value: 806affba-91cf-427b-b5bd-2442e24b4961
         - name: AUTH_SESSION_SECRET
-          value: ECB6D10A47D5780736F639789462B1C718DE1E5C
+          valueFrom:
+            secretKeyRef:
+              key: AUTH_SESSION_SECRET
+              name: korenet-portal-auth
         - name: AUTH_REQUIRE_M365_DOMAIN
           value: korenet.cloud
         - name: KORENET_AUTH_COOKIE_SECURE
@@ -4249,13 +4261,15 @@ spec:
         - name: AUTH_SUPERADMIN_EMAILS
           value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
         - name: FABRIC_DB_CONNECTION_STRING
-          value: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active
-            Directory Service Principal;User Id=806affba-91cf-427b-b5bd-2442e24b4961;Password=wVL8Q~-P.KIeKUBm.YDb~1rBRQ7~HbdD6akdadxJ;Encrypt=True;TrustServerCertificate=False;Connection
-            Timeout=30; Max Pool Size=50;Min Pool Size=0;ConnectRetryCount=3;ConnectRetryInterval=10
+          valueFrom:
+            secretKeyRef:
+              key: database-connection-string
+              name: korenet-secrets
         - name: ConnectionStrings__FabricDb
-          value: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active
-            Directory Service Principal;User Id=806affba-91cf-427b-b5bd-2442e24b4961;Password=wVL8Q~-P.KIeKUBm.YDb~1rBRQ7~HbdD6akdadxJ;Encrypt=True;TrustServerCertificate=False;Connection
-            Timeout=30; Max Pool Size=50;Min Pool Size=0;ConnectRetryCount=3;ConnectRetryInterval=10
+          valueFrom:
+            secretKeyRef:
+              key: database-connection-string
+              name: korenet-secrets
         envFrom:
         - secretRef:
             name: korenet-secrets
@@ -4952,9 +4966,10 @@ spec:
               key: MicrosoftGraph__ClientSecret
               name: korenet-secrets
         - name: ConnectionStrings__GenesisDb
-          value: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active
-            Directory Service Principal;User Id=806affba-91cf-427b-b5bd-2442e24b4961;Password=wVL8Q~-P.KIeKUBm.YDb~1rBRQ7~HbdD6akdadxJ;Encrypt=True;TrustServerCertificate=False;Connection
-            Timeout=30; Max Pool Size=50;Min Pool Size=0;ConnectRetryCount=3;ConnectRetryInterval=10
+          valueFrom:
+            secretKeyRef:
+              key: ConnectionStrings__GenesisDb
+              name: korenet-sql-connection
         envFrom:
         - configMapRef:
             name: korenet-topology-hydration
@@ -5804,9 +5819,10 @@ spec:
               key: MicrosoftGraph__ClientSecret
               name: korenet-secrets
         - name: ConnectionStrings__GenesisDb
-          value: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active
-            Directory Service Principal;User Id=806affba-91cf-427b-b5bd-2442e24b4961;Password=wVL8Q~-P.KIeKUBm.YDb~1rBRQ7~HbdD6akdadxJ;Encrypt=True;TrustServerCertificate=False;Connection
-            Timeout=30; Max Pool Size=50;Min Pool Size=0;ConnectRetryCount=3;ConnectRetryInterval=10
+          valueFrom:
+            secretKeyRef:
+              key: ConnectionStrings__GenesisDb
+              name: korenet-sql-connection
         envFrom:
         - configMapRef:
             name: korenet-topology-hydration
