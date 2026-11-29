@@ -1,0 +1,18 @@
+# Truist - account profile (USD correspondent)
+bankCode: TRUIST
+bankName: "Truist Financial"
+swiftCode: "TRUSUS33"
+baseCurrency: "USD"
+ledgerModelType: "NOSTRO_VOSTRO"
+edgeNodeId: edge-truist-eastus
+accounts:
+  - accountId: "SOV-TRUSUS33-8800123456"
+    accountName: "Truist Treasury Corridor"
+    accountClass: "TREASURY"
+    currency: "USD"
+    corridorVaultId: "TRUSUS33_CORRIDOR"
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"

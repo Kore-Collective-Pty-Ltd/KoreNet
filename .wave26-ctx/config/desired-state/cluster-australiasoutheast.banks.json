@@ -1,0 +1,117 @@
+{
+ "ManifestId": "dsm-bank-australiasoutheast-v1",
+ "Scope": "Bank",
+ "ScopeKey": "aks-korenet-banks-australiasoutheast",
+ "Version": 2,
+ "IssuedAtUtc": "2026-11-25T00:00:00Z",
+ "IssuedBy": "Devin-DSM-authoring",
+ "Baseline": {
+  "capturedAtUtc": "2026-11-24",
+  "source": "live kubectl inventory 2026-11-24 (W6 desk-manifests) — 3 bank-* namespaces on aks-korenet-banks-australiasoutheast, each with a single <bank>-agent-node Deployment 1/1 on bank-agent-node:1.1.7, verified read-only via kubectl get deploy; no korenet-edge trios present. None of the three banks has a USETTL member-bank-roots member — admitted as live desks (membership remains owner decision); RTN global desks 2026-11-25 (RB-RTN-GLOBAL-DESKS-001): new bank-agent-node desk namespaces added — no korenet-edge trios",
+  "edgeNamespaces": [],
+  "edgeAbsentNamespaces": [
+   "bank-anzbau3m",
+   "bank-ctbaau2s",
+   "bank-macqau2s",
+   "bank-wpacau2s"
+  ],
+  "agentNodeImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7",
+  "provenanceField": "Baseline is documentation only — ignored by the deserializer; never asserted by DesiredStateComparator"
+ },
+ "Components": [
+  {
+   "Name": "anz-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-anzbau3m",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24 (W6 desk-manifests re-verify); Australia and New Zealand Banking Group (ANZBAU3M; account profile config/accounts/anz.yaml swiftCode ANZBAU3M, correspondent-index oceania); NO USETTL member — admitted as live desk, membership remains an owner decision (DESK-RECON W6)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "commonwealth-bank-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-ctbaau2s",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24 (W6 desk-manifests re-verify); Commonwealth Bank of Australia (CTBAAU2S; account profile config/accounts/commonwealth.yaml swiftCode CTBAAU2S, correspondent-index oceania); NO USETTL member — admitted as live desk, membership remains an owner decision (DESK-RECON W6)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "westpac-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-wpacau2s",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
+   "Baseline": {
+    "edgeDeployment": "absent",
+    "role": "bank-agent-node",
+    "baselineSource": "live-inventory-2026-11-24 (W6 desk-manifests re-verify); Westpac Banking Corporation (WPACAU2S; correspondent-index oceania); NO USETTL member — admitted as live desk, membership remains an owner decision (DESK-RECON W6)",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  },
+  {
+   "Name": "macquarie-agent-node",
+   "Kind": "Deployment",
+   "Namespace": "bank-macqau2s",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "single agent node per USETTL member; registry member without prior DSM coverage — added 2026-11-25",
+    "korenet.io/membership": "ADMITTED"
+   },
+   "Baseline": {
+    "edgeDeployment": "deployed",
+    "role": "bank-agent-node",
+    "baselineSource": "USETTL member macquarie (MACQAU2S, ADMITTED, pairingId BAP-MACQAU2S-KORE-AU-001, jurisdiction AU); Macquarie Bank Ltd (Australia); correspondent oceania; pnr/4one7-infinity-foundation-accounts.yaml; registry member without prior DSM coverage — declared 2026-11-25 (desk not yet deployed, no live inventory) — desk deployed + verified 1/1 live 2026-11-25 via Scripts/deploy_global_rtn_desks.py",
+    "observedImage": "korenetsacr.azurecr.io/bank-agent-node:1.1.7"
+   }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-24T19:55:00Z",
+   "by": "Devin-W6-desk-manifests",
+   "change": "manifest created: codifies 3 live-verified bank-agent-node desks on aks-korenet-banks-australiasoutheast that had no desired-state coverage (anz-agent-node @ bank-anzbau3m, commonwealth-bank-agent-node @ bank-ctbaau2s, westpac-agent-node @ bank-wpacau2s; pre-exist 1/1 bank-agent-node:1.1.7; no USETTL members — admitted as unregistered desks)"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-DSM-member-coverage",
+   "change": "member coverage gap closure 2026-11-25: added 1 USETTL member agent-node desk declaration(s) with no prior DSM coverage: macquarie-agent-node; Required=false pending live verification"
+  },
+  {
+   "atUtc": "2026-11-25T00:00:00Z",
+   "by": "Devin-RTN-global-desks",
+   "change": "RTN desk deployment executed: macquarie-agent-node — namespace bank-<bic> + edge-gateway-secrets + rail-events subscription + bank-agent-node:1.1.7 1/1 verified on aks-korenet-banks-australiasoutheast; Required flipped false->true (live-verified); placements per 2026-11-25 assumptions unchanged"
+  }
+ ]
+}

@@ -24,7 +24,7 @@ def test_mcp_config_uses_explicit_entra_scope_and_fail_closed_pnr() -> None:
 
 
 def test_mcp_readiness_exercises_the_authenticated_backend_chain() -> None:
-    deployment = next(iter(yaml.safe_load_all(read("deploy/k8s/mcp-koreoracle/deployment.yaml"))))
+    deployment = yaml.safe_load(read("deploy/k8s/mcp-koreoracle/deployment.yaml"))
     pod = deployment["spec"]["template"]
     container = pod["spec"]["containers"][0]
     assert pod["metadata"]["labels"]["azure.workload.identity/use"] == "true"

@@ -1,0 +1,57 @@
+id: RB-FLEET-IMAGE-CONVERGENCE-ENABLE-001
+title: Enable Fleet Image Convergence Runbook Settings
+version: "1.1.0"
+classification: HIGH
+description: >-
+  Set the executor setting that makes RB-FLEET-IMAGE-CONVERGENCE-777-001
+  runnable. Changes only this one environment entry on the live runbook
+  executor. It does not change the image, RBAC, secrets, or move money.
+dispatcher: Tools/runbook-executor/src/fleetConvergenceEnablementRunbook.ts
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
+liveRegistrationVerified: false
+target:
+  namespace: korenet-copilot
+  deployment: mcp-runbook-executor
+  container: mcp-runbook-executor
+  serviceAccount: mcp-runbook-executor-sa
+environmentChanges:
+  - name: RUNBOOK_DISABLE_FLEET_IMAGE_CONVERGENCE_777
+    value: 'false'
+execution:
+  confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FLEET-IMAGE-CONVERGENCE-ENABLE-001'
+  requiresSignedApprovalEnvelope: true
+  requiresPnrArmed: true
+  requiresKillSwitchClear: true
+  defaultDisabledFlag: RUNBOOK_DISABLE_FLEET_CONVERGENCE_ENABLE
+  defaultDisabled: false
+  mechanism: detached-job
+  automaticRetry: false
+parameters:
+  required:
+    - image
+    - expectedDeploymentUid
+    - expectedResourceVersion
+    - executionIntentObject
+  optional: [execute]
+  intentAction: ENABLE_FLEET_IMAGE_CONVERGENCE_RUNBOOK
+verification:
+  - Deployment uid and resourceVersion match the signed snapshot
+  - Executor is stable and fully rolled out before the change
+  - Running image equals the approved immutable digest and is preserved
+  - JSON patch tests uid, resourceVersion, image and the full original env (compare-and-swap)
+  - Server-side dry-run of the patch and the Job before any live change
+  - Job waits for rollout status and verifies the value and the image
+permissions:
+  existingIdentityOnly: true
+  existingRole: runbook-executor-self-rollout
+  deploymentOperations: [get, patch]
+  jobOperations: [create]
+  rbacChanges: false
+  imageChanges: false
+  secretValueReads: false
+failure:
+  auditTopic: korenet-infrastructure-errors
+  rollback: Restore the original env only if the live env still equals the applied env
+  automaticRetry: false

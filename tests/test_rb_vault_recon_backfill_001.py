@@ -153,7 +153,7 @@ def test_execute_inserts_zero_balance_and_keeps_existing_rows_authoritative():
     )
     conn = FakeConnection()
     result = rb.run(conn, m, execute=True, correlation_id=CORR)
-    assert result["status"] == "COMPLETED_LOCAL" and result["insertedIds"] == [
+    assert result["status"] == "COMPLETED" and result["insertedIds"] == [
         "NEW-1",
         "NEW-2",
     ]

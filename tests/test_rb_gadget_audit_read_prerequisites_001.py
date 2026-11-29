@@ -192,7 +192,7 @@ def test_applies_only_exact_objects_and_checks_preflight_before_every_write():
         run,
         checkpoint=lambda records: snapshots.append(copy.deepcopy(records)),
     )
-    assert result["status"] == "COMPLETED_LOCAL" and result["namedReadsVerified"]
+    assert result["status"] == "COMPLETED" and result["namedReadsVerified"]
     assert writes == rb.expected_documents()
     assert preflight.call_count == 9
     assert len(snapshots) == 8

@@ -5,8 +5,6 @@ import { createCrmReader, rosterSummary, policySummary, previewGross } from './c
 
 import {reconcileDraft,evidenceChecklist} from './draft.mjs';
 
-import {onboardingSnapshot,planIntake} from './onboarding.mjs';
-import {statutoryEstimate} from './statutory.mjs';
 const server = new McpServer({name:'korenet-payroll-mcp',version:'0.1.0'});
 const call = (fn) => async (input) => {
   try {
@@ -25,9 +23,4 @@ const decimal=z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/);
 const payrollRow=z.object({employeeRef:z.string().regex(/^EMP-[A-Z0-9-]{1,40}$/),period:z.string(),gross:decimal,paye:decimal,employeeUif:decimal,employerUif:decimal,sdl:decimal,employeeBenefits:decimal,employerBenefits:decimal,calculationRef:z.string().optional()}).strict();
 server.tool('payroll_reconcile_statutory_draft','Reconcile supplied ZAR payroll calculation amounts by employee/month. Does not calculate statutory rates, authenticate evidence or persist payroll.',{employeeCount:z.number().int().min(1).max(500),periods:z.array(z.string()).min(1).max(120),rows:z.array(payrollRow).max(60000)},call(reconcileDraft));
 server.tool('payroll_evidence_checklist','Inventory opaque evidence references for employment, tax, benefits, CARB and gateways. Supplied references are never treated as verified.',{referenceIds:z.object({employment:z.string().optional(),bankOwnership:z.string().optional(),taxCalculation:z.string().optional(),benefits:z.string().optional(),carb:z.string().optional(),fastPass:z.string().optional(),eternalGateway:z.string().optional(),treatyEligibility:z.string().optional(),funding:z.string().optional(),approval:z.string().optional()}).strict()},call(evidenceChecklist));
-const employeeRef=z.string().regex(/^EMP-[A-Z0-9-]{1,40}$/);
-server.tool('payroll_onboarding_snapshot','Reconcile expected opaque employee references with the active roster; return aggregate CRM-reported gateway enrollment statuses only.',{expectedEmployeeRefs:z.array(employeeRef).max(500).optional()},call(input=>onboardingSnapshot(read(),input)));
-server.tool('payroll_plan_intake','Prepare an unpersisted ZAR gross-pay intake digest for HR-approved employee references and explicit periods; no CRM mutation.',{employeeRefs:z.array(employeeRef).min(1).max(500),periods:z.array(z.string()).min(1).max(120),monthlyGross:decimal,currency:z.literal('ZAR')},call(planIntake));
-const statutoryPeriod=z.object({period:z.string(),gross:decimal,uifRemuneration:decimal,sdlRemuneration:decimal,uifAlreadyRemitted:decimal}).strict();
-server.tool('payroll_statutory_estimate','Estimate capped UIF and SDL using supplied eligible bases and contribution history. Distinguish prior-year back pay; PAYE remains unresolved.',{paymentPeriod:z.string(),periods:z.array(statutoryPeriod).min(1).max(120),uifEligible:z.boolean(),sdlLiable:z.boolean()},call(statutoryEstimate));
 await server.connect(new StdioServerTransport());

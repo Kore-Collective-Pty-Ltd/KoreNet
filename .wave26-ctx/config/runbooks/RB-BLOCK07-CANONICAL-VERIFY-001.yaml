@@ -1,0 +1,112 @@
+runbookId: RB-BLOCK07-CANONICAL-VERIFY-001
+title: Block 07 Canonical Verification + Anchor
+version: "1.0.0"
+status: IMPLEMENTED
+risk: HIGH
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false
+  blockedReason: >-
+    Read-only verification by default; the ledger.genesis_anchors write requires
+    anchorOnCanonical + execute and the shared approval/PNR gates.
+implementation:
+  script: Scripts/rb_block07_canonical_verify_001.py
+  verifier: Scripts/verify_genesis_block07.py
+  canonicalModule: korenet_infrastructure/genesis/block07_canonical.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  dispatcherChangesApplied: true
+  runtimePrerequisites:
+    - KORENET_EVIDENCE_DIR containing the sealed ceremony pack
+    - Signer + co-signer public certificates mounted (never private material)
+    - verificationKeyEnv naming the mounted HMAC verification key variable
+    - KORENET_PG_CONNECTION_STRING only when anchorOnCanonical is requested
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: false
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: conditional
+  ingressMutation: false
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [signer, executionIntentObject]
+  properties:
+    evidencePackFile:
+      type: string
+    evidencePackSha256:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    expectedCommitment:
+      type: string
+      pattern: '^[a-f0-9]{64}$'
+    knownCommitmentsFile:
+      type: string
+    expectedPreviousBlock:
+      type: string
+      pattern: '^0x[0-9a-fA-F]{64}$'
+    verificationKeyEnv:
+      type: string
+    anchorOnCanonical:
+      type: boolean
+      default: false
+    signer:
+      type: object
+      additionalProperties: false
+      required: [keyId, vaultRef]
+      properties:
+        keyId:
+          type: string
+        vaultRef:
+          type: string
+        thumbprint:
+          type: string
+        algorithm:
+          enum: [RS256, ES256]
+        certificatePath:
+          type: string
+    cosigner:
+      type: object
+      additionalProperties: false
+      required: [keyId, vaultRef]
+      properties:
+        keyId:
+          type: string
+        vaultRef:
+          type: string
+        thumbprint:
+          type: string
+        algorithm:
+          enum: [RS256, ES256]
+        certificatePath:
+          type: string
+    evidenceDir:
+      type: string
+    execute:
+      type: boolean
+      default: false
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, verificationOnly]
+      properties:
+        runbookId:
+          const: RB-BLOCK07-CANONICAL-VERIFY-001
+        requestedAction:
+          const: VERIFY_BLOCK07_CANONICAL
+        verificationOnly:
+          const: false
+notes: >-
+  Runs all canonical checks (B07-01..B07-19) against the sealed pack: structure,
+  anchor window, monetary consistency, commitment reconstruction, registry
+  conflict, persisted hash, LICK HMAC, signer + co-signer trust chains and
+  chain linkage. Exit 0 only when every check is PASS. With anchorOnCanonical +
+  execute, records the anchor in ledger.genesis_anchors.
