@@ -11,6 +11,11 @@ metadata:
   namespace: korenet
   labels:
     azure.workload.identity/use: "true"
+  annotations:
+    # korenet-fleet-wi-02 (korenetprod) — federated credential
+    # fleet-korenet-bank-proxy, Key Vault Secrets User on korenet-kv
+    azure.workload.identity/client-id: "234121a2-9f4a-447f-8626-26cd1e55950e"
+    azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -19,7 +24,7 @@ metadata:
   namespace: korenet
   labels:
     app: bank-proxy
-    version: "1.1.0"
+    version: "1.2.1"
     layer: "integrations"
 spec:
   replicas: 2
@@ -35,7 +40,7 @@ spec:
     metadata:
       labels:
         app: bank-proxy
-        version: "1.1.0"
+        version: "1.2.1"
         azure.workload.identity/use: "true"
     spec:
       serviceAccountName: bank-proxy
@@ -47,7 +52,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bank-proxy
-          image: korenetsacr.azurecr.io/bank-proxy:1.1.0
+          image: korenetsacr.azurecr.io/bank-proxy:1.2.1
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -67,6 +72,14 @@ spec:
                 secretKeyRef:
                   name: bank-proxy-secrets
                   key: dserver-client-cert-secret
+                  optional: true
+            - name: DSERVER_VAULT_URL
+              value: "https://korenet-kv.vault.azure.net"
+            - name: DSERVER_HMAC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-proxy-secrets
+                  key: dserver-hmac-secret
                   optional: true
             - name: PROXY_CHANNEL_BINDINGS
               valueFrom:
