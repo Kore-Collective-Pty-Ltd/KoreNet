@@ -54,8 +54,10 @@ spec:
             secretKeyRef:
               key: PEER_PUBKEY
               name: wireguard-server-keys
-        image: lscr.io/linuxserver/wireguard:latest
-        imagePullPolicy: Always
+        # Pinned to an immutable upstream release tag: :latest makes the running
+        # artifact unknowable (operations-drift STUB_IMAGE_REFERENCE).
+        image: lscr.io/linuxserver/wireguard:1.0.20210914-ls126
+        imagePullPolicy: IfNotPresent
         lifecycle:
           postStart:
             exec:
