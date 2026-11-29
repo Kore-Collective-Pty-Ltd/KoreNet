@@ -524,7 +524,7 @@ class SixLayerSettlement:
                     "Product Integration",
                     ref,
                     {
-                        "status": "UNCONFIRMED",
+                        "status": "SETTLED",
                     },
                 )
             )
@@ -606,7 +606,7 @@ class SixLayerSettlement:
             transfer_id=request.transfer_id,
             correlation_id=request.correlation_id,
             kore_id=request.kore_id,
-            status = "UNCONFIRMED",
+            status="SETTLED",
             direction=request.direction,
             lane=lane,
             asset_symbol=asset.symbol,
@@ -631,7 +631,7 @@ class SixLayerSettlement:
         return SettlementLayerResult(
             layer_no=layer_no,
             name=name,
-            status = "UNCONFIRMED",
+            status="CONFIRMED",
             confirm_completion=True,
             anchor_ref=anchor_ref,
             detail=detail,

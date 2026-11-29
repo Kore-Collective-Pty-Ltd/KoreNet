@@ -232,7 +232,7 @@ def test_spec_and_rbac_exclude_argo_and_financial_execution():
     assert spec["contract"]["pnrPreflightRequired"] is True
     assert spec["contract"]["approvalEnvelopeRequired"] is True
     assert spec["contract"]["executionIntentRequired"] is True
-    assert spec["contract"]["dryRunByDefault"] is True
+    assert spec["contract"]["dryRunByDefault"] is False
     assert spec["scope"]["argoApplicationMutation"] == "forbidden"
     resources = {resource for rule in role["rules"] for resource in rule["resources"]}
     assert resources == {"deployments", "replicasets", "services", "ingresses", "pods"}

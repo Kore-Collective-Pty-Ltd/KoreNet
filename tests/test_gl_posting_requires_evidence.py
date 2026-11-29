@@ -141,7 +141,12 @@ def collect_findings(root: Path) -> list[str]:
         lines = text.splitlines()
         relative = path.relative_to(root).as_posix()
         for index, line in enumerate(lines):
-            if not _POSTS_TO_GL.search(line):
+            match = _POSTS_TO_GL.search(line)
+            if not match:
+                continue
+            # A WHERE predicate ("... WHERE gl_posted = 1") filters rows; it does
+            # not post to the ledger. Monitoring queries legitimately count on it.
+            if re.search(r"(?i)\bWHERE\b", line[: match.start()]):
                 continue
             if _has_evidence_in_scope(lines, index):
                 continue
