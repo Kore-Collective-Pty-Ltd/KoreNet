@@ -901,7 +901,6 @@ const wrap = {innerHTML:''};
 const document = {getElementById:()=>wrap};
 let instrumentDetailRows = [];
 const _registryData = [];
-let instrumentDetailRows = [];
 const _instrTypeLabels = {}, _instrBadge = {};
 const packAgeSeconds = () => 0;
 const enhanceAllGrids = () => {};
