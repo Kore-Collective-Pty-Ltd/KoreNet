@@ -153,6 +153,9 @@ def _vault_delivered(cur, cid, md, report):
             "(counterparty statement) then re-run settlement",
         )
     )
+    # Latch-bound per write: the caller's check does not cover this function
+    # when it is invoked in a loop long after arming state could have changed.
+    require_autonomy(cur, "csrb_finalize_vault_delivered", dialect="mssql")
     cur.execute(
         "UPDATE fabric.vault_forced_credits SET status='VAULT_DELIVERED', "
         "classification='INTERNAL_VAULT_DELIVERY', is_spendable=0, "

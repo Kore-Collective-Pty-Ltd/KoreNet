@@ -1,0 +1,159 @@
+# Domain Migration — RB-KRN-DOMAIN-MIGRATION-001
+# ---------------------------------------------------------------------------
+# Fail-closed. GOVERNANCE / MIGRATION ONLY. No payment, settlement, ledger, GL,
+# nostro, treasury, or customer-visible balance mutation. DRAFT / UNRATIFIED.
+# Registration-only: no executable script is bound and execution is DISABLED in
+# the runbook-executor registry. Lanes are read-only evidence-gathering; the
+# per-lane import step is Tier-2 and stays human-gated behind the confirmation
+# phrase + PNR preflight.
+#
+# Sibling of: config/runbooks/rb-krn-cont-migration-001.yaml (same doctrine)
+# Orchestrated by lane: "Migration Orchestrator" (below).
+#
+# ACCURACY NOTE (fail-closed): every koreId below is PROPOSED / to-be-minted.
+# KoreID mint is a gated operation via the compulsory-KoreID gate; no koreId
+# here is asserted as live-issued. On mint, the real KoreID is written back.
+
+runbookId: RB-KRN-DOMAIN-MIGRATION-001
+title: Domain Migration Orchestration (CRM / NCD / Trading / KCM1 / Treasury / Compliance)
+version: "0.2.0"
+status: DRAFT
+risk: LOW
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KRN-DOMAIN-MIGRATION-001"
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
+executable: false                 # registration-only; no script bound
+disabledForExecution: true        # fail-closed until human ratification
+ratifiedBy: null                  # requires human PR — never an agent
+
+purpose: >-
+  Orchestrate the read-only migration inventory of nine domain lanes and
+  PREPARE — never execute — the per-lane import into KoreNet. Each lane carries
+  its own PROPOSED KoreID for identity binding under the compulsory-KoreID gate.
+  Strictly a governance/observability operation.
+
+safetyBoundary:
+  scope: GOVERNANCE_MIGRATION_ONLY
+  forbidden:
+    - ledger / general-ledger / nostro / treasury posting
+    - force / refresh / approve / reverse a payment or settlement
+    - customer-visible balance or settlement-visibility mutation
+    - minting a live KoreID without the gated compulsory-KoreID flow
+  guard: >-
+    The executor MUST refuse execution: no script is bound, execution is
+    disabled, and each lane's import step requires human PR ratification +
+    authoritative source records + exact confirmation phrase + passing PNR
+    preflight. Non-KoreID data is quarantined (koreid.policy.violation ->
+    korenet-compliance-errors), never imported. Fail-closed on any missing
+    evidence.
+
+# --- Migration lanes (each: read-only inventory now; import Tier-2 gated) ----
+# koreId values are PROPOSED handles minted via the compulsory-KoreID gate.
+lanes:
+  - lane: "Migration Orchestrator"
+    laneId: MIG-ORCH
+    koreId: koreid_migration_orchestrator        # PROPOSED — mint gated
+    role: orchestrate + delegate the eight domain lanes; proposal-building only
+    tier: tier0_read
+    importStep: n/a                              # orchestrator does not import
+    status: pending
+
+  - lane: "CRM Migration"
+    laneId: MIG-CRM
+    koreId: koreid_crm_migration                 # PROPOSED — mint gated
+    tier: tier0_read
+    importStep: { tier: tier2_human_gated, status: blocked }
+    status: pending
+
+  - lane: "NCD Migration"
+    laneId: MIG-NCD
+    koreId: koreid_ncd_migration                 # PROPOSED — mint gated
+    tier: tier0_read
+    importStep: { tier: tier2_human_gated, status: blocked }
+    status: pending
+
+  - lane: "Trading Migration"
+    laneId: MIG-TRADING
+    koreId: koreid_trading_migration             # PROPOSED — mint gated
+    tier: tier0_read
+    importStep: { tier: tier2_human_gated, status: blocked }
+    status: pending
+
+  - lane: "Trading.1 Migration"
+    laneId: MIG-TRADING-1
+    koreId: koreid_trading_1_migration           # PROPOSED — mint gated
+    tier: tier0_read
+    importStep: { tier: tier2_human_gated, status: blocked }
+    status: pending
+
+  - lane: "KCM1 Migration"
+    laneId: MIG-KCM1
+    koreId: koreid_kcm1_migration                # PROPOSED — mint gated
+    tier: tier0_read
+    importStep: { tier: tier2_human_gated, status: blocked }
+    status: pending
+
+  - lane: "KCM1.1 Migration"
+    laneId: MIG-KCM1-1
+    koreId: koreid_kcm1_1_migration              # PROPOSED — mint gated
+    tier: tier0_read
+    importStep: { tier: tier2_human_gated, status: blocked }
+    status: pending
+
+  - lane: "Treasury Migration"
+    laneId: MIG-TREASURY
+    koreId: koreid_treasury_migration            # PROPOSED — mint gated
+    tier: tier0_read
+    importStep: { tier: tier2_human_gated, status: blocked }
+    status: pending
+
+  - lane: "Compliance Migration"
+    laneId: MIG-COMPLIANCE
+    koreId: koreid_compliance_migration          # PROPOSED — mint gated
+    tier: tier0_read
+    importStep: { tier: tier2_human_gated, status: blocked }
+    status: pending
+
+# --- Phased execution (read-only until the Tier-2 import gate) --------------
+phases:
+  phase1:
+    name: Collect + inventory (read-only, per lane)
+    tier: tier0_read
+    status: pending
+  phase2:
+    name: Extract + map + build entity mappings (read-only, per lane)
+    tier: tier0_read
+    status: pending
+  phase3:
+    name: Validate dependencies (read-only, per lane)
+    tier: tier0_read
+    status: pending
+  phase4:
+    name: Import to KoreNet (Tier-2, human-gated, per lane)
+    tier: tier2_human_gated
+    status: blocked
+    requires:
+      - human_PR_ratification
+      - authoritative_source_records_per_lane
+      - koreId_minted_via_compulsory_koreid_gate
+      - exact_confirmation_phrase
+      - pnr_preflight_pass
+    irreversible: true
+
+observability:
+  correlationIdRequired: true
+  errorRouting:
+    infrastructure: korenet-infrastructure-errors
+    compliance: korenet-compliance-errors
+    vault_auth: korenet-vault-errors
+  visibility: [eventbus, dashboard, teams]
+
+successCriteria:
+  - no_governance_loss
+  - no_context_loss
+  - no_silent_failures
+  - no_audit_gaps
+  - no_unauthorized_execution
+  - no_fabricated_verification
+  - no_ungated_koreid_mint
