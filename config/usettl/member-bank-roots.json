@@ -1,0 +1,986 @@
+{
+ "generatedFrom": "usettl.json members (signed-manifest only)",
+ "members": [
+  {
+   "bankNodeId": "abn-amro",
+   "bic": "ABNANL2A",
+   "bankName": "Abn Amro",
+   "jurisdiction": "NL",
+   "membership": "FOUNDING",
+   "pairingId": "BAP-ABNANL2A-KORE-SWART-001",
+   "routes": [
+    "SWIFT",
+    "SEPA",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "absa",
+   "bic": "ABSAZAJJ",
+   "bankName": "Absa",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-ABSAZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "absa-uganda",
+   "bic": "BARCUGKX",
+   "bankName": "Absa Uganda",
+   "jurisdiction": "UG",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BARCUGKX-KORE-TREASURY-UG-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "adcb",
+   "bic": "ADCBAEAA",
+   "bankName": "Adcb",
+   "jurisdiction": "AE",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-ADCBAEAA-KORE-TREASURY-AE-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "african-bank",
+   "bic": "AFRCZAJJ",
+   "bankName": "African Bank",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-AFRCZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "bangladesh-bank",
+   "bic": "BBLBBDDH",
+   "bankName": "Bangladesh Bank",
+   "jurisdiction": "BD",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BBLBBDDH-KORE-SOV-BD-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "bank-of-america",
+   "bic": "BOFAUS3N",
+   "bankName": "Bank Of America",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BOFAUS3N-KORE-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "bank-of-ceylon-london",
+   "bic": "BCEYGB2L",
+   "bankName": "Bank Of Ceylon London",
+   "jurisdiction": "GB",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BCEYGB2L-KORE-LDN-USD-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "bank-of-uganda",
+   "bic": "UGBAUGKA",
+   "bankName": "Bank Of Uganda",
+   "jurisdiction": "UG",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-UGBAUGKA-KORE-CENTRAL-UG-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "barclays",
+   "bic": "BARCGB22",
+   "bankName": "Barclays",
+   "jurisdiction": "GB",
+   "membership": "FOUNDING",
+   "pairingId": "BAP-BUKBGB22-KORE-ESC-USD-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "bidvest",
+   "bic": "BIDBZAJJ",
+   "bankName": "Bidvest",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BIDBZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "bni",
+   "bic": "BNINIDJA",
+   "bankName": "Bni",
+   "jurisdiction": "ID",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BNINIDJA-KORE-ID-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "bny-mellon",
+   "bic": "IRVTUS3N",
+   "bankName": "Bny Mellon",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-IRVTUS3N-KORE-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "bochk",
+   "bic": "BKCHHKHH",
+   "bankName": "Bochk",
+   "jurisdiction": "HK",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BKCHHKHH-KORE-HK-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "boj",
+   "bic": "BOJPJPJT",
+   "bankName": "Boj",
+   "jurisdiction": "JP",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BOJPJPJT-KORE-CENTRAL-JP-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "capital-one",
+   "bic": "HIBKUS44",
+   "bankName": "Capital One",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-HIBKUS44-KORE-TREASURY-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "capitec",
+   "bic": "CABLZAJJ",
+   "bankName": "Capitec",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CABLZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "central-bank-eswatini",
+   "bic": "SWAZSZMB",
+   "bankName": "Central Bank Eswatini",
+   "jurisdiction": "SZ",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SWAZSZMB-KORE-CENTRAL-SZ-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "central-bank-oman",
+   "bic": "CBOMOMRU",
+   "bankName": "Central Bank Oman",
+   "jurisdiction": "OM",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CBOMOMRU-KORE-CENTRAL-OM-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "central-bank-uae",
+   "bic": "CBAUAEAA",
+   "bankName": "Central Bank Uae",
+   "jurisdiction": "AE",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CBAUAEAA-KORE-CENTRAL-AE-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "charles-schwab",
+   "bic": "CSCHUS6S",
+   "bankName": "Charles Schwab",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CSCHUS6S-KORE-TREASURY-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "citibank",
+   "bic": "CITIUS33",
+   "bankName": "Citibank",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CITIUS33-KORE-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "clearbank-europe",
+   "bic": "CLRBNL2A",
+   "bankName": "Clearbank Europe",
+   "jurisdiction": "NL",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CLRBNL2A-KORE-TREASURY-NL-001",
+   "routes": [
+    "SWIFT",
+    "SEPA",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "de-nederlandse-bank",
+   "bic": "FLORNL2A",
+   "bankName": "De Nederlandse Bank",
+   "jurisdiction": "NL",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-FLORNL2A-KORE-CENTRAL-NL-001",
+   "routes": [
+    "SWIFT",
+    "SEPA",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "deutsche-bank",
+   "bic": "DEUTDEDB",
+   "bankName": "Deutsche Bank",
+   "jurisdiction": "DE",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-DEUTDEDB-KORE-DE-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "deutsche-bank-deutdeff",
+   "bic": "DEUTDEFF",
+   "bankName": "Deutsche Bank Deutdeff",
+   "jurisdiction": "DE",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-DEUTDEFF-KORE-DE-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "deutsche-bundesbank",
+   "bic": "MARKDEFF",
+   "bankName": "Deutsche Bundesbank",
+   "jurisdiction": "DE",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-MARKDEFF-KORE-CENTRAL-DE-001",
+   "routes": [
+    "SWIFT",
+    "SEPA",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "dev-bank-maldives",
+   "bic": "DMADMVMV",
+   "bankName": "Dev Bank Maldives",
+   "jurisdiction": "MV",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-DMADMVMV-KORE-DEV-MV-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "discovery",
+   "bic": "DISCZAJJ",
+   "bankName": "Discovery",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-DISCZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "ecb",
+   "bic": "ECBFDEFF",
+   "bankName": "Ecb",
+   "jurisdiction": "EU",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-ECBFDEFF-KORE-CENTRAL-EU-001",
+   "routes": [
+    "SWIFT",
+    "SEPA",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "emirates-nbd",
+   "bic": "EBILAEAD",
+   "bankName": "Emirates Nbd",
+   "jurisdiction": "AE",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-EBILAEAD-KORE-TREASURY-AE-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "federal-reserve",
+   "bic": "FRNYUS33",
+   "bankName": "Federal Reserve",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-FRNYUS33-KORE-TREASURY-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "first-abu-dhabi",
+   "bic": "NBADOMAS",
+   "bankName": "First Abu Dhabi",
+   "jurisdiction": "AE",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-NBADOMAS-KORE-TREASURY-AE-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "fnb",
+   "bic": "FIRNZAJJ",
+   "bankName": "Fnb",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-FIRNZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "global-bank-commerce",
+   "bic": "GBCLAGAG",
+   "bankName": "Global Bank Commerce",
+   "jurisdiction": "AG",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-GBCLAGAG-KORE-AG-USD-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "goldman-sachs",
+   "bic": "GSLTUS33",
+   "bankName": "Goldman Sachs",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-GSLTUS33-KORE-TREASURY-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "grindrod",
+   "bic": "GRIDZAJJ",
+   "bankName": "Grindrod",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-GRIDZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "hamilton-reserve",
+   "bic": "HAMRKN22",
+   "bankName": "Hamilton Reserve",
+   "jurisdiction": "KN",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-HAMRKN22-KORE-KN-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "hsbc",
+   "bic": "MIDLGB22",
+   "bankName": "Hsbc",
+   "jurisdiction": "GB",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-MIDLGB22-KORE-GB-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "hsbc-uk",
+   "bic": "HBUKGB4B",
+   "bankName": "Hsbc Uk",
+   "jurisdiction": "GB",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-HBUKGB4B-KORE-GB-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "idbi",
+   "bic": "IBKLINBB",
+   "bankName": "Idbi",
+   "jurisdiction": "IN",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-IBKLINBB-KORE-IN-USD-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "ing",
+   "bic": "INGBNL2A",
+   "bankName": "Ing",
+   "jurisdiction": "NL",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-INGBNL2A-KORE-NL-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "investec",
+   "bic": "IVESZAJJ",
+   "bankName": "Investec",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-IVESZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "ithala",
+   "bic": "ITHLZAJJ",
+   "bankName": "Ithala",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-ITHLZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "jpmorgan",
+   "bic": "CHASUS33",
+   "bankName": "Jpmorgan",
+   "jurisdiction": "US",
+   "membership": "FOUNDING",
+   "pairingId": "BAP-CHASUS33-KORE-INTERMEDIARY-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "lgt",
+   "bic": "LGTBLI22",
+   "bankName": "Lgt",
+   "jurisdiction": "LI",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-LGTBLI22-KORE-LI-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "lloyds-uk",
+   "bic": "LOYDGB2L",
+   "bankName": "Lloyds Uk",
+   "jurisdiction": "GB",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-LOYDGB2L-KORE-GB-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "macquarie",
+   "bic": "MACQAU2S",
+   "bankName": "Macquarie",
+   "jurisdiction": "AU",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-MACQAU2S-KORE-AU-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "mercantile",
+   "bic": "LISAZAJJ",
+   "bankName": "Mercantile",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-LISAZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "metrobank",
+   "bic": "MBTCPHMM",
+   "bankName": "Metrobank",
+   "jurisdiction": "PH",
+   "membership": "FOUNDING",
+   "pairingId": "BAP-MBTCPHMM-KORE-SARB238B-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "modhumoti",
+   "bic": "MODHBDDH",
+   "bankName": "Modhumoti",
+   "jurisdiction": "BD",
+   "membership": "FOUNDING",
+   "pairingId": "BAP-MODHBDDH-KORE-FC-USD-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "morgan-stanley",
+   "bic": "MSBKUS5W",
+   "bankName": "Morgan Stanley",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-MSBKUS5W-KORE-TREASURY-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "nedbank",
+   "bic": "NEDSZAJJ",
+   "bankName": "Nedbank",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-NEDSZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "pnc",
+   "bic": "PNCCUS33",
+   "bankName": "Pnc",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-PNCCUS33-KORE-TREASURY-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "postbank",
+   "bic": "POSKZAJJ",
+   "bankName": "Postbank",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-POSKZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "rabobank",
+   "bic": "RABONL2U",
+   "bankName": "Rabobank",
+   "jurisdiction": "NL",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-RABONL2U-KORE-NL-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "rbc",
+   "bic": "ROYCCAT2",
+   "bankName": "Rbc",
+   "jurisdiction": "CA",
+   "membership": "FOUNDING",
+   "pairingId": "BAP-ROYCCAT2-KORE-VANDAL-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "revolut",
+   "bic": "REVONL22",
+   "bankName": "Revolut",
+   "jurisdiction": "NL",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-REVONL22-KORE-TREASURY-NL-001",
+   "routes": [
+    "SWIFT",
+    "SEPA",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "rmb",
+   "bic": "FIRNZAJJ",
+   "bankName": "Rmb",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-FIRNZAJJ-KORE-RMB-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "sarb",
+   "bic": "SARBZAJP",
+   "bankName": "Sarb",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SARBZAJP-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "sasfin",
+   "bic": "SASFZAJJ",
+   "bankName": "Sasfin",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SASFZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "smbc",
+   "bic": "SMBCJPJT",
+   "bankName": "Smbc",
+   "jurisdiction": "JP",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SMBCJPJT-KORE-TREASURY-JP-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "sohar-international",
+   "bic": "BSOTOMRU",
+   "bankName": "Sohar International",
+   "jurisdiction": "OM",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-BSOTOMRU-KORE-TREASURY-OM-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "stanbic-uganda",
+   "bic": "SBICUGKX",
+   "bankName": "Stanbic Uganda",
+   "jurisdiction": "UG",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SBICUGKX-KORE-TREASURY-UG-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "standard-bank-eswatini",
+   "bic": "SBICSZMX",
+   "bankName": "Standard Bank Eswatini",
+   "jurisdiction": "SZ",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SBICSZMX-KORE-TREASURY-SZ-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "standardbank",
+   "bic": "SBZAZAJJ",
+   "bankName": "Standardbank",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SBZAZAJJ-KORE-TREASURY-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "state-street",
+   "bic": "SBOSUS33",
+   "bankName": "State Street",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-SBOSUS33-KORE-TREASURY-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "td-bank",
+   "bic": "TDOMUS33",
+   "bankName": "Td Bank",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-TDOMUS33-KORE-TREASURY-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "truist",
+   "bic": "TRUSUS33",
+   "bankName": "Truist",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-TRUSUS33-KORE-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "tymebank",
+   "bic": "CBZAZAJJ",
+   "bankName": "Tymebank",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-CBZAZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "ubank",
+   "bic": "UBANZAJJ",
+   "bankName": "Ubank",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-UBANZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "us-bancorp",
+   "bic": "USBKUS44",
+   "bankName": "Us Bancorp",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-USBKUS44-KORE-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "wells-fargo",
+   "bic": "WFBIUS6S",
+   "bankName": "Wells Fargo",
+   "jurisdiction": "US",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-WFBIUS6S-KORE-US-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "zerobank",
+   "bic": "ZERMZAJJ",
+   "bankName": "Zerobank",
+   "jurisdiction": "ZA",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-ZERMZAJJ-KORE-ZA-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  },
+  {
+   "bankNodeId": "zurich-cantonal-bank",
+   "bic": "ZKBKCHZZ",
+   "bankName": "Zurich Cantonal Bank",
+   "jurisdiction": "CH",
+   "membership": "ADMITTED",
+   "pairingId": "BAP-ZKBKCHZZ-KORE-CH-001",
+   "routes": [
+    "SWIFT",
+    "RTGS"
+   ],
+   "evidence": "signed-manifest"
+  }
+ ]
+}

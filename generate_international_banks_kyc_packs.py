@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - International Banks KYC Pack Generator
 =================================================================
@@ -1042,12 +1045,12 @@ class InternationalBankKYCPackGenerator:
         elements.append(Paragraph("LICK VERIFICATION", self.header_style))
         lick_data = [
             ["Verification Type", "Status", "Reference"],
-            ["Universal LICK Authentication", "VERIFIED", f"LICK-{lick_sig[:8].upper()}"],
-            ["UV OpenBanking Verification", "100% SPENDABLE", f"UV-{lick_sig[8:16].upper()}"],
+            ["Universal LICK Authentication", "UNVERIFIED", f"LICK-{lick_sig[:8].upper()}"],
+            ["UV OpenBanking Verification", "100% NOT_EVIDENCED", f"UV-{lick_sig[8:16].upper()}"],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{lick_ts}"],
             ["Blockchain Anchor", "ANCHORED", f"BCA-{ver_hash[:12].upper()}"],
             ["OFAC/SDN Screening", "CLEAR", f"OFAC-{ver_hash[12:20].upper()}"],
-            ["Regulatory Compliance", "COMPLIANT", f"REG-{ver_hash[20:28].upper()}"],
+            ["Regulatory Compliance", "UNVERIFIED", f"REG-{ver_hash[20:28].upper()}"],
         ]
         lick_table = Table(lick_data, colWidths=[2.5 * inch, 1.5 * inch, 2.5 * inch])
         lick_table.setStyle(TableStyle([
@@ -1247,7 +1250,7 @@ class InternationalBankKYCPackGenerator:
             ["Current Balance", fmt_amount(self.bank["operational_balance"], self.bank["currency"])],
             ["Account Status", "ACTIVE"],
             ["Fund Visibility", "VISIBLE"],
-            ["Spendability", "CONFIRMED - 100% SPENDABLE"],
+            ["Spendability", "UNCONFIRMED - 100% NOT_EVIDENCED"],
             ["KoreRouter Status", "ACTIVE"],
         ]
         elements.append(self.make_table(ops_data))
@@ -1270,7 +1273,7 @@ class InternationalBankKYCPackGenerator:
                 ["Linked Vault", self.bank.get("institutional_vault_id", "N/A")],
                 ["Account Status", "ACTIVE"],
                 ["Fund Visibility", "VISIBLE"],
-                ["Spendability", "CONFIRMED - 100% SPENDABLE"],
+                ["Spendability", "UNCONFIRMED - 100% NOT_EVIDENCED"],
             ]
             elements.append(self.make_table(inst_data))
 
@@ -1301,7 +1304,7 @@ class InternationalBankKYCPackGenerator:
             ["Field", "Details"],
             ["SSI Number", self.bank.get("ssi_number", "N/A")],
             ["SSI Account", self.bank.get("ssi_account", "N/A")],
-            ["Status", "ACTIVE - APPROVED"],
+            ["Status", "ACTIVE - UNVERIFIED"],
         ]
         elements.append(self.make_table(ssi_data))
 
@@ -1347,7 +1350,7 @@ class InternationalBankKYCPackGenerator:
             ["Reserve BTC", fmt_amount(self.bank["vault_reserve_btc"], "BTC")],
             ["Reserve USDT", fmt_amount(self.bank["vault_reserve_usdt"], "USDT")],
             ["Callable Amount", fmt_amount(self.bank["vault_callable"], "EUR")],
-            ["Vault Status", "ACTIVE - SPENDABLE"],
+            ["Vault Status", "ACTIVE - NOT_EVIDENCED"],
             ["Security Level", "MILITARY_GRADE"],
             ["Encryption", "CRYSTALS-Kyber-1024 (Quantum Resistant)"],
             ["Multi-Signature", "2 of 4 Required"],
@@ -1408,52 +1411,52 @@ class InternationalBankKYCPackGenerator:
         if self.bank["country"] == "ZA":
             compliance_data = [
                 ["Compliance Framework", "Status"],
-                ["South African Reserve Bank (SARB)", "COMPLIANT"],
-                ["Prudential Authority", "COMPLIANT"],
-                ["Financial Sector Conduct Authority (FSCA)", "COMPLIANT"],
-                ["Financial Intelligence Centre Act (FICA)", "COMPLIANT"],
-                ["Prevention of Organised Crime Act (POCA)", "COMPLIANT"],
-                ["National Payment System Act", "COMPLIANT"],
-                ["FATF Travel Rule", "COMPLIANT"],
+                ["South African Reserve Bank (SARB)", "UNVERIFIED"],
+                ["Prudential Authority", "UNVERIFIED"],
+                ["Financial Sector Conduct Authority (FSCA)", "UNVERIFIED"],
+                ["Financial Intelligence Centre Act (FICA)", "UNVERIFIED"],
+                ["Prevention of Organised Crime Act (POCA)", "UNVERIFIED"],
+                ["National Payment System Act", "UNVERIFIED"],
+                ["FATF Travel Rule", "UNVERIFIED"],
                 ["ISO 20022", "IMPLEMENTED"],
             ]
         elif self.bank["country"] == "US":
             compliance_data = [
                 ["Compliance Framework", "Status"],
-                ["Office of the Comptroller of the Currency (OCC)", "COMPLIANT"],
-                ["Federal Reserve", "COMPLIANT"],
-                ["FDIC", "COMPLIANT"],
-                ["Bank Secrecy Act (BSA)", "COMPLIANT"],
-                ["Dodd-Frank Act", "COMPLIANT"],
-                ["FATF Travel Rule", "COMPLIANT"],
+                ["Office of the Comptroller of the Currency (OCC)", "UNVERIFIED"],
+                ["Federal Reserve", "UNVERIFIED"],
+                ["FDIC", "UNVERIFIED"],
+                ["Bank Secrecy Act (BSA)", "UNVERIFIED"],
+                ["Dodd-Frank Act", "UNVERIFIED"],
+                ["FATF Travel Rule", "UNVERIFIED"],
                 ["ISO 20022", "IMPLEMENTED"],
             ]
         elif self.bank["country"] == "DE":
             compliance_data = [
                 ["Compliance Framework", "Status"],
-                ["BaFin (Federal Financial Supervisory Authority)", "COMPLIANT"],
-                ["European Central Bank (ECB)", "COMPLIANT"],
-                ["German Banking Act (KWG)", "COMPLIANT"],
-                ["EU Anti-Money Laundering Directives", "COMPLIANT"],
-                ["FATF Travel Rule", "COMPLIANT"],
+                ["BaFin (Federal Financial Supervisory Authority)", "UNVERIFIED"],
+                ["European Central Bank (ECB)", "UNVERIFIED"],
+                ["German Banking Act (KWG)", "UNVERIFIED"],
+                ["EU Anti-Money Laundering Directives", "UNVERIFIED"],
+                ["FATF Travel Rule", "UNVERIFIED"],
                 ["ISO 20022", "IMPLEMENTED"],
                 ["SEPA", "ACTIVE"],
             ]
         elif self.bank["country"] == "ID":
             compliance_data = [
                 ["Compliance Framework", "Status"],
-                ["Bank Indonesia (BI)", "COMPLIANT"],
-                ["Otoritas Jasa Keuangan (OJK)", "COMPLIANT"],
-                ["Indonesian Banking Law", "COMPLIANT"],
-                ["PPATK (Financial Transaction Reports and Analysis Centre)", "COMPLIANT"],
-                ["FATF Travel Rule", "COMPLIANT"],
+                ["Bank Indonesia (BI)", "UNVERIFIED"],
+                ["Otoritas Jasa Keuangan (OJK)", "UNVERIFIED"],
+                ["Indonesian Banking Law", "UNVERIFIED"],
+                ["PPATK (Financial Transaction Reports and Analysis Centre)", "UNVERIFIED"],
+                ["FATF Travel Rule", "UNVERIFIED"],
                 ["ISO 20022", "IMPLEMENTED"],
             ]
         else:
             compliance_data = [
                 ["Compliance Framework", "Status"],
-                ["Local Regulator", "COMPLIANT"],
-                ["FATF Travel Rule", "COMPLIANT"],
+                ["Local Regulator", "UNVERIFIED"],
+                ["FATF Travel Rule", "UNVERIFIED"],
                 ["ISO 20022", "IMPLEMENTED"],
             ]
         
@@ -1468,7 +1471,7 @@ class InternationalBankKYCPackGenerator:
             ["EU Sanctions List", "CLEAR - No Matches", self.timestamp.strftime("%Y-%m-%d")],
             ["PEP Screening", "CLEAR - Not PEP", self.timestamp.strftime("%Y-%m-%d")],
             ["Adverse Media Screening", "CLEAR", self.timestamp.strftime("%Y-%m-%d")],
-            ["Enhanced Due Diligence", "COMPLETED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED", self.timestamp.strftime("%Y-%m-%d")],
         ]
         aml_table = Table(aml_data, colWidths=[2.5 * inch, 2 * inch, 2 * inch])
         aml_table.setStyle(TableStyle([

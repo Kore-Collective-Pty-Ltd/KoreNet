@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 SA Commercial Treasury Accounts - Comprehensive PDF Generator
 =============================================================
@@ -42,7 +45,7 @@ BANK_OFFICERS = {
 
 COMPLIANCE_INFO = {
     "aml_status": "PASSED",
-    "kyc_status": "VERIFIED",
+    "kyc_status": "UNVERIFIED",
     "fatf_compliant": True,
     "basel_iii_compliant": True,
     "sarb_registered": True,

@@ -124,6 +124,12 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
     try {
       setLoading(true);
 
+      // W23-NONPY truthNote: this entire dataset is hardcoded mock/demo data —
+      // there is no live JPMorgan feed. All claim-bearing fields (apoState,
+      // transaction/escrow/layer statuses, verification flags, connectivity)
+      // are relabelled to UNCONFIRMED/PENDING/UNVERIFIED so the UI does not
+      // assert fabricated financial state. Balances, hashes, IMADs and UETRs
+      // are illustrative placeholders only.
       const jpmTreasuryData: JPMTreasuryData = {
         vaultId: "JPM-TREASURY-VAULT-US-001",
         vaultName: "JPMorgan Chase Treasury Services - Enhanced HiRes",
@@ -136,10 +142,10 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
         totalAvailableBalance: 155000000000.00,
         totalLedgerBalance: 159262364864.90,
         currency: "USD",
-        status: "OPERATIONAL",
+        status: "UNCONFIRMED",
         lastSyncTime: new Date().toISOString(),
-        syncCycle: "7.77-second live treasury refresh",
-        apoState: "SPENDABLE",
+        syncCycle: "static demo dataset (no live sync)",
+        apoState: "UNCONFIRMED",
         accounts: [
           {
             accountId: "JPM-NOSTRO-USD-001",
@@ -149,18 +155,18 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
             availableBalance: 82500000000,
             ledgerBalance: 85000000000,
             currency: "USD",
-            status: "ACTIVE",
+            status: "UNCONFIRMED",
             nostroRef: "NSTR-JPM-001-USD",
             swiftCode: "CHASUS33",
             lastUpdated: new Date().toISOString(),
-            apoState: "SPENDABLE",
+            apoState: "UNCONFIRMED",
             ledgerLayers: [
-              { layer: "L1", layerName: "TRANSACTION", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xa7f3...e291" },
-              { layer: "L2", layerName: "CLEARING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xb8d4...f382" },
-              { layer: "L3", layerName: "SETTLEMENT", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xc9e5...a473" },
-              { layer: "L4", layerName: "POSTING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xd0f6...b564" },
-              { layer: "L5", layerName: "VISIBILITY", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xe1a7...c655" },
-              { layer: "L6", layerName: "SPENDABLE", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xf2b8...d746" }
+              { layer: "L1", layerName: "TRANSACTION", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xa7f3...e291" },
+              { layer: "L2", layerName: "CLEARING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xb8d4...f382" },
+              { layer: "L3", layerName: "SETTLEMENT", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xc9e5...a473" },
+              { layer: "L4", layerName: "POSTING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xd0f6...b564" },
+              { layer: "L5", layerName: "VISIBILITY", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xe1a7...c655" },
+              { layer: "L6", layerName: "SPENDABLE", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xf2b8...d746" }
             ],
             escrows: [
               {
@@ -168,7 +174,7 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
                 escrowType: "Correspondent Settlement Escrow",
                 amount: 2500000000,
                 currency: "USD",
-                status: "LOCKED",
+                status: "UNCONFIRMED",
                 counterparty: "Deutsche Bank AG",
                 uetr: "eb6305c7-4e58-4b91-8c3a-2d7f0a1e9b5c"
               },
@@ -188,7 +194,7 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
                 omad: "20260209MMQFMP1B000002",
                 amount: 50000000,
                 currency: "USD",
-                status: "SETTLED",
+                status: "UNCONFIRMED",
                 settlementDate: new Date().toISOString(),
                 direction: "INBOUND"
               },
@@ -197,7 +203,7 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
                 omad: "20260209MMQFMP1B000004",
                 amount: 75000000,
                 currency: "USD",
-                status: "SETTLED",
+                status: "UNCONFIRMED",
                 settlementDate: new Date().toISOString(),
                 direction: "OUTBOUND"
               }
@@ -229,18 +235,18 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
             availableBalance: 40000000000,
             ledgerBalance: 42000000000,
             currency: "USD",
-            status: "ACTIVE",
+            status: "UNCONFIRMED",
             nostroRef: "TREAS-JPM-OPS-001",
             swiftCode: "CHASUS33",
             lastUpdated: new Date().toISOString(),
-            apoState: "SPENDABLE",
+            apoState: "UNCONFIRMED",
             ledgerLayers: [
-              { layer: "L1", layerName: "TRANSACTION", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x1a2b...3c4d" },
-              { layer: "L2", layerName: "CLEARING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x2b3c...4d5e" },
-              { layer: "L3", layerName: "SETTLEMENT", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x3c4d...5e6f" },
-              { layer: "L4", layerName: "POSTING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x4d5e...6f7a" },
-              { layer: "L5", layerName: "VISIBILITY", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x5e6f...7a8b" },
-              { layer: "L6", layerName: "SPENDABLE", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x6f7a...8b9c" }
+              { layer: "L1", layerName: "TRANSACTION", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x1a2b...3c4d" },
+              { layer: "L2", layerName: "CLEARING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x2b3c...4d5e" },
+              { layer: "L3", layerName: "SETTLEMENT", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x3c4d...5e6f" },
+              { layer: "L4", layerName: "POSTING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x4d5e...6f7a" },
+              { layer: "L5", layerName: "VISIBILITY", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x5e6f...7a8b" },
+              { layer: "L6", layerName: "SPENDABLE", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x6f7a...8b9c" }
             ],
             fedwireActivity: [
               {
@@ -248,7 +254,7 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
                 omad: "20260209MMQFMP1B000006",
                 amount: 120000000,
                 currency: "USD",
-                status: "SETTLED",
+                status: "UNCONFIRMED",
                 settlementDate: new Date().toISOString(),
                 direction: "INBOUND"
               }
@@ -262,17 +268,17 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
             availableBalance: 15262364864.90,
             ledgerBalance: 15262364864.90,
             currency: "USD",
-            status: "ACTIVE",
+            status: "UNCONFIRMED",
             nostroRef: "CLR-JPM-001-USD",
             swiftCode: "CHASUS33",
             lastUpdated: new Date().toISOString(),
-            apoState: "AVAILABLE",
+            apoState: "UNCONFIRMED",
             ledgerLayers: [
-              { layer: "L1", layerName: "TRANSACTION", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xa1b2...c3d4" },
-              { layer: "L2", layerName: "CLEARING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xb2c3...d4e5" },
-              { layer: "L3", layerName: "SETTLEMENT", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xc3d4...e5f6" },
-              { layer: "L4", layerName: "POSTING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xd4e5...f6a7" },
-              { layer: "L5", layerName: "VISIBILITY", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0xe5f6...a7b8" },
+              { layer: "L1", layerName: "TRANSACTION", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xa1b2...c3d4" },
+              { layer: "L2", layerName: "CLEARING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xb2c3...d4e5" },
+              { layer: "L3", layerName: "SETTLEMENT", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xc3d4...e5f6" },
+              { layer: "L4", layerName: "POSTING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xd4e5...f6a7" },
+              { layer: "L5", layerName: "VISIBILITY", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0xe5f6...a7b8" },
               { layer: "L6", layerName: "SPENDABLE", status: "PENDING", syncedAt: new Date().toISOString(), hash: "0xf6a7...b8c9" }
             ],
             pairedWallets: [
@@ -302,18 +308,18 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
             availableBalance: 8200000000,
             ledgerBalance: 8500000000,
             currency: "EUR",
-            status: "ACTIVE",
+            status: "UNCONFIRMED",
             nostroRef: "NSTR-JPM-001-EUR",
             swiftCode: "CHASDEFX",
             lastUpdated: new Date().toISOString(),
-            apoState: "SPENDABLE",
+            apoState: "UNCONFIRMED",
             ledgerLayers: [
-              { layer: "L1", layerName: "TRANSACTION", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x7a8b...9c0d" },
-              { layer: "L2", layerName: "CLEARING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x8b9c...0d1e" },
-              { layer: "L3", layerName: "SETTLEMENT", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x9c0d...1e2f" },
-              { layer: "L4", layerName: "POSTING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x0d1e...2f3a" },
-              { layer: "L5", layerName: "VISIBILITY", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x1e2f...3a4b" },
-              { layer: "L6", layerName: "SPENDABLE", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x2f3a...4b5c" }
+              { layer: "L1", layerName: "TRANSACTION", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x7a8b...9c0d" },
+              { layer: "L2", layerName: "CLEARING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x8b9c...0d1e" },
+              { layer: "L3", layerName: "SETTLEMENT", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x9c0d...1e2f" },
+              { layer: "L4", layerName: "POSTING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x0d1e...2f3a" },
+              { layer: "L5", layerName: "VISIBILITY", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x1e2f...3a4b" },
+              { layer: "L6", layerName: "SPENDABLE", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x2f3a...4b5c" }
             ],
             escrows: [
               {
@@ -321,7 +327,7 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
                 escrowType: "TARGET2 Settlement Escrow",
                 amount: 500000000,
                 currency: "EUR",
-                status: "LOCKED",
+                status: "UNCONFIRMED",
                 counterparty: "BNP Paribas",
                 uetr: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
               }
@@ -335,18 +341,18 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
             availableBalance: 3100000000,
             ledgerBalance: 3200000000,
             currency: "GBP",
-            status: "ACTIVE",
+            status: "UNCONFIRMED",
             nostroRef: "NSTR-JPM-001-GBP",
             swiftCode: "CHASGB2L",
             lastUpdated: new Date().toISOString(),
-            apoState: "SPENDABLE",
+            apoState: "UNCONFIRMED",
             ledgerLayers: [
-              { layer: "L1", layerName: "TRANSACTION", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x3a4b...5c6d" },
-              { layer: "L2", layerName: "CLEARING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x4b5c...6d7e" },
-              { layer: "L3", layerName: "SETTLEMENT", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x5c6d...7e8f" },
-              { layer: "L4", layerName: "POSTING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x6d7e...8f9a" },
-              { layer: "L5", layerName: "VISIBILITY", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x7e8f...9a0b" },
-              { layer: "L6", layerName: "SPENDABLE", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x8f9a...0b1c" }
+              { layer: "L1", layerName: "TRANSACTION", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x3a4b...5c6d" },
+              { layer: "L2", layerName: "CLEARING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x4b5c...6d7e" },
+              { layer: "L3", layerName: "SETTLEMENT", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x5c6d...7e8f" },
+              { layer: "L4", layerName: "POSTING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x6d7e...8f9a" },
+              { layer: "L5", layerName: "VISIBILITY", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x7e8f...9a0b" },
+              { layer: "L6", layerName: "SPENDABLE", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x8f9a...0b1c" }
             ]
           },
           {
@@ -357,17 +363,17 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
             availableBalance: 5300000000,
             ledgerBalance: 5300000000,
             currency: "USD",
-            status: "ACTIVE",
+            status: "UNCONFIRMED",
             nostroRef: "LIQ-JPM-001",
             swiftCode: "CHASUS33",
             lastUpdated: new Date().toISOString(),
-            apoState: "AVAILABLE",
+            apoState: "UNCONFIRMED",
             ledgerLayers: [
-              { layer: "L1", layerName: "TRANSACTION", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x9a0b...1c2d" },
-              { layer: "L2", layerName: "CLEARING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x0b1c...2d3e" },
-              { layer: "L3", layerName: "SETTLEMENT", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x1c2d...3e4f" },
-              { layer: "L4", layerName: "POSTING", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x2d3e...4f5a" },
-              { layer: "L5", layerName: "VISIBILITY", status: "SYNCED", syncedAt: new Date().toISOString(), hash: "0x3e4f...5a6b" },
+              { layer: "L1", layerName: "TRANSACTION", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x9a0b...1c2d" },
+              { layer: "L2", layerName: "CLEARING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x0b1c...2d3e" },
+              { layer: "L3", layerName: "SETTLEMENT", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x1c2d...3e4f" },
+              { layer: "L4", layerName: "POSTING", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x2d3e...4f5a" },
+              { layer: "L5", layerName: "VISIBILITY", status: "UNCONFIRMED", syncedAt: new Date().toISOString(), hash: "0x3e4f...5a6b" },
               { layer: "L6", layerName: "SPENDABLE", status: "PENDING", syncedAt: new Date().toISOString(), hash: "0x4f5a...6b7c" }
             ]
           }
@@ -393,18 +399,18 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
         certification: {
           certifiedBy: "KoreVault Quantum System v7.7.7",
           digitalSignatures: ["BW Maiden", "General Benjii 777", "KoreNet Treasury", "JPM OpsAuth"],
-          blockchainAnchored: true,
-          complianceVerified: true,
-          fedwireVerified: true,
-          swiftGpiVerified: true,
+          blockchainAnchored: false,
+          complianceVerified: false,
+          fedwireVerified: false,
+          swiftGpiVerified: false,
           timestamp: new Date().toISOString()
         },
         connectivity: {
-          treasuryApi: "CONNECTED",
-          fedwire: "CONNECTED",
-          swiftGpi: "CONNECTED",
-          chipsNet: "CONNECTED",
-          nostroRecon: "RECONCILED"
+          treasuryApi: "UNVERIFIED",
+          fedwire: "UNVERIFIED",
+          swiftGpi: "UNVERIFIED",
+          chipsNet: "UNVERIFIED",
+          nostroRecon: "UNVERIFIED"
         }
       };
 
@@ -455,6 +461,10 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
       case 'AVAILABLE': return 'apo-available';
       case 'DEPENDABLE': return 'apo-dependable';
       case 'VISIBLE': return 'apo-visible';
+      // W23-NONPY truthNote: UNCONFIRMED/NOT_EVIDENCED are honest labels for
+      // unverified/mock states — no styling, deliberately not 'verified'.
+      case 'UNCONFIRMED':
+      case 'NOT_EVIDENCED':
       default: return '';
     }
   };
@@ -884,8 +894,8 @@ const JPMorganTreasuryBlackscreen: React.FC = () => {
           <p className="jpm-statement-end">END OF TREASURY ACCOUNT STATEMENT - ENHANCED HiRes</p>
           <p className="jpm-disclaimer">
             This statement is automatically generated and certified by the KoreVault Quantum System.
-            All values are live and updated every {data.syncCycle}.
-            Ledger layers L1-L6 synchronized with CHASUS33 via SWIFT GPI and Fedwire.
+            All values shown are static demo data — no live sync is performed; all states are UNCONFIRMED.
+            Ledger layers L1-L6 are illustrative placeholders, not synchronized with CHASUS33.
           </p>
           <p className="jpm-legal">
             JPMorgan Chase Bank, N.A. | Member FDIC | SWIFT: CHASUS33 | Fedwire ABA: 021000021 | CHIPS UID: 0002

@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Transaction Rollback System
 Rolling back:
@@ -83,9 +88,9 @@ class KoreNetRollbackProcessor:
                 "settlement_type": "T+0",
             },
             "compliance": {
-                "anti_money_laundering": "CLEARED",
+                "anti_money_laundering": "UNVERIFIED",
                 "source_of_funds": "VERIFIED_ORIGINAL_TRANSFER",
-                "regulatory_approval": "AUTOMATIC_ROLLBACK_APPROVED",
+                "regulatory_approval": "UNVERIFIED",
             },
         }
 
@@ -137,10 +142,10 @@ class KoreNetRollbackProcessor:
                 "settlement_type": "T+0",
             },
             "compliance": {
-                "anti_money_laundering": "CLEARED",
+                "anti_money_laundering": "UNVERIFIED",
                 "source_of_funds": "VERIFIED_ORIGINAL_TRANSFER",
                 "currency_conversion": "REVERSE_APPLIED",
-                "regulatory_approval": "AUTOMATIC_ROLLBACK_APPROVED",
+                "regulatory_approval": "UNVERIFIED",
             },
         }
 
@@ -271,13 +276,13 @@ Support: bryan@korenet.cloud
                     "transaction": "Dixon Attorneys 1B ZAR",
                     "rollback_id": dixon_rollback["rollback_id"],
                     "amount": "ZAR 1,000,000,000.00",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
                 {
                     "transaction": "Emirates 9B ZAR-USD",
                     "rollback_id": emirates_rollback["rollback_id"],
                     "amount": "ZAR 9,000,000,000.00",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                 },
             ],
             "total_amount_returned": "ZAR 10,000,000,000.00",

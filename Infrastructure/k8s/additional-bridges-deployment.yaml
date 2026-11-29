@@ -5,13 +5,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-algorand
   namespace: korenet-validators
   labels:
     app: bridge-korechain-algorand
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-algorand
@@ -88,13 +91,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-arbitrumnova
   namespace: korenet-validators
   labels:
     app: bridge-korechain-arbitrumnova
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-arbitrumnova
@@ -171,13 +177,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-arbitrumone
   namespace: korenet-validators
   labels:
     app: bridge-korechain-arbitrumone
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-arbitrumone
@@ -254,13 +263,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-ark
   namespace: korenet-validators
   labels:
     app: bridge-korechain-ark
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-ark
@@ -337,13 +349,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-aurora
   namespace: korenet-validators
   labels:
     app: bridge-korechain-aurora
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-aurora
@@ -420,13 +435,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-aztec
   namespace: korenet-validators
   labels:
     app: bridge-korechain-aztec
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-aztec
@@ -503,13 +521,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-basebtc
   namespace: korenet-validators
   labels:
     app: bridge-korechain-basebtc
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-basebtc
@@ -586,13 +607,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-baseevm
   namespace: korenet-validators
   labels:
     app: bridge-korechain-baseevm
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-baseevm
@@ -669,13 +693,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-basenonevm
   namespace: korenet-validators
   labels:
     app: bridge-korechain-basenonevm
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-basenonevm
@@ -752,13 +779,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-base
   namespace: korenet-validators
   labels:
     app: bridge-korechain-base
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-base
@@ -835,13 +865,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcatom
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcatom
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcatom
@@ -918,13 +951,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcblue
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcblue
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcblue
@@ -1001,13 +1037,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btccash
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btccash
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btccash
@@ -1084,13 +1123,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btccore
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btccore
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btccore
@@ -1167,13 +1209,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcdark
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcdark
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcdark
@@ -1250,13 +1295,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcdiamond
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcdiamond
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcdiamond
@@ -1333,13 +1381,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcfast
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcfast
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcfast
@@ -1416,13 +1467,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcgold
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcgold
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcgold
@@ -1499,13 +1553,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcgreen
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcgreen
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcgreen
@@ -1582,13 +1639,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btchd
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btchd
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btchd
@@ -1665,13 +1725,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcinterest
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcinterest
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcinterest
@@ -1748,13 +1811,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btclightning
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btclightning
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btclightning
@@ -1831,13 +1897,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcplus
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcplus
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcplus
@@ -1914,13 +1983,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcprivate
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcprivate
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcprivate
@@ -1997,13 +2069,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcred
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcred
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcred
@@ -2080,13 +2155,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcrhodium
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcrhodium
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcrhodium
@@ -2163,13 +2241,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcsv
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcsv
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcsv
@@ -2246,13 +2327,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcsegwit
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcsegwit
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcsegwit
@@ -2329,13 +2413,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcwhite
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcwhite
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcwhite
@@ -2412,13 +2499,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcx
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcx
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcx
@@ -2495,13 +2585,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-btcz
   namespace: korenet-validators
   labels:
     app: bridge-korechain-btcz
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-btcz
@@ -2578,13 +2671,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-blast
   namespace: korenet-validators
   labels:
     app: bridge-korechain-blast
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-blast
@@ -2661,13 +2757,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-boba
   namespace: korenet-validators
   labels:
     app: bridge-korechain-boba
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-boba
@@ -2744,13 +2843,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-cartesi
   namespace: korenet-validators
   labels:
     app: bridge-korechain-cartesi
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-cartesi
@@ -2827,13 +2929,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-celo
   namespace: korenet-validators
   labels:
     app: bridge-korechain-celo
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-celo
@@ -2910,13 +3015,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-cronos
   namespace: korenet-validators
   labels:
     app: bridge-korechain-cronos
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-cronos
@@ -2993,13 +3101,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-dash
   namespace: korenet-validators
   labels:
     app: bridge-korechain-dash
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-dash
@@ -3076,13 +3187,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-dogecoin
   namespace: korenet-validators
   labels:
     app: bridge-korechain-dogecoin
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-dogecoin
@@ -3159,13 +3273,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-dydx
   namespace: korenet-validators
   labels:
     app: bridge-korechain-dydx
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-dydx
@@ -3242,13 +3359,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-elrond
   namespace: korenet-validators
   labels:
     app: bridge-korechain-elrond
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-elrond
@@ -3325,13 +3445,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-evmos
   namespace: korenet-validators
   labels:
     app: bridge-korechain-evmos
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-evmos
@@ -3408,13 +3531,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-fantom
   namespace: korenet-validators
   labels:
     app: bridge-korechain-fantom
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-fantom
@@ -3491,13 +3617,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-filecoin
   namespace: korenet-validators
   labels:
     app: bridge-korechain-filecoin
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-filecoin
@@ -3574,13 +3703,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-flow
   namespace: korenet-validators
   labels:
     app: bridge-korechain-flow
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-flow
@@ -3657,13 +3789,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-frax
   namespace: korenet-validators
   labels:
     app: bridge-korechain-frax
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-frax
@@ -3740,13 +3875,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-fuel
   namespace: korenet-validators
   labels:
     app: bridge-korechain-fuel
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-fuel
@@ -3823,13 +3961,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-fuse
   namespace: korenet-validators
   labels:
     app: bridge-korechain-fuse
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-fuse
@@ -3906,13 +4047,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-gnosis
   namespace: korenet-validators
   labels:
     app: bridge-korechain-gnosis
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-gnosis
@@ -3989,13 +4133,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-harmony
   namespace: korenet-validators
   labels:
     app: bridge-korechain-harmony
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-harmony
@@ -4072,13 +4219,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-hedera
   namespace: korenet-validators
   labels:
     app: bridge-korechain-hedera
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-hedera
@@ -4155,13 +4305,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-icon
   namespace: korenet-validators
   labels:
     app: bridge-korechain-icon
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-icon
@@ -4238,13 +4391,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-immutablex
   namespace: korenet-validators
   labels:
     app: bridge-korechain-immutablex
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-immutablex
@@ -4321,13 +4477,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-injective
   namespace: korenet-validators
   labels:
     app: bridge-korechain-injective
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-injective
@@ -4404,13 +4563,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-internetcomputer
   namespace: korenet-validators
   labels:
     app: bridge-korechain-internetcomputer
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-internetcomputer
@@ -4487,13 +4649,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-iota
   namespace: korenet-validators
   labels:
     app: bridge-korechain-iota
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-iota
@@ -4570,13 +4735,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-kadena
   namespace: korenet-validators
   labels:
     app: bridge-korechain-kadena
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-kadena
@@ -4653,13 +4821,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-kava
   namespace: korenet-validators
   labels:
     app: bridge-korechain-kava
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-kava
@@ -4736,13 +4907,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-klaytn
   namespace: korenet-validators
   labels:
     app: bridge-korechain-klaytn
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-klaytn
@@ -4819,13 +4993,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-kusama
   namespace: korenet-validators
   labels:
     app: bridge-korechain-kusama
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-kusama
@@ -4902,13 +5079,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-linea
   namespace: korenet-validators
   labels:
     app: bridge-korechain-linea
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-linea
@@ -4985,13 +5165,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-liskl2
   namespace: korenet-validators
   labels:
     app: bridge-korechain-liskl2
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-liskl2
@@ -5068,13 +5251,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-lisk
   namespace: korenet-validators
   labels:
     app: bridge-korechain-lisk
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-lisk
@@ -5151,13 +5337,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-litecoin
   namespace: korenet-validators
   labels:
     app: bridge-korechain-litecoin
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-litecoin
@@ -5234,13 +5423,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-loopring
   namespace: korenet-validators
   labels:
     app: bridge-korechain-loopring
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-loopring
@@ -5317,13 +5509,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-mantle
   namespace: korenet-validators
   labels:
     app: bridge-korechain-mantle
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-mantle
@@ -5400,13 +5595,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-maticplasma
   namespace: korenet-validators
   labels:
     app: bridge-korechain-maticplasma
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-maticplasma
@@ -5483,13 +5681,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-metis
   namespace: korenet-validators
   labels:
     app: bridge-korechain-metis
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-metis
@@ -5566,13 +5767,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-mina
   namespace: korenet-validators
   labels:
     app: bridge-korechain-mina
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-mina
@@ -5649,13 +5853,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-mode
   namespace: korenet-validators
   labels:
     app: bridge-korechain-mode
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-mode
@@ -5732,13 +5939,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-monero
   namespace: korenet-validators
   labels:
     app: bridge-korechain-monero
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-monero
@@ -5815,13 +6025,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-moonbeam
   namespace: korenet-validators
   labels:
     app: bridge-korechain-moonbeam
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-moonbeam
@@ -5898,13 +6111,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-moonriver
   namespace: korenet-validators
   labels:
     app: bridge-korechain-moonriver
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-moonriver
@@ -5981,13 +6197,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-nano
   namespace: korenet-validators
   labels:
     app: bridge-korechain-nano
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-nano
@@ -6064,13 +6283,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-neo
   namespace: korenet-validators
   labels:
     app: bridge-korechain-neo
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-neo
@@ -6147,13 +6369,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-oasis
   namespace: korenet-validators
   labels:
     app: bridge-korechain-oasis
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-oasis
@@ -6230,13 +6455,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-omgnetwork
   namespace: korenet-validators
   labels:
     app: bridge-korechain-omgnetwork
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-omgnetwork
@@ -6313,13 +6541,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-ontology
   namespace: korenet-validators
   labels:
     app: bridge-korechain-ontology
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-ontology
@@ -6396,13 +6627,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-optimismmainnet
   namespace: korenet-validators
   labels:
     app: bridge-korechain-optimismmainnet
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-optimismmainnet
@@ -6479,13 +6713,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-optimism
   namespace: korenet-validators
   labels:
     app: bridge-korechain-optimism
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-optimism
@@ -6562,13 +6799,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-osmosis
   namespace: korenet-validators
   labels:
     app: bridge-korechain-osmosis
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-osmosis
@@ -6645,13 +6885,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-polygonhermez
   namespace: korenet-validators
   labels:
     app: bridge-korechain-polygonhermez
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-polygonhermez
@@ -6728,13 +6971,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-polygonpos
   namespace: korenet-validators
   labels:
     app: bridge-korechain-polygonpos
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-polygonpos
@@ -6811,13 +7057,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-polygonzkevm
   namespace: korenet-validators
   labels:
     app: bridge-korechain-polygonzkevm
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-polygonzkevm
@@ -6894,13 +7143,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-qtum
   namespace: korenet-validators
   labels:
     app: bridge-korechain-qtum
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-qtum
@@ -6977,13 +7229,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-ripple
   namespace: korenet-validators
   labels:
     app: bridge-korechain-ripple
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-ripple
@@ -7060,13 +7315,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-ronin
   namespace: korenet-validators
   labels:
     app: bridge-korechain-ronin
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-ronin
@@ -7143,13 +7401,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-scroll
   namespace: korenet-validators
   labels:
     app: bridge-korechain-scroll
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-scroll
@@ -7226,13 +7487,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-secret
   namespace: korenet-validators
   labels:
     app: bridge-korechain-secret
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-secret
@@ -7309,13 +7573,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-skale
   namespace: korenet-validators
   labels:
     app: bridge-korechain-skale
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-skale
@@ -7392,13 +7659,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-starknet
   namespace: korenet-validators
   labels:
     app: bridge-korechain-starknet
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-starknet
@@ -7475,13 +7745,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-stellar
   namespace: korenet-validators
   labels:
     app: bridge-korechain-stellar
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-stellar
@@ -7558,13 +7831,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-stratis
   namespace: korenet-validators
   labels:
     app: bridge-korechain-stratis
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-stratis
@@ -7641,13 +7917,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-sui
   namespace: korenet-validators
   labels:
     app: bridge-korechain-sui
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-sui
@@ -7724,13 +8003,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-taiko
   namespace: korenet-validators
   labels:
     app: bridge-korechain-taiko
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-taiko
@@ -7807,13 +8089,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-terra
   namespace: korenet-validators
   labels:
     app: bridge-korechain-terra
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-terra
@@ -7890,13 +8175,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-tezos
   namespace: korenet-validators
   labels:
     app: bridge-korechain-tezos
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-tezos
@@ -7973,13 +8261,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-theta
   namespace: korenet-validators
   labels:
     app: bridge-korechain-theta
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-theta
@@ -8056,13 +8347,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-thorchain
   namespace: korenet-validators
   labels:
     app: bridge-korechain-thorchain
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-thorchain
@@ -8139,13 +8433,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-vechain
   namespace: korenet-validators
   labels:
     app: bridge-korechain-vechain
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-vechain
@@ -8222,13 +8519,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-waves
   namespace: korenet-validators
   labels:
     app: bridge-korechain-waves
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-waves
@@ -8305,13 +8605,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-xdai
   namespace: korenet-validators
   labels:
     app: bridge-korechain-xdai
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-xdai
@@ -8388,13 +8691,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-zcash
   namespace: korenet-validators
   labels:
     app: bridge-korechain-zcash
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-zcash
@@ -8471,13 +8777,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-zilliqa
   namespace: korenet-validators
   labels:
     app: bridge-korechain-zilliqa
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-zilliqa
@@ -8554,13 +8863,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bridge-korechain-zksyncera
   namespace: korenet-validators
   labels:
     app: bridge-korechain-zksyncera
     bridge-type: cross-chain
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: bridge-korechain-zksyncera
@@ -8633,3 +8945,1356 @@ spec:
     port: 50051
     targetPort: 50051
   type: ClusterIP
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-algorand-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-algorand
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-arbitrumnova-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-arbitrumnova
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-arbitrumone-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-arbitrumone
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-ark-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-ark
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-aurora-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-aurora
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-aztec-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-aztec
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-basebtc-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-basebtc
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-baseevm-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-baseevm
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-basenonevm-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-basenonevm
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-base-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-base
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcatom-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcatom
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcblue-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcblue
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btccash-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btccash
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btccore-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btccore
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcdark-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcdark
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcdiamond-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcdiamond
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcfast-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcfast
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcgold-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcgold
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcgreen-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcgreen
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btchd-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btchd
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcinterest-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcinterest
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btclightning-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btclightning
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcplus-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcplus
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcprivate-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcprivate
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcred-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcred
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcrhodium-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcrhodium
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcsv-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcsv
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcsegwit-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcsegwit
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcwhite-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcwhite
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcx-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcx
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-btcz-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-btcz
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-blast-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-blast
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-boba-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-boba
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-cartesi-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-cartesi
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-celo-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-celo
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-cronos-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-cronos
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-dash-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-dash
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-dogecoin-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-dogecoin
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-dydx-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-dydx
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-elrond-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-elrond
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-evmos-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-evmos
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-fantom-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-fantom
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-filecoin-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-filecoin
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-flow-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-flow
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-frax-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-frax
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-fuel-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-fuel
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-fuse-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-fuse
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-gnosis-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-gnosis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-harmony-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-harmony
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-hedera-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-hedera
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-icon-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-icon
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-immutablex-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-immutablex
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-injective-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-injective
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-internetcomputer-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-internetcomputer
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-iota-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-iota
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-kadena-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-kadena
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-kava-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-kava
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-klaytn-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-klaytn
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-kusama-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-kusama
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-linea-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-linea
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-liskl2-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-liskl2
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-lisk-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-lisk
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-litecoin-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-litecoin
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-loopring-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-loopring
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-mantle-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-mantle
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-maticplasma-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-maticplasma
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-metis-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-metis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-mina-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-mina
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-mode-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-mode
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-monero-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-monero
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-moonbeam-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-moonbeam
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-moonriver-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-moonriver
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-nano-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-nano
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-neo-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-neo
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-oasis-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-oasis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-omgnetwork-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-omgnetwork
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-ontology-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-ontology
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-optimismmainnet-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-optimismmainnet
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-optimism-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-optimism
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-osmosis-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-osmosis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-polygonhermez-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-polygonhermez
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-polygonpos-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-polygonpos
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-polygonzkevm-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-polygonzkevm
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-qtum-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-qtum
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-ripple-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-ripple
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-ronin-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-ronin
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-scroll-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-scroll
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-secret-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-secret
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-skale-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-skale
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-starknet-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-starknet
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-stellar-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-stellar
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-stratis-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-stratis
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-sui-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-sui
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-taiko-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-taiko
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-terra-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-terra
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-tezos-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-tezos
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-theta-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-theta
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-thorchain-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-thorchain
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-vechain-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-vechain
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-waves-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-waves
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-xdai-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-xdai
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-zcash-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-zcash
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-zilliqa-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-zilliqa
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bridge-korechain-zksyncera-pdb
+  namespace: korenet-validators
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bridge-korechain-zksyncera

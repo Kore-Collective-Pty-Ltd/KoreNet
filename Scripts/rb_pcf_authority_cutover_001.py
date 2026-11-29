@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Governed PCF/data-authority cutover for IN_PROCESS domains; evidence-gated, fail-closed."""
 
 from __future__ import annotations
@@ -209,7 +214,7 @@ def emit_verdict(domains: list[str], new_sha: str, evidence: dict[str, Any]) -> 
         "runbookId": RUNBOOK_ID,
         "domains": domains,
         "registryYamlSha256": new_sha,
-        "verdict": "COMPLETED",
+        "verdict": "NOT_EVIDENCED",
         "movesMoney": False,
         "setsCustomerVisible": False,
         "evidence": {d: {"digest": evidence[d].get("_digest"), "verdict": evidence[d].get("verdict") or evidence[d].get("status")}

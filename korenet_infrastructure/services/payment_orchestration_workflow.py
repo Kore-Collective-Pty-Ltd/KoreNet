@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Payment Orchestration Workflow - Round 15 Feature 1.
 Visual workflow builder for complex multi-step payment flows.
@@ -95,8 +100,8 @@ class PaymentOrchestrationWorkflow:
         for step in wf.steps:
             step.status = "EXECUTING"
             step.started_at = now
-            step.output = {"action": step.action.value, "result": "SUCCESS"}
-            step.status = "COMPLETED"
+            step.output = {"action": step.action.value, "result": "NOT_EVIDENCED"}
+            step.status = "NOT_EVIDENCED"
             step.completed_at = now
             execution.results.append(step.to_dict())
             execution.current_step += 1

@@ -1,3 +1,4 @@
+using Fabric.Data.Data;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using KoreNet.Config.Options;
@@ -20,12 +21,12 @@ public sealed class AuditWriter : IAuditWriter
     private readonly TeamsOptions _options;
     private readonly ILogger<AuditWriter> _logger;
 
-    private readonly TeamsApprovalDbContext _database;
+    private readonly FabricDbContext _database;
 
     public AuditWriter(
         IOptions<TeamsOptions> options,
         ILogger<AuditWriter> logger,
-        TeamsApprovalDbContext database)
+        FabricDbContext database)
     {
         _options = options.Value;
         _logger = logger;
@@ -80,9 +81,9 @@ public sealed class AuditWriter : IAuditWriter
 
         var entity = JsonSerializer.Deserialize<TeamsAuditLogEntity>(JsonSerializer.Serialize(auditLog), MappingOptions)
             ?? throw new InvalidOperationException("Audit mapping failed");
-        if (caseId.HasValue && !await _database.Cases.AnyAsync(entry => entry.Id == caseId.Value, cancellationToken))
+        if (caseId.HasValue && !await _database.TeamsCases.AnyAsync(entry => entry.Id == caseId.Value, cancellationToken))
             entity.CaseId = null;
-        _database.Audit.Add(entity);
+        _database.TeamsAuditLogs.Add(entity);
         await _database.SaveChangesAsync(cancellationToken);
 
         if (success)
@@ -399,7 +400,7 @@ public sealed class AuditWriter : IAuditWriter
         Guid caseId,
         CancellationToken cancellationToken = default)
     {
-        return ReadAsync(_database.Audit.Where(entry => entry.CaseId == caseId), null, null, cancellationToken);
+        return ReadAsync(_database.TeamsAuditLogs.Where(entry => entry.CaseId == caseId), null, null, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -407,7 +408,7 @@ public sealed class AuditWriter : IAuditWriter
         Guid correlationId,
         CancellationToken cancellationToken = default)
     {
-        return ReadAsync(_database.Audit.Where(entry => entry.CorrelationId == correlationId), null, null, cancellationToken);
+        return ReadAsync(_database.TeamsAuditLogs.Where(entry => entry.CorrelationId == correlationId), null, null, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -417,7 +418,7 @@ public sealed class AuditWriter : IAuditWriter
         DateTime? to = null,
         CancellationToken cancellationToken = default)
     {
-        return ReadAsync(_database.Audit.Where(entry => entry.ActorAadId == actorAadId), from, to, cancellationToken);
+        return ReadAsync(_database.TeamsAuditLogs.Where(entry => entry.ActorAadId == actorAadId), from, to, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -427,7 +428,7 @@ public sealed class AuditWriter : IAuditWriter
         DateTime? to = null,
         CancellationToken cancellationToken = default)
     {
-        return ReadAsync(_database.Audit.Where(entry => entry.Action == action), from, to, cancellationToken);
+        return ReadAsync(_database.TeamsAuditLogs.Where(entry => entry.Action == action), from, to, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -436,7 +437,7 @@ public sealed class AuditWriter : IAuditWriter
         DateTime? to = null,
         CancellationToken cancellationToken = default)
     {
-        return ReadAsync(_database.Audit.Where(entry => !entry.Success), from, to, cancellationToken);
+        return ReadAsync(_database.TeamsAuditLogs.Where(entry => !entry.Success), from, to, cancellationToken);
     }
 
     private static async Task<IReadOnlyList<TeamsAuditLogDto>> ReadAsync(IQueryable<TeamsAuditLogEntity> query,

@@ -9,6 +9,10 @@ metadata:
     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
+  annotations:
+    # HELM-SCALE: DaemonSet — one validator pod per schedulable node (approved per-node posture).
+    korenet.io/approved-replicas: "per-node"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
   selector:
     matchLabels:

@@ -172,6 +172,11 @@ If ANY check fails → **No execution**. Decision is logged with rejection reaso
 ### Prohibited Auto-Decisions
 
 These decision types always require manual approval:
+*(mandatory: irreversible/fund-affecting actions — freezing assets, dissolution
+review and emergency protocol can destroy value on a wrong verdict; role:
+treasury/risk approver per the delegated-authority matrix; resume automation:
+never — these are exactly the actions the auto-decision boundary exists to
+exclude.)*
 - AssetFreeze
 - DissolutionReview
 - EmergencyProtocol

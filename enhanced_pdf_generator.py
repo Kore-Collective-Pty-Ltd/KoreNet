@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KIP Enhanced PDF Generator
 Creates extensive granular payment packs with full supporting documentation
@@ -638,7 +641,7 @@ def test_pdf_generator():
 
     sample_pipeline = {
         "total_payments": 1,
-        "status_distribution": {"SPENDABLE": 1},
+        "status_distribution": {"NOT_EVIDENCED": 1},
         "pipelines": {
             "20M_ZAR_BFJ": {
                 "customer_visible": {

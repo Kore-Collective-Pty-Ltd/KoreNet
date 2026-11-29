@@ -1,10 +1,22 @@
 # Payroll statutory remittance to SARS + Department of Employment and Labour
 runbookId: RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1
-version: "1.0.0"
+version: "1.1.0"
+status: EXECUTABLE
 mode: FAIL_CLOSED
 updatedAt: 2026-06-18T00:00:00Z
 
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 
 requires:
   pnrArmed: true
@@ -49,3 +61,6 @@ operatorNotes:
   - Arm PNR first with CONFIRM RUNBOOK EXECUTION: RB-PNR-GOLIVE-ARM-20260612
   - Generate per-employee packs before remittance dispatch
   - Do not dispatch without live EMP201 PRN from SARS eFiling
+
+limitations:
+  - executor wiring required for live execution

@@ -26,6 +26,10 @@ value; every value-moving action is proposed and gated.
 from __future__ import annotations
 
 import enum
+import hashlib
+import json
+import os
+import sys
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -69,6 +73,184 @@ SOURCE = "korepay"
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+# ---------------------------------------------------------------------------
+# payment-truth contract (PY-ADOPT) — delegates to the canonical
+# services/shared/payment_truth.py when importable (copied flat into the
+# service image), with a local equivalent fallback for dev/test layouts.
+# Rules: the beneficiary destination is immutable once the instruction
+# exists; a settled/credited/finalised outcome needs a durable decision;
+# transport/rail/posting/credit are separate facts; payment id + instruction
+# hash dedup makes retries and failover safe.
+# ---------------------------------------------------------------------------
+try:  # shared module copied flat into the image (services/shared/*.py -> /app)
+    import payment_truth as _ptshared  # type: ignore[import-not-found]
+except ImportError:  # pragma: no cover - dev checkout layout
+    _ptshared = None
+    _shared_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "shared")
+    )
+    if os.path.isfile(os.path.join(_shared_dir, "payment_truth.py")):
+        if _shared_dir not in sys.path:
+            sys.path.insert(0, _shared_dir)
+        try:
+            import payment_truth as _ptshared  # type: ignore[import-not-found,no-redef]
+        except ImportError:
+            _ptshared = None
+
+PT_FAIL_CLOSED = "fail_closed"
+PT_ACCEPT_FOR_PURPOSE = "accept_for_purpose"
+_PT_DECISION_VERDICTS = {PT_FAIL_CLOSED, PT_ACCEPT_FOR_PURPOSE}
+
+
+def _pt_canon(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), default=str)
+
+
+def pt_instruction_hash(payload: Any) -> str:
+    """SHA-256 over the canonical instruction — the dedup anchor for retries."""
+    if _ptshared is not None:
+        body = payload if isinstance(payload, Mapping) else {"payload": payload}
+        return _ptshared.instruction_digest(body)
+    return hashlib.sha256(_pt_canon(payload).encode("utf-8")).hexdigest()
+
+
+def pt_beneficiary_fingerprint(destination: Mapping[str, Any]) -> str:
+    """Fingerprint of the beneficiary-destination fields of an instruction."""
+    fields = {
+        k: destination.get(k)
+        for k in ("name", "iban", "bic", "account", "accountId", "address", "koreId")
+        if destination.get(k) is not None
+    }
+    return pt_instruction_hash({"beneficiaryDestination": fields})
+
+
+def pt_assert_beneficiary_unchanged(
+    authenticated_fingerprint: str, current_fingerprint: str, *, subject: str
+) -> None:
+    """Reject beneficiary-destination drift after instruction authentication."""
+    if (
+        authenticated_fingerprint
+        and current_fingerprint
+        and authenticated_fingerprint != current_fingerprint
+    ):
+        raise PayError(
+            f"beneficiary destination mutated after authentication for {subject}; "
+            "identity must be preserved across retries and alternate routes"
+        )
+
+
+def pt_require_durable_decision(
+    decision: Any, *, context: str
+) -> Dict[str, Any]:
+    """Validate a durable decision required to mark settled/submitted/finalised.
+
+    Returns the normalised record. ``fail_closed`` raises — the payment must
+    NOT be marked and reconciliation continues. Anything ambiguous raises.
+    """
+    if not isinstance(decision, Mapping):
+        raise PayError(
+            f"{context}: a durable decision record is required before a "
+            "settled/credited/finalised outcome may be recorded"
+        )
+    verdict = str(
+        decision.get("verdict") or decision.get("decision") or ""
+    ).strip()
+    if _ptshared is not None:
+        # Delegate field enforcement to the canonical shared contract. It
+        # accepts both vocabularies: verdict/rule/evidence/nextAction (local)
+        # and decision/rule_id/evidence_ref/next_authorised_action (shared).
+        def _pick(*names: str) -> str:
+            for name in names:
+                value = str(decision.get(name) or "").strip()
+                if value:
+                    return value
+            return ""
+
+        try:
+            rec = _ptshared.OutcomeDecisionLog().record(
+                decision=verdict,
+                scope=_pick("scope"),
+                rule_id=_pick("rule", "rule_id"),
+                rule_version=_pick("ruleVersion", "rule_version") or "1",
+                decider=_pick("decider"),
+                next_authorised_action=_pick(
+                    "nextAction", "next_authorised_action"
+                ),
+                evidence_ref=_pick("evidence", "evidence_ref"),
+            )
+        except _ptshared.PaymentTruthError as exc:
+            raise PayError(f"{context}: {exc} — ambiguous outcomes fail closed") from exc
+        if rec.decision == PT_FAIL_CLOSED:
+            raise PayError(
+                f"{context}: durable decision is fail_closed — refusing to mark "
+                "this outcome; continue reconciliation"
+            )
+        return {
+            "verdict": rec.decision,
+            "scope": rec.scope,
+            "rule": rec.rule_id,
+            "evidence": rec.evidence_ref,
+            "decider": rec.decider,
+            "nextAction": rec.next_authorised_action,
+            "decisionId": rec.decision_id,
+        }
+    if verdict == PT_FAIL_CLOSED:
+        raise PayError(
+            f"{context}: durable decision is fail_closed — refusing to mark "
+            "this outcome; continue reconciliation"
+        )
+    if verdict != PT_ACCEPT_FOR_PURPOSE:
+        raise PayError(
+            f"{context}: decision verdict must be one of "
+            "fail_closed|accept_for_purpose — ambiguous outcomes fail closed"
+        )
+    out: Dict[str, Any] = {"verdict": verdict}
+    missing = []
+    for key in ("scope", "rule", "evidence", "decider", "nextAction"):
+        value = str(decision.get(key) or "").strip()
+        if not value:
+            missing.append(key)
+        else:
+            out[key] = value
+    if missing:
+        raise PayError(
+            f"{context}: accept_for_purpose decision missing "
+            f"{', '.join(missing)} — ambiguous outcomes fail closed"
+        )
+    return out
+
+
+def pt_outcome_facts(payment: "PaymentInstruction") -> Dict[str, Any]:
+    """Transport/rail/posting/credit as separate facts.
+
+    This service never transmits, so transport is NOT_PERFORMED and
+    beneficiary credit is NEVER inferred from the internal settled state —
+    it is only reported when counterparty evidence was attached to the
+    durable decision.
+    """
+    settled = payment.state == InstructionState.SETTLED
+    decision = payment.settlement_decision or {}
+    evidence = str(decision.get("evidence") or "")
+    return {
+        "instruction": {"status": payment.state.value},
+        "transport": {"status": "NOT_PERFORMED_BY_THIS_SERVICE"},
+        "rail": {
+            "status": "SETTLEMENT_PROPOSED" if not settled else "SETTLED_RECORDED",
+            "rail": payment.rail,
+        },
+        "posting": {
+            "status": "RECORDED" if settled else "NOT_EVIDENCED",
+            "settlementReference": payment.settlement_reference or None,
+        },
+        "credit": {
+            # A credit is a statement BY the beneficiary bank. An internal
+            # settled mark is not that statement and is never converted.
+            "status": "EVIDENCED" if evidence else "NOT_EVIDENCED",
+            "evidence": evidence or None,
+        },
+    }
 
 
 class PayError(Exception):
@@ -178,6 +360,8 @@ class PaymentInitiated(DomainEvent):
     rail: str = "SEPA"
     end_to_end_id: str = ""
     remittance_info: str = ""
+    instruction_hash: str = ""
+    beneficiary_fingerprint: str = ""
 
 
 @dataclass(frozen=True)
@@ -198,6 +382,7 @@ class PaymentSettlementProposed(DomainEvent):
 @dataclass(frozen=True)
 class PaymentSettled(DomainEvent):
     settlement_reference: str = ""
+    decision: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -240,6 +425,7 @@ class BatchSubmissionProposed(DomainEvent):
 @dataclass(frozen=True)
 class BatchSubmitted(DomainEvent):
     submission_reference: str = ""
+    decision: Dict[str, Any] = field(default_factory=dict)
 
 
 # -- Mandate events
@@ -290,6 +476,9 @@ class PaymentInstruction:
     approver: str = ""
     settlement_reference: str = ""
     reason_code: str = ""
+    instruction_hash: str = ""
+    beneficiary_fingerprint: str = ""
+    settlement_decision: Dict[str, Any] = field(default_factory=dict)
     version: int = 0
 
     @classmethod
@@ -312,6 +501,7 @@ class PaymentInstruction:
         if not isinstance(amount, Money) or not amount.is_positive:
             raise PayError("amount must be a positive Money")
         agg_id = aggregate_id or str(uuid.uuid4())
+        beneficiary_fp = pt_beneficiary_fingerprint(creditor.to_dict())
         evt = PaymentInitiated(
             aggregate_id=agg_id,
             correlation_id=correlation_id,
@@ -321,6 +511,17 @@ class PaymentInstruction:
             rail=rail,
             end_to_end_id=end_to_end_id or agg_id,
             remittance_info=remittance_info,
+            instruction_hash=pt_instruction_hash(
+                {
+                    "debtor": debtor.to_dict(),
+                    "creditor": creditor.to_dict(),
+                    "amount": amount.to_dict(),
+                    "rail": rail,
+                    "endToEndId": end_to_end_id or agg_id,
+                    "remittanceInfo": remittance_info,
+                }
+            ),
+            beneficiary_fingerprint=beneficiary_fp,
         )
         pi = cls(aggregate_id=agg_id)
         pi.apply(evt)
@@ -371,6 +572,15 @@ class PaymentInstruction:
             raise PayError(
                 "settlement can only be proposed for an APPROVED instruction"
             )
+        # The destination authenticated at initiation is the only destination a
+        # proposal may carry — a tampered stream fails closed here.
+        pt_assert_beneficiary_unchanged(
+            self.beneficiary_fingerprint,
+            pt_beneficiary_fingerprint(
+                self.creditor.to_dict() if self.creditor else {}
+            ),
+            subject=self.aggregate_id,
+        )
         evt = PaymentSettlementProposed(
             aggregate_id=self.aggregate_id,
             correlation_id=correlation_id,
@@ -380,16 +590,39 @@ class PaymentInstruction:
         return evt
 
     def mark_settled(
-        self, *, settlement_reference: str, correlation_id: str
+        self,
+        *,
+        settlement_reference: str,
+        decision: Mapping[str, Any],
+        correlation_id: str,
     ) -> PaymentSettled:
+        """Mark a proposed instruction settled.
+
+        Requires a durable decision (accept_for_purpose with
+        scope/rule/evidence/decider/nextAction). A fail_closed or ambiguous
+        decision raises — reconciliation continues instead. The settled mark
+        records the settlement reference and the decision; it is an internal
+        record and is NEVER a beneficiary credit.
+        """
         if self.state != InstructionState.SETTLEMENT_PROPOSED:
             raise PayError("only a proposed instruction can be marked settled")
         if not settlement_reference:
             raise PayError("settlement_reference is required")
+        durable = pt_require_durable_decision(
+            decision, context="payment.mark_settled"
+        )
+        pt_assert_beneficiary_unchanged(
+            self.beneficiary_fingerprint,
+            pt_beneficiary_fingerprint(
+                self.creditor.to_dict() if self.creditor else {}
+            ),
+            subject=self.aggregate_id,
+        )
         evt = PaymentSettled(
             aggregate_id=self.aggregate_id,
             correlation_id=correlation_id,
             settlement_reference=settlement_reference,
+            decision=durable,
         )
         self.apply(evt)
         return evt
@@ -441,6 +674,20 @@ class PaymentInstruction:
         self.rail = e.rail
         self.end_to_end_id = e.end_to_end_id
         self.remittance_info = e.remittance_info
+        self.instruction_hash = e.instruction_hash or pt_instruction_hash(
+            {
+                "debtor": e.debtor,
+                "creditor": e.creditor,
+                "amount": e.amount,
+                "rail": e.rail,
+                "endToEndId": e.end_to_end_id,
+                "remittanceInfo": e.remittance_info,
+            }
+        )
+        self.beneficiary_fingerprint = (
+            e.beneficiary_fingerprint
+            or pt_beneficiary_fingerprint(e.creditor)
+        )
 
     def _apply_PaymentValidated(self, e: PaymentValidated) -> None:
         self.state = InstructionState.VALIDATED
@@ -455,6 +702,7 @@ class PaymentInstruction:
     def _apply_PaymentSettled(self, e: PaymentSettled) -> None:
         self.state = InstructionState.SETTLED
         self.settlement_reference = e.settlement_reference
+        self.settlement_decision = dict(e.decision or {})
 
     def _apply_PaymentReturned(self, e: PaymentReturned) -> None:
         self.state = InstructionState.RETURNED
@@ -475,6 +723,10 @@ class PaymentInstruction:
             "remittanceInfo": self.remittance_info,
             "approver": self.approver,
             "settlementReference": self.settlement_reference,
+            "settlementDecision": self.settlement_decision or None,
+            "instructionHash": self.instruction_hash or None,
+            "beneficiaryFingerprint": self.beneficiary_fingerprint or None,
+            "outcomeFacts": pt_outcome_facts(self),
             "reasonCode": self.reason_code,
             "version": self.version,
         }
@@ -493,6 +745,7 @@ class PaymentBatch:
     control_total: Optional[Money] = None
     count: int = 0
     submission_reference: str = ""
+    submission_decision: Dict[str, Any] = field(default_factory=dict)
     version: int = 0
 
     @classmethod
@@ -579,16 +832,30 @@ class PaymentBatch:
         return evt
 
     def mark_submitted(
-        self, *, submission_reference: str, correlation_id: str
+        self,
+        *,
+        submission_reference: str,
+        decision: Mapping[str, Any],
+        correlation_id: str,
     ) -> BatchSubmitted:
+        """Mark a proposed batch submitted.
+
+        Requires a durable decision — submission to a rail is a recorded
+        fact only when decided with scope/rule/evidence/decider/nextAction.
+        The rail's own acceptance remains a separate fact.
+        """
         if self.state != BatchState.SUBMISSION_PROPOSED:
             raise PayError("only a proposed batch can be marked submitted")
         if not submission_reference:
             raise PayError("submission_reference is required")
+        durable = pt_require_durable_decision(
+            decision, context="batch.mark_submitted"
+        )
         evt = BatchSubmitted(
             aggregate_id=self.aggregate_id,
             correlation_id=correlation_id,
             submission_reference=submission_reference,
+            decision=durable,
         )
         self.apply(evt)
         return evt
@@ -623,6 +890,7 @@ class PaymentBatch:
     def _apply_BatchSubmitted(self, e: BatchSubmitted) -> None:
         self.state = BatchState.SUBMITTED
         self.submission_reference = e.submission_reference
+        self.submission_decision = dict(e.decision or {})
 
     def snapshot(self) -> Dict[str, Any]:
         return {
@@ -636,6 +904,7 @@ class PaymentBatch:
                 self.control_total.to_dict() if self.control_total else None
             ),
             "submissionReference": self.submission_reference,
+            "submissionDecision": self.submission_decision or None,
             "version": self.version,
         }
 

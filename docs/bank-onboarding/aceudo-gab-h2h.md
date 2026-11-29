@@ -23,7 +23,8 @@ a pinned IP. The client rejects IP-literal base URLs.
 
 | Operation | Method and path | Client method |
 |---|---|---|
-| Submit GFS instruction | `POST /api/v1/fiat/instructions` | `submit_instruction` |
+| Submit GFS instruction | `POST /api/v1/fiat/instructions` | `submit_instruction` (provisional schema), `submit_fiat_credit_instruction` (Rev-3 FIAT_CREDIT) |
+| Build Rev-3 payload | - | `build-fiat-credit` CLI / `fiat_credit_instruction_payload` |
 | Instruction status | `GET /api/v1/fiat/instructions/{instructionId}` | `get_instruction_status` |
 | Submit settlement evidence | `POST /api/v1/fiat/settlement-evidence` | `submit_settlement_evidence` |
 | Settlement status | `GET /api/v1/fiat/settlements/{instructionId}` | `get_settlement_status` |
@@ -85,6 +86,30 @@ signatures match GAB's `kore-gfs1-sign.cjs` helper byte for byte.
 
 GAB errors use `{"error": {"code": "GFS_...", "correlationId": "GFC-...",
 "message": ...}}` with an `X-Correlation-ID` header; the client records both.
+
+## Rev-3 FIAT_CREDIT contract (GAB beneficiary-activation pack, 2026-11-02)
+
+The deployed GAB contract confirmed in the Rev-3 pack uses a different body
+than the provisional `GfsInstruction` schema:
+
+```json
+{
+  "externalReference": "KORE-CYRUS-USD-9500000-20261102-01",
+  "instructionType": "FIAT_CREDIT",
+  "currency": "USD",
+  "declaredAmount": "9500000.00",
+  "beneficiary": {"accountNumber": "GAB-LGR-CYRUS-USD-201516062407"},
+  "sender": {"institutionId": "KORE-COLLECTIVE-PTY-LTD"}
+}
+```
+
+`build-fiat-credit` prints the exact payload and the `payloadFingerprint` the
+approval envelope must bind to. `submit-fiat-credit` POSTs it under the same
+gate (`ACEUDO_GAB_H2H_ENABLED` + `GabSubmissionAuthorization`); the Idempotency-Key
+is supplied explicitly (the pack proposes `KORE_CYRUS_USD_9500000_20261102_01`).
+Production runbook: `config/runbooks/RB-ACEUDO-GAB-FIAT-CREDIT-001.yaml`.
+Prepared payload + fingerprint:
+`deliverables/bank-onboarding/2026-11-07/gab-usd-9500000-approval-binding.json`.
 
 ## Open items to confirm with GAB
 
