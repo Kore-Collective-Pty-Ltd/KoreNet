@@ -272,6 +272,11 @@ public class KoreISOUetrSearchService : IKoreISOUetrSearchService
             Timestamp = DateTime.UtcNow
         });
 
+        // W6 settlement-truth reporting: annotate with the canonical evidence-class
+        // projection (internal/transport status is never beneficiary credit).
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(new[] { uetr, koreId }, cancellationToken);
+        PaymentTruthReporting.Annotate(additionalData, truthReport);
+
         return new UetrSearchResult(
             Success: success,
             Uetr: uetr,

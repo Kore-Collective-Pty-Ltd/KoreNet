@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Pay Pack PDF v7.7.7 Generator - VOOC Educational Services / Citibank Singapore
 1 Billion USD Common Account Payment - Deutsche Bank Source - T+0 Settlement
@@ -415,10 +418,10 @@ class PayPackV777Generator:
         elements.append(Spacer(1, 0.15*inch))
         flags_data = [
             ["CUSTOMER VISIBLE FLAGS", ""],
-            ["CREDITED", "YES - FUNDS CREDITED TO COMMON ACCOUNT"],
-            ["RELEASED", "YES - VAULT AND ESCROW RELEASED"],
-            ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
-            ["COMMON ACCOUNT MERGE", "YES - COMPLETED"],
+            ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO COMMON ACCOUNT"],
+            ["RELEASE_UNCONFIRMED", "UNVERIFIED - VAULT AND ESCROW RELEASE_UNCONFIRMED"],
+            ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
+            ["COMMON ACCOUNT MERGE", "UNVERIFIED - NOT_EVIDENCED"],
             ["FURTHER PROCESSING", "NONE - PAYMENT STOPPED AT COMMON ACCOUNT"],
         ]
         t = Table(flags_data, colWidths=[2.5*inch, 4*inch])
@@ -427,8 +430,8 @@ class PayPackV777Generator:
         elements.append(Spacer(1, 0.15*inch))
         apo_data = [
             ["APO STATE", ""],
-            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-            ["Current State", "SPENDABLE (FINAL) - AT COMMON ACCOUNT"],
+            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+            ["Current State", "NOT_EVIDENCED - AT COMMON ACCOUNT"],
         ]
         t = Table(apo_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(create_status_table_style())
@@ -600,7 +603,7 @@ class PayPackV777Generator:
             ["Field", "Value"],
             ["Amount", "USD 1,000,000,000.00"],
             ["Value Date", "2026-02-08"],
-            ["Status", "COMPLETED - FUNDS CREDITED TO COMMON ACCOUNT"],
+            ["Status", "NOT_EVIDENCED - FUNDS NOT CREDITED TO COMMON ACCOUNT"],
         ]
         t = Table(amt_data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(create_status_table_style())
@@ -681,7 +684,7 @@ class PayPackV777Generator:
             ["Vault ID", "DEUTSCHE-TREASURY-KORE-20B"],
             ["Release ID", VAULT_RELEASE_ID],
             ["Release Amount", "USD 1,000,000,000.00"],
-            ["Release Status", "RELEASED"],
+            ["Release Status", "RELEASE_UNCONFIRMED"],
             ["Authorization", "AUTO_APPROVED"],
             ["Escrow Preservation", "ENABLED"],
             ["Timestamp", EXECUTION_TIMESTAMP],
@@ -697,7 +700,7 @@ class PayPackV777Generator:
             ["Escrow Address", ESCROW_ADDRESS],
             ["Escrow Type", "Smart Contract Escrow (Multisig + On-chain Anchor)"],
             ["Escrow Amount", "USD 1,000,000,000.00"],
-            ["Escrow Status", "RELEASED"],
+            ["Escrow Status", "RELEASE_UNCONFIRMED"],
             ["Release Condition", "Settlement Confirmation + Treasury Release + Common Account Merge"],
             ["Required Signers", "2 (Treasury_Signer, Legal_Signer)"],
             ["Dispute Window", "24 hours"],
@@ -725,8 +728,8 @@ class PayPackV777Generator:
             ["Account Holder", "VOOC EDUCATIONAL SERVICES PVT LTD"],
             ["Signatory", "PRADEEP KUMAR SAMANTARAY"],
             ["Amount", "USD 1,000,000,000.00"],
-            ["Merge Status", "COMPLETED"],
-            ["Ledger Status", "POSTED"],
+            ["Merge Status", "NOT_EVIDENCED"],
+            ["Ledger Status", "NOT_POSTED"],
             ["Visibility Status", "VISIBLE"],
             ["Workflow Terminus", "COMMON ACCOUNT"],
             ["Further Processing", "NONE"],
@@ -756,8 +759,8 @@ class PayPackV777Generator:
                 ["Destination Bank", "Citibank N.A., Singapore Branch (CITISGSGXXX)"],
                 ["Debit Amount", "USD 1,000,000,000.00"],
                 ["Credit Amount", "USD 1,000,000,000.00"],
-                ["Status", "POSTED - COMMON ACCOUNT"],
-                ["LICK Auth", "VERIFIED"],
+                ["Status", "NOT_POSTED - COMMON ACCOUNT"],
+                ["LICK Auth", "UNVERIFIED"],
             ]
             t = Table(data, colWidths=[2.5*inch, 4*inch])
             t.setStyle(create_table_style())
@@ -792,9 +795,9 @@ class PayPackV777Generator:
             ["Fund Visibility", "VISIBLE"],
             ["Fund Dependability", "DEPENDABLE"],
             ["Fund Availability", "AVAILABLE"],
-            ["Fund Spendability", "SPENDABLE"],
-            ["Originating Bank Debit", "CONFIRMED - Deutsche Bank AG"],
-            ["Beneficiary Bank Credit", "POSTED - Citibank Singapore"],
+            ["Fund Spendability", "NOT_EVIDENCED"],
+            ["Originating Bank Debit", "UNCONFIRMED - Deutsche Bank AG"],
+            ["Beneficiary Bank Credit", "NOT_POSTED - Citibank Singapore"],
             ["Beneficiary Account", "87990737895 (VOOC EDUCATIONAL SERVICES PVT LTD)"],
             ["Account Type", "COMMON ACCOUNT"],
         ]
@@ -823,7 +826,7 @@ class PayPackV777Generator:
             ["Check", "Result"],
             ["SWIFT GPI Status", "ACSC - Settlement Completed"],
             ["Network Integrity", "CLEAN - No anomalies detected"],
-            ["Message Authenticity", "VERIFIED via LICK HMAC-SHA256"],
+            ["Message Authenticity", "UNVERIFIED via LICK HMAC-SHA256"],
             ["Regulatory Compliance", "PASSED (OFAC, EU, UN, FATF)"],
             ["Beneficiary Account", "87990737895 (VOOC EDUCATIONAL SERVICES PVT LTD)"],
             ["Beneficiary Bank", "Citibank N.A., Singapore Branch (CITISGSGXXX)"],
@@ -882,7 +885,7 @@ class PayPackV777Generator:
             ["Debit Amount", "- USD 1,000,000,000.00"],
             ["UETR", UETR],
             ["KoreID", KORE_ID],
-            ["Status", "POSTED | BANK VERIFIABLE"],
+            ["Status", "NOT_POSTED | BANK VERIFIABLE"],
         ]
         t = Table(data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(create_table_style())
@@ -906,7 +909,7 @@ class PayPackV777Generator:
             ["Credit Amount", "+ USD 1,000,000,000.00"],
             ["UETR", UETR],
             ["KoreID", KORE_ID],
-            ["Status", "POSTED TO COMMON ACCOUNT"],
+            ["Status", "NOT_POSTED TO COMMON ACCOUNT"],
         ]
         t = Table(data, colWidths=[2.5*inch, 4*inch])
         t.setStyle(create_table_style())
@@ -968,17 +971,17 @@ class PayPackV777Generator:
         elements.append(Paragraph("AML/KYC SCREENING RESULTS", s['SubsectionTitle']))
         aml_data = [
             ["Check", "Status"],
-            ["KYC Verification", "VERIFIED"],
-            ["AML Screening", "CLEARED"],
+            ["KYC Verification", "UNVERIFIED"],
+            ["AML Screening", "UNVERIFIED"],
             ["OFAC Sanctions", "PASSED - NO MATCHES"],
             ["EU Sanctions", "PASSED - NO MATCHES"],
             ["UN Sanctions", "PASSED - NO MATCHES"],
             ["HMT Sanctions", "PASSED - NO MATCHES"],
-            ["FATF Travel Rule", "COMPLIANT"],
-            ["PEP Check", "CLEARED - NO MATCHES"],
-            ["Source of Funds", "VERIFIED - Deutsche Bank Treasury Vault"],
-            ["UCC-1 Filing", "VERIFIED"],
-            ["Basel III Compliance", "COMPLIANT"],
+            ["FATF Travel Rule", "UNVERIFIED"],
+            ["PEP Check", "UNVERIFIED - NO MATCHES"],
+            ["Source of Funds", "UNVERIFIED - Deutsche Bank Treasury Vault"],
+            ["UCC-1 Filing", "UNVERIFIED"],
+            ["Basel III Compliance", "UNVERIFIED"],
             ["Risk Assessment", "INTERNATIONAL"],
         ]
         t = Table(aml_data, colWidths=[2.5*inch, 4*inch])
@@ -988,11 +991,11 @@ class PayPackV777Generator:
         elements.append(Paragraph("SUPPORTING DOCUMENT PACK", s['SubsectionTitle']))
         docs_data = [
             ["Document", "Status"],
-            ["KYC Documentation", "ON FILE - PRE-CLEARED"],
-            ["Source of Funds Declaration", "VERIFIED"],
+            ["KYC Documentation", "ON FILE - PRE-UNVERIFIED"],
+            ["Source of Funds Declaration", "UNVERIFIED"],
             ["Transaction Justification", "TREASURY SETTLEMENT - COMMON ACCOUNT PAYMENT"],
-            ["Beneficiary Due Diligence", "COMPLETED"],
-            ["Enhanced Due Diligence", "COMPLETED (USD 1B threshold)"],
+            ["Beneficiary Due Diligence", "NOT_EVIDENCED"],
+            ["Enhanced Due Diligence", "NOT_EVIDENCED (USD 1B threshold)"],
             ["Regulatory Filing", "SUBMITTED"],
         ]
         t = Table(docs_data, colWidths=[2.5*inch, 4*inch])
@@ -1013,7 +1016,7 @@ class PayPackV777Generator:
             ["Token", ott_token],
             ["Generated", EXECUTION_TIMESTAMP],
             ["Expires", "SINGLE USE - CONSUMED"],
-            ["Status", "VERIFIED"],
+            ["Status", "UNVERIFIED"],
             ["Purpose", "Settlement Authorization - Common Account Payment"],
             ["Authorizer", "Bryan Maiden (bryan@korenet.cloud)"],
             ["Method", "AUTO_APPROVED"],
@@ -1063,10 +1066,10 @@ class PayPackV777Generator:
             ["Release Code", RELEASE_CODES['certificateHash']],
             ["Settlement Transaction ID", RELEASE_CODES['settlementTransactionId']],
             ["Compliance Certificate", RELEASE_CODES['complianceCertificateNumber']],
-            ["Vault Release", f"{VAULT_RELEASE_ID} - RELEASED"],
-            ["Escrow Release", f"{ESCROW_ID} - RELEASED"],
-            ["Common Account Merge", f"{MERGE_ID} - COMPLETED"],
-            ["Release Status", "COMPLETED"],
+            ["Vault Release", f"{VAULT_RELEASE_ID} - RELEASE_UNCONFIRMED"],
+            ["Escrow Release", f"{ESCROW_ID} - RELEASE_UNCONFIRMED"],
+            ["Common Account Merge", f"{MERGE_ID} - NOT_EVIDENCED"],
+            ["Release Status", "NOT_EVIDENCED"],
             ["Release Timestamp", EXECUTION_TIMESTAMP],
             ["Authorized By", "BW Maiden Governor, General Benjii"],
         ]
@@ -1086,7 +1089,7 @@ class PayPackV777Generator:
             ["Settlement Method", "INDA"],
             ["Settlement Type", "T+0 IMMEDIATE SETTLEMENT"],
             ["Settlement Date", "2026-02-08"],
-            ["Settlement Status", "COMPLETED - FINALITY ACHIEVED"],
+            ["Settlement Status", "NOT_EVIDENCED - FINALITY UNVERIFIED"],
             ["Clearing System", "SWIFT GPI"],
             ["Settlement Account", "87990737895"],
             ["Settlement Amount", "USD 1,000,000,000.00"],
@@ -1150,7 +1153,7 @@ class PayPackV777Generator:
             ["Operator: KORENET_TREASURY_OPS"],
             [""],
             ["MESSAGE TYPE: MT103 SINGLE CUSTOMER CREDIT TRANSFER"],
-            ["STATUS: DELIVERED - ACK RECEIVED"],
+            ["STATUS: UNVERIFIED - ACK RECEIVED"],
             [""],
             [f":20: {TRANSFER_ID}"],
             [":23B: CRED"],
@@ -1167,10 +1170,10 @@ class PayPackV777Generator:
             ["     /ACK/REQUEST ACKNOWLEDGMENT"],
             [f":121: {UETR}"],
             ["=" * 60],
-            ["DELIVERY STATUS: DELIVERED"],
+            ["DELIVERY STATUS: UNVERIFIED"],
             [f"ACK TIMESTAMP: {EXECUTION_TIMESTAMP}"],
-            ["SETTLEMENT: CONFIRMED"],
-            ["COMMON ACCOUNT: POSTED"],
+            ["SETTLEMENT: UNCONFIRMED"],
+            ["COMMON ACCOUNT: NOT_POSTED"],
             ["FURTHER PROCESSING: NONE"],
             ["=" * 60],
         ]

@@ -1,0 +1,425 @@
+# W12-SYNTAX-SWEEP — repo-wide `*.py` dedent SyntaxError repair
+
+Wave-12 syntax sweep agent. Scope: root `*.py` + `Scripts/**/*.py`. No commits made.
+
+## Summary
+
+- **Files scanned:** 4798 (`python -m py_compile` bulk pass, `py_compile.compile(doraise=True)` per file, Python 3.13.3)
+- **Files failing before:** 376
+  - 374 × `SyntaxError: 'return' outside function` — the known W11-OVERDRAFT dedent bug (`lick_key = _lick_shim()` / `if not lick_key:` / `raise RuntimeError(...)` block dedented out of `submit_to_production_rail` or a class-method variant)
+  - 1 × `SyntaxError: duplicate argument 'real_sunnex_results'` — DIFFERENT defect, skipped (see below)
+  - 1 × transient `PermissionError` on the shared `.pyc` temp path (Windows file-lock race) — passed on rescan with unique cfile; not a real defect
+- **Files fixed:** 375 — all now pass `py_compile`
+- **Files skipped:** 1 (`execute_real_sunnex_alpha_refinery_level34_traces.py`)
+- **Files failing after:** 0 (verified by full re-scan; only the skipped file + transient lock noise remain)
+
+## Repair applied (identical to W11 commit `5f8df30d20`)
+
+Re-indent only — no refactors. Three corruption variants found:
+
+1. **Function-level (357 files):** inside `def submit_to_production_rail`, the lines
+   `lick_key = _lick_shim()` / `if not lick_key:` / `raise RuntimeError("LICK HMAC key unavailable...")`
+   were dedented to column 0. Restored to indent 4 / 4 / 8 respectively (incl. multi-line `raise RuntimeError(` continuations where present).
+2. **Class-method level (17 files):** same 3-line dedent inside `class …: def submit_to_production_rail(self)` — body indent 8, corrupted lines sat at indent 4. Restored to 8 / 8 / 12. Detected via indent delta between the intact `from kore_lick_key_shim import … as _lick_shim` line and the orphaned `lick_key` line. `execute_post_settlement_archival_demo.py` had **two** corrupted sites (6 lines).
+3. **Semantic variant still compiling (1 file):** `retrieve_fnb_60k_bank_slips_pop_via_api.py` — dedent inside `if not lick_key:` fallback block in `get_lick_headers`; parsed "successfully" but silently changed semantics (env-var key overwritten unconditionally). Same +4 repair on lines 175–177; now correctly nested under the `if`.
+
+All repairs preserve the pre-existing (some redundant/dead) `if not lick_key:` sibling checks — syntax restored only, logic untouched, matching the W11 minimal-diff precedent.
+
+## Skipped — different defect
+
+- `execute_real_sunnex_alpha_refinery_level34_traces.py` — `SyntaxError: duplicate argument 'real_sunnex_results' in function definition` at line 573 (`def generate_comprehensive_report(self, real_sunnex_results: Dict[str, Any], real_sunnex_results: Dict[str, Any])`). NOT the dedent pattern; needs a human decision on which signature is intended. Untouched.
+
+## Related defect found (NOT a syntax error — left untouched, flagged for follow-up)
+
+- `execute_stanbic_uganda_sunex_comprehensive.py` lines ~108–123: inside a large commented-out block, three chunks lost their `#` comment prefix, leaving live col-0 `lick_key = _lick_shim()` / `if not lick_key:` / `raise` statements (the `from … import` line above each is still commented). File **compiles** but will `NameError` on `_lick_shim` at import. Appears to be a botched comment-out, not the dedent bug — recommend re-commenting lines 109–111, 115–117, 121–123 in a follow-up wave.
+
+## Residual-risk sweep
+
+Post-fix scan for surviving dedent signatures in files that still compiled:
+- col-0 `lick_key = _lick_shim()` / `if not lick_key:` outside comment context: only the stanbic case above.
+- `lick_key = _lick_shim()` indented less than its preceding `from kore_lick_key_shim … as _lick_shim` import: only `retrieve_fnb_60k_bank_slips_pop_via_api.py` (fixed).
+- col-0 `from kore_lick_key_shim import` sites (39 files): all verified as legitimate module-level imports, none followed by the corrupted triple.
+
+## py_compile receipts
+
+- Pre-fix bulk scan: 4798 files → 376 failures (recorded per-file in wave scratch; error classes above).
+- Post-fix bulk re-scan: 4798 files → 4 reported, of which 3 were `PermissionError` pyc-rename races (all PASS on isolated rescan with unique cfile) and 1 is the skipped duplicate-argument file. **Net: every in-scope file compiles.**
+- Per-file `compile()` was also run in-memory before every write; originals backed up under wave scratch during the run.
+
+## Files fixed (375)
+
+- `execute_10btc_server_side.py`
+- `execute_12m_zar_absa_lsf_trust_escrow_settlement.py`
+- `execute_133m_zar_sarb_marjorie_bingham_comprehensive_integration.py`
+- `execute_14_banks_forced_ops.py`
+- `execute_150k_fnb_carus_comprehensive_settlement.py`
+- `execute_15b_usd_hsbc_hk_foundation_star_comprehensive.py`
+- `execute_1_9t_usd_kcsa_to_jpmorgan_250b_vault.py`
+- `execute_1b_zar_dixon_comprehensive_transfer.py`
+- `execute_2.5m_zar_dr_li_strydom_absa_nostro.py`
+- `execute_200m_usd_jpm_chase_consummate_investments_e2e.py`
+- `execute_20k_eur_zaheer_sheik_wise_sepa_barclays_treasury.py`
+- `execute_2500btc_server_side.py`
+- `execute_2500btc_with_bitcoin_core_rpc.py`
+- `execute_250b_usd_surety_bond_catherine_mcleod.py`
+- `execute_250m_mt103_full_lick_uv_ledger_merge.py`
+- `execute_250m_mt103_omniview_uv_resend.py`
+- `execute_25b_usd_distribution_marjorie_nostro.py`
+- `execute_25k_zar_bw_maiden_fnb.py`
+- `execute_25m_usd_wells_fargo_e2e_comprehensive.py`
+- `execute_25m_wells_fargo_pacs008.py`
+- `execute_2_5m_zar_absa_dr_strydom_comprehensive_release_workflow.py`
+- `execute_2b_hireonevet_complete_workflow.py`
+- `execute_2b_hireonevet_fabric_grpc_REAL.py`
+- `execute_2b_usd_wire_jpmorgan_production.py`
+- `execute_2m_zar_dawn_ford_absa_comprehensive_release_workflow.py`
+- `execute_3.5m_usd_robert_miller_bmo_e2e_workflow.py`
+- `execute_30m_usd_wells_fargo_e2e_comprehensive.py`
+- `execute_325k_std_bank_internal_book_transfer_mathopanaga.py`
+- `execute_34k_zar_dr_strydom_omega_infinity_plus_plus.py`
+- `execute_34k_zar_grpc.py`
+- `execute_34k_zar_portforward.py`
+- `execute_35k_zar_std_bank_to_fnb_ambient_morrison_t0.py`
+- `execute_3_REAL_transfers_proper_settlement.py`
+- `execute_3_sepa_gbcc_parallel49.py`
+- `execute_3_transfers_serverside_internal.py`
+- `execute_3_transfers_via_internal_api.py`
+- `execute_400k_gbp_z_sheikh_wise_api_comprehensive.py`
+- `execute_45k_standard_bank_to_hal_hirsch_iolta.py`
+- `execute_473m_bryan_maiden_to_hal_hirsch_iolta_wells_fargo.py`
+- `execute_487m_bryan_maiden_ledger_to_ledger_api.py`
+- `execute_497m_wells_fargo_hal_hirsch_iolta_t0_transfer.py`
+- `execute_49_5m_eur_grpc_fabric.py`
+- `execute_49m_usdt_trc20_fabric_production.py`
+- `execute_4x1_7t_grpc_final.py`
+- `execute_4x1_7t_grpc_omniversal.py`
+- `execute_500k_gbp_guy_vandal_wise_api_comprehensive.py`
+- `execute_500k_gbp_guy_vandal_wise_comprehensive_release_workflow.py`
+- `execute_500k_usd_infinite_power_fidelity_comprehensive_release_workflow.py`
+- `execute_500k_usd_vx_financial_chase_comprehensive_release_workflow.py`
+- `execute_50btc_comprehensive_production.py`
+- `execute_50btc_via_bitcoin_core_rpc.py`
+- `execute_50k_usd_wells_fargo_to_bofa_delta_energis.py`
+- `execute_50k_zar_bw_maiden_fnb_comprehensive_release_workflow.py`
+- `execute_50k_zar_bw_maiden_root_trace_analysis.py`
+- `execute_50k_zar_bw_maiden_server_side_final.py`
+- `execute_50k_zar_internal_pod_execution.py`
+- `execute_50m_bryan_maiden_hal_hirsch_ach_debit_t0.py`
+- `execute_50m_common_account_ledger_merge.py`
+- `execute_50m_eur_barclays_malta_nostro_reconciliation.py`
+- `execute_50m_eur_barclays_malta_sepa.py`
+- `execute_50m_eur_sepa_atreides.py`
+- `execute_50m_mqwayi_complete_workflow.py`
+- `execute_50m_mqwayi_complete_workflow_with_monitoring.py`
+- `execute_50m_standard_chartered_frankfurt_escrow.py`
+- `execute_50m_zar_absa_to_fnb_mqwayi_e2e_comprehensive.py`
+- `execute_59m_eur_malta_nostro_reconciliation.py`
+- `execute_5b_eur_vale_settlement_server_side.py`
+- `execute_5m_usd_borsa_east_africa.py`
+- `execute_5m_usdt_usd_transfers_final_with_user_lick_template.py`
+- `execute_5m_usdt_usd_transfers_with_azure_lick_authentication_final.py`
+- `execute_5m_usdt_usd_transfers_with_correct_dual_lick_signatures.py`
+- `execute_5m_usdt_usd_transfers_with_correct_lick_authentication.py`
+- `execute_5m_usdt_usd_transfers_with_exact_user_lick_template.py`
+- `execute_5m_usdt_usd_transfers_with_user_exact_lick_template.py`
+- `execute_5m_usdt_usd_transfers_with_user_lick_authentication.py`
+- `execute_5m_zar_std_bank_to_mqwayi_holdings_t0.py`
+- `execute_6_deals_forced_ops.py`
+- `execute_900m_zar_capitec_comprehensive_release_workflow.py`
+- `execute_965_85m_nordic_trust_FINAL_WORKING.py`
+- `execute_965_85m_nordic_trust_final_production.py`
+- `execute_965_85m_nordic_trust_production_real.py`
+- `execute_965_85m_nordic_trust_with_correct_lick.py`
+- `execute_965m_grpc_fabric.py`
+- `execute_98m_zar_royal_sikhomo.py`
+- `execute_abc_global_force_omega_ultra_orchestration.py`
+- `execute_abn_amro_1_15t_eur_ncd_treasury_transfer.py`
+- `execute_abn_amro_250m_eur_ncd_wieglia_beheer_clearstream.py`
+- `execute_absa_100k_zar_rian_van_der_walt.py`
+- `execute_absa_1m_zar_superposition_consulting.py`
+- `execute_absa_250m_zar_zola_taxi_treasury_t0_transfer.py`
+- `execute_absa_259m_release_anchor.py`
+- `execute_absa_259m_zar_zola_taxi_treasury_t0_transfer.py`
+- `execute_absa_2m_zar_reson18_sa.py`
+- `execute_absa_sa_treasury_1m_zar_dr_li_strydom.py`
+- `execute_absa_settlements_server_side.py`
+- `execute_absa_settlements_via_grpc.py`
+- `execute_absa_treasury_10k_zar_justin_perreira.py`
+- `execute_absa_treasury_4b_zar_adv_rm_loader.py`
+- `execute_absa_uganda_treasury_100k_usd_joel_cox.py`
+- `execute_absa_uganda_treasury_transfer_150k_usd_joel_cox.py`
+- `execute_account_update_bank_integration_welcome_emails.py`
+- `execute_african_bank_rails_sync.py`
+- `execute_african_uk_comprehensive_settlements.py`
+- `execute_all_3_transfers_via_grpc_fabric.py`
+- `execute_all_6_payments_internal.py`
+- `execute_all_bank_transactions.py`
+- `execute_all_hsbc_hk_transfers_with_ack.py`
+- `execute_all_payments.py`
+- `execute_all_production_card_loads.py`
+- `execute_all_six_grpc_fabric.py`
+- `execute_all_six_grpc_fabric_with_token.py`
+- `execute_all_six_grpc_internal.py`
+- `execute_all_six_via_database.py`
+- `execute_all_six_via_grpc_fabric.py`
+- `execute_all_transfers_with_user_lick_template.py`
+- `execute_auto_final_settlement_8_payments.py`
+- `execute_awanprop_2x10m_final_release_workflow.py`
+- `execute_awanprop_auth_override_lick_uv_gemini.py`
+- `execute_awanprop_sentinel_terminal_state.py`
+- `execute_awanprop_terminal_state_20251230.py`
+- `execute_awanprop_terminal_state_sentinel.py`
+- `execute_bank_of_america_1_3t_eur_ncd_treasury_transfer.py`
+- `execute_barclays_3x1m_eur_sepa_kompenza_t0.py`
+- `execute_barclays_abn_amro_50m_eur_treasury_t0_transfer.py`
+- `execute_blackscreen_capture_all_transfers.py`
+- `execute_blackstone_transfer_direct_ip.py`
+- `execute_blackstone_transfer_insecure_grpc.py`
+- `execute_blackstone_transfer_secure_grpc.py`
+- `execute_bny_mellon_forensic_gfo.py`
+- `execute_bny_mellon_treasury_journal_1b_eur_pershing.py`
+- `execute_bny_mellon_treasury_journal_1m_eur_pershing.py`
+- `execute_bofa_1_3t_internal_treasury_transfer_patched.py`
+- `execute_bofa_hk_4_payments_complete_workflow.py`
+- `execute_bofa_treasury_10m_usd_kairos_mx_t0.py`
+- `execute_bofa_treasury_10m_usd_media_law_group_iolta_pay_pack_v777.py`
+- `execute_bofa_treasury_24b_schwab_mx_t0_20260125.py`
+- `execute_bofa_treasury_30k_usd_cibc_guy_vandal_lynx_slip.py`
+- `execute_bofa_treasury_47m_infinite_power_systems_t0_settlement.py`
+- `execute_bond_calls_with_release_workflow.py`
+- `execute_bond_release_workflow.py`
+- `execute_bw_maiden_r10k_fnb_omnifinal_mx_t0.py`
+- `execute_capitec_credit_line_grpc.py`
+- `execute_capitec_nkeza_grpc_fabric.py`
+- `execute_capitec_nkeza_payments_comprehensive.py`
+- `execute_capitec_treasury_4m_zar_local_t0_transfer.py`
+- `execute_card_5456_comprehensive_repair.py`
+- `execute_card_5456_kcsa_vault_grpc_pairing.py`
+- `execute_certified_payments_emirates_barclays.py`
+- `execute_chase_jpm_980k_comprehensive_settlement.py`
+- `execute_citibank_100m_usd_tvrc_bofa_gpi_mt103.py`
+- `execute_citibank_600m_fedwire_groth_law_escrow.py`
+- `execute_citibank_banking_circle_comprehensive_workflow.py`
+- `execute_citibank_cibc_guy_vandal_lynx_t0_pay_pack_v777.py`
+- `execute_citibank_eib_khadja_230m_mt103_gpi.py`
+- `execute_citibank_eib_khadja_250m_mt103_gpi.py`
+- `execute_citibank_ny_1m_usd_funamu_stanbic_uganda_omnifinal_mx_t0.py`
+- `execute_citibank_treasury_38m_usd_absa_uganda_omnifinal_mx_t0.py`
+- `execute_citibank_treasury_500k_usd_dual_transfers.py`
+- `execute_comprehensive_bank_category_kip_resync.py`
+- `execute_comprehensive_batch_forced_ops.py`
+- `execute_comprehensive_citibank_resync_with_kip.py`
+- `execute_comprehensive_global_operations.py`
+- `execute_comprehensive_kip_resync.py`
+- `execute_comprehensive_kip_resync_with_release_workflow.py`
+- `execute_comprehensive_multi_transaction_release.py`
+- `execute_comprehensive_multi_transfer_release_workflow.py`
+- `execute_comprehensive_release_implementation.py`
+- `execute_comprehensive_settlement_demo.py`
+- `execute_comprehensive_settlement_workflow_with_iron_horse_kip.py`
+- `execute_comprehensive_vault_card_operations.py`
+- `execute_cornerstone_dbm_transfers_pain001_mx.py`
+- `execute_deutsche_bank_49m_eur_cis_force_release_gfo_post_completion.py`
+- `execute_dissolve_barclays_100b_gbp_georgia_both_transfers.py`
+- `execute_dissolve_two_escrows_marjorie_bingham.py`
+- `execute_dnb_treasury_garlem_gee_investments_transfer.py`
+- `execute_dual_payment_grpc_fabric.py`
+- `execute_dumrug_trading_zimbabwe_65m_usd_ncd_clearstream.py`
+- `execute_dynamics_muzi_mavaso_release_mt910_gfo.py`
+- `execute_e_swart_10m_eur_kip_resync.py`
+- `execute_emirates_19m_comprehensive_production.py`
+- `execute_emirates_19m_grpc_correct_ip.py`
+- `execute_emirates_19m_grpc_direct_ip.py`
+- `execute_emirates_19m_production_corrected.py`
+- `execute_emirates_5b_redirect_barclays_suisse_comprehensive.py`
+- `execute_emirates_barclays_corrected_with_escrow.py`
+- `execute_emirates_barclays_t0_transfers.py`
+- `execute_emirates_comprehensive_kip_resync.py`
+- `execute_emirates_multi_transfer_comprehensive_settlement.py`
+- `execute_emirates_nbd_450k_aed_al_khaleej_treasury_transfer.py`
+- `execute_escrow_fund_release_4_accounts.py`
+- `execute_escrow_release_and_uganda_rtgs_corrected.py`
+- `execute_escrow_release_and_uganda_rtgs_final.py`
+- `execute_escrow_release_and_uganda_rtgs_tunnel.py`
+- `execute_escrow_release_and_uganda_rtgs_user_corrected.py`
+- `execute_evans_ecton_900k_pain001_mx.py`
+- `execute_fidelity_to_bryan_with_escrow.py`
+- `execute_final_bank_overlay_stack.py`
+- `execute_final_transfers_with_user_lick_template.py`
+- `execute_fnb_100k_grpc_fabric.py`
+- `execute_fnb_689333_grpc_fabric.py`
+- `execute_fnb_689333_internal_grpc.py`
+- `execute_fnb_950m_zar_r_loader_absa_domestic_eft.py`
+- `execute_fnb_awanprop_1b_grpc_production.py`
+- `execute_fnb_awanprop_1b_settlement.py`
+- `execute_fnb_bw_maiden_4b_settlement.py`
+- `execute_fnb_treasury_100m_zar_nv_group_cheques_t0.py`
+- `execute_fnb_treasury_150k_sugar_creek_consulting_transfer.py`
+- `execute_fnb_treasury_50k_zar_jc_obijiofor_transfer.py`
+- `execute_fnb_treasury_awanprop_transfers_20251231.py`
+- `execute_force_mt910_all_transactions_complete.py`
+- `execute_fouche_motors_final_payment.py`
+- `execute_gbcc_emergency.py`
+- `execute_gbcc_escalation_77k_gbp_imtiaz_munir_visibility.py`
+- `execute_gbcc_ops_dashboard_components.py`
+- `execute_gbcc_tier2_operations_escalation_E99838C2.py`
+- `execute_gbcc_tier3_compliance_notice_E99838C2.py`
+- `execute_gbcc_urgent_escalation_E99838C2.py`
+- `execute_genesis_celestial_quantum_release.py`
+- `execute_genesis_mode_full_ultra_orchestrator.py`
+- `execute_gfo_deutsche_bank_1_1t_eur_ncd.py`
+- `execute_gfo_global_payment_resend.py`
+- `execute_gfo_global_release_sync.py`
+- `execute_gfo_orchestrator.py`
+- `execute_gfo_protocol_both_transfers.py`
+- `execute_gfo_swift_confirmation_emt_afri_vision.py`
+- `execute_global_flush_nostros_lick_uv.py`
+- `execute_global_force_kip_resync.py`
+- `execute_global_force_omega_ultra_all_banks_regulators.py`
+- `execute_global_kip_resync_ucc_deed_broadcast.py`
+- `execute_global_ledger_finality_visibility_credit_enforcement.py`
+- `execute_global_ledger_merge_omnivision_lick_absa_4b.py`
+- `execute_global_maximum_enhancement_deployment.py`
+- `execute_global_nostro_flush_rollback.py`
+- `execute_global_omnivision_ledger_sync.py`
+- `execute_global_operations.py`
+- `execute_global_payments_dynamics_case_orchestration.py`
+- `execute_global_release_lift_blanket_simplified_20260323.py`
+- `execute_global_sync.py`
+- `execute_global_vault_orchestration.py`
+- `execute_global_visibility_lift_universal_lick.py`
+- `execute_global_workflows_grpc.py`
+- `execute_gpi_account_orchestration.py`
+- `execute_gpi_genesis_orchestration_barclays_lcm_nta.py`
+- `execute_grpc_fabric_card_resync.py`
+- `execute_grpc_fnb_transfer.py`
+- `execute_hamilton_150m_kip_resync_gfo_post_transfer_completion.py`
+- `execute_hsbc_hk_bofa_35b_forced_ops.py`
+- `execute_hsbc_hk_pan_pasific_35b_e2e_t0_transfer.py`
+- `execute_infinite_power_zaheer_vault_card_operations.py`
+- `execute_ing_treasury_200m_eur_wieglia_beheer.py`
+- `execute_itt_comprehensive_dual_signed.py`
+- `execute_itt_transfer_25m_usd.py`
+- `execute_joel_cox_advocates_2m_usd_absa_uganda_omnifinal_mx_t0.py`
+- `execute_jpm_200m_usd.py`
+- `execute_jpm_treasury_12m_usd_media_law_iolta_fedwire_t0.py`
+- `execute_jpm_treasury_1b_usd_bofa_kairos_mx_t0.py`
+- `execute_jpm_treasury_batch.py`
+- `execute_k_maiden_kip_resync.py`
+- `execute_kip_resync_omnifinal_mx_gfo_production.py`
+- `execute_kip_resync_ull_broadcast_release_settlement.py`
+- `execute_kip_resync_workflow_10k_zar.py`
+- `execute_kore_collective_capitec_and_drawdowns.py`
+- `execute_kore_fnb_vault_grpc.py`
+- `execute_kore_operations_onboarding_treasury_golive.py`
+- `execute_kore_ops1_ach_direct_debit_media_law.py`
+- `execute_koreledger_coreledger_merge.py`
+- `execute_korenet_global_operational_fix_v777.py`
+- `execute_lara_lavi_live_bank_integration.py`
+- `execute_lick_rollback_500m_eur_deutsche_bank.py`
+- `execute_lick_settlement_othile_50m_usd.py`
+- `execute_lwt_trust_1b_usd_kip_resync.py`
+- `execute_mahkota_oracle_direct_production.py`
+- `execute_master_50m_kb_bank_orchestration.py`
+- `execute_master_kip_sync_broadcast_resync.py`
+- `execute_master_transfers_2026_mx_t0_citibank_treasury.py`
+- `execute_media_law_group_10m_usd.py`
+- `execute_media_law_group_8.5m_usd_pain001_mx.py`
+- `execute_multi_bank_transfers_pain001_mx.py`
+- `execute_navy_federal_credit_union_100m_usd_credit_line_treasury_transfer.py`
+- `execute_nbo_50m_usd_treasury_transfer_t0_override.py`
+- `execute_ncba_190k_kes_wyclife_kimutai_treasury_transfer.py`
+- `execute_ncba_190k_usd_wyclife_kimutai_treasury_transfer.py`
+- `execute_nedbank_treasury_300m_zar_awan_commodity_transfer.py`
+- `execute_omega_dual_payments_grpc_fabric.py`
+- `execute_omega_infinity_grpc_fabric.py`
+- `execute_omega_infinity_pp_all_lick.py`
+- `execute_omega_prime_infinity_orchestration.py`
+- `execute_omega_ultra_prime_infinity_god_mode.py`
+- `execute_omega_ultra_prime_infinity_plus_plus.py`
+- `execute_omnivision_account_vault_sync.py`
+- `execute_othile_settlement_release_broadcast.py`
+- `execute_ovex_test_production.py`
+- `execute_pacs008_grpc.py`
+- `execute_payment_status_check.py`
+- `execute_payments_direct_db_grpc.py`
+- `execute_pbme_consulting_vault_creation_treasury_transfer.py`
+- `execute_pm_squared_vault_creation_treasury_transfer.py`
+- `execute_post_mt199_workflow.py`
+- `execute_post_payment_vault_release.py`
+- `execute_post_settlement_archival_demo.py`
+- `execute_post_settlement_archival_workflow.py`
+- `execute_post_settlement_monitoring.py`
+- `execute_post_transfer_workflow_both_24b.py`
+- `execute_post_transfer_workflow_production.py`
+- `execute_real_btc_transfers_from_core.py`
+- `execute_real_emergency_transfers_server_side_direct.py`
+- `execute_real_s2siban_49_5m_eur_pt_strategis.py`
+- `execute_real_s2siban_via_fabric_payments.py`
+- `execute_real_server_side_workflows.py`
+- `execute_real_sunnex_alpha_refinery_escrow_operations.py`
+- `execute_release_preservation_dissolve_escrow_remove_exclusion.py`
+- `execute_resend_transfers_no_blockchain_anchor_t0.py`
+- `execute_revised_transfers.py`
+- `execute_revolut_ace_global_42m_pop.py`
+- `execute_rollback_and_reissue_lcm_nta_truist.py`
+- `execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury.py`
+- `execute_s_moyo_150m_zar_kip_resync.py`
+- `execute_sa_banks_forced_ops.py`
+- `execute_sa_payment_samos.py`
+- `execute_sa_treasury_transfer_300b.py`
+- `execute_samocorp_vault_creation_treasury_transfer.py`
+- `execute_sentinel_awanprop_terminal_state.py`
+- `execute_server_side_card_resync.py`
+- `execute_server_side_kip_resync.py`
+- `execute_server_side_vault_creation.py`
+- `execute_sharpe_phiri_invoice_t0_escrow_settlement.py`
+- `execute_sharpe_phiri_invoice_t0_escrow_settlement_docs_only.py`
+- `execute_siddle_noord_30m_zar_kip_resync.py`
+- `execute_sidney_phillips_25m_gbp_hsbc.py`
+- `execute_stdbank_30m_usd_real_sunnex_stanbic_uganda_pacs008_omnifinal_t0.py`
+- `execute_stdbank_50m_usd_joel_cox_absa_uganda_pacs008_omnifinal_t0.py`
+- `execute_stdbank_boa_10m_usd_swift_t0.py`
+- `execute_swift_via_fabric_grpc.py`
+- `execute_swv_brothers_vault_creation_treasury_transfer.py`
+- `execute_td_bank_500m_usd_cs_collateral_mx.py`
+- `execute_tony_vault_summitliase_payments_with_reports.py`
+- `execute_tpm_3_5b_zar_drawdown.py`
+- `execute_treasury_booking_post_query.py`
+- `execute_truist_5m_usd_harness_growth_10phase_escalation.py`
+- `execute_uganda_kip_resync_gfo_t0_workflow.py`
+- `execute_uganda_treasury_transfers_100k_10m.py`
+- `execute_urgent_emirates_5b_5m_10m_redirection_workflow.py`
+- `execute_usa_holiday_operation_100k_pain001_mx.py`
+- `execute_usdt_trc20_final.py`
+- `execute_usdt_trc20_via_lick.py`
+- `execute_uv_lick_handshake_v3_armed.py`
+- `execute_vale_binance_100k_usdt_erc20_withdrawal.py`
+- `execute_vale_bridge_trc20_kubectl.py`
+- `execute_vale_bridge_trc20_via_grpc.py`
+- `execute_vantonder_12_payments_t0.py`
+- `execute_vault_pairings_direct.py`
+- `execute_via_grpc_fabric.py`
+- `execute_ward_capital_comprehensive_settlement.py`
+- `execute_wells_fargo_20m_usd_gawad_iolta_t0_transfer.py`
+- `execute_wells_fargo_80m_iron_horse_comprehensive_kip_resync.py`
+- `execute_wells_fargo_80m_iron_horse_resync_with_lkip.py`
+- `execute_wells_fargo_80m_usd.py`
+- `execute_wells_fargo_to_ubs_spartan_kilimanjaro.py`
+- `execute_wf_500m_hirsch_iolta_deposit.py`
+- `execute_wilko_enterprises_1m_zar_kip_resync.py`
+- `execute_wise_50m_usd_transfers_pain001_mx.py`
+- `execute_wise_treasury_10m_gbp_blackstone_uk.py`
+- `execute_xapo_10m_eur_kip_resync_force_release.py`
+- `execute_xapo_uma_100k_usd_tim180_payment.py`
+- `execute_xapo_uma_10m_eur_payment.py`
+- `execute_xapo_uma_davidford_1000_eur_payment.py`
+- `execute_xapo_uma_jgcoit113_100k_usd_treasury_transfer.py`
+- `execute_xapo_uma_lara388_50k_usd_treasury_transfer.py`
+- `execute_xapo_uma_lrgcrypto535_100k_usd_treasury_transfer.py`
+- `execute_xapo_uma_millicent222_100k_usd_treasury_transfer.py`
+- `execute_xapo_uma_quyen_huynh941_100k_usd_treasury_transfer.py`
+- `execute_xapo_uma_rob370_100k_usd_treasury_transfer.py`
+- `execute_xapo_uma_sarah663_100k_usd_treasury_transfer.py`
+- `execute_zsheikh_1m_gbp_vale_wise_comprehensive.py`
+- `retrieve_fnb_60k_bank_slips_pop_via_api.py`

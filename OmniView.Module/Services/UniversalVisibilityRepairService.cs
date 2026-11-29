@@ -621,6 +621,17 @@ namespace OmniView.Module.Services
             return auditRecords;
         }
 
+        // W24 remediation: SPENDABLE is a money-claim. Repairs that would
+        // assert it are only permitted when the operator explicitly sets
+        // AllowSpendableAssertion AND supplies an evidence/authority reference;
+        // the override is stamped onto RepairDetails for the audit record.
+        private static bool SpendableAssertionPermitted(UniversalVisibilityRepairRequest request)
+            => request.AllowSpendableAssertion
+               && !string.IsNullOrWhiteSpace(request.SpendableAssertionEvidenceRef);
+
+        private static string SpendableOverrideMarker(UniversalVisibilityRepairRequest request)
+            => $" [OPERATOR_OVERRIDE spendable-assertion evidence={request.SpendableAssertionEvidenceRef} by={request.OperatorId ?? "UNKNOWN"}]";
+
         private async Task<SingleRepairResult> ExecuteSingleRepairAsync(
             CorrelatedInvisibleCredit correlated,
             UniversalVisibilityRepairRequest request,
@@ -628,6 +639,28 @@ namespace OmniView.Module.Services
         {
             var credit = correlated.Credit;
             var result = new SingleRepairResult();
+
+            // W24 remediation: actions that assert SPENDABLE visibility without
+            // settlement evidence are refused unless the explicit operator
+            // override + evidence reference is present. Refusals are persisted
+            // as failed audit records by the caller (the audit event).
+            // Fail-safe: only the index/join repairs are known NOT to assert
+            // SPENDABLE; every other action (including unknown/default) does.
+            var assertsSpendable = credit.SuggestedRepairAction is not
+                ("REBUILD_INDEX" or "FIX_BENEFICIARY_JOIN");
+            if (assertsSpendable && !SpendableAssertionPermitted(request))
+            {
+                _logger.LogWarning(
+                    "Refusing SPENDABLE-asserting repair for credit {TransactionId} (action {Action}): operator override + evidence reference required",
+                    credit.TransactionId, credit.SuggestedRepairAction);
+                return new SingleRepairResult
+                {
+                    Success = false,
+                    NewState = credit.CurrentStatus,
+                    NewVisibilityStatus = "UNCONFIRMED",
+                    ErrorMessage = "SPENDABLE assertion refused: requires AllowSpendableAssertion=true and SpendableAssertionEvidenceRef (W24 truth remediation)"
+                };
+            }
 
             switch (credit.SuggestedRepairAction)
             {
@@ -658,6 +691,14 @@ namespace OmniView.Module.Services
                 default:
                     result = await ExecuteGenericVisibilityRepairAsync(correlated, ct);
                     break;
+            }
+
+            // W24 remediation: stamp the operator override onto the repair
+            // details so the persisted audit record shows the SPENDABLE claim
+            // was operator-asserted, not evidence-derived.
+            if (assertsSpendable && result.Success)
+            {
+                result.Details = (result.Details ?? string.Empty) + SpendableOverrideMarker(request);
             }
 
             return result;
@@ -785,11 +826,13 @@ namespace OmniView.Module.Services
                     EventType = "CREDIT",
                     Amount = credit.Amount,
                     Currency = credit.Currency,
-                    VisibilityState = VisibilityState.Spendable,
+                    // W24 remediation: a repair-created entry is not reconciled
+                    // evidence — do not claim IsReconciled/Reconciled status.
+                    VisibilityState = VisibilityState.Spendable, // operator-override gated upstream
                     HoldState = HoldState.None,
                     Timestamp = DateTime.UtcNow,
-                    IsReconciled = true,
-                    ReconciliationStatus = "RECONCILED_BY_VISIBILITY_REPAIR"
+                    IsReconciled = false,
+                    ReconciliationStatus = "PENDING_EVIDENCE"
                 };
 
                 var trackedEvent = await _ledgerEventService.TrackLedgerEventAsync(ledgerEvent, ct);
@@ -1119,11 +1162,18 @@ namespace OmniView.Module.Services
                             EventType = "VISIBILITY_REPAIR",
                             Amount = record.Amount ?? 0,
                             Currency = record.Currency ?? "USD",
-                            VisibilityState = VisibilityState.Spendable,
+                            // W24 remediation: reflect the repair record's
+                            // asserted status — never upgrade to Spendable on
+                            // our own say-so — and do not claim reconciliation.
+                            VisibilityState = record.NewVisibilityStatus == "SPENDABLE"
+                                ? VisibilityState.Spendable
+                                : record.NewVisibilityStatus == "VISIBLE"
+                                    ? VisibilityState.Visible
+                                    : VisibilityState.Pending,
                             HoldState = HoldState.None,
                             Timestamp = DateTime.UtcNow,
-                            IsReconciled = true,
-                            ReconciliationStatus = "REPAIRED"
+                            IsReconciled = false,
+                            ReconciliationStatus = "PENDING_EVIDENCE"
                         };
 
                         await _ledgerEventService.TrackLedgerEventAsync(ledgerEvent, ct);

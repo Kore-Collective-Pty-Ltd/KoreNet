@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -24,20 +24,17 @@ namespace PaymentFinality.Module.Services
     public class PaymentFinalityService : IPaymentFinalityService
     {
         private readonly PaymentFinalityDbContext _dbContext;
-        private readonly IPostingSentinelService _postingSentinel;
         private readonly IBookingClassificationService _bookingClassification;
         private readonly IReconciliationEngineService _reconciliationEngine;
         private readonly ILogger<PaymentFinalityService> _logger;
 
         public PaymentFinalityService(
             PaymentFinalityDbContext dbContext,
-            IPostingSentinelService postingSentinel,
             IBookingClassificationService bookingClassification,
             IReconciliationEngineService reconciliationEngine,
             ILogger<PaymentFinalityService> logger)
         {
             _dbContext = dbContext;
-            _postingSentinel = postingSentinel;
             _bookingClassification = bookingClassification;
             _reconciliationEngine = reconciliationEngine;
             _logger = logger;

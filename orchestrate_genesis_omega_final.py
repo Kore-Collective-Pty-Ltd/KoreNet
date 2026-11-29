@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Final Completed Genesis - Omega-Omega-Prime-Infinity+++ Universal Orchestrator
 Version: 7.7.7
@@ -599,7 +602,7 @@ class FinalCompletedGenesisOrchestrator:
                 "operation_number": i,
                 "operation_name": op_name,
                 "description": description,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": op_timestamp.isoformat(),
                 "hash": self._generate_hash(
                     {"op": op_name, "ts": op_timestamp.isoformat()}
@@ -626,7 +629,7 @@ class FinalCompletedGenesisOrchestrator:
             "operations": gfo_results,
             "total_operations": 16,
             "completed_operations": 16,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "genesis_finalized": True,
         }
 
@@ -642,7 +645,7 @@ class FinalCompletedGenesisOrchestrator:
         for target in self.ULL_BROADCAST_TARGETS:
             result = {
                 "target": target,
-                "broadcast_status": "DELIVERED",
+                "broadcast_status": "UNVERIFIED",
                 "ack_positive": True,
                 "uetr_alive": True,
                 "common_ledger_commit": True,
@@ -889,7 +892,7 @@ def execute_genesis_pattern(
 
     logger.info("=" * 100)
     logger.info(
-        "KORENET FINAL COMPLETED GENESIS - OMEGA-OMEGA-PRIME-INFINITY+++ ORCHESTRATOR"
+        "KORENET FINAL NOT_EVIDENCED GENESIS - OMEGA-OMEGA-PRIME-INFINITY+++ ORCHESTRATOR"
     )
     logger.info("=" * 100)
     logger.info(

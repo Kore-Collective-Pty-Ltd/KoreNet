@@ -1,0 +1,19 @@
+{{- /* HELM-SCALE: PodDisruptionBudget — approved floor 2, minAvailable 1. */ -}}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-kors-golive
+  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: kors-golive
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/version: {{ .Chart.AppVersion }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: {{ (.Values.pdb | default dict).minAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kors-golive
+      app.kubernetes.io/instance: {{ .Release.Name }}

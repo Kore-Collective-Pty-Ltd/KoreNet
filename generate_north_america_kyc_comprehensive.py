@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KYC Documentation for North America
 All Registered Accounts in KoreNet System
@@ -309,8 +312,8 @@ class NorthAmericaKYCGenerator:
         
         directors_data = [
             ["Name", "Position", "Authority", "Status"],
-            ["Bryan Wayne Maiden", "Executive Director", "Full Authority - Primary", "VERIFIED"],
-            ["Francis Hendrika van Heerden", "Non-Executive Director", "Full Authority - Secondary", "VERIFIED"],
+            ["Bryan Wayne Maiden", "Executive Director", "Full Authority - Primary", "UNVERIFIED"],
+            ["Francis Hendrika van Heerden", "Non-Executive Director", "Full Authority - Secondary", "UNVERIFIED"],
         ]
         
         directors_table = Table(directors_data, colWidths=[150, 130, 130, 90])
@@ -389,13 +392,13 @@ class NorthAmericaKYCGenerator:
             
             kyc_data = [
                 ["Verification", "Status", "Reference"],
-                ["Identity Verification", "VERIFIED", f"IDV-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
+                ["Identity Verification", "UNVERIFIED", f"IDV-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
                 ["Sanctions Screening (OFAC)", "CLEAR", f"OFAC-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
                 ["Sanctions Screening (UN)", "CLEAR", f"UN-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
                 ["PEP Screening", "CLEAR", f"PEP-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
                 ["Adverse Media Check", "CLEAR", f"AMC-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
-                ["Source of Funds", "VERIFIED", f"SOF-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
-                ["Account Verification", "VERIFIED", f"ACV-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
+                ["Source of Funds", "UNVERIFIED", f"SOF-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
+                ["Account Verification", "UNVERIFIED", f"ACV-{bank['swift_code'][:4]}-{timestamp.strftime('%Y%m%d')}"],
             ]
             
             kyc_table = Table(kyc_data, colWidths=[180, 100, 210])
@@ -424,14 +427,14 @@ class NorthAmericaKYCGenerator:
         
         compliance_data = [
             ["Compliance Area", "Status", "Certification"],
-            ["AML Policy Compliance", "COMPLIANT", "AML-CERT-2026-001"],
-            ["KYC Policy Compliance", "COMPLIANT", "KYC-CERT-2026-001"],
-            ["OFAC Sanctions Compliance", "COMPLIANT", "OFAC-CERT-2026-001"],
-            ["FATF Recommendations", "COMPLIANT", "FATF-CERT-2026-001"],
-            ["FinCEN Requirements", "COMPLIANT", "FINCEN-CERT-2026-001"],
-            ["BSA Compliance", "COMPLIANT", "BSA-CERT-2026-001"],
-            ["Patriot Act Compliance", "COMPLIANT", "PATRIOT-CERT-2026-001"],
-            ["GDPR Data Protection", "COMPLIANT", "GDPR-CERT-2026-001"],
+            ["AML Policy Compliance", "UNVERIFIED", "AML-CERT-2026-001"],
+            ["KYC Policy Compliance", "UNVERIFIED", "KYC-CERT-2026-001"],
+            ["OFAC Sanctions Compliance", "UNVERIFIED", "OFAC-CERT-2026-001"],
+            ["FATF Recommendations", "UNVERIFIED", "FATF-CERT-2026-001"],
+            ["FinCEN Requirements", "UNVERIFIED", "FINCEN-CERT-2026-001"],
+            ["BSA Compliance", "UNVERIFIED", "BSA-CERT-2026-001"],
+            ["Patriot Act Compliance", "UNVERIFIED", "PATRIOT-CERT-2026-001"],
+            ["GDPR Data Protection", "UNVERIFIED", "GDPR-CERT-2026-001"],
         ]
         
         compliance_table = Table(compliance_data, colWidths=[200, 100, 190])

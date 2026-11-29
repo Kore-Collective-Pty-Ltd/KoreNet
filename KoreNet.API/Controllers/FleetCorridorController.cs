@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/fleet/corridors")]
-    [AllowAnonymous]
+    [Authorize]
     public class FleetCorridorController : ControllerBase
     {
         private readonly IAuditTrail _auditTrail;

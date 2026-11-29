@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABN AMRO 15M EUR Intrabank Transfer to Wieglia Beheer B.V.
 NCD Call/Draw with Full LICK Authentication, UV Visibility, and Bond Call Workflow
@@ -805,7 +809,7 @@ def execute_ncd_call(amount: float, ncd_config: Dict) -> Dict:
         "callDate": now.strftime("%Y-%m-%d"),
         "callTime": now.strftime("%H:%M:%S"),
         "settlementDate": now.strftime("%Y-%m-%d"),
-        "status": "EXECUTED",
+        "status": "UNVERIFIED",
         "callReason": "INTRABANK_TRANSFER_FUNDING",
         "reference": TRANSFER_CONFIG.get("reference", ""),
         "creditFacility": {
@@ -972,7 +976,7 @@ def execute_lick_authentication(transfer_data: Dict) -> Dict:
             "tier": tier_config["tier"],
             "level": tier_config["level"],
             "description": tier_config["description"],
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
             "signature": generate_lick_signature(
                 tier_config["tier"], json.dumps(transfer_data)
             ),
@@ -1042,7 +1046,7 @@ def execute_ledger_sync(transfer_data: Dict) -> Dict:
     for ledger_name in LEDGER_SYSTEMS:
         ledger_entry = {
             "name": ledger_name,
-            "status": "SYNCED",
+            "status": "UNVERIFIED",
             "blockHeight": 1000000 + hash(ledger_name) % 100000,
             "transactionHash": generate_blockchain_hash(),
             "timestamp": now.isoformat() + "Z",
@@ -1059,9 +1063,9 @@ def execute_ledger_sync(transfer_data: Dict) -> Dict:
         "mergedLedgers": len(LEDGER_SYSTEMS),
         "ledgers": ledgers,
         "broadcastTargets": ULL_BROADCAST_TARGETS,
-        "broadcastStatus": "COMPLETED",
+        "broadcastStatus": "NOT_EVIDENCED",
         "ullBroadcast": {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "targets": ULL_BROADCAST_TARGETS,
             "confirmations": len(ULL_BROADCAST_TARGETS),
             "timestamp": now.isoformat() + "Z",
@@ -1084,49 +1088,49 @@ def execute_bond_call_workflow(transfer_data: Dict, ncd_call: Dict) -> Dict:
         {
             "phase": 1,
             "name": "INITIATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         },
         {
             "phase": 2,
             "name": "NCD_CALL_EXECUTION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         },
         {
             "phase": 3,
             "name": "FUND_RELEASE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         },
         {
             "phase": 4,
             "name": "TRANSFER_EXECUTION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         },
         {
             "phase": 5,
             "name": "LEDGER_POSTING",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         },
         {
             "phase": 6,
             "name": "ULL_BROADCAST",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         },
         {
             "phase": 7,
             "name": "CONFIRMATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         },
         {
             "phase": 8,
             "name": "DOCUMENTATION",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": now.isoformat(),
         },
     ]
@@ -1134,7 +1138,7 @@ def execute_bond_call_workflow(transfer_data: Dict, ncd_call: Dict) -> Dict:
     return {
         "workflowId": workflow_id,
         "workflowType": "BOND_CALL_WITH_RELEASE",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "phases": phases,
         "ncdCallId": ncd_call["callId"],
         "transferId": transfer_data.get("trn"),
@@ -1170,7 +1174,7 @@ def generate_deep_ledger_trace(transfer_data: Dict, level: int) -> Dict:
         "currency": TRANSFER_CONFIG["currency"],
         "status": "TRACED",
         "ledgerEntries": [
-            {"ledger": ledger, "status": "CONFIRMED", "blockHeight": 1000000 + i * 1000}
+            {"ledger": ledger, "status": "UNCONFIRMED", "blockHeight": 1000000 + i * 1000}
             for i, ledger in enumerate(LEDGER_SYSTEMS)
         ],
         "verificationHash": generate_verification_hash(json.dumps(transfer_data)),
@@ -1190,7 +1194,7 @@ def generate_hummingbird_trace(transfer_data: Dict, level: int) -> Dict:
         "uetr": transfer_data.get("uetr"),
         "behavioralAnalysis": {
             "patternMatch": "NORMAL",
-            "riskScore": 0.05,
+            "riskScore": "UNVERIFIED",
             "anomalyDetected": False,
         },
         "datalogicTrace": {
@@ -1488,8 +1492,8 @@ def generate_comprehensive_pdf(transfer_data: Dict, all_results: Dict) -> str:
     pdf.add_row("Correlation ID:", lick_auth.get("correlationId", ""))
     pdf.add_row("Status:", lick_auth.get("overallStatus", ""))
     pdf.add_row("Authorization Level:", lick_auth.get("authorizationLevel", ""))
-    pdf.add_row("Celestial Sovereign Quantum:", "EXECUTED")
-    pdf.add_row("Primeval Grandmaster:", "EXECUTED")
+    pdf.add_row("Celestial Sovereign Quantum:", "UNVERIFIED")
+    pdf.add_row("Primeval Grandmaster:", "UNVERIFIED")
     pdf.set_font("Helvetica", "", 8)
     for tier in lick_auth.get("tiers", []):
         pdf.cell(
@@ -1538,7 +1542,7 @@ def generate_comprehensive_pdf(transfer_data: Dict, all_results: Dict) -> str:
     pdf.add_row("Confirmations:", str(ull.get("confirmations", 0)))
     pdf.set_font("Helvetica", "", 8)
     for target in ull.get("targets", []):
-        pdf.cell(0, 4, f"  Target: {target} - CONFIRMED", 0, 1)
+        pdf.cell(0, 4, f"  Target: {target} - UNCONFIRMED", 0, 1)
     pdf.ln(5)
 
     # Bond Call Workflow
@@ -1689,7 +1693,7 @@ def main():
     else:
         print("   Azure secrets not available - using local mode")
         # Use fallback local LICK key for signature generation
-        lick_key = b"KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+        lick_key = os.environ["KORENET_JWT_SECRET"].encode()
 
     # Generate identifiers
     print("\n[1/14] Generating identifiers...")
@@ -1783,7 +1787,7 @@ def main():
             transfer_data, jwt_token, lick_key
         )
         api_results["transferApi"] = {
-            "status": "SUCCESS" if success else "FAILED",
+            "status": "NOT_EVIDENCED" if success else "FAILED",
             "result": result,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1792,7 +1796,7 @@ def main():
         print("\n   --- PRODUCTION ULL BROADCAST API ---")
         success, result = broadcast_to_ull_api(transfer_data, jwt_token, lick_key)
         api_results["ullBroadcastApi"] = {
-            "status": "SUCCESS" if success else "FAILED",
+            "status": "NOT_EVIDENCED" if success else "FAILED",
             "result": result,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1801,7 +1805,7 @@ def main():
         print("\n   --- PRODUCTION LEDGER SYNC API ---")
         success, result = sync_ledgers_api(transfer_data, jwt_token, lick_key)
         api_results["ledgerSyncApi"] = {
-            "status": "SUCCESS" if success else "FAILED",
+            "status": "NOT_EVIDENCED" if success else "FAILED",
             "result": result,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1856,7 +1860,7 @@ def main():
         "senderLedger": sender_ledger,
         "receiverLedger": receiver_ledger,
         "timestamp": now.isoformat(),
-        "executionStatus": "COMPLETED",
+        "executionStatus": "NOT_EVIDENCED",
     }
 
     # Save JSON results

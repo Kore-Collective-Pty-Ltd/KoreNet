@@ -19,7 +19,9 @@ spec:
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BOB-TEAMS-TWOWAY-REPAIR-001"
   movesMoney: false
   setsCustomerVisible: true
-  dryRunDefault: true
+  dryRunDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   idempotent: true
   parameters:
     execute:

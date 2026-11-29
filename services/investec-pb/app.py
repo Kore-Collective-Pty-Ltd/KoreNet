@@ -89,7 +89,19 @@ def readyz() -> JSONResponse:
 
 def _handle(correlation_id: str, op: str, fn: Any) -> Dict[str, Any]:
     try:
-        return {"correlationId": correlation_id, "data": fn()}
+        # Truth labels (canonical payment-truth doctrine): this surface is a
+        # read-only proxy of upstream Investec account/bank data. Relayed bank
+        # data is account/transport evidence at most — never rail settlement,
+        # destination posting, or beneficiary credit — so the envelope states
+        # provenance explicitly and asserts no evidence class.
+        return {
+            "correlationId": correlation_id,
+            "provenance": "investec-upstream-read-only",
+            "sourceAuthenticityVerified": False,
+            "settlementVerified": False,
+            "canonicalEvidenceClass": None,
+            "data": fn(),
+        }
     except InvestecError as err:
         _log(
             correlation_id,
