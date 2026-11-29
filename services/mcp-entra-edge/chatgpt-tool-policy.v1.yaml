@@ -141,3 +141,9 @@ tools:
   payroll.gross_preview: READ
   payroll.reconcile_statutory_draft: READ
   payroll.evidence_checklist: READ
+  # --- fabric-proxy read surface (write tools deliberately not registered) ---
+  # fabric.execute / fabric.sqlExecute / fabric.confirmRoute are state-changing
+  # and are NOT exposed to ChatGPT (FINANCIAL_EXECUTION posture).
+  fabric.query: READ
+  fabric.health: READ
+  fabric.repair: READ
