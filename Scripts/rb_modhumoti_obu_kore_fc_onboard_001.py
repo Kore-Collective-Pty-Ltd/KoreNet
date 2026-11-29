@@ -23,6 +23,11 @@ from datetime import datetime, timezone
 import requests
 from azure.identity import DefaultAzureCredential
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import korenet_mssql  # noqa: E402
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
 RUNBOOK_ID = "RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001"
 EXPECTED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 
@@ -233,6 +238,18 @@ def main() -> int:
             ],
         ),
     ]
+
+    # Latch-bound per write path: the loop below writes financial tables
+    # (beneficiaries, vaults, pairings, linked accounts) through the Fabric
+    # gateway. The stop has to live in this process, so the latch is read here,
+    # before the first write — a write that cannot consult it cannot be stopped.
+    latch_conn = korenet_mssql.connect()
+    try:
+        require_autonomy(
+            latch_conn.cursor(), "modhumoti_obu_kore_fc_onboard", dialect="mssql"
+        )
+    finally:
+        latch_conn.close()
 
     for label, entity_id, sql, params in statements:
         try:

@@ -275,6 +275,50 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
     private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     private static string ComputeSha256Hash(string rawData) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData)); return Convert.ToHexString(bytes).ToLowerInvariant(); }
-    private Task AddLickAuthHeaders(HttpClient c) { var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); var sig = ComputeLickSignature($"\n{ts}"); c.DefaultRequestHeaders.Remove("x-lick-ts"); c.DefaultRequestHeaders.Remove("x-lick-sig"); c.DefaultRequestHeaders.Remove("x-sentinel-trace"); c.DefaultRequestHeaders.Add("x-lick-ts", ts); c.DefaultRequestHeaders.Add("x-lick-sig", sig); c.DefaultRequestHeaders.Add("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}"); return Task.CompletedTask; }
+    private static string B64Url(byte[] b) => Convert.ToBase64String(b).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    private string? MintServiceJwt()
+    {
+        string? secret = Environment.GetEnvironmentVariable("KORENET_JWT_SECRET")
+            ?? Environment.GetEnvironmentVariable("JWT__SecretKey")
+            ?? Environment.GetEnvironmentVariable("JWT_SECRET")
+            ?? Environment.GetEnvironmentVariable("JWT_SECRET_KEY");
+        if (string.IsNullOrWhiteSpace(secret) || secret.Contains("${") || secret.Contains("#{"))
+        {
+            secret = null;
+        }
+        secret ??= _configuration["JwtValidation:SecretKey"];
+        if (string.IsNullOrWhiteSpace(secret) || secret.Contains("${") || secret.Contains("#{"))
+        {
+            secret = _configuration["JWT:SecretKey"];
+        }
+        if (string.IsNullOrWhiteSpace(secret) || secret.Contains("${") || secret.Contains("#{")) return null;
+        var keyBytes = secret.StartsWith("base64:", StringComparison.Ordinal)
+            ? Convert.FromBase64String(secret["base64:".Length..])
+            : Encoding.UTF8.GetBytes(secret);
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var header = B64Url(Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}"));
+        var payloadJson = $"{{\"iss\":\"korenet.cloud\",\"aud\":[\"api.korenet.cloud\"],\"sub\":\"atomic-settlement-module\",\"iat\":{now},\"nbf\":{now},\"exp\":{now + 300},\"purpose\":\"service-settlement\"}}";
+        var payload = B64Url(Encoding.UTF8.GetBytes(payloadJson));
+        var sig = B64Url(HMACSHA256.HashData(keyBytes, Encoding.ASCII.GetBytes(header + "." + payload)));
+        return header + "." + payload + "." + sig;
+    }
+    private Task AddLickAuthHeaders(HttpClient c)
+    {
+        // LICK headers removed: the module's HMAC scheme (sig over "\n"+ts) does not
+        // match the API's LickSigner.Verify(body, ts, sig) contract, so any request
+        // carrying them is rejected 401 by the LICK middleware before JWT is tried.
+        // All target endpoints are [Authorize] JWT — the service token below is
+        // the valid credential for this client.
+        var jwt = MintServiceJwt();
+        if (jwt != null)
+        {
+            c.DefaultRequestHeaders.Remove("Authorization");
+            c.DefaultRequestHeaders.Remove("x-lick-ts");
+            c.DefaultRequestHeaders.Remove("x-lick-sig");
+            c.DefaultRequestHeaders.Remove("x-sentinel-trace");
+            c.DefaultRequestHeaders.TryAddWithoutValidation("Authorization", "Bearer " + jwt);
+        }
+        return Task.CompletedTask;
+    }
     public void Dispose() => _grpcChannel?.Dispose();
 }

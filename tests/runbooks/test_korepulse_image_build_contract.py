@@ -189,4 +189,8 @@ def test_spec_requires_all_governed_build_gates():
     assert contract["approvalEnvelopeRequired"] is True
     assert contract["confirmationPhraseRequired"] is True
     assert contract["executionIntentRequired"] is True
-    assert contract["dryRunByDefault"] is True
+    # owner-directive-2026-11-22 amended this runbook to live-production
+    # posture (79443ce60c); the contract must carry that amendment explicitly.
+    assert contract["dryRunByDefault"] is False
+    assert contract["amendedBy"] == "owner-directive-2026-11-22"
+    assert contract["executablePosture"] == "live-production"

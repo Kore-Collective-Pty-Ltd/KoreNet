@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "1.0",
+  "artifactType": "release777-approval-gate-policy",
+  "releaseClass": "777",
+  "purpose": "Define the evidence gates that must pass before Release 777 can leave validation and enter a human-confirmed runbook proposal boundary.",
+  "approval": {
+    "artifactIsPolicyOnly": true,
+    "artifactGrantsApproval": false,
+    "humanConfirmationRequired": true,
+    "humanConfirmationPhraseFormat": "CONFIRM RUNBOOK EXECUTION: <runbookId>",
+    "pnrPreflightRequired": true,
+    "killSwitchSupreme": true
+  },
+  "gates": [
+    {
+      "id": "identity",
+      "required": true,
+      "passWhen": "the Teams-injected actor AAD object id matches the authorized Release 777 operator identity",
+      "holdWhen": "identity is missing, caller-supplied, or mismatched"
+    },
+    {
+      "id": "site-registry",
+      "required": true,
+      "passWhen": "every target is present in the authoritative fleet/portal registries",
+      "holdWhen": "any target is unregistered or authoritative registry discovery fails"
+    },
+    {
+      "id": "artifact-load",
+      "required": true,
+      "passWhen": "all required 777 orchestration artifacts load and parse as structured configuration",
+      "holdWhen": "any artifact is absent, empty, malformed, or semantically unrelated to 777 orchestration"
+    },
+    {
+      "id": "module-evidence",
+      "required": true,
+      "passWhen": "every selected module has a repo-local structured receipt explicitly scoped to Release 777 and the requested environment with a positive machine-verifiable outcome; production go-live requires production evidence",
+      "holdWhen": "evidence is missing, unverifiable, aggregate-only, environment-mismatched, dry-run scoped, negative, or not module-specific"
+    },
+    {
+      "id": "live-health",
+      "required": true,
+      "passWhen": "enabled live probes return healthy evidence for registered targets",
+      "holdWhen": "a live probe fails, is unauthorized, or cannot be verified"
+    },
+    {
+      "id": "pnr-go-live",
+      "required": true,
+      "passWhen": "PNR state is Armed and the kill switch is clear at the go-live boundary",
+      "holdWhen": "PNR is unreachable, unauthorized, malformed, not armed, or kill-switch armed"
+    },
+    {
+      "id": "execution-boundary",
+      "required": true,
+      "passWhen": "production mutation is represented only as a registered runbook proposal with rollback and exact human confirmation",
+      "holdWhen": "any card, bot, or API path attempts direct production mutation"
+    }
+  ],
+  "autoCorrection": {
+    "permitted": [
+      "validate configuration",
+      "load project context",
+      "prepare deployment context",
+      "identify missing evidence",
+      "return a runbook-proposal boundary"
+    ],
+    "forbidden": [
+      "production publishing",
+      "deployment",
+      "site mutation",
+      "go-live execution",
+      "fund movement",
+      "synthetic PASS",
+      "self-issued approval"
+    ],
+    "onEvidenceUpdate": "recompute gates and continue validation",
+    "onSystemUpdate": "revalidate affected modules",
+    "missingEvidence": "hold_not_pass"
+  },
+  "evidence": {
+    "required": true,
+    "machineVerifiableOutcomeRequired": true,
+    "positiveOutcomeRequired": true,
+    "structuredModuleIdentityRequired": true,
+    "release777ScopeRequired": true,
+    "dryRunShadowOrProposalEvidenceAccepted": false,
+    "filePresenceIsApprovalEvidence": false,
+    "requestedEnvironmentScopeRequired": true,
+    "productionEvidenceRequiredForProductionGoLive": true
+  },
+  "executionBoundary": {
+    "cardExecutes": false,
+    "apiExecutes": false,
+    "teamsBridgeExecutes": false,
+    "executionSurface": "registered runbook-executor only",
+    "rollbackRequired": true,
+    "auditEventRequired": true,
+    "teamsNotificationRequired": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "approvalTicket": "APPR-EMP001-STDBANK-TREASURY-2026-11-28-001",
+  "koreId": "<OWNER-SUPPLIED KoreID>",
+  "uetr": "<OWNER-SUPPLIED RFC 4122 UETR>",
+  "amount": "<OWNER-SUPPLIED net salary, decimal>",
+  "currency": "ZAR",
+  "payPeriod": "<e.g. 2026-01>",
+  "dryRun": true,
+  "executionIntentObject": {
+    "intent": "emp001-january-payroll-netpay-and-paye",
+    "approvalTicket": "APPR-EMP001-STDBANK-TREASURY-2026-11-28-001",
+    "authorizedBy": "bryan-maiden"
+  }
+}
