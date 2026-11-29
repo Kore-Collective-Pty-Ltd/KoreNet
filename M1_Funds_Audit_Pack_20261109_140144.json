@@ -1,0 +1,247 @@
+{
+  "auditPackType": "M1_FUNDS_SETTLEMENT_AUDIT_PACK",
+  "generatedAt": "2026-11-09T12:01:44.194996+00:00",
+  "generatedBy": "KoreNet Settlement Finalization System",
+  "version": "1.0.0",
+  "executiveSummary": {
+    "operation": "HSBC HK Ledger Dissolution to Mahkota Sovereign Vault",
+    "ledgerId": "KV-LEDGER-20170628-001",
+    "transactionId": "17-0628-789-US-1",
+    "amount": 9.9e+16,
+    "currency": "USD",
+    "fundClassification": "M1",
+    "status": "PARTIAL_FAILURE",
+    "custodianship": "Joint (Thabiso Mokoena & Bryan Maiden)"
+  },
+  "sqlPersistence": {
+    "server": "korenet-sql-san-prod.database.windows.net",
+    "database": "KoreNetProd",
+    "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a",
+    "legs": {
+      "settlementLock": {
+        "sqlPersisted": true,
+        "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a",
+        "lockId": "SQL-LOCK-876C865B"
+      },
+      "m1Classification": {
+        "sqlPersisted": true,
+        "classificationId": "SQL-CLASS-876C865B"
+      },
+      "ullBroadcast": {
+        "sqlPersisted": true,
+        "broadcastId": "SQL-ULL-876C865B"
+      },
+      "korenetBroadcast": {
+        "sqlPersisted": true,
+        "broadcastId": "SQL-KNET-876C865B",
+        "successful": 0,
+        "total": 12
+      }
+    }
+  },
+  "settlementLock": {
+    "lockId": "SQL-LOCK-876C865B",
+    "lockType": "FINAL",
+    "lockStatus": "FAILED",
+    "apiOk": false,
+    "lockedAt": "2026-11-09T12:01:44.195015+00:00",
+    "lockedBy": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ]
+  },
+  "fundClassification": {
+    "classificationId": "SQL-CLASS-876C865B",
+    "classification": "M1",
+    "liquidityLevel": "HIGHEST",
+    "regulatoryCategory": "MONETARY_BASE",
+    "centralBankReporting": true,
+    "classificationStatus": "FAILED",
+    "apiOk": false
+  },
+  "ullBroadcast": {
+    "broadcastId": "SQL-ULL-876C865B",
+    "blockchainAnchor": null,
+    "smartContractSync": false,
+    "broadcastStatus": "FAILED",
+    "apiOk": false,
+    "broadcastTimestamp": "2026-11-09T12:01:44.195022+00:00"
+  },
+  "korenetBroadcast": {
+    "broadcastId": "SQL-KNET-876C865B",
+    "systemsTargeted": 12,
+    "systemsList": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "KoreHQ",
+      "KoreNation",
+      "KoreVault",
+      "KoreBridge",
+      "KoreChain",
+      "KoreOracle",
+      "KoreDoctor"
+    ],
+    "broadcastResults": [
+      {
+        "system": "KoreNetwork",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KorePulse",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreGuard",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreRouter",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreSettlement",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreHQ",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreNation",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreVault",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreBridge",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreChain",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreOracle",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      },
+      {
+        "system": "KoreDoctor",
+        "status": "FAILED",
+        "result": {
+          "httpStatus": 401,
+          "body": "LICK authentication failed: invalid signature"
+        }
+      }
+    ],
+    "broadcastStatus": "PARTIAL"
+  },
+  "vaultDetails": {
+    "vaultId": "MAHKOTA-VAULT-20251018225553",
+    "vaultName": "Mahkota Ledger Sovereign Perpetual Vault",
+    "vaultType": "sovereign_perpetual_vault",
+    "jurisdiction": "MALAYSIA",
+    "regulatoryFramework": "BANK_NEGARA_MALAYSIA",
+    "balance": 9.9e+16,
+    "currency": "USD"
+  },
+  "custodianship": {
+    "type": "joint",
+    "custodians": [
+      "Thabiso Mokoena",
+      "Bryan Maiden"
+    ],
+    "threshold": 2,
+    "authorizedSigners": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ]
+  },
+  "complianceAndCertification": {
+    "regulatoryFramework": "BANK_NEGARA_MALAYSIA",
+    "complianceLevel": "SOVEREIGN_GRADE",
+    "amlVerification": "COMPLETED",
+    "kycVerification": "COMPLETED",
+    "ofacScreening": "PASSED",
+    "fatfCompliance": "VERIFIED",
+    "certificationHash": "d65ae7f4-aa54-4d36-8888-f1e956fbbc65"
+  },
+  "digitalSignatures": {
+    "signedBy": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ],
+    "signedAt": "2026-11-09T12:01:44.195063+00:00",
+    "signatureMethod": "LICK_HMAC_SHA256",
+    "certificateHash": "8f275bb3-5a26-4076-97be-1e71b4f7fb1e"
+  },
+  "notarization": {
+    "notarizedBy": "KoreNet Notary Service",
+    "notarizedAt": "2026-11-09T12:01:44.195072+00:00",
+    "notaryPublic": "Kore Collective Notary",
+    "digitalSeal": "36685ff6-c143-4941-854e-bf3914bba62e",
+    "blockchainAnchor": null
+  },
+  "auditTrail": {
+    "dissolutionInitiated": "2025-10-18T22:55:53Z",
+    "settlementLocked": "2026-11-09T12:01:44.195081+00:00",
+    "m1ClassificationFinalized": "2026-11-09T12:01:44.195083+00:00",
+    "ullBroadcastCompleted": "2026-11-09T12:01:44.195085+00:00",
+    "korenetBroadcastCompleted": "2026-11-09T12:01:44.195087+00:00",
+    "auditPackGenerated": "2026-11-09T12:01:44.195089+00:00"
+  }
+}

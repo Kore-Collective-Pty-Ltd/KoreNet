@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
@@ -13,22 +13,29 @@ namespace Sentinel.LedgerFinality.Tests.Services;
 
 public class PatternCorrelationServiceTests : IDisposable
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly IPatternCorrelationService _service;
     private readonly ILoggerFactory _loggerFactory;
     private readonly IConfiguration _configuration;
 
+    static PatternCorrelationServiceTests()
+    {
+        // Non-production evaluation with synthetic fixtures only.
+        // Production licence selection and entitlement are outside this test.
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+    }
+
     public PatternCorrelationServiceTests()
     {
         // These tests instantiate the reporting service without the API host's startup configuration.
         QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
-        var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_Pattern_{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new LedgerFinalityDbContext(options);
+        _dbContext = new FabricDbContext(options);
         _dbContext.Database.EnsureCreated();
 
         _loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
