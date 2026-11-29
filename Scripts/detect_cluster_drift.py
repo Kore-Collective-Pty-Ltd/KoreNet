@@ -28,6 +28,35 @@ CRITICAL_INGRESS_ANNOTATIONS = (
 # reading only mcp-ingresses.yaml silently checks 18 of 70 ingresses.
 DEFAULT_MANIFEST_GLOB = "deploy/k8s/*.yaml"
 
+# Truth-in-reporting: this check covers exactly one thing -- Ingress objects from
+# deploy/k8s/*.yaml, compared against whichever single cluster kubectl is pointed
+# at (the central akskoreneet cluster in CI). It does NOT cover regional clusters,
+# pod health, crashloops, missing configmaps/secrets, or any non-Ingress resource.
+# A green run must never be read as fleet-wide health; the coverage boundary is
+# printed on every run so the scope travels with the result.
+COVERAGE_BOUNDARY = {
+    "covered": [
+        "Ingress objects declared in deploy/k8s/*.yaml",
+        "the single cluster of the active kubectl context (central akskoreneet in CI)",
+        "presence in cluster plus session-affinity annotations",
+    ],
+    "not_covered": [
+        "regional/edge clusters (this check connects to exactly one cluster)",
+        "pod health, crashloops, pending pods, OOMKills",
+        "configmaps, secrets, services, deployments and every non-Ingress kind",
+        "clusters that are unreachable or not configured in the runner kubeconfig",
+    ],
+}
+
+
+def current_context() -> str:
+    result = subprocess.run(
+        ["kubectl", "config", "current-context"], capture_output=True
+    )
+    if result.returncode != 0:
+        return "(unknown — kubectl config current-context failed)"
+    return result.stdout.decode("utf-8", "replace").strip() or "(none)"
+
 
 def load_manifest_docs(paths: list[Path], default_ns: str) -> dict[tuple[str, str, str], dict]:
     """Index every document in the given manifests by (kind, namespace, name)."""
@@ -129,10 +158,18 @@ def main() -> int:
 
     findings = compare_ingresses(desired, live)
     declared = sum(1 for k in desired if k[0] == "Ingress")
+    context = current_context()
 
     if args.json:
-        print(json.dumps({"namespace": args.namespace, "checked": declared, "findings": findings}, indent=2))
+        print(json.dumps({
+            "namespace": args.namespace,
+            "cluster_context": context,
+            "checked": declared,
+            "coverage": COVERAGE_BOUNDARY,
+            "findings": findings,
+        }, indent=2))
     else:
+        print(f"  cluster ctx : {context}")
         print(f"  default ns  : {args.namespace} (used only when a manifest omits one)")
         print(f"  manifests   : {len(paths)} file(s) scanned")
         print(f"  ingresses   : {declared} declared in git")
@@ -141,6 +178,14 @@ def main() -> int:
             print(f"    {f['issue']:<20} {f['resource']:<44} {f['detail']}")
         if not findings:
             print("  OK - live cluster matches committed manifests")
+        print("")
+        print("  COVERAGE BOUNDARY - read before trusting this result:")
+        print("    covered:")
+        for item in COVERAGE_BOUNDARY["covered"]:
+            print(f"      + {item}")
+        print("    NOT covered (green here says nothing about these):")
+        for item in COVERAGE_BOUNDARY["not_covered"]:
+            print(f"      - {item}")
 
     return 1 if findings else 0
 

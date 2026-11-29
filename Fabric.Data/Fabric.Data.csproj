@@ -54,6 +54,22 @@
     <Compile Include="Repositories/Dashboard/EscalationEventRepository.cs" />
     <!-- Repositories/Services/*: all use Common.Fabric → EXCLUDED -->
     <!-- Services/*: all use Common.Fabric → EXCLUDED -->
+    <!-- EF migrations: compile only the SQL Server baseline chain. The EF/, SqlServer/,
+         and pre-20261005 root migration sets are PostgreSQL-era or parallel legacy series. -->
+    <Compile Include="Migrations\20261005092932_SqlServerBaseline*.cs" />
+    <Compile Include="Migrations\20261112085320_TransferHolds*.cs" />
+    <Compile Include="Migrations\FabricDbContextModelSnapshot.cs" />
+    <Compile Remove="Migrations\EF\**\*.cs" />
+    <Compile Remove="Migrations\SqlServer\**\*.cs" />
+    <Compile Remove="Migrations\202601*.cs" />
+    <Compile Remove="Migrations\202602*.cs" />
+    <Compile Remove="Migrations\202603*.cs" />
+    <Compile Remove="Migrations\202604*.cs" />
+    <Compile Remove="Migrations\202605*.cs" />
+    <Compile Remove="Migrations\202606*.cs" />
+    <Compile Remove="Migrations\202607*.cs" />
+    <Compile Remove="Migrations\202608*.cs" />
+    <Compile Remove="Migrations\202609*.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
@@ -61,7 +77,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
-    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
     <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
     <PackageReference Include="Azure.Identity" Version="1.14.2" />

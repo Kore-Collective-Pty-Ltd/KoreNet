@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 
 namespace PaymentFinality.Module.Services
@@ -20,14 +19,14 @@ namespace PaymentFinality.Module.Services
         };
 
         public static Task<FinalitySentinelAlertEntity?> FindActiveAlertAsync(
-            FabricDbContext dbContext,
+            PaymentFinalityDbContext dbContext,
             string koreId,
             string sentinelType,
             string alertType,
             int escalationLevel,
             CancellationToken cancellationToken = default)
         {
-            return dbContext.FinalitySentinelAlerts
+            return dbContext.SentinelAlerts
                 .AsNoTracking()
                 .Where(a => a.KoreId == koreId
                     && a.SentinelType == sentinelType

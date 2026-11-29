@@ -2,12 +2,12 @@ using System;
 using System.CommandLine;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Fabric.Data;
-using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.CLI;
 using MLG.AnomalyHunt.Module.Configuration;
 using MLG.AnomalyHunt.Module.Detectors;
@@ -15,6 +15,7 @@ using MLG.AnomalyHunt.Module.Evidence;
 using MLG.AnomalyHunt.Module.Ingestion;
 using MLG.AnomalyHunt.Module.Services;
 
+using KoreNet.Common.Persistence;
 namespace MLG.AnomalyHunt.Module
 {
     /// <summary>
@@ -33,7 +34,7 @@ namespace MLG.AnomalyHunt.Module
 
             try
             {
-                var dbContext = services.GetRequiredService<FabricDbContext>();
+                var dbContext = services.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
                 await dbContext.Database.MigrateAsync();
             }
             catch (Exception ex)
@@ -92,10 +93,9 @@ namespace MLG.AnomalyHunt.Module
             configuration.GetSection("MLGAnomalyHunt").Bind(config);
             services.AddSingleton(config);
 
-            // MLG Anomaly Hunt persistence — all data access via the shared Fabric
-            // data layer (SQL Server). AddFabricData resolves the FabricDb connection
-            // string (ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
-            // AZURE_SQL_CONNECTION_STRING) and fails closed when unresolved.
+                        // Persistence — all data access via the shared Fabric data layer (SQL Server).
+            // AddFabricData resolves ConnectionStrings:FabricDb (or KORENET_SQL_CONNECTION_STRING /
+            // FABRIC_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
             services.AddFabricData(configuration);
 
             services.AddScoped<CSVStatementAdapter>();

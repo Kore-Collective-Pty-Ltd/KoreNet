@@ -1,0 +1,762 @@
+[
+  {
+    "file": "001_rowcount_parity__core.tenants__postgres.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "core.tenants",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "001_rowcount_parity__registry.tenants__mssql.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "registry.tenants",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "003_checksum_totals__core.tenants__postgres.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "core.tenants",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "003_checksum_totals__registry.tenants__mssql.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "registry.tenants",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "004_constraint_spot__core.tenants__notnull_tenant_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "core.tenants",
+    "detail": "NOT NULL spot check on tenant_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__registry.tenants__notnull_tenant_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "registry.tenants",
+    "detail": "NOT NULL spot check on tenant_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__core.tenants__notnull_tenant_code__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "core.tenants",
+    "detail": "NOT NULL spot check on tenant_code",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__registry.tenants__notnull_tenant_code__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "registry.tenants",
+    "detail": "NOT NULL spot check on tenant_code",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__core.tenants__notnull_display_name__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "core.tenants",
+    "detail": "NOT NULL spot check on display_name",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__registry.tenants__notnull_display_name__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "registry.tenants",
+    "detail": "NOT NULL spot check on display_name",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__core.tenants__unique_tenant_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "core.tenants",
+    "detail": "UNIQUE spot check on (tenant_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__registry.tenants__unique_tenant_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "registry.tenants",
+    "detail": "UNIQUE spot check on (tenant_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__core.tenants__unique_tenant_code__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "core.tenants",
+    "detail": "UNIQUE spot check on (tenant_code)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__registry.tenants__unique_tenant_code__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "registry.tenants",
+    "detail": "UNIQUE spot check on (tenant_code)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "001_rowcount_parity__public.cases__postgres.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "public.cases",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "001_rowcount_parity__onboarding.applications__mssql.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "onboarding.applications",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "002_fk_integrity__public.cases__core_tenant_id__postgres.sql",
+    "check": "fk",
+    "template": "checks/002_fk_integrity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "public.cases",
+    "detail": "orphans on core_tenant_id -> core.tenants.tenant_id",
+    "expected": "orphan_count = 0"
+  },
+  {
+    "file": "002_fk_integrity__onboarding.applications__tenant_id__mssql.sql",
+    "check": "fk",
+    "template": "checks/002_fk_integrity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "onboarding.applications",
+    "detail": "orphans on tenant_id -> registry.tenants.tenant_id",
+    "expected": "orphan_count = 0"
+  },
+  {
+    "file": "003_checksum_totals__public.cases__postgres.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "public.cases",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "003_checksum_totals__onboarding.applications__mssql.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "onboarding.applications",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "004_constraint_spot__public.cases__notnull_application_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "public.cases",
+    "detail": "NOT NULL spot check on application_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__onboarding.applications__notnull_application_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "onboarding.applications",
+    "detail": "NOT NULL spot check on application_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__public.cases__notnull_tenant_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "public.cases",
+    "detail": "NOT NULL spot check on tenant_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__onboarding.applications__notnull_tenant_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "onboarding.applications",
+    "detail": "NOT NULL spot check on tenant_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__public.cases__notnull_state__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "public.cases",
+    "detail": "NOT NULL spot check on state",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__onboarding.applications__notnull_state__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "onboarding.applications",
+    "detail": "NOT NULL spot check on state",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__public.cases__unique_application_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "public.cases",
+    "detail": "UNIQUE spot check on (application_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__onboarding.applications__unique_application_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "onboarding.applications",
+    "detail": "UNIQUE spot check on (application_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__public.cases__unique_tenant_id-case_no__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "public.cases",
+    "detail": "UNIQUE spot check on (tenant_id, case_no)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__onboarding.applications__unique_tenant_id-case_no__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "onboarding.applications",
+    "detail": "UNIQUE spot check on (tenant_id, case_no)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "001_rowcount_parity__policy_store.rules__postgres.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "policy_store.rules",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "001_rowcount_parity__policy.rules__mssql.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "policy.rules",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "002_fk_integrity__policy_store.rules__tenant_id__postgres.sql",
+    "check": "fk",
+    "template": "checks/002_fk_integrity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "policy_store.rules",
+    "detail": "orphans on tenant_id -> registry.tenants.tenant_id",
+    "expected": "orphan_count = 0"
+  },
+  {
+    "file": "002_fk_integrity__policy.rules__tenant_id__mssql.sql",
+    "check": "fk",
+    "template": "checks/002_fk_integrity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "policy.rules",
+    "detail": "orphans on tenant_id -> registry.tenants.tenant_id",
+    "expected": "orphan_count = 0"
+  },
+  {
+    "file": "003_checksum_totals__policy_store.rules__postgres.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "policy_store.rules",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "003_checksum_totals__policy.rules__mssql.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "policy.rules",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "004_constraint_spot__policy_store.rules__notnull_rule_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "policy_store.rules",
+    "detail": "NOT NULL spot check on rule_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__policy.rules__notnull_rule_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "policy.rules",
+    "detail": "NOT NULL spot check on rule_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__policy_store.rules__notnull_tenant_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "policy_store.rules",
+    "detail": "NOT NULL spot check on tenant_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__policy.rules__notnull_tenant_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "policy.rules",
+    "detail": "NOT NULL spot check on tenant_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__policy_store.rules__notnull_rule_kind__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "policy_store.rules",
+    "detail": "NOT NULL spot check on rule_kind",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__policy.rules__notnull_rule_kind__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "policy.rules",
+    "detail": "NOT NULL spot check on rule_kind",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__policy_store.rules__notnull_verdict__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "policy_store.rules",
+    "detail": "NOT NULL spot check on verdict",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__policy.rules__notnull_verdict__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "policy.rules",
+    "detail": "NOT NULL spot check on verdict",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__policy_store.rules__unique_rule_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "policy_store.rules",
+    "detail": "UNIQUE spot check on (rule_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__policy.rules__unique_rule_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "policy.rules",
+    "detail": "UNIQUE spot check on (rule_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "001_rowcount_parity__dsm_store.manifests__postgres.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "001_rowcount_parity__dsm.manifests__mssql.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "002_fk_integrity__dsm_store.manifests__application_id__postgres.sql",
+    "check": "fk",
+    "template": "checks/002_fk_integrity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "orphans on application_id -> onboarding.applications.application_id",
+    "expected": "orphan_count = 0"
+  },
+  {
+    "file": "002_fk_integrity__dsm.manifests__application_id__mssql.sql",
+    "check": "fk",
+    "template": "checks/002_fk_integrity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "orphans on application_id -> onboarding.applications.application_id",
+    "expected": "orphan_count = 0"
+  },
+  {
+    "file": "002_fk_integrity__dsm_store.manifests__tenant_id__postgres.sql",
+    "check": "fk",
+    "template": "checks/002_fk_integrity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "orphans on tenant_id -> registry.tenants.tenant_id",
+    "expected": "orphan_count = 0"
+  },
+  {
+    "file": "002_fk_integrity__dsm.manifests__tenant_id__mssql.sql",
+    "check": "fk",
+    "template": "checks/002_fk_integrity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "orphans on tenant_id -> registry.tenants.tenant_id",
+    "expected": "orphan_count = 0"
+  },
+  {
+    "file": "003_checksum_totals__dsm_store.manifests__postgres.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "003_checksum_totals__dsm.manifests__mssql.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "004_constraint_spot__dsm_store.manifests__notnull_manifest_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "NOT NULL spot check on manifest_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__dsm.manifests__notnull_manifest_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "NOT NULL spot check on manifest_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__dsm_store.manifests__notnull_application_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "NOT NULL spot check on application_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__dsm.manifests__notnull_application_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "NOT NULL spot check on application_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__dsm_store.manifests__notnull_manifest_hash__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "NOT NULL spot check on manifest_hash",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__dsm.manifests__notnull_manifest_hash__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "NOT NULL spot check on manifest_hash",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__dsm_store.manifests__unique_manifest_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "UNIQUE spot check on (manifest_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__dsm.manifests__unique_manifest_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "UNIQUE spot check on (manifest_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__dsm_store.manifests__unique_manifest_hash__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "UNIQUE spot check on (manifest_hash)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__dsm.manifests__unique_manifest_hash__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "UNIQUE spot check on (manifest_hash)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__dsm_store.manifests__unique_application_id-version__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "dsm_store.manifests",
+    "detail": "UNIQUE spot check on (application_id, version)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__dsm.manifests__unique_application_id-version__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "dsm.manifests",
+    "detail": "UNIQUE spot check on (application_id, version)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "001_rowcount_parity__audit_log.events__postgres.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "audit_log.events",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "001_rowcount_parity__audit.events__mssql.sql",
+    "check": "rowcount",
+    "template": "checks/001_rowcount_parity.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "audit.events",
+    "detail": "scalar row count; must equal the other side",
+    "expected": "row_count equal on both sides"
+  },
+  {
+    "file": "003_checksum_totals__audit_log.events__postgres.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "audit_log.events",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "003_checksum_totals__audit.events__mssql.sql",
+    "check": "checksum",
+    "template": "checks/003_checksum_totals.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "audit.events",
+    "detail": "engine-native checksum; compare same-engine snapshots only (see template header)",
+    "expected": "stable across re-runs on the same engine"
+  },
+  {
+    "file": "004_constraint_spot__audit_log.events__notnull_event_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "audit_log.events",
+    "detail": "NOT NULL spot check on event_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__audit.events__notnull_event_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "audit.events",
+    "detail": "NOT NULL spot check on event_id",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__audit_log.events__notnull_occurred_at__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "audit_log.events",
+    "detail": "NOT NULL spot check on occurred_at",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__audit.events__notnull_occurred_at__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "audit.events",
+    "detail": "NOT NULL spot check on occurred_at",
+    "expected": "null_violations = 0"
+  },
+  {
+    "file": "004_constraint_spot__audit_log.events__unique_event_id__postgres.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "postgres",
+    "side": "source",
+    "table": "audit_log.events",
+    "detail": "UNIQUE spot check on (event_id)",
+    "expected": "empty result set"
+  },
+  {
+    "file": "004_constraint_spot__audit.events__unique_event_id__mssql.sql",
+    "check": "constraints",
+    "template": "checks/004_constraint_spot.sql",
+    "engine": "mssql",
+    "side": "target",
+    "table": "audit.events",
+    "detail": "UNIQUE spot check on (event_id)",
+    "expected": "empty result set"
+  }
+]
