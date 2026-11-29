@@ -7,21 +7,7 @@
       "extensions": {
         "com.openai": {
           "auth": {
-            "type": "oauth",
-            "client": {
-              "mode": "provided",
-              "clientId": "40509499-c09d-481f-ba4b-8e514efcad0f",
-              "tokenEndpointAuthMethod": "client_secret_post"
-            },
-            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
-            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
-            "baseScopes": [
-              "openid",
-              "profile",
-              "email",
-              "offline_access",
-              "api://40509499-c09d-481f-ba4b-8e514efcad0f/user_impersonation"
-            ]
+            "type": "oauth"
           }
         }
       }

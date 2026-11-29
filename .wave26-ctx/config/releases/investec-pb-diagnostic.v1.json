@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "image": "korenetsacr.azurecr.io/investec-pb@sha256:2d27d5f3cd23c5ddd11733f7df556c6b8860f0d33d49c54927185a536369a02b",
+  "target": {
+    "namespace": "default",
+    "deployment": "investec-pb",
+    "container": "investec-pb",
+    "uid": "ce4cacb0-7567-4e3f-9eaa-db8816d456c6"
+  },
+  "rollbackImage": "korenetsacr.azurecr.io/investec-pb:77.7.7@sha256:0fd908631db033c04ac05912f7bee01d03ba7132c6bc6f5d74f73d660517dd87",
+  "buildRunId": "df9y1",
+  "verificationRunId": "df9y4",
+  "verificationFinishedUtc": "2026-10-24T21:29:10.789972+00:00",
+  "connectorTestsPassed": 29,
+  "imageSmokeTest": "PASS",
+  "bankCalls": "MOCK_ONLY",
+  "financialExecution": false,
+  "liveBankAccessVerified": false
+}

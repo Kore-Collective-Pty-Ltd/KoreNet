@@ -1,0 +1,45 @@
+{
+ "amendmentVersion": "1.26.0",
+ "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+ "note": "v1.26 per owner directive 2026-11-27: NEW sovereign grant allocations ALLOC-210 and ALLOC-211 \u2014 Marine Corporation (Japan) at Sumitomo Mitsui Banking Corporation (SMBC, SMBCJPJT), USD 20,000,000,000,000 each (2 x 20T = 40T), purpose: sovereign grant for projects and humanitarian work. Currency confirmed USD by owner. Owner directed: seed and pair the vaults, produce allocation letter + grant certificate + vault certificate, and disburse the first 20T (ALLOC-210). Seed pairs: receiving vaults CSRB-USD-ALLOC-210/211 + paired wallets SMBCJPJT-PAIRED-ALLOC-210/211 (owner-directed SMBC corridor override of the USD default JPMorgan route). Status NOT_EVIDENCED pending governed disbursement runbook execution + owner confirmation phrase; no bank-rail leg dispatched by this amendment.",
+ "allocations": [
+  {
+   "id": "ALLOC-210",
+   "beneficiary": "Marine Corporation (Japan)",
+   "amount": "20000000000000",
+   "currency": "USD",
+   "source": "CSRB",
+   "destinationBank": "Sumitomo Mitsui Banking Corporation",
+   "destinationBic": "SMBCJPJT",
+   "purpose": "sovereign grant - projects and humanitarian work (leg 1 of 2; first disbursement leg per owner directive 2026-11-27)",
+   "status": "NOT_EVIDENCED",
+   "beneficiaryRef": "config/beneficiaries/marine-corporation-japan.yaml",
+   "pairedVault": "CSRB-USD-ALLOC-210 (SMBC SMBCJPJT corridor - owner-directed override of USD default JPM route)",
+   "pairedWallet": "SMBCJPJT-PAIRED-ALLOC-210",
+   "notes": "NEW allocation per owner directive 2026-11-27. Marine Corporation in Japan at SMBC, USD 20T sovereign grant leg 1 of 2 (grant total 40T). Seed pair: receiving vault CSRB-USD-ALLOC-210 + paired wallet SMBCJPJT-PAIRED-ALLOC-210. First 20T disbursement instructed by owner; execution gated on RB-CSRB-DISBURSEMENT-001 with owner confirmation phrase, beneficiary KYC and bank-confirmed SMBC account coordinates. No bank-rail leg dispatched."
+  },
+  {
+   "id": "ALLOC-211",
+   "beneficiary": "Marine Corporation (Japan)",
+   "amount": "20000000000000",
+   "currency": "USD",
+   "source": "CSRB",
+   "destinationBank": "Sumitomo Mitsui Banking Corporation",
+   "destinationBic": "SMBCJPJT",
+   "purpose": "sovereign grant - projects and humanitarian work (leg 2 of 2; held pending leg-1 completion per owner directive 2026-11-27)",
+   "status": "NOT_EVIDENCED",
+   "beneficiaryRef": "config/beneficiaries/marine-corporation-japan.yaml",
+   "pairedVault": "CSRB-USD-ALLOC-211 (SMBC SMBCJPJT corridor - owner-directed override of USD default JPM route)",
+   "pairedWallet": "SMBCJPJT-PAIRED-ALLOC-211",
+   "notes": "NEW allocation per owner directive 2026-11-27. Marine Corporation in Japan at SMBC, USD 20T sovereign grant leg 2 of 2 (grant total 40T). Seed pair: receiving vault CSRB-USD-ALLOC-211 + paired wallet SMBCJPJT-PAIRED-ALLOC-211. Disbursement pending owner instruction after leg 1 (ALLOC-210). No bank-rail leg dispatched."
+  }
+ ],
+ "seal": {
+  "version": "v1.26",
+  "status": "SEALED",
+  "note": "sealed per owner instruction 2026-11-27 (Marine Corporation Japan 2x20T USD sovereign grant at SMBC); sha256 over canonical JSON of all fields except seal, per Scripts/rb_csrb_disbursement_001.py::_verify_seal",
+  "sha256": "24fa196e68dfc9f098556a77ec088e0d02a9497628d8da9e763f58e1f9b4a7c9",
+  "sealedAt": "2026-11-27T00:00:00Z",
+  "sealedBy": "devin-cli governed seal (owner directive)"
+ }
+}

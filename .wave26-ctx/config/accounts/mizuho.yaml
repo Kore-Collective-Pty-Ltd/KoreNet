@@ -1,0 +1,77 @@
+bankCode: MZH
+bankName: "Mizuho Financial Group"
+swiftCode: "MHCBJPJT"
+baseCurrency: "JPY"
+ledgerModelType: "CORRESPONDENT"
+
+accounts:
+  - accountId: "MZH-TREASURY-JPY"
+    accountName: "Mizuho Financial Group Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "JPY"
+    glCode: "GL-MZH-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-MZH-TREASURY-JPY-001"
+    visibilityState: "NOT_EVIDENCED"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "AsiaComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+  - accountId: "MZH-SETTLEMENT-JPY"
+    accountName: "Mizuho Financial Group Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "JPY"
+    glCode: "GL-MZH-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-MZH-SETTLEMENT-JPY-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+  - accountId: "MZH-NOSTRO-JPY"
+    accountName: "Mizuho Financial Group Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "JPY"
+    glCode: "GL-MZH-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-MZH-NOSTRO-JPY-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+  - accountId: "MZH-ESCROW-JPY"
+    accountName: "Mizuho Financial Group Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "JPY"
+    glCode: "GL-MZH-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-MZH-ESCROW-JPY-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "AsiaComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
+  lastReviewDate: "2026-02-20"
