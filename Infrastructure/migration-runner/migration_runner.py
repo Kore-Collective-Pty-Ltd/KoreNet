@@ -11,8 +11,10 @@ import hashlib
 import json
 import logging
 import os
+import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from datetime import datetime, timezone
@@ -88,6 +90,14 @@ HEALTH_PORT = int(os.getenv("HEALTH_PORT", "8080"))
 ENABLE_ROLLBACK = os.getenv("ENABLE_ROLLBACK", "true").lower() == "true"
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
 ENABLE_EF_MIGRATIONS = os.getenv("ENABLE_EF_MIGRATIONS", "true").lower() == "true"
+# When 'dotnet ef database update' fails with object-already-exists errors
+# (SQL Server 2714 / PostgreSQL 42P07), the schema is ahead of
+# __EFMigrationsHistory: objects were applied out-of-band but the history rows
+# are missing, so EF non-idempotently replays initial CREATE TABLE migrations.
+# Reconciliation verifies each unapplied migration's created tables against the
+# live database and inserts the missing history rows for the contiguous drifted
+# prefix, then retries the update so EF applies only genuinely pending migrations.
+EF_HISTORY_RECONCILE = os.getenv("EF_HISTORY_RECONCILE", "true").lower() == "true"
 EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
 EF_MIGRATION_ID = "efcore-all-contexts"
 EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
@@ -1057,6 +1067,319 @@ def _has_pending_model_changes(output: str) -> bool:
     return "pending changes" in lowered or "pendingmodelchanges" in lowered
 
 
+# ---------------------------------------------------------------------------
+# Migration-history drift reconciliation (SQL 2714 / 42P07 repair)
+#
+# When schema objects were applied out-of-band (manual scripts, partial earlier
+# runs) the rows in __EFMigrationsHistory are missing even though the objects
+# exist. 'dotnet ef database update' then replays initial CREATE TABLE
+# migrations and fails with "already an object named X" (SQL Server 2714) or
+# 'relation "X" already exists' (PostgreSQL 42P07). The idempotent-script guard
+# alone cannot fix this because it also keys off the history rows. The honest
+# repair is to verify each unapplied migration's created tables against the
+# live database and insert the missing history rows for the contiguous drifted
+# prefix - never for migrations whose objects cannot be verified, which are
+# left for EF to apply for real.
+# ---------------------------------------------------------------------------
+
+# Migration-id guards appear once per batch in EF --idempotent output:
+#   SQL Server:  WHERE [MigrationId] = N'20260101000000_Initial'
+#   PostgreSQL:  WHERE "MigrationId" = '20260101000000_Initial'
+_MIGRATION_GUARD_RE = re.compile(r"MigrationId[\"\]]?\s*=\s*N?'([^']+)'")
+# History inserts embedded in the same script carry the product version:
+#   VALUES (N'<id>', N'10.0.0')   /   VALUES ('<id>', '10.0.0')
+_HISTORY_VALUES_RE = re.compile(
+    r"VALUES\s*\(\s*N?'([^']+)'\s*,\s*N?'([^']+)'\s*\)", re.IGNORECASE
+)
+# CREATE TABLE [dbo].[X] / CREATE TABLE "public"."X" / CREATE TABLE IF NOT EXISTS "X"
+_CREATE_TABLE_RE = re.compile(
+    r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"
+    r"((?:\[[^\]]+\]|\"[^\"]+\"|[A-Za-z_][\w$]*)(?:\s*\.\s*"
+    r"(?:\[[^\]]+\]|\"[^\"]+\"|[A-Za-z_][\w$]*))?)",
+    re.IGNORECASE,
+)
+
+
+def _strip_sql_identifier(part: str) -> str:
+    return part.strip().strip("[]").strip('"').lower()
+
+
+def _has_object_exists_error(output: str) -> bool:
+    """True when the failure output indicates replayed CREATE statements."""
+    lowered = (output or "").lower()
+    return (
+        "already an object named" in lowered
+        or "there is already an object" in lowered
+        or "2714" in lowered
+        or "42p07" in lowered
+        or "already exists" in lowered
+    )
+
+
+def _detect_sql_dialect(conn_str: str) -> Optional[str]:
+    """Classify a connection string as sqlserver / postgres for reconciliation."""
+    lowered = (conn_str or "").lower()
+    if "server=" in lowered or "data source=" in lowered or "initial catalog" in lowered:
+        return "sqlserver"
+    if "host=" in lowered:
+        return "postgres"
+    return None
+
+
+def parse_ef_idempotent_script(sql_text: str) -> List[Dict[str, Any]]:
+    """Parse `dotnet ef migrations script --idempotent` output into ordered
+    migration descriptors: id, product version, and the unqualified names of
+    tables the migration creates (excluding __EFMigrationsHistory itself)."""
+    migrations: List[Dict[str, Any]] = []
+    index: Dict[str, Dict[str, Any]] = {}
+
+    versions = {
+        match.group(1): match.group(2)
+        for match in _HISTORY_VALUES_RE.finditer(sql_text)
+    }
+
+    guards = list(_MIGRATION_GUARD_RE.finditer(sql_text))
+    for pos, guard in enumerate(guards):
+        mig_id = guard.group(1)
+        end = guards[pos + 1].start() if pos + 1 < len(guards) else len(sql_text)
+        segment = sql_text[guard.end():end]
+        entry = index.get(mig_id)
+        if entry is None:
+            entry = {"id": mig_id, "version": versions.get(mig_id, ""), "tables": []}
+            index[mig_id] = entry
+            migrations.append(entry)
+        for create in _CREATE_TABLE_RE.finditer(segment):
+            qualified = create.group(1)
+            leaf = qualified.split(".")[-1]
+            name = _strip_sql_identifier(leaf)
+            if name == "__efmigrationshistory":
+                continue
+            if name not in entry["tables"]:
+                entry["tables"].append(name)
+    return migrations
+
+
+def plan_history_reconciliation(
+    migrations: List[Dict[str, Any]],
+    applied: set,
+    existing_tables: set,
+) -> List[Dict[str, Any]]:
+    """Select the contiguous prefix of unapplied migrations whose every created
+    table already exists in the database. Stops at the first migration that
+    cannot be verified - later migrations may depend on its schema and must be
+    applied by EF for real, not reconciled."""
+    plan: List[Dict[str, Any]] = []
+    for mig in migrations:
+        if mig["id"] in applied:
+            continue
+        tables = mig["tables"]
+        if tables and all(t in existing_tables for t in tables):
+            plan.append(mig)
+        else:
+            break
+    return plan
+
+
+def _open_reconcile_connection(conn_str: str):
+    """Open a DB connection for reconciliation. Returns (connection, dialect).
+
+    pymssql / psycopg2 are imported lazily so the runner still starts when a
+    driver is absent - reconciliation then degrades to 'not attempted' and the
+    update failure is reported as before."""
+    dialect = _detect_sql_dialect(conn_str)
+    if dialect == "sqlserver":
+        import pymssql  # noqa: F401 - lazy, installed in the runner image
+
+        parts = parse_connection_string(conn_str)
+        server = (parts.get("server") or parts.get("data source") or "").strip()
+        server = re.sub(r"^tcp:", "", server, flags=re.IGNORECASE)
+        host, _, port = server.partition(",")
+        database = parts.get("database") or parts.get("initial catalog") or ""
+        user = parts.get("user id") or parts.get("user") or parts.get("uid") or ""
+        password = parts.get("password") or parts.get("pwd") or ""
+        conn = pymssql.connect(
+            server=host,
+            port=port or "1433",
+            user=user,
+            password=password,
+            database=database,
+            login_timeout=30,
+            timeout=300,
+        )
+        return conn, "sqlserver"
+    if dialect == "postgres":
+        import psycopg2  # noqa: F401 - already a runner dependency
+
+        conn = psycopg2.connect(conn_str)
+        return conn, "postgres"
+    raise RuntimeError(f"unrecognised connection string dialect: {conn_str[:24]}...")
+
+
+def _quote_literal(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
+def _fetch_existing_tables(conn, dialect: str) -> set:
+    cur = conn.cursor()
+    if dialect == "sqlserver":
+        cur.execute("SELECT LOWER(name) FROM sys.tables")
+    else:
+        cur.execute(
+            "SELECT LOWER(tablename) FROM pg_tables "
+            "WHERE schemaname NOT IN ('pg_catalog', 'information_schema')"
+        )
+    return {row[0] for row in cur.fetchall()}
+
+
+def _fetch_applied_migrations(conn, dialect: str) -> set:
+    cur = conn.cursor()
+    try:
+        if dialect == "sqlserver":
+            cur.execute("SELECT [MigrationId] FROM [__EFMigrationsHistory]")
+        else:
+            cur.execute('SELECT "MigrationId" FROM "__EFMigrationsHistory"')
+        return {row[0] for row in cur.fetchall()}
+    except Exception:
+        # History table itself missing - nothing recorded as applied. The
+        # caller recreates it before inserting reconciled rows.
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+        return set()
+
+
+def _ensure_history_table(conn, dialect: str) -> None:
+    cur = conn.cursor()
+    if dialect == "sqlserver":
+        cur.execute(
+            "IF OBJECT_ID(N'[__EFMigrationsHistory]', N'U') IS NULL "
+            "CREATE TABLE [__EFMigrationsHistory] ("
+            "[MigrationId] nvarchar(150) NOT NULL PRIMARY KEY, "
+            "[ProductVersion] nvarchar(32) NOT NULL)"
+        )
+    else:
+        cur.execute(
+            'CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" ('
+            '"MigrationId" varchar(150) PRIMARY KEY, '
+            '"ProductVersion" varchar(32) NOT NULL)'
+        )
+
+
+def _insert_history_row(conn, dialect: str, migration_id: str, version: str) -> None:
+    cur = conn.cursor()
+    if dialect == "sqlserver":
+        cur.execute(
+            "INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion]) "
+            f"VALUES (N{_quote_literal(migration_id)}, N{_quote_literal(version)})"
+        )
+    else:
+        cur.execute(
+            'INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion") '
+            f"VALUES ({_quote_literal(migration_id)}, {_quote_literal(version)})"
+        )
+
+
+def reconcile_ef_migration_history(
+    conn_str: str, script_text: str, logger=None
+) -> Dict[str, Any]:
+    """Verify drifted migrations against the live schema and insert the missing
+    __EFMigrationsHistory rows. Returns a report dict; never raises."""
+    log = logger or logging.getLogger("MigrationRunner.EF")
+    result: Dict[str, Any] = {
+        "attempted": False,
+        "reconciled": [],
+        "reason": None,
+    }
+    migrations = parse_ef_idempotent_script(script_text)
+    if not migrations:
+        result["reason"] = "no migrations parsed from idempotent script"
+        return result
+    try:
+        conn, dialect = _open_reconcile_connection(conn_str)
+    except Exception as exc:
+        result["reason"] = f"reconcile connection unavailable: {exc}"
+        log.warning("[EF] history reconciliation unavailable: %s", exc)
+        return result
+    try:
+        existing = _fetch_existing_tables(conn, dialect)
+        applied = _fetch_applied_migrations(conn, dialect)
+        plan = plan_history_reconciliation(migrations, applied, existing)
+        result["attempted"] = True
+        result["dialect"] = dialect
+        result["appliedCount"] = len(applied)
+        result["migrationCount"] = len(migrations)
+        if not plan:
+            result["reason"] = "no verifiable drifted migration prefix found"
+            return result
+        _ensure_history_table(conn, dialect)
+        for mig in plan:
+            _insert_history_row(conn, dialect, mig["id"], mig["version"] or "10.0.0")
+            result["reconciled"].append(mig["id"])
+        conn.commit()
+        log.warning(
+            "[EF] reconciled %d drifted migration(s) into __EFMigrationsHistory: %s",
+            len(plan),
+            ", ".join(result["reconciled"]),
+        )
+    except Exception as exc:
+        result["reason"] = f"reconciliation failed: {exc}"
+        try:
+            conn.rollback()
+        except Exception:
+            pass
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+    return result
+
+
+def _generate_ef_idempotent_script(
+    proj_path: str, context: str, env: Dict[str, str]
+) -> Optional[str]:
+    """Run 'dotnet ef migrations script --idempotent' and return the SQL text,
+    or None when generation fails. Generation is offline - no database access."""
+    out_file = os.path.join(
+        tempfile.gettempdir(),
+        f"ef-idempotent-{context}-{os.getpid()}.sql",
+    )
+    cmd = [
+        "dotnet",
+        "ef",
+        "migrations",
+        "script",
+        "--idempotent",
+        "--project",
+        proj_path,
+        "--startup-project",
+        proj_path,
+        "--context",
+        context,
+        "--output",
+        out_file,
+    ]
+    try:
+        proc = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=1200, env=env
+        )
+    except Exception:
+        return None
+    if proc.returncode != 0 or not os.path.isfile(out_file):
+        return None
+    try:
+        with open(out_file, encoding="utf-8-sig", errors="replace") as fh:
+            return fh.read()
+    except Exception:
+        return None
+    finally:
+        try:
+            os.remove(out_file)
+        except OSError:
+            pass
+
+
 def execute_ef_migrations(
     conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
@@ -1179,6 +1502,50 @@ def execute_ef_migrations(
             output = ((proc.stdout or "") + (proc.stderr or "")).strip()
             proj_result["output"] = output[-3000:] if output else ""
             proj_result["Success"] = proc.returncode == 0
+
+            # History drift (SQL 2714 / 42P07): the schema is ahead of
+            # __EFMigrationsHistory, so EF replayed initial CREATE TABLE
+            # migrations. Reconcile the verifiable drifted prefix into the
+            # history table, then retry the update once so EF applies only
+            # genuinely pending migrations. Only the retry outcome counts -
+            # reconciliation never masks a real failure.
+            if (
+                proc.returncode != 0
+                and EF_HISTORY_RECONCILE
+                and _has_object_exists_error(output)
+            ):
+                script_text = _generate_ef_idempotent_script(proj_path, context, env)
+                if script_text:
+                    rec = reconcile_ef_migration_history(conn, script_text, logger)
+                    proj_result["output"] += (
+                        "\n--- history reconciliation ---\n" + json.dumps(rec)
+                    )
+                    if rec["reconciled"]:
+                        retry = subprocess.run(
+                            cmd, capture_output=True, text=True, timeout=1200, env=env
+                        )
+                        retry_output = (
+                            (retry.stdout or "") + (retry.stderr or "")
+                        ).strip()
+                        proj_result["output"] += (
+                            "\n--- post-reconciliation update retry ---\n"
+                            + retry_output[-2000:]
+                        )
+                        proc = retry
+                        output = retry_output
+                        proj_result["Success"] = retry.returncode == 0
+                        if retry.returncode == 0:
+                            logger.info(
+                                "[EF] %s update succeeded after reconciling %d "
+                                "drifted migration(s)",
+                                context,
+                                len(rec["reconciled"]),
+                            )
+                else:
+                    proj_result["output"] += (
+                        "\n--- history reconciliation skipped: "
+                        "idempotent script generation failed ---"
+                    )
 
             # PendingModelChangesWarning: the model drifted from the snapshot.
             # Scaffold a migration, retry update once, then persist the

@@ -60,6 +60,7 @@ class BankingRailType(Enum):
     ACH = "ACH"  # Automated Clearing House (US domestic)
     FEDWIRE = "FEDWIRE"  # Fedwire Funds Service (US RTGS)
     CHIPS = "CHIPS"  # Clearing House Interbank Payments (US large-value)
+    AKOPAY = "AKOPAY"  # Akopay US real-time rail
 
     # Canada
     LYNX = "LYNX"  # Bank of Canada Lynx high-value RTGS (ex-LVTS)
@@ -79,6 +80,9 @@ class BankingRailType(Enum):
     # Middle East
     UAEFTS = "UAEFTS"  # UAE Funds Transfer System
     IPP = "IPP"  # UAE Instant Payment Platform
+
+    # Payment providers (non-bank rails)
+    AKOPAY = "AKOPAY"  # AkoPay external payment provider rail
 
     # Crypto
     USDT_TRC20 = "USDT_TRC20"  # USDT on Tron
