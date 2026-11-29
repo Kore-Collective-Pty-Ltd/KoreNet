@@ -18,7 +18,6 @@ from korenet_infrastructure.persistence.uetr_uv_koreid_store import (
     search_uv_by_uetr,
 )
 
-
 SAMPLE_UETR = "9c45120d-50b4-4df3-be7f-b89b72c5d8a1"
 SAMPLE_KORE_ID = "KID-TXN-7459d9d5-aee2-4b64-a7a3-318e14e2708d"
 
@@ -37,7 +36,6 @@ def failover_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def test_map_portal_status_to_uv_state():
     assert map_portal_status_to_uv_state("SPENDABLE") == "SPENDABLE"
-    # POSTED is a book-posting claim, not settlement evidence: honest UV state is AVAILABLE (486e72d177)
     assert map_portal_status_to_uv_state("POSTED") == "AVAILABLE"
     assert map_portal_status_to_uv_state("", "FULLY_VISIBLE") == "SPENDABLE"
 

@@ -1,0 +1,284 @@
+# KoreNet financial-infrastructure integration contract (OMEGA777 Workstream I).
+#
+# Declares, for Universal Settlement, PCF, ULL, KoreVaults, KoreChain, the
+# Ledger Truth Mesh and the Ledger Finality Mesh: where each lives in this
+# repository, which read-only surfaces the SuperNode Factory may integrate
+# with, which endpoints are out of scope (gated), what each component's
+# output can prove, and what is still blocked and on whom.
+#
+# Validated and projected by Scripts/build_financial_infrastructure_evidence.py
+# (fail-closed). Rules enforced there:
+#   * every source path and read surface must exist in the repo; a read
+#     surface must be declared as a GET in the named file;
+#   * no component may claim it proves external settlement: they are all
+#     KoreNet-internal (rule XX.4). Bank-originated evidence is only ever
+#     *consumed* (PCF evidence ingestion), never produced, by these components;
+#   * every PCF INTERNAL_SOURCES entry (pcf/convergence.py) must be listed in
+#     internalAssertions, and SOVEREIGN_ASSERTED balances are always internal;
+#   * finality-ladder states from BANK_ACCEPTED on require BANK authority;
+#   * a component that is not RUNTIME_OBSERVED must name an owner-held blocker.
+#
+# This file is a declaration only. It moves no money, writes no ledger or
+# vault state, submits no bank instruction and grants no authority.
+schema: korenet.financial-infrastructure-contract/v1
+version: "1.0.0"
+mode: FAIL_CLOSED
+owner: Kore Collective Pty Ltd
+workstream: I
+sources:
+  supernodeRegistry: config/supernodes/supernode-registry.v1.yaml
+  pcfModel: config/omegafinal/payment-confirmation-fabric.v1.yaml
+  bankEvidenceAuthority: config/omegafinal/bank-evidence-authority.v1.yaml
+  settlementAuthority: config/settlement/settlement-authority.v1.yaml
+  pcfConvergence: services/payment-confirmation-fabric/pcf/convergence.py
+  discoveryReport: docs/omegafinal/SUPERNODE-DISCOVERY-2026-11-03.md
+writeGate: mcp-fabric-proxy/pnr-preflight
+
+# Authority vocabulary, weakest to strongest. Only BANK proves an external
+# bank or settlement state. RAIL is a clearing-system technical ack.
+authorityOrder: [INTERNAL, RAIL, BANK]
+
+# Sources whose output is never bank settlement evidence (rule XX.4).
+internalAssertions:
+  - { source: SOVEREIGN_ASSERTED, note: "vault/nostro figures in config/banking/sa-bank-supernode-wiring.v1.yaml; internally produced" }
+  - { source: universal_settlement, note: "UniversalSettlementService success / finality marking" }
+  - { source: common_ledger, note: "authority UNKNOWN pending dual-write evidence (PCF)" }
+  - { source: railsync.canonical_payment, note: "internal canonical payment row" }
+  - { source: railsync.bank_shadow_ledger, note: "KoreNet shadow of a bank ledger, not the bank ledger" }
+  - { source: railsync.bank_ledger_sync, note: "internal sync projection" }
+  - { source: public.vault_forced_credits, note: "forced credits are never bank evidence" }
+  - { source: executor_persistence.runs, note: "runbook executor run records" }
+  - { source: service_bus, note: "an event on the bus proves delivery of the event, not the payment" }
+  - { source: ull.liquidity_snapshot, note: "ULL liquidity / ledger-state projection" }
+  - { source: korechain.anchor, note: "KoreChain 7777 anchor proves inclusion on KoreChain only" }
+  - { source: korevaults.balance, note: "vault balances are KoreNet records" }
+  - { source: pcf.convergence_report, note: "PCF projection over ingested evidence; creates no evidence itself" }
+  - { source: pcf.ledger_truth_decision, note: "Ledger Truth Mesh decision; reflects, never replaces, the bank record" }
+  - { source: pcf.finality_vector, note: "pure projection; PENDING_EVIDENCE without authority-sufficient evidence" }
+  - { source: sentinel.ledger_state, note: "Sentinel LedgerState transitions without an attached bank attestation" }
+
+components:
+  - id: FIN-UNIVERSAL-SETTLEMENT
+    displayName: Universal Settlement
+    registryNode: null
+    registryGap: "No SuperNode registry node yet (Workstream B owns the registry)"
+    sources:
+      - Common.Fabric/Services/UniversalSettlementService.cs
+      - Common.Fabric/Services/SwiftUniversalSettlementOrchestrator.cs
+      - Fabric.Data/Services/SettlementAuthority/UniversalSettlementAssertionService.cs
+      - KoreNet.API/Controllers/UniversalSettlementController.cs
+      - Infrastructure/helm/korenet-umbrella/charts/universal-settlement/values.yaml
+    readSurfaces:
+      - { method: GET, route: "health", file: KoreNet.API/Controllers/UniversalSettlementController.cs }
+      - { method: GET, route: "readiness", file: KoreNet.API/Controllers/UniversalSettlementController.cs }
+      - { method: GET, route: "metrics", file: KoreNet.API/Controllers/UniversalSettlementController.cs }
+      - { method: GET, route: "cross-integration/status", file: KoreNet.API/Controllers/UniversalSettlementController.cs }
+    gatedSurfaces:
+      - { method: POST, route: "settlement", file: KoreNet.API/Controllers/UniversalSettlementController.cs, reason: "settlement instruction; governed runbook only" }
+      - { method: POST, route: "gfo/execute", file: KoreNet.API/Controllers/UniversalSettlementController.cs, reason: "execution path" }
+      - { method: POST, route: "orchestrator/execute", file: KoreNet.API/Controllers/UniversalSettlementController.cs, reason: "execution path" }
+    produces: [universal_settlement]
+    evidenceAuthority: INTERNAL
+    provesExternalSettlement: false
+    runtime: { status: NOT_OBSERVED, ref: "No read-only AKS/HTTP observation recorded" }
+    blockers:
+      - { owner: Bryan (owner), requirement: "Decide rule XX.4 conflict: settlement-authority.v1.yaml declares Universal Settlement SOURCE_OF_TRUTH and canFinalise; under the directive its output is INTERNAL until bank evidence corroborates (discovery blocker B9)" }
+      - { owner: Engineering (read-only AKS access), requirement: "Record readiness of the universal-settlement Deployment" }
+
+  - id: FIN-PCF
+    displayName: Payment Confirmation Fabric
+    registryNode: SN-SETTLE-PCF
+    sources:
+      - services/payment-confirmation-fabric/pcf/app.py
+      - services/payment-confirmation-fabric/pcf/convergence.py
+      - services/payment-confirmation-fabric/pcf/authority.py
+      - services/payment-confirmation-fabric/pcf/events.py
+      - services/payment-confirmation-fabric/k8s.yaml
+      - config/omegafinal/payment-confirmation-fabric.v1.yaml
+      - config/omegafinal/bank-evidence-authority.v1.yaml
+    readSurfaces:
+      - { method: GET, route: "/health", file: services/payment-confirmation-fabric/pcf/app.py }
+      - { method: GET, route: "/readyz", file: services/payment-confirmation-fabric/pcf/app.py }
+      - { method: GET, route: "/payments/{payment_id}/convergence", file: services/payment-confirmation-fabric/pcf/app.py }
+      - { method: GET, route: "/payments/{payment_id}/confirmation", file: services/payment-confirmation-fabric/pcf/app.py }
+      - { method: GET, route: "/payments/{payment_id}/evidence", file: services/payment-confirmation-fabric/pcf/app.py }
+      - { method: GET, route: "/payments/{payment_id}/reconciliation", file: services/payment-confirmation-fabric/pcf/app.py }
+      - { method: GET, route: "/payments/{payment_id}/nostro", file: services/payment-confirmation-fabric/pcf/app.py }
+    gatedSurfaces: []
+    events: [payment.confirmation.events, nostro.events, payment.lifecycle.events]
+    produces: [pcf.convergence_report]
+    consumesBankEvidence: true
+    evidenceAuthority: INTERNAL
+    provesExternalSettlement: false
+    runtime: { status: RUNTIME_OBSERVED, ref: "docs/omegafinal/SUPERNODE-DISCOVERY-2026-11-03.md section 9: default/payment-confirmation-fabric 2/2 (2026-11-03)" }
+    blockers:
+      - { owner: Each bank (see supernode registry), requirement: "Bank-originated acks, statements and settlement confirmations for PCF to ingest; none of the bank channels except FNB statement read (one account) returns bank data today" }
+
+  - id: FIN-ULL
+    displayName: Universal Liquidity Ledger (ULL)
+    registryNode: null
+    registryGap: "No SuperNode registry node yet (Workstream B owns the registry)"
+    sources:
+      - ULL.Module/Program.cs
+      - ULL.Module/Protos/ull.proto
+      - ULL.Module/k8s.yaml
+      - Common.Fabric/ULL/UniversalLiquidityLedgerService.cs
+      - KoreNet.API/Controllers/UniversalLiquidityLedgerController.cs
+    readSurfaces:
+      - { method: GET, route: "/health/ready", file: ULL.Module/Program.cs }
+      - { method: GET, route: "/api/v1/ull/payments/{paymentId}/liquidity-eligibility", file: ULL.Module/Program.cs }
+      - { method: GET, route: "/api/v1/ull/uetr/{uetr}", file: ULL.Module/Program.cs }
+      - { method: GET, route: "liquidity/snapshot", file: KoreNet.API/Controllers/UniversalLiquidityLedgerController.cs }
+      - { method: GET, route: "status", file: KoreNet.API/Controllers/UniversalLiquidityLedgerController.cs }
+    gatedSurfaces:
+      - { method: POST, route: "/api/v1/ledger/sync", file: ULL.Module/Program.cs, reason: "ledger write" }
+      - { method: POST, route: "cbdc/issue", file: KoreNet.API/Controllers/UniversalLiquidityLedgerController.cs, reason: "issuance" }
+      - { method: POST, route: "cbdc/transfer", file: KoreNet.API/Controllers/UniversalLiquidityLedgerController.cs, reason: "value transfer" }
+      - { method: POST, route: "gfo/execute", file: KoreNet.API/Controllers/UniversalLiquidityLedgerController.cs, reason: "execution path" }
+    produces: [ull.liquidity_snapshot]
+    evidenceAuthority: INTERNAL
+    provesExternalSettlement: false
+    runtime: { status: NOT_OBSERVED, ref: "pipelines/deploy-finality-truth-mesh.yml rolls out korenet/ull; no observation recorded" }
+    blockers:
+      - { owner: Engineering (read-only AKS access), requirement: "Record readiness of the ULL Deployment and an OK /health/ready probe" }
+
+  - id: FIN-KOREVAULTS
+    displayName: KoreVaults
+    registryNode: SN-TREASURY-KOREVAULTS
+    sources:
+      - services/vault-dashboard/app.py
+      - KoreEcoSystem/repos/KoreVaults/src/KoreVaults.Core/Services/VaultService.cs
+      - Tools/mcp-korevaults-server/src/index.ts
+      - deploy/k8s/mcp-korevaults/deployment.yaml
+    readSurfaces:
+      - { method: GET, route: "/health", file: services/vault-dashboard/app.py }
+      - { method: GET, route: "/ready", file: services/vault-dashboard/app.py }
+    gatedSurfaces:
+      - { method: POST, route: "/vault/create", file: services/vault-dashboard/app.py, reason: "vault state write" }
+    produces: [korevaults.balance, SOVEREIGN_ASSERTED]
+    evidenceAuthority: INTERNAL
+    provesExternalSettlement: false
+    runtime: { status: RUNTIME_OBSERVED, ref: "supernode registry SN-TREASURY-KOREVAULTS: vaults.korenet.cloud GET /health 200 (2026-11-03)" }
+    blockers:
+      - { owner: Each custodian bank, requirement: "Bank statements (camt.053/MT940) for every vault/nostro figure; until then the figures stay INTERNAL_ASSERTION" }
+
+  - id: FIN-KORECHAIN
+    displayName: KoreChain (chainId 7777)
+    registryNode: SN-CHAIN-KORECHAIN
+    sources:
+      - services/korechain-settlement/app.py
+      - services/korechain-settlement/domain.py
+      - services/korechain-settlement/k8s.yaml
+    readSurfaces:
+      - { method: GET, route: "/readyz", file: services/korechain-settlement/app.py }
+      - { method: GET, route: "/api/v1/assets/{asset_id}", file: services/korechain-settlement/app.py }
+      - { method: GET, route: "/api/v1/swaps/{swap_id}", file: services/korechain-settlement/app.py }
+      - { method: GET, route: "/api/v1/swaps/{swap_id}/audit", file: services/korechain-settlement/app.py }
+    gatedSurfaces:
+      - { method: POST, route: "/api/v1/assets/{asset_id}/mint", file: services/korechain-settlement/app.py, reason: "issuance" }
+      - { method: POST, route: "/api/v1/assets/{asset_id}/transfer", file: services/korechain-settlement/app.py, reason: "value transfer" }
+      - { method: POST, route: "/api/v1/swaps/{swap_id}/propose-settlement", file: services/korechain-settlement/app.py, reason: "settlement proposal" }
+    produces: [korechain.anchor]
+    evidenceAuthority: INTERNAL
+    provesExternalSettlement: false
+    runtime: { status: RUNTIME_OBSERVED, ref: "supernode registry SN-CHAIN-KORECHAIN: rpc.korenet.cloud GET / 201 (2026-11-03)" }
+    blockers:
+      - { owner: Engineering, requirement: "Chain anchors prove KoreChain inclusion only; bank-side settlement for a fiat leg still needs a bank confirmation" }
+
+  - id: FIN-LEDGER-TRUTH-MESH
+    displayName: Ledger Truth Mesh
+    registryNode: null
+    registryCoveredBy: SN-SETTLE-PCF
+    registryGap: "Runs inside PCF (SN-SETTLE-PCF); no separate registry node"
+    sources:
+      - services/payment-confirmation-fabric/pcf/truth_mesh.py
+      - services/payment-confirmation-fabric/pcf/ledger_truth.py
+      - services/payment-confirmation-fabric/pcf/ledger_recon.py
+      - services/payment-confirmation-fabric/pcf/ledger_api.py
+      - services/payment-confirmation-fabric/pcf/events.py
+      - services/payment-confirmation-fabric/pcf/migrations/20261102_ledger_discrepancies_v1.sql
+      - pipelines/deploy-finality-truth-mesh.yml
+    readSurfaces:
+      - { method: GET, route: "/ledger/truth", file: services/payment-confirmation-fabric/pcf/ledger_api.py }
+      - { method: GET, route: "/payments/{payment_id}/ledger-truth", file: services/payment-confirmation-fabric/pcf/ledger_api.py }
+      - { method: GET, route: "/ledger/discrepancies", file: services/payment-confirmation-fabric/pcf/ledger_api.py }
+      - { method: GET, route: "/ledger/events/{event_id}/lineage", file: services/payment-confirmation-fabric/pcf/ledger_api.py }
+      - { method: GET, route: "/ledger/sources", file: services/payment-confirmation-fabric/pcf/ledger_api.py }
+    gatedSurfaces:
+      - { method: POST, route: "/ledger/discrepancies/{discrepancy_id}/resolve", file: services/payment-confirmation-fabric/pcf/ledger_api.py, reason: "authorised exception workflow (actor + reason + evidence ref)" }
+      - { method: POST, route: "/ledger/outbox/flush", file: services/payment-confirmation-fabric/pcf/ledger_api.py, reason: "event publication" }
+    events: [ledger.events, ledger.discrepancy.raised]
+    produces: [pcf.ledger_truth_decision]
+    consumesBankEvidence: true
+    evidenceAuthority: INTERNAL
+    provesExternalSettlement: false
+    runtime: { status: NOT_OBSERVED, ref: "Discrepancy tables need the 20261102 migration in KoreNetProd; not verified" }
+    blockers:
+      - { owner: Bryan (owner), requirement: "Run the approval-gated pipelines/deploy-finality-truth-mesh.yml (migration + PCF rollout) and record its receipt" }
+
+  - id: FIN-LEDGER-FINALITY-MESH
+    displayName: Ledger Finality Mesh
+    registryNode: null
+    registryGap: "Sentinel.LedgerFinality + PCF finality vector; no registry node yet"
+    sources:
+      - Sentinel.LedgerFinality/Enums/LedgerFinalityEnums.cs
+      - Sentinel.LedgerFinality/Models/LedgerFinalityModels.cs
+      - Sentinel.LedgerFinality/k8s.yaml
+      - KoreNet.API/Controllers/LedgerFinalityController.cs
+      - services/payment-confirmation-fabric/pcf/finality_vector.py
+      - Infrastructure/helm/korenet-umbrella/charts/sentinel-ledger-finality/values.yaml
+    readSurfaces:
+      - { method: GET, route: "status", file: KoreNet.API/Controllers/LedgerFinalityController.cs }
+      - { method: GET, route: "transactions/violations", file: KoreNet.API/Controllers/LedgerFinalityController.cs }
+      - { method: GET, route: "attestations/pending", file: KoreNet.API/Controllers/LedgerFinalityController.cs }
+      - { method: GET, route: "sla/breached", file: KoreNet.API/Controllers/LedgerFinalityController.cs }
+      - { method: GET, route: "/payments/{payment_id}/finality-vector", file: services/payment-confirmation-fabric/pcf/app.py }
+    gatedSurfaces:
+      - { method: POST, route: "transactions/{transactionId:guid}/transition", file: KoreNet.API/Controllers/LedgerFinalityController.cs, reason: "ledger state transition" }
+      - { method: POST, route: "attestations/{attestationId:guid}/respond", file: KoreNet.API/Controllers/LedgerFinalityController.cs, reason: "records a bank attestation; must carry a bank-originated evidence ref" }
+      - { method: POST, route: "auto-execute", file: KoreNet.API/Controllers/LedgerFinalityController.cs, reason: "auto execution" }
+      - { method: POST, route: "orchestrator/execute", file: KoreNet.API/Controllers/LedgerFinalityController.cs, reason: "execution path" }
+    events: [sentinel.enforcement.posted-not-spendable, sentinel.enforcement.destination-not-credited]
+    produces: [sentinel.ledger_state, pcf.finality_vector]
+    evidenceAuthority: INTERNAL
+    provesExternalSettlement: false
+    runtime: { status: NOT_OBSERVED, ref: "Workers gated by SentinelLedgerFinality__WorkersEnabled (KoreNet.API/Program.cs); no readiness observation recorded" }
+    blockers:
+      - { owner: Engineering, requirement: "Attestation responses (POST .../respond) are accepted without a mandatory bank evidence reference; see PR recommendation" }
+
+# Part X 10.4 evidence-based transition ladder, mapped onto the existing
+# PCF delivery legs and Sentinel LedgerState values. A state is only reached
+# when evidence of at least minAuthority exists for it AND for every earlier
+# state that the rail exposes. Nothing here is a new state machine; it is the
+# contract between the directive's vocabulary and the engines that already
+# enforce it.
+finalityLadder:
+  - { state: INSTRUCTION_CREATED, minAuthority: INTERNAL, pcfState: CREATED, sentinel: INITIATED }
+  - { state: AUTHORIZED, minAuthority: INTERNAL, pcfState: AUTHORIZED, sentinel: INITIATED }
+  - { state: DISPATCHED, minAuthority: INTERNAL, pcfState: SETTLEMENT_SUBMITTED, sentinel: INITIATED }
+  - { state: TECHNICALLY_ACCEPTED, minAuthority: RAIL, pcfState: RAIL_ACCEPTED, sentinel: INITIATED }
+  - { state: BANK_ACCEPTED, minAuthority: BANK, pcfState: DESTINATION_BANK_ACCEPTED, pcfLeg: bankAccepted, sentinel: ACKNOWLEDGED }
+  - { state: PROCESSING, minAuthority: BANK, pcfState: IN_TRANSIT, sentinel: ACKNOWLEDGED, optional: true }
+  - { state: SETTLED, minAuthority: BANK, pcfLeg: settlementFinal, sentinel: SETTLED }
+  - { state: BENEFICIARY_CREDIT_CONFIRMED, minAuthority: BANK, pcfState: BENEFICIARY_CREDIT_CONFIRMED, pcfLeg: customerLedgerPosted, sentinel: POSTED }
+  - { state: RECONCILED, minAuthority: BANK, pcfState: END_TO_END_RECONCILED, pcfLeg: endToEndReconciled, sentinel: AVAILABLE }
+  - { state: FINALIZED, minAuthority: BANK, pcfState: CLOSED, sentinel: SPENDABLE }
+exceptionStates:
+  - { state: REJECTED, minAuthority: RAIL, pcfState: DESTINATION_REJECTED, sentinel: REJECTED }
+  - { state: FAILED, minAuthority: RAIL, pcfState: SETTLEMENT_FAILED, sentinel: FAILED }
+  - { state: RETURNED, minAuthority: BANK, pcfState: RETURNED, sentinel: RETURNED }
+  - { state: REVERSED, minAuthority: BANK, pcfState: REVERSED, sentinel: RETURNED }
+  - { state: TIMED_OUT, minAuthority: INTERNAL, pcfState: UNKNOWN, sentinel: VIOLATION }
+  - { state: EXCEPTION, minAuthority: INTERNAL, pcfState: UNDER_INVESTIGATION, sentinel: VIOLATION }
+
+# Part XI automated-exception triggers mapped to the existing mechanism that
+# raises them. GAP means no mechanism exists in the repo yet.
+exceptionTriggers:
+  - { trigger: "bank acknowledgement absent", mechanism: "Sentinel attestation SLA (sla/breached) + PCF UNOBSERVED bankAccepted leg", component: FIN-LEDGER-FINALITY-MESH }
+  - { trigger: "UETR not found", mechanism: "ULL GET /api/v1/ull/uetr/{uetr} miss; PCF matches bank credits by UETR (convergence.py)", component: FIN-ULL }
+  - { trigger: "beneficiary cannot confirm credit", mechanism: "sentinel.enforcement.destination-not-credited topic", component: FIN-LEDGER-FINALITY-MESH }
+  - { trigger: "bank statement does not reconcile", mechanism: "Ledger Truth Mesh BREAK / MISSING_EVIDENCE discrepancies (ledger.discrepancy.raised)", component: FIN-LEDGER-TRUTH-MESH }
+  - { trigger: "callback fails", mechanism: "PCF PCF_LEDGER_INGEST_FAILED infrastructure error (503, reconciliation required)", component: FIN-PCF }
+  - { trigger: "rail unavailable", mechanism: GAP, component: FIN-PCF, owner: Workstream D (Banking Federation), requirement: "Per-rail availability signal from the bank connectors into PCF" }
+  - { trigger: "ledger event lacks provenance", mechanism: "Ledger Truth Mesh lineage (/ledger/events/{event_id}/lineage) + MISSING_EVIDENCE", component: FIN-LEDGER-TRUTH-MESH }
+  - { trigger: "payment stuck in an intermediate state", mechanism: "Sentinel SETTLED_TO_POSTED_SLA_BREACH violations", component: FIN-LEDGER-FINALITY-MESH }

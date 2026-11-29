@@ -128,13 +128,3 @@ tools:
   nodedesk.controlplane_call: UNBOUNDED_PROXY
   nodedesk.teams_notify: WORKFLOW_INITIATION
   teams.notify: WORKFLOW_INITIATION
-  # --- payroll read-only surface (Tools/mcp-payroll-server ported in-gateway) ---
-  # CRM-backed reads expose real HR aggregates: closed until the owner makes
-  # the DLP decision, same posture as bank.recent_transactions.
-  payroll.roster_summary: READ_SENSITIVE
-  payroll.policy_summary: READ_SENSITIVE
-  # Pure computations over caller-supplied figures — nothing persisted, no
-  # employee identifiers accepted or returned.
-  payroll.gross_preview: READ
-  payroll.reconcile_statutory_draft: READ
-  payroll.evidence_checklist: READ
