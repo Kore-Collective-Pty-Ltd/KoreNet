@@ -16,6 +16,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
+from korenet_infrastructure.release777.approvals import ApprovalPolicy, load_policy
 from korenet_infrastructure.release777.findings import Finding
 from korenet_infrastructure.release777.gonogo import (
     DEFAULT_MAX_EVIDENCE_AGE,
@@ -59,12 +60,18 @@ def build_report(
     correlation_id: str,
     now: datetime,
     max_evidence_age: timedelta = DEFAULT_MAX_EVIDENCE_AGE,
+    approval_policy: Optional[ApprovalPolicy] = None,
 ) -> Dict[str, Any]:
     go_no_go = evaluate_go_no_go(
         manifest, receipts, findings, now=now, max_evidence_age=max_evidence_age
     )
     plan = evaluate_plan(
-        manifest, receipts, findings, correlation_id=correlation_id, go_no_go=go_no_go
+        manifest,
+        receipts,
+        findings,
+        correlation_id=correlation_id,
+        go_no_go=go_no_go,
+        approval_policy=approval_policy,
     )
     return {
         "correlationId": correlation_id,
@@ -101,6 +108,7 @@ class EvidenceController:
         publisher: Optional[Publisher] = None,
         clock: Callable[[], datetime] = _now,
         max_evidence_age: timedelta = DEFAULT_MAX_EVIDENCE_AGE,
+        approval_policy: Optional[ApprovalPolicy] = None,
     ) -> None:
         self.manifest = manifest
         self.store = store
@@ -112,6 +120,8 @@ class EvidenceController:
         self._publisher = publisher
         self._clock = clock
         self._max_age = max_evidence_age
+        # Loaded once so a missing or malformed policy fails at construction.
+        self._policy = approval_policy or load_policy()
         self._state_path = store.root / "gate-state.json"
         self._deliveries: List[Dict[str, Any]] = []
 
@@ -221,6 +231,7 @@ class EvidenceController:
             correlation_id=correlation_id,
             now=self._clock(),
             max_evidence_age=self._max_age,
+            approval_policy=self._policy,
         )
 
     # ------------------------------------------------------------------ flow
@@ -290,6 +301,7 @@ class EvidenceController:
             correlation_id=correlation_id,
             now=self._clock(),
             max_evidence_age=self._max_age,
+            approval_policy=self._policy,
         )
         step(
             "IDENTIFY_GAPS",
@@ -308,6 +320,7 @@ class EvidenceController:
                 correlation_id=correlation_id,
                 now=self._clock(),
                 max_evidence_age=self._max_age,
+                approval_policy=self._policy,
             )
         except ReceiptError as exc:
             raise self._fail(
@@ -353,6 +366,7 @@ class EvidenceController:
             correlation_id=correlation_id,
             now=self._clock(),
             max_evidence_age=self._max_age,
+            approval_policy=self._policy,
         )
         shadow_view = {s: d["decision"] for s, d in shadow["goNoGo"]["sites"].items()}
         live_view = {s: d["decision"] for s, d in report["goNoGo"]["sites"].items()}
