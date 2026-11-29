@@ -3,7 +3,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace KoreOps.Module.Services;
 
-public sealed class KoreOpsPostgresHealthCheck(SqlConnectionStringBuilder connectionStringBuilder, ILogger<KoreOpsPostgresHealthCheck> logger) : IHealthCheck
+public sealed class KoreOpsHealthCheck(SqlConnectionStringBuilder connectionStringBuilder, ILogger<KoreOpsHealthCheck> logger) : IHealthCheck
 {
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
