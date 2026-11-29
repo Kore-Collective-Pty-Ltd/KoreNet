@@ -1,0 +1,76 @@
+runbookId: RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001
+version: "1.1.0"
+status: EXECUTABLE
+title: SWIFT MX103 USD 100M — Modhumoti Bank Acquisition Consideration
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001"
+summary: >
+  Submits a single ISO 20022 pacs.008.001.08 (MX103) customer credit transfer
+  of USD 100,000,000.00 from the Kore Collective Barclays sovereign
+  operational escrow account (BUKBGB22, ESC-BARC-001-20260418) to the Kore
+  Collective (Pty) Ltd foreign-currency account 101-11200000003 at the
+  Offshore Banking Unit of Modhumoti Bank PLC (MODHBDDH), Dhaka, as
+  acquisition consideration for Modhumoti Bank PLC. Beneficiary identity is
+  pinned to bank confirmation letter MMBPLC/HO/OBU/2026/2008 (sha256-bound).
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  assertsBalance: true
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  dualApprovalRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: false
+  observeOnly: false
+  executionIntentRequired: true
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+parameterisation:
+  signedOverApprovalEnvelope: true
+  required:
+    - executionIntentObject
+  optional:
+    - execute
+target:
+  debtorName: Kore Collective Pty Ltd
+  debtorAccount: ESC-BARC-001-20260418
+  debtorBic: BUKBGB22
+  debtorBank: Barclays Bank PLC
+  creditorName: Kore Collective (Pty) Ltd
+  creditorRegistration: "2020/118214/07"
+  creditorAccount: "101-11200000003"
+  creditorBic: MODHBDDH
+  creditorBank: Modhumoti Bank PLC — Offshore Banking Unit
+  creditorBankAddress: Khandker Tower (Level-7 & 8), 94 Gulshan Avenue, Gulshan-1, Dhaka-1212, Bangladesh
+  amount: "100000000.00"
+  currency: USD
+  messageType: pacs.008.001.08
+  purposeCode: OTHR
+  categoryPurpose: CORT
+  chargeBearer: SHAR
+  agreementRef: ACQ/MODHUMOTI/KORE/2026-001
+evidence:
+  bankConfirmationRef: MMBPLC/HO/OBU/2026/2008
+  bankConfirmationDate: "2026-10-28"
+  bankConfirmationSha256: 9e3098a9f9cd1f4df871639a717c4a3ffcc0417ed7ce1c0adf55d82d2af4af5c
+  onboardingRunbook: RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001
+gates:
+  - PNR preflight (armed, kill-switch clear)
+  - exact operator confirmation phrase
+  - compliance / OFAC screening on debtor and creditor parties
+  - Barclays escrow balance verification (attestation fallback)
+  - LICK-HMAC-SHA256 seal on the pacs.008 payload
+  - sovereign multi-sig sign-off (Bryan Wayne Maiden mandatory)
+implementation:
+  executionPath: python-script
+  scriptPath: runbooks/RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001.py
+  registrationStatus: PENDING
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_SWIFT_MX_MODHUMOTI_USD100M
+acceptance:
+  - pacs.008 accepted by the KoreNet SWIFT MX rail with a returned UETR
+  - payment status retrievable via payments_getPaymentStatus / payments_searchByUetr
+  - no automatic retry on unknown commit outcome; reconciliation required
+  - RUNBOOK_LOCAL_MODE produces an artifact only and submits nothing

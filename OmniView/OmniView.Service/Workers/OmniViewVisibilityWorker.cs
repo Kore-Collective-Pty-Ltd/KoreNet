@@ -59,7 +59,7 @@ namespace OmniView.Service.Workers
 
         private async Task ProcessVisibilityEnforcementCycleAsync(CancellationToken ct)
         {
-            using var scope = _scopeFactory.CreateScope();
+            await using var scope = _scopeFactory.CreateAsyncScope();
 
             var ingestionOrchestrator = scope.ServiceProvider.GetRequiredService<IngestionOrchestrator>();
             var mergeEngine = scope.ServiceProvider.GetRequiredService<ILedgerMergeEngine>();

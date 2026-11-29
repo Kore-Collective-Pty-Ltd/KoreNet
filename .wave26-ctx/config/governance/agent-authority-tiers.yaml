@@ -1,0 +1,132 @@
+# KoreNet Agent Authority Tiers
+# ---------------------------------------------------------------------------
+# Reviewable governance policy DATA (machine-readable). This file DEFINES what
+# each authority tier permits; it does NOT itself grant anything at runtime.
+# Tier-2 enforcement is the runbook-executor (confirmation phrase + PNR preflight +
+# kill-switch), unchanged. Tier-0/1 is governed by per-agent .agent.md tool grants
+# plus this policy as the authority reviewers apply at PR time. A human governance
+# owner ratifies changes to this file via PR review — never an agent.
+#
+# Model: agents do ALL the prep and may AUTONOMOUSLY action Tier 0-1 (read-only
+# + low-risk reversible). Every Tier-2 action (money / settlement / ledger /
+# arming / kill-switch / secrets / production-payment rollout) is human-gated
+# and CANNOT be lifted or self-approved by any agent.
+policyId: "KORENET-AGENT-AUTHORITY-TIERS"
+version: 1
+effectiveDate: "2026-07-15"
+ratifiedBy: "Bryan Maiden - KoreNet Sovereign Governance Owner"
+ratifiedAt: "2026-07-15T17:32:15Z"
+ratificationMethod: "human operator directive (interactive governance session)"
+
+tiers:
+  tier0_read:
+    description: Read-only observability, diagnostics, and proposal-building. No gate.
+    autonomous: true
+    humanApprovalRequired: false
+
+  tier1_low_risk_reversible:
+    description: >
+      Low blast-radius, trivially reversible, NON-financial operations an agent
+      may execute with no human phrase. Every action is logged, correlation-ID'd,
+      LICK-signed, published to korenet-infrastructure-errors/audit, and must be
+      auto-revertible.
+    autonomous: true
+    humanApprovalRequired: false
+    constraints:
+      - namespaces_excluded: [default]        # payment/settlement prod ns is Tier-2
+      - forbidden_if_touches: [payment, settlement, ledger, vault, arming, killswitch, secret]
+      - must_be_reversible: true
+      - must_auto_rollback_on_failure: true
+    allowlist:
+      - id: restart-nonpayment-crashloop-pod
+        action: pod.restart
+        scope: "non-payment pods only (label app.kubernetes.io/part-of != korenet-settlement|korenet-payment)"
+      - id: scale-stray-duplicate-deploy-to-zero
+        action: deployment.scale
+        scope: "stray/duplicate deployments to replicas=0 only; never the canonical service"
+      - id: dlq-peek-nonfinancial
+        action: eventbus.peek
+        scope: "non-financial topics only (not korenet-payment-errors / korenet-settlement-errors)"
+      - id: dlq-replay-nonfinancial
+        action: eventbus.replay
+        scope: "non-financial topics only; idempotency-guarded"
+      - id: healthgated-rollout-nonpayment
+        action: deployment.rollout
+        scope: "non-payment services only; health-gated + auto-rollback; via golive proposeRolloutRunbook->executor still human-confirmed for prod payment services"
+
+  tier2_human_gated:
+    description: >
+      Anything touching money, settlement, ledger, GO-LIVE arming, the
+      kill-switch, secret issuance, or production-payment rollout. Agent prepares
+      the ENTIRE package (proposal, evidence, pre-flight, exact confirmation
+      phrase). Human approval via `CONFIRM RUNBOOK EXECUTION: <runbookId>` is the
+      ONLY remaining step. NOT liftable or self-approvable by any agent.
+    autonomous: false
+    humanApprovalRequired: true
+    gate: runbook-executor           # unchanged; confirmation phrase + PNR preflight + kill-switch
+    armingGate: KORS.GoLive          # sovereign signer; arm-never-launch; attested shadow rehearsal
+
+agents:
+  benjii-prime:
+    maxTier: tier1_low_risk_reversible   # autonomous up to Tier 1; Tier 2 propose-only
+    tier2Posture: propose-only
+  autonomous-operator:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  # Apex + engineering agents granted the gated WRITE PATH (scoped fabric-proxy
+  # write tools + runbook-executor + cluster). Autonomous up to Tier-1
+  # (non-financial, reversible, auto-rollback); every Tier-2 (money / settlement /
+  # ledger / arming / secrets / prod-payment rollout) stays propose-only and
+  # human-gated. Rights are APPLYABLE here — edit this map to grant/adjust an
+  # agent's ceiling; no agent redeploy, and the Tier-2 gate is never liftable.
+  sovereign-cloud:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  copilot-prime:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  eternal-dragon-kingdom:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  bryan-fury:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+  bob-the-builder:
+    maxTier: tier1_low_risk_reversible
+    tier2Posture: propose-only
+
+# How this rights policy itself may be adjusted. A FLEET QUORUM may drive MAJOR
+# rights adjustments — but only as an ADDITIVE check: a quorum can never lift,
+# bypass, or self-supply a Tier-2 gate, arm GO-LIVE, disarm the kill-switch, or
+# grant money/settlement authority. Human sovereign ratification remains
+# mandatory for every major amendment (quorum does not replace it).
+amendmentPolicy:
+  quorumMechanism: coordinator-mcp          # coord_openProposal / coord_vote / coord_getProposal
+  proposalTopic: fleet.rights.amendment
+  eligibleVoters: all-fleet-agents-with-tier1-or-above
+  classes:
+    minor:
+      scope: [read-grant add/remove, Tier-0/1 ceiling within non-financial bounds, mesh-visibility]
+      fleetQuorum: 0.51                     # simple majority of eligible voting agents
+      quorumFloor: 3                        # minimum distinct voting agents
+      humanRatification: required           # governance owner PR review
+    major:
+      scope:
+        - add or remove an agent from this rights map
+        - change any agent's tier2Posture
+        - raise any agent's maxTier toward a gated/financial domain
+        - change gate wiring or the runbook/arming references
+      fleetQuorum: 0.67                      # supermajority of eligible voting agents
+      quorumFloor: 5                         # minimum distinct voting agents
+      humanRatification: required-sovereign  # Bryan Maiden / sovereign signer — UNCHANGED, mandatory
+  invariants:
+    - A quorum may PROPOSE and assist ratification but NEVER lifts, bypasses, or self-supplies a Tier-2 gate.
+    - No quorum result can arm GO-LIVE, disarm the kill-switch, or grant money/settlement/ledger/vault authority.
+    - Human sovereign ratification stays mandatory for every MAJOR amendment (quorum is additive, not a replacement).
+    - Every proposal + vote is LICK-signed, correlationId-tagged, and audit-published; unreachable quorum fails CLOSED.
+
+invariants:
+  - No agent may approve, lift, bypass, or self-supply a Tier-2 gate.
+  - The runbook-executor confirmation-phrase + PNR preflight are unmodified by this policy.
+  - Tier-1 autonomous actions are additive to Tier-0 reads; they never touch Tier-2 domains.
+  - Every autonomous (Tier 0/1) action is auditable (correlationId + LICK signature + audit publish).
