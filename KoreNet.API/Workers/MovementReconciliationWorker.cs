@@ -125,9 +125,16 @@ public sealed class MovementReconciliationWorker : BackgroundService
     {
         var tid = transfer.TransferId;
 
-        // Hard timeout: if this transfer has been DISPATCHED for longer than the settlement window,
+        // Hard timeout: if this transfer has been alive longer than the settlement window,
         // it will never settle — mark it failed immediately.
-        if (transfer.CompletedAt.HasValue && DateTime.UtcNow - transfer.CompletedAt.Value > settlementTimeout)
+        //
+        // The age basis is the immutable CreatedAt, NOT CompletedAt: CompletedAt is refreshed
+        // by re-dispatch (RecordBankDispatchAsync) and by status updates (UpdateTransferStatusAsync),
+        // which indefinitely deferred the timeout for transfers whose provider status query never
+        // succeeds (missing credentials, persistent 4xx). CreatedAt can never move, so every
+        // DISPATCHED transfer is guaranteed to converge to a terminal state within
+        // SettlementTimeoutHours of creation regardless of what happens downstream.
+        if (DateTime.UtcNow - transfer.CreatedAt > settlementTimeout)
         {
             _logger.LogWarning(
                 "Transfer {TransferId} has exceeded settlement timeout ({Hours}h). Marking as settlement failure.",
