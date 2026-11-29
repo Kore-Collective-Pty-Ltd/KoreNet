@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "rabobank:BAP-RABONL2U-KORE-NL-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "RABONL2U",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-RABONL2U-KORE-NL-001",
+    "RABONL2U"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "RABONL2U",
+    "nodeId": "rabobank",
+    "pairingId": "BAP-RABONL2U-KORE-NL-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "rabobank-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "rabobank",
+      "bic": "RABONL2U",
+      "bankName": "Rabobank",
+      "jurisdiction": "NL",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-RABONL2U-KORE-NL-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "rabobank-agent-node",
+      "namespace": "bank-rabonl2u",
+      "cluster": "aks-korenet-banks-westeurope",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/55"
+    },
+    {
+      "ref": "config/desired-state/cluster-westeurope.banks.json",
+      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=rabobank-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "rabobank",
+    "topic": null,
+    "publishState": "NOT_PUBLISHED",
+    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+  },
+  "eventId": "ac2f3560-76fb-52a5-9ff8-6460b23c1219",
+  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "a55831a24e5a45f25f71504708319f8441e6c74cb07951b2a4f4bfe3c22c160a"
+}

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "td-bank:BAP-TDOMUS33-KORE-TREASURY-US-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "TDOMUS33",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-TDOMUS33-KORE-TREASURY-US-001",
+    "TDOMUS33"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "TDOMUS33",
+    "nodeId": "td-bank",
+    "pairingId": "BAP-TDOMUS33-KORE-TREASURY-US-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "td-bank-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "td-bank",
+      "bic": "TDOMUS33",
+      "bankName": "Td Bank",
+      "jurisdiction": "US",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-TDOMUS33-KORE-TREASURY-US-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "td-bank-agent-node",
+      "namespace": "bank-tdomcatt",
+      "cluster": "aks-korenet-banks-canadacentral",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/67"
+    },
+    {
+      "ref": "config/desired-state/cluster-canadacentral.banks.json",
+      "sha256": "e362e88f87d5e3c4719673d08ee78b143eeeccb37ca5572787d266c72cb59e13",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=td-bank-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "td-bank",
+    "topic": null,
+    "publishState": "NOT_PUBLISHED",
+    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+  },
+  "eventId": "20500a24-1f50-56dd-8cb4-591dfdcab0a0",
+  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "dae0b86600c7dcff1d852dffdcdbf8dfb2b04ee241c6701069385b8d057d245d"
+}
