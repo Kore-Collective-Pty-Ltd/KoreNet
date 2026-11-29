@@ -599,32 +599,7 @@ namespace KoreNet.API.Services.KoreChain
                 request.Headers.TryAddWithoutValidation(CorrelationHeader, correlationId);
             }
 
-            ApplyLickHeaders(request);
             return request;
-        }
-
-        /// <summary>
-        /// Adds the fleet LICK headers when an HMAC key is configured, matching the scheme the other
-        /// KoreChain callers already use. Absent a key the call is sent unsigned rather than failing.
-        /// </summary>
-        private void ApplyLickHeaders(HttpRequestMessage request)
-        {
-            var secret = _configuration["LICK:HmacSecret"]
-                         ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
-
-            if (string.IsNullOrWhiteSpace(secret))
-            {
-                return;
-            }
-
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
-
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
-            var signature = Convert.ToHexString(
-                hmac.ComputeHash(Encoding.UTF8.GetBytes($"\n{timestamp}"))).ToLowerInvariant();
-
-            request.Headers.TryAddWithoutValidation("x-lick-ts", timestamp);
-            request.Headers.TryAddWithoutValidation("x-lick-sig", signature);
         }
 
         private string? CurrentCorrelationId()
