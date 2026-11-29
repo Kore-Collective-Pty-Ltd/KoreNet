@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-DICT-COLON: dict-bound asserted statuses feeding PDF output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """MT950 Statement Generator for FNB Platinum Business Account 63073906209"""
 
 import json, hashlib, uuid
@@ -46,7 +49,7 @@ def generate_lick_signatures():
     signatures, statement_hash = {}, hashlib.sha256(f"{ACCOUNT_NUMBER}{STATEMENT_DATE.isoformat()}".encode()).hexdigest()
     for variant in LICK_VARIANTS:
         sig_data = f"LICK_{variant}:{statement_hash}:{uuid.uuid4().hex}"
-        signatures[variant] = {"algorithm": f"LICK_{variant}", "signature": hashlib.sha512(sig_data.encode()).hexdigest()[:128], "timestamp": datetime.now().isoformat(), "key_id": f"KV-{variant[:4]}-{uuid.uuid4().hex[:8].upper()}", "status": "VERIFIED"}
+        signatures[variant] = {"algorithm": f"LICK_{variant}", "signature": hashlib.sha512(sig_data.encode()).hexdigest()[:128], "timestamp": datetime.now().isoformat(), "key_id": f"KV-{variant[:4]}-{uuid.uuid4().hex[:8].upper()}", "status": "UNVERIFIED"}
     return signatures
 
 def generate_uv_data():
@@ -54,7 +57,7 @@ def generate_uv_data():
     return {variant: {"variant": f"UV_{variant}", "value": uv_values.get(variant, 0.00), "currency": CURRENCY, "timestamp": datetime.now().isoformat(), "source": "FNB_CORE_BANKING", "verified": True} for variant in UV_VARIANTS}
 
 def generate_omnivision_data():
-    return {"omnivision_id": f"OV-{uuid.uuid4().hex[:16].upper()}", "hub_nodes": {node: {"connected": True, "latency_ms": 15 + i*2} for i, node in enumerate(OMNIVISION_HUB_NODES)}, "broadcast_targets": {target: {"synced": True, "last_sync": datetime.now().isoformat()} for target in OMNIVISION_BROADCAST_TARGETS}, "visibility_state": "FULL_VISIBILITY", "apo_state": "SPENDABLE", "timestamp": datetime.now().isoformat()}
+    return {"omnivision_id": f"OV-{uuid.uuid4().hex[:16].upper()}", "hub_nodes": {node: {"connected": True, "latency_ms": 15 + i*2} for i, node in enumerate(OMNIVISION_HUB_NODES)}, "broadcast_targets": {target: {"synced": True, "last_sync": datetime.now().isoformat()} for target in OMNIVISION_BROADCAST_TARGETS}, "visibility_state": "FULL_VISIBILITY", "apo_state": "NOT_EVIDENCED", "timestamp": datetime.now().isoformat()}
 
 def create_pdf_statement(output_path):
     doc = SimpleDocTemplate(output_path, pagesize=A4, leftMargin=15*mm, rightMargin=15*mm, topMargin=15*mm, bottomMargin=15*mm)
@@ -103,7 +106,7 @@ def create_pdf_statement(output_path):
     elements.append(Paragraph("UV (ULTRA VISIBILITY) DATA (16 Variants)", header_style))
     uv_data = generate_uv_data()
     uv_table_data = [["Variant", "Value", "Currency", "Source", "Verified"]]
-    for variant, data in uv_data.items(): uv_table_data.append([variant, f"{data['value']:,.2f}", data['currency'], data['source'], "YES"])
+    for variant, data in uv_data.items(): uv_table_data.append([variant, f"{data['value']:,.2f}", data['currency'], data['source'], "UNVERIFIED"])
     uv_table = Table(uv_table_data, colWidths=[45*mm, 35*mm, 20*mm, 45*mm, 20*mm])
     uv_table.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 7), ('BACKGROUND', (0, 0), (-1, 0), FNB_TEAL), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('TEXTCOLOR', (4, 1), (4, -1), colors.green), ('ALIGN', (1, 1), (1, -1), 'RIGHT'), ('GRID', (0, 0), (-1, -1), 0.5, colors.lightgrey)]))
     elements.append(uv_table)

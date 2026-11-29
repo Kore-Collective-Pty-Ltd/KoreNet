@@ -1,5 +1,5 @@
 runbookId: RB-AKS-POOL-CONSOLIDATION-001
-version: "1.0.0"
+version: "1.1.0"
 status: ARMED
 title: AKS Singleton-Pool Drain and Consolidation (Shadow-Rehearsed)
 risk: HIGH
@@ -15,7 +15,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: recreate-deleted-pool-from-captured-spec
   bootstrapAuditTopic: quest-decision-log
 

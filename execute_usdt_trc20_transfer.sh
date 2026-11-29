@@ -41,7 +41,7 @@ echo ""
 
 # Step 3: Generate Production JWT Token
 echo "Step 3: Generating Superadmin Production JWT Token..."
-JWT_SECRET="KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+JWT_SECRET="${KORENET_JWT_SECRET:?KORENET_JWT_SECRET env var is required (W26 - no hardcoded fallback)}"
 HEADER_B64=$(echo -n '{"alg":"HS256","typ":"JWT"}' | base64 | tr -d '=' | tr '/+' '_-' | tr -d '\n')
 PAYLOAD_B64=$(echo -n "{\"sub\":\"system-crypto-transfer\",\"name\":\"Vale Bridge Executor\",\"roles\":\"transfers.write,korevault.write,blockchain:production,vault_admin:access,transfer:execute\",\"iss\":\"korenet.cloud\",\"aud\":\"api.korenet.cloud\",\"exp\":$(($(date +%s)+7200)),\"iat\":$(date +%s)}" | base64 | tr -d '=' | tr '/+' '_-' | tr -d '\n')
 SIGNATURE=$(echo -n "${HEADER_B64}.${PAYLOAD_B64}" | openssl dgst -sha256 -hmac "$JWT_SECRET" -binary | base64 | tr -d '=' | tr '/+' '_-' | tr -d '\n')

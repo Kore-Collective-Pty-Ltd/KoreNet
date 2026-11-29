@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Stanbic Bank Vault Certificate Generator with Account Manager Details
 =====================================================================
@@ -326,7 +329,7 @@ def generate_stanbic_vault_certificate():
         ["Authentication:", "LICK HMAC-SHA256"],
         ["Integration Mode:", "PRODUCTION"],
         ["Sync Status:", "SYNCED"],
-        ["ULL Broadcast:", "COMPLETED"],
+        ["ULL Broadcast:", "NOT_EVIDENCED"],
         ["Last Sync:", datetime.now(timezone.utc).strftime('%d %B %Y %H:%M:%S UTC')],
     ]
     

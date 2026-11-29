@@ -101,21 +101,21 @@ public static class ServiceCollectionExtensions
             ?? configuration["FABRIC_DB_CONNECTION_STRING"]
             ?? configuration["AZURE_SQL_CONNECTION_STRING"];
 
-    // The notification sink requires BOTH a Service Bus namespace and an HTTPS Teams
-    // webhook (the platform delivers approvals via Graph, so a connector webhook may
-    // legitimately be absent). Registering the sink/dispatcher/worker unconditionally
-    // makes TeamsApprovalOutboxWorker throw InvalidOperationException every cycle.
-    // When unconfigured we skip them: outbox rows stay pending (fail-closed) instead
-    // of crash-looping, and bus-only delivery remains available once configured.
+    // The notification sink accepts EITHER a Service Bus connection string OR a
+    // namespace FQDN (see TeamsApprovalNotificationSink ctor); the Teams webhook is
+    // optional — SendTeamsAsync no-ops when it is absent. Registering the
+    // sink/dispatcher/worker only when a bus transport is configured keeps
+    // TeamsApprovalOutboxWorker from throwing InvalidOperationException every cycle
+    // while still letting the outbox drain wherever Service Bus is reachable.
     internal static bool ApprovalNotificationSinkIsConfigured(IConfiguration configuration)
     {
+        var connectionString = configuration["Teams:ApprovalNotifications:ConnectionString"]
+            ?? configuration["MessageBus:ServiceBusConnectionString"]
+            ?? configuration["SERVICEBUS_CONNECTION_STRING"];
         var namespaceFqdn = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
             ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"];
-        var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"] ?? configuration["TEAMS_WEBHOOK_URL"];
-        return !string.IsNullOrWhiteSpace(namespaceFqdn)
-            && !IsUnresolvedPlaceholder(namespaceFqdn)
-            && Uri.TryCreate(webhook, UriKind.Absolute, out var uri)
-            && uri.Scheme == Uri.UriSchemeHttps;
+        return (!string.IsNullOrWhiteSpace(connectionString) && !IsUnresolvedPlaceholder(connectionString))
+            || (!string.IsNullOrWhiteSpace(namespaceFqdn) && !IsUnresolvedPlaceholder(namespaceFqdn));
     }
 
     private static bool IsUnresolvedPlaceholder(string? value)
@@ -132,7 +132,7 @@ public static class ServiceCollectionExtensions
 
     private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured, IConfiguration? configuration)
     {
-        services.TryAddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
+        services.TryAddSingleton<ITeamsCardNonceStore, SqlCardNonceStore>();
         if (configuration is not null && ApprovalNotificationSinkIsConfigured(configuration))
         {
             services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))

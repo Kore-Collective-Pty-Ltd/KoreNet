@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 """Welcome letter artifacts for emergency payroll PayPacks (physical + virtual cards)."""
 
@@ -170,18 +173,18 @@ def build_welcome_letter_text(
                 "SOVEREIGN SWIFT SETTLEMENT DOCUMENTS",
                 "-" * 40,
                 "Your payroll payment is supported by the following SWIFT",
-                "documents retrieved from the receiving bank — stamped and sealed",
+                "documents retrieved from the receiving bank — self-sealed (local artifact)",
                 "under the KoreNet Sovereign Stack (full T+0 settlement):",
                 "",
                 f"  MT910 Credit Confirmation (Receiving Bank):",
                 f"    Document ID:  {mt910_ref}",
                 f"    Purpose:      CREDIT_CONFIRMED_PAYROLL — T+0 Sovereign Settlement",
-                f"    File:         MT910_Payroll_Credit_Confirmation_STAMPED_SEALED.pdf",
+                f"    File:         MT910_Payroll_Credit_Confirmation_SELF_SEALED.pdf",
                 "",
                 f"  MT950 Statement Message (Receiving Bank):",
                 f"    Document ID:  {mt950_ref}",
                 f"    Purpose:      STATEMENT_ISSUED_PAYROLL — T+0 Balance Confirmation",
-                f"    File:         MT950_Payroll_Statement_STAMPED_SEALED.pdf",
+                f"    File:         MT950_Payroll_Statement_SELF_SEALED.pdf",
                 f"    SWIFT FIN:    MT950_Payroll_Statement_FIN.txt",
                 "",
                 "These documents are included in your PayPack folder and are",
@@ -252,7 +255,7 @@ def build_welcome_letter_html(
     </div>
     <p style='font-size:12px;color:#94a3b8;margin:0 0 12px'>
       Your payroll payment is backed by the following SWIFT documents retrieved from the
-      receiving bank — <strong style='color:#10b981'>stamped and sealed</strong> under the
+      receiving bank — <strong style='color:#10b981'>self-sealed (local artifact)</strong> under the
       KoreNet Sovereign Stack (T+0 settlement).
     </p>
     <table width='100%' cellpadding='0' cellspacing='0' style='font-size:12px'>

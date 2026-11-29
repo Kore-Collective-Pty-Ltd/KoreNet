@@ -1061,6 +1061,45 @@ def _api_amount(value: object) -> Optional[str]:
     return text
 
 
+def _uuid_or_none(value: object) -> Optional[str]:
+    """A lowercase UETR when the value is exactly a UUID, otherwise None."""
+    if not isinstance(value, str):
+        return None
+    val = value.strip()
+    return val.lower() if _UUID_RE.fullmatch(val) else None
+
+
+def _bank_api_entry_uetr(entry: Dict[str, object]) -> Optional[str]:
+    """Best-effort UETR for a bank-API entry — never fabricated.
+
+    Preference order:
+      1. an explicit ``uetr`` field on the normalised entry;
+      2. ``uetr`` / ``endToEndId`` inside the entry's upstream payload (the
+         bank's own JSON object for this movement, when the collector carried
+         it through);
+      3. ``accountServicerReference`` when it is itself a UETR-format UUID —
+         KoreNet instruction echoes use the UETR as the servicer reference.
+
+    A non-UUID value is simply not a UETR, so it is left NULL rather than
+    promoted into the correlation field (same convention as camt.053).
+    """
+    uetr = _uuid_or_none(entry.get("uetr"))
+    if uetr:
+        return uetr
+    upstream = entry.get("upstreamPayload")
+    if isinstance(upstream, str):
+        try:
+            upstream = json.loads(upstream)
+        except (json.JSONDecodeError, TypeError):
+            upstream = None
+    if isinstance(upstream, dict):
+        for key in ("uetr", "UETR", "endToEndId", "EndToEndId"):
+            uetr = _uuid_or_none(upstream.get(key))
+            if uetr:
+                return uetr
+    return _uuid_or_none(entry.get("accountServicerReference"))
+
+
 def parse_bank_api_statement(raw: str) -> InwardStatement:
     """Parse a NORMALISED bank-API statement collected by the inward collector.
 
@@ -1103,11 +1142,27 @@ def parse_bank_api_statement(raw: str) -> InwardStatement:
         amount = _api_amount(e.get("amount"))
         if amount is None:
             raise ParseError(f"bank-api entry {i} has no usable amount")
+        transaction_type = (e.get("transactionType") or None)
+        is_instruction_echo = (
+            str(transaction_type or "").strip().upper() == "INSTRUCTION_ECHO"
+        )
         cd = (e.get("creditDebit") or "").strip().upper()
-        if cd not in ("CRDT", "DBIT"):
+        if is_instruction_echo:
+            # An instruction echo is evidence of what was instructed, not a
+            # bank-booked movement. Persisting CRDT/DBIT here makes it
+            # indistinguishable from a beneficiary credit for consumers that
+            # read direction alone, so the type and the absence of a movement
+            # direction are both mandatory in the normalised evidence row.
+            if cd:
+                raise ParseError(
+                    f"bank-api entry {i} instruction echo must not carry creditDebit"
+                )
+            cd = None
+        elif cd not in ("CRDT", "DBIT"):
             raise ParseError(
                 f"bank-api entry {i} creditDebit must be CRDT or DBIT, got {cd!r}"
             )
+        narrative = (e.get("narrative") or None)
         entries.append(
             StatementEntry(
                 value_date=(e.get("valueDate") or None),
@@ -1115,14 +1170,20 @@ def parse_bank_api_statement(raw: str) -> InwardStatement:
                 credit_debit=cd,
                 amount=amount,
                 currency=(e.get("currency") or currency),
-                transaction_type=(e.get("transactionType") or None),
+                transaction_type=transaction_type,
                 account_owner_reference=(e.get("accountOwnerReference") or None),
                 account_servicer_reference=(e.get("accountServicerReference") or None),
-                narrative=(e.get("narrative") or None),
+                narrative=narrative,
+                uetr=_bank_api_entry_uetr(e) or _uetr_in(narrative),
             )
         )
 
     upstream = doc.get("upstreamPayload")
+    upstream_raw = (
+        upstream
+        if isinstance(upstream, str)
+        else (json.dumps(upstream, separators=(",", ":"), sort_keys=True) if upstream else None)
+    )
     return InwardStatement(
         statement_reference=reference,
         account=account,
@@ -1133,6 +1194,7 @@ def parse_bank_api_statement(raw: str) -> InwardStatement:
         swift=(doc.get("swift") or None),
         bank_name=bank_name,
         entries=tuple(entries),
-        raw_payload_hash=payload_hash(upstream if upstream else raw),
+        raw_payload_hash=payload_hash(upstream_raw if upstream_raw else raw),
+        raw_payload=upstream_raw,
         evidence_ref=f"bank.api:{bank_name}:{account}:{reference}",
     )

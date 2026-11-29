@@ -784,7 +784,7 @@ def get_lick_hmac_key() -> Tuple[str, str]:
         return jwt_secret, "JWT_SECRET_FALLBACK"
 
     # Default key for development/testing (from existing scripts)
-    return "GENERAL_BENJII_LICK_AUTH_2025", "GENERAL_BENJII_LICK_AUTH_2025"
+    return os.environ["KORE_LICK_HMAC_KEY"], os.environ["KORE_LICK_HMAC_KEY"]
 
 
 def generate_lick_signature(payload: str, timestamp: int) -> Tuple[str, str, str]:

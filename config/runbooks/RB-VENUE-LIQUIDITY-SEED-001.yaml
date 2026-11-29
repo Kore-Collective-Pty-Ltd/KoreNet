@@ -1,6 +1,6 @@
 runbookId: RB-VENUE-LIQUIDITY-SEED-001
-version: "1.2.0"
-status: EXECUTED
+version: "1.3.0"
+status: EXECUTABLE
 changelog:
   v1.2.0:
     - "IDEAL variant EXECUTED 2026-10-18 under owner confirmation.
@@ -55,8 +55,8 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
-  rollbackOnFailure: true     # provisions are revocable: encumbrance lift + float recall
+  dryRunByDefault: false
+  rollbackOnFailure: true
   notes: >-
     Seeds the three off-pool liquidity venues. Bridging doctrine (owner
     directive): liquidity is extended via the MONETARY LAYER - M1
@@ -64,6 +64,9 @@ contract:
     coins cross-chain or out of custody. A venue seed is therefore
     encumbrance + provision + float, not a reserve transfer.
 
+  observeOnly: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters:
   - executionIntentObject
   - variant             # MINIMAL | IDEAL

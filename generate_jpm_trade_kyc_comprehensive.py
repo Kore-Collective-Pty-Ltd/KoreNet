@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate JPM Trade KYC Comprehensive Document
 ==============================================
@@ -186,7 +189,7 @@ def build_verifiable_ledger() -> dict:
         "currency": "USD",
         "ledger_type": "TREASURY_SOVEREIGN",
         "status": "ACTIVE",
-        "verification_status": "VERIFIED",
+        "verification_status": "UNVERIFIED",
         "last_verified": TIMESTAMP.isoformat(),
         "entries": [
             {
@@ -197,7 +200,7 @@ def build_verifiable_ledger() -> dict:
                 "amount": 500000000.00,
                 "currency": "USD",
                 "balance_after": 500000000.00,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "reference": f"TRSF-{uuid.uuid4().hex[:8].upper()}",
             },
             {
@@ -208,7 +211,7 @@ def build_verifiable_ledger() -> dict:
                 "amount": 1300000.00,
                 "currency": "USD",
                 "balance_after": 498700000.00,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "reference": "FDW-20260107-00D4",
             },
             {
@@ -219,7 +222,7 @@ def build_verifiable_ledger() -> dict:
                 "amount": 25000000.00,
                 "currency": "USD",
                 "balance_after": 500000000.00,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "reference": f"SWT-{uuid.uuid4().hex[:8].upper()}",
             },
             {
@@ -230,7 +233,7 @@ def build_verifiable_ledger() -> dict:
                 "amount": 10000000.00,
                 "currency": "USD",
                 "balance_after": 475000000.00,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "reference": f"SETL-{uuid.uuid4().hex[:8].upper()}",
             },
             {
@@ -241,7 +244,7 @@ def build_verifiable_ledger() -> dict:
                 "amount": 100000000.00,
                 "currency": "USD",
                 "balance_after": 485000000.00,
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "reference": f"SOV-{uuid.uuid4().hex[:8].upper()}",
             },
         ],
@@ -397,7 +400,7 @@ def build_ecb_clearance() -> dict:
         "clearance_type": "CROSS-BORDER PAYMENT CLEARANCE",
         "issuing_authority": "European Central Bank",
         "issuing_authority_address": "Sonnemannstrasse 20, 60314 Frankfurt am Main, Germany",
-        "clearance_status": "APPROVED",
+        "clearance_status": "UNVERIFIED",
         "clearance_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "valid_from": TIMESTAMP.strftime("%Y-%m-%d"),
         "valid_until": "2027-01-07",
@@ -447,7 +450,7 @@ def build_fed_clearance() -> dict:
         "clearance_type": "FEDERAL RESERVE SYSTEM CLEARANCE",
         "issuing_authority": "Board of Governors of the Federal Reserve System",
         "issuing_authority_address": "20th Street and Constitution Avenue N.W., Washington, D.C. 20551",
-        "clearance_status": "APPROVED",
+        "clearance_status": "UNVERIFIED",
         "clearance_date": TIMESTAMP.strftime("%Y-%m-%d"),
         "valid_from": TIMESTAMP.strftime("%Y-%m-%d"),
         "valid_until": "2027-01-07",
@@ -524,7 +527,7 @@ def build_internal_compliance() -> dict:
             "certification_date": TIMESTAMP.strftime("%Y-%m-%d"),
         },
         "aml_compliance": {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "framework": "FATF 40 Recommendations",
             "last_audit": TIMESTAMP.strftime("%Y-%m-%d"),
             "next_audit": "2026-07-07",
@@ -533,15 +536,15 @@ def build_internal_compliance() -> dict:
             "currency_transaction_reports": 0,
         },
         "kyc_compliance": {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "customer_due_diligence": "ENHANCED",
-            "beneficial_ownership": "VERIFIED",
-            "source_of_funds": "VERIFIED",
-            "source_of_wealth": "VERIFIED",
+            "beneficial_ownership": "UNVERIFIED",
+            "source_of_funds": "UNVERIFIED",
+            "source_of_wealth": "UNVERIFIED",
             "ongoing_monitoring": "ACTIVE",
         },
         "sanctions_compliance": {
-            "status": "COMPLIANT",
+            "status": "UNVERIFIED",
             "screening_frequency": "REAL-TIME",
             "lists_screened": [
                 "OFAC SDN List",
@@ -614,7 +617,7 @@ def build_kyc_document() -> dict:
         "bank_information": JPM_INFO,
         "authorized_signatory": AUTHORIZED_SIGNATORY,
         "kyc_status": {
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
             "verification_date": TIMESTAMP.strftime("%Y-%m-%d"),
             "next_review_date": "2027-01-07",
             "risk_rating": "LOW",
@@ -1504,7 +1507,7 @@ def execute_kyc_generation():
     logger.info("=" * 80)
 
     return {
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "document_reference": KYC_REF,
         "kore_id": KORE_ID,
         "bank": JPM_INFO["trading_name"],

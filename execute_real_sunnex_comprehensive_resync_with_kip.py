@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute Real Sunnex Comprehensive Resync with KIP Documentation
 Handles all 3 Real Sunnex payments with proper amounts and beneficiary information
@@ -124,7 +128,7 @@ class RealSunnexComprehensiveResyncWithKIP:
             "immediate_settlement": True,
             "kore_id": kore_id,
             "reference": f"MT103-KORE-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{hex(int(time.time()))[-8:].upper()}",
-            "remittance_info": f"{payment['description']}\nKoreID: {kore_id}\nAUTHORIZATION: LICK-APPROVED",
+            "remittance_info": f"{payment['description']}\nKoreID: {kore_id}\nAUTHORIZATION: LICK-UNVERIFIED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -182,7 +186,7 @@ class RealSunnexComprehensiveResyncWithKIP:
                         ],
                     },
                     "settlement_type": payment_result["settlement"],
-                    "status": "COMPLETED" if payment_result["success"] else "FAILED",
+                    "status": "NOT_EVIDENCED" if payment_result["success"] else "FAILED",
                 },
                 "messaging_evidence": {
                     "swift_mt103": {
@@ -201,29 +205,29 @@ class RealSunnexComprehensiveResyncWithKIP:
                 "vault_evidence": {
                     "source_vault": "KV-MASTER-EUR-500B",
                     "vault_operation": "DRAWDOWN",
-                    "authorization_level": "LICK-APPROVED",
+                    "authorization_level": "LICK-UNVERIFIED",
                     "compliance_checks": ["AML", "KYC", "SANCTIONS"],
                     "audit_trail": "COMPLETE",
                 },
                 "compliance_and_approvals": {
                     "regulatory_framework": "UGANDA_BANKING_ACT",
-                    "authorization": "LICK-APPROVED",
+                    "authorization": "LICK-UNVERIFIED",
                     "approved_by": ["General Benjii", "BW Maiden"],
-                    "compliance_status": "FULLY_COMPLIANT",
-                    "risk_assessment": "LOW_RISK",
-                    "settlement_finality": "IRREVOCABLE",
+                    "compliance_status": "UNVERIFIED",
+                    "risk_assessment": "UNVERIFIED",
+                    "settlement_finality": "UNVERIFIED",
                 },
                 "traces_and_confirmations": {
                     "payment_trace": f"REAL-SUNNEX-{payment_result['payment_name']}-TRACE",
-                    "settlement_confirmation": "T+0_IMMEDIATE",
-                    "beneficiary_confirmation": "CONFIRMED",
-                    "amount_verification": "VERIFIED",
+                    "settlement_confirmation": "UNVERIFIED",
+                    "beneficiary_confirmation": "UNCONFIRMED",
+                    "amount_verification": "UNVERIFIED",
                     "routing_path": f"KORENETXX -> {self.real_sunnex_config['intermediary_swift']} -> {self.real_sunnex_config['swift_code']}",
                 },
                 "digital_signatures": {
                     "kip_signature": f"KIP-SIG-{payment_result['kore_id']}-{hex(int(time.time()))[-8:].upper()}",
                     "timestamp_signature": datetime.now(timezone.utc).isoformat(),
-                    "verification_hash": f"SHA256-{payment_result['kore_id']}-VERIFIED",
+                    "verification_hash": f"SHA256-{payment_result['kore_id']}-UNVERIFIED",
                 },
             }
         }
@@ -265,7 +269,7 @@ class RealSunnexComprehensiveResyncWithKIP:
                 "swift_code": self.real_sunnex_config["swift_code"],
                 "payment_results": all_results,
                 "kip_files_generated": kip_files,
-                "compliance_status": "FULLY_COMPLIANT",
+                "compliance_status": "UNVERIFIED",
                 "settlement_type": "T+0_IMMEDIATE",
             }
         }

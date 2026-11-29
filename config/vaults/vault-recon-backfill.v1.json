@@ -663,7 +663,7 @@
       "ownerId": "korenet-treasury",
       "sourceBalanceClaim": "0.0",
       "source": "korenetprog:korenet_fabric.public.vaults",
-      "sourceKey": "OMEGA777-NOSTRO-ZERBZAJJ-ZAR",
+      "sourceKey": "OMEGA777-NOSTRO-ZERMZAJJ-ZAR",
       "originalType": "1",
       "isPayLockXVault": false,
       "alsoSeenIn": []

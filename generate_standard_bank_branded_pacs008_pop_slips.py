@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank Uganda - Bank-Branded & Bank-Issued Documents via Bank API
 ================================================================================
@@ -474,7 +477,7 @@ def generate_branded_pacs008_pdf(beneficiary: Dict[str, Any], output_dir: Path) 
         pw.write(f"{code} {label},{dashes} VALID")
 
     ack_qr_data = (
-        f"ACK:{beneficiary['uetr']}|DELIVERED:100%|"
+        f"ACK:{beneficiary['uetr']}|UNVERIFIED:100%|"
         f"TYPE:PACS008|SWIFT:{beneficiary['swift']}|DT:{EXECUTION_DATE}"
     )
     ack_qr_path = generate_qr_code_image(ack_qr_data)
@@ -483,7 +486,7 @@ def generate_branded_pacs008_pdf(beneficiary: Dict[str, Any], output_dir: Path) 
 
     pw.separator("{XMT DELIVERY REPORT}")
     pw.write(f"MESSAGE TYPE: PACS.008 CREDIT TRANSFER", bold=True)
-    pw.write(f"STATUS: 100% DELIVERED")
+    pw.write(f"STATUS: 100% UNVERIFIED")
     pw.write(f"SIZE: {len(qr_data):04d}")
     pw.write(f"LICENSE: MPL")
     pw.write(f"PKI SIGNATURE: MAC-EQUIVALENT")
@@ -768,7 +771,7 @@ def generate_branded_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: P
         ("Currency", f"{beneficiary['currency']} (US Dollar)"),
         ("Amount Deposited", beneficiary["amount_formatted"]),
         ("Amount in Words", beneficiary["amount_words"]),
-        ("Status", "CREDITED"),
+        ("Status", "NOT CREDITED"),
     ]
 
     for label, value in deposit_details:
@@ -854,7 +857,7 @@ def generate_branded_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: P
     # QR code
     qr_data = (
         f"SLIP|UETR:{beneficiary['uetr']}|AMT:{beneficiary['amount_formatted']}|"
-        f"BNF:{beneficiary['name']}|STS:CREDITED|DT:{EXECUTION_DATE}"
+        f"BNF:{beneficiary['name']}|STS:NOT CREDITED|DT:{EXECUTION_DATE}"
     )
     qr_path = generate_qr_code_image(qr_data)
     if qr_path:
@@ -870,7 +873,7 @@ def generate_branded_deposit_slip_pdf(beneficiary: Dict[str, Any], output_dir: P
         ("Title", BANK_OFFICER["title"]),
         ("Branch", BANK_OFFICER["branch"]),
         ("Date/Time", f"19/03/2026 {EXECUTION_TIME} UTC"),
-        ("Verification", "SYSTEM VERIFIED - FUNDS CREDITED"),
+        ("Verification", "SYSTEM UNVERIFIED - FUNDS NOT CREDITED"),
     ]
     for label, value in stamp_details:
         c.setFont("Courier-Bold", 9)

@@ -1,13 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: alchemy-node
   namespace: default
   labels:
     app.kubernetes.io/name: alchemy-node
     app.kubernetes.io/instance: alchemy-node
 spec:
-  replicas: 1
+  replicas: 2
   strategy:
     type: Recreate
   selector:
@@ -80,3 +83,18 @@ spec:
       port: 80
       targetPort: http
       protocol: TCP
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: alchemy-node-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: alchemy-node
+      app.kubernetes.io/instance: alchemy-node

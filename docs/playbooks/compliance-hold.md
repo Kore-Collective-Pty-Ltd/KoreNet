@@ -22,10 +22,10 @@ A transaction is placed in HELD status with a compliance-related reason code (e.
 
 | Scenario | Action |
 |----------|--------|
-| Pending sanctions check | Wait for external sanctions screening result. Add clearance evidence item when received. |
+| Pending sanctions check | Wait for external sanctions screening result. Add clearance evidence item when received. *(automation-gap: screening-result webhook auto-records the clearance evidence item — blocked on a provider callback/feed; until then the analyst files the result. The wait itself is external, not a workaround.)* |
 | AML flag | Route to compliance team. Do not release until AML review is completed and signed off. |
 | False positive | Add false-positive determination as evidence item. Re-evaluate evidence. Transaction should advance to POSTED. |
-| Regulatory block | Maintain HELD status. Escalate to Tier 5 (Human Gate) for manual review. |
+| Regulatory block | Maintain HELD status. Escalate to Tier 5 (Human Gate) for manual review. *(mandatory: regulatory release is a compliance/legal authority decision — never auto-released; role: Compliance/Legal; resume automation: never.)* |
 
 ## Release Procedure
 

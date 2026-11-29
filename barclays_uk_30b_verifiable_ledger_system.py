@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 🏦 Barclays Bank UK 30B USD Verifiable Ledger System
 ===================================================
@@ -102,17 +112,17 @@ class BarclaysUK30BLedgerSystem:
                 "purpose": "UK_INSTITUTIONAL_COLLATERAL_READY",
                 "maturity_period": "ON_DEMAND_UK_INSTITUTIONAL",
                 "interest_rate": "UK_INSTITUTIONAL_NEGOTIABLE",
-                "ledger_status": "ACTIVE_VERIFIED_UK_INSTITUTIONAL",
+                "ledger_status": "UNVERIFIED",
                 "risk_rating": "AAA_UK_INSTITUTIONAL",
-                "basel_iii_uk_compliant": True,
-                "mifid_ii_compliant": True,
+                "basel_iii_uk_compliant": False,
+                "mifid_ii_compliant": False,
             },
             "account_information": {
                 "account_holder": "KoreNet Financial Systems",
                 "account_number": "BARC_UK_30B_INSTITUTIONAL_001",
                 "account_type": "UK_INSTITUTIONAL_CORPORATE_TREASURY",
                 "account_classification": "TIER_1_UK_INSTITUTIONAL",
-                "account_status": "ACTIVE_VERIFIED_UK_INSTITUTIONAL",
+                "account_status": "UNVERIFIED",
                 "opening_date": datetime.now(timezone.utc).isoformat(),
                 "account_manager": "Barclays UK Institutional Banking",
                 "relationship_manager": "Barclays Corporate & Investment Bank",
@@ -120,40 +130,40 @@ class BarclaysUK30BLedgerSystem:
             },
             "regulatory_compliance": {
                 "bank_of_england_compliance": {
-                    "monetary_policy_compliant": True,
-                    "financial_stability_approved": True,
-                    "prudential_regulation_met": True,
-                    "systemic_risk_assessment": "UK_APPROVED",
-                    "bank_of_england_approval": "GRANTED",
+                    "monetary_policy_compliant": False,
+                    "financial_stability_approved": False,
+                    "prudential_regulation_met": False,
+                    "systemic_risk_assessment": "UNVERIFIED",
+                    "bank_of_england_approval": "UNVERIFIED",
                     "compliance_officer": "Barclays BoE Compliance Division",
                     "compliance_date": datetime.now(timezone.utc).isoformat(),
                 },
                 "pra_compliance": {
-                    "prudential_regulation_authority_approved": True,
-                    "capital_requirements_met": True,
-                    "stress_testing_passed": True,
-                    "recovery_resolution_plan": "APPROVED",
+                    "prudential_regulation_authority_approved": False,
+                    "capital_requirements_met": False,
+                    "stress_testing_passed": False,
+                    "recovery_resolution_plan": "UNVERIFIED",
                 },
                 "fca_compliance": {
-                    "financial_conduct_authority_approved": True,
-                    "market_conduct_verified": True,
-                    "consumer_protection_met": True,
-                    "market_integrity_maintained": True,
+                    "financial_conduct_authority_approved": False,
+                    "market_conduct_verified": False,
+                    "consumer_protection_met": False,
+                    "market_integrity_maintained": False,
                 },
                 "international_compliance": {
-                    "basel_iii_uk_compliant": True,
-                    "mifid_ii_compliant": True,
-                    "fatf_compliant": True,
-                    "swift_network_verified": True,
-                    "correspondent_banking_cleared": True,
-                    "sanctions_screening_passed": True,
-                    "kyc_uk_institutional_cleared": True,
+                    "basel_iii_uk_compliant": False,
+                    "mifid_ii_compliant": False,
+                    "fatf_compliant": False,
+                    "swift_network_verified": False,
+                    "correspondent_banking_cleared": False,
+                    "sanctions_screening_passed": False,
+                    "kyc_uk_institutional_cleared": False,
                 },
                 "london_specific": {
-                    "city_of_london_registered": True,
-                    "london_clearing_house_member": True,
-                    "euroclear_participant": True,
-                    "crest_settlement_ready": True,
+                    "city_of_london_registered": False,
+                    "london_clearing_house_member": False,
+                    "euroclear_participant": False,
+                    "crest_settlement_ready": False,
                 },
             },
             "uk_institutional_features": {
@@ -185,7 +195,7 @@ class BarclaysUK30BLedgerSystem:
                 "origination": {
                     "source": "KoreNet UK Institutional Vault System",
                     "authorization_code": f"BARC_UK_INST_AUTH_{secrets.token_hex(12).upper()}",
-                    "uk_institutional_approval": "GRANTED",
+                    "uk_institutional_approval": "UNVERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 },
                 "verification_steps": [
@@ -193,35 +203,35 @@ class BarclaysUK30BLedgerSystem:
                         "step": 1,
                         "description": "UK institutional amount verification",
                         "amount_class": "TIER_1_UK_INSTITUTIONAL",
-                        "status": "VERIFIED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "step": 2,
                         "description": "Source of funds UK institutional verification",
                         "compliance_level": "UK_INSTITUTIONAL_GRADE",
-                        "status": "VERIFIED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "step": 3,
                         "description": "Bank of England compliance check",
                         "regulatory_level": "UK_SYSTEMIC_IMPORTANCE",
-                        "status": "APPROVED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "step": 4,
                         "description": "UK institutional digital signature validation",
                         "signature_class": "TIER_1_UK_INSTITUTIONAL",
-                        "status": "VERIFIED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
                         "step": 5,
                         "description": "London clearing systems approval",
                         "clearinghouse": "LONDON_CLEARING_APPROVED",
-                        "status": "CLEARED",
+                        "status": "UNVERIFIED",
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     },
                     {
@@ -272,13 +282,13 @@ class BarclaysUK30BLedgerSystem:
                 "country": "United Kingdom",
                 "city": "London",
                 "financial_district": "Canary Wharf",
-                "status": "VERIFIED_READY_FOR_UK_INSTITUTIONAL_DEPOSIT",
-                "collateral_ready": True,
-                "uk_institutional_grade": True,
-                "regulatory_approved": True,
-                "tier_1_uk_capital": True,
+                "status": "UNVERIFIED",
+                "collateral_ready": False,
+                "uk_institutional_grade": False,
+                "regulatory_approved": False,
+                "tier_1_uk_capital": False,
                 "systemic_importance": "UK_HIGH",
-                "london_clearing_ready": True,
+                "london_clearing_ready": False,
             },
         }
 

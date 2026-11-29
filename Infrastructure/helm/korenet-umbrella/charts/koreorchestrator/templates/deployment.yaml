@@ -21,7 +21,7 @@ spec:
       {{- end }}
       containers:
       - name: {{ .Chart.Name }}
-        image: "{{ .Values.image.repository }}{{- if .Values.image.digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{- end }}"
+        image: "{{ .Values.image.repository }}{{- if (.Values.image | default dict).digest }}@{{ .Values.image.digest }}{{- else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{- end }}"
         imagePullPolicy: {{ .Values.image.pullPolicy }}
         ports:
         - name: http
@@ -37,7 +37,7 @@ spec:
           - name: sentinel-config
             mountPath: /config/sentinel
             readOnly: true
-        {{- if .Values.healthCheck.enabled }}
+        {{- if (.Values.healthCheck | default dict).enabled }}
         startupProbe:
           httpGet:
             path: {{ .Values.healthCheck.path | quote }}
@@ -136,8 +136,8 @@ spec:
         - name: ConnectionStrings__FabricDb
           valueFrom:
             secretKeyRef:
-              name: korenet-secrets
-              key: database-connection-string
+              name: korenet-postgres-conn
+              key: ConnectionStrings__FabricDb
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
@@ -158,6 +158,15 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: postgres-connection-string
+        - name: ConnectionStrings__FabricSqlDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: database-connection-string
+        - name: KORE_DB_PROVIDER
+          value: sqlserver
+        - name: FABRIC_DB_PROVIDER
+          value: sqlserver
         - name: POSTGRES_CONNECTION_STRING
           valueFrom:
             secretKeyRef:

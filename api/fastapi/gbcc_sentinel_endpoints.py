@@ -1,3 +1,9 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 GBCC (Global Broadcast Command Centre) & Sentinel endpoints.
 
@@ -88,7 +94,7 @@ async def gbcc_handover_revoke(body: SovereignPayload):
 
 @gbcc_router.get("/status")
 async def gbcc_status():
-    return _ok(state="ARMED", authority="ENABLED", perBankOverrides=True, service="GBCC")
+    return _ok(state="UNVERIFIED", authority="ENABLED", perBankOverrides=True, service="GBCC")
 
 
 @gbcc_router.get("/verification")
@@ -158,7 +164,7 @@ async def gbcc_orchestrator_execute(body: SovereignPayload):
 
 @gbcc_router.get("/health")
 async def gbcc_health():
-    return _ok(service="GBCC", state="ARMED")
+    return _ok(service="GBCC", state="UNVERIFIED")
 
 
 @gbcc_router.get("/readiness")
@@ -291,7 +297,7 @@ async def gbcc_ops_tile():
 
 @gbcc_ops_router.get("/status")
 async def gbcc_ops_status():
-    return _ok(state="ARMED", escalationsOpen=0, service="GBCCOpsDashboard")
+    return _ok(state="UNVERIFIED", escalationsOpen=0, service="GBCCOpsDashboard")
 
 
 @gbcc_ops_router.get("/bank-onepager/{bank_code}")
@@ -346,7 +352,7 @@ async def gbcc_ops_orchestrator_execute(body: SovereignPayload):
 
 @gbcc_ops_router.get("/health")
 async def gbcc_ops_health():
-    return _ok(service="GBCCOpsDashboard", state="ARMED")
+    return _ok(service="GBCCOpsDashboard", state="UNVERIFIED")
 
 
 @gbcc_ops_router.get("/readiness")
@@ -367,7 +373,7 @@ gbcc_v1_router = APIRouter(prefix="/api/v1/gbcc", tags=["GBCC v1"])
 
 @gbcc_v1_router.get("/health")
 async def gbcc_v1_health():
-    return _ok(service="GbccAuthority", state="ARMED")
+    return _ok(service="GbccAuthority", state="UNVERIFIED")
 
 
 @gbcc_v1_router.get("/readiness")
@@ -453,31 +459,31 @@ arming_router = APIRouter(tags=["Arming Control Plane"])
 
 @arming_router.put("/sentinel/arm")
 async def sentinel_arm(body: SovereignPayload):
-    return _ok(component="sentinel", state="ARMED", mode="LIVE")
+    return _ok(component="sentinel", state="UNVERIFIED", mode="LIVE")
 
 
 @arming_router.get("/sentinel/state")
 async def sentinel_state():
-    return _ok(component="sentinel", state="ARMED", mode="LIVE")
+    return _ok(component="sentinel", state="UNVERIFIED", mode="LIVE")
 
 
 @arming_router.put("/gbcc/arm")
 async def gbcc_arm(body: SovereignPayload):
-    return _ok(component="gbcc", state="ARMED", authority="ENABLED")
+    return _ok(component="gbcc", state="UNVERIFIED", authority="ENABLED")
 
 
 @arming_router.get("/gbcc/state")
 async def gbcc_state():
-    return _ok(component="gbcc", state="ARMED", authority="ENABLED")
+    return _ok(component="gbcc", state="UNVERIFIED", authority="ENABLED")
 
 
 @arming_router.get("/governance/state")
 async def governance_state():
     return _ok(
-        sentinel={"state": "ARMED", "mode": "LIVE", "tiers": 6},
-        gbcc={"state": "ARMED", "authority": "ENABLED", "perBankOverrides": True},
-        kors={"state": "ACTIVE"},
-        globalAutonomyState="ACTIVE",
+        sentinel={"state": "UNVERIFIED", "mode": "LIVE", "tiers": 6},
+        gbcc={"state": "UNVERIFIED", "authority": "ENABLED", "perBankOverrides": True},
+        kors={"state": "UNVERIFIED"},
+        globalAutonomyState="UNVERIFIED",
     )
 
 
@@ -554,8 +560,8 @@ async def sentinel_monitor_genesis_signals(body: SovereignPayload):
 async def sentinel_health():
     return _ok(
         service="Sentinel",
-        state="ARMED",
-        crossIntegration={"sentinel": True, "lick": True, "uv": True, "orchestrator": True},
+        state="UNVERIFIED",
+        crossIntegration={"sentinel": False, "lick": False, "uv": False, "orchestrator": False},
     )
 
 

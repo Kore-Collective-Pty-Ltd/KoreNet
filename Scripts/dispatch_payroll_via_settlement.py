@@ -64,6 +64,25 @@ from typing import Any, Dict, List, Optional
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "services" / "crm-portal"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+# W6-PY-EXEC: durable per-employee dispatch dedupe + outcome decisions. Each
+# settlement instruction is claimed on its deterministic koreId
+# (KORE-PAYROLL-{payPeriod}-{employeeId}) BEFORE send — a rerun never
+# double-dispatches, and an ambiguous prior attempt fails closed.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_RUNBOOK_GUARD: Optional[PaymentGuard] = None
+
+
+def _get_guard() -> PaymentGuard:
+    global _RUNBOOK_GUARD
+    if _RUNBOOK_GUARD is None:
+        _RUNBOOK_GUARD = PaymentGuard()
+    return _RUNBOOK_GUARD
 
 RUNBOOK_ID = "RB-PAYROLL-SETTLEMENT-DISPATCH-001"
 REQUIRED_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -434,6 +453,54 @@ def main() -> int:
     def dispatch_one(row: Dict[str, Any]) -> Dict[str, Any]:
         emp = employee_id_of(row)
         body = build_settlement_request(row, currency, pay_period, correlation_id)
+        # W6-PY-EXEC: durable claim BEFORE dispatch on the deterministic
+        # payment identity (koreId) + full instruction hash.
+        payment_id = str(body.get("koreId") or "")
+        instruction = body
+        try:
+            claim = _get_guard().claim(payment_id, instruction,
+                                       channel="universal-settlement")
+        except Exception as exc:  # PaymentConflict etc. — fail closed
+            return {
+                "employeeId": emp,
+                "amount": body["amount"],
+                "currency": body["currency"],
+                "koreId": body["koreId"],
+                "httpStatus": None,
+                "dispatched": False,
+                "idempotencyBlocked": type(exc).__name__,
+                "errorBody": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+                "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+            }
+        if claim.status == "duplicate":
+            return {
+                "employeeId": emp,
+                "amount": body["amount"],
+                "currency": body["currency"],
+                "koreId": body["koreId"],
+                "httpStatus": None,
+                "dispatched": False,
+                "idempotencyBlocked": "DuplicateSubmission",
+                "errorBody": (
+                    "already dispatched and acknowledged — not resubmitted"
+                ),
+                "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+            }
+        if claim.status == "indeterminate":
+            return {
+                "employeeId": emp,
+                "amount": body["amount"],
+                "currency": body["currency"],
+                "koreId": body["koreId"],
+                "httpStatus": None,
+                "dispatched": False,
+                "idempotencyBlocked": "IndeterminateSubmission",
+                "errorBody": (
+                    "prior attempt outcome unknown — reconcile original "
+                    "dispatch, never auto-resubmit"
+                ),
+                "signOffStatus": "PENDING_TREASURY_LEGAL_DUAL_SIGNOFF",
+            }
         try:
             resp = post_settlement(base, token, body)
         except Exception as exc:
@@ -442,6 +509,19 @@ def main() -> int:
                 "body": None,
                 "errorBody": f"dispatch exception: {exc}",
             }
+        # Record the dispatch outcome on the durable claim.
+        _status = resp.get("httpStatus")
+        if isinstance(_status, int) and 200 <= _status < 300:
+            _outcome = "acknowledged"
+        elif isinstance(_status, int) and 400 <= _status < 500:
+            _outcome = "rejected"
+        else:
+            _outcome = "indeterminate"
+        try:
+            _get_guard().finish(payment_id, instruction, _outcome,
+                                detail=f"HTTP {_status}")
+        except Exception:
+            pass
         ok = (
             resp.get("httpStatus") == 200
             and isinstance(resp.get("body"), dict)
@@ -507,7 +587,36 @@ def main() -> int:
             "All instructions are escrow-locked and PENDING the human dual sign-off "
             "gate (Treasury_Signer + Legal_Signer). No bank credit is claimed."
         ),
+        # Canonical truth label: dispatches are escrow/API attestations at
+        # most — never verified settlement, destination posting, or
+        # beneficiary credit.
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "escrow dispatch acknowledgements are transport/internal evidence "
+            "only; beneficiary credit requires independent confirmation"
+        ),
     }
+
+    # W6-PY-EXEC: durable internal outcome decision for this dispatch run.
+    _idem_blocked = sum(
+        1 for r in results if r.get("idempotencyBlocked")
+    )
+    record_script_decision(
+        scope=f"{RUNBOOK_ID}:{pay_period}",
+        decision=(
+            "fail_closed" if (failures or _idem_blocked) else "accept_for_purpose"
+        ),
+        rule_id="payroll_settlement_dispatch.run",
+        evidence_ref=correlation_id if not (failures or _idem_blocked) else "",
+        next_authorised_action=(
+            "instructions parked at dual-sign-off gate; verify bank/credit "
+            "evidence independently after sign-off"
+            if not (failures or _idem_blocked)
+            else "do not resubmit; reconcile blocked/failed dispatches and "
+            "remediate before retry"
+        ),
+        service="dispatch_payroll_via_settlement",
+    )
     pack = EVIDENCE_DIR / f"payroll-dispatch-{pay_period}-{correlation_id[:8]}.json"
     pack.write_text(json.dumps(evidence, indent=2), encoding="utf-8")
     evidence["evidencePack"] = str(pack)

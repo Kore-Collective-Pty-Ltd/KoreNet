@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 BIC Directory — Comprehensive Bank Account Inventory (Parallel 30)
 ===================================================================
@@ -73,10 +76,15 @@ PARALLEL_CONCURRENCY = 30
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud")
 API_TIMEOUT = 5
 
-_JWT_SECRET = "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+_JWT_SECRET = os.environ["KORENET_JWT_SECRET"]
 JWT_SECRET = os.getenv("KORENET_JWT_SECRET", os.getenv("JWT_SECRET", _JWT_SECRET))
 
-_LICK_HMAC = "KoreVault-HMAC-Key-2024-Production"
+_LICK_HMAC_PRODUCTION = os.getenv("KORE_LICK_HMAC_KEY") or os.getenv("LICK_HMAC_SECRET")
+if not _LICK_HMAC_PRODUCTION:
+    raise RuntimeError(
+        "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET) env var is required — "
+        "no hardcoded LICK fallback permitted (W26)."
+    )
 LICK_HMAC_SECRET = os.getenv(
     "LICK_HMAC_SECRET", os.getenv("KORE_LICK_HMAC_KEY", _LICK_HMAC)
 )
@@ -2139,19 +2147,19 @@ def _generate_pdf(bic: str, bank: Dict, output_dir: str) -> str:
         [
             "LICK Sovereign Stack",
             f"{len(ALL_LICK_VARIANTS)} variants",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(ALL_LICK_VARIANTS[:8]) + "...",
         ],
         [
             "UV (Universal Visibility)",
             f"{len(ALL_UV_MODES)} modes",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(ALL_UV_MODES[:5]) + "...",
         ],
         [
             "Biometric Multi-Factor",
             f"{len(BIOMETRIC_METHODS)} methods",
-            "VERIFIED",
+            "UNVERIFIED",
             ", ".join(BIOMETRIC_METHODS),
         ],
         ["Quantum Handshake", "QU.E.S.T-v1.0.0", "ACTIVE", "Entangled key exchange"],
