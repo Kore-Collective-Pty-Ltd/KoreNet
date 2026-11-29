@@ -1,0 +1,93 @@
+# Card Synchronization Evidence — RB-CARD-SYNC-EVIDENCE-001
+# ---------------------------------------------------------------------------
+# Fail-closed. CARD-ISSUANCE instrument (mirror) synchronization + LICK-signed
+# evidence generation. DRAFT / UNRATIFIED. Registration-only: NO executable
+# script is bound and execution is DISABLED in the runbook-executor registry.
+# This file DECLARES the sync path so it can be reviewed; it SYNCS NOTHING and
+# MINTS NOTHING on load.
+#
+# WHY IT EXISTS: the card readiness verifier correctly reports
+# "Synchronization Complete -> Not Verified / No synchronization evidence
+# available." Verified read-only (2026-07-26) against every authoritative store:
+#   card_issuance.virtual_card_mirrors=0, issued_cards.mirror_group_id=NULL,
+#   railsync.evidence_bundle=0, reconcile.reconcile_evidence=0,
+#   verification_audit.verification_audit_entries=0, verification_reports=0.
+# The only sync data is 12 historical Jan-2026 card_issuance_audit_events =
+# point-in-time op logs, NOT a current verifiable evidence artifact.
+#
+# Governance record (Ed25519 quorum, 2/2 VALID: bryan-maiden + buddy):
+#   docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json
+# Full runbook definition:
+#   docs/runbooks/RB-CARD-SYNC-EVIDENCE-001.yaml
+
+runbookId: RB-CARD-SYNC-EVIDENCE-001
+title: Card synchronization evidence generation (real mirror sync + LICK-signed evidence)
+version: "0.2.0"
+status: DRAFT
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARD-SYNC-EVIDENCE-001"
+defaultDryRun: false
+amendedBy: owner-directive-2026-11-22
+executablePosture: live-production
+executable: false                 # registration-only; no script bound
+disabledForExecution: true        # fail-closed until human ratification
+ratifiedBy: null                  # requires human PR — never an agent
+movesMoney: false                 # instrument-mirror + evidence; no funds move
+cardInstrumentStateChange: true   # creates virtual_card_mirrors / mirror_group_id
+setsCustomerVisible: false
+
+purpose: >-
+  Run a REAL synchronization through the card-issuance fabric pipeline that
+  creates genuine virtual_card_mirrors, assigns mirror_group_id on the affected
+  issued_cards, and emits a LICK-signed sync-evidence bundle to
+  railsync.evidence_bundle — so the readiness verifier's "Synchronization
+  Complete" check passes from REAL data. This file prepares the path only; it
+  executes nothing and fabricates no evidence.
+
+safetyBoundary:
+  scope: CARD_ISSUANCE_MIRROR_SYNC_AND_EVIDENCE
+  invariants:
+    - no_funds_moved_by_this_runbook
+    - no_direct_database_writes                       # fabric-first; service performs writes
+    - evidence_is_real_and_lick_signed_never_fabricated
+    - verdict_stays_NOT_VERIFIED_if_fabric_sync_fails # fail-closed, no synthetic pass
+    - quorum_ed25519_2of_n_required
+    - per_execution_gate_required                     # phrase + PNR preflight + RS256 approval envelope
+  guard: >-
+    Executor MUST refuse: no script bound, execution disabled. Full enablement
+    requires (1) a bound card-issuance fabric sync handler built + reviewed,
+    (2) ratification via human PR, (3) executor redeploy, and at run time
+    (4) the exact confirmation phrase, (5) a passing PNR preflight (GO-LIVE
+    Armed, kill-switch clear), and (6) a valid RS256 approval envelope from an
+    ENROLLED trusted authority. Fail-closed on any missing prerequisite.
+
+# --- Gated step sequence (all blocked; nothing runs) ------------------------
+steps:
+  - id: 1
+    name: resolve_target_cards
+    tier: tier1_read
+    action: "Fabric service resolves issued_cards missing mirror/evidence (mirror_group_id IS NULL or not in virtual_card_mirrors)."
+  - id: 2
+    name: create_network_mirrors
+    tier: tier2_human_gated
+    action: "Card-issuance service creates virtual_card_mirrors across the card scheme network(s) and assigns mirror_group_id. NO direct SQL."
+  - id: 3
+    name: confirm_vault_mirror
+    tier: tier2_human_gated
+    action: "Confirm vault_instrument_bindings mirror state so vault<->card is a synchronized pair."
+  - id: 4
+    name: emit_signed_evidence
+    tier: tier2_human_gated
+    action: "Service emits a LICK-signed sync-evidence bundle to railsync.evidence_bundle + a signed CARD_SYNC_EVIDENCE audit event; correlationId links all artifacts."
+  - id: 5
+    name: reverify
+    tier: tier1_read
+    action: "Re-run the card verifier; 'Synchronization Complete' passes ONLY if the real mirror + evidence records now exist. Otherwise stays NOT VERIFIED."
+
+# --- Remaining engineering to reach executable (all human-reviewed) ---------
+enablementPending:
+  - bind_card_issuance_fabric_sync_handler   # no handler exists yet
+  - register_in_executor_index_ts            # Tools/runbook-executor/src/index.ts
+  - ratify_via_human_pr                      # ratifiedBy must be a human
+  - redeploy_mcp_runbook_executor
+  - enrolled_authority_rs256_envelope        # authority key must be in trusted registry

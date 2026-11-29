@@ -125,7 +125,7 @@
    "bankName": "Barclays",
    "jurisdiction": "GB",
    "membership": "FOUNDING",
-   "pairingId": "BAP-BUKBGB22-KORE-ESC-USD-001",
+   "pairingId": "BAP-BARCGB22-KORE-ESC-USD-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -463,11 +463,11 @@
   },
   {
    "bankNodeId": "goldman-sachs",
-   "bic": "GSLTUS33",
+   "bic": "GOLDUS33",
    "bankName": "Goldman Sachs",
    "jurisdiction": "US",
    "membership": "ADMITTED",
-   "pairingId": "BAP-GSLTUS33-KORE-TREASURY-US-001",
+   "pairingId": "BAP-GOLDUS33-KORE-TREASURY-US-001",
    "routes": [
     "SWIFT",
     "RTGS"
@@ -671,11 +671,11 @@
   },
   {
    "bankNodeId": "morgan-stanley",
-   "bic": "MSBKUS5W",
+   "bic": "MSNYUS33",
    "bankName": "Morgan Stanley",
    "jurisdiction": "US",
    "membership": "ADMITTED",
-   "pairingId": "BAP-MSBKUS5W-KORE-TREASURY-US-001",
+   "pairingId": "BAP-MSNYUS33-KORE-TREASURY-US-001",
    "routes": [
     "SWIFT",
     "RTGS"

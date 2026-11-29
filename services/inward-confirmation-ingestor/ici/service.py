@@ -84,7 +84,7 @@ def telemetry_payload(
         payload["messageType"] = evidence.source.value
         payload["channel"] = evidence.channel
         payload["entryCount"] = str(len(evidence.entries))
-        evidence_class = statement_evidence_class(evidence.source)
+        evidence_class = statement_evidence_class(evidence.source, evidence.entries)
     elif isinstance(evidence, SystemAck):
         evidence_class = system_ack_evidence_class(evidence.source)
     else:

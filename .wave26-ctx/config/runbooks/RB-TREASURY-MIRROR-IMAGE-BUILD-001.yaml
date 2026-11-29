@@ -1,0 +1,29 @@
+runbookId: RB-TREASURY-MIRROR-IMAGE-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: Treasury Mirror and TOS Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TREASURY-MIRROR-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  confirmationPhraseRequired: true
+
+inputs:
+  - sourceSha
+  - confirmationPhrase
+  - correlationId
+
+outputs:
+  - koretreasuryImageDigest
+  - treasuryOsImageDigest
+  - mcpTreasuryOsImageDigest
+  - runbookExecutorImageDigest
+
+implementation:
+  executionPath: github-workflow-dispatch
+  workflowPath: .github/workflows/treasury-mirror-image-build.yml
