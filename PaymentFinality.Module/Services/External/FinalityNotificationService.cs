@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -304,5 +304,6 @@ namespace PaymentFinality.Module.Services.External
             if (_disposed) return;
             DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
+
     }
 }

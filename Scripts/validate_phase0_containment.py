@@ -30,7 +30,15 @@ class Finding:
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
-    loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
+    docs = [
+        doc
+        for doc in yaml.safe_load_all(path.read_text(encoding="utf-8"))
+        if isinstance(doc, dict)
+    ]
+    loaded = next(
+        (doc for doc in docs if doc.get("kind") == "Deployment"),
+        docs[0] if docs else None,
+    )
     if not isinstance(loaded, dict):
         raise ValueError(f"{path} must contain a YAML object")
     return loaded
