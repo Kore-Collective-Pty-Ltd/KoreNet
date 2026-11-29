@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0.0",
+  "artifactId": "KORENET-PAYROLL-777-WORKFLOW",
+  "publicationId": "KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3",
+  "status": "EXECUTION_READY_PENDING_AUTHORITATIVE_RUNTIME_RECEIPTS",
+  "deployUnit": "PAYROLL",
+  "deployStage": "DEPLOY_PAYROLL_WORKFLOW",
+  "owners": ["KCM1", "KCM2", "NCD"],
+  "tradingExcluded": true,
+  "errorTopic": "korenet-payment-errors",
+  "dataAccess": {
+    "reads": "postgres-mcp",
+    "writes": "fabric-proxy-mcp",
+    "monetaryType": "DECIMAL_STRING"
+  },
+  "controls": {
+    "KCM1": [
+      "KCM1 Health",
+      "Payroll Dependency",
+      "Payroll Readiness",
+      "Employee Record",
+      "Benefits Link",
+      "Mailer Readiness",
+      "Receipt/Audit"
+    ],
+    "KCM2": [
+      "Payroll oversight",
+      "Cards reconciliation",
+      "Vault/Ledger reconciliation",
+      "Crypto oversight"
+    ],
+    "NCD": [
+      "Instrument identity verification"
+    ]
+  },
+  "stateMachine": {
+    "initial": "DRAFT",
+    "terminal": ["RECEIPTED"],
+    "failure": ["FAILED"],
+    "states": [
+      "DRAFT",
+      "READINESS_VERIFIED",
+      "OVERSIGHT_APPROVED",
+      "INSTRUMENT_VERIFIED",
+      "FUNDING_RESERVED",
+      "RELEASED",
+      "RECONCILING",
+      "RECONCILED",
+      "RECEIPTED",
+      "FAILED"
+    ],
+    "transitions": [
+      {"from": "DRAFT", "to": "READINESS_VERIFIED", "requires": ["KCM1 Health", "Payroll Dependency", "Payroll Readiness", "Employee Record", "Benefits Link", "Mailer Readiness"]},
+      {"from": "READINESS_VERIFIED", "to": "OVERSIGHT_APPROVED", "requires": ["Payroll oversight"]},
+      {"from": "OVERSIGHT_APPROVED", "to": "INSTRUMENT_VERIFIED", "requires": ["Instrument identity verification"]},
+      {"from": "INSTRUMENT_VERIFIED", "to": "FUNDING_RESERVED", "requires": ["authoritativePayrollFunding", "sourceVaultReservationBooked"], "gated": true, "runbookId": "RB-K777-PAYROLL-RESERVE"},
+      {"from": "FUNDING_RESERVED", "to": "RELEASED", "requires": ["beneficiaryEvidenceVerified", "releaseApproved"], "gated": true, "runbookId": "RB-K777-PAYROLL-RELEASE"},
+      {"from": "RELEASED", "to": "RECONCILED", "requires": ["Cards reconciliation", "Vault/Ledger reconciliation", "reconciliationVariance0.00"]},
+      {"from": "RELEASED", "to": "RECONCILING", "requires": ["processorOutcomeUnknown"]},
+      {"from": "RECONCILING", "to": "RECONCILED", "requires": ["Cards reconciliation", "Vault/Ledger reconciliation", "reconciliationVariance0.00"]},
+      {"from": "RECONCILING", "to": "FAILED", "requires": ["externalRejectionVerified"]},
+      {"from": "RECONCILED", "to": "RECEIPTED", "requires": ["Receipt/Audit"]}
+    ]
+  },
+  "readback": {"receiptKind": "payroll-readiness-readback", "stage": "READBACK_EACH_SITE"},
+  "acceptance": {"receiptKind": "payroll-release-integration-test", "stage": "RUN_PER_SITE_ACCEPTANCE"},
+  "pendingLiveEvidence": [
+    "Payroll workflow runtime receipt",
+    "authoritative payroll funding/beneficiary/release evidence"
+  ]
+}
