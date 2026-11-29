@@ -32,11 +32,37 @@ public class PaymentFinalityVectorTests
     }
 
     [Fact]
-    public async Task AllDimensionsVerified_IsFinalAndSpendable()
+    public async Task AllDimensionsLabelledVerifiedWithoutProof_AreNotFinalOrSpendable()
     {
         var lookup = await Fetch(HttpStatusCode.OK, Vector("FINAL", true, _ => "VERIFIED"));
-        Assert.True(PaymentFinalityPolicy.IsFinal(lookup.Vector));
-        Assert.True(PaymentFinalityPolicy.IsLiquiditySpendable(lookup.Vector));
+        Assert.False(PaymentFinalityPolicy.IsFinal(lookup.Vector));
+        Assert.False(PaymentFinalityPolicy.IsLiquiditySpendable(lookup.Vector));
+    }
+
+    [Fact]
+    public async Task MismatchedPaymentIdentity_IsRejected()
+    {
+        var lookup = await Fetch(HttpStatusCode.OK,
+            Vector("FINAL", true, _ => "VERIFIED").Replace("\"paymentId\":\"P1\"", "\"paymentId\":\"P2\""));
+        Assert.Null(lookup.Vector);
+        Assert.NotNull(lookup.Unavailable);
+    }
+
+    [Fact]
+    public async Task MissingRequiredDimension_IsNotFinal()
+    {
+        var lookup = await Fetch(HttpStatusCode.OK, Vector("FINAL", true, _ => "VERIFIED"));
+        var vector = lookup.Vector! with
+        {
+            ConvergenceState = "DELIVERY_FINAL",
+            Dimensions = new Dictionary<string, FinalityDimension>
+            {
+                ["beneficiaryCredit"] = new("VERIFIED", new[] { "offline-ref" }, "BANK_CONFIRMED",
+                    null, "PASS", "HIGH", Array.Empty<string>())
+            }
+        };
+        Assert.False(PaymentFinalityPolicy.IsFinal(vector));
+        Assert.False(PaymentFinalityPolicy.IsLiquiditySpendable(vector));
     }
 
     [Fact]

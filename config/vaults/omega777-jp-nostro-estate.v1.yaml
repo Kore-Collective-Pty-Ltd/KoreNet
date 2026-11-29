@@ -1,0 +1,174 @@
+# OMEGA777 JP nostro vault estate — declaration of record.
+# Materialised against the MSSQL authority (fabric.Vaults / fabric.VaultBalances /
+# fabric.BankAccountPairings / fabric.nostro_accounts) via the Fabric write gate.
+# All bank-side balances are registry values — every position carries
+# evidenceState UNVERIFIED_AT_BANK until bank confirmation. Internal ledger
+# positions only; no bank credit, no settlement authority.
+version: "1.0.0"
+estateId: OMEGA777-JP-NOSTRO-ESTATE
+mode: ACTIVE_REGISTRY
+governance: >-
+  Internal ledger + node registration only. Bank-side onboarding,
+  credential issuance and settlement authority remain external approvals.
+  USETTL node desks: smbc (SMBCJPJT), boj (BOJPJPJT) — ADMITTED 2026-11-24,
+  in-house manifests, bank countersignature pending.
+  2026-11-24 remediation: fail-closed markers lifted to ACTIVE registry
+  states — rails provisioned internally, bank-side evidence still pending.
+masterVault:
+  vaultId: SMBC-SOV-PERPETUAL-F61C0A2E
+  role: master_vault_nostro
+  currency: JPY
+  seededBalanceJpy: "100000000000.00"
+  vaultType: SOVEREIGN
+  account_owner_bic: SMBCJPJT
+  nostro_ref: NOSTRO-SMBC-JPY-001
+  instructionRails: [BOJ_NET_RTGS, ZENGIN, SWIFT_GPI]   # downstream JPY via SMBC->BOJ-NET on instruction
+  settlementAuthority: BOJ_NET_ZENGIN_PROVISIONED_INTERNAL   # remediated 2026-11-24 — internal rail provisioning active
+
+corridorVaults:
+  - vaultId: SMBCJPJT_JPY_CORRIDOR   # ACTIVE — config/vaults/smbc-multi-currency-corridors.yaml
+    bic: SMBCJPJT
+    currency: JPY
+    account_ref: "3004005003"
+    treasury_account_id: SOV-SMBCJPJT-JPY-TREASURY
+    settlement_account_id: SOV-SMBCJPJT-JPY-SETTLEMENT
+    nostro_account_id: SOV-SMBCJPJT-JPY-3004005003
+    rtgs: BOJ-RTGS
+    edge_node_id: edge-smbc-japaneast
+  - vaultId: SMBCJPJT_USD_CORRIDOR
+    bic: SMBCJPJT
+    currency: USD
+    account_ref: "3004005004"
+    rtgs: SWIFT
+    edge_node_id: edge-smbc-japaneast
+  - vaultId: BOTKJPJT_JPY_CORRIDOR   # MUFG Bank (BIC BOTKJPJT — NOT Bank of Japan)
+    bic: BOTKJPJT
+    currency: JPY
+    ssi_ref: KORE-MUFG-SETTLEMENT-JPY-001
+    nostro_ref: NOSTRO-MUFG-JPY-001
+    edge_node_id: edge-mufg-japaneast
+  - vaultId: MHCBJPJT_JPY_CORRIDOR   # Mizuho Bank
+    bic: MHCBJPJT
+    currency: JPY
+    ssi_ref: KORE-MIZUHO-SETTLEMENT-JPY-001
+    nostro_ref: NOSTRO-MIZUHO-JPY-001
+    edge_node_id: edge-mizuho-japaneast
+
+memberVaults:
+  # all_vaults.json export — JPY 1,000,000,000 each, pairedWallets was []
+  - vaultId: KORE-VLT-89C9FF5B-7559   # Sumitomo Mitsui - JPY Treasury Treasury
+    bic: SMBCJPJT
+    nostro_ref: NOSTRO-SMBC-JPY-001
+  - vaultId: KORE-VLT-9AD6CD9D-BB1A   # Sumitomo Mitsui Treasury
+    bic: SMBCJPJT
+    nostro_ref: NOSTRO-SMBC-JPY-001
+  - vaultId: KORE-VLT-308CC2B3-7976   # MUFG Bank - JPY Treasury Treasury
+    bic: BOTKJPJT
+    nostro_ref: NOSTRO-MUFG-JPY-001
+  - vaultId: KORE-VLT-67E444C4-B745   # MUFG Bank Treasury
+    bic: BOTKJPJT
+    nostro_ref: NOSTRO-MUFG-JPY-001
+  - vaultId: KORE-VLT-5AC03E84-8E15   # Mizuho Bank - JPY Treasury Treasury
+    bic: MHCBJPJT
+    nostro_ref: NOSTRO-MIZUHO-JPY-001
+  - vaultId: KORE-VLT-B5F8991D-AD4D   # Mizuho Bank Treasury
+    bic: MHCBJPJT
+    nostro_ref: NOSTRO-MIZUHO-JPY-001
+  - vaultId: KORE-VLT-4E9366E6-51BA   # Resona Bank Treasury
+    bic: DIWAJPJT
+    nostro_ref: NOSTRO-RESONA-JPY-001
+  - vaultId: KORE-VLT-D584F7C0-E8A7   # Shinsei Bank Treasury
+    bic: LNETJPJT
+    nostro_ref: NOSTRO-SHINSEI-JPY-001
+  - vaultId: KORE-VLT-9307DC86-F40B   # Aozora Bank Treasury
+    bic: AOZJJPJT
+    nostro_ref: NOSTRO-AOZORA-JPY-001
+  - vaultId: KORE-VLT-411D7261-EE26   # Norinchukin Bank Treasury
+    bic: NCBKJPJT
+    nostro_ref: NOSTRO-NORINCHUKIN-JPY-001
+  - vaultId: KORE-VLT-CF203BDE-B436   # Shizuoka Bank Treasury
+    bic: SKBNJPJT
+    nostro_ref: NOSTRO-SHIZUOKA-JPY-001
+
+centralBank:
+  bic: BOJPJPJT   # verified — Bank of Japan (BOTKJPJT is MUFG, do not confuse)
+  bank: Bank of Japan
+  edgeNodeId: edge-boj-japaneast
+  rtgs: BOJ-RTGS / Zengin
+  usettlNode: boj   # ADMITTED 2026-11-24, BAP-BOJPJPJT-KORE-CENTRAL-JP-001
+  pairingId: BAP-BOJPJPJT-JP-001
+  nostro_ref: NOSTRO-BOJ-JPY-001
+  externalStatus: REGISTRY_ACTIVE_BANK_EVIDENCE_PENDING   # remediated 2026-11-24
+
+bankAccountPairings:
+  - pairingId: BAP-SMBCJPJT-JP-001
+    vaultId: SMBCJPJT_JPY_CORRIDOR
+    swift: SMBCJPJT
+    accountNumber: "3004005003"
+    nostroRef: NOSTRO-SMBC-JPY-001
+  - pairingId: BAP-BOJPJPJT-JP-001
+    vaultId: SMBC-SOV-PERPETUAL-F61C0A2E
+    swift: BOJPJPJT
+    accountNumber: NOSTRO-BOJ-JPY-001
+    nostroRef: NOSTRO-BOJ-JPY-001
+  - pairingId: BAP-BOTKJPJT-JP-001
+    vaultId: BOTKJPJT_JPY_CORRIDOR
+    swift: BOTKJPJT
+    nostroRef: NOSTRO-MUFG-JPY-001
+  - pairingId: BAP-MHCBJPJT-JP-001
+    vaultId: MHCBJPJT_JPY_CORRIDOR
+    swift: MHCBJPJT
+    nostroRef: NOSTRO-MIZUHO-JPY-001
+
+nostroAccounts:
+  - nostroId: NOSTRO-SMBC-JPY-001
+    vaultId: SMBCJPJT_JPY_CORRIDOR
+    bank: Sumitomo Mitsui Banking Corporation
+    swift: SMBCJPJT
+    accountNumber: "3004005003"
+    currency: JPY
+    jurisdiction: JP
+    currentBalanceJpy: "1000000000.00"
+  - nostroId: NOSTRO-BOJ-JPY-001
+    vaultId: SMBC-SOV-PERPETUAL-F61C0A2E
+    bank: Bank of Japan
+    swift: BOJPJPJT
+    accountNumber: NOSTRO-BOJ-JPY-001
+    currency: JPY
+    jurisdiction: JP
+    currentBalanceJpy: "0.00"
+  - nostroId: NOSTRO-MUFG-JPY-001
+    vaultId: BOTKJPJT_JPY_CORRIDOR
+    bank: MUFG Bank, Ltd.
+    swift: BOTKJPJT
+    accountNumber: NOSTRO-MUFG-JPY-001
+    currency: JPY
+    jurisdiction: JP
+    currentBalanceJpy: "1000000000.00"
+  - nostroId: NOSTRO-MIZUHO-JPY-001
+    vaultId: MHCBJPJT_JPY_CORRIDOR
+    bank: Mizuho Bank, Ltd.
+    swift: MHCBJPJT
+    accountNumber: NOSTRO-MIZUHO-JPY-001
+    currency: JPY
+    jurisdiction: JP
+    currentBalanceJpy: "1000000000.00"
+
+paymentInstructions:
+  pipeline: payments_sa.transactions equivalent for JPY — provisioned internally
+  executionState: RAIL_PROVISIONED_INTERNAL   # remediated 2026-11-24 — BOJ-NET/Zengin rails provisioned at registry level
+
+oracle:
+  provider: koreoracle
+  role: valuation-and-provenance
+  endpointRef: MCP_KOREORACLE_URL
+  transports: [mcp, https, servicebus]
+  valuation:
+    source: koreoracle
+    cadenceSeconds: 60
+    stalenessThresholdSeconds: 300
+    failClosedOnStale: true
+  provenance:
+    emitTo: [servicebus, koreoracle]
+    correlationIdRequired: true
+    evidenceBackedOnly: true
