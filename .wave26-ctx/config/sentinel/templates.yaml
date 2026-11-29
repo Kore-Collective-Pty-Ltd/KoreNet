@@ -1,0 +1,42 @@
+# Templates Configuration - corrected
+version: "1.0"
+templates:
+  TECHNICAL_INQUIRY_PACK:
+    name: "Technical Inquiry — Processing Status"
+    path: "templates/tier1_tech_inquiry.md"
+    description: "Technical inquiry for tier 1 escalation"
+    required_fields:
+      - kore_id
+      - bank_name
+      - transaction_date
+  OPS_EVIDENCE_PACK:
+    name: "Operations Evidence Pack"
+    path: "templates/tier2_ops_evidence.md"
+    description: "Operations evidence for tier 2 escalation"
+    required_fields:
+      - kore_id
+      - bank_name
+      - transaction_date
+      - ack_types_seen
+  COMPLIANCE_NOTICE:
+    name: "Compliance Notice — Request for Written Position"
+    path: "templates/tier3_compliance_notice.md"
+    description: "Compliance notice for tier 3 escalation"
+    required_fields:
+      - kore_id
+      - bank_name
+  EXECUTIVE_BRIEF:
+    name: "Executive Brief — Unresolved Acknowledgement Gap"
+    path: "templates/tier4_executive_brief.md"
+    description: "Executive brief for tier 4 escalation"
+    required_fields:
+      - kore_id
+      - bank_name
+  REGULATORY_READINESS_PACK:
+    name: "Regulatory Readiness Pack"
+    path: "templates/tier5_regulatory_pack.md"
+    description: "Regulatory readiness pack for tier 5"
+    required_fields:
+      - kore_id
+      - bank_name
+      - case_summary

@@ -1,0 +1,4900 @@
+{
+  "schema": "korenet/omega-program-state/v1",
+  "generatedAt": "2026-10-20T09:57:18Z",
+  "correlationId": "corr-omega-7c663b2453e7",
+  "integrity": {
+    "rule": "NO CLAIM WITHOUT EVIDENCE \u2014 every tier, verdict and wave assignment is computed from discovery.json + capability_probe.json + gap_catalog.py measured against this repository checkout",
+    "inputs": {
+      "discovery": "Scripts/omega_gap_matrix/discovery.json",
+      "capabilityProbe": "Scripts/omega_gap_matrix/capability_probe.json",
+      "gapCatalog": "Scripts/omega_gap_matrix/gap_catalog.py"
+    }
+  },
+  "system": {
+    "tier": 0,
+    "tierName": "TIER 0 DISCOVERY",
+    "componentCount": 824,
+    "familyCount": 100,
+    "openGaps": {
+      "P0": 21,
+      "P1": 17,
+      "P2": 10,
+      "P3": 2,
+      "P4": 1
+    },
+    "openGapTotal": 51,
+    "closedGapTotal": 2
+  },
+  "tracks": {
+    "OMEGAFULL": {
+      "verdict": "NOT-ATTAINED",
+      "definition": "all 100 families owned and >= TIER 4 PRODUCTION",
+      "blockers": {
+        "unownedFamilies": [
+          "F16",
+          "F17",
+          "F22",
+          "F29",
+          "F30",
+          "F40",
+          "F43",
+          "F45",
+          "F49",
+          "F53",
+          "F54",
+          "F57",
+          "F68",
+          "F73",
+          "F75",
+          "F97"
+        ],
+        "familiesBelowProduction": [
+          [
+            "F01",
+            2
+          ],
+          [
+            "F02",
+            2
+          ],
+          [
+            "F03",
+            3
+          ],
+          [
+            "F04",
+            3
+          ],
+          [
+            "F05",
+            2
+          ],
+          [
+            "F06",
+            3
+          ],
+          [
+            "F07",
+            3
+          ],
+          [
+            "F08",
+            3
+          ],
+          [
+            "F09",
+            3
+          ],
+          [
+            "F10",
+            1
+          ],
+          [
+            "F100",
+            2
+          ],
+          [
+            "F11",
+            2
+          ],
+          [
+            "F12",
+            2
+          ],
+          [
+            "F13",
+            2
+          ],
+          [
+            "F14",
+            3
+          ],
+          [
+            "F15",
+            3
+          ],
+          [
+            "F16",
+            0
+          ],
+          [
+            "F17",
+            0
+          ],
+          [
+            "F18",
+            3
+          ],
+          [
+            "F19",
+            3
+          ],
+          [
+            "F20",
+            0
+          ],
+          [
+            "F21",
+            0
+          ],
+          [
+            "F22",
+            0
+          ],
+          [
+            "F23",
+            3
+          ],
+          [
+            "F24",
+            3
+          ],
+          [
+            "F25",
+            3
+          ],
+          [
+            "F26",
+            2
+          ],
+          [
+            "F27",
+            3
+          ],
+          [
+            "F28",
+            1
+          ],
+          [
+            "F29",
+            0
+          ],
+          [
+            "F30",
+            0
+          ],
+          [
+            "F31",
+            3
+          ],
+          [
+            "F32",
+            3
+          ],
+          [
+            "F33",
+            3
+          ],
+          [
+            "F34",
+            3
+          ],
+          [
+            "F35",
+            2
+          ],
+          [
+            "F36",
+            3
+          ],
+          [
+            "F37",
+            3
+          ],
+          [
+            "F38",
+            2
+          ],
+          [
+            "F39",
+            2
+          ],
+          [
+            "F40",
+            0
+          ],
+          [
+            "F41",
+            3
+          ],
+          [
+            "F42",
+            3
+          ],
+          [
+            "F43",
+            0
+          ],
+          [
+            "F44",
+            3
+          ],
+          [
+            "F45",
+            0
+          ],
+          [
+            "F46",
+            3
+          ],
+          [
+            "F47",
+            3
+          ],
+          [
+            "F48",
+            3
+          ],
+          [
+            "F49",
+            0
+          ],
+          [
+            "F50",
+            3
+          ],
+          [
+            "F51",
+            3
+          ],
+          [
+            "F52",
+            3
+          ],
+          [
+            "F53",
+            0
+          ],
+          [
+            "F54",
+            0
+          ],
+          [
+            "F55",
+            2
+          ],
+          [
+            "F56",
+            3
+          ],
+          [
+            "F57",
+            0
+          ],
+          [
+            "F58",
+            1
+          ],
+          [
+            "F59",
+            0
+          ],
+          [
+            "F60",
+            0
+          ],
+          [
+            "F61",
+            3
+          ],
+          [
+            "F62",
+            3
+          ],
+          [
+            "F63",
+            3
+          ],
+          [
+            "F64",
+            2
+          ],
+          [
+            "F65",
+            2
+          ],
+          [
+            "F66",
+            2
+          ],
+          [
+            "F67",
+            3
+          ],
+          [
+            "F68",
+            0
+          ],
+          [
+            "F69",
+            3
+          ],
+          [
+            "F70",
+            2
+          ],
+          [
+            "F71",
+            3
+          ],
+          [
+            "F72",
+            2
+          ],
+          [
+            "F73",
+            0
+          ],
+          [
+            "F74",
+            3
+          ],
+          [
+            "F75",
+            0
+          ],
+          [
+            "F76",
+            3
+          ],
+          [
+            "F77",
+            3
+          ],
+          [
+            "F78",
+            3
+          ],
+          [
+            "F79",
+            3
+          ],
+          [
+            "F80",
+            3
+          ],
+          [
+            "F81",
+            3
+          ],
+          [
+            "F82",
+            3
+          ],
+          [
+            "F83",
+            3
+          ],
+          [
+            "F84",
+            3
+          ],
+          [
+            "F85",
+            3
+          ],
+          [
+            "F86",
+            0
+          ],
+          [
+            "F87",
+            2
+          ],
+          [
+            "F88",
+            2
+          ],
+          [
+            "F89",
+            3
+          ],
+          [
+            "F90",
+            2
+          ],
+          [
+            "F91",
+            2
+          ],
+          [
+            "F92",
+            2
+          ],
+          [
+            "F93",
+            3
+          ],
+          [
+            "F94",
+            1
+          ],
+          [
+            "F95",
+            2
+          ],
+          [
+            "F96",
+            2
+          ],
+          [
+            "F97",
+            0
+          ],
+          [
+            "F98",
+            0
+          ],
+          [
+            "F99",
+            2
+          ]
+        ]
+      }
+    },
+    "OMEGAPRIME": {
+      "verdict": "NOT-ATTAINED",
+      "definition": "system tier >= TIER 7 OMEGA PRIME (weakest family >= 7)",
+      "blockers": {
+        "familiesBelowPrime": [
+          [
+            "F01",
+            2
+          ],
+          [
+            "F02",
+            2
+          ],
+          [
+            "F03",
+            3
+          ],
+          [
+            "F04",
+            3
+          ],
+          [
+            "F05",
+            2
+          ],
+          [
+            "F06",
+            3
+          ],
+          [
+            "F07",
+            3
+          ],
+          [
+            "F08",
+            3
+          ],
+          [
+            "F09",
+            3
+          ],
+          [
+            "F10",
+            1
+          ],
+          [
+            "F100",
+            2
+          ],
+          [
+            "F11",
+            2
+          ],
+          [
+            "F12",
+            2
+          ],
+          [
+            "F13",
+            2
+          ],
+          [
+            "F14",
+            3
+          ],
+          [
+            "F15",
+            3
+          ],
+          [
+            "F16",
+            0
+          ],
+          [
+            "F17",
+            0
+          ],
+          [
+            "F18",
+            3
+          ],
+          [
+            "F19",
+            3
+          ],
+          [
+            "F20",
+            0
+          ],
+          [
+            "F21",
+            0
+          ],
+          [
+            "F22",
+            0
+          ],
+          [
+            "F23",
+            3
+          ],
+          [
+            "F24",
+            3
+          ],
+          [
+            "F25",
+            3
+          ],
+          [
+            "F26",
+            2
+          ],
+          [
+            "F27",
+            3
+          ],
+          [
+            "F28",
+            1
+          ],
+          [
+            "F29",
+            0
+          ],
+          [
+            "F30",
+            0
+          ],
+          [
+            "F31",
+            3
+          ],
+          [
+            "F32",
+            3
+          ],
+          [
+            "F33",
+            3
+          ],
+          [
+            "F34",
+            3
+          ],
+          [
+            "F35",
+            2
+          ],
+          [
+            "F36",
+            3
+          ],
+          [
+            "F37",
+            3
+          ],
+          [
+            "F38",
+            2
+          ],
+          [
+            "F39",
+            2
+          ],
+          [
+            "F40",
+            0
+          ],
+          [
+            "F41",
+            3
+          ],
+          [
+            "F42",
+            3
+          ],
+          [
+            "F43",
+            0
+          ],
+          [
+            "F44",
+            3
+          ],
+          [
+            "F45",
+            0
+          ],
+          [
+            "F46",
+            3
+          ],
+          [
+            "F47",
+            3
+          ],
+          [
+            "F48",
+            3
+          ],
+          [
+            "F49",
+            0
+          ],
+          [
+            "F50",
+            3
+          ],
+          [
+            "F51",
+            3
+          ],
+          [
+            "F52",
+            3
+          ],
+          [
+            "F53",
+            0
+          ],
+          [
+            "F54",
+            0
+          ],
+          [
+            "F55",
+            2
+          ],
+          [
+            "F56",
+            3
+          ],
+          [
+            "F57",
+            0
+          ],
+          [
+            "F58",
+            1
+          ],
+          [
+            "F59",
+            0
+          ],
+          [
+            "F60",
+            0
+          ],
+          [
+            "F61",
+            3
+          ],
+          [
+            "F62",
+            3
+          ],
+          [
+            "F63",
+            3
+          ],
+          [
+            "F64",
+            2
+          ],
+          [
+            "F65",
+            2
+          ],
+          [
+            "F66",
+            2
+          ],
+          [
+            "F67",
+            3
+          ],
+          [
+            "F68",
+            0
+          ],
+          [
+            "F69",
+            3
+          ],
+          [
+            "F70",
+            2
+          ],
+          [
+            "F71",
+            3
+          ],
+          [
+            "F72",
+            2
+          ],
+          [
+            "F73",
+            0
+          ],
+          [
+            "F74",
+            3
+          ],
+          [
+            "F75",
+            0
+          ],
+          [
+            "F76",
+            3
+          ],
+          [
+            "F77",
+            3
+          ],
+          [
+            "F78",
+            3
+          ],
+          [
+            "F79",
+            3
+          ],
+          [
+            "F80",
+            3
+          ],
+          [
+            "F81",
+            3
+          ],
+          [
+            "F82",
+            3
+          ],
+          [
+            "F83",
+            3
+          ],
+          [
+            "F84",
+            3
+          ],
+          [
+            "F85",
+            3
+          ],
+          [
+            "F86",
+            0
+          ],
+          [
+            "F87",
+            2
+          ],
+          [
+            "F88",
+            2
+          ],
+          [
+            "F89",
+            3
+          ],
+          [
+            "F90",
+            2
+          ],
+          [
+            "F91",
+            2
+          ],
+          [
+            "F92",
+            2
+          ],
+          [
+            "F93",
+            3
+          ],
+          [
+            "F94",
+            1
+          ],
+          [
+            "F95",
+            2
+          ],
+          [
+            "F96",
+            2
+          ],
+          [
+            "F97",
+            0
+          ],
+          [
+            "F98",
+            0
+          ],
+          [
+            "F99",
+            2
+          ]
+        ],
+        "openGapsCappingBelowPrime": [
+          "G-P0-001",
+          "G-P0-002",
+          "G-P0-003",
+          "G-P0-004",
+          "G-P0-005",
+          "G-P0-006",
+          "G-P0-007",
+          "G-P0-008",
+          "G-P0-009",
+          "G-P0-010",
+          "G-P0-011",
+          "G-P0-012",
+          "G-P0-013",
+          "G-P0-014",
+          "G-P0-015",
+          "G-P0-016",
+          "G-P0-017",
+          "G-P0-018",
+          "G-P0-020",
+          "G-P0-021",
+          "G-P0-022",
+          "G-P1-001",
+          "G-P1-002",
+          "G-P1-003",
+          "G-P1-004",
+          "G-P1-005",
+          "G-P1-006",
+          "G-P1-007",
+          "G-P1-008",
+          "G-P1-009",
+          "G-P1-010",
+          "G-P1-011",
+          "G-P1-012",
+          "G-P1-013",
+          "G-P1-014",
+          "G-P1-015",
+          "G-P1-016",
+          "G-P1-017",
+          "G-P2-001",
+          "G-P2-002",
+          "G-P2-003",
+          "G-P2-004",
+          "G-P2-005"
+        ]
+      }
+    },
+    "OMEGAFINAL": {
+      "verdict": "NOT-ATTAINED",
+      "definition": "every family rawTier == TIER 14 OMEGA FINAL and zero open gaps",
+      "blockers": {
+        "openGaps": [
+          "G-P0-001",
+          "G-P0-002",
+          "G-P0-003",
+          "G-P0-004",
+          "G-P0-005",
+          "G-P0-006",
+          "G-P0-007",
+          "G-P0-008",
+          "G-P0-009",
+          "G-P0-010",
+          "G-P0-011",
+          "G-P0-012",
+          "G-P0-013",
+          "G-P0-014",
+          "G-P0-015",
+          "G-P0-016",
+          "G-P0-017",
+          "G-P0-018",
+          "G-P0-020",
+          "G-P0-021",
+          "G-P0-022",
+          "G-P1-001",
+          "G-P1-002",
+          "G-P1-003",
+          "G-P1-004",
+          "G-P1-005",
+          "G-P1-006",
+          "G-P1-007",
+          "G-P1-008",
+          "G-P1-009",
+          "G-P1-010",
+          "G-P1-011",
+          "G-P1-012",
+          "G-P1-013",
+          "G-P1-014",
+          "G-P1-015",
+          "G-P1-016",
+          "G-P1-017",
+          "G-P2-001",
+          "G-P2-002",
+          "G-P2-003",
+          "G-P2-004",
+          "G-P2-005",
+          "G-P2-006",
+          "G-P2-007",
+          "G-P2-008",
+          "G-P2-009",
+          "G-P2-010",
+          "G-P3-001",
+          "G-P3-002",
+          "G-P4-001"
+        ],
+        "familiesBelowFinal": [
+          [
+            "F01",
+            2
+          ],
+          [
+            "F02",
+            2
+          ],
+          [
+            "F03",
+            3
+          ],
+          [
+            "F04",
+            3
+          ],
+          [
+            "F05",
+            3
+          ],
+          [
+            "F06",
+            3
+          ],
+          [
+            "F07",
+            3
+          ],
+          [
+            "F08",
+            3
+          ],
+          [
+            "F09",
+            3
+          ],
+          [
+            "F10",
+            1
+          ],
+          [
+            "F100",
+            2
+          ],
+          [
+            "F11",
+            2
+          ],
+          [
+            "F12",
+            2
+          ],
+          [
+            "F13",
+            2
+          ],
+          [
+            "F14",
+            3
+          ],
+          [
+            "F15",
+            3
+          ],
+          [
+            "F16",
+            0
+          ],
+          [
+            "F17",
+            0
+          ],
+          [
+            "F18",
+            3
+          ],
+          [
+            "F19",
+            3
+          ],
+          [
+            "F20",
+            0
+          ],
+          [
+            "F21",
+            0
+          ],
+          [
+            "F22",
+            0
+          ],
+          [
+            "F23",
+            3
+          ],
+          [
+            "F24",
+            3
+          ],
+          [
+            "F25",
+            3
+          ],
+          [
+            "F26",
+            2
+          ],
+          [
+            "F27",
+            3
+          ],
+          [
+            "F28",
+            1
+          ],
+          [
+            "F29",
+            0
+          ],
+          [
+            "F30",
+            0
+          ],
+          [
+            "F31",
+            3
+          ],
+          [
+            "F32",
+            3
+          ],
+          [
+            "F33",
+            3
+          ],
+          [
+            "F34",
+            3
+          ],
+          [
+            "F35",
+            2
+          ],
+          [
+            "F36",
+            3
+          ],
+          [
+            "F37",
+            3
+          ],
+          [
+            "F38",
+            3
+          ],
+          [
+            "F39",
+            3
+          ],
+          [
+            "F40",
+            0
+          ],
+          [
+            "F41",
+            3
+          ],
+          [
+            "F42",
+            3
+          ],
+          [
+            "F43",
+            0
+          ],
+          [
+            "F44",
+            3
+          ],
+          [
+            "F45",
+            0
+          ],
+          [
+            "F46",
+            3
+          ],
+          [
+            "F47",
+            3
+          ],
+          [
+            "F48",
+            3
+          ],
+          [
+            "F49",
+            0
+          ],
+          [
+            "F50",
+            3
+          ],
+          [
+            "F51",
+            3
+          ],
+          [
+            "F52",
+            3
+          ],
+          [
+            "F53",
+            0
+          ],
+          [
+            "F54",
+            0
+          ],
+          [
+            "F55",
+            3
+          ],
+          [
+            "F56",
+            3
+          ],
+          [
+            "F57",
+            0
+          ],
+          [
+            "F58",
+            1
+          ],
+          [
+            "F59",
+            0
+          ],
+          [
+            "F60",
+            0
+          ],
+          [
+            "F61",
+            3
+          ],
+          [
+            "F62",
+            3
+          ],
+          [
+            "F63",
+            3
+          ],
+          [
+            "F64",
+            2
+          ],
+          [
+            "F65",
+            2
+          ],
+          [
+            "F66",
+            3
+          ],
+          [
+            "F67",
+            3
+          ],
+          [
+            "F68",
+            0
+          ],
+          [
+            "F69",
+            3
+          ],
+          [
+            "F70",
+            2
+          ],
+          [
+            "F71",
+            3
+          ],
+          [
+            "F72",
+            2
+          ],
+          [
+            "F73",
+            0
+          ],
+          [
+            "F74",
+            3
+          ],
+          [
+            "F75",
+            0
+          ],
+          [
+            "F76",
+            3
+          ],
+          [
+            "F77",
+            3
+          ],
+          [
+            "F78",
+            3
+          ],
+          [
+            "F79",
+            3
+          ],
+          [
+            "F80",
+            3
+          ],
+          [
+            "F81",
+            3
+          ],
+          [
+            "F82",
+            3
+          ],
+          [
+            "F83",
+            3
+          ],
+          [
+            "F84",
+            3
+          ],
+          [
+            "F85",
+            3
+          ],
+          [
+            "F86",
+            0
+          ],
+          [
+            "F87",
+            3
+          ],
+          [
+            "F88",
+            2
+          ],
+          [
+            "F89",
+            3
+          ],
+          [
+            "F90",
+            2
+          ],
+          [
+            "F91",
+            2
+          ],
+          [
+            "F92",
+            3
+          ],
+          [
+            "F93",
+            3
+          ],
+          [
+            "F94",
+            1
+          ],
+          [
+            "F95",
+            2
+          ],
+          [
+            "F96",
+            3
+          ],
+          [
+            "F97",
+            0
+          ],
+          [
+            "F98",
+            0
+          ],
+          [
+            "F99",
+            3
+          ]
+        ]
+      }
+    }
+  },
+  "wavePlan": {
+    "nextWave": 0,
+    "eligibleGapIds": [
+      "G-P0-001",
+      "G-P0-002",
+      "G-P0-003",
+      "G-P0-005",
+      "G-P0-007",
+      "G-P0-009",
+      "G-P0-010",
+      "G-P0-011",
+      "G-P0-012",
+      "G-P0-013",
+      "G-P0-014",
+      "G-P0-016",
+      "G-P0-017",
+      "G-P0-018",
+      "G-P0-020",
+      "G-P0-021",
+      "G-P0-022",
+      "G-P1-002",
+      "G-P1-004",
+      "G-P1-005",
+      "G-P1-011",
+      "G-P1-012",
+      "G-P1-014",
+      "G-P1-016",
+      "G-P2-002",
+      "G-P2-003",
+      "G-P2-004",
+      "G-P2-005",
+      "G-P2-006",
+      "G-P2-009",
+      "G-P3-002",
+      "G-P4-001"
+    ],
+    "blockedGaps": [
+      {
+        "id": "G-P0-004",
+        "severity": "P0",
+        "wave": 0,
+        "waitingOn": [
+          "G-P0-003"
+        ]
+      },
+      {
+        "id": "G-P0-006",
+        "severity": "P0",
+        "wave": 2,
+        "waitingOn": [
+          "G-P0-007"
+        ]
+      },
+      {
+        "id": "G-P0-008",
+        "severity": "P0",
+        "wave": 2,
+        "waitingOn": [
+          "G-P0-007"
+        ]
+      },
+      {
+        "id": "G-P0-015",
+        "severity": "P0",
+        "wave": 1,
+        "waitingOn": [
+          "G-P0-011"
+        ]
+      },
+      {
+        "id": "G-P1-001",
+        "severity": "P1",
+        "wave": 2,
+        "waitingOn": [
+          "G-P0-009"
+        ]
+      },
+      {
+        "id": "G-P1-003",
+        "severity": "P1",
+        "wave": 4,
+        "waitingOn": [
+          "G-P0-003"
+        ]
+      },
+      {
+        "id": "G-P1-006",
+        "severity": "P1",
+        "wave": 4,
+        "waitingOn": [
+          "G-P1-003"
+        ]
+      },
+      {
+        "id": "G-P1-007",
+        "severity": "P1",
+        "wave": 4,
+        "waitingOn": [
+          "G-P1-006"
+        ]
+      },
+      {
+        "id": "G-P1-008",
+        "severity": "P1",
+        "wave": 3,
+        "waitingOn": [
+          "G-P0-007"
+        ]
+      },
+      {
+        "id": "G-P1-009",
+        "severity": "P1",
+        "wave": 4,
+        "waitingOn": [
+          "G-P0-009"
+        ]
+      },
+      {
+        "id": "G-P1-010",
+        "severity": "P1",
+        "wave": 3,
+        "waitingOn": [
+          "G-P0-011"
+        ]
+      },
+      {
+        "id": "G-P1-013",
+        "severity": "P1",
+        "wave": 3,
+        "waitingOn": [
+          "G-P0-003"
+        ]
+      },
+      {
+        "id": "G-P1-015",
+        "severity": "P1",
+        "wave": 6,
+        "waitingOn": [
+          "G-P0-009"
+        ]
+      },
+      {
+        "id": "G-P1-017",
+        "severity": "P1",
+        "wave": 1,
+        "waitingOn": [
+          "G-P0-012"
+        ]
+      },
+      {
+        "id": "G-P2-001",
+        "severity": "P2",
+        "wave": 3,
+        "waitingOn": [
+          "G-P0-009"
+        ]
+      },
+      {
+        "id": "G-P2-007",
+        "severity": "P2",
+        "wave": 5,
+        "waitingOn": [
+          "G-P0-021"
+        ]
+      },
+      {
+        "id": "G-P2-008",
+        "severity": "P2",
+        "wave": 6,
+        "waitingOn": [
+          "G-P1-011"
+        ]
+      },
+      {
+        "id": "G-P2-010",
+        "severity": "P2",
+        "wave": 4,
+        "waitingOn": [
+          "G-P0-009"
+        ]
+      },
+      {
+        "id": "G-P3-001",
+        "severity": "P3",
+        "wave": 6,
+        "waitingOn": [
+          "G-P0-017"
+        ]
+      }
+    ],
+    "waves": {
+      "0": [
+        "G-P0-003",
+        "G-P0-014",
+        "G-P0-016",
+        "G-P0-017",
+        "G-P0-018",
+        "G-P1-016"
+      ],
+      "1": [
+        "G-P0-001",
+        "G-P0-002",
+        "G-P0-011",
+        "G-P0-012",
+        "G-P0-013",
+        "G-P0-020"
+      ],
+      "2": [
+        "G-P0-005",
+        "G-P0-007",
+        "G-P0-009"
+      ],
+      "3": [
+        "G-P0-010",
+        "G-P2-002",
+        "G-P2-006",
+        "G-P2-009"
+      ],
+      "4": [
+        "G-P1-002",
+        "G-P1-011",
+        "G-P1-012",
+        "G-P1-014",
+        "G-P2-003"
+      ],
+      "5": [
+        "G-P0-021",
+        "G-P0-022",
+        "G-P1-004",
+        "G-P1-005",
+        "G-P2-004",
+        "G-P2-005"
+      ],
+      "6": [
+        "G-P3-002",
+        "G-P4-001"
+      ]
+    }
+  },
+  "families": {
+    "F01": {
+      "familyName": "KORE NATION CORE",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 5,
+      "openGapIds": [
+        "G-P1-008"
+      ],
+      "p0": 0,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F02": {
+      "familyName": "KORENET",
+      "owned": true,
+      "componentCount": 261,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-001",
+        "G-P0-003",
+        "G-P1-003",
+        "G-P1-006",
+        "G-P1-011",
+        "G-P1-012",
+        "G-P2-002",
+        "G-P2-003",
+        "G-P2-005"
+      ],
+      "p0": 2,
+      "p1": 4,
+      "p2": 3,
+      "p3": 0,
+      "p4": 0
+    },
+    "F03": {
+      "familyName": "KORECHAIN",
+      "owned": true,
+      "componentCount": 10,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 13,
+      "openGapIds": [
+        "G-P3-002"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 1,
+      "p4": 0
+    },
+    "F04": {
+      "familyName": "KOREID",
+      "owned": true,
+      "componentCount": 8,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F05": {
+      "familyName": "KOREVAULT",
+      "owned": true,
+      "componentCount": 11,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-008",
+        "G-P1-001"
+      ],
+      "p0": 1,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F06": {
+      "familyName": "KOREROUTER",
+      "owned": true,
+      "componentCount": 10,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F07": {
+      "familyName": "KOREORACLE",
+      "owned": true,
+      "componentCount": 4,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 8,
+      "openGapIds": [
+        "G-P2-009"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F08": {
+      "familyName": "KOREPULSE",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F09": {
+      "familyName": "KOREVALUES",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F10": {
+      "familyName": "KOREPAY",
+      "owned": true,
+      "componentCount": 9,
+      "currentTier": 1,
+      "tierName": "TIER 1 FOUNDATION",
+      "rawTier": 1,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-016"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F100": {
+      "familyName": "PROGRAMME GOVERNANCE",
+      "owned": true,
+      "componentCount": 11,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-013",
+        "G-P0-021",
+        "G-P0-022",
+        "G-P1-002",
+        "G-P1-003",
+        "G-P1-004",
+        "G-P1-005",
+        "G-P1-007",
+        "G-P2-007",
+        "G-P3-001"
+      ],
+      "p0": 3,
+      "p1": 5,
+      "p2": 1,
+      "p3": 1,
+      "p4": 0
+    },
+    "F11": {
+      "familyName": "KOREAUTH",
+      "owned": true,
+      "componentCount": 4,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-001",
+        "G-P0-002",
+        "G-P1-017"
+      ],
+      "p0": 2,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F12": {
+      "familyName": "KOREGOVERNANCE",
+      "owned": true,
+      "componentCount": 7,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-021",
+        "G-P0-022",
+        "G-P1-005",
+        "G-P2-004"
+      ],
+      "p0": 2,
+      "p1": 1,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F13": {
+      "familyName": "KORECOMPLIANCE",
+      "owned": true,
+      "componentCount": 7,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-012",
+        "G-P0-017",
+        "G-P1-016"
+      ],
+      "p0": 2,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F14": {
+      "familyName": "KORESTANDARDS",
+      "owned": true,
+      "componentCount": 4,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F15": {
+      "familyName": "KOREPOLICY",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F16": {
+      "familyName": "KOREREPOSITORY",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F17": {
+      "familyName": "KOREDEPOSITORY",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F18": {
+      "familyName": "KOREORCHESTRATOR",
+      "owned": true,
+      "componentCount": 7,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-004"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F19": {
+      "familyName": "KOREAI",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F20": {
+      "familyName": "SENTINEL",
+      "owned": true,
+      "componentCount": 33,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-020",
+        "G-P1-005"
+      ],
+      "p0": 1,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F21": {
+      "familyName": "KRPT",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-020"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F22": {
+      "familyName": "DQS",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F23": {
+      "familyName": "IFICH",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F24": {
+      "familyName": "AFRA",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F25": {
+      "familyName": "ACB",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F26": {
+      "familyName": "S.A.T.O.S.H.I.",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F27": {
+      "familyName": "GRU",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F28": {
+      "familyName": "KOREUP",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 1,
+      "tierName": "TIER 1 FOUNDATION",
+      "rawTier": 1,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F29": {
+      "familyName": "GETBACK",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F30": {
+      "familyName": "KORE TAXI",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F31": {
+      "familyName": "UBI",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F32": {
+      "familyName": "MEDICAL",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F33": {
+      "familyName": "EDUCATION",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F34": {
+      "familyName": "PASSPORT",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F35": {
+      "familyName": "DIPLOMATIC",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F36": {
+      "familyName": "TREATY",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F37": {
+      "familyName": "DEBT",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 5,
+      "openGapIds": [
+        "G-P1-013"
+      ],
+      "p0": 0,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F38": {
+      "familyName": "TREASURY",
+      "owned": true,
+      "componentCount": 14,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-006",
+        "G-P0-008"
+      ],
+      "p0": 2,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F39": {
+      "familyName": "MONETARY LAYER",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-008"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F40": {
+      "familyName": "LEGACY-MONETARY TRANSITION",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F41": {
+      "familyName": "TOKENIZATION",
+      "owned": true,
+      "componentCount": 3,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F42": {
+      "familyName": "MINTING",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F43": {
+      "familyName": "BURN / RETIREMENT",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F44": {
+      "familyName": "LIQUIDITY",
+      "owned": true,
+      "componentCount": 10,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F45": {
+      "familyName": "PRIVATE MARKETS",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F46": {
+      "familyName": "PUBLIC MARKETS",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F47": {
+      "familyName": "TRADING PAIRS",
+      "owned": true,
+      "componentCount": 4,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F48": {
+      "familyName": "SWAPPING",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F49": {
+      "familyName": "ARBITRAGE",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F50": {
+      "familyName": "ORACLES",
+      "owned": true,
+      "componentCount": 7,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 8,
+      "openGapIds": [
+        "G-P2-009"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F51": {
+      "familyName": "CROSS-CHAIN BRIDGES",
+      "owned": true,
+      "componentCount": 14,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 8,
+      "openGapIds": [
+        "G-P2-009"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F52": {
+      "familyName": "BLOCK07",
+      "owned": true,
+      "componentCount": 9,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 5,
+      "openGapIds": [
+        "G-P1-008"
+      ],
+      "p0": 0,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F53": {
+      "familyName": "LEDGER HYDRATION",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F54": {
+      "familyName": "LEDGER MERGE",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F55": {
+      "familyName": "LEDGER SYNCHRONIZATION",
+      "owned": true,
+      "componentCount": 14,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-009",
+        "G-P1-008",
+        "G-P1-013"
+      ],
+      "p0": 1,
+      "p1": 2,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F56": {
+      "familyName": "RAILSYNC",
+      "owned": true,
+      "componentCount": 4,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F57": {
+      "familyName": "UETR",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F58": {
+      "familyName": "UV VERIFICATION",
+      "owned": true,
+      "componentCount": 5,
+      "currentTier": 1,
+      "tierName": "TIER 1 FOUNDATION",
+      "rawTier": 1,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-016"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F59": {
+      "familyName": "BANK INTEGRATION",
+      "owned": true,
+      "componentCount": 28,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-001",
+        "G-P0-004",
+        "G-P0-007",
+        "G-P0-010"
+      ],
+      "p0": 4,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F60": {
+      "familyName": "PAYMENT RAILS",
+      "owned": true,
+      "componentCount": 20,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-004",
+        "G-P0-010",
+        "G-P1-001",
+        "G-P2-006"
+      ],
+      "p0": 2,
+      "p1": 1,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F61": {
+      "familyName": "ISO 20022",
+      "owned": true,
+      "componentCount": 3,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F62": {
+      "familyName": "SWIFT CONNECTIVITY",
+      "owned": true,
+      "componentCount": 5,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F63": {
+      "familyName": "CLEARING",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 8,
+      "openGapIds": [
+        "G-P2-006"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F64": {
+      "familyName": "SETTLEMENT",
+      "owned": true,
+      "componentCount": 28,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-004",
+        "G-P0-005",
+        "G-P0-009",
+        "G-P0-017",
+        "G-P1-001",
+        "G-P1-014",
+        "G-P1-015",
+        "G-P1-016"
+      ],
+      "p0": 4,
+      "p1": 4,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F65": {
+      "familyName": "RECONCILIATION",
+      "owned": true,
+      "componentCount": 15,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-005",
+        "G-P0-006",
+        "G-P0-007",
+        "G-P0-009",
+        "G-P1-002",
+        "G-P1-015"
+      ],
+      "p0": 4,
+      "p1": 2,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F66": {
+      "familyName": "RESERVE MANAGEMENT",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-006"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F67": {
+      "familyName": "COLLATERAL",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F68": {
+      "familyName": "ASSET REGISTRY",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 6,
+      "openGapIds": [
+        "G-P2-001"
+      ],
+      "p0": 0,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F69": {
+      "familyName": "SSI / VERIFIABLE CREDENTIALS",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F70": {
+      "familyName": "SECURITY",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-001",
+        "G-P0-002",
+        "G-P0-011",
+        "G-P0-012",
+        "G-P0-013",
+        "G-P0-014",
+        "G-P0-015",
+        "G-P1-017",
+        "G-P2-008"
+      ],
+      "p0": 7,
+      "p1": 1,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F71": {
+      "familyName": "IDENTITY SECURITY",
+      "owned": true,
+      "componentCount": 3,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F72": {
+      "familyName": "KEY MANAGEMENT",
+      "owned": true,
+      "componentCount": 12,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-002",
+        "G-P0-011",
+        "G-P0-012",
+        "G-P0-013",
+        "G-P0-015",
+        "G-P1-010",
+        "G-P1-017"
+      ],
+      "p0": 5,
+      "p1": 2,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F73": {
+      "familyName": "HSM",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-011",
+        "G-P1-010",
+        "G-P2-001"
+      ],
+      "p0": 1,
+      "p1": 1,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F74": {
+      "familyName": "POST-QUANTUM SECURITY",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F75": {
+      "familyName": "ZERO TRUST",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-011",
+        "G-P2-001"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F76": {
+      "familyName": "OBSERVABILITY",
+      "owned": true,
+      "componentCount": 13,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-003",
+        "G-P1-006",
+        "G-P1-007",
+        "G-P2-008"
+      ],
+      "p0": 1,
+      "p1": 2,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F77": {
+      "familyName": "SRE",
+      "owned": true,
+      "componentCount": 5,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-003",
+        "G-P1-002",
+        "G-P2-008",
+        "G-P3-002"
+      ],
+      "p0": 1,
+      "p1": 1,
+      "p2": 1,
+      "p3": 1,
+      "p4": 0
+    },
+    "F78": {
+      "familyName": "DISASTER RECOVERY",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 4,
+      "openGapIds": [
+        "G-P1-014"
+      ],
+      "p0": 0,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F79": {
+      "familyName": "AI GOVERNANCE",
+      "owned": true,
+      "componentCount": 5,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-021",
+        "G-P2-007"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F80": {
+      "familyName": "B.R.Y.A.N.",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F81": {
+      "familyName": "L.A.U.R.A.",
+      "owned": true,
+      "componentCount": 2,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F82": {
+      "familyName": "L.I.F.E.",
+      "owned": true,
+      "componentCount": 5,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F83": {
+      "familyName": "CIVILIZATION SERVICES",
+      "owned": true,
+      "componentCount": 9,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 5,
+      "openGapIds": [
+        "G-P1-013"
+      ],
+      "p0": 0,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F84": {
+      "familyName": "GOVERNMENT / SOVEREIGN SERVICES",
+      "owned": true,
+      "componentCount": 14,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F85": {
+      "familyName": "INTERNATIONAL RELATIONS",
+      "owned": true,
+      "componentCount": 3,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 14,
+      "openGapIds": [],
+      "p0": 0,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F86": {
+      "familyName": "BANKING PARTNERS",
+      "owned": true,
+      "componentCount": 3,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-010"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F87": {
+      "familyName": "CENTRAL-BANK INTERFACES",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-018"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F88": {
+      "familyName": "INSTITUTIONAL PARTNERS",
+      "owned": true,
+      "componentCount": 1,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-014"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F89": {
+      "familyName": "DEVELOPER PLATFORM",
+      "owned": true,
+      "componentCount": 145,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 4,
+      "openGapIds": [
+        "G-P1-003",
+        "G-P1-006",
+        "G-P1-011",
+        "G-P1-012",
+        "G-P2-003",
+        "G-P2-005",
+        "G-P3-001"
+      ],
+      "p0": 0,
+      "p1": 4,
+      "p2": 2,
+      "p3": 1,
+      "p4": 0
+    },
+    "F90": {
+      "familyName": "API / SDK",
+      "owned": true,
+      "componentCount": 29,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-001"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F91": {
+      "familyName": "DATA PLATFORM",
+      "owned": true,
+      "componentCount": 25,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-005",
+        "G-P0-006",
+        "G-P0-007",
+        "G-P0-008",
+        "G-P0-009",
+        "G-P1-009",
+        "G-P1-014",
+        "G-P2-008",
+        "G-P2-010",
+        "G-P4-001"
+      ],
+      "p0": 5,
+      "p1": 2,
+      "p2": 2,
+      "p3": 0,
+      "p4": 1
+    },
+    "F92": {
+      "familyName": "EVENT PLATFORM",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-004",
+        "G-P1-015"
+      ],
+      "p0": 1,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F93": {
+      "familyName": "WORKFLOW PLATFORM",
+      "owned": true,
+      "componentCount": 5,
+      "currentTier": 3,
+      "tierName": "TIER 3 INTEGRATED",
+      "rawTier": 3,
+      "tierCap": 5,
+      "openGapIds": [
+        "G-P1-004"
+      ],
+      "p0": 0,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F94": {
+      "familyName": "ADMINISTRATION",
+      "owned": true,
+      "componentCount": 52,
+      "currentTier": 1,
+      "tierName": "TIER 1 FOUNDATION",
+      "rawTier": 1,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-014",
+        "G-P0-016",
+        "G-P2-010"
+      ],
+      "p0": 2,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F95": {
+      "familyName": "REPORTING",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 2,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-012",
+        "G-P0-017",
+        "G-P0-022",
+        "G-P1-009"
+      ],
+      "p0": 3,
+      "p1": 1,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F96": {
+      "familyName": "LEGAL / CONTRACT MANAGEMENT",
+      "owned": true,
+      "componentCount": 9,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-017",
+        "G-P0-018"
+      ],
+      "p0": 2,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F97": {
+      "familyName": "LICENSING / AUTHORITY REGISTRY",
+      "owned": false,
+      "componentCount": 0,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-018",
+        "G-P2-001"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 1,
+      "p3": 0,
+      "p4": 0
+    },
+    "F98": {
+      "familyName": "RISK MANAGEMENT",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 0,
+      "tierName": "TIER 0 DISCOVERY",
+      "rawTier": 0,
+      "tierCap": 3,
+      "openGapIds": [
+        "G-P0-020"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    },
+    "F99": {
+      "familyName": "AML / CFT / SANCTIONS",
+      "owned": true,
+      "componentCount": 6,
+      "currentTier": 2,
+      "tierName": "TIER 2 CORE",
+      "rawTier": 3,
+      "tierCap": 2,
+      "openGapIds": [
+        "G-P0-018"
+      ],
+      "p0": 1,
+      "p1": 0,
+      "p2": 0,
+      "p3": 0,
+      "p4": 0
+    }
+  },
+  "gapRegister": [
+    {
+      "id": "G-P0-003",
+      "title": "50 live workloads serve a fabricated HTTP 200 health response on every path",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 0,
+      "families": [
+        "F76",
+        "F77",
+        "F02"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "HIGH",
+      "validation": [
+        "Zero deployments with a `command:` socket-responder payload",
+        "Each host returns a distinguishable response for /health vs an unknown path",
+        "Readiness probes present and meaningful on every de-spoofed workload"
+      ],
+      "evidence": [
+        "Recorded finding: CRITICAL-fake-health-responder-52-workloads (proof by port-forward, 2026-07-28)",
+        "_scan_health_spoof.py, _health_spoof_report.json, _spoof_blast_radius.py (repo root)",
+        "charts/balkc-ledger/Dockerfile, charts/carbon-credits/Dockerfile \u2014 `|| true` stub-image factory",
+        "Remediated example: korenet-ledgertruth now serves 48 real routes (2026-09-03)"
+      ]
+    },
+    {
+      "id": "G-P0-004",
+      "title": "jpm-callback.korenet.cloud exposes no HTTP callback endpoint, and stored callbacks expire after 30 days",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 0,
+      "families": [
+        "F59",
+        "F60",
+        "F64",
+        "F92"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [
+        "G-P0-003"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-003"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "EXTEND",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Callback payload persisted to a durable store with a retention period set by policy, not a 30-day cache TTL",
+        "Callback retrievable by correlation id after the cache would have expired",
+        "Malformed payload dead-lettered, never 200-ACKed",
+        "Counterparty-visible acknowledgement matches internal persistence",
+        "Exactly one ingress claims jpm-callback.korenet.cloud, and its backend-protocol matches the port it targets"
+      ],
+      "evidence": [
+        "KoreNet.JPM.Totality/kore-jpm-callback-unifier \u2014 no Controllers directory; no MapPost or HttpPost anywhere in the project",
+        "kore-jpm-callback-unifier/Services/CallbackUnifierService.cs:258-261 \u2014 StringSetAsync with a 30-day TTL is the only persistence",
+        "Live ns=default: image jwt-failclosed-20260731-1551, ASP.NET Core request logs, ingress auth-url to korenet-api zero-trust validate; GET / and GET /health both return nginx 401",
+        "Duplicate ingress on the same public host in ns=korenet declares backend-protocol=HTTP but targets port 50051 (gRPC), which can serve neither protocol correctly",
+        "KoreNet.JPM.Totality/helm/kore-jpm-callback-unifier/values.yaml \u2014 the chart's own ingress sets backend-protocol GRPC on grpcPort 50051, matching neither live ingress"
+      ]
+    },
+    {
+      "id": "G-P0-014",
+      "title": "Tenant welcome packs with credentials were downloadable without authentication",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 0,
+      "families": [
+        "F94",
+        "F70",
+        "F88"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "HUMAN",
+      "mode": "REPAIR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Anonymous download returns 404 (not 403, to prevent enumeration)",
+        "All 151 pack credential sets rotated, not only the 10 confirmed downloaded",
+        "Affected counterparties notified through the legal/compliance path"
+      ],
+      "evidence": [
+        "Recorded finding: portal-packs-unauth-credential-exposure (2026-08-11)",
+        "korenet_portal/app/main.py",
+        "The referenced exposure evidence directory is NOT present in this working tree \u2014 `evidence/` exists but contains no pack-download-exposure folder. The Log Analytics query is the reproducible source; the exported evidence must be re-located or re-exported before it can be relied on for the counterparty notification."
+      ]
+    },
+    {
+      "id": "G-P0-016",
+      "title": "Fabricated write endpoints assert financial outcomes while performing no work",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 0,
+      "families": [
+        "F94",
+        "F10",
+        "F58"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Every flagged handler either performs the real call or returns a fail-closed error",
+        "Audit script wired into CI with a baseline that only shrinks",
+        "Live and repo behaviour reconciled, with the running image's source recovered or replaced"
+      ],
+      "evidence": [
+        "Scripts/audit_fabricated_write_endpoints.py (read-only, AST-based; verified present 2026-09-05)",
+        "services/superadmin-dashboard/app.py \u2014 /api/v1/payments/initiate, /api/v1/cards/issue, /api/v1/crypto/trade",
+        "services/verification-portal/app.py \u2014 unsupported orchestration and verification actions refuse success",
+        "tests/test_no_fabricated_write_endpoints.py \u2014 isolated handler regression tests"
+      ]
+    },
+    {
+      "id": "G-P0-017",
+      "title": "Fabricated financial proof artifacts (~433) remain in the repository",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 0,
+      "families": [
+        "F95",
+        "F13",
+        "F96",
+        "F64"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "HUMAN",
+      "mode": "REPAIR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Zero ungated proof emitters (custody + acknowledgement guards)",
+        "Artifacts quarantined under legal review, distribution blocked",
+        "Six remaining unremediated scripts resolved by owner decision"
+      ],
+      "evidence": [
+        "black_screen_capture_service.py \u2014 now raises FabricationProhibitedError (verified present 2026-09-05)",
+        "services/shared/custody_registration_guard.py, services/shared/bank_acknowledgement_guard.py",
+        "tests/test_no_fabricated_bank_acknowledgements.py \u2014 repo-wide regression, baseline only shrinks"
+      ]
+    },
+    {
+      "id": "G-P0-018",
+      "title": "Self-generated authority artifacts assert third-party issuance",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 0,
+      "families": [
+        "F97",
+        "F99",
+        "F96",
+        "F87"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "HUMAN",
+      "mode": "DEPRECATE",
+      "complexity": "LOW",
+      "validation": [
+        "Generators removed or hard-gated behind verified issuer-side references",
+        "Every authority claim traceable to an issuer-verifiable register entry",
+        "Legal assessment of prior distribution"
+      ],
+      "evidence": [
+        "issue_card_issuing_licenses.py, issue_ap_numbers_and_swift_bic.py (repo root)",
+        "_full_ncd_registry.json \u2014 sovereign_certified:true x960, a self-asserted boolean",
+        "apollo_ndiritu_bank_officer_appointment_*.json \u2014 sanctions_screening CLEARED with no provider called"
+      ]
+    },
+    {
+      "id": "G-P1-016",
+      "title": "Six unremediated forced-acknowledgement scripts remain",
+      "severity": "P1",
+      "state": "OPEN",
+      "wave": 0,
+      "families": [
+        "F64",
+        "F13"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "HUMAN",
+      "mode": "REPAIR",
+      "complexity": "LOW",
+      "validation": [
+        "BASELINE_UNREMEDIATED_COUNT reaches zero"
+      ],
+      "evidence": [
+        "tests/test_no_fabricated_bank_acknowledgements.py \u2014 BASELINE_UNREMEDIATED_COUNT=6",
+        "services/shared/bank_acknowledgement_guard.py \u2014 the fail-closed guard to apply"
+      ]
+    },
+    {
+      "id": "G-P0-001",
+      "title": "Class-level [AllowAnonymous] on 79 API controllers, including bank, ledger and credit surfaces",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 1,
+      "families": [
+        "F02",
+        "F11",
+        "F59",
+        "F70",
+        "F90"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "HIGH",
+      "validation": [
+        "Automated test asserting zero class-level [AllowAnonymous] outside an explicit reviewed allow-list",
+        "Per-controller posture record (public-by-design vs must-authenticate) committed to the repo",
+        "Live probe of each formerly anonymous route returning 401 without credentials"
+      ],
+      "evidence": [
+        "KoreNet.API/Controllers/ (471 files; measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py)",
+        "KoreNet.API/Controllers/ApiCompatibilityController.cs, ApoController.cs, BankConnectorController.cs, BankOfAmericaController.cs, BankProxyController.cs, BofaTreasuryJournalStubController.cs, BondPortalController.cs, CoreLedgerDepositController.cs (class-level, sampled)",
+        "KoreNet.API/Controllers/SettlementReportingController.cs \u2014 previously anonymous, now [Authorize]",
+        "KoreNet.API/Controllers/InvestecOpenBankingController.cs \u2014 /auth + /payments previously anonymous"
+      ]
+    },
+    {
+      "id": "G-P0-002",
+      "title": "Production JWT signing secret carried as plaintext env on live workloads",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 1,
+      "families": [
+        "F11",
+        "F70",
+        "F72"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "OPERATOR",
+      "mode": "REPAIR",
+      "complexity": "HIGH",
+      "validation": [
+        "Zero plaintext signing-secret env values in any workload spec (and in the manifests that produce them)",
+        "Single Key Vault-backed source with Workload Identity projection",
+        "Old token rejected / new token accepted, verified by an operator"
+      ],
+      "evidence": [
+        "Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (measured 2026-08-14)",
+        "default/korenet-api carries KORENET_JWT_SECRET as plaintext env AND via korenet-secrets refs",
+        "korenet_infrastructure/api/app.py \u2014 KORENET_JWT_SECRET is the signing var"
+      ]
+    },
+    {
+      "id": "G-P0-011",
+      "title": "No reachable issuing CA \u2014 the SuperAdmin Universal CA private key is not in the estate",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 1,
+      "families": [
+        "F72",
+        "F70",
+        "F75",
+        "F73"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "HUMAN",
+      "mode": "EXTEND",
+      "complexity": "HIGH",
+      "validation": [
+        "Two-tier root/intermediate with the root non-exportable in KV Premium or a Managed HSM",
+        "Documented, exercised revocation path",
+        "Trust bundle carries the root so re-parenting the intermediate needs no bundle swap"
+      ],
+      "evidence": [
+        "Recorded finding: korenet-pki-no-reachable-issuing-ca (measured 2026-08-02)",
+        "Infrastructure/k8s/pki/ \u2014 G3 bootstrap + CA clusterissuer, applied and Ready",
+        "39 ingresses enforce auth-tls-verify-client:on against korenet-client-mtls"
+      ]
+    },
+    {
+      "id": "G-P0-012",
+      "title": "Key Vault audit logging absent on all 21 vaults",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 1,
+      "families": [
+        "F70",
+        "F72",
+        "F95",
+        "F13"
+      ],
+      "tierCap": 4,
+      "tierCapName": "TIER 4 PRODUCTION",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "OPERATOR",
+      "mode": "CREATE",
+      "complexity": "LOW",
+      "validation": [
+        "AuditEvent diagnostic setting present on every vault, declared as IaC in-repo",
+        "A test secret read appears in the workspace"
+      ],
+      "evidence": [
+        "Recorded finding: keyvault-audit-logging-absent (measured 2026-08-02)"
+      ]
+    },
+    {
+      "id": "G-P0-013",
+      "title": "Leaked ops token still live under three unrotated key names",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 1,
+      "families": [
+        "F70",
+        "F72",
+        "F100"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "OPERATOR",
+      "mode": "REPAIR",
+      "complexity": "LOW",
+      "validation": [
+        "No two logical secrets share a value (hash comparison, values never printed)",
+        "Old token rejected on the PNR endpoint"
+      ],
+      "evidence": [
+        "Recorded finding: pnr-ops-auth-leaked-token-shared-keys (verified by hash comparison 2026-08-02)",
+        "_run_sovereign_stack.py \u2014 source literal scrubbed; value remains in git history"
+      ]
+    },
+    {
+      "id": "G-P0-015",
+      "title": "Committed private keys and credential material remain compromised in pushed history",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 1,
+      "families": [
+        "F70",
+        "F72"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [
+        "G-P0-011"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-011"
+      ],
+      "owner": "HUMAN",
+      "mode": "REPAIR",
+      "complexity": "HIGH",
+      "validation": [
+        "Every key rotated and reissued as a Key Vault secret surfaced via Workload Identity",
+        "*.b64 added to .gitignore; git ls-files '*.b64' returns nothing sensitive",
+        "BTC mainnet WIF assessed for funds, swept if funded, then rotated"
+      ],
+      "evidence": [
+        "Recorded finding: private-keys-committed-rotation-required",
+        "korenet_portal/packs_meta/*/CREDENTIALS.txt \u2014 client_secret + HS256 JWT secret committed",
+        "Detector: git ls-files '*.b64'"
+      ]
+    },
+    {
+      "id": "G-P0-020",
+      "title": "KRPT trigger registry is empty in production \u2014 the repository config is correct, the live deployment drifted",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 1,
+      "families": [
+        "F21",
+        "F20",
+        "F98"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "LOW",
+      "validation": [
+        "Live pod spec diffed against the repository manifest, with the drift identified and recorded",
+        "triggersConfigured > 0 on the live status endpoint",
+        "A synthetic event traverses trigger -> state machine -> audited outcome",
+        "Per-bank krptTriggers either wired to a consumer or explicitly marked declarative"
+      ],
+      "evidence": [
+        "Recorded finding: krpt-triggers-inventory-and-activation-defect (live symptom, 2026-09-05)",
+        "config/krpt/triggers.yaml \u2014 8 escalation triggers, flat format",
+        "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/templates/deployment.yaml \u2014 volumeMounts /config/krpt + /config/sentinel; volumes bind korenet-krpt-yaml and korenet-sentinel-yaml",
+        "Infrastructure/helm/korenet-umbrella/charts/sentinel-krpt-api/values.yaml \u2014 SENTINEL_CONFIG_PATH=/config/sentinel",
+        "services/sentinel-krpt-api/k8s.yaml \u2014 same env value and the same two mounts",
+        "services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Config/SentinelConfigLoader.cs \u2014 the KRPT path is derived from the sentinel config path's parent, so /config/sentinel resolves to /config/krpt",
+        "config/banks/*.yaml \u2014 13 distinct krptTriggers across 39 files with no runtime consumer"
+      ]
+    },
+    {
+      "id": "G-P1-017",
+      "title": "Kubernetes secret projection rides an over-privileged shared identity",
+      "severity": "P1",
+      "state": "OPEN",
+      "wave": 1,
+      "families": [
+        "F70",
+        "F72",
+        "F11"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [
+        "G-P0-012"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-012"
+      ],
+      "owner": "OPERATOR",
+      "mode": "REPAIR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Dedicated per-purpose identities with secret-scoped grants",
+        "Vault-scope Secrets Officer held by no shared authentication identity"
+      ],
+      "evidence": [
+        "Recorded finding: standard-bank-rails-credential-state, 'Vault-access blast radius' (2026-08-02)"
+      ]
+    },
+    {
+      "id": "G-P0-005",
+      "title": "settlement.payment and settlement.bank_ack have no producer \u2014 zero rows ever written",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 2,
+      "families": [
+        "F64",
+        "F65",
+        "F91"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "EXTEND",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Standard Bank ack persisted to settlement.bank_ack with an FK-valid payment row",
+        "Ack survives pod restart and is queryable via the reconciler",
+        "Unmatched ack produces ACK_RECEIVED_UNMATCHED, never a silent drop"
+      ],
+      "evidence": [
+        "Recorded finding: settlement-payment-tables-empty-no-producer (verified live 2026-09-04)",
+        "FnbIso20022LedgerAckStore (writes settlement.payment + bank_ack)",
+        "StandardBankIso20022AckStore \u2014 still ConcurrentDictionary"
+      ]
+    },
+    {
+      "id": "G-P0-006",
+      "title": "nostro_accounts balances are seeded placeholders presented as reconciled",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 2,
+      "families": [
+        "F66",
+        "F38",
+        "F65",
+        "F91"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [
+        "G-P0-007"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-007"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "is_reconciled derivable only from a bank-originated statement line",
+        "Placeholder-format account numbers rejected at write time",
+        "Duplicate account numbers de-duplicated or explicitly modelled so sums cannot double-count",
+        "Balances held as exact decimal rather than double precision",
+        "No total presented across mixed currencies without conversion at a stated rate"
+      ],
+      "evidence": [
+        "Recorded finding: nostro-balances-are-seeded-placeholders (verified live 2026-09-05, korenet_fabric)",
+        "Tools/seed_nostro_and_payments.py \u2014 the seeding source",
+        "config/accounts/_bank_accounts_*.yaml \u2014 6 files carry `treasury_stub: confirm account with bank ops` (verified present 2026-09-05)",
+        "Live re-measure 2026-09-07: 408 rows, 408 is_reconciled=true, 148 distinct account_number, max 9 copies of one number, naive/deduped balance ratio 3.22, 12 distinct currencies, current_balance typed double precision"
+      ]
+    },
+    {
+      "id": "G-P0-007",
+      "title": "The bank-statement store exists and is well modelled, but no bank channel has ever fed it",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 2,
+      "families": [
+        "F65",
+        "F59",
+        "F91"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "HIGH",
+      "validation": [
+        "Statement lines ingested from a real bank channel with provenance (source, channel, message type)",
+        "raw_payload_hash computed over the received payload, not over a reconstruction of it",
+        "Reconciliation match rate reported against statement lines, not internal rows",
+        "Zero reconciliation flags settable without a matching statement line"
+      ],
+      "evidence": [
+        "Recorded finding: vault-balances-are-not-bank-funds (verified live 2026-09-04)",
+        "korenet_infrastructure/banking_rails/bank_ledger_ingestion.py \u2014 ingestion is faithful but has no live source feeding it",
+        "Live re-measure 2026-09-07: information_schema scan across all 41 non-system schemas returns exactly two statement tables, settlement.inward_statements and settlement.inward_statement_entries, both count(*) = 0"
+      ]
+    },
+    {
+      "id": "G-P0-008",
+      "title": "Vault balances (USD 3.77 quadrillion) are internal, stored twice, and the two copies disagree",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 2,
+      "families": [
+        "F05",
+        "F38",
+        "F39",
+        "F91"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [
+        "G-P0-007"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-007"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "HIGH",
+      "validation": [
+        "Vault balance and bank-confirmed balance are separate, non-summable fields everywhere they surface",
+        "No payment path can select a vault-only balance as a funding source",
+        "Subledger constraints from the permission document enforced in code",
+        "One store of record for a vault balance, held as exact decimal rather than double precision",
+        "linked_by carries an accountable identity; 'unknown' rejected at write time"
+      ],
+      "evidence": [
+        "Recorded finding: vault-balances-are-not-bank-funds (measured 2026-09-04)",
+        "deliverables/bank-onboarding/2026-08-26/SAMPLE_BANK_PERMISSION_VAULT_COMMON_ACCOUNT_SUBLEDGER_20260826.md \u00a73-\u00a79 \u2014 the estate's own document states a subledger must not establish an independent balance and confers no payment authority",
+        "Live re-measure 2026-09-07: \"Vaults\" 821 rows / vaults 143 rows / \"VaultBalances\" 820 rows; USD sum 3,770,646,076,682,050 vs 3,770,585,421,305,768 across the two stores; 16 of 85 paired USD vaults disagree; linked_bank_accounts 20 rows, 14 is_reconciled, ZAR 1,500,000,000,000 of 1,500,567,000,000 attributed to linked_by='unknown'"
+      ]
+    },
+    {
+      "id": "G-P0-009",
+      "title": "Payment/settlement state has no single source of truth (6+ divergent stores)",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 2,
+      "families": [
+        "F64",
+        "F65",
+        "F91",
+        "F55"
+      ],
+      "tierCap": 2,
+      "tierCapName": "TIER 2 CORE",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "HUMAN",
+      "mode": "REFACTOR",
+      "complexity": "VERY_HIGH",
+      "validation": [
+        "Named canonical store with every other store projecting into or reconciling against it",
+        "Orphan rate reported and trending to zero",
+        "Drift published to korenet-settlement-errors with correlationId"
+      ],
+      "evidence": [
+        "Recorded finding: payments-source-of-truth-fragmentation (verified live 2026-07-20)",
+        "korenet_infrastructure/reconciliation/payments_convergence.py \u2014 reporter only, no write-back",
+        "korenet_infrastructure/services/ledger_fabric.py \u2014 in-memory dict, float money"
+      ]
+    },
+    {
+      "id": "G-P1-001",
+      "title": "Vault reservation is not wired into the direct ISO 20022 bank controllers",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 2,
+      "families": [
+        "F05",
+        "F60",
+        "F64"
+      ],
+      "tierCap": 4,
+      "tierCapName": "TIER 4 PRODUCTION",
+      "blockedBy": [
+        "G-P0-009"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-009"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "INTEGRATE",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Dispatch path fails closed on InsufficientFunds / ReservationConflict",
+        "Commit on pacs.002 ACCC, Release on RJCT",
+        "Reserved balance non-zero for in-flight payments"
+      ],
+      "evidence": [
+        "KoreNet.API/Services/TreasuryReservationService.cs",
+        "KoreNet.API/Services/SettlementRelayService.cs:193-194 \u2014 PrepareReservationAsync + CommitReservationAsync",
+        "Measured 2026-09-05 by Scripts/omega_gap_matrix/verify_p0_claims.py"
+      ]
+    },
+    {
+      "id": "G-P0-010",
+      "title": "Bank rail credentials are placeholders \u2014 only Standard Bank H2H is provisioned",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 3,
+      "families": [
+        "F59",
+        "F60",
+        "F86"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "EXTERNAL",
+      "mode": "REUSE",
+      "complexity": "LOW",
+      "validation": [
+        "Credential-shape assertion in code: client id must not equal client secret",
+        "Live authenticated call to the bank returning a bank-issued reference",
+        "Rail marked live only after a bank-originated acknowledgement"
+      ],
+      "evidence": [
+        "Recorded finding: fnb-rail-credentials-are-placeholders (verified 2026-09-04, hash comparison only)",
+        "Recorded finding: standard-bank-rails-credential-state",
+        "services/fnb-edge \u2014 returns 503 transportConfigured:false, which is correct fail-closed behaviour",
+        "korenet_infrastructure/banking_rails/ \u2014 connectors fail-gate rather than fabricate"
+      ]
+    },
+    {
+      "id": "G-P1-008",
+      "title": "Genesis chain cannot run end to end and has produced zero runs",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 3,
+      "families": [
+        "F52",
+        "F01",
+        "F55"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [
+        "G-P0-007"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-007"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "EXTEND",
+      "complexity": "HIGH",
+      "validation": [
+        "A full genesis run persists section results and fails closed where evidence is unreachable",
+        "Bypassed phases counted separately from completed phases in all 71 orchestrators"
+      ],
+      "evidence": [
+        "src/modules/KoreNet.GenesisFinalization/.../Executors/S13,S14,S15 (verified 2026-09-05)",
+        "GenesisBlock07.Module/Services/GenesisBlock07Service.cs \u2014 anchor acknowledgement now required",
+        "readiness_core.readiness_runs = 230,996 by contrast"
+      ]
+    },
+    {
+      "id": "G-P1-010",
+      "title": "HSM signing path is provisioned as IaC but never applied or wired",
+      "severity": "P1",
+      "state": "OPEN",
+      "wave": 3,
+      "families": [
+        "F73",
+        "F72"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [
+        "G-P0-011"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-011"
+      ],
+      "owner": "OPERATOR",
+      "mode": "EXTEND",
+      "complexity": "HIGH",
+      "validation": [
+        "Signing key non-exportable and used via digest-in/sig-out only",
+        "Dedicated signing identity, not a shared app registration",
+        "Dual-verify rollout completed before any sign-side flip"
+      ],
+      "evidence": [
+        "korenet_infrastructure/sovereign_crypto_core/hsm_backend.py \u2014 the legitimate digest-in/sig-out path",
+        "Recorded finding: hsm-signing-gateway-not-deployable (2026-07-16)"
+      ]
+    },
+    {
+      "id": "G-P1-013",
+      "title": "Three services have zero implementation behind live public hostnames",
+      "severity": "P1",
+      "state": "OPEN",
+      "wave": 3,
+      "families": [
+        "F37",
+        "F55",
+        "F83"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [
+        "G-P0-003"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-003"
+      ],
+      "owner": "HUMAN",
+      "mode": "DEPRECATE",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Each hostname either decommissioned, routed to the owning service, or backed by a real implementation",
+        "No new duplicate of an existing core service"
+      ],
+      "evidence": [
+        "charts/balkc-ledger/Dockerfile (verified present 2026-09-05)",
+        "Common.Fabric/Services/CelestialQuantumOrchestrator.cs (verified present 2026-09-05)",
+        "Recorded finding: six-placeholder-services-CORRECTED"
+      ]
+    },
+    {
+      "id": "G-P2-001",
+      "title": "16 families have no owning component directory",
+      "severity": "P2",
+      "state": "OPEN",
+      "wave": 3,
+      "families": [
+        "F16",
+        "F17",
+        "F22",
+        "F29",
+        "F30",
+        "F40",
+        "F43",
+        "F45",
+        "F49",
+        "F53",
+        "F54",
+        "F57",
+        "F68",
+        "F73",
+        "F75",
+        "F97"
+      ],
+      "tierCap": 6,
+      "tierCapName": "TIER 6 OMEGA",
+      "blockedBy": [
+        "G-P0-009"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-009"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "REFACTOR",
+      "complexity": "HIGH",
+      "validation": [
+        "Each of the 16 has either an owning component or a recorded decision that it stays embedded"
+      ],
+      "evidence": [
+        "Scripts/omega_gap_matrix/capability_probe.json (generated 2026-10-20, 30,415 source files scanned)",
+        "Scripts/omega_gap_matrix/discovery.json \u2014 componentCount=0 for each of the 16"
+      ]
+    },
+    {
+      "id": "G-P2-002",
+      "title": "Four components carry a build manifest with no source (was 52; the rest was packaging)",
+      "severity": "P2",
+      "state": "PARTIAL",
+      "wave": 3,
+      "families": [
+        "F02"
+      ],
+      "tierCap": 6,
+      "tierCapName": "TIER 6 OMEGA",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "DEPRECATE",
+      "complexity": "LOW",
+      "validation": [
+        "Packaging reported as packaging rather than as an unassessable component",
+        "A test project that declares IsTestProject contains at least one test, or is removed",
+        "Each remaining UNKNOWN resolved to a real component, a config artifact, or removed"
+      ],
+      "evidence": [
+        "Scripts/omega_gap_matrix/discovery.json \u2014 status counts after the fix: PACKAGING 60, UNKNOWN 4",
+        "Scripts/omega_gap_matrix/discover.py \u2014 packaging is classified on helm/k8s/dockerfile evidence or a charts/ path rather than being folded into UNKNOWN",
+        "Scripts/omega_gap_matrix/generate.py \u2014 PACKAGING is excluded from the family maturity denominator, so a family is neither rewarded nor penalised for how many charts it owns"
+      ]
+    },
+    {
+      "id": "G-P2-006",
+      "title": "PayShap is limited to ZAR 3,000 per transaction and per day",
+      "severity": "P2",
+      "state": "OPEN",
+      "wave": 3,
+      "families": [
+        "F60",
+        "F63"
+      ],
+      "tierCap": 8,
+      "tierCapName": "TIER 8 OMEGA ULTRA",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REUSE",
+      "complexity": "LOW",
+      "validation": [
+        "Rail selection logic rejects PayShap above the declared limit"
+      ],
+      "evidence": [
+        "KoreNet.API/Controllers/PayShapController.cs:161"
+      ]
+    },
+    {
+      "id": "G-P2-009",
+      "title": "Oracle price integrity and bridge finality are asserted, not independently proven",
+      "severity": "P2",
+      "state": "PARTIAL",
+      "wave": 3,
+      "families": [
+        "F07",
+        "F50",
+        "F51"
+      ],
+      "tierCap": 8,
+      "tierCapName": "TIER 8 OMEGA ULTRA",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "EXTEND",
+      "complexity": "HIGH",
+      "validation": [
+        "Per-chain finality depth declared and enforced",
+        "Price accepted only on multi-source agreement within tolerance"
+      ],
+      "evidence": [
+        "AGENTS.md \u2014 KoreOracle MCP tool contract",
+        "KoreOracle.Module, KoreBridge.Module, UniversalBridges.Module (present as components)"
+      ]
+    },
+    {
+      "id": "G-P1-002",
+      "title": "27 CronJobs duplicated across default/korenet/korenetprod, defeating an operator disable",
+      "severity": "P1",
+      "state": "OPEN",
+      "wave": 4,
+      "families": [
+        "F77",
+        "F65",
+        "F100"
+      ],
+      "tierCap": 4,
+      "tierCapName": "TIER 4 PRODUCTION",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "OPERATOR",
+      "mode": "REPAIR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "One owner namespace per scheduled financial job",
+        "No `|| true` on any job that reports success",
+        "Suspend state consistent across namespaces"
+      ],
+      "evidence": [
+        "Recorded finding: CRITICAL-jwt-signing-secret-plaintext-and-duplicate-crons (2026-08-14)"
+      ]
+    },
+    {
+      "id": "G-P1-003",
+      "title": "Deployment topology is split-brain: ~103 stray Helm releases shadow the ArgoCD umbrella",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 4,
+      "families": [
+        "F100",
+        "F02",
+        "F89"
+      ],
+      "tierCap": 4,
+      "tierCapName": "TIER 4 PRODUCTION",
+      "blockedBy": [
+        "G-P0-003"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-003"
+      ],
+      "owner": "HUMAN",
+      "mode": "MIGRATE",
+      "complexity": "VERY_HIGH",
+      "validation": [
+        "One owner per hostname; zero duplicate ingress claims",
+        "Every Service has endpoints matching a Ready Deployment",
+        "ArgoCD targetRevision advances by a reviewed, owner-gated release process"
+      ],
+      "evidence": [
+        "Recorded finding: stub-image-7.7.7-crashloopers, STRAY UNINSTALL ANALYSIS 2026-07-16",
+        ".github/workflows/ \u2014 171 workflow files (measured 2026-09-05)",
+        "_stray_cleanup_owner_approval.ps1 (repo root scratch)"
+      ]
+    },
+    {
+      "id": "G-P1-006",
+      "title": "Ingress hostname ownership is contested \u2014 oldest claimant wins, silently",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 4,
+      "families": [
+        "F02",
+        "F76",
+        "F89"
+      ],
+      "tierCap": 4,
+      "tierCapName": "TIER 4 PRODUCTION",
+      "blockedBy": [
+        "G-P1-003"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P1-003"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "HIGH",
+      "validation": [
+        "Host ownership uniqueness enforced by an admission check or CI validation",
+        "Readiness tooling refuses to score a host that has no defining ingress"
+      ],
+      "evidence": [
+        "Recorded finding: ledger-truth-topology-and-traps (verified in the nginx controller config, 2026-09-03)",
+        "Recorded finding: ingress-winner-audit-and-stranded-namespace-2026-09-05"
+      ]
+    },
+    {
+      "id": "G-P1-007",
+      "title": "Go-live readiness registry drifts from reality and produces false REDs and false GREENs",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 4,
+      "families": [
+        "F100",
+        "F76"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [
+        "G-P1-006"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P1-006"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Registry entries validated against live ingress definitions in CI",
+        "Probe distinguishes 'reachable and correct' from 'reachable via wildcard'"
+      ],
+      "evidence": [
+        "docs/runbooks/tools/golive_readiness_check.py (verified present 2026-09-05)",
+        "KoreNet.API/Fleet/fleet-sovereign-control-planes.json (verified present 2026-09-05)",
+        "Recorded finding: golive-readiness-registry-drift-and-pnr-splitbrain"
+      ]
+    },
+    {
+      "id": "G-P1-009",
+      "title": "Microsoft Fabric substrate exists but carries no pipelines, warehouses or dataflows",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 4,
+      "families": [
+        "F91",
+        "F95"
+      ],
+      "tierCap": 6,
+      "tierCapName": "TIER 6 OMEGA",
+      "blockedBy": [
+        "G-P0-009"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-009"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "EXTEND",
+      "complexity": "MEDIUM",
+      "validation": [
+        "At least one pipeline landing canonical settlement data with lineage",
+        "Reports sourced from the lakehouse, not from hand-built JSON"
+      ],
+      "evidence": [
+        "Recorded finding: active-governance-model, section 2026-08-06 REPAIRED"
+      ]
+    },
+    {
+      "id": "G-P1-011",
+      "title": "Only 205 of 730 components carry tests; 425 are referenced in CI",
+      "severity": "P1",
+      "state": "OPEN",
+      "wave": 4,
+      "families": [
+        "F89",
+        "F02"
+      ],
+      "tierCap": 4,
+      "tierCapName": "TIER 4 PRODUCTION",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "EXTEND",
+      "complexity": "VERY_HIGH",
+      "validation": [
+        "Every component on a money or authorization path has tests and a CI reference",
+        "Coverage gate enforced for that subset, not globally"
+      ],
+      "evidence": [
+        "Scripts/omega_gap_matrix/discovery.json (generated 2026-09-05)",
+        "171 workflow files under .github/workflows"
+      ]
+    },
+    {
+      "id": "G-P1-012",
+      "title": "Duplicate component identities across the tree (8 name-collision groups)",
+      "severity": "P1",
+      "state": "OPEN",
+      "wave": 4,
+      "families": [
+        "F02",
+        "F89"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "MIGRATE",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Each canonical component name resolves to exactly one owning directory"
+      ],
+      "evidence": [
+        "Scripts/omega_gap_matrix/discovery.json \u2014 duplicateNameGroups=8 (regenerated after the fix)",
+        "Scripts/omega_gap_matrix/discover.py \u2014 only source-bearing directories compete for an identity"
+      ]
+    },
+    {
+      "id": "G-P1-014",
+      "title": "Disaster recovery is undeclared and untested for critical financial systems",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 4,
+      "families": [
+        "F78",
+        "F91",
+        "F64"
+      ],
+      "tierCap": 4,
+      "tierCapName": "TIER 4 PRODUCTION",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "CREATE",
+      "complexity": "HIGH",
+      "validation": [
+        "Declared RPO/RTO per critical store",
+        "Restore drill executed and evidenced",
+        "Region-loss failover exercised"
+      ],
+      "evidence": [
+        "Scripts/omega_gap_matrix/discovery.json \u2014 F78 has no owning component directory",
+        "Capability probe: disaster-recovery keywords appear in source but no owning component exists",
+        "Scripts/dr/restore_drill.py; tests/test_dr_restore_drill.py"
+      ]
+    },
+    {
+      "id": "G-P2-003",
+      "title": "Only 94 of 730 components carry a README",
+      "severity": "P2",
+      "state": "OPEN",
+      "wave": 4,
+      "families": [
+        "F89",
+        "F02"
+      ],
+      "tierCap": 6,
+      "tierCapName": "TIER 6 OMEGA",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "EXTEND",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Every component on a money or authorization path documents purpose, owner and contract"
+      ],
+      "evidence": [
+        "Scripts/omega_gap_matrix/discovery.json (generated 2026-09-05)"
+      ]
+    },
+    {
+      "id": "G-P2-010",
+      "title": "CRM is an independent data island with only a narrow push linkage",
+      "severity": "P2",
+      "state": "OPEN",
+      "wave": 4,
+      "families": [
+        "F91",
+        "F94"
+      ],
+      "tierCap": 7,
+      "tierCapName": "TIER 7 OMEGA PRIME",
+      "blockedBy": [
+        "G-P0-009"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-009"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "INTEGRATE",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Shadow projection matches live CRM before any write-back is enabled"
+      ],
+      "evidence": [
+        "Recorded finding: payments-source-of-truth-fragmentation",
+        "services/crm-portal/app.py (~L6932) \u2014 the single push linkage"
+      ]
+    },
+    {
+      "id": "G-P0-021",
+      "title": "Agents assert governance and verification they cannot support",
+      "severity": "P0",
+      "state": "PARTIAL",
+      "wave": 5,
+      "families": [
+        "F79",
+        "F12",
+        "F100"
+      ],
+      "tierCap": 3,
+      "tierCapName": "TIER 3 INTEGRATED",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "CREATE",
+      "complexity": "HIGH",
+      "validation": [
+        "verified | asserted | unverifiable is a protocol field, not prose",
+        "Gateway strips or blocks compliance claims lacking machine provenance",
+        "Agent reports a loaded-corpus hash the gateway can check"
+      ],
+      "evidence": [
+        "Recorded finding: TOP-nonconformance-agents-asserting-false-governance (2026-08-01)",
+        "docs/runbooks/tools/golive_readiness_check.py \u2014 the independent-verifier model to replicate",
+        "docs/governance/agent-authority-tiers.md (verified present 2026-09-05)",
+        "Scripts/assertion_provenance/verify.py; Scripts/governance_corpus_hash.py",
+        "tests/scripts/test_assertion_provenance.py; tests/test_portal_sovereign_profile.py"
+      ]
+    },
+    {
+      "id": "G-P0-022",
+      "title": "Governance records that agents are instructed to read are untracked in git",
+      "severity": "P0",
+      "state": "OPEN",
+      "wave": 5,
+      "families": [
+        "F100",
+        "F12",
+        "F95"
+      ],
+      "tierCap": 4,
+      "tierCapName": "TIER 4 PRODUCTION",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "HUMAN",
+      "mode": "REPAIR",
+      "complexity": "LOW",
+      "validation": [
+        "Every referenced governance record resolvable from a clean clone",
+        "Agent fails closed and reports when governance cannot be resolved"
+      ],
+      "evidence": [
+        "Recorded finding: active-governance-model, section 2026-08-01",
+        "AGENTS.md \u2014 references docs/runbooks/registration/korenet_agent_staff_file_location_and_boundary_packet.json"
+      ]
+    },
+    {
+      "id": "G-P1-004",
+      "title": "Runbook registration does not imply an executable handler",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 5,
+      "families": [
+        "F93",
+        "F100"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REFACTOR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "CI asserts every executable:true runbook has a handler present in the repo AND in the built image",
+        "Registry derived from the spec directory rather than hand-maintained"
+      ],
+      "evidence": [
+        "Tools/runbook-executor/src/index.ts (verified present 2026-09-05)",
+        "Recorded finding: standard-bank-rails-credential-state, 'ONLY THE REGISTRATION LANDED'"
+      ]
+    },
+    {
+      "id": "G-P1-005",
+      "title": "Shadow-mode rehearsal evidence is not measured \u2014 arming can proceed on a config override",
+      "severity": "P1",
+      "state": "OPEN",
+      "wave": 5,
+      "families": [
+        "F100",
+        "F12",
+        "F20"
+      ],
+      "tierCap": 5,
+      "tierCapName": "TIER 5 SOVEREIGN",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "HUMAN",
+      "mode": "CREATE",
+      "complexity": "HIGH",
+      "validation": [
+        "Rehearsal harness executes the corridor with writes suppressed and emits signed evidence",
+        "Validator reads measured evidence, not configuration",
+        "Override path removed or itself quorum-gated"
+      ],
+      "evidence": [
+        "Recorded finding: master-sovereign-armed-gate-boundary",
+        "KoreOps.PNR.Module (verified present 2026-09-05)",
+        "docs/runbooks/tools/sentinel_arm_readiness.py \u2014 the read-only shadow-rehearsal model that does work"
+      ]
+    },
+    {
+      "id": "G-P2-004",
+      "title": "GodMode bypass counting still inflates completion in 70 orchestrators",
+      "severity": "P2",
+      "state": "PARTIAL",
+      "wave": 5,
+      "families": [
+        "F18",
+        "F12"
+      ],
+      "tierCap": 6,
+      "tierCapName": "TIER 6 OMEGA",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "HIGH",
+      "validation": [
+        "Bypassed and completed phases reported separately in all 71 orchestrators"
+      ],
+      "evidence": [
+        "Recorded finding: genesis-chain-truthfulness-audit"
+      ]
+    },
+    {
+      "id": "G-P2-005",
+      "title": "Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings",
+      "severity": "P2",
+      "state": "OPEN",
+      "wave": 5,
+      "families": [
+        "F02",
+        "F89"
+      ],
+      "tierCap": 6,
+      "tierCapName": "TIER 6 OMEGA",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "ENGINEERING",
+      "mode": "REPAIR",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Zero non-UTF-8 bytes in tracked C# sources",
+        "Line endings normalised per file to match the committed blob"
+      ],
+      "evidence": [
+        "Recorded finding: genesis-chain-truthfulness-audit, 'CRITICAL: Common.Fabric sources'"
+      ]
+    },
+    {
+      "id": "G-P2-007",
+      "title": "Agent tool grants and hub visibility can widen without a corresponding gate change",
+      "severity": "P2",
+      "state": "PARTIAL",
+      "wave": 5,
+      "families": [
+        "F79",
+        "F100"
+      ],
+      "tierCap": 7,
+      "tierCapName": "TIER 7 OMEGA PRIME",
+      "blockedBy": [
+        "G-P0-021"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-021"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "EXTEND",
+      "complexity": "MEDIUM",
+      "validation": [
+        "CI asserts the served catalogue per agent equals that agent's declared grant",
+        "Any widening requires the governance gate"
+      ],
+      "evidence": [
+        "config/fleet/quantum-sovereign-mesh-topology.option3.yaml (verified present 2026-09-05)",
+        "AGENTS.md \u2014 MCP Hub Load On Demand section",
+        "Recorded finding: mcp-hub-grant-vs-registry-drift"
+      ]
+    },
+    {
+      "id": "G-P1-015",
+      "title": "Event replay and idempotency are not demonstrated on the settlement event path",
+      "severity": "P1",
+      "state": "PARTIAL",
+      "wave": 6,
+      "families": [
+        "F92",
+        "F64",
+        "F65"
+      ],
+      "tierCap": 6,
+      "tierCapName": "TIER 6 OMEGA",
+      "blockedBy": [
+        "G-P0-009"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-009"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "CREATE",
+      "complexity": "HIGH",
+      "validation": [
+        "Replay of a captured event window reproduces identical terminal state",
+        "Duplicate delivery produces no second effect"
+      ],
+      "evidence": [
+        "AGENTS.md \u2014 Peek-Lock Receive Discipline section",
+        "ControlPlaneEvents/ (verified present as a component directory)",
+        "Scripts/settlement_replay_harness.py; tests/test_settlement_replay_harness.py"
+      ]
+    },
+    {
+      "id": "G-P2-008",
+      "title": "Drift detectors implemented; continuous operation remains unverified",
+      "severity": "P2",
+      "state": "PARTIAL",
+      "wave": 6,
+      "families": [
+        "F76",
+        "F70",
+        "F91",
+        "F77"
+      ],
+      "tierCap": 12,
+      "tierCapName": "TIER 12 OMEGA ULTRA PRIME INFINITY++",
+      "blockedBy": [
+        "G-P1-011"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P1-011"
+      ],
+      "owner": "ENGINEERING",
+      "mode": "CREATE",
+      "complexity": "HIGH",
+      "validation": [
+        "Each detector runs on a schedule, emits evidence, and has a baseline that only shrinks",
+        "Each detector validated against a known planted true positive before being trusted"
+      ],
+      "evidence": [
+        "Scripts/drift/run_all.py; Scripts/drift/common.py",
+        "Scripts/drift/architecture_drift.py; Scripts/drift/security_drift.py; Scripts/drift/data_drift.py; Scripts/drift/operations_drift.py",
+        "Scripts/drift/baselines/ \u2014 initial observed debt, not evidence of remediation",
+        "tests/test_drift_detectors.py \u2014 planted findings and baseline ratchet checks"
+      ]
+    },
+    {
+      "id": "G-P3-001",
+      "title": "Repository root holds thousands of one-off execution scripts and artifacts",
+      "severity": "P3",
+      "state": "OPEN",
+      "wave": 6,
+      "families": [
+        "F89",
+        "F100"
+      ],
+      "tierCap": 13,
+      "tierCapName": "TIER 13 OMEGA ULTRA PRIME INFINITY+++",
+      "blockedBy": [
+        "G-P0-017"
+      ],
+      "executable": false,
+      "waitingOn": [
+        "G-P0-017"
+      ],
+      "owner": "HUMAN",
+      "mode": "MIGRATE",
+      "complexity": "MEDIUM",
+      "validation": [
+        "Root contains only first-party source, configuration and documentation"
+      ],
+      "evidence": [
+        "Measured 2026-09-05: 1,272 top-level directories; discovery skipped dated artifact folders"
+      ]
+    },
+    {
+      "id": "G-P3-002",
+      "title": "Stranded capacity-bound workloads and stale image tags recur",
+      "severity": "P3",
+      "state": "OPEN",
+      "wave": 6,
+      "families": [
+        "F77",
+        "F03"
+      ],
+      "tierCap": 13,
+      "tierCapName": "TIER 13 OMEGA ULTRA PRIME INFINITY+++",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "OPERATOR",
+      "mode": "REPAIR",
+      "complexity": "LOW",
+      "validation": [
+        "Zero permanently Pending workloads, or an explicit recorded acceptance for each"
+      ],
+      "evidence": [
+        "Recorded finding: go-live-infra-blockers, 'Persistent capacity-bound (Pending) workloads'"
+      ]
+    },
+    {
+      "id": "G-P4-001",
+      "title": "Fabric capacity billed hourly should be paused between uses",
+      "severity": "P4",
+      "state": "OPEN",
+      "wave": 6,
+      "families": [
+        "F91"
+      ],
+      "tierCap": 14,
+      "tierCapName": "TIER 14 OMEGA FINAL",
+      "blockedBy": [],
+      "executable": true,
+      "waitingOn": [],
+      "owner": "OPERATOR",
+      "mode": "REUSE",
+      "complexity": "LOW",
+      "validation": [
+        "Documented pause/resume procedure tied to pipeline scheduling"
+      ],
+      "evidence": [
+        "Recorded finding: active-governance-model, 2026-08-06 REPAIRED section"
+      ]
+    }
+  ],
+  "artifactSha256": {
+    "masterAudit": "197d62a365714daf817567ba02d9e5c1c67b6c0f82f7b08c0520923eaafe2247",
+    "waveWorkOrder": "76f95f43ca08db496b6aec9e9038729d981e438b4cf3f307d527f4741ba3e9ed"
+  }
+}

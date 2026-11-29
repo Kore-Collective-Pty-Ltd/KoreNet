@@ -1,0 +1,97 @@
+runbookId: RB-CRM-PAYROLL-KOREID-BACKFILL-001
+version: "1.1.0"
+status: ACTIVE
+title: CRM Payroll KoreID Backfill
+risk: MEDIUM
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CRM-PAYROLL-KOREID-BACKFILL-001"
+summary: >
+  Writes the already-issued KoreID onto the payroll row of each employee whose
+  kore_id is currently empty. The value is copied from the KoreID allocation
+  record for that exact email address; nothing is minted, derived or formatted
+  by this runbook. Salary, account number, status, screening and every other
+  payroll field are untouched.
+problem: >
+  crm_payroll_employees.kore_id is empty on all 305 rows, so payroll carries no
+  link to the 294 identities already issued. KoreBank activation therefore has to
+  resolve identity from an out-of-band allocation list instead of from the
+  payroll record itself, and no system of record joins an employee to their
+  sovereign identity.
+derivation:
+  rule: >
+    An employee's KoreID is the kore_id on the ACTIVE allocation record whose
+    email equals the payroll row's email, compared case-insensitively after
+    trimming.
+  source: operator-supplied KoreID allocation export, bound by SHA-256
+  rejectedAlternative: >
+    Matching on full_name was considered and rejected. Names are not unique in
+    the roster and a near-match would attach one employee's sovereign identity to
+    another employee's salary record. Minting a KoreID for an employee who has
+    none was also rejected: issuance is a separate governed act, and this runbook
+    must never create an identity as a side effect of a backfill.
+  leftEmpty: >
+    Employees with no ACTIVE allocation record keep an empty kore_id and are
+    reported. Employees whose email appears on more than one payroll row are
+    refused outright, because two rows for one address cannot establish whose
+    identity belongs to which record.
+contract:
+  movesMoney: false
+  assertsBalance: false
+  touchesVaults: false
+  touchesSalary: false
+  touchesScreening: false
+  mintsIdentity: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+  atomic: true
+parameters:
+  required:
+    - expectedRowCount
+    - mappingSha256
+    - executionIntentObject
+  optional:
+    - execute
+  expectedRowCount: >
+    The approver pins the number of eligible rows. If the live count has moved
+    since measurement the runbook refuses, so an approval cannot silently apply
+    to a larger set than was reviewed.
+  mappingSha256: >
+    SHA-256 of the KoreID allocation export supplied at execution time. The
+    export is not committed — it carries employee identities — so the approval
+    binds the exact file that was reviewed. A changed mapping refuses.
+persistence:
+  database: korenet_crm
+  table: public.crm_payroll_employees
+  columns:
+    - kore_id
+    - updated_at
+  writtenValue: the ACTIVE allocation kore_id for that employee's email
+inputs:
+  mappingPathEnv: KOREID_ALLOCATION_PATH
+  mappingFormat: >
+    CSV with header columns email, kore_id and status. Only rows with
+    status = ACTIVE are eligible; every other row is ignored.
+implementation:
+  executionPath: fixed-scope-atomic-postgres
+  scriptPath: Scripts/rb_crm_payroll_koreid_backfill_001.py
+  registrationStatus: PENDING_OWNER_REGISTRATION
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_CRM_PAYROLL_KOREID_BACKFILL
+refusals:
+  - mapping file is absent, unreadable, or its SHA-256 differs from mappingSha256
+  - mapping contains a duplicate email
+  - live eligible count does not equal expectedRowCount
+  - an eligible email appears on more than one payroll row
+  - update affects a different number of rows than expected
+  - a row that already carried a kore_id has been modified
+  - a written kore_id is not the mapped value for that employee's email
+  - any eligible row remains empty after the update
+notes: >
+  registrationStatus is PENDING_OWNER_REGISTRATION: the specification and script
+  are authored and tested, but no dispatcher is bound in the runbook executor.
+  Registering it is an owner decision, because registration is what makes it
+  executable. Until then this runbook cannot run.

@@ -1,0 +1,50 @@
+runbookId: RB-PAYROLL-VAULT-PREFUND-MULTI-001
+version: "1.0.0"
+# TRUTHFUL STATUS (corrected 2026-11-22 audit remediation): this runbook is a
+# contract stub, NOT executable. The executor registry binds
+# runbooks/RB-PAYROLL-VAULT-PREFUND-MULTI-001.py — a ~23-line stub that only
+# declares PREFUND_LEGS, a confirmation-phrase gate and a readiness summary.
+# It has NO execute path: no vault-to-vault credit leg is implemented, and
+# Scripts/execute_payroll_vault_prefund_multi_001_runbook.py only echoes
+# "EXECUTION_DELEGATED_TO_GOVERNED_BACKEND" without performing any movement.
+# The earlier status: EXECUTABLE / executablePosture: live-production claim
+# overstated reality and has been removed.
+status: BLOCKED
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  executablePosture: blocked-stub-no-execute-path
+
+intent:
+  summary: >-
+    Payroll vault prefund — vault-to-vault credits funding corridor vaults
+    before payroll disbursement.
+  declaredLegs:
+    - { currency: ZAR, amount: "10000000000", toVaultId: FNB_ZAR_NOMFC_PRIMARY }
+    - { currency: USD, amount: "1000000000", toVaultId: CITIUS33_USD_CORRIDOR }
+    - { currency: EUR, amount: "1000000000", toVaultId: CITIUS33_EUR_CORRIDOR }
+    - { currency: GBP, amount: "1000000000", toVaultId: CITIUS33_GBP_CORRIDOR }
+
+blockers:
+  - id: NO_EXECUTE_PATH
+    detail: >-
+      Bound script is a stub (PREFUND_LEGS + phrase gate + readiness summary
+      only). No leg performs a vault credit; nothing moves money.
+  - id: NO_VAULT_TRANSFER_ADAPTER
+    detail: >-
+      No governed vault-to-vault transfer adapter is bound for the declared
+      corridor vaults. Each leg needs a real credit path plus per-leg
+      approval evidence before this runbook can be armed.
+  - id: AMOUNTS_UNRATIFIED
+    detail: >-
+      ~ZAR 10B + USD/EUR/GBP 1B each leg is declared intent only; no funding
+      source, nostro coverage or approval envelope exists for these amounts.
+
+limitations:
+  - executor wiring required for live execution
+  - real prefund leg implementation required (stub must not be represented as executable)

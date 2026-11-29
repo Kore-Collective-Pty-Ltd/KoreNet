@@ -45,7 +45,7 @@ def test_closed_pr_cleanup_preserves_merged_general_ci(merged, expected):
         ]
     }
     result = subprocess.run(
-        ["bash", "-c", "jq -r " + match.group(1)],
+        [shutil.which("bash"), "-c", "jq -r " + match.group(1)],
         input=json.dumps(runs),
         text=True,
         capture_output=True,
