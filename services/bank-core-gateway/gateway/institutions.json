@@ -211,6 +211,11 @@
         "vaultId": "SBZAZAJJ-TENANT-ACC-003273865-OVEX",
         "accountName": "OVEX - Standard Bank acct 003273865 branch 051001",
         "accountType": "CUSTOMER"
+      },
+      "421058796": {
+        "vaultId": "SBZAZAJJ-TENANT-ACC-421058796",
+        "accountName": "INOTRAH (PTY) LTD - INNOVATORS AND TRAILBLAZERS HOLDINGS",
+        "accountType": "CUSTOMER"
       }
     }
   },
@@ -346,6 +351,16 @@
         "vaultId": "CABLZAJJ-TENANT-ACC-KORE-FUNDING-ZAR",
         "accountName": "KoreNet Settlement Funding ZAR",
         "accountType": "TREASURY"
+      },
+      "1053597150": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1053597150",
+        "accountName": "Kore Collective Pty Ltd",
+        "accountType": "CUSTOMER"
+      },
+      "1560706447": {
+        "vaultId": "CABLZAJJ-TENANT-ACC-1560706447",
+        "accountName": "CAPITECUS HOLDINGS (PTY) LTD",
+        "accountType": "CUSTOMER"
       }
     }
   },
