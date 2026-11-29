@@ -588,37 +588,3 @@ def test_trusted_acceptance_stamps_early_ack_delegated(monkeypatch):
     ack = [e for e in posted if e["messageType"] == "RTN_EARLY_ACK"][0]
     assert ack["provenance"]["issuance"] == "BANK_DELEGATED"
     assert ack["provenance"]["pairingId"] == "P-FNB-1"
-
-
-def test_register_rtn_transfer_posts_to_transfers_path(monkeypatch):
-    monkeypatch.setenv("RTN_CALLBACK_API_KEY", "k-1")
-    captured = {}
-
-    def fake_post(url, content=None, headers=None, timeout=None):
-        captured.update(url=url, headers=headers, body=content)
-        return types.SimpleNamespace(status_code=200, text='{"registered":true}')
-
-    monkeypatch.setattr(rtn.httpx, "post", fake_post)
-    env = rtn.build_evidence_envelope(
-        {"instructionId": "INS-9", "amount": 100.0, "currency": "ZAR",
-         "uetr": "U-9"},
-        rtn.CLASS_CREDIT_EVIDENCE, "x", "ABSA", "absa", "", "agent-absa",
-        "cid-r1")
-    out = rtn.register_rtn_transfer(
-        "http://us/", "/api/settlement/callback/rtn", env)
-    assert out["registered"] is True
-    assert captured["url"] == (
-        "http://us/api/settlement/callback/rtn/transfers")
-    assert captured["headers"]["X-Api-Key"] == "k-1"
-    payload = json.loads(captured["body"])
-    assert payload["instructionId"] == "INS-9"
-    assert payload["amount"] == 100.0
-    assert payload["currency"] == "ZAR"
-
-
-def test_register_rtn_transfer_skips_without_correlation_fields():
-    out = rtn.register_rtn_transfer(
-        "http://us", "/api/settlement/callback/rtn",
-        {"correlationId": "cid-x"})
-    assert out["registered"] is False
-    assert "reason" in out

@@ -32,6 +32,8 @@ from datetime import datetime, timezone
 import psycopg2
 import psycopg2.extras
 
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
 # W26 credential scrub: password must come from env / Key Vault — fail closed.
 _PG_PASSWORD = os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
 if not _PG_PASSWORD:
@@ -214,6 +216,9 @@ def ensure_binding(cur, bic, vault_id, account, ccy, node_id):
 
 
 def ensure_pairing(cur, bic, vault_id, account, jurisdiction):
+    # Latch-bound per write: this inserts into BankAccountPairings, a financial
+    # table; a write that cannot consult the latch cannot be stopped.
+    require_autonomy(cur, "korenow_koreiso_correspondent_pairing", dialect="postgres")
     cur.execute(
         'select "Id" from "BankAccountPairings" where "SwiftCode"=%s and "AccountNumber"=%s',
         (bic, account),

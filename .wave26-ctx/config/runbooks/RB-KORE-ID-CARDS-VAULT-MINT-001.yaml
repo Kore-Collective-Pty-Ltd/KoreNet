@@ -1,0 +1,74 @@
+runbookId: RB-KORE-ID-CARDS-VAULT-MINT-001
+version: "1.0.0"
+status: ACTIVE
+title: Mint Kore ID Cards Vault (Card-Program Operational Vault)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORE-ID-CARDS-VAULT-MINT-001"
+
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  unlocksVault: false
+  raisesLimits: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  directDatabaseWrites: canonical-vault-tables-only
+
+context: >-
+  RT-06 resolved negative 2026-11-15: "Kore ID Cards Vault" is declared in
+  config/vaults/koreid-vault-provisioning.proposal.yaml as action:CREATE with
+  proposedHandle KORE-VLT-CARDS-<mint>, koreId koreid_kore_cards_vault
+  (PROPOSED - mint gated). No CardsVault UUID, ReceiptID, AuditID or
+  CorrelationID exists. This runbook mints the operational vault through the
+  KoreID compulsory gate. Currency must be confirmed with operator before
+  provisioning (proposal marks currency: TBD / PENDING_OPERATOR_INPUT).
+
+requiredParameters: [executionIntentObject, operatorCurrency, operatorAmountOrZero]
+optionalParameters: [correlationId, dryRun]
+
+executionIntent:
+  runbookId: RB-KORE-ID-CARDS-VAULT-MINT-001
+  requestedAction: MINT_KORE_ID_CARDS_VAULT_ZERO_BALANCE
+
+createPolicy:
+  registry: all_vaults.json
+  proposedHandle: KORE-VLT-CARDS-<mint>
+  vaultName: "Kore ID Cards Vault"
+  koreId: koreid_kore_cards_vault
+  koreIdMintGate: compulsory
+  class: operational
+  currency: must-match-operator-supplied-value
+  initialBalance: 0
+  createdVaultLocked: true
+  dailyLimit: 0
+  perTxLimit: 0
+  note: >-
+    Card-issuing / retail scope (cards portal, issuedCards[], pairedWallets[]).
+    Not a reserve mandate; must not commingle with sovereign reserve funds.
+
+refuses:
+  - Any parameter naming a balance, amount, credit or funding value above zero.
+  - Any attempt to mark the vault ACTIVE with non-zero limits before funding evidence.
+  - Minting without the KoreID gate receipt.
+  - Reusing an existing KORE-VLT-CARDS-* id.
+
+postConditions:
+  - Exactly one operational vault record minted with real hex id (not placeholder).
+  - KoreID receipt, AuditID and CorrelationID captured.
+  - vault-manager GET /api/v1/vault-manager/{vault_id} returns the new vault at zero balance.
+  - Pairing placeholder resolved: card-pairing records can now reference actual VaultId.
+
+implementation:
+  executionPath: python-script
+  notes: >-
+    Follow koreid-vault-provisioning.proposal.yaml Group B operationalMapping;
+    mint via the same canonical vault tables as RB-BANK-VAULT-CREATE-001 under
+    SERIALIZABLE transaction; funding is a separate runbook.
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors
