@@ -1,0 +1,82 @@
+runbookId: RB-SAS-RAW-FILE-PRODUCE-001
+version: 1.0.0
+status: ACTIVE
+risk: HIGH
+title: SAS RAW file production (deterministic, no transmission)
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: false
+  approvalEnvelopeRequired: false
+  confirmationPhraseRequired: false
+  killSwitchClearRequired: false
+  observeOnly: false
+  executionIntentRequired: false
+  rollbackOnFailure: false
+
+channel:
+  provider: SAS
+  artifact: RAW
+  layout: config/sas/raw-file-layout.v1.json
+  layoutStatus: UNCONFIRMED
+  output: deployments/sovereign_evidence/sas_raw_file/<batchReference>/
+
+preconditions:
+  - id: RAW_LAYOUT_LOADABLE
+    description: Layout JSON validates (A/N fields, widths sum to recordLength).
+  - id: RAW_LAYOUT_PROVIDER_CONFIRMED
+    description: >-
+      Required only for --live. Without it the file and receipts are marked
+      synthetic=true and the Release 777 evaluator returns HOLD.
+  - id: INSTRUCTIONS_COMPLETE
+    description: Every instruction carries txid, accounts, branch code, name, amount, reference.
+
+parameters:
+  required:
+    - correlationId
+    - header            # {senderId, batchReference, valueDate[, currency]}
+    - instructions      # [{txid, debtorAccount, beneficiaryAccount, beneficiaryBranchCode, beneficiaryName, amount, reference}]
+  optional:
+    - live              # true => refuse unless the layout is provider-confirmed
+    - layoutPath
+
+guards:
+  zeroAutomaticRetries: true
+  unknownOutcomeIsTerminal: false
+  requiresExactAmountMatch: true
+  amountsAsDecimalStrings: true
+  refuseRounding: true
+  refuseTruncation: true
+  refuseTransliteration: true
+  refuseDuplicateTxid: true
+  deterministicContent: true
+
+failureHandling:
+  onValidationFailure: REFUSE_NO_OUTPUT
+  onUnconfirmedLayoutLive: REFUSE_NO_OUTPUT
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sas_raw_file_produce_001.py
+  library: korenet_infrastructure/services/sas_runbooks.py
+  writeGate: runbook-executor
+  executable: true
+  directExecutionSupported: false
+  exitCodes: {0: PRODUCED, 2: REFUSED}
+
+errorRouting:
+  validation: korenet-payment-errors
+
+evidence:
+  emits:
+    - sas.raw_file.produced
+    - sas.raw_file.refused
+  receiptCandidates: [ARTIFACT, SHA256, TXID, TXID_FILE_CORRELATION]
+  note: >-
+    Receipt candidates are unsigned; they must be signed by the LICK signer
+    before the receipt dependency evaluator will accept them. Producing a RAW
+    file never moves funds.
