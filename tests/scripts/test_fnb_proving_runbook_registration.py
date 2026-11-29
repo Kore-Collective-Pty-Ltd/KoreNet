@@ -17,20 +17,16 @@ def load_specs() -> list[dict]:
     return [yaml.safe_load(path.read_text(encoding="utf-8")) for path in SPECS]
 
 
-def test_specs_are_registered_but_evidence_gated() -> None:
-    # owner-directive-2026-11-22 converted these proving runbooks to executable
-    # live-production posture (RB-CONVERT); execution still fails closed at
-    # runtime on missing bank evidence and no confirmation phrase is issued.
+def test_specs_are_registered_but_inert() -> None:
     for spec in load_specs():
         registration = spec["registration"]
         assert registration["registered"] is True
-        assert registration["executable"] is True
+        assert registration["executable"] is False
         assert registration["directExecutionSupported"] is False
-        assert registration["disabledByDefault"] is False
+        assert registration["disabledByDefault"] is True
         assert registration["movesMoney"] is True
-        assert spec["contract"]["amendedBy"] == "owner-directive-2026-11-22"
         assert spec["gate"]["confirmationPhraseIssued"] is False
-        assert spec["executionPreparation"]["status"] == "EVIDENCE_GATED"
+        assert spec["executionPreparation"]["status"] == "BLOCKED"
 
 
 def test_specs_use_separate_verified_source_boundaries() -> None:

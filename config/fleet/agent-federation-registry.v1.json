@@ -14,7 +14,7 @@
       "REPO_ONLY": 69
     },
     "byGap": {
-      "DISPLAY_NAME_DRIFT": 3,
+      "DISPLAY_NAME_DRIFT": 4,
       "ENTRA_PROVISIONING_UNRECORDED": 52,
       "NO_CAPABILITY_TAGS": 7,
       "NO_DEVIN_PROFILE": 4,
@@ -223,7 +223,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 153,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -285,7 +285,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -345,7 +345,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -458,7 +458,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 152,
+        "toolGrantCount": 147,
         "gatedSurfaces": [
           "golive-mcp/*",
           "gbcc-mcp/*",
@@ -525,7 +525,7 @@
           "korenet-infrastructure-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 165,
+        "toolGrantCount": 156,
         "gatedSurfaces": [
           "golive-mcp/*",
           "gbcc-mcp/*",
@@ -590,7 +590,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 155,
+        "toolGrantCount": 141,
         "gatedSurfaces": [
           "golive-mcp/*",
           "gbcc-mcp/*",
@@ -655,7 +655,7 @@
           "korenet-infrastructure-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 165,
+        "toolGrantCount": 152,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -710,7 +710,7 @@
         ],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 17,
+        "toolGrantCount": 13,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -765,7 +765,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -828,7 +828,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -890,7 +890,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -951,7 +951,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 27,
+        "toolGrantCount": 23,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1011,7 +1011,7 @@
           "korenet-infrastructure-errors",
           "korenet-vault-errors"
         ],
-        "toolGrantCount": 88,
+        "toolGrantCount": 84,
         "gatedSurfaces": [
           "golive-mcp/*"
         ]
@@ -1070,7 +1070,7 @@
         "errorTopics": [
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 26,
+        "toolGrantCount": 22,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1270,7 +1270,7 @@
         ],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 12,
+        "toolGrantCount": 10,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1480,7 +1480,7 @@
           "korenet-settlement-errors",
           "korenet-vault-errors"
         ],
-        "toolGrantCount": 165,
+        "toolGrantCount": 152,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -1544,7 +1544,7 @@
           "korenet-settlement-errors",
           "korenet-vault-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -1606,7 +1606,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -1668,7 +1668,7 @@
           "korenet-infrastructure-errors",
           "korenet-vault-errors"
         ],
-        "toolGrantCount": 32,
+        "toolGrantCount": 23,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1722,7 +1722,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 153,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -1785,7 +1785,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -1847,7 +1847,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -1911,7 +1911,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 24,
+        "toolGrantCount": 20,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -1970,7 +1970,7 @@
           "korenet-compliance-errors",
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 149,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2034,7 +2034,7 @@
           "korenet-compliance-errors",
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2097,7 +2097,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2208,7 +2208,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2270,7 +2270,7 @@
           "korenet-compliance-errors",
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2331,7 +2331,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2391,7 +2391,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2452,7 +2452,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 158,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2518,7 +2518,7 @@
           "korenet-payment-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 153,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2577,7 +2577,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2640,7 +2640,7 @@
         "errorTopics": [
           "korenet-compliance-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2701,7 +2701,7 @@
         "errorTopics": [
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 28,
+        "toolGrantCount": 24,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -2756,7 +2756,7 @@
         "errorTopics": [
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 28,
+        "toolGrantCount": 24,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -2812,7 +2812,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2876,7 +2876,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 159,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2940,7 +2940,7 @@
           "korenet-payment-errors",
           "korenet-vault-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -2952,6 +2952,7 @@
       "supernodes": [],
       "integrationStatus": "REPO_ONLY",
       "gaps": [
+        "DISPLAY_NAME_DRIFT",
         "ENTRA_PROVISIONING_UNRECORDED"
       ]
     },
@@ -3001,7 +3002,7 @@
           "korenet-infrastructure-errors",
           "korenet-payment-errors"
         ],
-        "toolGrantCount": 153,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -3062,7 +3063,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -3286,7 +3287,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 26,
+        "toolGrantCount": 22,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -3341,7 +3342,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -3404,7 +3405,7 @@
           "korenet-infrastructure-errors",
           "korenet-vault-errors"
         ],
-        "toolGrantCount": 151,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -3466,7 +3467,7 @@
         "errorTopics": [
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 33,
+        "toolGrantCount": 24,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -3723,7 +3724,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 33,
+        "toolGrantCount": 24,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -3782,7 +3783,7 @@
           "korenet-settlement-errors",
           "korenet-vault-errors"
         ],
-        "toolGrantCount": 154,
+        "toolGrantCount": 150,
         "gatedSurfaces": [
           "golive-mcp/*",
           "gbcc-mcp/*",
@@ -3842,7 +3843,7 @@
           "korenet-infrastructure-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 152,
+        "toolGrantCount": 147,
         "gatedSurfaces": [
           "golive-mcp/*",
           "gbcc-mcp/*",
@@ -3903,7 +3904,7 @@
         "errorTopics": [
           "korenet-compliance-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -3963,7 +3964,7 @@
         "errorTopics": [
           "korenet-compliance-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -4024,7 +4025,7 @@
           "korenet-infrastructure-errors",
           "korenet-payment-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -4086,7 +4087,7 @@
           "korenet-compliance-errors",
           "korenet-settlement-errors"
         ],
-        "toolGrantCount": 149,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -4147,7 +4148,7 @@
           "korenet-infrastructure-errors",
           "korenet-payment-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -4207,7 +4208,7 @@
           "korenet-compliance-errors",
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 160,
+        "toolGrantCount": 146,
         "gatedSurfaces": [
           "gbcc-mcp/*",
           "koreops-mcp/*",
@@ -4264,7 +4265,7 @@
         "errorTopics": [
           "korenet-infrastructure-errors"
         ],
-        "toolGrantCount": 26,
+        "toolGrantCount": 22,
         "gatedSurfaces": []
       },
       "supernodes": [],
@@ -4314,7 +4315,7 @@
         ],
         "domainTopics": [],
         "errorTopics": [],
-        "toolGrantCount": 15,
+        "toolGrantCount": 11,
         "gatedSurfaces": []
       },
       "supernodes": [],

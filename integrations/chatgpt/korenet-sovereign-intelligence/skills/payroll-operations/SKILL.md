@@ -15,9 +15,10 @@ Discover available tools before use; source code does not prove live availabilit
 - Use payroll.evidence_checklist for opaque references to employment, bank
   ownership, tax, benefits, CARB, FastPass, Eternal Gateway, treaty eligibility,
   funding and approval. Supplied references are not verified evidence.
-- payroll.roster_summary and payroll.policy_summary are restricted by the
-  existing edge policy. If unavailable, report the restriction; never bypass
-  it using generic MCP invocation or another endpoint.
+- payroll.roster_summary and payroll.policy_summary return real HR aggregates
+  and require CRM credentials in the gateway; if unavailable, report the
+  restriction; never bypass it using generic MCP invocation or another
+  endpoint.
 - Later standalone payroll tools are not automatically available in the gateway.
 - Never enter identity documents, employee bank details or OAuth secrets in
   chat or plugin files. Authenticate through the host's Connect flow with

@@ -86,6 +86,14 @@ namespace PaymentFinality.Module.Services
                 ConfirmationReceived = payment.GLPosted && payment.SubledgerPosted
             };
 
+            // Terminal rows are the honest record of non-settlement — they are
+            // never re-monitored and never escalated as breaches.
+            if (PaymentFinalityStates.IsTerminalState(payment.CurrentState))
+            {
+                _logger.LogDebug("Payment {KoreId} is in terminal state {State}; skipping posting monitoring", koreId, payment.CurrentState);
+                return result;
+            }
+
             // Check if both GL and sub-ledger are posted
             if (payment.GLPosted && payment.SubledgerPosted)
             {

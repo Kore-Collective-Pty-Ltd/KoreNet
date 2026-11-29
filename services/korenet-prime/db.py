@@ -20,6 +20,8 @@ _SQL_CONN = (
     or os.getenv("SQL_CONNECTION_STRING", "").strip()
 )
 
+_CONNECT_TIMEOUT = int(os.getenv("KORENET_SQL_CONNECT_TIMEOUT", "30"))
+
 _lock = threading.Lock()
 _pool: Optional[Any] = None
 _schema_ready = False
@@ -102,7 +104,7 @@ class _Pool:
         import pyodbc
 
         try:
-            conn = pyodbc.connect(self._dsn, autocommit=True, timeout=10)
+            conn = pyodbc.connect(self._dsn, autocommit=True, timeout=_CONNECT_TIMEOUT)
         except pyodbc.Error as error:
             raise SqlConnectionError(error) from None
         try:
@@ -133,7 +135,7 @@ def check_connection() -> bool:
         return False
     import pyodbc
 
-    conn = pyodbc.connect(_SQL_CONN, autocommit=True, timeout=10)
+    conn = pyodbc.connect(_SQL_CONN, autocommit=True, timeout=_CONNECT_TIMEOUT)
     try:
         return conn.execute("SELECT DB_NAME()").fetchone()[0] == expected
     finally:
