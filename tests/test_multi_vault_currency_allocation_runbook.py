@@ -151,7 +151,6 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
     assert "'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001':" not in registry
 
 
-
 def test_operator_checklist_is_complete_but_remains_blocked() -> None:
     checklist = yaml.safe_load(CHECKLIST_PATH.read_text(encoding="utf-8"))
     runbook = load_runbook()
