@@ -1494,7 +1494,9 @@ def test_multiparty_full_lifecycle():
     assert svc.multiparty.get(s.settlement_id).state is MultiPartyState.FUNDED
     result = svc.multiparty.disburse(s.settlement_id)
     assert result.state is MultiPartyState.COMPLETED
-    assert all(a.status == "SETTLED" for a in result.allocations)
+    # truth-wave: legs post through the internal clearing pipeline but hold no
+    # external rail evidence, so the honest per-leg status is UNCONFIRMED.
+    assert all(a.status == "UNCONFIRMED" for a in result.allocations)
     assert svc.ledger.balance("SETTLE", ZAR).minor == 0  # fully disbursed
 
 
@@ -1536,7 +1538,7 @@ def test_multiparty_partial_failure_lands_failed():
     result = svc.multiparty.disburse(s.settlement_id)
     assert result.state is MultiPartyState.FAILED
     statuses = sorted(a.status for a in result.allocations)
-    assert statuses == ["FAILED", "SETTLED"]
+    assert statuses == ["FAILED", "UNCONFIRMED"]
 
 
 # ── Tier 6 router ──────────────────────────────────────────────────────────

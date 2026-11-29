@@ -69,6 +69,17 @@ def test_prepare_contexts_excludes_build_outputs_and_unrelated_files(tmp_path):
     (edge / "EdgeNode.Service.csproj").write_text("<Project />", encoding="utf-8")
     (edge / "Services/service.cs").write_text("source", encoding="utf-8")
     (edge / "bin/output.dll").write_bytes(b"compiled")
+    # EdgeNode.Service's project closure (see _copy_edge_context) must exist
+    for closure_project in (
+        "Common.Fabric",
+        "KoreNet.Common",
+        "Fabric.Data",
+        "RailSync.Contracts",
+        "KoreNet.Sentinel.Contracts",
+    ):
+        proj = repo / closure_project
+        proj.mkdir()
+        (proj / f"{closure_project}.csproj").write_text("<Project />", encoding="utf-8")
     (bank / "src").mkdir(parents=True)
     (bank / "node_modules").mkdir()
     for name in ("Dockerfile", "package.json", "package-lock.json", "tsconfig.json"):
