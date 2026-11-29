@@ -1496,7 +1496,7 @@ TX_5_25M = {
     
     # Originator (Sender) - LOCKED IN BRANDING
     'originator_name': 'ORIGINATOR NAME',
-    'originator_account': '0000000000',
+    'originator_account': 'SAMPLE-NOT-A-REAL-ACCOUNT',
     'originator_bank': 'CAPITEC BANK LIMITED',
     'originator_swift': 'CABLZAJJ',
     'originator_branch': '470010',
@@ -1504,7 +1504,7 @@ TX_5_25M = {
     
     # Beneficiary
     'beneficiary_name': 'BENEFICIARY NAME',
-    'beneficiary_account': '0000000000',
+    'beneficiary_account': 'SAMPLE-NOT-A-REAL-ACCOUNT',
     'beneficiary_bank': 'First National Bank',
     'beneficiary_swift': 'FIRNZAJJ',
     'beneficiary_branch': '250655',
@@ -1541,7 +1541,7 @@ TX_80K = {
     
     # Originator (Sender) - LOCKED IN BRANDING
     'originator_name': 'ORIGINATOR NAME',
-    'originator_account': '0000000000',
+    'originator_account': 'SAMPLE-NOT-A-REAL-ACCOUNT',
     'originator_bank': 'CAPITEC BANK LIMITED',
     'originator_swift': 'CABLZAJJ',
     'originator_branch': '470010',
@@ -1549,7 +1549,7 @@ TX_80K = {
     
     # Beneficiary
     'beneficiary_name': 'BENEFICIARY NAME',
-    'beneficiary_account': '0000000000',
+    'beneficiary_account': 'SAMPLE-NOT-A-REAL-ACCOUNT',
     'beneficiary_bank': 'First National Bank',
     'beneficiary_swift': 'FIRNZAJJ',
     'beneficiary_branch': '250655',

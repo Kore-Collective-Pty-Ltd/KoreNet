@@ -1,0 +1,55 @@
+name: Component image builds (BankAcceptance, ObserverNode, KoreDex)
+
+# Builds the three module images that no other workflow references. Images are
+# pushed only under the immutable commit-SHA tag — no mutable floating tag, so
+# what runs is always traceable to source.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'BankAcceptance.Module/**'
+      - 'ObserverNode.Module/**'
+      - 'KoreDex.Host/**'
+      - 'Common.Fabric/**'
+      - '.github/workflows/component-image-builds.yml'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - component: BankAcceptance.Module
+            repository: korenet/bankacceptance-module
+          - component: ObserverNode.Module
+            repository: korenet/observernode-module
+          - component: KoreDex.Host
+            repository: korenet/koredex-host
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure login (OIDC -- no long-lived secrets)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push ${{ matrix.component }} (sha-pinned only)
+        run: |
+          az acr build \
+            --registry "${{ vars.ACR_NAME }}" \
+            --image "${{ matrix.repository }}:${{ github.sha }}" \
+            --file "${{ matrix.component }}/Dockerfile" \
+            .
+
+      - name: Logout
+        if: always()
+        run: az logout || true
