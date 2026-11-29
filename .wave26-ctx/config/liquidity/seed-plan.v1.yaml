@@ -1,0 +1,110 @@
+version: "1.0.0"
+planId: LIQ-SEED-PLAN-V1
+title: KoreNet M1 liquidity self-seeding plan - declarative pool/position register
+notes: >-
+  Single source of truth for what M1-side liquidity the estate offers on
+  public venues. Each pool entry is a standing OFFER of estate tokens, never
+  a claim of backing. Every entry executes only through its venue's custody
+  gate (cosignatory multisig on Ethereum). status tracks execution truth:
+  PENDING = not broadcast, EXECUTED = on-chain + verified, DISABLED = defined
+  but not armed.
+
+custody:
+  ethereumMultisig: "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5"   # 2-of-3 cosignatory, 9.95B KUSDv2
+  ethereumDeployer: "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"   # gas payer, KORECHAIN-DEPLOYER-KEY
+  owners:
+    - "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E"   # monetary-layer-v2-admin-wallet
+    - "0xfded8728b1FD7518Be6E0945F14beF342C242721"   # cosignatory-bryan-maiden-wallet
+    - "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"   # cosignatory-guy-vandal-wallet
+  requiredSignatures: 2
+
+venues:
+  univ3_ethereum:
+    chain: ethereum-mainnet
+    chainId: 1
+    factory: "0x1F98431c8aD98523631AE4a59f267346ea31F984"
+    positionManager: "0xC36442b4a4522E871399CD717aBDD847Ab11FE88"
+    mechanics: >-
+      initPrice below [offerLo, offerHi] => position holds 100% token0
+      (sell offer of token0 for token1). initPrice inside band => two-sided
+      (requires custody of BOTH tokens - estate has none today).
+
+pools:
+  - id: kusdv2-usdt-v3-500
+    venue: univ3_ethereum
+    status: EXECUTED
+    enabled: true
+    token0: { symbol: KUSDv2, address: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1", decimals: 6 }
+    token1: { symbol: USDT,   address: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6 }
+    fee: 500
+    initPrice: 0.995
+    offerBand: [1.00, 1.05]
+    amount0: 50000000           # KUSDv2 units (display, 6 dec)
+    amount1: 0                  # single-sided token0
+    source: ethereumMultisig
+    runbook: RB-DEX-LIQUIDITY-USDT-V3-001
+    result:
+      pool: "0x4219457EF303F8d8ed3072E5BDDd7263FF5379B9"
+      positionNft: 1387303
+      tickLower: 0
+      tickUpper: 480
+      evidence: evidence/ethereum-estate/univ3-usdt-m1-offer-sealed-20261020.json
+      evidenceSha256: 138db6dbfcb873506ba977a52d23019c23c660184c61656713957201227d16a0
+
+  # ── USDT bid side: ENABLED only after real USDT lands at the multisig ──
+  # Path: fiat -> exchange/Tether mint -> withdraw USDT to 0xaf3e5083...cec5
+  # -> this entry seeds USDT-only bid liquidity BELOW spot, so the pool
+  # shows two-sided depth (USDT bids ~0.95-0.99 under the KUSDv2 ask).
+  - id: kusdv2-usdt-bid-v3-500
+    venue: univ3_ethereum
+    status: DISABLED
+    enabled: false
+    token0: { symbol: KUSDv2, address: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1", decimals: 6 }
+    token1: { symbol: USDT,   address: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6 }
+    fee: 500
+    pool: "0x4219457EF303F8d8ed3072E5BDDd7263FF5379B9"   # existing pool - no init
+    initPrice: 0.995              # ignored (pool exists); band checked vs live tick
+    offerBand: [0.95, 0.99]       # USDT bid BELOW spot (~ticks -520..-100)
+    amount0: 0                    # no KUSDv2 leg - this is the dollar bid
+    amount1: 0                    # REQUIRED: real USDT amount once purchased
+    source: ethereumMultisig
+    note: >-
+      Arm only after the multisig USDT balance is non-zero and verified as
+      real counterparty/exchange-purchased tokens. This is the leg that
+      makes the pool a two-sided market and the KUSDv2 price
+      dollar-supported.
+
+  # ── template entries: DISABLED until owner sets amount + band + confirms ──
+  - id: kusdv2-usdc-v3-500
+    venue: univ3_ethereum
+    status: DISABLED
+    enabled: false
+    token0: { symbol: KUSDv2, address: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1", decimals: 6 }
+    token1: { symbol: USDC,   address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", decimals: 6 }
+    fee: 500
+    initPrice: 0.995
+    offerBand: [1.00, 1.05]
+    amount0: 0                  # REQUIRED: owner sets KUSDv2 amount
+    amount1: 0
+    source: ethereumMultisig
+    note: "second dollar venue; enable only with owner-confirmed amount0"
+
+  - id: kusdv2-weth-v3-3000
+    venue: univ3_ethereum
+    status: DISABLED
+    enabled: false
+    token0: { symbol: KUSDv2, address: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1", decimals: 6 }
+    token1: { symbol: WETH,   address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", decimals: 18 }
+    fee: 3000
+    initPrice: 0.0003992        # ~$2505 ETH at $1.00 KUSDv2 — reset at arm time
+    offerBand: [0.0003980, 0.0004025]
+    amount0: 0                  # REQUIRED
+    amount1: 0
+    source: ethereumMultisig
+    note: "ETH-priced offer; band is WETH-per-KUSDv2, must be re-set against live ETH price before enabling"
+
+gates:
+  - "Every enabled PENDING pool requires: PNR preflight, executionIntent, owner-confirmed amount/band, 2-of-3 multisig signatures."
+  - "amount0 drawn ONLY from custody.ethereumMultisig unless a runbook says otherwise."
+  - "No pool entry may claim token1 backing; token1 arrives only via real counterparty fills."
+  - "V3 positions always mint with recipient=ethereumMultisig - proceeds stay under 2-of-3."

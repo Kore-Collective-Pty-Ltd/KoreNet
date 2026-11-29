@@ -94,9 +94,27 @@ def confirmation_evidence_class(source: object, ack_status: Optional[str]) -> Op
     return None
 
 
-def statement_evidence_class(source: object) -> Optional[str]:
-    """Evidence class for an InwardStatement (booked lines on an account)."""
-    return CLASS_DESTINATION_POSTING if _norm(source) in _STATEMENT_SOURCES else None
+def statement_evidence_class(source: object, entries: object = None) -> Optional[str]:
+    """Evidence class for an InwardStatement (booked lines on an account).
+
+    A bank-api wrapper carrying an instruction echo is not posting evidence at
+    all, even though it is stored in the statement-evidence table for lack of a
+    separate instruction-evidence table. Fail closed by omitting the canonical
+    posting label whenever any entry is explicitly typed as an echo.
+    """
+    if _norm(source) not in _STATEMENT_SOURCES:
+        return None
+    try:
+        entry_items = list(entries or ())
+    except TypeError:
+        entry_items = []
+    if any(
+        str(getattr(entry, "transaction_type", "") or "").strip().upper()
+        == "INSTRUCTION_ECHO"
+        for entry in entry_items
+    ):
+        return None
+    return CLASS_DESTINATION_POSTING
 
 
 def system_ack_evidence_class(source: object) -> Optional[str]:
