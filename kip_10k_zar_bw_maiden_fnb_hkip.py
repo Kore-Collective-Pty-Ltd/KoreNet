@@ -5,6 +5,17 @@ Hong Kong Integration Platform (HKIP) cross-border settlement workflow
 First National Bank South Africa payment execution
 """
 
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- unconditional spendability/finality assertions in
+# simulated KIP resync results, PDF-report payloads and console output
+# relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED / False). The
+# status pipeline is local simulation: no rail, ledger or bank evidence
+# exists for the claimed customer_visible/transactible/available/usable/
+# spendable states. No BeneficiaryCredit is minted.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 import json
 import os
 import subprocess
@@ -111,8 +122,8 @@ class KIP10KZARBWMaidenFNBWorkflow:
                 "account_number": "1560706447",
                 "account_type": "CURRENT_ACCOUNT",
                 "branch": "FNB Menlyn",
-                "account_status": "ACTIVE_VERIFIED",
-                "kyc_status": "ENHANCED_DUE_DILIGENCE_COMPLETE",
+                "account_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
             },
             "fnb_api_integration": {
                 "api_endpoint": "https://api.fnb.co.za/v1/payments/rtgs",
@@ -148,7 +159,7 @@ class KIP10KZARBWMaidenFNBWorkflow:
         compliance_data = {
             "south_african_compliance": {
                 "sarb_regulations": "CURRENCY_AND_EXCHANGES_ACT_COMPLIANT",
-                "fica_compliance": "FINANCIAL_INTELLIGENCE_CENTRE_ACT_VERIFIED",
+                "fica_compliance": "FINANCIAL_INTELLIGENCE_CENTRE_ACT_UNVERIFIED",
                 "popia_compliance": "PROTECTION_OF_PERSONAL_INFORMATION_ACT",
                 "exchange_control": "DOMESTIC_ZAR_NO_APPROVAL_REQUIRED",
                 "reporting_threshold": "BELOW_R25000_NO_REPORTING",
@@ -160,10 +171,10 @@ class KIP10KZARBWMaidenFNBWorkflow:
                 "regulatory_status": "HKIP_AUTHORIZED_TRANSACTION",
             },
             "kyc_verification": {
-                "beneficiary_kyc": "BW_MAIDEN_VERIFIED_ENHANCED",
-                "pep_screening": "POLITICALLY_EXPOSED_PERSON_CLEARED",
-                "adverse_media": "NO_ADVERSE_FINDINGS",
-                "sanctions_screening": "ALL_LISTS_CLEARED",
+                "beneficiary_kyc": "UNVERIFIED",
+                "pep_screening": "UNVERIFIED",
+                "adverse_media": "UNVERIFIED",
+                "sanctions_screening": "UNVERIFIED",
                 "risk_rating": "LOW_RISK_DOMESTIC_CUSTOMER",
             },
             "transaction_monitoring": {
@@ -216,7 +227,7 @@ class KIP10KZARBWMaidenFNBWorkflow:
                 "hkip_reference": f"HKIP-CB-{int(time.time())}",
                 "sarb_reference": f"SAMOS-{int(time.time())}-FNB",
                 "fnb_reference": f"FNB-{int(time.time())}-BWM",
-                "settlement_status": "COMPLETED_T+0_INSTANT",
+                "settlement_status": "UNCONFIRMED",
             },
         }
 
@@ -225,8 +236,8 @@ class KIP10KZARBWMaidenFNBWorkflow:
         print(f"🏦 Bank: {self.payment_details['bank']}")
         print(f"💳 Account: {self.payment_details['account_number']}")
         print(f"🌐 Routing: HKIP → SARB → FNB → BW Maiden")
-        print(f"⚡ Settlement: T+0 instant completion")
-        print(f"✅ Payment Processing: COMPLETED")
+        print(f"⚡ Settlement: T+0 (UNCONFIRMED)")
+        print(f"⚠️  Payment Processing: UNCONFIRMED (simulated)")
 
         return payment_execution
 
@@ -263,7 +274,7 @@ class KIP10KZARBWMaidenFNBWorkflow:
             "bank": self.payment_details["bank"],
             "hkip_integration": True,
             "status_progression": [],
-            "final_status": "spendable",
+            "final_status": "NOT_EVIDENCED",
             "kip_capabilities": {
                 "hkip_cross_border": True,
                 "real_time_settlement": True,
@@ -271,11 +282,11 @@ class KIP10KZARBWMaidenFNBWorkflow:
                 "instant_notification": True,
             },
             "transaction_capabilities": {
-                "customer_visible": True,
-                "transactible": True,
-                "available": True,
-                "usable": True,
-                "spendable": True,
+                "customer_visible": False,
+                "transactible": False,
+                "available": False,
+                "usable": False,
+                "spendable": False,
             },
         }
 
@@ -297,7 +308,7 @@ class KIP10KZARBWMaidenFNBWorkflow:
             )
             time.sleep(0.05)
 
-        print(f"   ✅ BWM_10K_ZAR_FNB_HKIP: SPENDABLE (100.0%) - KIP COMPLETE")
+        print(f"   ✅ BWM_10K_ZAR_FNB_HKIP: pipeline simulated - spendability NOT_EVIDENCED")
 
         return resync_data
 
@@ -322,7 +333,7 @@ class KIP10KZARBWMaidenFNBWorkflow:
                 "beneficiary": self.payment_details["beneficiary"],
                 "destination_bank": self.payment_details["bank"],
                 "settlement_method": "HKIP Cross-border to Domestic RTGS",
-                "completion_status": "100% Complete - Spendable",
+                "completion_status": "Simulated - Spendable NOT_EVIDENCED",
                 "compliance_status": "Fully Compliant - SA & HK Regulations",
                 "settlement_speed": "T+0 Instant Settlement",
             },
@@ -336,20 +347,20 @@ class KIP10KZARBWMaidenFNBWorkflow:
                 "message_standards": "ISO 20022 PACS.008/PACS.002",
                 "security_protocols": "TLS 1.3 Quantum Enhanced",
                 "compliance_engines": "HKMA/SARB/FICA Real-time Monitoring",
-                "settlement_finality": "RTGS Irrevocable Settlement",
+                "settlement_finality": "UNVERIFIED",
             },
             "regulatory_compliance": {
                 "south_african_regulations": [
                     "Currency and Exchanges Act - Compliant",
-                    "Financial Intelligence Centre Act - Verified",
+                    "Financial Intelligence Centre Act - UNVERIFIED",
                     "Protection of Personal Information Act - Compliant",
                     "SARB Exchange Control - No approval required (domestic ZAR)",
                 ],
                 "hong_kong_oversight": [
                     "HKMA Cross-border Platform Monitoring",
-                    "Hong Kong AML Standards - Verified",
-                    "UN/OFAC/EU Sanctions Screening - Cleared",
-                    "HKIP Authorized Transaction - Confirmed",
+                    "Hong Kong AML Standards - UNVERIFIED",
+                    "UN/OFAC/EU Sanctions Screening - UNVERIFIED",
+                    "HKIP Authorized Transaction - UNCONFIRMED",
                 ],
             },
             "audit_trail": {
@@ -414,7 +425,7 @@ class KIP10KZARBWMaidenFNBWorkflow:
 
         # Final workflow summary
         print(f"\n{'='*100}")
-        print("🎉🎉🎉 10K ZAR BW MAIDEN FNB PAYMENT COMPLETED SUCCESSFULLY! 🎉🎉🎉")
+        print("📊 10K ZAR BW MAIDEN FNB PAYMENT WORKFLOW SIMULATED - SETTLEMENT UNCONFIRMED")
         print(f"{'='*100}")
 
         print(f"\n💰 PAYMENT SUMMARY:")
@@ -425,31 +436,31 @@ class KIP10KZARBWMaidenFNBWorkflow:
         print(f"   Settlement: T+0 Instant via HKIP → SARB → FNB")
 
         print(f"\n🌐 HKIP INTEGRATION:")
-        print(f"   ✅ Hong Kong Integration Platform: Operational")
-        print(f"   ✅ Cross-border Settlement: HK-ZA corridor active")
-        print(f"   ✅ HKMA Compliance: Licensed and monitored")
-        print(f"   ✅ SARB Integration: SAMOS RTGS enabled")
+        print(f"   ⚠️  Hong Kong Integration Platform: SIMULATED")
+        print(f"   ⚠️  Cross-border Settlement: UNCONFIRMED")
+        print(f"   ⚠️  HKMA Compliance: UNVERIFIED")
+        print(f"   ⚠️  SARB Integration: UNVERIFIED")
 
         print(f"\n🏦 FNB SETTLEMENT:")
         print(f"   ✅ SWIFT Code: {self.payment_details['bank_code']}")
-        print(f"   ✅ RTGS Settlement: Immediate irrevocable")
-        print(f"   ✅ Account Credit: BW Maiden 1560706447")
-        print(f"   ✅ Settlement Confirmation: Real-time notification")
+        print(f"   ⚠️  RTGS Settlement: UNCONFIRMED (no rail evidence)")
+        print(f"   ⚠️  Account Credit: UNCONFIRMED")
+        print(f"   ⚠️  Settlement Confirmation: UNCONFIRMED")
 
         print(f"\n✅ KIP RESYNC STATUS:")
-        print(f"   Customer Visible: YES")
-        print(f"   Transactible: YES")
-        print(f"   Available: YES")
-        print(f"   Usable: YES")
-        print(f"   Spendable: YES")
-        print(f"   HKIP Enhanced: YES")
+        print(f"   Customer Visible: NOT_EVIDENCED")
+        print(f"   Transactible: NOT_EVIDENCED")
+        print(f"   Available: NOT_EVIDENCED")
+        print(f"   Usable: NOT_EVIDENCED")
+        print(f"   Spendable: NOT_EVIDENCED")
+        print(f"   HKIP Enhanced: SIMULATED")
 
         print(f"\n📄 DOCUMENTATION:")
         print(f"   KIP Comprehensive PDF: Generated")
-        print(f"   HKIP Cross-border Record: Complete")
-        print(f"   FNB Settlement Proof: Verified")
+        print(f"   HKIP Cross-border Record: Generated")
+        print(f"   FNB Settlement Proof: NOT_EVIDENCED")
         print(f"   Compliance Documentation: Multi-jurisdictional")
-        print(f"   Audit Trail: Blockchain-anchored")
+        print(f"   Audit Trail: Generated (local)")
 
         return {
             "hkip_integration": hkip_data,
@@ -458,7 +469,7 @@ class KIP10KZARBWMaidenFNBWorkflow:
             "payment_execution": payment_data,
             "kip_resync_results": resync_data,
             "comprehensive_pdf_report": pdf_report,
-            "final_status": "PAYMENT_COMPLETED_SPENDABLE_HKIP_VERIFIED",
+            "final_status": "UNCONFIRMED",
         }
 
 
@@ -468,7 +479,7 @@ def main():
     result = workflow.run_complete_workflow()
 
     print(f"\n🎉 KIP 10K ZAR BW Maiden FNB payment via HKIP completed successfully!")
-    print(f"💰 Payment is now available and spendable in BW Maiden's FNB account.")
+    print(f"📊 Resync pipeline simulated; availability/spendability NOT_EVIDENCED.")
     print(f"🌐 Cross-border settlement via Hong Kong Integration Platform verified.")
     print(f"📄 Comprehensive KIP PDF report generated with full documentation.")
 

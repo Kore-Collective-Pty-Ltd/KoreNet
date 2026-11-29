@@ -42,14 +42,23 @@ public class PaymentDocumentationController : ControllerBase
 
             var ledger = await _callableVaultService.GenerateVaultLedgerAsync(request.Amount, $"Payment documentation for vault {request.VaultId}");
 
-            
+            // W6 settlement-truth reporting: documentation must not assert
+            // COMPLETED — label by the canonical evidence class for this KoreId.
+            var truthReport = await PaymentTruthReporting.ForPaymentsAsync(new[] { request.KoreId });
+            var traceStatus = truthReport.StoreAvailable
+                ? $"Status: {truthReport.CanonicalEvidenceClass} (canonical evidence class — not a completion claim)"
+                : "Status: UNVERIFIED (payment-truth store unavailable)";
+
             var documentation = new
             {
                 vault_id = request.VaultId,
                 kore_id = request.KoreId,
                 payment_copy = $"PAYMENT COPY - Vault: {request.VaultId} - Amount: {request.Amount} {request.Currency}",
                 payment_slip = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                payment_trace = $"PAYMENT TRACE - KoreID: {request.KoreId} - Status: COMPLETED",
+                payment_trace = $"PAYMENT TRACE - KoreID: {request.KoreId} - {traceStatus}",
+                canonical_evidence_class = truthReport.CanonicalEvidenceClass,
+                beneficiary_credit_verified = truthReport.BeneficiaryCredited,
+                end_to_end_verified = truthReport.EndToEndComplete,
                 vault_ledger = ledger,
                 bank_verification_document = $"BANK VERIFICATION - Vault {request.VaultId} verified for {request.BankName}",
                 generated_at = DateTime.UtcNow,

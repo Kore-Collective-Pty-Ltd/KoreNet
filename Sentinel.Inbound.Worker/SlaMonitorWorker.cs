@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Models;
 using Sentinel.Inbound.Module.Services;
 
@@ -53,7 +53,7 @@ public class SlaMonitorWorker : BackgroundService
     private async Task CheckSlaBreachesAsync(CancellationToken stoppingToken)
     {
         using var scope = _serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<SentinelInboundDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var violationDetector = scope.ServiceProvider.GetRequiredService<IViolationDetector>();
         var escalationRouter = scope.ServiceProvider.GetRequiredService<IBankEscalationRouter>();
         var evidencePackGenerator = scope.ServiceProvider.GetRequiredService<IEvidencePackGenerator>();
@@ -61,7 +61,7 @@ public class SlaMonitorWorker : BackgroundService
 
         var now = DateTime.UtcNow;
 
-        var armedIncidents = await dbContext.Incidents
+        var armedIncidents = await dbContext.SentinelInboundIncidents
             .Where(i => i.IsArmed &&
                        !i.IsViolation &&
                        i.SlaDueAtUtc.HasValue &&
@@ -110,7 +110,7 @@ public class SlaMonitorWorker : BackgroundService
             }
         }
 
-        var l1EscalatedIncidents = await dbContext.Incidents
+        var l1EscalatedIncidents = await dbContext.SentinelInboundIncidents
             .Where(i => i.IsViolation &&
                        i.EscalationLevel == 1 &&
                        !i.RegulatorPackReady &&

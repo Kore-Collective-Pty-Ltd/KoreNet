@@ -81,13 +81,11 @@ deploy_secrets() {
     SARB_API_KEY=$(az keyvault secret show --vault-name koreconfigsa --name SARB-API-KEY --query value -o tsv 2>/dev/null || echo "")
     SARB_COMPLIANCE_KEY=$(az keyvault secret show --vault-name koreconfigsa --name SARB-COMPLIANCE-KEY --query value -o tsv 2>/dev/null || echo "")
     
+    # W26 credential scrub: secrets must come from Azure Key Vault —
+    # never literal defaults. Fail closed when unavailable.
     if [ -z "$SARB_JWT_SECRET" ] || [ -z "$SARB_API_KEY" ] || [ -z "$SARB_COMPLIANCE_KEY" ]; then
-        log_warn "SARB secrets not found in Azure Key Vault. Using default values."
-        log_warn "Please update secrets in production environment."
-        
-        SARB_JWT_SECRET="SARB-JWT-Secret-Key-2024-Production-Grade"
-        SARB_API_KEY="sarb-api-key-placeholder"
-        SARB_COMPLIANCE_KEY="sarb-compliance-key-placeholder"
+        log_error "SARB secrets not found in Azure Key Vault (koreconfigsa). Refusing to deploy placeholder credentials (W26)."
+        exit 1
     fi
     
     kubectl create secret generic sarb-integration-secrets \

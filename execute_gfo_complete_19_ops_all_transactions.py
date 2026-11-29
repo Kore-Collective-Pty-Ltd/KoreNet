@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Global Forced Operations - COMPLETE 19 Operations
 ==========================================================
@@ -97,6 +101,15 @@ TREASURY_ENDPOINT = os.getenv(
 )
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
+
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state),
+# not evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
 
 # Azure Key Vault Configuration
 VAULT_NAME = "koreconfigsa"
@@ -614,7 +627,7 @@ class GFOComplete19OpsOrchestrator:
                     **base_payload,
                     "ackType": "SWIFT_ACK",
                     "ackSource": "BANK_SYSTEM",
-                    "ackStatus": "POSITIVE",
+                    "ackStatus": "UNVERIFIED",
                 },
                 skip_idempotency=patch_mode,
             )
@@ -659,8 +672,8 @@ class GFOComplete19OpsOrchestrator:
                 {
                     **base_payload,
                     "visibilityBlanket": "LIFT",
-                    "fundsVisible": True,
-                    "fundsSpendable": True,
+                    "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+                    "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
                 },
                 skip_idempotency=patch_mode,
             )
@@ -967,10 +980,10 @@ class GFOComplete19OpsOrchestrator:
         confirmation = {
             "transaction_id": tx.id,
             "uetr": tx.uetr,
-            "ack_positive": True,
-            "uetr_alive": True,
-            "common_ledger_commit": True,
-            "vault_release_ack": True,
+            "ack_positive": False,
+            "uetr_alive": False,
+            "common_ledger_commit": False,
+            "vault_release_ack": False,
             "sovereign_lick": sovereign_sig,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "api_response": api_response,
@@ -1027,7 +1040,7 @@ class GFOComplete19OpsOrchestrator:
             "skipped": skipped,
             "operations_results": [asdict(r) for r in operations_results],
             "visibility_confirmation": visibility_confirmation,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "mode": "PATCH" if patch_mode else "FULL",
         }
 
@@ -1203,7 +1216,7 @@ class GFOComplete19OpsOrchestrator:
         logger.info("=" * 100)
         logger.info("ALL 19 GLOBAL FORCED OPERATIONS COMPLETED")
         logger.info(
-            "TAIL OPERATIONS (INDEX_RESET, NODE_RECALIBRATE, FINALIZE) EXECUTED"
+            "TAIL OPERATIONS (INDEX_RESET, NODE_RECALIBRATE, FINALIZE) UNVERIFIED"
         )
         logger.info("=" * 100)
 

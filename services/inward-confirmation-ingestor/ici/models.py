@@ -18,6 +18,11 @@ from .provenance import (
     require_genuine_statement_source,
     statement_channel,
 )
+from .truth_labels import (
+    confirmation_evidence_class,
+    statement_evidence_class,
+    system_ack_evidence_class,
+)
 
 
 def _utcnow() -> str:
@@ -114,6 +119,12 @@ class InwardConfirmation:
             out["bankName"] = self.bank_name
         if self.ack_status:
             out["ackStatus"] = self.ack_status
+        # Canonical payment_truth EvidenceClass label — what class of evidence
+        # this capture IS. Never beneficiary_credit/end_to_end: this service
+        # holds no registered instruction to match against.
+        evidence_class = confirmation_evidence_class(self.source, self.ack_status)
+        if evidence_class:
+            out["evidenceClass"] = evidence_class
         if self.amount:
             out["amount"] = self.amount
         if self.currency:
@@ -237,6 +248,9 @@ class InwardStatement:
             "entryCount": len(self.entries),
             "entries": [e.to_dict() for e in self.entries],
         }
+        evidence_class = statement_evidence_class(self.source, self.entries)
+        if evidence_class:
+            out["evidenceClass"] = evidence_class
         for key, val in (
             ("statementNumber", self.statement_number),
             ("sequenceNumber", self.sequence_number),
@@ -283,6 +297,9 @@ class SystemAck:
             "delivered": self.delivered,
             "capturedAt": self.captured_at,
         }
+        evidence_class = system_ack_evidence_class(self.source)
+        if evidence_class:
+            out["evidenceClass"] = evidence_class
         for key, val in (
             ("mir", self.mir),
             ("mur", self.mur),

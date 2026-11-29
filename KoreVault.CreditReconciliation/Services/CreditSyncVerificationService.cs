@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using KoreVault.CreditReconciliation.Infrastructure;
+using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -50,7 +50,7 @@ namespace KoreVault.CreditReconciliation.Services
     public class CreditSyncVerificationService : ICreditSyncVerificationService
     {
         private readonly ILogger<CreditSyncVerificationService> _logger;
-        private readonly CreditReconciliationDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly AuditTrailService _auditTrail;
         private bool _tableLocked = false;
         private bool _safeMode = false;
@@ -58,7 +58,7 @@ namespace KoreVault.CreditReconciliation.Services
 
         public CreditSyncVerificationService(
             ILogger<CreditSyncVerificationService> logger,
-            CreditReconciliationDbContext dbContext,
+            FabricDbContext dbContext,
             AuditTrailService auditTrail)
         {
             _logger = logger;
@@ -73,7 +73,7 @@ namespace KoreVault.CreditReconciliation.Services
 
             try
             {
-                var transaction = await _dbContext.BlockchainTransactions
+                var transaction = await _dbContext.CreditReconBlockchainTransactions
                     .FirstOrDefaultAsync(t => t.TxHash == transactionId);
 
                 if (transaction == null)
@@ -102,7 +102,7 @@ namespace KoreVault.CreditReconciliation.Services
                 {
                     _logger.LogInformation("Performing deep check for {TransactionId}", transactionId);
 
-                    var auditRecords = await _dbContext.CreditAudits
+                    var auditRecords = await _dbContext.CreditReconAudits
                         .Where(a => a.TransactionId == transaction.Id)
                         .OrderByDescending(a => a.Timestamp)
                         .ToListAsync();
@@ -112,7 +112,7 @@ namespace KoreVault.CreditReconciliation.Services
 
                     if (!string.IsNullOrEmpty(transaction.VaultId))
                     {
-                        var vaultBalance = await _dbContext.VaultBalances
+                        var vaultBalance = await _dbContext.CreditReconVaultBalances
                             .FirstOrDefaultAsync(v => v.VaultId == transaction.VaultId);
 
                         if (vaultBalance != null)
@@ -181,13 +181,13 @@ namespace KoreVault.CreditReconciliation.Services
 
             try
             {
-                var pendingCount = await _dbContext.BlockchainTransactions
+                var pendingCount = await _dbContext.CreditReconBlockchainTransactions
                     .CountAsync(t => !t.IsCredited && t.Confirmations >= 12 && t.Status == "confirmed");
 
-                var failedCount = await _dbContext.CreditAudits
+                var failedCount = await _dbContext.CreditReconAudits
                     .CountAsync(a => a.Status == "failed" && a.Timestamp > DateTime.UtcNow.AddHours(-24));
 
-                var lastSync = await _dbContext.CreditAudits
+                var lastSync = await _dbContext.CreditReconAudits
                     .OrderByDescending(a => a.Timestamp)
                     .Select(a => a.Timestamp)
                     .FirstOrDefaultAsync();

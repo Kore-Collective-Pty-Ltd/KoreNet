@@ -3,7 +3,7 @@
 # Run: docker run --env-file .env.production -p 9100:9100 korenet/ledger-watcher:v1.0.0
 
 # Use official Node.js LTS Alpine image for security and size
-FROM node:18-alpine3.18
+FROM node:22-alpine3.18
 
 # Metadata
 LABEL maintainer="KoreNet SRE Team <bryan@korenet.cloud>"

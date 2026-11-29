@@ -71,6 +71,13 @@ public sealed class PnrGoLiveStatus
     public bool KillSwitchArmed { get; init; }
     public DateTime? KillSwitchArmedAtUtc { get; init; }
     public IReadOnlyList<string> AuthoritativeTopics { get; init; } = Array.Empty<string>();
+    public bool CrmAnchored { get; init; }
+    public string? CrmAnchoredStatus { get; init; }
+    public DateTime? CrmAnchoredAtUtc { get; init; }
+    public bool OracleProofAttached { get; init; }
+    public string? OracleProofDetail { get; init; }
+    public bool ShadowAttestationValid { get; init; }
+    public IReadOnlyList<string> ShadowAttestationFailures { get; init; } = Array.Empty<string>();
 }
 
 public sealed class PnrShadowAttestationResult

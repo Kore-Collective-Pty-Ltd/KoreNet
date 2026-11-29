@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
-using Sentinel.Core.Data;
+using Fabric.Data.Data;
 using Sentinel.Core.Models;
 
 namespace Sentinel.Core.Services;
@@ -22,11 +22,11 @@ public interface IFamilyDirectorMonitoringService
 public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
 {
     private readonly ILogger<FamilyDirectorMonitoringService> _logger;
-    private readonly SentinelDbContext _context;
+    private readonly FabricDbContext _context;
 
     public FamilyDirectorMonitoringService(
         ILogger<FamilyDirectorMonitoringService> logger,
-        SentinelDbContext context)
+        FabricDbContext context)
     {
         _logger = logger;
         _context = context;
@@ -36,7 +36,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            return await _context.FamilyDirectorEntities.ToListAsync();
+            return await _context.SentinelCoreFamilyDirectorEntities.ToListAsync();
         }
         catch (Exception ex)
         {
@@ -49,7 +49,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            return await _context.FamilyDirectorEntities
+            return await _context.SentinelCoreFamilyDirectorEntities
                 .Where(e => e.IsSuspicious)
                 .OrderByDescending(e => e.LastActivity)
                 .ToListAsync();
@@ -68,7 +68,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
             entity.Id = Guid.Empty;
             entity.LastActivity = DateTime.UtcNow;
             
-            _context.FamilyDirectorEntities.Add(entity);
+            _context.SentinelCoreFamilyDirectorEntities.Add(entity);
             await _context.SaveChangesAsync();
             
             _logger.LogInformation("Added new family/director entity: {Name} ({Relationship})", 
@@ -87,7 +87,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            var existing = await _context.FamilyDirectorEntities.FindAsync(entity.Id);
+            var existing = await _context.SentinelCoreFamilyDirectorEntities.FindAsync(entity.Id);
             if (existing == null)
                 throw new InvalidOperationException("Entity not found"); // Production: operation guard
 
@@ -113,11 +113,11 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            var entity = await _context.FamilyDirectorEntities.FindAsync(entityId);
+            var entity = await _context.SentinelCoreFamilyDirectorEntities.FindAsync(entityId);
             if (entity == null)
                 return false;
 
-            _context.FamilyDirectorEntities.Remove(entity);
+            _context.SentinelCoreFamilyDirectorEntities.Remove(entity);
             await _context.SaveChangesAsync();
             
             _logger.LogInformation("Deleted family/director entity: {EntityId}", entityId);
@@ -134,7 +134,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            return await _context.SuspiciousActivities
+            return await _context.SentinelCoreSuspiciousActivities
                 .Where(a => a.EntityId == entityId)
                 .OrderByDescending(a => a.DetectedAt)
                 .ToListAsync();
@@ -150,7 +150,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            var entity = await _context.FamilyDirectorEntities.FindAsync(entityId);
+            var entity = await _context.SentinelCoreFamilyDirectorEntities.FindAsync(entityId);
             if (entity == null)
                 return false;
 
@@ -168,7 +168,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
                 Status = "ACTIVE"
             };
 
-            _context.SuspiciousActivities.Add(activity);
+            _context.SentinelCoreSuspiciousActivities.Add(activity);
             await _context.SaveChangesAsync();
 
             _logger.LogWarning("Marked entity {EntityId} as suspicious: {Reason}", entityId, reason);
@@ -185,14 +185,14 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            var entity = await _context.FamilyDirectorEntities.FindAsync(entityId);
+            var entity = await _context.SentinelCoreFamilyDirectorEntities.FindAsync(entityId);
             if (entity == null)
                 return false;
 
             entity.IsSuspicious = false;
             entity.LastActivity = DateTime.UtcNow;
 
-            var activities = await _context.SuspiciousActivities
+            var activities = await _context.SentinelCoreSuspiciousActivities
                 .Where(a => a.EntityId == entityId && a.Status == "ACTIVE")
                 .ToListAsync();
 
@@ -230,7 +230,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
     {
         try
         {
-            var entity = await _context.FamilyDirectorEntities.FindAsync(entityId);
+            var entity = await _context.SentinelCoreFamilyDirectorEntities.FindAsync(entityId);
             if (entity == null)
                 return false;
 
@@ -244,7 +244,7 @@ public class FamilyDirectorMonitoringService : IFamilyDirectorMonitoringService
                 Status = "COMPLETED"
             };
 
-            _context.RemediationExecutions.Add(remediation);
+            _context.SentinelCoreRemediationExecutions.Add(remediation);
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Executed remediation action {ActionType} for entity {EntityId}", 
@@ -267,12 +267,3 @@ public class RemediationAction
     public string Severity { get; set; } = string.Empty;
 }
 
-public class RemediationExecution
-{
-    public Guid Id { get; set; }
-    public Guid EntityId { get; set; }
-    public string ActionType { get; set; } = string.Empty;
-    public DateTime ExecutedAt { get; set; } = DateTime.UtcNow;
-    public string ExecutedBy { get; set; } = string.Empty;
-    public string Status { get; set; } = string.Empty;
-}

@@ -1,0 +1,164 @@
+# Runbook — ABSA Omega777 nostro 4078012345 -> Capitec Kore Collective 1053597150
+# Owner instruction 2026-10-05. Distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001,
+# which is bound to the Kore Collective FNB account 63193789155.
+# 2026-10-09 owner directive: this leg reverts to the Investec nostro source
+# (leg 1 RB-INVESTEC-SBSA-BW-MAIDEN stays on Standard Bank treasury 421058796).
+# 2026-10-10 owner directive: destination rebound from the own-entity sovereign
+# treasury account (SOV-CABLZAJJ-1560706447) to the onboarded Kore Collective
+# Capitec Business account 1053597150 (BEN-KORE-COLLECTIVE-20251222-001,
+# bank-issued welcome letter 2025-11-17).
+# 2026-10-10 owner directive: source moved to ABSA Omega777 nostro 4078012345
+# (OMEGA777-NOSTRO-ABSAZAJJ-ZAR / PAIR-OMG777-ABSAZA-12345); settlement is a
+# KoreNet cheque instrument issued on our own rails under Universal
+# Settlement — the beneficiary deposits the instrument at their bank; no
+# bank wire, no SAMOS placement.
+
+runbookId: RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001
+version: "1.0.0"
+status: ACTIVE
+title: ABSA Omega777 Nostro 4078012345 to Capitec Kore Collective ZAR 7,777,777.77 via KoreNet cheque
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  sourceVaultId: OMEGA777-NOSTRO-ABSAZAJJ-ZAR
+  sourcePairingId: PAIR-OMG777-ABSAZA-12345
+  sourceTreasuryAccountId: SOV-ABSAZAJJ-4078012345
+  sourceNostroAccount: "4078012345"
+  sourceBankBic: ABSAZAJJ
+  beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+  beneficiaryName: Kore Collective Pty Ltd
+  beneficiaryKoreId: KORE-ENT-058F062B-0E5A
+  beneficiaryBic: CABLZAJJ
+  beneficiaryBank: Capitec Bank Limited
+  beneficiaryBranchCode: "470010"
+  beneficiaryAccountSuffix: "7150"
+  amount: "7777777.77"
+  currency: ZAR
+  reference: KORE COLLECTIVE ENTERPRISE DISBURSEMENT
+  purposeCode: INTC
+
+parties:
+  destination:
+    beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
+    accountName: "Kore Collective Pty Ltd"
+    accountNumber: "1053597150"
+    accountType: "Corporate Business"
+    bank: Capitec Bank Limited
+    bic: CABLZAJJ
+    branchCode: "470010"
+    configRef: config/accounts/beneficiaries/capitec-1053597150-kore-collective.yaml
+
+# Configured limits only; not evidence that cleared funds exist.
+limits:
+  configuredMaxSingleTransaction: "50000000"
+  configuredDailyLimit: "100000000"
+  amountWithinConfiguredSingleLimit: true
+
+rail:
+  selected: KORENET_CHEQUE
+  # KoreNet cheque instrument issued on our own rails under Universal
+  # Settlement; the beneficiary deposits it at their bank. No bank wire,
+  # no SAMOS placement, no manual bank action required to transmit.
+  excluded:
+    - SAMOS_RTGS
+    - PAYSHAP
+    - SWIFT
+
+settlementStack:
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    # Rail Termination Node — built into the destination bank agent; terminates
+    # the deposit leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
+    railTerminationNode: bank-capitec-southafricanorth
+    edgeNode: edge-capitec-southafricanorth
+    namespace: bank-cablzajj
+    gateway: capitec.edge.korenet.cloud
+    emits: pacs002_mt910_credit_evidence
+    healthRequiredBeforeDispatch: true
+  mesh:
+    # KoreMesh — service discovery + inter-corridor routing plane between the
+    # bank agents; RTN evidence is relayed over the mesh back to the
+    # settlement-reconciliation agent.
+    plane: koremesh
+    discovery: fleet-service-registry
+    relay: korenet.bank-rail.capitec.production.southafricanorth
+  qgmAnchor:
+    chain: KoreChain
+    sealOn: INSTRUCTION_RECORDED
+    finaliseOn: CONFIRMED_BANK_CREDIT
+
+ackWorkflow:
+  # Two-stage acknowledgement. PRE_ACK: the instruction is recorded and
+  # placed for dispatch; the bank has not acknowledged it. ACKNOWLEDGED:
+  # the bank returned an acknowledgement status. Ack is read from the bank
+  # response only — it is never assumed or minted locally.
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
+
+implementation:
+  # KoreNet transmits nothing; the sealed-register handler records the
+  # instruction and the KoreNet cheque instrument is issued from the
+  # ABSA treasury nostro. Evidence is recorded back through the pacs.002
+  # surface when the instrument presents against the nostro.
+  executionPath: python-script-sealed-register-disbursement
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  disableEnv: RUNBOOK_DISABLE_INVESTEC_CAPITEC_KORE_COLLECTIVE_ZAR7777777
+
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/absa/iso20022/inbound/pacs002
+  requiredEvidence:
+    - ABSA debit advice or statement line on nostro 4078012345 (cheque presented)
+    - Capitec credit advice or statement line on account 1053597150
+    - KoreNet cheque serial or UETR issued for the instrument
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - vault reservation for the full amount succeeds before any instruction
+  - beneficiary account, BIC and bank match the approval-bound request
+  - destination bank agent RTN (bank-capitec-southafricanorth) reports healthy
+  - bank returns a stable reference or UETR
+  - credit is confirmed by beneficiary-bank evidence before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: KoreNet cheque issuance record with serial/UETR
+  debitStatusRequires: ABSA nostro statement line or debit advice (cheque presented)
+  creditStatusRequires: Capitec credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.

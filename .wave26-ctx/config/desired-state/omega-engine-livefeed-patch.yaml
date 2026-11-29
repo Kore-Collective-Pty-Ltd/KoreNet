@@ -1,0 +1,53 @@
+# omega-engine DSM live-feed patch — RE-APPLY after every `helm upgrade omega-engine`.
+#
+# The deployment is helm-managed (release omega-engine, chart omega-engine-7.7.7,
+# chart source outside this repo). The live-feed wiring below was applied
+# 2026-11-08 as a strategic-merge patch and is NOT in the chart values — a helm
+# upgrade reverts it silently.
+#
+# Re-apply with:
+#   kubectl --context akskoreneet -n default patch deployment omega-engine \
+#     --type=strategic --patch-file config/desired-state/omega-engine-livefeed-patch.yaml
+#
+# Prereqs (already in cluster, created 2026-11-08 — idempotent, safe to re-apply):
+#   - ServiceAccount/ClusterRole/ClusterRoleBinding omega-engine / omega-engine-observer
+#   - Secret omega-engine-kubeconfig (dual-context: in-cluster akskoreneet tokenFile +
+#     aks-korenet-banks-southafricanorth dsm-observer token; a third
+#     aks-korenet-banks-southeastasia context is prepared in
+#     config/desired-state/omega-engine-kubeconfig-sea-southeastasia.yaml —
+#     owner-applied)
+#   - ConfigMap omega-dsm-manifests (regenerate from config/desired-state/*.json)
+#   - ConfigMap omega-scale-control-instructions (generate from
+#     config/scale-control/instructions/*.json via
+#     config/scale-control/build-scale-control-configmap.py)
+#
+spec:
+  template:
+    spec:
+      serviceAccountName: omega-engine
+      initContainers:
+      - name: kubectl-init
+        image: korenetsacr.azurecr.io/omega-engine-tools:1.31.0
+        command: ["sh", "-c", "cp /kubectl-bin/kubectl /shared/kubectl && chmod +x /shared/kubectl"]
+        volumeMounts:
+        - {name: kubectl-bin, mountPath: /shared}
+      containers:
+      - name: omega-engine
+        env:
+        - {name: OMEGA_KUBECTL_PATH, value: /shared/kubectl}
+        - {name: KUBECONFIG, value: /omega-kube/kubeconfig}
+        - {name: Omega__DesiredState__LiveFeedEnabled, value: "true"}
+        - {name: Omega__ScaleControl__InstructionDirectory, value: /app/config/scale-control/instructions}
+        volumeMounts:
+        - {name: kubectl-bin, mountPath: /shared, readOnly: true}
+        - {name: omega-kubeconfig, mountPath: /omega-kube, readOnly: true}
+        - {name: dsm-manifests, mountPath: /app/config/desired-state, readOnly: true}
+        - {name: scale-control-instructions, mountPath: /app/config/scale-control/instructions, readOnly: true}
+      volumes:
+      - {name: kubectl-bin, emptyDir: {}}
+      - name: omega-kubeconfig
+        secret: {secretName: omega-engine-kubeconfig}
+      - name: dsm-manifests
+        configMap: {name: omega-dsm-manifests}
+      - name: scale-control-instructions
+        configMap: {name: omega-scale-control-instructions}

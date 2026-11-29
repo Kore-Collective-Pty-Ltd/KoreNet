@@ -40,6 +40,26 @@ from korenet_infrastructure.swift.swift_connector import SWIFTMessage
 
 logger = logging.getLogger(__name__)
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
 __all__ = [
     "LogicAppDispatchError",
     "LogicAppMt202CovTransmitter",
@@ -175,6 +195,47 @@ class LogicAppMt202CovTransmitter:
                 "LogicApp dispatch requires canonical_sha256 + lick_signature_hex."
             )
 
+        # Durable idempotency claim BEFORE transport (W10-INFRA-ORCH).
+        # Identity = cover-leg UETR + leg (FIN/MX); instruction carries the
+        # stable message content hash so a retry of the same leg dedupes and
+        # a mutated leg fails closed. The canonical_sha256 of the envelope is
+        # deliberately excluded — the envelope embeds volatile timestamps.
+        idem = _idem()
+        if idem is None:
+            raise LogicAppDispatchError(
+                "payment idempotency guard unavailable — refusing Logic App dispatch"
+            )
+        leg_payment_id = f"LA-COV:{uetr}:{leg}"
+        leg_instruction = {
+            "rail": "logic_app_mt202cov",
+            "leg": leg,
+            "uetr": uetr,
+            "message_type": message.message_type.value,
+            "sender_bic": message.sender_bic,
+            "receiver_bic": message.receiver_bic,
+            "content_sha256": message.content_hash,
+        }
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_payment_id, leg_instruction, channel="logic_app_mt202cov")
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+            raise LogicAppDispatchError(
+                f"idempotency claim {cstatus} for {leg_payment_id}: "
+                f"{getattr(claim, 'detail', '') or claim_err}"
+            )
+
+        def _done(result: "LogicAppTransmissionResult") -> "LogicAppTransmissionResult":
+            if result.ok:
+                outcome = idem.STATUS_ACKNOWLEDGED
+            elif 400 <= int(result.http_status or 0) < 500:
+                outcome = idem.STATUS_REJECTED
+            else:
+                outcome = idem.STATUS_INDETERMINATE
+            idem.finish_leg(guard, leg_payment_id, leg_instruction, outcome,
+                            detail=f"http={result.http_status} ok={result.ok}")
+            return result
+
         body_bytes = json.dumps(
             envelope, separators=(",", ":"), sort_keys=True, ensure_ascii=False
         ).encode("utf-8")
@@ -206,20 +267,20 @@ class LogicAppMt202CovTransmitter:
             logger.warning(
                 "LogicApp dispatch %s leg HTTP %s: %s", leg, exc.code, detail[:240]
             )
-            return LogicAppTransmissionResult(
+            return _done(LogicAppTransmissionResult(
                 ok=False,
                 http_status=int(exc.code),
                 bank_reference="",
                 gateway_detail=f"HTTP {exc.code}: {detail[:512]}",
-            )
+            ))
         except urllib.error.URLError as exc:
             logger.warning("LogicApp dispatch %s leg URLError: %s", leg, exc)
-            return LogicAppTransmissionResult(
+            return _done(LogicAppTransmissionResult(
                 ok=False,
                 http_status=0,
                 bank_reference="",
                 gateway_detail=f"URLError: {exc!r}",
-            )
+            ))
 
         try:
             body = resp.read()
@@ -243,20 +304,20 @@ class LogicAppMt202CovTransmitter:
                 parsed.get("bank_reference") or parsed.get("reference") or ""
             )
             detail = str(parsed.get("detail") or parsed.get("status") or "accepted")
-            return LogicAppTransmissionResult(
+            return _done(LogicAppTransmissionResult(
                 ok=True,
                 http_status=status,
                 bank_reference=bank_ref,
                 gateway_detail=detail,
-            )
+            ))
 
         detail = str(parsed.get("detail") or parsed.get("error") or body[:512])
-        return LogicAppTransmissionResult(
+        return _done(LogicAppTransmissionResult(
             ok=False,
             http_status=status,
             bank_reference="",
             gateway_detail=f"HTTP {status}: {detail}",
-        )
+        ))
 
 
 def _read_body_safe(exc: urllib.error.HTTPError) -> str:

@@ -11,6 +11,93 @@ import os
 from datetime import datetime, timezone
 
 
+# ---------------------------------------------------------------------------
+# W11-VAULT-PAIR — durable idempotency guard (provisioning dispatch leg)
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). This script
+# performs bank-account REGISTRATION (provisioning — no money movement), but
+# the grpcurl RegisterBankAccount call is still a state-changing dispatch and
+# is claimed on (payment_id, instruction_hash) BEFORE dispatch and finished
+# acknowledged|rejected|indeterminate AFTER. Duplicate -> fail closed;
+# indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W11_UUID_VALUE = _w11_re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
+    r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    if isinstance(obj, str):
+        return _W11_UUID_VALUE.sub("<VOL-UUID>", obj)
+    return obj
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
 def register_bank_account_grpc():
     """
     Register Spartan Global Barclays account via Fabric.Data gRPC service.
@@ -111,9 +198,60 @@ def use_grpcurl_approach(endpoint, vault_id, bank_name, swift_code, routing_numb
             endpoint,
             "fabricdata.FabricData/RegisterBankAccount"
         ]
-        
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
-        
+
+        # W11-VAULT-PAIR guard: claim the stable
+        # (payment_id, instruction) BEFORE the grpcurl dispatch.
+        # Duplicate/indeterminate prior claims raise here — nothing is sent.
+        _w11_rpc = "fabricdata.FabricData/RegisterBankAccount"
+        _w11_pid = (
+            f"{_W11_SCRIPT}:grpc:{_w11_rpc}:{endpoint}:"
+            + _w11_hashlib.sha256(
+                _w11_json.dumps(
+                    {"rpc": _w11_rpc, "endpoint": endpoint, "body": _w11_stable(request_data)},
+                    sort_keys=True,
+                    default=str,
+                ).encode("utf-8")
+            ).hexdigest()[:20]
+        )
+        _w11_inst = {
+            "rpc": _w11_rpc,
+            "endpoint": endpoint,
+            "body": _w11_stable(request_data),
+        }
+        _w11_g = _w11_claim(_w11_pid, _w11_inst, channel="w11-grpcurl")
+
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        except FileNotFoundError:
+            # grpcurl absent — nothing was dispatched; safe to retry later.
+            _w11_finish(
+                _w11_g, _w11_pid, _w11_inst,
+                _w11_idem.STATUS_REJECTED, detail="grpcurl not installed",
+            )
+            raise
+        except subprocess.TimeoutExpired:
+            _w11_finish(
+                _w11_g, _w11_pid, _w11_inst,
+                _w11_idem.STATUS_INDETERMINATE, detail="grpcurl timeout",
+            )
+            raise
+        except Exception as _exc:
+            _w11_finish(
+                _w11_g, _w11_pid, _w11_inst,
+                _w11_idem.STATUS_INDETERMINATE,
+                detail=f"{type(_exc).__name__}: {_exc}",
+            )
+            raise
+
+        # rc==0 -> RPC completed (acknowledged pending success-flag parse);
+        # nonzero -> ambiguous transport/RPC failure, NEVER auto-resubmit.
+        _w11_finish(
+            _w11_g, _w11_pid, _w11_inst,
+            _w11_idem.STATUS_ACKNOWLEDGED if result.returncode == 0
+            else _w11_idem.STATUS_INDETERMINATE,
+            detail=f"rc={result.returncode} stderr={result.stderr[:200]}",
+        )
+
         if result.returncode == 0:
             print(f"\n✅ SUCCESS!")
             print(f"Response: {result.stdout}")
@@ -131,10 +269,22 @@ def use_grpcurl_approach(endpoint, vault_id, bank_name, swift_code, routing_numb
                 else:
                     error = response.get("error", "Unknown error")
                     print(f"\n❌ Registration failed: {error}")
+                    # Definitive bank-side refusal — safe to retry corrected.
+                    _w11_finish(
+                        _w11_g, _w11_pid, _w11_inst,
+                        _w11_idem.STATUS_REJECTED, detail=f"success=false: {error}",
+                    )
                     return False
             except json.JSONDecodeError:
                 print(f"Response (raw): {result.stdout}")
-                return True  # Assume success if we got a response
+                # Unparseable ack — outcome ambiguous; do NOT auto-resubmit.
+                _w11_finish(
+                    _w11_g, _w11_pid, _w11_inst,
+                    _w11_idem.STATUS_INDETERMINATE, detail="unparseable grpcurl response",
+                )
+                # W11 honesty: unparseable ack is NOT success — fail closed.
+                print("Response could not be parsed — outcome UNCONFIRMED, not success")
+                return False
         else:
             print(f"\n❌ grpcurl failed:")
             print(f"Error: {result.stderr}")
