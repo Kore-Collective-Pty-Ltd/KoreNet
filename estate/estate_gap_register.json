@@ -1,22 +1,22 @@
 {
  "schema": "korenet.estate-gap-register/v1",
- "generated": "2026-11-28T18:08:33.558861+00:00",
+ "generated": "2026-11-29T03:29:20.847385+00:00",
  "counts": {
-  "total": 356,
+  "total": 358,
   "bySeverity": {
-   "high": 43,
-   "medium": 313
+   "high": 44,
+   "medium": 314
   },
   "byGap": {
    "missing-audit": 14,
    "missing-build": 2,
    "missing-connected": 7,
    "missing-deployConfig": 7,
-   "missing-deployed": 171,
+   "missing-deployed": 172,
    "missing-docs": 114,
    "missing-observable": 7,
    "missing-secured": 7,
-   "missing-tests": 27
+   "missing-tests": 28
   }
  },
  "items": [
@@ -2525,7 +2525,7 @@
    "path": "user-portal"
   },
   {
-   "moduleId": "KORE-MOD-06640",
+   "moduleId": "KORE-MOD-06641",
    "name": "RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001.py",
    "kind": "runbook",
    "gap": "missing-audit",
@@ -2533,7 +2533,7 @@
    "path": "runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001.py"
   },
   {
-   "moduleId": "KORE-MOD-06641",
+   "moduleId": "KORE-MOD-06642",
    "name": "RB-QUEST-HYPERLEDGER-QUANTUM-DIAG-001.py",
    "kind": "runbook",
    "gap": "missing-audit",
@@ -2541,7 +2541,7 @@
    "path": "runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-DIAG-001.py"
   },
   {
-   "moduleId": "KORE-MOD-06642",
+   "moduleId": "KORE-MOD-06643",
    "name": "RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001.py",
    "kind": "runbook",
    "gap": "missing-audit",
@@ -2549,7 +2549,7 @@
    "path": "runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001.py"
   },
   {
-   "moduleId": "KORE-MOD-06644",
+   "moduleId": "KORE-MOD-06645",
    "name": "RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001.py",
    "kind": "runbook",
    "gap": "missing-audit",
@@ -2557,7 +2557,7 @@
    "path": "runbooks/RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001.py"
   },
   {
-   "moduleId": "KORE-MOD-06649",
+   "moduleId": "KORE-MOD-06650",
    "name": "Dockerfile.command-dashboard",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2565,7 +2565,7 @@
    "path": "services/Dockerfile.command-dashboard"
   },
   {
-   "moduleId": "KORE-MOD-06649",
+   "moduleId": "KORE-MOD-06650",
    "name": "Dockerfile.command-dashboard",
    "kind": "service-app",
    "gap": "missing-audit",
@@ -2573,7 +2573,7 @@
    "path": "services/Dockerfile.command-dashboard"
   },
   {
-   "moduleId": "KORE-MOD-06650",
+   "moduleId": "KORE-MOD-06651",
    "name": "LickFundDissolutionService.cs",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2581,7 +2581,7 @@
    "path": "services/LickFundDissolutionService.cs"
   },
   {
-   "moduleId": "KORE-MOD-06650",
+   "moduleId": "KORE-MOD-06651",
    "name": "LickFundDissolutionService.cs",
    "kind": "service-app",
    "gap": "missing-connected",
@@ -2589,7 +2589,7 @@
    "path": "services/LickFundDissolutionService.cs"
   },
   {
-   "moduleId": "KORE-MOD-06651",
+   "moduleId": "KORE-MOD-06652",
    "name": "TransactionService.cs",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2597,7 +2597,7 @@
    "path": "services/TransactionService.cs"
   },
   {
-   "moduleId": "KORE-MOD-06661",
+   "moduleId": "KORE-MOD-06662",
    "name": "bank-core-gateway",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2605,7 +2605,7 @@
    "path": "services/bank-core-gateway"
   },
   {
-   "moduleId": "KORE-MOD-06661",
+   "moduleId": "KORE-MOD-06662",
    "name": "bank-core-gateway",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2613,7 +2613,23 @@
    "path": "services/bank-core-gateway"
   },
   {
-   "moduleId": "KORE-MOD-06672",
+   "moduleId": "KORE-MOD-06665",
+   "name": "bank-proxy",
+   "kind": "service-app",
+   "gap": "missing-deployed",
+   "severity": "medium",
+   "path": "services/bank-proxy"
+  },
+  {
+   "moduleId": "KORE-MOD-06665",
+   "name": "bank-proxy",
+   "kind": "service-app",
+   "gap": "missing-tests",
+   "severity": "high",
+   "path": "services/bank-proxy"
+  },
+  {
+   "moduleId": "KORE-MOD-06674",
    "name": "continental-bridge",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2621,7 +2637,7 @@
    "path": "services/continental-bridge"
   },
   {
-   "moduleId": "KORE-MOD-06675",
+   "moduleId": "KORE-MOD-06677",
    "name": "database",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2629,7 +2645,7 @@
    "path": "services/database"
   },
   {
-   "moduleId": "KORE-MOD-06680",
+   "moduleId": "KORE-MOD-06682",
    "name": "escrow-mirror-sync",
    "kind": "service-app",
    "gap": "missing-build",
@@ -2637,7 +2653,7 @@
    "path": "services/escrow-mirror-sync"
   },
   {
-   "moduleId": "KORE-MOD-06680",
+   "moduleId": "KORE-MOD-06682",
    "name": "escrow-mirror-sync",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2645,7 +2661,7 @@
    "path": "services/escrow-mirror-sync"
   },
   {
-   "moduleId": "KORE-MOD-06680",
+   "moduleId": "KORE-MOD-06682",
    "name": "escrow-mirror-sync",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2653,7 +2669,7 @@
    "path": "services/escrow-mirror-sync"
   },
   {
-   "moduleId": "KORE-MOD-06715",
+   "moduleId": "KORE-MOD-06717",
    "name": "koreinternal",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2661,7 +2677,7 @@
    "path": "services/koreinternal"
   },
   {
-   "moduleId": "KORE-MOD-06715",
+   "moduleId": "KORE-MOD-06717",
    "name": "koreinternal",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2669,7 +2685,7 @@
    "path": "services/koreinternal"
   },
   {
-   "moduleId": "KORE-MOD-06731",
+   "moduleId": "KORE-MOD-06733",
    "name": "koreshadow",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2677,7 +2693,7 @@
    "path": "services/koreshadow"
   },
   {
-   "moduleId": "KORE-MOD-06736",
+   "moduleId": "KORE-MOD-06738",
    "name": "koreup",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2685,7 +2701,7 @@
    "path": "services/koreup"
   },
   {
-   "moduleId": "KORE-MOD-06736",
+   "moduleId": "KORE-MOD-06738",
    "name": "koreup",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2693,7 +2709,7 @@
    "path": "services/koreup"
   },
   {
-   "moduleId": "KORE-MOD-06741",
+   "moduleId": "KORE-MOD-06743",
    "name": "mcp-entra-edge",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2701,7 +2717,7 @@
    "path": "services/mcp-entra-edge"
   },
   {
-   "moduleId": "KORE-MOD-06745",
+   "moduleId": "KORE-MOD-06747",
    "name": "omega10",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2709,7 +2725,7 @@
    "path": "services/omega10"
   },
   {
-   "moduleId": "KORE-MOD-06746",
+   "moduleId": "KORE-MOD-06748",
    "name": "omega20",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2717,7 +2733,7 @@
    "path": "services/omega20"
   },
   {
-   "moduleId": "KORE-MOD-06747",
+   "moduleId": "KORE-MOD-06749",
    "name": "omega30",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2725,7 +2741,7 @@
    "path": "services/omega30"
   },
   {
-   "moduleId": "KORE-MOD-06748",
+   "moduleId": "KORE-MOD-06750",
    "name": "omega40",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2733,7 +2749,7 @@
    "path": "services/omega40"
   },
   {
-   "moduleId": "KORE-MOD-06758",
+   "moduleId": "KORE-MOD-06760",
    "name": "qsm-relay",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2741,7 +2757,7 @@
    "path": "services/qsm-relay"
   },
   {
-   "moduleId": "KORE-MOD-06759",
+   "moduleId": "KORE-MOD-06761",
    "name": "quantum-v13-router",
    "kind": "service-app",
    "gap": "missing-deployConfig",
@@ -2749,7 +2765,7 @@
    "path": "services/quantum-v13-router"
   },
   {
-   "moduleId": "KORE-MOD-06760",
+   "moduleId": "KORE-MOD-06762",
    "name": "quest-console",
    "kind": "service-app",
    "gap": "missing-deployConfig",
@@ -2757,7 +2773,7 @@
    "path": "services/quest-console"
   },
   {
-   "moduleId": "KORE-MOD-06760",
+   "moduleId": "KORE-MOD-06762",
    "name": "quest-console",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2765,7 +2781,7 @@
    "path": "services/quest-console"
   },
   {
-   "moduleId": "KORE-MOD-06761",
+   "moduleId": "KORE-MOD-06763",
    "name": "quest-dashboard",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2773,7 +2789,7 @@
    "path": "services/quest-dashboard"
   },
   {
-   "moduleId": "KORE-MOD-06761",
+   "moduleId": "KORE-MOD-06763",
    "name": "quest-dashboard",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2781,7 +2797,7 @@
    "path": "services/quest-dashboard"
   },
   {
-   "moduleId": "KORE-MOD-06774",
+   "moduleId": "KORE-MOD-06776",
    "name": "supernode-autoops",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2789,7 +2805,7 @@
    "path": "services/supernode-autoops"
   },
   {
-   "moduleId": "KORE-MOD-06782",
+   "moduleId": "KORE-MOD-06784",
    "name": "treasury-token-control-plane",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2797,7 +2813,7 @@
    "path": "services/treasury-token-control-plane"
   },
   {
-   "moduleId": "KORE-MOD-06783",
+   "moduleId": "KORE-MOD-06785",
    "name": "truth_remediation.py",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2805,7 +2821,7 @@
    "path": "services/truth_remediation.py"
   },
   {
-   "moduleId": "KORE-MOD-06783",
+   "moduleId": "KORE-MOD-06785",
    "name": "truth_remediation.py",
    "kind": "service-app",
    "gap": "missing-connected",
@@ -2813,7 +2829,7 @@
    "path": "services/truth_remediation.py"
   },
   {
-   "moduleId": "KORE-MOD-06783",
+   "moduleId": "KORE-MOD-06785",
    "name": "truth_remediation.py",
    "kind": "service-app",
    "gap": "missing-secured",
@@ -2821,7 +2837,7 @@
    "path": "services/truth_remediation.py"
   },
   {
-   "moduleId": "KORE-MOD-06783",
+   "moduleId": "KORE-MOD-06785",
    "name": "truth_remediation.py",
    "kind": "service-app",
    "gap": "missing-audit",
@@ -2829,7 +2845,7 @@
    "path": "services/truth_remediation.py"
   },
   {
-   "moduleId": "KORE-MOD-06784",
+   "moduleId": "KORE-MOD-06786",
    "name": "uetr-event-reader",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2837,7 +2853,7 @@
    "path": "services/uetr-event-reader"
   },
   {
-   "moduleId": "KORE-MOD-06784",
+   "moduleId": "KORE-MOD-06786",
    "name": "uetr-event-reader",
    "kind": "service-app",
    "gap": "missing-tests",
@@ -2845,7 +2861,7 @@
    "path": "services/uetr-event-reader"
   },
   {
-   "moduleId": "KORE-MOD-06785",
+   "moduleId": "KORE-MOD-06787",
    "name": "usettl-control-plane",
    "kind": "service-app",
    "gap": "missing-deployed",
@@ -2853,7 +2869,7 @@
    "path": "services/usettl-control-plane"
   },
   {
-   "moduleId": "KORE-MOD-06785",
+   "moduleId": "KORE-MOD-06787",
    "name": "usettl-control-plane",
    "kind": "service-app",
    "gap": "missing-connected",
@@ -2861,7 +2877,7 @@
    "path": "services/usettl-control-plane"
   },
   {
-   "moduleId": "KORE-MOD-06785",
+   "moduleId": "KORE-MOD-06787",
    "name": "usettl-control-plane",
    "kind": "service-app",
    "gap": "missing-tests",
