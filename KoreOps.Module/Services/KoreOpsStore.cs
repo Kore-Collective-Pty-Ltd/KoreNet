@@ -2,7 +2,7 @@ using KoreNet.Common.Persistence;
 
 namespace KoreOps.Module.Services;
 
-public static class KoreOpsPostgres
+public static class KoreOpsStore
 {
     /// <summary>
     /// Resolves the SQL Server (Azure SQL) connection string for KoreOps lookups.
