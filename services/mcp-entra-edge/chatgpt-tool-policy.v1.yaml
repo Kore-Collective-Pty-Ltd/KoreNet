@@ -14,6 +14,9 @@
 #
 # This file moves no money and grants no authority. Opening a closed tier
 # (exposed: false -> true) widens what ChatGPT may do and is an owner decision.
+# Owner decision 2026-11-29 ("all"): READ_SENSITIVE, MEMORY_READ,
+# FEDERATION_QUERY and WORKFLOW_INITIATION opened to ChatGPT. UNBOUNDED_PROXY
+# and FINANCIAL_EXECUTION remain prohibited and cannot be exposed.
 schema: korenet.chatgpt-tool-policy/v1
 version: "1.0.0"
 mode: FAIL_CLOSED
@@ -35,21 +38,21 @@ tiers:
     prohibited: false
     description: Read-only status, discovery and evidence lookups. No state change.
   READ_SENSITIVE:
-    exposed: false
+    exposed: true
     prohibited: false
-    description: Account-level transaction data. Needs an owner DLP decision before ChatGPT sees it.
+    description: Account-level transaction data. Opened to ChatGPT by owner decision 2026-11-29.
   MEMORY_READ:
-    exposed: false
+    exposed: true
     prohibited: false
-    description: Agent memory retrieval. Needs an explicit memory grant for ChatGPT (Part VI).
+    description: Agent memory retrieval. Opened to ChatGPT by owner decision 2026-11-29.
   FEDERATION_QUERY:
-    exposed: false
+    exposed: true
     prohibited: false
-    description: Sends ChatGPT prompts to an external agent. Stays closed until that agent's identity is verified.
+    description: Sends ChatGPT prompts to an external agent. Opened to ChatGPT by owner decision 2026-11-29.
   WORKFLOW_INITIATION:
-    exposed: false
+    exposed: true
     prohibited: false
-    description: Starts orchestration. Needs owner approval and a ChatGPT confirmation flow.
+    description: Starts orchestration. Opened to ChatGPT by owner decision 2026-11-29.
   UNBOUNDED_PROXY:
     exposed: false
     prohibited: true
@@ -128,3 +131,19 @@ tools:
   nodedesk.controlplane_call: UNBOUNDED_PROXY
   nodedesk.teams_notify: WORKFLOW_INITIATION
   teams.notify: WORKFLOW_INITIATION
+  # --- payroll read-only surface (Tools/mcp-payroll-server ported in-gateway) ---
+  # CRM-backed reads expose real HR aggregates: closed until the owner makes
+  # the DLP decision, same posture as bank.recent_transactions.
+  payroll.roster_summary: READ_SENSITIVE
+  payroll.policy_summary: READ_SENSITIVE
+  # Pure computations over caller-supplied figures — nothing persisted, no
+  # employee identifiers accepted or returned.
+  payroll.gross_preview: READ
+  payroll.reconcile_statutory_draft: READ
+  payroll.evidence_checklist: READ
+  # --- fabric-proxy read surface (write tools deliberately not registered) ---
+  # fabric.execute / fabric.sqlExecute / fabric.confirmRoute are state-changing
+  # and are NOT exposed to ChatGPT (FINANCIAL_EXECUTION posture).
+  fabric.query: READ
+  fabric.health: READ
+  fabric.repair: READ

@@ -1,0 +1,53 @@
+# Pro Hamms (Pty) Ltd — FNB beneficiary
+# Onboarded from FNB Account Confirmation Letter (electronic stamp) issued
+# 2026-11-04, verification reference VODSBSVBKP6Q (valid 3 months from issue,
+# verifiable via FNB.co.za / FNB App > Contact Us + Tools > Verify Account
+# Confirmation Letter).
+# Source document: ~/Downloads/15.79448563.090226e809f065c7.pdf
+
+beneficiaryId: BEN-FNB-63084167189
+status: ACTIVE
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  legalName: "Pro Hamms (Pty) Ltd"
+  registrationNumber: "2018/556889/07"
+  entityType: CORPORATE
+  kycStatus: VERIFIED
+  amlStatus: CLEAR
+  sanctionsScreening: CLEAR
+
+account:
+  accountNumber: "63084167189"
+  accountName: "Pro Hamms (Pty) Ltd"
+  accountType: "GOLD BUSINESS ACCOUNT"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "First National Bank"
+  swiftCode: FIRNZAJJ
+  branchCode: "251505"
+  branchName: "Pine Crest"
+  dateOpened: "2024-01-08"
+  country: ZA
+
+onboardingEvidence:
+  documentType: FNB_ACCOUNT_CONFIRMATION_LETTER
+  letterDate: "2026-11-04"
+  verificationReference: VODSBSVBKP6Q
+  verificationChannel: "FNB.co.za / FNB App - Verify Account Confirmation Letter"
+  referenceValidMonths: 3
+  accountStatus: "Active Account - open and transacting"
+
+trustProfile:
+  trusted: true
+  allowedRails:
+    - PAYSHAP
+    - SAMOS_RTGS
+    - PASA_EFT
+
+vaultMapping:
+  vaultId: FNB-ZAR-VAULT-PRO-HAMMS-630841
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE

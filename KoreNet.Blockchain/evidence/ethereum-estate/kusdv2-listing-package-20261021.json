@@ -1,7 +1,14 @@
 {
   "packageId": "KUSDV2-LISTING-20261021-001",
   "generatedAt": "2026-10-22T04:02:38Z",
+  "updatedAt": "2026-11-24T17:10:00Z",
   "status": "PREPARED_NOT_SUBMITTED",
+  "updateNotes": [
+    "2026-11-24: KoreChain liveness restored - wake tx 0x51004d7a26232499ba3ac334d1345fb3db8050f87c294b782d372a1897b0f6ad mined in block 274 (chain is Clique createemptyblocks=false, tx-triggered by design).",
+    "2026-11-24: All hosted assets verified live (logo 200, website 200, whitepaper 200).",
+    "2026-11-24: Two-sided Uniswap V3 liquidity staged on treasury multisig - pending 2nd owner confirmation: txIds 13 (KUSDv2.approve 100.5M), 14 (USDT.approve 100M), 15 (NPM.mint [-100,0] fee=500). Requires 100M USDT at multisig 0xaf3e5083...cec5 before mint executes.",
+    "2026-11-24: Benjii Prime orchestration plan BENJII-PLAN-20261124T164706 submitted (3 gated commit runbooks pending owner confirmation phrases)."
+  ],
   "token": {
     "name": "KoreStable V2",
     "symbol": "KUSDv2",
@@ -66,7 +73,8 @@
       "dex": "Uniswap V3 (KUSDv2/USDT 0.05%)",
       "pool": "0x4219457e99118B632D3aF5Eb6e45cEA77dF379b9",
       "position": "NFT #1387303 - one-sided 50,000,000 KUSDv2 offer above spot; in-range liquidity() = 0",
-      "caveat": "Aggregators will display $0 TVL / no depth until counterparty USDT volume enters the pool. Do NOT quote this as active liquidity."
+      "pending": "Multisig txIds 13-15 (submitted 2026-11-24, 1/2 confirmations): approve KUSDv2 100.5M + USDT 100M, mint two-sided position ticks [-100,0] -> creates ACTIVE in-range liquidity ~\$200M TVL once 2nd owner confirms AND 100M USDT is deposited at multisig",
+      "caveat": "Aggregators will display \$0 TVL / no depth until counterparty USDT volume enters the pool AND the pending mint executes. Do NOT quote this as active liquidity until then."
     }
   },
   "submissions": {

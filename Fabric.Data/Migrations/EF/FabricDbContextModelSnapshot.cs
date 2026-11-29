@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace Fabric.Data.Migrations.SqlServer
+namespace Fabric.Data.Migrations
 {
     [DbContext(typeof(FabricDbContext))]
     partial class FabricDbContextModelSnapshot : ModelSnapshot
@@ -17,6 +17,7 @@ namespace Fabric.Data.Migrations.SqlServer
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("fabric")
                 .HasAnnotation("ProductVersion", "10.0.3")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
@@ -168,6 +169,16 @@ namespace Fabric.Data.Migrations.SqlServer
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("BankAcceptanceEvidence")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("BankAccepted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("BankAcceptedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("BankName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -204,8 +215,10 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.Property<bool>("IsNostroAccount")
                         .HasColumnType("bit");
 
-                    b.Property<int>("Jurisdiction")
-                        .HasColumnType("int");
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("LastModified")
                         .HasColumnType("datetime2");
@@ -233,14 +246,14 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.Property<string>("VaultId")
                         .IsRequired()
-                        .HasMaxLength(34)
-                        .HasColumnType("nvarchar(34)");
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("VaultId");
 
-                    b.ToTable("BankAccountPairings", t =>
+                    b.ToTable("BankAccountPairings", "fabric", t =>
                         {
                             t.HasCheckConstraint("CK_Banking_Features_Valid", "EscrowEnabled IN (0,1) AND LedgerSyncEnabled IN (0,1) AND STPEnabled IN (0,1)");
                         });
@@ -347,7 +360,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasIndex("Uetr")
                         .HasDatabaseName("IX_BlackscreenAttestations_Uetr");
 
-                    b.ToTable("BlackscreenAttestations");
+                    b.ToTable("BlackscreenAttestations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.BryanRiskScoreEntity", b =>
@@ -393,7 +406,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityId");
 
-                    b.ToTable("bryan_risk_scores", (string)null);
+                    b.ToTable("bryan_risk_scores", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.CardManagementPortalDisputeEntity", b =>
@@ -538,8 +551,8 @@ namespace Fabric.Data.Migrations.SqlServer
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("Currency");
 
-                    b.Property<double?>("DailyLimit")
-                        .HasColumnType("float")
+                    b.Property<decimal?>("DailyLimit")
+                        .HasColumnType("decimal(18,2)")
                         .HasColumnName("DailyLimit");
 
                     b.Property<int?>("ExpiryMonth")
@@ -590,8 +603,8 @@ namespace Fabric.Data.Migrations.SqlServer
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("MerchantRestrictions");
 
-                    b.Property<double?>("MonthlyLimit")
-                        .HasColumnType("float")
+                    b.Property<decimal?>("MonthlyLimit")
+                        .HasColumnType("decimal(18,2)")
                         .HasColumnName("MonthlyLimit");
 
                     b.Property<string>("NotificationPreferences")
@@ -645,7 +658,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("VaultId");
 
-                    b.ToTable("CardRecords", (string)null);
+                    b.ToTable("CardRecords", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.CardSettingsEntity", b =>
@@ -715,8 +728,8 @@ namespace Fabric.Data.Migrations.SqlServer
                         .HasColumnType("bit")
                         .HasColumnName("AmlCheckPassed");
 
-                    b.Property<double>("Amount")
-                        .HasColumnType("float")
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)")
                         .HasColumnName("Amount");
 
                     b.Property<string>("AuditTrail")
@@ -812,7 +825,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("VaultId");
 
-                    b.ToTable("CardTransactions", (string)null);
+                    b.ToTable("CardTransactions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.CardVaultPairing", b =>
@@ -876,7 +889,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("CardId", "VaultId");
 
-                    b.ToTable("CardVaultPairings", (string)null);
+                    b.ToTable("CardVaultPairings", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.ChainConfigEntity", b =>
@@ -972,7 +985,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("RecordedAt");
 
-                    b.ToTable("Chronicles", (string)null);
+                    b.ToTable("Chronicles", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.ConditionEntity", b =>
@@ -1056,7 +1069,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Role");
 
-                    b.ToTable("Custodians", (string)null);
+                    b.ToTable("Custodians", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.CreditLineEntity", b =>
@@ -1203,7 +1216,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("credit_lines");
+                    b.ToTable("credit_lines", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.CreditLineTransactionEntity", b =>
@@ -1281,7 +1294,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("credit_line_transactions");
+                    b.ToTable("credit_line_transactions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.DisputeEntity", b =>
@@ -1393,7 +1406,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasIndex("DoctrineKey", "Version")
                         .IsUnique();
 
-                    b.ToTable("Doctrines", (string)null);
+                    b.ToTable("Doctrines", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.EscrowEntity", b =>
@@ -1756,7 +1769,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("FundingSourceConfigs");
+                    b.ToTable("FundingSourceConfigs", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.GsscReportSubscriptionRecord", b =>
@@ -1872,7 +1885,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("Identities");
+                    b.ToTable("Identities", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.KoreCurrency", b =>
@@ -1888,7 +1901,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Code");
 
-                    b.ToTable("KoreCurrencies");
+                    b.ToTable("KoreCurrencies", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.KoreGuidRegistry", b =>
@@ -1909,7 +1922,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("DisplayId");
 
-                    b.ToTable("KoreGuidRegistry");
+                    b.ToTable("KoreGuidRegistry", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.KoreIdType", b =>
@@ -1924,7 +1937,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Code");
 
-                    b.ToTable("KoreIdTypes");
+                    b.ToTable("KoreIdTypes", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.KoreNetwork", b =>
@@ -1939,7 +1952,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Code");
 
-                    b.ToTable("KoreNetworks");
+                    b.ToTable("KoreNetworks", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.KoreNetworkCurrent", b =>
@@ -1954,7 +1967,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Code");
 
-                    b.ToTable("KoreNetworkCurrents");
+                    b.ToTable("KoreNetworkCurrents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.KoreSequence", b =>
@@ -1987,7 +2000,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("MonthYear", "CurrentType", "Treasury", "Network", "Currency");
 
-                    b.ToTable("KoreSequences");
+                    b.ToTable("KoreSequences", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.KoreTreasury", b =>
@@ -2002,7 +2015,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Code");
 
-                    b.ToTable("KoreTreasuries");
+                    b.ToTable("KoreTreasuries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.LiquidityActionEntity", b =>
@@ -2223,7 +2236,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Type", "MonthYear");
 
-                    b.ToTable("Sequences");
+                    b.ToTable("Sequences", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.SettlementInstruction", b =>
@@ -2306,7 +2319,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("SubmittedAt");
 
-                    b.ToTable("Instructions", (string)null);
+                    b.ToTable("Instructions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.SignatureEntity", b =>
@@ -2396,7 +2409,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasIndex("SovereignId")
                         .IsUnique();
 
-                    b.ToTable("Participants", (string)null);
+                    b.ToTable("Participants", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.SovereignTreaty", b =>
@@ -2470,7 +2483,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ParticipantASovereignId", "ParticipantBSovereignId", "Status");
 
-                    b.ToTable("Treaties", (string)null);
+                    b.ToTable("Treaties", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.SystemicDecision", b =>
@@ -3049,7 +3062,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TransitionedAt");
 
-                    b.ToTable("TransitLog", (string)null);
+                    b.ToTable("TransitLog", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.TreasuryPidCode", b =>
@@ -3106,7 +3119,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("TreasuryPidCodes");
+                    b.ToTable("TreasuryPidCodes", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.TreasuryRecipient", b =>
@@ -3172,7 +3185,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("RecipientId");
 
-                    b.ToTable("TreasuryRecipients");
+                    b.ToTable("TreasuryRecipients", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.TreasuryReservation", b =>
@@ -3259,7 +3272,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasIndex("VaultId", "Status", "ExpiresAt")
                         .HasDatabaseName("IX_TreasuryReservations_VaultId_Status_ExpiresAt");
 
-                    b.ToTable("TreasuryReservations");
+                    b.ToTable("TreasuryReservations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.TreasuryTransfer", b =>
@@ -3360,7 +3373,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("TransferId");
 
-                    b.ToTable("TreasuryTransfers");
+                    b.ToTable("TreasuryTransfers", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.TreatySignature", b =>
@@ -3394,7 +3407,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TreatyId");
 
-                    b.ToTable("TreatySignatures", (string)null);
+                    b.ToTable("TreatySignatures", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.UccFilingRecord", b =>
@@ -3534,8 +3547,8 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.Property<string>("VaultId")
                         .IsRequired()
-                        .HasMaxLength(34)
-                        .HasColumnType("nvarchar(34)");
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("VerificationStatus")
                         .IsRequired()
@@ -3559,7 +3572,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("VaultId", "Status");
 
-                    b.ToTable("UccFilings");
+                    b.ToTable("UccFilings", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.ValueRecord", b =>
@@ -3587,7 +3600,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("Values");
+                    b.ToTable("Values", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Data.Models.VaultBalance", b =>
@@ -3612,7 +3625,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("VaultId");
 
-                    b.ToTable("VaultBalances", t =>
+                    b.ToTable("VaultBalances", "fabric", t =>
                         {
                             t.HasCheckConstraint("CK_VaultBalances_NonNegative", "\"AvailableBalance\" >= 0 AND \"ReservedBalance\" >= 0");
                         });
@@ -3621,8 +3634,8 @@ namespace Fabric.Data.Migrations.SqlServer
             modelBuilder.Entity("Fabric.Data.Data.Models.VaultRecord", b =>
                 {
                     b.Property<string>("Id")
-                        .HasMaxLength(34)
-                        .HasColumnType("nvarchar(34)");
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("AuditTrail")
                         .HasColumnType("nvarchar(max)");
@@ -3685,6 +3698,12 @@ namespace Fabric.Data.Migrations.SqlServer
                         .HasColumnType("nvarchar(max)")
                         .HasDefaultValueSql("'[]'");
 
+                    b.PrimitiveCollection<string>("JointOwners")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValueSql("'[]'");
+
                     b.Property<int?>("Jurisdiction")
                         .HasColumnType("int");
 
@@ -3701,6 +3720,13 @@ namespace Fabric.Data.Migrations.SqlServer
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("OwnershipEvidenceRef")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OwnershipTier")
+                        .HasColumnType("int");
+
                     b.PrimitiveCollection<string>("PairedWallets")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -3714,6 +3740,12 @@ namespace Fabric.Data.Migrations.SqlServer
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.PrimitiveCollection<string>("SecondaryCustodians")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("nvarchar(max)")
+                        .HasDefaultValueSql("'[]'");
+
                     b.Property<string>("VaultName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -3726,7 +3758,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("Vaults", t =>
+                    b.ToTable("Vaults", "fabric", t =>
                         {
                             t.HasCheckConstraint("CK_Vault_Amount_Ceiling", "WeeklyLimit <= 10000000 AND DailyLimit <= 2000000");
 
@@ -3860,7 +3892,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("KoreId");
 
-                    b.ToTable("AfricanRailCrossingStates");
+                    b.ToTable("AfricanRailCrossingStates", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetApplicationEntity", b =>
@@ -4048,7 +4080,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ApplicationId");
 
-                    b.ToTable("asset_applications");
+                    b.ToTable("asset_applications", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetAuditLogEntity", b =>
@@ -4137,7 +4169,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("asset_audit_log");
+                    b.ToTable("asset_audit_log", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetCapabilityContractEntity", b =>
@@ -4252,7 +4284,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ContractId");
 
-                    b.ToTable("asset_capability_contracts");
+                    b.ToTable("asset_capability_contracts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetDissolutionRecordEntity", b =>
@@ -4394,7 +4426,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("DissolutionId");
 
-                    b.ToTable("asset_dissolution_records");
+                    b.ToTable("asset_dissolution_records", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetEntity", b =>
@@ -4594,7 +4626,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("AssetId");
 
-                    b.ToTable("assets");
+                    b.ToTable("assets", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetIntegrationEntity", b =>
@@ -4698,7 +4730,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("IntegrationId");
 
-                    b.ToTable("asset_integrations");
+                    b.ToTable("asset_integrations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetLiquidityEventEntity", b =>
@@ -4815,7 +4847,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EventId");
 
-                    b.ToTable("asset_liquidity_events");
+                    b.ToTable("asset_liquidity_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetLiquidityProfileEntity", b =>
@@ -4928,7 +4960,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ProfileId");
 
-                    b.ToTable("asset_liquidity_profiles");
+                    b.ToTable("asset_liquidity_profiles", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetMonetisationRecordEntity", b =>
@@ -5046,7 +5078,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("MonetisationId");
 
-                    b.ToTable("asset_monetisation_records");
+                    b.ToTable("asset_monetisation_records", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetMonitoringEventEntity", b =>
@@ -5163,7 +5195,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EventId");
 
-                    b.ToTable("asset_monitoring_events");
+                    b.ToTable("asset_monitoring_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetNetworkTokenEntity", b =>
@@ -5437,7 +5469,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("NetworkTokenId");
 
-                    b.ToTable("asset_network_tokens");
+                    b.ToTable("asset_network_tokens", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetReportingSubscriptionEntity", b =>
@@ -5506,7 +5538,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("SubscriptionId");
 
-                    b.ToTable("asset_reporting_subscriptions");
+                    b.ToTable("asset_reporting_subscriptions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetRiskScoreEntity", b =>
@@ -5625,7 +5657,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ScoreId");
 
-                    b.ToTable("asset_risk_scores");
+                    b.ToTable("asset_risk_scores", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AssetLifecycle.AssetTokenisationRecordEntity", b =>
@@ -5763,7 +5795,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("TokenisationId");
 
-                    b.ToTable("asset_tokenisation_records");
+                    b.ToTable("asset_tokenisation_records", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AuditEventEntity", b =>
@@ -5814,7 +5846,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("audit_events");
+                    b.ToTable("audit_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AuditLedgerReAnchorEntity", b =>
@@ -6043,7 +6075,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("SourceTable", "SourceRecordId");
 
-                    b.ToTable("audit_ledger_reanchor");
+                    b.ToTable("audit_ledger_reanchor", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AuditSentinelOperatorEntity", b =>
@@ -6250,7 +6282,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("PruneJobId", "CreatedAt");
 
-                    b.ToTable("audit_sentinel_operators");
+                    b.ToTable("audit_sentinel_operators", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.AuditVisibilityRepairEntity", b =>
@@ -6464,7 +6496,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TargetEntityType", "TargetEntityId");
 
-                    b.ToTable("audit_visibility_repairs");
+                    b.ToTable("audit_visibility_repairs", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationAuditEventEntity", b =>
@@ -6513,7 +6545,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EventType");
 
-                    b.ToTable("bank_application_audit_events", (string)null);
+                    b.ToTable("bank_application_audit_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationDocumentEntity", b =>
@@ -6582,7 +6614,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("bank_application_documents", (string)null);
+                    b.ToTable("bank_application_documents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", b =>
@@ -6740,7 +6772,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("SubmittedByEmail");
 
-                    b.ToTable("bank_applications", (string)null);
+                    b.ToTable("bank_applications", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankApplicationStateTransitionEntity", b =>
@@ -6788,7 +6820,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("bank_application_state_transitions", (string)null);
+                    b.ToTable("bank_application_state_transitions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankOnboardingCrossIntegrationEntity", b =>
@@ -6845,7 +6877,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("bank_onboarding_cross_integration_events");
+                    b.ToTable("bank_onboarding_cross_integration_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankOnboardingLickSignatureEntity", b =>
@@ -6912,7 +6944,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("bank_onboarding_lick_signatures");
+                    b.ToTable("bank_onboarding_lick_signatures", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankOnboardingMonitoringEventEntity", b =>
@@ -6960,7 +6992,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("bank_onboarding_monitoring_events");
+                    b.ToTable("bank_onboarding_monitoring_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankOnboardingOrchestrationStepEntity", b =>
@@ -7021,7 +7053,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("bank_onboarding_orchestration_steps");
+                    b.ToTable("bank_onboarding_orchestration_steps", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankOnboardingUvCheckEntity", b =>
@@ -7075,7 +7107,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("bank_onboarding_uv_checks");
+                    b.ToTable("bank_onboarding_uv_checks", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BankOnboarding.BankOnboardingValidationGateEntity", b =>
@@ -7126,7 +7158,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("bank_onboarding_validation_gates");
+                    b.ToTable("bank_onboarding_validation_gates", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BeneficiaryEntity", b =>
@@ -7300,7 +7332,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("VaultId");
 
-                    b.ToTable("beneficiaries");
+                    b.ToTable("beneficiaries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BondRecord", b =>
@@ -7475,7 +7507,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Status", "IsActive");
 
-                    b.ToTable("bond_records");
+                    b.ToTable("bond_records", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.BridgeCreditApprovalEntity", b =>
@@ -7534,7 +7566,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ApprovalId");
 
-                    b.ToTable("BridgeCreditApprovals");
+                    b.ToTable("BridgeCreditApprovals", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CISBiometricRecord", b =>
@@ -7639,7 +7671,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("RegistrationNumber");
 
-                    b.ToTable("cis_biometrics");
+                    b.ToTable("cis_biometrics", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CISDocumentRecord", b =>
@@ -7711,7 +7743,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("RegistrationNumber");
 
-                    b.ToTable("cis_documents");
+                    b.ToTable("cis_documents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CISOfficerRecord", b =>
@@ -7823,7 +7855,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("RegistrationNumber");
 
-                    b.ToTable("cis_officers");
+                    b.ToTable("cis_officers", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CISRecord", b =>
@@ -7958,7 +7990,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("RegistrationNumber");
 
-                    b.ToTable("cis_records");
+                    b.ToTable("cis_records", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CardIssuance.CardIssuanceAuditEventEntity", b =>
@@ -9258,7 +9290,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("card_network_bins");
+                    b.ToTable("card_network_bins", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.CompliancePolicyEntity", b =>
@@ -9332,7 +9364,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("PolicyId");
 
-                    b.ToTable("compliance_policies");
+                    b.ToTable("compliance_policies", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ConfigMapEntryEntity", b =>
@@ -9403,7 +9435,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId", "ConfigType", "ConfigKey");
 
-                    b.ToTable("config_map_entries", (string)null);
+                    b.ToTable("config_map_entries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.CredentialLifecycleEntity", b =>
@@ -9471,7 +9503,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EntryId");
 
-                    b.ToTable("credential_lifecycle_entries");
+                    b.ToTable("credential_lifecycle_entries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.CredentialRegistry", b =>
@@ -9531,7 +9563,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("credential_registry");
+                    b.ToTable("credential_registry", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.EntityCredentialMap", b =>
@@ -9613,7 +9645,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("entity_credential_maps");
+                    b.ToTable("entity_credential_maps", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.GovernanceAuditLogEntity", b =>
@@ -9700,7 +9732,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("governance_audit_logs");
+                    b.ToTable("governance_audit_logs", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ModuleRegistrationEntity", b =>
@@ -9775,7 +9807,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("module_registrations", (string)null);
+                    b.ToTable("module_registrations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.OptimizationRecommendationEntity", b =>
@@ -9842,7 +9874,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("RecommendationId");
 
-                    b.ToTable("optimization_recommendations");
+                    b.ToTable("optimization_recommendations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.OrchestrationEventEntity", b =>
@@ -9905,7 +9937,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EventId");
 
-                    b.ToTable("orchestration_events");
+                    b.ToTable("orchestration_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.PlatformAuditTrailEntity", b =>
@@ -9976,7 +10008,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityType", "EntityId");
 
-                    b.ToTable("platform_audit_trail", (string)null);
+                    b.ToTable("platform_audit_trail", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.PlaybookAuditEntity", b =>
@@ -10022,7 +10054,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("AuditId");
 
-                    b.ToTable("playbook_audit_entries");
+                    b.ToTable("playbook_audit_entries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.PlaybookDocumentEntity", b =>
@@ -10088,7 +10120,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("DocumentId");
 
-                    b.ToTable("playbook_documents");
+                    b.ToTable("playbook_documents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.RailMaturityScoreEntity", b =>
@@ -10170,7 +10202,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId", "RailId", "ScoredAt");
 
-                    b.ToTable("rail_maturity_scores", (string)null);
+                    b.ToTable("rail_maturity_scores", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.RailProvisionEntity", b =>
@@ -10267,7 +10299,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("rail_provisions", (string)null);
+                    b.ToTable("rail_provisions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ReliabilityEventEntity", b =>
@@ -10334,7 +10366,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EventId");
 
-                    b.ToTable("reliability_events");
+                    b.ToTable("reliability_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ReportArtifactEntity", b =>
@@ -10395,7 +10427,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("report_artifacts", (string)null);
+                    b.ToTable("report_artifacts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ReportSubscriptionEntity", b =>
@@ -10473,7 +10505,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("report_subscriptions", (string)null);
+                    b.ToTable("report_subscriptions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.RiskAssessmentEntity", b =>
@@ -10541,7 +10573,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("AssessmentId");
 
-                    b.ToTable("risk_assessments");
+                    b.ToTable("risk_assessments", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SecurityEventEntity", b =>
@@ -10606,7 +10638,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("security_events");
+                    b.ToTable("security_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SentinelChatConversationEntity", b =>
@@ -10690,7 +10722,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("sentinel_chat_conversations", (string)null);
+                    b.ToTable("sentinel_chat_conversations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SentinelChatMessageEntity", b =>
@@ -10743,7 +10775,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ConversationId");
 
-                    b.ToTable("sentinel_chat_messages", (string)null);
+                    b.ToTable("sentinel_chat_messages", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SettlementConfigurationEntity", b =>
@@ -10823,7 +10855,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("settlement_configurations", (string)null);
+                    b.ToTable("settlement_configurations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SreMetricsSnapshotEntity", b =>
@@ -10863,7 +10895,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId", "ServiceName", "RecordedAt");
 
-                    b.ToTable("sre_metrics_snapshots", (string)null);
+                    b.ToTable("sre_metrics_snapshots", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SreSloDefinitionEntity", b =>
@@ -10935,7 +10967,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("sre_slo_definitions", (string)null);
+                    b.ToTable("sre_slo_definitions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.SwiftBicConfiguration", b =>
@@ -11015,7 +11047,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("swift_bic_configurations");
+                    b.ToTable("swift_bic_configurations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.TenantCredentialEntity", b =>
@@ -11095,7 +11127,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("tenant_credentials", (string)null);
+                    b.ToTable("tenant_credentials", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.TenantProvisionEntity", b =>
@@ -11185,7 +11217,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Status");
 
-                    b.ToTable("tenant_provisions", (string)null);
+                    b.ToTable("tenant_provisions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ThreatDefenseEventEntity", b =>
@@ -11253,7 +11285,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("threat_defense_events");
+                    b.ToTable("threat_defense_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ValidationGateResultEntity", b =>
@@ -11318,7 +11350,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ResultId");
 
-                    b.ToTable("validation_gate_results");
+                    b.ToTable("validation_gate_results", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CorePlatform.ZeroTrustPolicyEntity", b =>
@@ -11389,7 +11421,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("PolicyId");
 
-                    b.ToTable("zero_trust_policies");
+                    b.ToTable("zero_trust_policies", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CreditLineGovernanceRuleEntity", b =>
@@ -11444,7 +11476,542 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("KoreId");
 
-                    b.ToTable("CreditLineGovernanceRules");
+                    b.ToTable("CreditLineGovernanceRules", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CrmApprovalEntity", b =>
+                {
+                    b.Property<string>("ApprovalId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(38,18)");
+
+                    b.Property<string>("ApprovalType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.PrimitiveCollection<string>("Approvers")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.PrimitiveCollection<string>("EligibleApprovers")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExpiresAt")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RelatedEntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RelatedEntityType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RequestedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("RequiredApprovals")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResolutionNote")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("ApprovalId");
+
+                    b.HasIndex("ContactId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("CrmApprovals", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CrmAuditEntryEntity", b =>
+                {
+                    b.Property<string>("AuditId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Actor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("AuditId");
+
+                    b.HasIndex("OccurredAtUtc");
+
+                    b.HasIndex("EntityType", "EntityId");
+
+                    b.ToTable("CrmAuditEntries", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CrmBeneficiaryLinkEntity", b =>
+                {
+                    b.Property<string>("LinkId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("BeneficiaryId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ContactId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LinkedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("LinkId");
+
+                    b.HasIndex("BeneficiaryId");
+
+                    b.HasIndex("ContactId", "BeneficiaryId")
+                        .IsUnique();
+
+                    b.ToTable("CrmBeneficiaryLinks", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CrmContactEntity", b =>
+                {
+                    b.Property<string>("ContactId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("AssignedTo")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ContactType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("InteractionCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("KycStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime?>("KycVerifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LastInteractionAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LickSignature")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Mobile")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("OrganizationName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PepStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("PrimaryAccount")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("PrimaryBankName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PrimaryBic")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("PrimaryBranchCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("PrimaryCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<string>("RiskRating")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("SanctionsStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Segment")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.PrimitiveCollection<string>("Tags")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Tier")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<decimal>("TotalPaymentValueZar")
+                        .HasColumnType("decimal(38,18)");
+
+                    b.Property<int>("TotalPayments")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalSettlements")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ContactId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("PrimaryBic");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("CrmContacts", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CrmDlqEntryEntity", b =>
+                {
+                    b.Property<string>("DlqId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ContactId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ErrorMessage")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RelatedEntityId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ReplayNote")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("DlqId");
+
+                    b.HasIndex("ContactId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("CrmDlqEntries", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CrmInteractionEntity", b =>
+                {
+                    b.Property<string>("InteractionId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ContactId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InteractionType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PerformedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ReferenceId")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ReferenceType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("InteractionId");
+
+                    b.HasIndex("ContactId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("ContactId", "InteractionType");
+
+                    b.ToTable("CrmInteractions", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CrmNoteEntity", b =>
+                {
+                    b.Property<string>("NoteId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Author")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContactId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Pinned")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("NoteId");
+
+                    b.HasIndex("ContactId");
+
+                    b.ToTable("CrmNotes", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.CrmRelationshipEntity", b =>
+                {
+                    b.Property<string>("RelationshipId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EffectiveFrom")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("EffectiveTo")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RelationshipType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("SourceContactId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("TargetContactId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("RelationshipId");
+
+                    b.HasIndex("SourceContactId");
+
+                    b.HasIndex("TargetContactId");
+
+                    b.ToTable("CrmRelationships", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CryptoBalanceRecord", b =>
@@ -11512,7 +12079,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasIndex("WalletId", "Symbol")
                         .IsUnique();
 
-                    b.ToTable("crypto_balances");
+                    b.ToTable("crypto_balances", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CryptoDepositAddressRecord", b =>
@@ -11571,7 +12138,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("WalletId", "Network");
 
-                    b.ToTable("crypto_deposit_addresses");
+                    b.ToTable("crypto_deposit_addresses", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CryptoExchangeQuoteRecord", b =>
@@ -11650,7 +12217,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Status");
 
-                    b.ToTable("crypto_exchange_quotes");
+                    b.ToTable("crypto_exchange_quotes", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CryptoStakingRecord", b =>
@@ -11726,7 +12293,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("WalletId");
 
-                    b.ToTable("crypto_staking_records");
+                    b.ToTable("crypto_staking_records", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CryptoTransactionRecord", b =>
@@ -11836,7 +12403,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("WalletId");
 
-                    b.ToTable("crypto_transactions");
+                    b.ToTable("crypto_transactions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.CryptoWalletRecord", b =>
@@ -11930,7 +12497,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasIndex("WalletId")
                         .IsUnique();
 
-                    b.ToTable("crypto_wallets");
+                    b.ToTable("crypto_wallets", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.Dashboard.EscalationEventEntity", b =>
@@ -12254,7 +12821,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("DeadManSwitchCheckIns");
+                    b.ToTable("DeadManSwitchCheckIns", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.DeadManSwitchConfigEntity", b =>
@@ -12307,7 +12874,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("DeadManSwitchConfigs");
+                    b.ToTable("DeadManSwitchConfigs", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationAuditEventEntity", b =>
@@ -12354,7 +12921,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("entity_application_audit_events");
+                    b.ToTable("entity_application_audit_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationDocumentEntity", b =>
@@ -12430,7 +12997,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("entity_application_documents");
+                    b.ToTable("entity_application_documents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", b =>
@@ -12593,7 +13160,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ApplicationId");
 
-                    b.ToTable("entity_applications");
+                    b.ToTable("entity_applications", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityApplicationStateTransitionEntity", b =>
@@ -12641,7 +13208,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("entity_application_state_transitions");
+                    b.ToTable("entity_application_state_transitions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityAuditTrailEntity", b =>
@@ -12702,7 +13269,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("entity_audit_trail");
+                    b.ToTable("entity_audit_trail", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityComplianceMappingEntity", b =>
@@ -12762,7 +13329,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityId");
 
-                    b.ToTable("entity_compliance_mappings");
+                    b.ToTable("entity_compliance_mappings", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityConfigVersionEntity", b =>
@@ -12812,7 +13379,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityId");
 
-                    b.ToTable("entity_config_versions");
+                    b.ToTable("entity_config_versions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityCredentialEntity", b =>
@@ -12872,7 +13439,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityId");
 
-                    b.ToTable("entity_credentials");
+                    b.ToTable("entity_credentials", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityEntity", b =>
@@ -13014,7 +13581,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EntityId");
 
-                    b.ToTable("entities");
+                    b.ToTable("entities", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityGovernancePolicyEntity", b =>
@@ -13073,7 +13640,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityId");
 
-                    b.ToTable("entity_governance_policies");
+                    b.ToTable("entity_governance_policies", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityIntegrationEntity", b =>
@@ -13156,7 +13723,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityId");
 
-                    b.ToTable("entity_integrations");
+                    b.ToTable("entity_integrations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityMetricsSnapshotEntity", b =>
@@ -13207,7 +13774,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("entity_metrics_snapshots");
+                    b.ToTable("entity_metrics_snapshots", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityRiskAssessmentEntity", b =>
@@ -13267,7 +13834,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityId");
 
-                    b.ToTable("entity_risk_assessments");
+                    b.ToTable("entity_risk_assessments", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntitySecurityEventEntity", b =>
@@ -13333,7 +13900,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("entity_security_events");
+                    b.ToTable("entity_security_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.EntityIntegration.EntityVerificationResultEntity", b =>
@@ -13384,7 +13951,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("entity_verification_results");
+                    b.ToTable("entity_verification_results", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FabricCryptoRelayWithdrawalEntity", b =>
@@ -13465,7 +14032,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TxHash");
 
-                    b.ToTable("fabric_crypto_relay_withdrawals");
+                    b.ToTable("fabric_crypto_relay_withdrawals", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FabricInstitutionTopologyEntity", b =>
@@ -13558,7 +14125,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ExternalTrustStatus", "FabricLedgerStatus");
 
-                    b.ToTable("fabric_institution_topologies");
+                    b.ToTable("fabric_institution_topologies", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FabricLedgerAuditEntryEntity", b =>
@@ -13658,7 +14225,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ResourceType", "ResourceId", "CreatedAt");
 
-                    b.ToTable("fabric_ledger_audit_entries");
+                    b.ToTable("fabric_ledger_audit_entries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FabricLedgerEntryEntity", b =>
@@ -13767,7 +14334,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("AccountId", "CreatedAt");
 
-                    b.ToTable("fabric_ledger_entries");
+                    b.ToTable("fabric_ledger_entries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FabricLedgerReconciliationEntity", b =>
@@ -13866,7 +14433,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Status", "StartedAt");
 
-                    b.ToTable("fabric_ledger_reconciliations");
+                    b.ToTable("fabric_ledger_reconciliations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FabricLedgerTransactionEntity", b =>
@@ -13970,7 +14537,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TransactionId", "CreatedAt");
 
-                    b.ToTable("fabric_ledger_transactions");
+                    b.ToTable("fabric_ledger_transactions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.FedwireDetailsEntity", b =>
@@ -14042,7 +14609,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TreasuryPaymentIntentId");
 
-                    b.ToTable("TreasuryFedwireDetails");
+                    b.ToTable("TreasuryFedwireDetails", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.GatewayOverrideEntity", b =>
@@ -14066,7 +14633,71 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Rail");
 
-                    b.ToTable("GatewayOverrides");
+                    b.ToTable("GatewayOverrides", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.IfichSequenceEntity", b =>
+                {
+                    b.Property<string>("SequenceName")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<long>("Value")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("SequenceName");
+
+                    b.ToTable("IfichSequences", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.IfichStateEntryEntity", b =>
+                {
+                    b.Property<string>("StoreName")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("EntryKey")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("StoreName", "EntryKey");
+
+                    b.ToTable("IfichStateEntries", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.IfichStateIndexEntity", b =>
+                {
+                    b.Property<string>("StoreName")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("IndexName")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("IndexValue")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("EntryKey")
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.HasKey("StoreName", "IndexName", "IndexValue", "EntryKey");
+
+                    b.HasIndex("StoreName", "IndexName", "IndexValue");
+
+                    b.ToTable("IfichStateIndexes", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.Invariants.AcknowledgementEventEntity", b =>
@@ -14825,7 +15456,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("RecordType", "ArchivedAt");
 
-                    b.ToTable("krpt_archive");
+                    b.ToTable("krpt_archive", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KRPTEventEntity", b =>
@@ -14986,7 +15617,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TriggerId", "Status");
 
-                    b.ToTable("krpt_events");
+                    b.ToTable("krpt_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KRPTQueueEntity", b =>
@@ -15149,7 +15780,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Status", "Priority", "ScheduledAt");
 
-                    b.ToTable("krpt_queue");
+                    b.ToTable("krpt_queue", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KRPTTriggerEntity", b =>
@@ -15306,7 +15937,285 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("VaultId", "IsActive");
 
-                    b.ToTable("krpt_triggers");
+                    b.ToTable("krpt_triggers", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KmaAddressEntity", b =>
+                {
+                    b.Property<string>("Address")
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Domain")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("InfinityAccountId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("LastActivityAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PreferredCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<string>("SupportedCryptosJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SupportedCurrenciesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TreasuryId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("VaultId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Address");
+
+                    b.HasIndex("KoreId");
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("KmaAddresses", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KmaHoldingVaultEntity", b =>
+                {
+                    b.Property<string>("HoldingVaultId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric(38,18)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("KmaAddress")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("ReleasedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SourceId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("HoldingVaultId");
+
+                    b.HasIndex("KoreId", "Status");
+
+                    b.ToTable("KmaHoldingVaults", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KmaLinkedAccountEntity", b =>
+                {
+                    b.Property<string>("AccountId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("AccountName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("AccountType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric(38,18)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("LinkedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("AccountId");
+
+                    b.HasIndex("KoreId");
+
+                    b.HasIndex("KoreId", "AccountType")
+                        .IsUnique()
+                        .HasFilter("[AccountType] IN ('koresafe_wallet', 'koresafe_vault')");
+
+                    b.ToTable("KmaLinkedAccounts", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KmaPullAggregateEntity", b =>
+                {
+                    b.Property<string>("SourceType")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("SourceId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime>("LastPullAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("TotalPulled")
+                        .HasColumnType("numeric(38,18)");
+
+                    b.HasKey("SourceType", "SourceId", "Currency");
+
+                    b.ToTable("KmaPullAggregates", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KmaRecentActivityEntity", b =>
+                {
+                    b.Property<string>("ActivityId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric(38,18)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("TimestampUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("ActivityId");
+
+                    b.HasIndex("KoreId", "TimestampUtc");
+
+                    b.ToTable("KmaRecentActivities", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.KmaUserBalanceEntity", b =>
+                {
+                    b.Property<string>("KoreId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric(38,18)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("KoreId", "Currency");
+
+                    b.ToTable("KmaUserBalances", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreIdAnchorEntity", b =>
@@ -15456,7 +16365,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Uetr", "KoreId");
 
-                    b.ToTable("kore_id_anchors");
+                    b.ToTable("kore_id_anchors", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreNationGenesisContextEntity", b =>
@@ -15503,7 +16412,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ContextId");
 
-                    b.ToTable("KoreNationGenesisContexts");
+                    b.ToTable("KoreNationGenesisContexts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreNationGenesisIdempotencyCacheEntity", b =>
@@ -15521,7 +16430,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("CacheKey");
 
-                    b.ToTable("KoreNationGenesisIdempotencyCache");
+                    b.ToTable("KoreNationGenesisIdempotencyCache", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreNationGenesisParticipantEntity", b =>
@@ -15579,7 +16488,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("KoreNationGenesisParticipants");
+                    b.ToTable("KoreNationGenesisParticipants", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreNationGenesisTransitionEntity", b =>
@@ -15652,7 +16561,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("TransitionId");
 
-                    b.ToTable("KoreNationGenesisTransitions");
+                    b.ToTable("KoreNationGenesisTransitions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreNetConnectivityIdempotencyCacheEntity", b =>
@@ -15681,7 +16590,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("KoreNetConnectivityIdempotencyCache");
+                    b.ToTable("KoreNetConnectivityIdempotencyCache", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreNetCorridorEntity", b =>
@@ -15728,7 +16637,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("CorridorId");
 
-                    b.ToTable("KoreNetCorridors");
+                    b.ToTable("KoreNetCorridors", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreNetNodeEntity", b =>
@@ -15784,7 +16693,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("NodeId");
 
-                    b.ToTable("KoreNetNodes");
+                    b.ToTable("KoreNetNodes", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.KoreNetSessionEntity", b =>
@@ -15828,7 +16737,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("SessionId");
 
-                    b.ToTable("KoreNetSessions");
+                    b.ToTable("KoreNetSessions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.LedgerAssertion.ForensicRegulatorPackEntity", b =>
@@ -17276,7 +18185,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EntryId");
 
-                    b.ToTable("ShadowLedgerEntries");
+                    b.ToTable("ShadowLedgerEntries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.LedgerFrozenKoreIdEntity", b =>
@@ -17295,7 +18204,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("KoreId");
 
-                    b.ToTable("LedgerFrozenKoreIds");
+                    b.ToTable("LedgerFrozenKoreIds", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.LinkedBankAccountEntity", b =>
@@ -17383,7 +18292,32 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("linked_bank_accounts");
+                    b.ToTable("linked_bank_accounts", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.LiquiditySourceRegistryEntity", b =>
+                {
+                    b.Property<string>("Source")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("LookupKey")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Source", "LookupKey");
+
+                    b.ToTable("LiquiditySourceRegistries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.MarketOrderEntity", b =>
@@ -17450,7 +18384,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("LiquidityCreditId");
 
-                    b.ToTable("TreasuryMarketOrders");
+                    b.ToTable("TreasuryMarketOrders", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.MigrationNotificationRecord", b =>
@@ -17502,7 +18436,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Status", "CreatedAt");
 
-                    b.ToTable("MigrationNotifications");
+                    b.ToTable("MigrationNotifications", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.CountryApplicationAuditEventEntity", b =>
@@ -17550,7 +18484,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("country_application_audit_events");
+                    b.ToTable("country_application_audit_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.CountryApplicationDocumentEntity", b =>
@@ -17620,7 +18554,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("DocumentId");
 
-                    b.ToTable("country_application_documents");
+                    b.ToTable("country_application_documents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.CountryApplicationEntity", b =>
@@ -17808,7 +18742,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ApplicationId");
 
-                    b.ToTable("country_applications");
+                    b.ToTable("country_applications", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.CountryApplicationStateTransitionEntity", b =>
@@ -17856,7 +18790,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("country_application_state_transitions");
+                    b.ToTable("country_application_state_transitions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.KingdomApplicationAuditEventEntity", b =>
@@ -17909,7 +18843,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("kingdom_application_audit_events");
+                    b.ToTable("kingdom_application_audit_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.KingdomApplicationDocumentEntity", b =>
@@ -17979,7 +18913,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("DocumentId");
 
-                    b.ToTable("kingdom_application_documents");
+                    b.ToTable("kingdom_application_documents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.KingdomApplicationEntity", b =>
@@ -18214,7 +19148,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ApplicationId");
 
-                    b.ToTable("kingdom_applications");
+                    b.ToTable("kingdom_applications", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.KingdomApplicationStateTransitionEntity", b =>
@@ -18267,7 +19201,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("kingdom_application_state_transitions");
+                    b.ToTable("kingdom_application_state_transitions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationComplianceEvidenceEntity", b =>
@@ -18326,7 +19260,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EvidenceId");
 
-                    b.ToTable("nation_compliance_evidence");
+                    b.ToTable("nation_compliance_evidence", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationOnboardingCrossIntegrationEntity", b =>
@@ -18386,7 +19320,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("nation_onboarding_cross_integration_events");
+                    b.ToTable("nation_onboarding_cross_integration_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationOnboardingLickSignatureEntity", b =>
@@ -18474,7 +19408,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("nation_onboarding_lick_signatures");
+                    b.ToTable("nation_onboarding_lick_signatures", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationOnboardingMonitoringEventEntity", b =>
@@ -18527,7 +19461,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("nation_onboarding_monitoring_events");
+                    b.ToTable("nation_onboarding_monitoring_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationOnboardingOrchestrationStepEntity", b =>
@@ -18591,7 +19525,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("nation_onboarding_orchestration_steps");
+                    b.ToTable("nation_onboarding_orchestration_steps", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationOnboardingUvCheckEntity", b =>
@@ -18648,7 +19582,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("nation_onboarding_uv_checks");
+                    b.ToTable("nation_onboarding_uv_checks", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationOnboardingValidationGateEntity", b =>
@@ -18702,7 +19636,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("nation_onboarding_validation_gates");
+                    b.ToTable("nation_onboarding_validation_gates", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationReportSubscriptionEntity", b =>
@@ -18755,7 +19689,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("SubscriptionId");
 
-                    b.ToTable("nation_report_subscriptions");
+                    b.ToTable("nation_report_subscriptions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationSovereignAuditLogEntity", b =>
@@ -18850,7 +19784,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("nation_sovereign_audit_log");
+                    b.ToTable("nation_sovereign_audit_log", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationTenantCredentialEntity", b =>
@@ -18902,7 +19836,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("CredentialId");
 
-                    b.ToTable("nation_tenant_credentials");
+                    b.ToTable("nation_tenant_credentials", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationTenantEntity", b =>
@@ -19005,7 +19939,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("TenantId");
 
-                    b.ToTable("nation_tenants");
+                    b.ToTable("nation_tenants", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationTenantModuleEntity", b =>
@@ -19062,7 +19996,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ModuleId");
 
-                    b.ToTable("nation_tenant_modules");
+                    b.ToTable("nation_tenant_modules", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NationOnboarding.NationTenantRoleEntity", b =>
@@ -19110,7 +20044,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("RoleId");
 
-                    b.ToTable("nation_tenant_roles");
+                    b.ToTable("nation_tenant_roles", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NostroAccountEntity", b =>
@@ -19237,7 +20171,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("VaultId", "Currency");
 
-                    b.ToTable("nostro_accounts");
+                    b.ToTable("nostro_accounts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NostroPaymentAuthorizationEntity", b =>
@@ -19329,7 +20263,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("VaultId", "IsActive");
 
-                    b.ToTable("nostro_payment_authorizations");
+                    b.ToTable("nostro_payment_authorizations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.NostroTransactionEntity", b =>
@@ -19430,7 +20364,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("UETR");
 
-                    b.ToTable("nostro_transactions");
+                    b.ToTable("nostro_transactions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.Ops.ApprovalAuditHashEntity", b =>
@@ -22059,7 +22993,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_application_audit_events");
+                    b.ToTable("partner_application_audit_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationDocumentEntity", b =>
@@ -22135,7 +23069,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_application_documents");
+                    b.ToTable("partner_application_documents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", b =>
@@ -22305,7 +23239,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ApplicationId");
 
-                    b.ToTable("partner_applications");
+                    b.ToTable("partner_applications", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationStateTransitionEntity", b =>
@@ -22353,7 +23287,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_application_state_transitions");
+                    b.ToTable("partner_application_state_transitions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerAuditTrailEntity", b =>
@@ -22414,7 +23348,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("partner_audit_trail");
+                    b.ToTable("partner_audit_trail", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerComplianceMappingEntity", b =>
@@ -22474,7 +23408,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("PartnerId");
 
-                    b.ToTable("partner_compliance_mappings");
+                    b.ToTable("partner_compliance_mappings", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerCredentialEntity", b =>
@@ -22547,7 +23481,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("PartnerId");
 
-                    b.ToTable("partner_credentials");
+                    b.ToTable("partner_credentials", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerCrossIntegrationEventEntity", b =>
@@ -22614,7 +23548,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_cross_integration_events");
+                    b.ToTable("partner_cross_integration_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", b =>
@@ -22770,7 +23704,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("PartnerId");
 
-                    b.ToTable("partners");
+                    b.ToTable("partners", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerIntegrationEntity", b =>
@@ -22855,7 +23789,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("PartnerId");
 
-                    b.ToTable("partner_integrations");
+                    b.ToTable("partner_integrations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerLickSignatureEntity", b =>
@@ -22932,7 +23866,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_lick_signatures");
+                    b.ToTable("partner_lick_signatures", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerMaturityScoreEntity", b =>
@@ -22991,7 +23925,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("PartnerId");
 
-                    b.ToTable("partner_maturity_scores");
+                    b.ToTable("partner_maturity_scores", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerMetricsSnapshotEntity", b =>
@@ -23043,7 +23977,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("partner_metrics_snapshots");
+                    b.ToTable("partner_metrics_snapshots", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerMonitoringEventEntity", b =>
@@ -23101,7 +24035,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("partner_monitoring_events");
+                    b.ToTable("partner_monitoring_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerOrchestrationStepEntity", b =>
@@ -23172,7 +24106,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_orchestration_steps");
+                    b.ToTable("partner_orchestration_steps", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerRiskAssessmentEntity", b =>
@@ -23243,7 +24177,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("PartnerId");
 
-                    b.ToTable("partner_risk_assessments");
+                    b.ToTable("partner_risk_assessments", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerSyncEventEntity", b =>
@@ -23306,7 +24240,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("partner_sync_events");
+                    b.ToTable("partner_sync_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerUvCheckEntity", b =>
@@ -23370,7 +24304,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_uv_checks");
+                    b.ToTable("partner_uv_checks", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerValidationGateEntity", b =>
@@ -23431,7 +24365,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_validation_gates");
+                    b.ToTable("partner_validation_gates", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PartnerIntegration.PartnerVerificationResultEntity", b =>
@@ -23482,7 +24416,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ApplicationId");
 
-                    b.ToTable("partner_verification_results");
+                    b.ToTable("partner_verification_results", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PasaBridgeSubmissionStateEntity", b =>
@@ -23544,7 +24478,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("SubmissionId");
 
-                    b.ToTable("PasaBridgeSubmissionStates");
+                    b.ToTable("PasaBridgeSubmissionStates", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PasaRailCrossingStateEntity", b =>
@@ -23621,7 +24555,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("KoreId");
 
-                    b.ToTable("PasaRailCrossingStates");
+                    b.ToTable("PasaRailCrossingStates", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PasaRailSyncStateEntity", b =>
@@ -23686,7 +24620,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("KoreId");
 
-                    b.ToTable("PasaRailSyncStates");
+                    b.ToTable("PasaRailSyncStates", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.PostSettlement.BankAckEntity", b =>
@@ -24676,7 +25610,595 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("ProductionUsers");
+                    b.ToTable("ProductionUsers", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.QgmKoreIdAliasEntity", b =>
+                {
+                    b.Property<string>("AliasKoreId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("CanonicalKoreId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("AliasKoreId");
+
+                    b.HasIndex("CanonicalKoreId", "Scope")
+                        .IsUnique();
+
+                    b.ToTable("QgmKoreIdAliases", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.QgmKoreIdEntity", b =>
+                {
+                    b.Property<string>("KoreId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset>("RegisteredAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("SubjectType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("KoreId");
+
+                    b.ToTable("QgmKoreIds", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.QgmKoreIdFacetEntity", b =>
+                {
+                    b.Property<string>("FacetId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("AccessPolicy")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Authority")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Classification")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("DisclosurePolicy")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("FacetType")
+                        .IsRequired()
+                        .HasMaxLength(48)
+                        .HasColumnType("nvarchar(48)");
+
+                    b.Property<string>("FacetValue")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<string>("Issuer")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Jurisdiction")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("KoreId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Purpose")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<bool>("Revoked")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("RevokedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("RevokedReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Signature")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<string>("TrustAnchorId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTimeOffset>("ValidFromUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ValidUntilUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Visibility")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.HasKey("FacetId");
+
+                    b.HasIndex("KoreId");
+
+                    b.HasIndex("FacetType", "FacetValue")
+                        .IsUnique()
+                        .HasFilter("[Revoked] = 0");
+
+                    b.ToTable("QgmKoreIdFacets", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.QuestTrainingAttestationEntity", b =>
+                {
+                    b.Property<string>("CandidateOperatorId")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ScenarioId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("AnchoredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("AssertionsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ExecutedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("ShadowCampaignId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Signature")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("ValidUntilUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CandidateOperatorId", "ScenarioId");
+
+                    b.HasIndex("ShadowCampaignId");
+
+                    b.HasIndex("ValidUntilUtc");
+
+                    b.ToTable("QuestTrainingAttestations", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.RecognitionEpochEntity", b =>
+                {
+                    b.Property<string>("EpochKey")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("EpochId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("EpochSequence")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EpochState")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime>("EpochTimestampUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GenesisHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("EpochKey");
+
+                    b.ToTable("RecognitionEpochs", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.RecognitionLedgerMappingEntity", b =>
+                {
+                    b.Property<string>("MappingId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("BankAccountId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("BankAccountName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("BankAccountNumber")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("BankBic")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("BankCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("BankCountry")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("EpochId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("GeneralLedgerCategory")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("GeneralLedgerCode")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("GeneralLedgerName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("GenesisHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("LastSyncAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MappingStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SyncStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("VaultId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("VaultName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("VaultType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("MappingId");
+
+                    b.HasIndex("BankAccountId");
+
+                    b.HasIndex("GeneralLedgerCode");
+
+                    b.HasIndex("MappingStatus");
+
+                    b.HasIndex("VaultId");
+
+                    b.ToTable("RecognitionLedgerMappings", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.RecognitionMtNarrativeEntity", b =>
+                {
+                    b.Property<string>("NarrativeId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("AccountWithInstitution")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<string>("BeneficiaryAccount")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("BeneficiaryParty")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ChargeIndicator")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("EpochId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("FieldsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("GeneratedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GenesisHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("IntermediaryIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("MessageContent")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NarrativeLinesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OrderingParty")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OrderingPartyAccount")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ReceiverIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RegulatoryReporting")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RelatedReference")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("SenderIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("SenderToReceiverInfo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TransactionReference")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ValueDate")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("NarrativeId");
+
+                    b.HasIndex("MessageType");
+
+                    b.HasIndex("TransactionReference");
+
+                    b.ToTable("RecognitionMtNarratives", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.RecognitionOpsInstructionEntity", b =>
+                {
+                    b.Property<string>("InstructionId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<string>("CompletedApprovalsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("EpochId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("ExecutedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExecutedBy")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ExecutionFlag")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ExecutionPath")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("GenesisHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NarrativeLine1")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NarrativeLine2")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NarrativeLine3")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NarrativeLine4")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OperationType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("ReferenceLine")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("RequiredApprovalsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourceAccount")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("SourceLedger")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("TargetAccount")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("TargetLedger")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("TechnicianNotes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ValueDate")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("InstructionId");
+
+                    b.HasIndex("EpochId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("RecognitionOpsInstructions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.RegulatoryRestrictionEntity", b =>
@@ -24775,7 +26297,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("RestrictionId");
 
-                    b.ToTable("regulatory_restrictions");
+                    b.ToTable("regulatory_restrictions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SAReconciliation.SAReconciliationRunEntity", b =>
@@ -24910,7 +26432,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("CacheKey");
 
-                    b.ToTable("SatoshiIdempotencyCache");
+                    b.ToTable("SatoshiIdempotencyCache", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SatoshiSettlementEventEntity", b =>
@@ -24970,7 +26492,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("EventId");
 
-                    b.ToTable("SatoshiSettlementEvents");
+                    b.ToTable("SatoshiSettlementEvents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SatoshiSettlementTransactionEntity", b =>
@@ -25058,7 +26580,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("TransactionId");
 
-                    b.ToTable("SatoshiSettlementTransactions");
+                    b.ToTable("SatoshiSettlementTransactions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SentinelLiveMonitorAlertEntity", b =>
@@ -25181,7 +26703,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Condition", "IsActive");
 
-                    b.ToTable("sentinel_live_monitor_alerts");
+                    b.ToTable("sentinel_live_monitor_alerts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SentinelLiveMonitorArtifactEntity", b =>
@@ -25274,7 +26796,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("ArtifactType", "CollectedAt");
 
-                    b.ToTable("sentinel_live_monitor_artifacts");
+                    b.ToTable("sentinel_live_monitor_artifacts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SentinelLiveMonitorAuthorityChainLinkEntity", b =>
@@ -25340,7 +26862,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasIndex("ChainId", "Position")
                         .IsUnique();
 
-                    b.ToTable("sentinel_live_monitor_authority_chain_links");
+                    b.ToTable("sentinel_live_monitor_authority_chain_links", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SentinelLiveMonitorDownstreamSystemEntity", b =>
@@ -25427,7 +26949,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Status", "IsActive");
 
-                    b.ToTable("sentinel_live_monitor_downstream_systems");
+                    b.ToTable("sentinel_live_monitor_downstream_systems", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SentinelLiveMonitorRecoveryEntity", b =>
@@ -25544,7 +27066,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TriggeringCondition", "Status");
 
-                    b.ToTable("sentinel_live_monitor_recoveries");
+                    b.ToTable("sentinel_live_monitor_recoveries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SentinelLiveMonitorStateEntity", b =>
@@ -25729,7 +27251,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Timestamp");
 
-                    b.ToTable("sentinel_live_monitor_states");
+                    b.ToTable("sentinel_live_monitor_states", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SentinelOperatorEntity", b =>
@@ -25938,7 +27460,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Role", "IsActive");
 
-                    b.ToTable("sentinel_operators");
+                    b.ToTable("sentinel_operators", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SettlementAuthority.SettlementAuthorityAuditHashEntity", b =>
@@ -27667,7 +29189,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("KoreId");
 
-                    b.ToTable("SettlementProvenTimes");
+                    b.ToTable("SettlementProvenTimes", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.SettlementTransactionEntity", b =>
@@ -27795,7 +29317,413 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("settlement_transactions");
+                    b.ToTable("settlement_transactions", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SovereignAmendmentEntity", b =>
+                {
+                    b.Property<string>("ProposalId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateTime>("ProposedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ProposedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ProposedChange")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Rationale")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("SupermajorityThreshold")
+                        .HasColumnType("float");
+
+                    b.Property<string>("TargetArticleId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("TotalEligibleVoters")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VotesAgainst")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VotesFor")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProposalId");
+
+                    b.HasIndex("Outcome");
+
+                    b.HasIndex("TargetArticleId");
+
+                    b.ToTable("SovereignAmendments", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SovereignAmendmentVoteEntity", b =>
+                {
+                    b.Property<string>("ProposalId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("VoterId")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("CastAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("VoteFor")
+                        .HasColumnType("bit");
+
+                    b.HasKey("ProposalId", "VoterId");
+
+                    b.ToTable("SovereignAmendmentVotes", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SovereignArticleEntity", b =>
+                {
+                    b.Property<string>("ArticleId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ArticleType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CrossLinksJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("LastModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ParentArticleId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Preamble")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RatifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RatifiedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("ArticleId");
+
+                    b.HasIndex("ArticleType");
+
+                    b.HasIndex("SequenceNumber");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("SovereignArticles", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SovereignAuditResultEntity", b =>
+                {
+                    b.Property<string>("AuditId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("AllCompliancePass")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllDomainsPass")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllLickVariantsPass")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("AuditType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("EndTimeUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Initiator")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("OperationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("OverallPass")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("QuantumSignature")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ResultsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("StartTimeUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TotalComplianceChecks")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalDomainsAudited")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalLickVariantsVerified")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("AuditId");
+
+                    b.HasIndex("StartTimeUtc");
+
+                    b.ToTable("SovereignAuditResults", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SovereignCanonBlockEntity", b =>
+                {
+                    b.Property<string>("BlockId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("BlockReason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("BlockedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("BlockedContent")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DetectedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<bool>("IsResolved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ResolutionNotes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ViolatedGuardrail")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ViolationType")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("BlockId");
+
+                    b.HasIndex("BlockedAtUtc");
+
+                    b.ToTable("SovereignCanonBlocks", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SovereignExemptionEntity", b =>
+                {
+                    b.Property<string>("ExemptionId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("EntityIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("ExemptionScope")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("GrantedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GrantedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Jurisdiction")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("LegalBasis")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ExemptionId");
+
+                    b.HasIndex("Category");
+
+                    b.HasIndex("EntityIdentifier");
+
+                    b.HasIndex("IsActive");
+
+                    b.ToTable("SovereignExemptions", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.SovereignGuardrailEntity", b =>
+                {
+                    b.Property<string>("GuardrailId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("EffectiveFromUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EnforcementRule")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("GuardrailType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("IsEnforced")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ViolationConsequence")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("GuardrailId");
+
+                    b.ToTable("SovereignGuardrails", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.StagedTransactionEntity", b =>
@@ -27848,7 +29776,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("StagedTransactions");
+                    b.ToTable("StagedTransactions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.Teams.TeamsApprovalDecisionEntity", b =>
@@ -28362,6 +30290,511 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.ToTable("teams_escalation_pack", "teams");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.TerritorialConflictRuleEntity", b =>
+                {
+                    b.Property<string>("RuleId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ApplicableTreatyId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("EffectiveFromUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EscalationPath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<bool>("HostLawPrevails")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrimaryJurisdiction")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("PriorityOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResolutionMethod")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("SecondaryJurisdiction")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("RuleId");
+
+                    b.HasIndex("PrimaryJurisdiction");
+
+                    b.HasIndex("SecondaryJurisdiction");
+
+                    b.ToTable("TerritorialConflictRules", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TerritorialPathwayEntity", b =>
+                {
+                    b.Property<string>("PathwayId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EstimatedTimeline")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<bool>("IsUnilateral")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LegalFramework")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PathwayType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("PrerequisitesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RegulatoryRequirementsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("RequiresHostConsent")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RiskAssessment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TargetJurisdiction")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("PathwayId");
+
+                    b.HasIndex("PathwayType");
+
+                    b.HasIndex("TargetJurisdiction");
+
+                    b.ToTable("TerritorialPathways", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TerritorialRecognitionMilestoneEntity", b =>
+                {
+                    b.Property<string>("MilestoneId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("CompletedDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("CompletionPercentage")
+                        .HasColumnType("float");
+
+                    b.Property<string>("DeliverablesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DurationMonths")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ObjectivesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("PlanId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime?>("TargetDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TargetYearOffset")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("MilestoneId");
+
+                    b.HasIndex("Phase");
+
+                    b.HasIndex("PlanId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("TerritorialRecognitionMilestones", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TerritorialRecognitionPlanEntity", b =>
+                {
+                    b.Property<string>("PlanId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("BaselineDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("GoverningPrinciplesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PlanName")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("TotalDurationYears")
+                        .HasColumnType("int");
+
+                    b.HasKey("PlanId");
+
+                    b.ToTable("TerritorialRecognitionPlans", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TerritorialTreatyTemplateEntity", b =>
+                {
+                    b.Property<string>("TemplateId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ArticlesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CounterpartyPlaceholder")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DisputeResolution")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DurationYears")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("GoverningLaw")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Preamble")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TerminationClause")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("TreatyType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("TemplateId");
+
+                    b.HasIndex("TreatyType");
+
+                    b.ToTable("TerritorialTreatyTemplates", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TransferHoldEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("ApprovalsComplete")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ApprovedBeneficialHolderId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ApprovedDesignatedAccountId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<decimal?>("AuthorizedAmount")
+                        .HasColumnType("decimal(38,18)");
+
+                    b.Property<string>("AuthorizedCurrency")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<bool>("CauseResolved")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("HoldId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("HoldType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset?>("LastRevalidatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LastUnmetConditionsJson")
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
+
+                    b.Property<DateTimeOffset>("PlacedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PlacedBy")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<string>("ReleaseApprovalId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ResolutionReason")
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.Property<DateTimeOffset?>("ResolvedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ResolvedBy")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<int>("RevalidationCount")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("TransferId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HoldId")
+                        .IsUnique();
+
+                    b.HasIndex("PlacedAtUtc");
+
+                    b.HasIndex("State");
+
+                    b.HasIndex("TransferId");
+
+                    b.HasIndex("TransferId", "State");
+
+                    b.ToTable("TransferHolds", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryAllocationBudgetEntity", b =>
+                {
+                    b.Property<string>("BudgetId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("FiscalPeriod")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("RemainingBudget")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<decimal>("TotalAllocated")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<decimal>("TotalBudget")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<decimal>("TotalDisbursed")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.HasKey("BudgetId");
+
+                    b.HasIndex("FiscalPeriod");
+
+                    b.ToTable("TreasuryAllocationBudgets", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryAllocationLineEntity", b =>
+                {
+                    b.Property<string>("BudgetId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Segment")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<decimal>("AllocatedAmount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<double>("AllocationPercentage")
+                        .HasColumnType("float");
+
+                    b.Property<decimal>("DisbursedAmount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<int>("GrantCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("RemainingAmount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.HasKey("BudgetId", "Segment");
+
+                    b.ToTable("TreasuryAllocationLines", "fabric");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryApprovalRecordEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -28410,7 +30843,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TreasuryPaymentIntentId");
 
-                    b.ToTable("TreasuryApprovalRecords");
+                    b.ToTable("TreasuryApprovalRecords", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryBypassRequestEntity", b =>
@@ -28470,7 +30903,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("RequestId");
 
-                    b.ToTable("TreasuryBypassRequests");
+                    b.ToTable("TreasuryBypassRequests", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryBypassResultEntity", b =>
@@ -28525,7 +30958,77 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ResultId");
 
-                    b.ToTable("TreasuryBypassResults");
+                    b.ToTable("TreasuryBypassResults", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryCostOfCapitalEntity", b =>
+                {
+                    b.Property<string>("CalculationId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTime>("CalculatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("CalculatedRate")
+                        .HasColumnType("float");
+
+                    b.Property<double>("CostOfDebt")
+                        .HasColumnType("float");
+
+                    b.Property<double>("CostOfEquity")
+                        .HasColumnType("float");
+
+                    b.Property<double>("CreditSpread")
+                        .HasColumnType("float");
+
+                    b.Property<double>("DebtWeight")
+                        .HasColumnType("float");
+
+                    b.Property<double>("EquityRiskPremium")
+                        .HasColumnType("float");
+
+                    b.Property<double>("EquityWeight")
+                        .HasColumnType("float");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("InputParametersJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("RateDescription")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("RiskFreeRate")
+                        .HasColumnType("float");
+
+                    b.Property<double>("SocialDiscountRate")
+                        .HasColumnType("float");
+
+                    b.Property<double>("TaxRate")
+                        .HasColumnType("float");
+
+                    b.HasKey("CalculationId");
+
+                    b.HasIndex("CalculatedAtUtc");
+
+                    b.HasIndex("Method");
+
+                    b.ToTable("TreasuryCostOfCapitalCalculations", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoApprovalRecordEntity", b =>
@@ -29080,7 +31583,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("TreasuryCryptoPurchaseAuditTrail");
+                    b.ToTable("TreasuryCryptoPurchaseAuditTrail", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoPurchaseWithdrawalEntity", b =>
@@ -29169,7 +31672,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("MarketOrderId");
 
-                    b.ToTable("TreasuryCryptoPurchaseWithdrawals");
+                    b.ToTable("TreasuryCryptoPurchaseWithdrawals", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryCryptoStateTransitionEntity", b =>
@@ -29311,6 +31814,257 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.ToTable("treasury_crypto_withdrawals", "treasury_crypto");
                 });
 
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryGrantConfigEntity", b =>
+                {
+                    b.Property<string>("ConfigKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<double>("DefaultCostOfCapitalRate")
+                        .HasColumnType("float");
+
+                    b.Property<string>("DefaultSegmentPercentagesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("DefaultSupermajorityThreshold")
+                        .HasColumnType("float");
+
+                    b.Property<int>("GrantSequence")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxDisbursementsPerGrant")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MaxGrantAmount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<int>("MaxMilestones")
+                        .HasColumnType("int");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("MinGrantAmount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ConfigKey");
+
+                    b.ToTable("TreasuryGrantEngineConfig", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryGrantDisbursementEntity", b =>
+                {
+                    b.Property<string>("DisbursementId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<string>("ApprovedBy")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTime>("DisbursedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DisbursedTo")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("GrantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MilestoneId")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("TransactionReference")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("DisbursementId");
+
+                    b.HasIndex("GrantId");
+
+                    b.ToTable("TreasuryGrantDisbursements", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryGrantEntity", b =>
+                {
+                    b.Property<string>("GrantId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ApplicantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("ApplicantName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("ApplicationDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ApprovalDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("ApprovedAmount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<string>("ApprovedBy")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("CompletionDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CostMethod")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<double>("CostOfCapitalRate")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisbursementSchedule")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("EvaluationCriteria")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GenesisAnchorHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("GrantType")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("RequestedAmount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<string>("Segment")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("GrantId");
+
+                    b.HasIndex("ApplicantId");
+
+                    b.HasIndex("Segment");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("TreasuryGrants", "fabric");
+                });
+
+            modelBuilder.Entity("Fabric.Data.Entities.TreasuryGrantMilestoneEntity", b =>
+                {
+                    b.Property<string>("MilestoneId")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<decimal>("AllocatedAmount")
+                        .HasColumnType("decimal(18,8)");
+
+                    b.Property<DateTime?>("CompletedDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<double>("CompletionPercentage")
+                        .HasColumnType("float");
+
+                    b.Property<string>("DeliverablesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GrantId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SequenceNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("TargetDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("MilestoneId");
+
+                    b.HasIndex("GrantId");
+
+                    b.ToTable("TreasuryGrantMilestones", "fabric");
+                });
+
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryLiquidityCreditEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -29357,7 +32111,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("TreasuryPaymentIntentId");
 
-                    b.ToTable("TreasuryLiquidityCredits");
+                    b.ToTable("TreasuryLiquidityCredits", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryOpsContactEntity", b =>
@@ -29544,7 +32298,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("Country", "Status");
 
-                    b.ToTable("treasury_ops_contacts");
+                    b.ToTable("treasury_ops_contacts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryOpsOutreachEntity", b =>
@@ -29747,7 +32501,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("RequestType", "Status");
 
-                    b.ToTable("treasury_ops_outreach_logs");
+                    b.ToTable("treasury_ops_outreach_logs", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryPaymentIntentEntity", b =>
@@ -29847,7 +32601,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("TreasuryPaymentIntents");
+                    b.ToTable("TreasuryPaymentIntents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryTransferAuditArtifactEntity", b =>
@@ -29905,7 +32659,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("TreasuryTransferAuditArtifacts");
+                    b.ToTable("TreasuryTransferAuditArtifacts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryTransferEventEntity", b =>
@@ -29957,7 +32711,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("TreasuryTransferEvents");
+                    b.ToTable("TreasuryTransferEvents", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.TreasuryTransferInstructionEntity", b =>
@@ -30144,7 +32898,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("TreasuryTransferInstructions");
+                    b.ToTable("TreasuryTransferInstructions", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.ULLComplianceBroadcastEntity", b =>
@@ -30390,7 +33144,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("EntityId", "Timestamp");
 
-                    b.ToTable("ULLComplianceBroadcasts");
+                    b.ToTable("ULLComplianceBroadcasts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.ULLSnapshotEntity", b =>
@@ -30422,7 +33176,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("ULLSnapshots");
+                    b.ToTable("ULLSnapshots", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.UnifiedAuditEntryEntity", b =>
@@ -30509,7 +33263,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("AuditId");
 
-                    b.ToTable("UnifiedAuditEntries");
+                    b.ToTable("UnifiedAuditEntries", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingApprovalEntity", b =>
@@ -30592,7 +33346,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("onboarding_approvals");
+                    b.ToTable("onboarding_approvals", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingArtifactEntity", b =>
@@ -30675,7 +33429,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("ArtifactId");
 
-                    b.ToTable("onboarding_artifacts");
+                    b.ToTable("onboarding_artifacts", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingCaseEntity", b =>
@@ -30845,7 +33599,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("CaseId");
 
-                    b.ToTable("onboarding_cases");
+                    b.ToTable("onboarding_cases", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingStateEventEntity", b =>
@@ -30912,7 +33666,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("onboarding_state_events");
+                    b.ToTable("onboarding_state_events", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.UnifiedOnboarding.OnboardingTaskEntity", b =>
@@ -30996,7 +33750,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("TaskId");
 
-                    b.ToTable("onboarding_tasks");
+                    b.ToTable("onboarding_tasks", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.UserMigrationHistoryRecord", b =>
@@ -31066,7 +33820,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("SandboxUserId", "ProductionUserId");
 
-                    b.ToTable("UserMigrationHistory");
+                    b.ToTable("UserMigrationHistory", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.VaultForcedCreditEntity", b =>
@@ -31266,7 +34020,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasIndex("VaultId", "Status");
 
-                    b.ToTable("vault_forced_credits");
+                    b.ToTable("vault_forced_credits", "fabric");
                 });
 
             modelBuilder.Entity("Fabric.Data.Entities.WhitelistedWalletEntity", b =>
@@ -31320,7 +34074,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasKey("Id");
 
-                    b.ToTable("TreasuryWhitelistedWallets");
+                    b.ToTable("TreasuryWhitelistedWallets", "fabric");
                 });
 
             modelBuilder.Entity("RailSync.Module.Entities.ArtifactLinkEntity", b =>
@@ -32580,7 +35334,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Data.Models.VaultRecord", "Vault")
                         .WithMany()
                         .HasForeignKey("VaultId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Vault");
@@ -32591,7 +35345,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Data.Models.SettlementInstruction", null)
                         .WithMany("TransitLog")
                         .HasForeignKey("InstructionId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
                 });
 
@@ -32600,7 +35354,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Data.Models.SovereignTreaty", null)
                         .WithMany("Signatures")
                         .HasForeignKey("TreatyId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
                 });
 
@@ -32620,7 +35374,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32631,7 +35385,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32642,7 +35396,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32653,7 +35407,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32664,7 +35418,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32675,7 +35429,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32686,7 +35440,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32697,7 +35451,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.BankOnboarding.BankApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32708,7 +35462,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.CISRecord", "CISRecord")
                         .WithMany()
                         .HasForeignKey("RegistrationNumber")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("CISRecord");
@@ -32719,7 +35473,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.CISRecord", "CISRecord")
                         .WithMany()
                         .HasForeignKey("RegistrationNumber")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("CISRecord");
@@ -32730,7 +35484,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.CISRecord", "CISRecord")
                         .WithMany()
                         .HasForeignKey("RegistrationNumber")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("CISRecord");
@@ -32829,7 +35583,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32840,7 +35594,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32851,7 +35605,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32862,7 +35616,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
                         .WithMany()
                         .HasForeignKey("EntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Entity");
@@ -32873,7 +35627,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
                         .WithMany()
                         .HasForeignKey("EntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Entity");
@@ -32884,7 +35638,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
                         .WithMany()
                         .HasForeignKey("EntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Entity");
@@ -32895,7 +35649,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
                         .WithMany()
                         .HasForeignKey("EntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Entity");
@@ -32906,7 +35660,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
                         .WithMany()
                         .HasForeignKey("EntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Entity");
@@ -32917,7 +35671,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityEntity", "Entity")
                         .WithMany()
                         .HasForeignKey("EntityId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Entity");
@@ -32928,7 +35682,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.EntityIntegration.EntityApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -32939,7 +35693,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryPaymentIntentEntity", "TreasuryPaymentIntent")
                         .WithMany()
                         .HasForeignKey("TreasuryPaymentIntentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("TreasuryPaymentIntent");
@@ -32950,7 +35704,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.Invariants.AcknowledgementEventEntity", "AcknowledgementEvent")
                         .WithMany()
                         .HasForeignKey("AckEventId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("AcknowledgementEvent");
@@ -32961,7 +35715,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.Invariants.FoundationalInvariantEntity", "Invariant")
                         .WithMany()
                         .HasForeignKey("InvariantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Invariant");
@@ -33008,7 +35762,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.LedgerAssertion.LedgerTruthEventEntity", "LedgerTruthEvent")
                         .WithMany()
                         .HasForeignKey("LedgerTruthEventId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("LedgerTruthEvent");
@@ -33028,7 +35782,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryLiquidityCreditEntity", "LiquidityCredit")
                         .WithMany()
                         .HasForeignKey("LiquidityCreditId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("LiquidityCredit");
@@ -33039,13 +35793,12 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.Ops.ApprovalRequestEntity", "ApprovalRequest")
                         .WithMany()
                         .HasForeignKey("ApprovalRequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.HasOne("Fabric.Data.Entities.Ops.ApprovalStepEntity", "ApprovalStep")
                         .WithMany()
-                        .HasForeignKey("ApprovalStepId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("ApprovalStepId");
 
                     b.Navigation("ApprovalRequest");
 
@@ -33057,7 +35810,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.Ops.ApprovalRequestEntity", "ApprovalRequest")
                         .WithMany()
                         .HasForeignKey("ApprovalRequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("ApprovalRequest");
@@ -33078,8 +35831,7 @@ namespace Fabric.Data.Migrations.SqlServer
                 {
                     b.HasOne("Fabric.Data.Entities.Ops.TxnStateEntity", "TxnState")
                         .WithMany()
-                        .HasForeignKey("TxnStateId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("TxnStateId");
 
                     b.Navigation("TxnState");
                 });
@@ -33094,8 +35846,7 @@ namespace Fabric.Data.Migrations.SqlServer
 
                     b.HasOne("Fabric.Data.Entities.Ops.TxnStateEntity", "TxnState")
                         .WithMany()
-                        .HasForeignKey("TxnStateId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("TxnStateId");
 
                     b.Navigation("Rule");
 
@@ -33107,7 +35858,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.Ops.TxnStateEntity", "TxnState")
                         .WithMany()
                         .HasForeignKey("TxnStateId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("TxnState");
@@ -33118,7 +35869,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33129,7 +35880,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33140,7 +35891,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33151,7 +35902,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
                         .WithMany()
                         .HasForeignKey("PartnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Partner");
@@ -33162,7 +35913,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
                         .WithMany()
                         .HasForeignKey("PartnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Partner");
@@ -33173,7 +35924,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33184,7 +35935,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
                         .WithMany()
                         .HasForeignKey("PartnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Partner");
@@ -33195,7 +35946,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33206,7 +35957,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
                         .WithMany()
                         .HasForeignKey("PartnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Partner");
@@ -33217,7 +35968,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33228,7 +35979,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerEntity", "Partner")
                         .WithMany()
                         .HasForeignKey("PartnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Partner");
@@ -33239,7 +35990,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33250,7 +36001,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33261,7 +36012,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PartnerIntegration.PartnerApplicationEntity", "Application")
                         .WithMany()
                         .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Application");
@@ -33272,7 +36023,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PostSettlement.PaymentEntity", "Payment")
                         .WithMany()
                         .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Payment");
@@ -33283,7 +36034,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PostSettlement.PaymentEntity", "Payment")
                         .WithMany()
                         .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Payment");
@@ -33294,13 +36045,12 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PostSettlement.PaymentEntity", "Payment")
                         .WithMany()
                         .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.HasOne("Fabric.Data.Entities.PostSettlement.PostSettlementTriggerEntity", "Trigger")
                         .WithMany()
-                        .HasForeignKey("TriggerId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("TriggerId");
 
                     b.Navigation("Payment");
 
@@ -33311,8 +36061,7 @@ namespace Fabric.Data.Migrations.SqlServer
                 {
                     b.HasOne("Fabric.Data.Entities.PostSettlement.PaymentEntity", "Payment")
                         .WithMany()
-                        .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("PaymentId");
 
                     b.Navigation("Payment");
                 });
@@ -33322,7 +36071,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PostSettlement.PaymentEntity", "Payment")
                         .WithMany()
                         .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Payment");
@@ -33333,7 +36082,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.PostSettlement.PaymentEntity", "Payment")
                         .WithMany()
                         .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Payment");
@@ -33344,7 +36093,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.Teams.TeamsApprovalEntity", "Approval")
                         .WithMany()
                         .HasForeignKey("ApprovalId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Approval");
@@ -33355,7 +36104,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.Teams.TeamsCaseEntity", "Case")
                         .WithMany()
                         .HasForeignKey("CaseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Case");
@@ -33365,8 +36114,7 @@ namespace Fabric.Data.Migrations.SqlServer
                 {
                     b.HasOne("Fabric.Data.Entities.Teams.TeamsCaseEntity", "Case")
                         .WithMany()
-                        .HasForeignKey("CaseId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("CaseId");
 
                     b.Navigation("Case");
                 });
@@ -33376,7 +36124,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.Teams.TeamsCaseEntity", "Case")
                         .WithMany()
                         .HasForeignKey("CaseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Case");
@@ -33387,7 +36135,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryPaymentIntentEntity", "TreasuryPaymentIntent")
                         .WithMany()
                         .HasForeignKey("TreasuryPaymentIntentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("TreasuryPaymentIntent");
@@ -33398,7 +36146,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", "PaymentIntent")
                         .WithMany()
                         .HasForeignKey("TreasuryCryptoPaymentIntentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("PaymentIntent");
@@ -33409,7 +36157,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", "PaymentIntent")
                         .WithOne()
                         .HasForeignKey("Fabric.Data.Entities.TreasuryCryptoFedwireDetailsEntity", "TreasuryCryptoPaymentIntentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("PaymentIntent");
@@ -33420,7 +36168,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", "PaymentIntent")
                         .WithOne()
                         .HasForeignKey("Fabric.Data.Entities.TreasuryCryptoLiquidityCreditEntity", "TreasuryCryptoPaymentIntentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("PaymentIntent");
@@ -33431,7 +36179,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryCryptoLiquidityCreditEntity", "LiquidityCredit")
                         .WithOne()
                         .HasForeignKey("Fabric.Data.Entities.TreasuryCryptoMarketOrderEntity", "TreasuryCryptoLiquidityCreditId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("LiquidityCredit");
@@ -33442,7 +36190,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.MarketOrderEntity", "MarketOrder")
                         .WithMany()
                         .HasForeignKey("MarketOrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("MarketOrder");
@@ -33453,7 +36201,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryCryptoPaymentIntentEntity", "PaymentIntent")
                         .WithMany()
                         .HasForeignKey("TreasuryCryptoPaymentIntentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("PaymentIntent");
@@ -33464,7 +36212,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryCryptoMarketOrderEntity", "MarketOrder")
                         .WithOne()
                         .HasForeignKey("Fabric.Data.Entities.TreasuryCryptoWithdrawalEntity", "TreasuryCryptoMarketOrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("MarketOrder");
@@ -33475,7 +36223,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("Fabric.Data.Entities.TreasuryPaymentIntentEntity", "TreasuryPaymentIntent")
                         .WithMany()
                         .HasForeignKey("TreasuryPaymentIntentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("TreasuryPaymentIntent");
@@ -33486,13 +36234,13 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("RailSync.Module.Entities.ExternalEventEntity", "ExternalEvent")
                         .WithMany("ArtifactLinks")
                         .HasForeignKey("ExternalEventId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.HasOne("RailSync.Module.Entities.CanonicalPaymentEntity", "Payment")
                         .WithMany("ArtifactLinks")
                         .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("ExternalEvent");
@@ -33505,7 +36253,7 @@ namespace Fabric.Data.Migrations.SqlServer
                     b.HasOne("RailSync.Module.Entities.CanonicalPaymentEntity", "Payment")
                         .WithMany()
                         .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Payment");
@@ -33515,8 +36263,7 @@ namespace Fabric.Data.Migrations.SqlServer
                 {
                     b.HasOne("RailSync.Module.Entities.CanonicalPaymentEntity", "Payment")
                         .WithMany("ReconciliationBreaks")
-                        .HasForeignKey("PaymentId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("PaymentId");
 
                     b.Navigation("Payment");
                 });
@@ -33525,13 +36272,12 @@ namespace Fabric.Data.Migrations.SqlServer
                 {
                     b.HasOne("RailSync.Module.Entities.ReconciliationBreakEntity", "Break")
                         .WithMany()
-                        .HasForeignKey("BreakId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .HasForeignKey("BreakId");
 
                     b.HasOne("RailSync.Module.Entities.CanonicalPaymentEntity", "OriginalPayment")
                         .WithMany()
                         .HasForeignKey("OriginalPaymentId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.ClientCascade)
                         .IsRequired();
 
                     b.Navigation("Break");
