@@ -8,7 +8,7 @@ $destination = if ($StageRoot) { [IO.Path]::GetFullPath($StageRoot) } else {
 if (Test-Path -LiteralPath $destination) { throw 'Build context destination must not already exist' }
 $projects = @('Teams.Integration.Module', 'MSTeamsNotification.Module', 'KoreNet.Teams',
     'KoreNet.Common', 'KoreNet.Shared', 'KoreNet.Config', 'Common.Fabric', 'Fabric.Data',
-    'RailSync.Module', 'RailSync.Contracts', 'KoreNet.Sentinel.Contracts', 'src/KoreNet.Messaging')
+    'RailSync.Module', 'RailSync.Contracts', 'src/KoreNet.Messaging')
 $paths = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 foreach ($name in @('Directory.Build.props', 'Directory.Build.targets', 'Directory.Packages.props', 'global.json')) {
     [void]$paths.Add($name)

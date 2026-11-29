@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers
                         "SELECT COUNT(*) FROM fabric.uv_sync_ledger WHERE current_state = 'CREDIT_POSTED'", ct);
 
                     outgoingDebitsVisible = await CountAsync(conn,
-                        "SELECT COUNT(*) FROM fabric.settlement_transactions WHERE gl_posted <> 0", ct);
+                        "SELECT COUNT(*) FROM fabric.settlement_transactions WHERE gl_posted = 1", ct);
                 }
                 finally
                 {

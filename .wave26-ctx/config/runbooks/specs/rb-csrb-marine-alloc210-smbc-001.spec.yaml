@@ -1,0 +1,49 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# CSRB ALLOC-210 — Marine Corporation (Japan) sovereign grant, USD 20T,
+# leg 1 of 2 (grant total USD 40T across ALLOC-210 + ALLOC-211).
+# Corridor: Sumitomo Mitsui Banking Corporation (SMBCJPJT), Japan.
+#
+# Owner directive 2026-11-27: seed and pair vaults, disburse first 20T.
+#
+# NOTE: the deployed estate has no live cross-border USD execution endpoint
+# for the SMBC corridor — per RB-CSRB-PAIRED-WALLET-FUNDING-001 precedent,
+# USD legs are carried as authorised payment instructions
+# (finality_state=INSTRUCTION_RECORDED) for operator-at-bank placement.
+# This spec therefore uses rail=SWIFT_MT103 instruction recording; it does
+# NOT assert bank-rail settlement. Bank-side acceptance remains a separate
+# downstream stage requiring SMBC account coordinates (currently
+# PENDING_BANK_CONFIRMATION in config/beneficiaries/marine-corporation-japan.yaml).
+
+runbookId: RB-CSRB-MARINE-ALLOC210-SMBC-USD20T-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CSRB-MARINE-ALLOC210-SMBC-USD20T-001"
+
+payment:
+  amount: "20000000000000"
+  currency: USD
+  rail: SWIFT_MT103              # instruction recording; no live cross-border endpoint
+  reference: "CSRB ALLOC-210 SOVEREIGN GRANT - PROJECTS AND HUMANITARIAN WORK - LEG 1 OF 2"
+  sourceVault: CSRB-USD-ALLOC-210
+  sourceBank: "Kore Collective (Pty) Ltd - CSRB KCSA Master Vault"
+  sourceBic: SBZAZAJJ
+  sourceAccountId: CSRB-USD-ALLOC-210
+  bankAgentNode: edge-smbc
+
+beneficiary:
+  beneficiaryName: "Marine Corporation (Japan)"
+  beneficiaryBank: "Sumitomo Mitsui Banking Corporation"
+  bic: SMBCJPJT
+  accountNumber: PENDING_BANK_CONFIRMATION
+  jurisdiction: JP
+  provenance: OWNER-DECLARED   # per marine-corporation-japan.yaml — KYC/sanctions PENDING
+
+registerRef: config/blockchain/csrb-allocation-register.v1.26-amendments.json
+allocationId: ALLOC-210
+pairedWallet: SMBCJPJT-PAIRED-ALLOC-210
+siblingAllocation: ALLOC-211
+
+evidenceContract:
+  submittedStatusRequires: "SMBC MT103 acceptance / bank reference"
+  debitStatusRequires: "CSRB vault ledger debit line on CSRB-USD-ALLOC-210"
+  creditStatusRequires: "SMBC credit advice or statement line to Marine Corporation account"
+  ambiguousStatus: UNKNOWN
+  documentsBeforeCreditConfirmation: PROHIBITED

@@ -6,7 +6,6 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-RMB-JIHF-ZAR2500000000-001"
 
 contract:
-  observeOnly: false
   movesMoney: true
   submitsBankInstructions: true
   createsNonZeroBalance: true        # beneficiary account credited ZAR 2.5B
@@ -17,7 +16,7 @@ contract:
   approvalEnvelopeRequired: true
   executionIntentRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: false
+  dryRunByDefault: true
   rollbackOnFailure: false           # settled payments are irreversible - remediation only
   notes: >-
     ZAR 2,500,000,000.00 from FNB Treasury (ZAR) to AJ HIEPNER INC,
