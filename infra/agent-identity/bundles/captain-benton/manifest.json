@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/captain-benton/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-captain-benton",
-  "mtlsFingerprintSha256": "DF32FBA8F98B1FF8328AF0D1A40AFB82C25627472E7EDC2AEC32E69A39DD7AF5",
+  "mtlsFingerprintSha256": "8CC7EAC3AF677A0A6FC1CD662EAB60A285447FA9E2F3C2C7BAFB09481DE33FAC",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

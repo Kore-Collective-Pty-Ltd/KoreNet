@@ -164,8 +164,6 @@ UNREFERENCED_BASELINE: frozenset[str] = frozenset(
         "Rtn.Module.Tests/Rtn.Module.Tests.csproj",
         "MicrosoftFabric.Integration.Module.Tests/MicrosoftFabric.Integration.Module.Tests.csproj",
         "Quest.Module.Tests/Quest.Module.Tests.csproj",
-        "RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj",
-        "RailSync.Module.Tests/RailSync.Module.Tests.csproj",
         "UniversalBridges.Module.Tests/UniversalBridges.Module.Tests.csproj",
         "tests/CardManagementPortal.Module.Tests/CardManagementPortal.Module.Tests.csproj",
     }

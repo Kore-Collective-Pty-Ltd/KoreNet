@@ -97,32 +97,33 @@ builder.Services.AddScoped<IAccountsOrchestrator, AccountsOrchestrator>();
 
 var app = builder.Build();
 
-// Ensure the accounts_orchestrator schema exists on startup (mirrors the Escrow module pattern).
-try
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-    await dbContext.Database.MigrateAsync();
-    var startupLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("AccountsOrchestrator.Startup");
-    startupLogger.LogInformation("AccountsOrchestrator database migrations applied successfully");
-}
-catch (Exception ex)
-{
-    var startupLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("AccountsOrchestrator.Startup");
-    startupLogger.LogWarning(ex, "Error applying database migrations - attempting to ensure database is created");
-
-    // Fallback: try to create the database if migrations fail
     try
     {
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-        await dbContext.Database.EnsureCreatedAsync();
-        startupLogger.LogInformation("AccountsOrchestrator database created successfully");
+        await dbContext.Database.MigrateAsync();
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
     }
-    catch (Exception createEx)
+    catch (Exception migrationEx)
     {
-        startupLogger.LogError(createEx, "Failed to create database - bank cases will not be persisted");
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
     }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 app.MapHealthChecks("/health");
