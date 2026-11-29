@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS-ALLOC-210-SMBC-20261128</MsgId>
+      <CreDtTm>2026-11-28T10:13:52.216989+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INGA</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>SETTLE-CSRB-ALLOC210-SMBC-USD45T-SPGV-20261128</InstrId>
+        <EndToEndId>CSRB-ALLOC-210-SMBC-SPGV</EndToEndId>
+        <TxId>XNG-MX08XECX-44319B62</TxId>
+        <UETR>KORE9E429CF3EB63C9AE140ECEF308D0344A</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">45000000000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-11-28</IntrBkSttlmDt>
+      <InstgAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI>
+        <Nm>The Standard Bank of South Africa Limited</Nm>
+      </FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>SMBCJPJT</BICFI>
+        <Nm>Sumitomo Mitsui Banking Corporation</Nm>
+      </FinInstnId></InstdAgt>
+      <Dbtr><Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr><Ctry>ZA</Ctry>
+          <AdrLine>70 Kruger Street President Park AH, Midrand, South Africa</AdrLine>
+        </PstlAdr>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>KCSA-MASTER-VAULT-OMEGA777</Id></Othr></Id>
+        <Ccy>USD</Ccy></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI>
+        <Nm>The Standard Bank of South Africa Limited</Nm></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>SMBCJPJT</BICFI>
+        <Nm>Sumitomo Mitsui Banking Corporation</Nm></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>Marine Foundation Account</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>SMBCJPJT-PAIRED-ALLOC-210</Id></Othr></Id>
+        <Ccy>USD</Ccy></CdtrAcct>
+      <RmtInf>
+        <Ustrd>SETTLE-CSRB-ALLOC210-SMBC-USD45T-SPGV-20261128</Ustrd>
+        <Ustrd>XNG-MX08XECX-44319B62</Ustrd>
+        <Ustrd>CSRB SOVEREIGN PERPETUAL GRANT VAULT DISTRIBUTION</Ustrd>
+        <Ustrd>DOCUMENTARY REPRESENTATION - BANK RAIL NOT DISPATCHED</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

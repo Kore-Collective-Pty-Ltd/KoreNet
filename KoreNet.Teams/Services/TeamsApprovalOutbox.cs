@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Fabric.Data.Entities.Teams;
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using Microsoft.EntityFrameworkCore;
@@ -122,7 +123,7 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         entry.LastError = null;
         if (!entry.BusDelivered) entry.BusDelivered = await DeliverAsync("EventBus", sink.SendBusAsync, entry, cancellationToken);
         if (!entry.TeamsDelivered) entry.TeamsDelivered = await DeliverAsync("Teams", sink.SendTeamsAsync, entry, cancellationToken);
-        entry.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(Math.Min(300, Math.Pow(2, Math.Min(entry.Attempts, 8))) + Random.Shared.Next(1, 5));
+        entry.NextAttemptAt = DateTimeOffset.UtcNow.AddSeconds(Math.Min(300, Math.Pow(2, Math.Min(entry.Attempts, 8))) + Random.Shared.Next(1, 5)).UtcDateTime;
         await database.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
@@ -157,7 +158,9 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
         {
             try
             {
-                using var scope = scopes.CreateScope();
+                // Async scope: TeamsApprovalNotificationSink is IAsyncDisposable-only;
+                // a sync Dispose() throws InvalidOperationException every cycle.
+                await using var scope = scopes.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
                 for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }

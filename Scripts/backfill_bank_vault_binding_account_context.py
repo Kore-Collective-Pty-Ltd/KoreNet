@@ -3,7 +3,7 @@
 
 The binding records which ledger a vault is merged into but leaves account_context
 empty, so a reader of the binding alone cannot name the account it covers. The value
-is DERIVED from public."BankAccountPairings" -- never supplied by the caller -- so this
+is DERIVED from fabric.BankAccountPairings -- never supplied by the caller -- so this
 can only restate an account the bank already issued, never mint one.
 
 Dry-run by default. Writing requires --apply and the confirmation phrase.
@@ -16,18 +16,15 @@ Dry-run by default. Writing requires --apply and the confirmation phrase.
 from __future__ import annotations
 
 import argparse
-import base64
+from contextlib import closing
 import json
-import re
-import subprocess
+import os
 import sys
 import uuid
 from typing import Any, Dict, List
 
-import psycopg
 
 CONFIRMATION = "BACKFILL BINDING ACCOUNT CONTEXT"
-DATABASE = "korenet_fabric"
 
 # bank_id on the binding -> the SWIFT code its pairing must carry.
 EXPECTED_SWIFT = {"FNB": "FIRNZAJJ"}
@@ -40,37 +37,33 @@ SELECT b.binding_id,
        b.currency,
        b.environment,
        b.revoked_at,
-       p."Id"            AS pairing_id,
-       p."AccountNumber" AS account_number,
-       p."SwiftCode"     AS swift_code,
-       p."IsActive"      AS pairing_active
+       p.[Id]            AS pairing_id,
+       p.[AccountNumber] AS account_number,
+       p.[SwiftCode]     AS swift_code,
+       p.[IsActive]      AS pairing_active
 FROM railsync.bank_vault_binding b
-LEFT JOIN public."BankAccountPairings" p ON p."VaultId" = b.vault_id
+LEFT JOIN fabric.BankAccountPairings p ON p.[VaultId] COLLATE Latin1_General_100_BIN2 = b.vault_id
 WHERE b.revoked_at IS NULL
 ORDER BY b.granted_at
 """
 
 UPDATE = """
 UPDATE railsync.bank_vault_binding
-SET account_context = %(account)s
-WHERE binding_id = %(binding)s
+SET account_context = ?
+WHERE binding_id = ?
   AND account_context IS NULL
   AND revoked_at IS NULL
 """
 
 
-def connection_string(database: str) -> str:
-    """Read the connection string from the cluster secret. The value is never printed."""
-    raw = subprocess.run(
-        [
-            "kubectl", "--context", "akskoreneet", "-n", "korenet-copilot",
-            "get", "secret", "mcp-postgres-db",
-            "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
-        ],
-        capture_output=True, text=True, check=True,
-    ).stdout.strip()
-    conn = base64.b64decode(raw).decode()
-    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{database}\\2", conn, count=1)
+def connect_sql(apply: bool):
+    import pyodbc
+
+    variable = "KORENET_SQL_CONNECTION_STRING" if apply else "KORENET_SQL_READ_CONNECTION_STRING"
+    material = os.environ.get(variable, "").strip()
+    if not material:
+        raise RuntimeError(f"{variable} is required")
+    return pyodbc.connect(material, autocommit=False, timeout=10)
 
 
 def classify(row: Dict[str, Any]) -> tuple[str, str]:
@@ -94,7 +87,7 @@ def classify(row: Dict[str, Any]) -> tuple[str, str]:
 
 def load(cur) -> List[Dict[str, Any]]:
     cur.execute(CANDIDATES)
-    cols = [d.name for d in cur.description]
+    cols = [d[0] for d in cur.description]
     return [dict(zip(cols, r)) for r in cur.fetchall()]
 
 
@@ -113,8 +106,12 @@ def main() -> int:
         }))
         return 2
 
-    with psycopg.connect(connection_string(DATABASE)) as conn:
-        with conn.cursor() as cur:
+    with closing(connect_sql(args.apply)) as conn:
+        with closing(conn.cursor()) as cur:
+            cur.execute("SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
+            cur.execute("SELECT DB_NAME()")
+            if cur.fetchone()[0] != "KoreNetProd":
+                raise RuntimeError("Unexpected SQL database")
             rows = load(cur)
             plan = [(row, *classify(row)) for row in rows]
 
@@ -145,7 +142,7 @@ def main() -> int:
 
             updated = 0
             for row in targets:
-                cur.execute(UPDATE, {"account": row["account_number"], "binding": row["binding_id"]})
+                cur.execute(UPDATE, (row["account_number"], row["binding_id"]))
                 if cur.rowcount != 1:
                     conn.rollback()
                     print(json.dumps({"status": "FAILED", "correlationId": correlation_id,
@@ -156,7 +153,7 @@ def main() -> int:
             # Re-read inside the same transaction so the committed state is the verified state.
             for row, action, _ in [(r, a, x) for r, a, x in plan if a == "BACKFILL"]:
                 cur.execute(
-                    "SELECT account_context FROM railsync.bank_vault_binding WHERE binding_id = %s",
+                    "SELECT account_context FROM railsync.bank_vault_binding WHERE binding_id = ?",
                     (row["binding_id"],),
                 )
                 if cur.fetchone()[0] != row["account_number"]:
