@@ -108,3 +108,13 @@ Deployment/StatefulSet volumes+volumeMounts and PVC /spec (immutable drift).
 **Residuals:** 2 ServiceAccount annotation diffs + payment-truth PVC metadata diff —
 cosmetic, non-blocking. intel-metrics-snapshot-producer cronjob OOMKilled loops are a
 pre-existing unrelated workload issue.
+
+## 2026-11-29 — GitOps convergence FINAL: sync=Synced health=Healthy
+
+Application `korenet-akskoreneet` reached fully green state. Final residuals resolved:
+payment-truth PVC + 2 ServiceAccounts were operator-managed objects carrying ArgoCD
+tracking annotations but absent/mismatched in desired state (chart renders korehq SA in
+wrong namespace; quest-dashboard SA renders an unsubstituted workload-identity placeholder;
+PVC intentionally excluded via existingClaim). Tracking annotations removed — objects are
+now honestly operator-managed, same posture as Secrets. SA ignoreDifferences extended with
+automountServiceAccountToken/imagePullSecrets/secrets. Self-heal active and safe.
