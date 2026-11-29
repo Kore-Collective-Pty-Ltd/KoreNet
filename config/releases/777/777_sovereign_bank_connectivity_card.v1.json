@@ -1,0 +1,2759 @@
+{ 
+
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", 
+
+  "type": "AdaptiveCard", 
+
+  "version": "1.5", 
+
+  "msteams": { 
+
+    "width": "Full" 
+
+  }, 
+
+  "body": [ 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "KoreNet Sovereign Bank Connectivity Factory", 
+
+      "size": "Large", 
+
+      "weight": "Bolder" 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "One control surface for sovereign cloud pairing, Kore Collective OV issuance, bank-specific mTLS certificates, CA signing, endpoints, gateways, Azure API Management, USETTLE, ISO 20022 and settlement evidence.", 
+
+      "wrap": true, 
+
+      "isSubtle": true 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Private keys and secret values must never be returned to this card. Only references, public certificates, fingerprints, statuses and evidence IDs are permitted.", 
+
+      "wrap": true, 
+
+      "color": "Attention" 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Sovereign Control Plane & Cloud", 
+
+      "weight": "Bolder", 
+
+      "separator": true, 
+
+      "size": "Medium" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "sovereignControlPlane", 
+
+      "label": "Sovereign control-plane endpoint", 
+
+      "placeholder": "Internal KoreNet control-plane endpoint", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Sovereign control-plane endpoint is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "sovereignCloudRegion", 
+
+      "label": "Approved Azure region", 
+
+      "placeholder": "Example: Canada Central", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Approved Azure region is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "sovereignTenantId", 
+
+      "label": "Microsoft Entra tenant ID", 
+
+      "placeholder": "Tenant GUID", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Microsoft Entra tenant ID is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "sovereignSubscriptionId", 
+
+      "label": "Azure subscription ID", 
+
+      "placeholder": "Subscription GUID", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Azure subscription ID is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "sovereignResourceGroup", 
+
+      "label": "Banking resource group", 
+
+      "placeholder": "KoreNet banking resource group", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Banking resource group is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "sovereignVnetResourceId", 
+
+      "label": "Banking VNet resource ID", 
+
+      "placeholder": "/subscriptions/.../virtualNetworks/...", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Banking VNet resource ID is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "sovereignPrivateEndpointResourceId", 
+
+      "label": "APIM private endpoint resource ID", 
+
+      "placeholder": "/subscriptions/.../privateEndpoints/..." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "sovereignPrivateDnsZone", 
+
+      "label": "Private DNS zone", 
+
+      "placeholder": "Private DNS zone used by KoreNet" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "sovereignPrivatePathOnly", 
+
+      "title": "Require a private Azure path for internal control-plane traffic", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "sovereignRequireExternalEvidence", 
+
+      "title": "Require authenticated external bank evidence before FINAL", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "FactSet", 
+
+      "facts": [ 
+
+        { 
+
+          "title": "Control plane:", 
+
+          "value": "${sovereign.controlPlaneStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Cloud:", 
+
+          "value": "${sovereign.cloudStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Identity:", 
+
+          "value": "${sovereign.identityStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Private network:", 
+
+          "value": "${sovereign.networkStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Evidence gate:", 
+
+          "value": "${sovereign.evidenceStatus}" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Validate Sovereign Plane", 
+
+          "data": { 
+
+            "action": "SOVEREIGN_PLANE_VALIDATE", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Pair Microsoft Cloud", 
+
+          "data": { 
+
+            "action": "SOVEREIGN_MICROSOFT_PAIR", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Microsoft Pairing Points", 
+
+      "weight": "Bolder", 
+
+      "separator": true, 
+
+      "size": "Medium" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "azureApimResourceId", 
+
+      "label": "Azure API Management resource ID", 
+
+      "placeholder": "/subscriptions/.../Microsoft.ApiManagement/service/...", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Azure API Management resource ID is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "azureApimGatewayUrl", 
+
+      "label": "APIM gateway URL", 
+
+      "placeholder": "Verified APIM custom hostname", 
+
+      "isRequired": true, 
+
+      "errorMessage": "APIM gateway URL is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "azureKeyVaultResourceId", 
+
+      "label": "Azure Key Vault / Managed HSM resource ID", 
+
+      "placeholder": "/subscriptions/.../Microsoft.KeyVault/vaults/...", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Azure Key Vault / Managed HSM resource ID is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "azureManagedIdentityId", 
+
+      "label": "APIM managed identity", 
+
+      "placeholder": "System-assigned or user-assigned managed identity", 
+
+      "isRequired": true, 
+
+      "errorMessage": "APIM managed identity is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "eventBusEndpoint", 
+
+      "label": "Bank-event ingress / EventBus", 
+
+      "placeholder": "Internal authenticated event-ingress reference" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "koreLedgerEndpoint", 
+
+      "label": "KoreLedger endpoint", 
+
+      "placeholder": "Internal ledger and reconciliation endpoint" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "azureNonExportableKey", 
+
+      "title": "Require non-exportable private keys", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "validateClientCertificate", 
+
+      "title": "Validate inbound client certificates", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "validateCertificateChain", 
+
+      "title": "Validate certificate chains", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "validateCertificateExpiry", 
+
+      "title": "Reject expired certificates", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "enableCorrelationId", 
+
+      "title": "Preserve KoreNet correlationId", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "enableUetr", 
+
+      "title": "Preserve UETR", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "enableAuditEvidence", 
+
+      "title": "Capture gateway and policy evidence", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "FactSet", 
+
+      "facts": [ 
+
+        { 
+
+          "title": "Managed identity:", 
+
+          "value": "${microsoftPairing.identityStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Key Vault/HSM:", 
+
+          "value": "${microsoftPairing.keyVaultStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "APIM:", 
+
+          "value": "${microsoftPairing.apimStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Private endpoint:", 
+
+          "value": "${microsoftPairing.privateEndpointStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Private DNS:", 
+
+          "value": "${microsoftPairing.privateDnsStatus}" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Validate Microsoft Pairing", 
+
+          "data": { 
+
+            "action": "MS_PAIRING_VALIDATE", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Pair Key Vault", 
+
+          "data": { 
+
+            "action": "MS_KEYVAULT_PAIR", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Pair APIM", 
+
+          "data": { 
+
+            "action": "MS_APIM_PAIR", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Certificate Factory & CA Signing", 
+
+      "weight": "Bolder", 
+
+      "separator": true, 
+
+      "size": "Medium" 
+
+    }, 
+
+    { 
+
+      "type": "Input.ChoiceSet", 
+
+      "id": "profiles", 
+
+      "label": "Certificates to produce", 
+
+      "choices": [ 
+
+        { 
+
+          "title": "Kore Collective OV", 
+
+          "value": "kore-collective-ov-v1" 
+
+        }, 
+
+        { 
+
+          "title": "FNB mTLS Client", 
+
+          "value": "korenet-fnb-mtls-v1" 
+
+        }, 
+
+        { 
+
+          "title": "Standard Bank mTLS Client", 
+
+          "value": "korenet-standardbank-mtls-v1" 
+
+        }, 
+
+        { 
+
+          "title": "ABN AMRO OV mTLS Client", 
+
+          "value": "korenet-abnamro-mtls-v1" 
+
+        } 
+
+      ], 
+
+      "value": "kore-collective-ov-v1,korenet-fnb-mtls-v1,korenet-standardbank-mtls-v1,korenet-abnamro-mtls-v1", 
+
+      "isMultiSelect": true, 
+
+      "isRequired": true, 
+
+      "errorMessage": "Certificates to produce is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.ChoiceSet", 
+
+      "id": "certificateEnvironment", 
+
+      "label": "Environment", 
+
+      "choices": [ 
+
+        { 
+
+          "title": "UAT", 
+
+          "value": "uat" 
+
+        }, 
+
+        { 
+
+          "title": "Production", 
+
+          "value": "production" 
+
+        } 
+
+      ], 
+
+      "value": "uat", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Environment is required.", 
+
+      "style": "expanded" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "legalOrganizationName", 
+
+      "label": "Exact registered legal organization name", 
+
+      "placeholder": "Name the CA and bank contract will validate", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Exact registered legal organization name is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "organizationIdentifier", 
+
+      "label": "Organization / registration identifier", 
+
+      "placeholder": "Registered corporate identifier" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "country", 
+
+      "label": "Country code (C)", 
+
+      "placeholder": "Two-letter ISO code", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Country code (C) is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "stateProvince", 
+
+      "label": "State / Province (ST)", 
+
+      "placeholder": "Registered jurisdiction" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "locality", 
+
+      "label": "Locality (L)", 
+
+      "placeholder": "Registered locality" 
+
+    }, 
+
+    { 
+
+      "type": "Input.ChoiceSet", 
+
+      "id": "caProvider", 
+
+      "label": "Certificate authority", 
+
+      "choices": [ 
+
+        { 
+
+          "title": "Resolve from bank-approved profile", 
+
+          "value": "bank-approved" 
+
+        }, 
+
+        { 
+
+          "title": "DigiCert", 
+
+          "value": "digicert" 
+
+        }, 
+
+        { 
+
+          "title": "Sectigo", 
+
+          "value": "sectigo" 
+
+        }, 
+
+        { 
+
+          "title": "Entrust", 
+
+          "value": "entrust" 
+
+        }, 
+
+        { 
+
+          "title": "Other approved CA", 
+
+          "value": "other" 
+
+        } 
+
+      ], 
+
+      "value": "bank-approved", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Certificate authority is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.ChoiceSet", 
+
+      "id": "keyAlgorithm", 
+
+      "label": "Key algorithm", 
+
+      "choices": [ 
+
+        { 
+
+          "title": "Use bank/CA policy", 
+
+          "value": "bank-policy" 
+
+        }, 
+
+        { 
+
+          "title": "RSA 2048", 
+
+          "value": "rsa-2048" 
+
+        }, 
+
+        { 
+
+          "title": "RSA 3072", 
+
+          "value": "rsa-3072" 
+
+        }, 
+
+        { 
+
+          "title": "ECDSA P-256", 
+
+          "value": "ecdsa-p256" 
+
+        } 
+
+      ], 
+
+      "value": "bank-policy" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "clientAuthEKU", 
+
+      "title": "Request Client Authentication EKU 1.3.6.1.5.5.7.3.2", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "serverAuthEKU", 
+
+      "title": "Request Server Authentication EKU 1.3.6.1.5.5.7.3.1", 
+
+      "value": "false", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "csrSubjectDN", 
+
+      "label": "CSR Subject DN", 
+
+      "placeholder": "CA/bank-approved Subject DN", 
+
+      "isRequired": true, 
+
+      "errorMessage": "CSR Subject DN is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "csrSANs", 
+
+      "label": "Subject Alternative Names", 
+
+      "placeholder": "Approved DNS names, comma-separated" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "csrRef", 
+
+      "label": "CSR output reference", 
+
+      "placeholder": "kv://koreconfigsa/csr/<profile>/<environment>" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "caOrderId", 
+
+      "label": "CA order/request ID", 
+
+      "placeholder": "Returned by the CA" 
+
+    }, 
+
+    { 
+
+      "type": "FactSet", 
+
+      "facts": [ 
+
+        { 
+
+          "title": "Kore Collective OV:", 
+
+          "value": "${certificateFactory.profiles.koreCollective.status}" 
+
+        }, 
+
+        { 
+
+          "title": "FNB:", 
+
+          "value": "${certificateFactory.profiles.fnb.status}" 
+
+        }, 
+
+        { 
+
+          "title": "Standard Bank:", 
+
+          "value": "${certificateFactory.profiles.standardBank.status}" 
+
+        }, 
+
+        { 
+
+          "title": "ABN AMRO:", 
+
+          "value": "${certificateFactory.profiles.abnAmro.status}" 
+
+        }, 
+
+        { 
+
+          "title": "CA package:", 
+
+          "value": "${certificateFactory.caPackage.status}" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Validate Profiles", 
+
+          "data": { 
+
+            "action": "CERT_PROFILES_VALIDATE", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Generate Keys + CSRs", 
+
+          "data": { 
+
+            "action": "CERTIFICATE_FACTORY_GENERATE", 
+
+            "schemaVersion": "6.1", 
+
+            "requireNonExportablePrivateKeys": true 
+
+          }, 
+
+          "style": "positive" 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Build CA Signing Package", 
+
+          "data": { 
+
+            "action": "CERT_CA_PACKAGE_BUILD", 
+
+            "schemaVersion": "6.1", 
+
+            "publicMaterialOnly": true 
+
+          } 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Submit to CA", 
+
+          "data": { 
+
+            "action": "CERT_CA_SUBMIT", 
+
+            "schemaVersion": "6.1", 
+
+            "requiresValidatedCSR": true 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Import Signed Certificates", 
+
+          "data": { 
+
+            "action": "CERT_SIGNED_IMPORT", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Validate All Certificates", 
+
+          "data": { 
+
+            "action": "CERT_SIGNED_VALIDATE_ALL", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "CSR generation is not certificate issuance. ISSUED requires a signed result from the approved CA. BANK-READY additionally requires the bank to accept or register the certificate.", 
+
+      "wrap": true, 
+
+      "color": "Attention" 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Bank Profiles, URLs & Gateways", 
+
+      "weight": "Bolder", 
+
+      "separator": true, 
+
+      "size": "Medium" 
+
+    }, 
+
+    { 
+
+      "type": "Input.ChoiceSet", 
+
+      "id": "bankProfile", 
+
+      "label": "Bank profile", 
+
+      "choices": [ 
+
+        { 
+
+          "title": "FNB \u2014 FIRNZAJJ", 
+
+          "value": "korenet-fnb-mtls-v1" 
+
+        }, 
+
+        { 
+
+          "title": "Standard Bank \u2014 SBZAZAJJ", 
+
+          "value": "korenet-standardbank-mtls-v1" 
+
+        }, 
+
+        { 
+
+          "title": "ABN AMRO", 
+
+          "value": "korenet-abnamro-mtls-v1" 
+
+        } 
+
+      ], 
+
+      "isRequired": true, 
+
+      "errorMessage": "Bank profile is required." 
+
+    }, 
+
+    { 
+
+      "type": "Input.ChoiceSet", 
+
+      "id": "bankEnvironment", 
+
+      "label": "Bank environment", 
+
+      "choices": [ 
+
+        { 
+
+          "title": "UAT", 
+
+          "value": "uat" 
+
+        }, 
+
+        { 
+
+          "title": "Production", 
+
+          "value": "production" 
+
+        } 
+
+      ], 
+
+      "value": "uat", 
+
+      "isRequired": true, 
+
+      "errorMessage": "Bank environment is required.", 
+
+      "style": "expanded" 
+
+    }, 
+
+    { 
+
+      "type": "Input.ChoiceSet", 
+
+      "id": "rail", 
+
+      "label": "Settlement rail", 
+
+      "choices": [ 
+
+        { 
+
+          "title": "USETTLE", 
+
+          "value": "usettle" 
+
+        }, 
+
+        { 
+
+          "title": "ISO 20022 API", 
+
+          "value": "iso20022-api" 
+
+        }, 
+
+        { 
+
+          "title": "SWIFT / CBPR+", 
+
+          "value": "swift-cbpr" 
+
+        }, 
+
+        { 
+
+          "title": "RTGS", 
+
+          "value": "rtgs" 
+
+        }, 
+
+        { 
+
+          "title": "Bank REST API", 
+
+          "value": "bank-api" 
+
+        }, 
+
+        { 
+
+          "title": "H2H / SFTP", 
+
+          "value": "h2h-sftp" 
+
+        } 
+
+      ], 
+
+      "value": "usettle" 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "FNB URLs", 
+
+      "weight": "Bolder", 
+
+      "separator": true 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "fnbOnboardingUrl", 
+
+      "label": "FNB integration/onboarding URL", 
+
+      "value": "https://www.fnb.co.za/integration-channel/index.html" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "fnbUatApiBaseUrl", 
+
+      "label": "FNB UAT API base URL", 
+
+      "placeholder": "Provided by FNB during onboarding" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "fnbProductionApiBaseUrl", 
+
+      "label": "FNB production API base URL", 
+
+      "placeholder": "Provided by FNB after production approval" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "koreNetFnbGateway", 
+
+      "label": "KoreNet FNB gateway", 
+
+      "value": "https://fnb.korenet.cloud" 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Standard Bank URLs", 
+
+      "weight": "Bolder", 
+
+      "separator": true 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "standardBankDeveloperUrl", 
+
+      "label": "Standard Bank developer URL", 
+
+      "value": "https://developer.standardbank.co.za/" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "standardBankNonProductionUrl", 
+
+      "label": "Standard Bank non-production URL", 
+
+      "value": "https://developernp.standardbank.co.za/" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "standardBankUatApiBaseUrl", 
+
+      "label": "Standard Bank UAT API base URL", 
+
+      "placeholder": "Provided after subscription/onboarding" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "standardBankProductionApiBaseUrl", 
+
+      "label": "Standard Bank production API base URL", 
+
+      "placeholder": "Provided after production promotion" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "koreNetStandardBankGateway", 
+
+      "label": "KoreNet Standard Bank gateway", 
+
+      "value": "https://standardbank.korenet.cloud" 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "ABN AMRO URLs", 
+
+      "weight": "Bolder", 
+
+      "separator": true 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "abnAmroDeveloperUrl", 
+
+      "label": "ABN AMRO developer URL", 
+
+      "value": "https://developer.abnamro.com/" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "abnAmroMtlsAuthUrl", 
+
+      "label": "ABN AMRO mTLS authentication endpoint", 
+
+      "value": "https://auth-mtls.abnamro.com" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "abnAmroUatApiBaseUrl", 
+
+      "label": "ABN AMRO UAT API base URL", 
+
+      "placeholder": "Resolve from subscribed API product" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "abnAmroProductionApiBaseUrl", 
+
+      "label": "ABN AMRO production API base URL", 
+
+      "placeholder": "Resolve from subscribed API product" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "koreNetAbnAmroGateway", 
+
+      "label": "KoreNet ABN AMRO gateway", 
+
+      "placeholder": "Provision and verify before activation" 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Validate Bank URLs", 
+
+          "data": { 
+
+            "action": "BANK_URL_VALIDATE", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Provision Gateway", 
+
+          "data": { 
+
+            "action": "BANK_GATEWAY_PROVISION", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Configure APIM Routes", 
+
+          "data": { 
+
+            "action": "BANK_APIM_ROUTES_CONFIGURE", 
+
+            "schemaVersion": "6.1", 
+
+            "requiresValidatedEndpoints": true 
+
+          } 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Bank-Specific mTLS & Trust", 
+
+      "weight": "Bolder", 
+
+      "separator": true, 
+
+      "size": "Medium" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "outboundClientCertRef", 
+
+      "label": "Outbound client certificate reference", 
+
+      "placeholder": "kv://koreconfigsa/<bank>-mtls-client-cert" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "outboundPrivateKeyRef", 
+
+      "label": "Outbound private-key/HSM reference", 
+
+      "placeholder": "hsm://bank-edge/<bank>/client-key" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "bankTrustBundleRef", 
+
+      "label": "Bank server CA trust bundle", 
+
+      "placeholder": "kv://koreconfigsa/<bank>-server-ca-bundle" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "expectedBankHostname", 
+
+      "label": "Expected bank hostname/SAN", 
+
+      "placeholder": "Bank-issued API hostname" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "callbackEndpoint", 
+
+      "label": "KoreNet callback endpoint", 
+
+      "placeholder": "https://<bank>.korenet.cloud/callback" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "callbackServerCertRef", 
+
+      "label": "KoreNet callback server certificate", 
+
+      "placeholder": "kv://koreconfigsa/<bank>-callback-server-cert" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "bankClientTrustRef", 
+
+      "label": "Bank client CA trust bundle", 
+
+      "placeholder": "kv://koreconfigsa/<bank>-client-ca-bundle" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "requireOutboundMtls", 
+
+      "title": "Require outbound mTLS", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "requireInboundMtls", 
+
+      "title": "Require inbound callback mTLS", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "requireBankAllowlist", 
+
+      "title": "Require bilateral IP allowlisting", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "FactSet", 
+
+      "facts": [ 
+
+        { 
+
+          "title": "Certificate profile:", 
+
+          "value": "${connectivity.certificateProfile}" 
+
+        }, 
+
+        { 
+
+          "title": "Certificate binding:", 
+
+          "value": "${connectivity.clientCertificateStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Bank trust:", 
+
+          "value": "${connectivity.bankTrustStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Outbound mTLS:", 
+
+          "value": "${connectivity.outboundMtlsStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Inbound mTLS:", 
+
+          "value": "${connectivity.inboundMtlsStatus}" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Bind Bank Certificate", 
+
+          "data": { 
+
+            "action": "MS_APIM_CERT_BIND", 
+
+            "schemaVersion": "6.1", 
+
+            "requiresSignedCertificate": true 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Configure Trust", 
+
+          "data": { 
+
+            "action": "BANK_TRUST_CONFIGURE", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Test mTLS Endpoints", 
+
+          "data": { 
+
+            "action": "BANK_ENDPOINT_MTLS_TEST", 
+
+            "schemaVersion": "6.1", 
+
+            "requiresSignedCertificates": true 
+
+          } 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "USETTLE & ISO 20022", 
+
+      "weight": "Bolder", 
+
+      "separator": true, 
+
+      "size": "Medium" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Text", 
+
+      "id": "usettleServiceEndpoint", 
+
+      "label": "USETTLE service endpoint", 
+
+      "placeholder": "Internal KoreNet settlement endpoint" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "enableUsettleRouting", 
+
+      "title": "Enable USETTLE routing through the certified bank profile", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "FactSet", 
+
+      "facts": [ 
+
+        { 
+
+          "title": "USETTLE:", 
+
+          "value": "${usettle.status}" 
+
+        }, 
+
+        { 
+
+          "title": "DLT finality:", 
+
+          "value": "${usettle.dltFinalityStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "KoreLedger:", 
+
+          "value": "${usettle.ledgerStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Bank profile:", 
+
+          "value": "${usettle.selectedBankProfile}" 
+
+        }, 
+
+        { 
+
+          "title": "Bank mTLS:", 
+
+          "value": "${usettle.bankMtlsStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "External bank leg:", 
+
+          "value": "${usettle.externalBankStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "pacs.008:", 
+
+          "value": "${iso20022.pacs008.status}" 
+
+        }, 
+
+        { 
+
+          "title": "pacs.002:", 
+
+          "value": "${iso20022.pacs002.status}" 
+
+        }, 
+
+        { 
+
+          "title": "camt.054:", 
+
+          "value": "${iso20022.camt054.status}" 
+
+        }, 
+
+        { 
+
+          "title": "camt.053:", 
+
+          "value": "${iso20022.camt053.status}" 
+
+        }, 
+
+        { 
+
+          "title": "UETR:", 
+
+          "value": "${iso20022.uetr}" 
+
+        }, 
+
+        { 
+
+          "title": "CorrelationId:", 
+
+          "value": "${iso20022.correlationId}" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Validate USETTLE", 
+
+          "data": { 
+
+            "action": "USETTLE_VALIDATE", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Run UAT", 
+
+          "data": { 
+
+            "action": "BANK_UAT_RUN", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Test End-to-End", 
+
+          "data": { 
+
+            "action": "SOVEREIGN_E2E_TEST", 
+
+            "schemaVersion": "6.1", 
+
+            "requiresMtls": true 
+
+          } 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Evidence & Production Certification", 
+
+      "weight": "Bolder", 
+
+      "separator": true, 
+
+      "size": "Medium" 
+
+    }, 
+
+    { 
+
+      "type": "FactSet", 
+
+      "facts": [ 
+
+        { 
+
+          "title": "Sovereign plane:", 
+
+          "value": "${gates.sovereignPlane}" 
+
+        }, 
+
+        { 
+
+          "title": "Kore Collective OV:", 
+
+          "value": "${gates.organizationOV}" 
+
+        }, 
+
+        { 
+
+          "title": "Bank PKI:", 
+
+          "value": "${gates.bankPKI}" 
+
+        }, 
+
+        { 
+
+          "title": "APIM:", 
+
+          "value": "${gates.apim}" 
+
+        }, 
+
+        { 
+
+          "title": "Outbound mTLS:", 
+
+          "value": "${gates.outboundMtls}" 
+
+        }, 
+
+        { 
+
+          "title": "Inbound mTLS:", 
+
+          "value": "${gates.inboundMtls}" 
+
+        }, 
+
+        { 
+
+          "title": "USETTLE:", 
+
+          "value": "${gates.usettle}" 
+
+        }, 
+
+        { 
+
+          "title": "ISO 20022:", 
+
+          "value": "${gates.iso20022}" 
+
+        }, 
+
+        { 
+
+          "title": "UAT:", 
+
+          "value": "${gates.uatCertification}" 
+
+        }, 
+
+        { 
+
+          "title": "Bank approval:", 
+
+          "value": "${gates.bankApproval}" 
+
+        }, 
+
+        { 
+
+          "title": "External credit:", 
+
+          "value": "${gates.externalCreditEvidence}" 
+
+        }, 
+
+        { 
+
+          "title": "Reconciliation:", 
+
+          "value": "${gates.reconciliation}" 
+
+        }, 
+
+        { 
+
+          "title": "Production:", 
+
+          "value": "${gates.production}" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Verify Settlement Evidence", 
+
+          "data": { 
+
+            "action": "SETTLEMENT_VERIFY", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Verify Sovereign Evidence", 
+
+          "data": { 
+
+            "action": "SOVEREIGN_EVIDENCE_VERIFY", 
+
+            "schemaVersion": "6.1" 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Submit", 
+
+          "title": "Production Certification", 
+
+          "data": { 
+
+            "action": "PRODUCTION_CERTIFY", 
+
+            "schemaVersion": "6.1", 
+
+            "requiresEvidence": true 
+
+          }, 
+
+          "style": "positive" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "CONFIGURED is not LIVE. Production certification requires CA-signed certificates, verified endpoints, APIM and gateway evidence, bank acceptance, successful mTLS, UAT approval, authenticated external settlement evidence, and zero-variance reconciliation.", 
+
+      "wrap": true, 
+
+      "color": "Attention" 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Install, Upgrade & GO LIVE", 
+
+      "weight": "Bolder", 
+
+      "size": "Medium", 
+
+      "separator": true 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "Discover the installed state, apply only missing or changed components through the authorized production orchestrator, verify runtime readback, then transition to GO LIVE only when all evidence gates pass.", 
+
+      "wrap": true 
+
+    }, 
+
+    { 
+
+      "type": "Input.ChoiceSet", 
+
+      "id": "installMode", 
+
+      "label": "Deployment mode", 
+
+      "value": "reconcile-and-go-live", 
+
+      "choices": [ 
+
+        { 
+
+          "title": "Validate only", 
+
+          "value": "validate" 
+
+        }, 
+
+        { 
+
+          "title": "Install / upgrade missing components", 
+
+          "value": "reconcile" 
+
+        }, 
+
+        { 
+
+          "title": "Reconcile + GO LIVE", 
+
+          "value": "reconcile-and-go-live" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "discoverExistingState", 
+
+      "title": "Discover existing deployment before changing anything", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "reuseHealthyComponents", 
+
+      "title": "Reuse healthy installed components and valid evidence", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "installSovereignPlane", 
+
+      "title": "Install / update Sovereign Control Plane", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "installMicrosoftPairing", 
+
+      "title": "Install / update Entra, Key Vault/HSM, Private Link and APIM pairing", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "installCertificateFactory", 
+
+      "title": "Install / update CSR, CA signing and certificate lifecycle services", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "installBankGateways", 
+
+      "title": "Install / update FNB, Standard Bank and ABN AMRO gateways", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "installUsettleRouting", 
+
+      "title": "Install / update USETTLE and ISO 20022 routing", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "requireRollback", 
+
+      "title": "Require registered rollback before mutation", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "requireRuntimeReadback", 
+
+      "title": "Require deployed SHA/digest, zero-drift, health and readiness readback", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "Input.Toggle", 
+
+      "id": "requireBankExternalEvidence", 
+
+      "title": "Keep bank rails fail-closed until bank-issued credentials/certificates and acceptance evidence are present", 
+
+      "value": "true", 
+
+      "valueOn": "true", 
+
+      "valueOff": "false" 
+
+    }, 
+
+    { 
+
+      "type": "FactSet", 
+
+      "facts": [ 
+
+        { 
+
+          "title": "Discovery:", 
+
+          "value": "${install.discoveryStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Change plan:", 
+
+          "value": "${install.changePlanStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Build:", 
+
+          "value": "${install.buildStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Deployment:", 
+
+          "value": "${install.deploymentStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Runtime digest:", 
+
+          "value": "${install.runtimeDigestStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Zero drift:", 
+
+          "value": "${install.zeroDriftStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Health / readiness:", 
+
+          "value": "${install.healthReadinessStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Bank external gates:", 
+
+          "value": "${install.bankExternalGateStatus}" 
+
+        }, 
+
+        { 
+
+          "title": "Release receipt:", 
+
+          "value": "${install.releaseReceiptStatus}" 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "ActionSet", 
+
+      "actions": [ 
+
+        { 
+
+          "type": "Action.Execute", 
+
+          "title": "DISCOVER \u2022 INSTALL \u2022 VERIFY", 
+
+          "verb": "korenet.sovereign.bank.install", 
+
+          "data": { 
+
+            "releaseClass": "777", 
+
+            "scope": "sovereign-bank-connectivity", 
+
+            "discoverFirst": true, 
+
+            "installMissing": true, 
+
+            "upgradeChanged": true, 
+
+            "preserveHealthy": true, 
+
+            "requireRollback": true, 
+
+            "requireRuntimeReceipts": true, 
+
+            "noSyntheticPass": true 
+
+          }, 
+
+          "fallback": { 
+
+            "type": "Action.Submit", 
+
+            "title": "DISCOVER \u2022 INSTALL \u2022 VERIFY", 
+
+            "data": { 
+
+              "action": "korenet.sovereign.bank.install", 
+
+              "releaseClass": "777", 
+
+              "scope": "sovereign-bank-connectivity", 
+
+              "discoverFirst": true, 
+
+              "installMissing": true, 
+
+              "upgradeChanged": true, 
+
+              "preserveHealthy": true, 
+
+              "requireRollback": true, 
+
+              "requireRuntimeReceipts": true, 
+
+              "noSyntheticPass": true 
+
+            } 
+
+          } 
+
+        }, 
+
+        { 
+
+          "type": "Action.Execute", 
+
+          "title": "GO LIVE", 
+
+          "style": "positive", 
+
+          "verb": "korenet.sovereign.bank.go_live", 
+
+          "data": { 
+
+            "releaseClass": "777", 
+
+            "scope": "sovereign-bank-connectivity", 
+
+            "desiredState": "GO_LIVE", 
+
+            "requireSignedCertificates": true, 
+
+            "requireBankAcceptance": true, 
+
+            "requireMtls": true, 
+
+            "requireUatPass": true, 
+
+            "requireRuntimeDigestMatch": true, 
+
+            "requireZeroDrift": true, 
+
+            "requireExternalSettlementEvidence": true, 
+
+            "requireZeroVariance": true, 
+
+            "receiptRequired": true, 
+
+            "failClosed": true 
+
+          }, 
+
+          "fallback": { 
+
+            "type": "Action.Submit", 
+
+            "title": "GO LIVE", 
+
+            "data": { 
+
+              "action": "korenet.sovereign.bank.go_live", 
+
+              "releaseClass": "777", 
+
+              "scope": "sovereign-bank-connectivity", 
+
+              "desiredState": "GO_LIVE", 
+
+              "receiptRequired": true, 
+
+              "failClosed": true 
+
+            } 
+
+          } 
+
+        } 
+
+      ] 
+
+    }, 
+
+    { 
+
+      "type": "TextBlock", 
+
+      "text": "GO LIVE means invoke the registered authorized production route. Missing bank credentials, CA-signed certificates, bank acceptance, mTLS/UAT evidence, runtime receipts, or reconciliation evidence must return HOLD rather than a synthetic PASS.", 
+
+      "wrap": true, 
+
+      "weight": "Bolder", 
+
+      "color": "Attention" 
+
+    } 
+
+  ], 
+
+  "metadata": { 
+
+    "koreReleaseClass": "777", 
+
+    "purpose": "sovereign bank connectivity install and governed go-live", 
+
+    "installVerb": "korenet.sovereign.bank.install", 
+
+    "goLiveVerb": "korenet.sovereign.bank.go_live", 
+
+    "receiptRequired": true, 
+
+    "noSyntheticPass": true, 
+
+    "discoverBeforeMutation": true, 
+
+    "reuseValidEvidence": true, 
+
+    "failClosedOnMissingExternalBankEvidence": true 
+
+  } 
+
+} 

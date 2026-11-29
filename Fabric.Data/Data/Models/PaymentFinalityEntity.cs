@@ -543,6 +543,41 @@ namespace Fabric.Data.Data.Models
         /// </summary>
         public const string ECONOMICALLY_FINAL = "ECONOMICALLY_FINAL";
 
+        // ── Terminal non-settlement states ──────────────────────────────────
+        // Side exits off the strict linear chain, reachable ONLY from INITIATED
+        // or INSTRUCTION_ACCEPTED while interbank_settled == false, and ONLY via
+        // the termination endpoint with a non-empty evidence reference. They are
+        // the honest recording of non-settlement — they never fabricate
+        // settlement and are never re-monitored, re-projected or resurrected.
+
+        /// <summary>Terminal: cancelled before any bank-side processing (e.g. test traffic)</summary>
+        public const string CANCELLED = "CANCELLED";
+
+        /// <summary>Terminal: expired — the instruction can never be delivered, no settlement will ever occur</summary>
+        public const string EXPIRED = "EXPIRED";
+
+        /// <summary>Terminal: failed before dispatch — the instruction never reached the bank</summary>
+        public const string FAILED = "FAILED";
+
+        /// <summary>Terminal: rejected or returned before settlement — no value was ever transferred</summary>
+        public const string REJECTED_OR_RETURNED = "REJECTED_OR_RETURNED";
+
+        /// <summary>
+        /// Terminal non-settlement states. These are side exits off the linear
+        /// chain — deliberately NOT part of <see cref="AllStates"/>/<see cref="StateOrder"/>
+        /// so the strict +1 forward progression is unchanged.
+        /// </summary>
+        public static readonly string[] TerminalStates = new[]
+        {
+            CANCELLED,
+            EXPIRED,
+            FAILED,
+            REJECTED_OR_RETURNED
+        };
+
+        /// <summary>True when the state is a terminal non-settlement state.</summary>
+        public static bool IsTerminalState(string state) => TerminalStates.Contains(state);
+
         /// <summary>All valid states in order</summary>
         public static readonly string[] AllStates = new[]
         {
@@ -571,7 +606,7 @@ namespace Fabric.Data.Data.Models
             { ECONOMICALLY_FINAL, 8 }
         };
 
-        public static bool IsValidState(string state) => StateOrder.ContainsKey(state);
+        public static bool IsValidState(string state) => StateOrder.ContainsKey(state) || IsTerminalState(state);
 
         public static bool CanTransition(string fromState, string toState)
         {
@@ -592,7 +627,7 @@ namespace Fabric.Data.Data.Models
             return AllStates.FirstOrDefault(s => StateOrder[s] == nextOrder);
         }
 
-        public static bool IsFinalState(string state) => state == ECONOMICALLY_FINAL;
+        public static bool IsFinalState(string state) => state == ECONOMICALLY_FINAL || IsTerminalState(state);
     }
 
     /// <summary>
