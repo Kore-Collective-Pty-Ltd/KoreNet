@@ -245,7 +245,7 @@ def build(bindings: dict, registry: dict, snapshot: dict) -> dict:
         "generator": "Scripts/build_omega_capability_certification.py",
         "sources": {
             "catalogue": bindings["catalogue"],
-            "bindings": str(DEFAULT_BINDINGS.relative_to(ROOT)),
+            "bindings": DEFAULT_BINDINGS.relative_to(ROOT).as_posix(),
             "snapshot": bindings["evidenceSnapshot"],
             "snapshotCapturedAt": snapshot.get("capturedAt"),
             "snapshotEndpoint": snapshot.get("endpoint"),
