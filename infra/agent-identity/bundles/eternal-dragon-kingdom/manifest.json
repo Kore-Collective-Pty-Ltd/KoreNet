@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-eternal-dragon-kingdom",
-  "mtlsFingerprintSha256": "43998FC40218D9A7C0D4D8D7D3A0613AA74F8B54D0B31629CE4103E10E6AFD82",
+  "mtlsFingerprintSha256": "71E5FAD811C50A2A3E0E733451E5C39A1EA6A782B46C59072C569BD4D81E68C7",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,
