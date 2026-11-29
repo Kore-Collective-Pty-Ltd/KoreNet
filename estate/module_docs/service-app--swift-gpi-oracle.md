@@ -1,17 +1,17 @@
 # swift-gpi-oracle
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06740 |
+| Module ID | KORE-MOD-06778 |
 | Kind | service-app |
 | Category | banking |
 | Family | unclassified |
 | Path | `services/swift-gpi-oracle` |
-| Files / size | 5 / 41348 B |
+| Files / size | 5 / 41530 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |
@@ -26,5 +26,5 @@ Implementation lives at `services/swift-gpi-oracle`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06740` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06778` for the full
 evidence map backing every truth state above.

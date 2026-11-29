@@ -1,6 +1,9 @@
+using Common.Fabric.SettlementTruth;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -126,14 +129,14 @@ namespace PaymentFinality.Module.Services
         /// </summary>
         public static string ReferenceKoreId(string reference) => $"KORE-US-{reference}";
 
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly IPaymentFinalityService _finality;
         private readonly IReconciliationEngineService _reconciliation;
         private readonly IBookingClassificationService _booking;
         private readonly ILogger<RtnFinalityProjectionService> _logger;
 
         public RtnFinalityProjectionService(
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             IPaymentFinalityService finality,
             IReconciliationEngineService reconciliation,
             IBookingClassificationService booking,
@@ -176,7 +179,20 @@ namespace PaymentFinality.Module.Services
                 // pre-date the rail-provider lifecycle hook. Minting creates
                 // only the INITIATED tracking row; every subsequent transition
                 // still requires real evidence below.
-                var minted = await MintEntityAsync(input, ct);
+                PaymentFinalityEntity? minted;
+                try
+                {
+                    minted = await MintEntityAsync(input, ct);
+                }
+                catch (DbUpdateException ex) when (IsDuplicateKey(ex))
+                {
+                    // Competing consumer minted the same kore_id first — the row
+                    // now exists, so re-resolve and continue the walk.
+                    _logger.LogInformation(
+                        "RTN finality mint raced a competing consumer for KoreId={KoreId}; re-resolving",
+                        input.KoreId);
+                    minted = await ResolveEntityAsync(input, ct);
+                }
                 if (minted is null)
                 {
                     result.BlockReason = "no payment_finalities row matched KoreId/UETR/InstructionId and mint failed";
@@ -202,6 +218,35 @@ namespace PaymentFinality.Module.Services
             result.KoreId = entity.KoreId;
             var evidence = BuildEvidence(input);
             var koreId = entity.KoreId;
+
+            // TRUTH CONTROL: RTN-observed evidence is recorded as independent
+            // settlement-evidence facts — never collapsed into "settled".
+            // CREDIT_EVIDENCE is the only class that can evidence beneficiary
+            // credit; it is recorded authenticated+authoritative because it
+            // arrives anchored from the bank node. A rejected fact fails the
+            // walk closed before any state advances.
+            var issuer = $"RTN:{input.BankCode ?? input.NodeId ?? "unknown"}";
+            var factCorrelationId = string.IsNullOrWhiteSpace(input.CorrelationId) ? koreId : input.CorrelationId;
+            var payloadHash = !string.IsNullOrWhiteSpace(input.UpstreamDigest) ? input.UpstreamDigest : $"rtn:{koreId}";
+            var uetrText = entity.UETR?.ToString() ?? input.Uetr;
+            var factAmount = input.Amount ?? entity.Amount;
+            var factCurrency = input.Currency ?? entity.Currency;
+
+            if (creditEvidence)
+            {
+                var creditFact = await FinalityTruthGuards.RecordRtnEvidenceAsync(
+                    SettlementEvidenceClass.BeneficiaryCredit, koreId, factAmount,
+                    factCurrency, issuer, payloadHash, factCorrelationId, uetrText,
+                    authenticated: true, ct);
+                if (!creditFact.Accepted)
+                {
+                    result.BlockReason =
+                        $"beneficiary-credit evidence rejected by settlement-truth register: {creditFact.Code} — {creditFact.Detail}";
+                    _logger.LogWarning(
+                        "RTN finality projection blocked for {KoreId}: {Reason}", koreId, result.BlockReason);
+                    return result;
+                }
+            }
 
             async Task<bool> Step(string targetState, Func<Task<PaymentFinalityResult>> act)
             {
@@ -231,6 +276,11 @@ namespace PaymentFinality.Module.Services
                         Evidence = evidence
                     }, ct))) return await Finish(result, koreId, ct);
 
+            // Transport acknowledgement — delivery mechanics only, never settlement.
+            await FinalityTruthGuards.RecordRtnEvidenceAsync(
+                SettlementEvidenceClass.TransportAck, koreId, factAmount, factCurrency,
+                issuer, payloadHash, factCorrelationId, uetrText, authenticated: false, ct);
+
             if (level == RtnWalkLevel.Accepted)
             {
                 return await Finish(result, koreId, ct);
@@ -253,6 +303,14 @@ namespace PaymentFinality.Module.Services
                         RawArtifactHash = input.UpstreamDigest,
                         Evidence = evidence
                     }, ct))) return await Finish(result, koreId, ct);
+
+            // Rail settlement — the interbank/rail leg settled. Recorded for
+            // both posting evidence and CREDIT_EVIDENCE (the credit advice
+            // also evidences the rail leg); it is never promoted to
+            // beneficiary credit on its own.
+            await FinalityTruthGuards.RecordRtnEvidenceAsync(
+                SettlementEvidenceClass.RailSettlement, koreId, factAmount, factCurrency,
+                issuer, payloadHash, factCorrelationId, uetrText, authenticated: false, ct);
 
             if (!creditEvidence)
             {
@@ -355,6 +413,23 @@ namespace PaymentFinality.Module.Services
                 return result;
             }
 
+            // TRUTH CONTROL: ECONOMICALLY_FINAL is the completion claim — a
+            // durable internal-outcome decision must authorise
+            // RECORD_ECONOMICALLY_FINAL before the state may advance;
+            // absent, conflicting or ambiguous authority fails closed.
+            var finalityVerdict = await FinalityTruthGuards.AuthorizeEconomicFinalityAsync(
+                koreId, $"rtn-econ-finality:{koreId}", "RTN-FINALITY-PROJECTION", ct);
+            if (!finalityVerdict.Allowed)
+            {
+                result.BlockReason =
+                    $"economic finality blocked by settlement-truth guard: {finalityVerdict.Code} — {finalityVerdict.Detail}";
+                result.FinalState = (await ReloadAsync(koreId, ct))!.CurrentState;
+                _logger.LogWarning(
+                    "RTN finality projection held before ECONOMICALLY_FINAL for {KoreId}: {Reason}",
+                    koreId, result.BlockReason);
+                return result;
+            }
+
             latest = (await ReloadAsync(koreId, ct))!;
             await Step(PaymentFinalityStates.ECONOMICALLY_FINAL, () =>
                 _finality.RecordEconomicFinalityAsync(koreId, new EconomicFinalityEvent
@@ -437,6 +512,9 @@ namespace PaymentFinality.Module.Services
         private Task<PaymentFinalityEntity?> ReloadAsync(string koreId, CancellationToken ct) =>
             _dbContext.PaymentFinalities.AsNoTracking()
                 .FirstOrDefaultAsync(p => p.KoreId == koreId, ct);
+
+        private static bool IsDuplicateKey(DbUpdateException ex) =>
+            ex.InnerException is SqlException { Number: 2601 or 2627 };
 
         private async Task<PaymentFinalityEntity?> ResolveEntityAsync(
             RtnFinalityProjectionInput input, CancellationToken ct)

@@ -9,6 +9,23 @@ import requests
 
 logger = logging.getLogger(__name__)
 
+# Canonical payment-truth posture: rows returned here are upstream API
+# reports relayed verbatim. They are NOT verified settlement, destination
+# posting, or beneficiary-credit evidence — the envelope therefore carries
+# canonicalEvidenceClass=None and settlementVerified=False so downstream
+# consumers cannot collapse an unverified upstream claim into a canonical
+# evidence class.
+_LIVE_SETTLEMENTS_TRUTH = {
+    "provenance": "upstream-api-report-unverified",
+    "canonicalEvidenceClass": None,
+    "settlementVerified": False,
+    "sourceAuthenticityVerified": False,
+    "truthNote": (
+        "settlement rows are caller/upstream-supplied reports; canonical "
+        "evidence classes require independently recorded facts"
+    ),
+}
+
 
 def api_v1_base(api_url: str | None = None) -> str:
     base = (api_url or os.getenv("KORENET_API_URL", "https://api.korenet.cloud")).rstrip("/")
@@ -34,17 +51,26 @@ def fetch_settlements_payload(
         if isinstance(payload, dict):
             settlements = payload.get("settlements")
             if isinstance(settlements, list):
-                return payload
+                return {**payload, **_LIVE_SETTLEMENTS_TRUTH}
             if isinstance(payload.get("data"), list):
-                return {"settlements": payload["data"], "source": "live"}
+                return {
+                    "settlements": payload["data"],
+                    "source": "live",
+                    **_LIVE_SETTLEMENTS_TRUTH,
+                }
         if isinstance(payload, list):
-            return {"settlements": payload, "source": "live"}
+            return {
+                "settlements": payload,
+                "source": "live",
+                **_LIVE_SETTLEMENTS_TRUTH,
+            }
     except requests.RequestException as exc:
         logger.warning("Live settlements fetch failed for %s: %s", url, exc)
     return {
         "settlements": [],
         "source": "live",
         "error": "UPSTREAM_UNAVAILABLE",
+        **_LIVE_SETTLEMENTS_TRUTH,
     }
 
 

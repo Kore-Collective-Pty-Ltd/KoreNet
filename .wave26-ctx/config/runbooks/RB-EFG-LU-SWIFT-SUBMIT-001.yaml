@@ -1,0 +1,231 @@
+# Runbook — USD 10,000,000.00 to BHIVARE DIPAK JAYSING at EFG Bank (Luxembourg)
+# Owner instruction 2026-10-09 ("pay 10m usd to the attached using ledger mesh
+# sync with !GM and RTN and universal settlement and deploy bank and edge nodes
+# as needed"). Beneficiary evidence is a single-page statement image that
+# FAILED internal consistency review — see
+# config/accounts/beneficiaries/efg-902441002004-bhivare-dipak-jaysing.yaml and
+# docs/bank-onboarding/efg-lu-swift-h2h.md.
+#
+# Registered but NOT executable: no debtor account is evidenced, the
+# beneficiary is unverified, the channel is not yet bank-issued, and the
+# funding vault for USD 10M is undefined.
+
+runbookId: RB-EFG-LU-SWIFT-SUBMIT-001
+version: "1.0.0"
+status: PENDING_IMPLEMENTATION
+risk: CRITICAL
+title: USD 10M SWIFT payment to BHIVARE DIPAK JAYSING at EFG Bank Luxembourg
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EFG-LU-SWIFT-SUBMIT-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  killSwitchClearRequired: true
+  dryRunDefault: true
+  failClosed: true
+
+scope:
+  # Debtor side is intentionally NOT populated — the owner has not identified
+  # the funding account. It must be a KoreNet-evidenced nostro/vault holding
+  # USD; a beneficiary-side statement balance is not funding evidence.
+  sourceVaultId: null                 # REQUIRED — owner to specify
+  sourceNostroAccount: null           # REQUIRED — owner to specify
+  sourceBankBic: null                 # REQUIRED — owner to specify
+  beneficiaryId: BEN-EFG-902441002004
+  beneficiaryName: "BHIVARE DIPAK JAYSING"
+  beneficiaryBic: EFGBLULL            # published — verify against bank-issued sheet
+  beneficiaryBank: "EFG Bank (Luxembourg) S.A."
+  beneficiaryAccountSuffix: "2004"
+  amount: "10000000.00"
+  currency: USD
+  # Cross-currency: instruction USD -> EUR-denominated account. The FX leg
+  # (beneficiary-side conversion, or a USD account at EFG) must be defined
+  # before any instruction leaves.
+  reference: null                     # REQUIRED — remittance reference
+  purposeCode: null
+
+parties:
+  destination:
+    beneficiaryId: BEN-EFG-902441002004
+    accountName: "BHIVARE DIPAK JAYSING"
+    accountNumber: "902441002004"     # domestic format; IBAN outstanding
+    iban: null                        # REQUIRED from bank-issued confirmation
+    bank: "EFG Bank (Luxembourg) S.A."
+    bic: EFGBLULL
+    country: LU
+    vaultId: VAULT-EFGBLULL
+    configRef: config/accounts/beneficiaries/efg-902441002004-bhivare-dipak-jaysing.yaml
+
+channel:
+  bic: EFGBLULL
+  bankName: "EFG Bank (Luxembourg) S.A."
+  # EFG is a private bank; the expected channel is SWIFT FIN (MT103) or an
+  # ISO 20022 equivalent over a bank-issued interface. Nothing is issued yet.
+  transport: SWIFT_FIN
+  channelsSupported: SWIFT_FIN, ISO20022_H2H
+  messageFormat: pacs.008.001.08
+  swiftEquivalent: MT103
+  statusFormat: pacs.002 / MT910 / camt.054
+  submissionRoute: UNDEFINED          # no connection sheet issued by EFG
+  hostKeyPinRequired: true
+  anonymousAuthPermitted: false
+  overwritePermitted: false
+
+# Every one of these must hold at execution time. Each failure is terminal —
+# none can be waived by a parameter.
+preconditions:
+  - id: DEBTOR_ACCOUNT_DEFINED
+    description: >-
+      The funding account must be identified by the owner and must be a
+      KoreNet-controlled nostro/vault. No debtor account was supplied with
+      the instruction; this runbook cannot describe a debit it cannot name.
+  - id: FUNDS_EVIDENCED_BY_STATEMENT
+    description: >-
+      A collected bank statement in settlement.inward_statements must show a
+      closing balance on the debtor account at least equal to USD 10,000,000.00.
+      A vault balance is internal attribution, not funds. The beneficiary's own
+      statement is evidence of nothing on the debtor side.
+  - id: DEBTOR_MANDATE_ON_FILE
+    description: >-
+      The debtor account holder must have authorised the debit. Holding the
+      channel credential is not authority to debit.
+  - id: BENEFICIARY_INDEPENDENTLY_VERIFIED
+    description: >-
+      The creditor account must be confirmed by a source other than the channel
+      that supplied the instruction — a bank-issued account confirmation naming
+      BHIVARE DIPAK JAYSING (or the resolving account-holding entity) with the
+      LU IBAN, an IBAN/name verification result, or a completed nominal test
+      transfer acknowledged by the beneficiary. The supplied statement image is
+      self-asserted and internally inconsistent; it corroborates nothing.
+  - id: ACCOUNT_HOLDER_RESOLVED
+    description: >-
+      The document names a natural person as Kontoname and a company (Allori
+      Wealth Mangement Limited) as Adresse. The legal account holder must be
+      resolved — a payment to the wrong titled party is not recoverable.
+  - id: SOURCE_DOCUMENT_AUTHENTICITY
+    description: >-
+      The supplied document carries material inconsistencies (single-day
+      period, contradictory written-out balance dated 2018, misspelled
+      addressee, non-standard stamp, self-declared 'On-Line-Behauptung').
+      Until EFG Bank (Luxembourg) S.A. confirms the account directly through
+      an authenticated channel, this document is treated as unverified and
+      potentially fabricated, and its existence is itself a risk signal.
+  - id: FX_HANDLING_DEFINED
+    description: >-
+      The account is EUR-denominated and the instruction is USD 10M. Either a
+      USD account at EFG must be confirmed, or the conversion terms must be
+      fixed and recorded before dispatch.
+  - id: CONFIRMATION_PATH_DEFINED
+    description: >-
+      A path by which receipt, acceptance and credit are confirmed back must
+      be agreed and recorded — bank-issued pacs.002/MT910, or the EFG RTN
+      emitting CREDIT_EVIDENCE once the node is credentialed. Submitting with
+      no defined confirmation path means an instruction can fail silently.
+  - id: TRANSMISSION_ENABLED
+    description: EFG_LU_H2H_ENABLED must be explicitly set.
+  - id: UETR_NOT_PREVIOUSLY_SUBMITTED
+    description: >-
+      The UETR must not already appear in the submission register. A repeated
+      UETR is refused rather than re-sent.
+
+parameters:
+  required:
+    - uetr
+    - koreId
+    - amount
+    - currency
+    - debtorVaultId
+    - debtorAccount
+    - debtorBic
+    - creditorIban
+    - creditorName
+    - creditorBic
+    - instructionFingerprint
+    - statementEvidenceSha256
+    - beneficiaryVerificationRef
+    - fxHandling
+    - remittanceInformation
+  optional:
+    - execute
+
+guards:
+  currency: USD
+  maxAmountMinorUnits: null           # set only when channel limit is known
+  requiresExactAmountMatch: true
+  zeroAutomaticRetries: true
+  unknownOutcomeIsTerminal: true
+
+settlementStack:
+  ledgerSync:
+    # "ledger mesh sync" — canonical payment recorded across all mesh ledgers.
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    # Rail Termination Node — the EFG bank agent terminates the SWIFT leg and
+    # emits beneficiary-bank credit evidence (pacs.002/MT910/camt.054).
+    railTerminationNode: efg-agent-node
+    edgeNode: edge-efg
+    namespace: bank-efgblull
+    bankSlug: efg
+    emits: pacs002_mt910_camt054_credit_evidence
+    healthRequiredBeforeDispatch: true
+    currentState: AWAITING_BANK_ISSUED_CREDENTIALS
+  qgmAnchor:
+    # "!GM" interpreted as the QGM anchor on KoreChain per repo convention.
+    chain: KoreChain
+    sealOn: INSTRUCTION_RECORDED
+    finaliseOn: CONFIRMED_BANK_CREDIT
+
+failureHandling:
+  onTimeoutAfterUpload: REPORT_UNKNOWN_DO_NOT_RESEND
+  onMissingAcknowledgement: REPORT_PENDING
+  onHostKeyMismatch: ABORT_AND_ALERT_SUSPECTED_INTERCEPTION
+  onBeneficiaryVerificationFailure: ABORT_AND_FLAG_DOCUMENT_FOR_REVIEW
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/efg/rb_efg_lu_swift_submit_001.py
+  writeGate: runbook-executor
+  executable: false
+  directExecutionSupported: false
+  disabledForExecution: true
+
+errorRouting:
+  transmission: korenet-payment-errors
+  settlement: korenet-settlement-errors
+  transport: korenet-vault-errors
+
+evidenceContract:
+  submittedStatusRequires: SWIFT/H2H transport receipt with stable reference
+  debitStatusRequires: debtor bank statement line or debit advice
+  creditStatusRequires: EFG credit advice (pacs.002/MT910/camt.054) or RTN CREDIT_EVIDENCE
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+evidence:
+  emits:
+    - preparedMessageSha256
+    - uetr
+    - instructionFingerprint
+    - transportReceiptId
+    - bankStatusReportReference
+    - rtnEvidenceReference
+  note: >-
+    A transport receipt proves a message was delivered. It is not bank
+    acceptance and it is not beneficiary credit. Credit exists only when
+    beneficiary-bank evidence says so.

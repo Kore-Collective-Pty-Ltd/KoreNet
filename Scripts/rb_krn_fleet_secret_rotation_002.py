@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 RB-KRN-FLEET-SECRET-ROTATION-002 — coordinated rotation of non-JWT fleet secrets
 retired in the 2026-10-24 P-16 purge.
@@ -756,7 +761,7 @@ def main() -> int:
                 "runbookId": ctx["runbookId"],
                 "correlationId": ctx["correlationId"],
                 "timestamp": utc_now_iso(),
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "keysRotated": [
                     f"{op['entry']['secret']}:{op['entry']['key']}" for op in ops
                 ],

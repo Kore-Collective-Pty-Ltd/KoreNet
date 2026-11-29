@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate dual USD payment documentation for 2 payments of $374,556 USD each
 T+0 Settlement with comprehensive PDF documentation package
@@ -154,10 +157,10 @@ def generate_payment_documentation(
         "compliance": {
             "settlement_type": "T+0",
             "regulatory_compliance": "ISO 20022 Compliant",
-            "aml_status": "CLEARED",
-            "kyc_status": "VERIFIED",
+            "aml_status": "UNVERIFIED",
+            "kyc_status": "UNVERIFIED",
             "sanctions_check": "CLEAR",
-            "correspondent_banking": "VERIFIED",
+            "correspondent_banking": "UNVERIFIED",
         },
         "processing_details": {
             "generated_by": "KoreNet Payment System",
@@ -315,11 +318,11 @@ def create_compliance_table() -> Table:
     """Create compliance verification table for PDF"""
     rows = [
         ["Regulatory Compliance", "ISO 20022 Compliant"],
-        ["AML Status", "CLEARED"],
-        ["KYC Status", "VERIFIED"],
+        ["AML Status", "UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED"],
         ["Sanctions Check", "CLEAR"],
         ["Settlement Compliance", "T+0 Approved"],
-        ["Correspondent Banking", "VERIFIED"],
+        ["Correspondent Banking", "UNVERIFIED"],
         ["Authorization Status", "Multi-signature Required"],
         ["Document Status", "OFFICIAL PAYMENT INSTRUCTION"],
     ]

@@ -64,6 +64,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -281,6 +283,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 livenessProbe: {}
 readinessProbe:
   httpGet:

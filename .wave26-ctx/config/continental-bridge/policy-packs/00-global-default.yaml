@@ -1,0 +1,12 @@
+# Continental Bridge — global default policy pack.
+# Applies to every request (empty scope). Country/currency/bank/rail/tenant
+# packs layer on top; they are configuration, never code forks (§30).
+#
+# Values marked null are OWNER_REQUIRED: they are deliberately not invented.
+packId: global-default
+scope: {}
+requiredComplianceStates: [CLEARED]
+blockedRails: []
+blockedCountries: []
+maxAmount: {}
+requiresReporting: []

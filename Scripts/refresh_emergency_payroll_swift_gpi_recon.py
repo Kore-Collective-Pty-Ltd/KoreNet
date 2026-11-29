@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Refresh emergency payroll reconciliation using SWIFT GPI track / UETR probes."""
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 from __future__ import annotations
 
@@ -276,7 +284,7 @@ def main() -> int:
                 "amount": line["amount"],
                 "currency": line["currency"],
                 "rail": line["rail"],
-                "status": line.get("payment_status", "SETTLED"),
+                "status": line.get("payment_status", "UNCONFIRMED_NOT_EVIDENCED"),
                 "reconciliationStatus": line.get("reconciliation_status", "MATCHED"),
                 "bankAck": line.get("bank_ack", ""),
                 "uetr": line.get("uetr", ""),

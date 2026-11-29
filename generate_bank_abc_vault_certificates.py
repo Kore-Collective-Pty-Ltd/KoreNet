@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Bank ABC vault certificates for Uganda and Kenya in the same format as Stanbic certificates
 """
@@ -70,7 +73,7 @@ class BankABCVaultCertificateGenerator:
                 "balance_usd": vault_config["current_balance"],
                 "verification_hash": f"hash_{vault_config['vault_id']}_{entry_date.strftime('%Y%m%d')}_{day+1:03d}",
                 "anchor_reference": f"ANCHOR-{vault_config['local_bank_id']}-{day+1:03d}",
-                "compliance_status": "VERIFIED",
+                "compliance_status": "UNVERIFIED",
                 "authorized_by": "KoreNet Vault Authority",
             }
             entries.append(entry)
@@ -295,7 +298,7 @@ class BankABCVaultCertificateGenerator:
             ["Ledger Entries Generated:", "60"],
             ["Verification Status:", "FULLY_VERIFIED"],
             ["Anchor Hash Count:", "60"],
-            ["Compliance Status:", "COMPLIANT"],
+            ["Compliance Status:", "UNVERIFIED"],
         ]
 
         verification_table = Table(

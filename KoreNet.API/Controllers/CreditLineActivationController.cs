@@ -272,7 +272,7 @@ namespace KoreNet.API.Controllers
 
         [HttpPost("activate-all-internal")]
 
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
 
         public async Task<IActionResult> ActivateAllCreditLinesInternal()
 
@@ -718,9 +718,9 @@ namespace KoreNet.API.Controllers
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 

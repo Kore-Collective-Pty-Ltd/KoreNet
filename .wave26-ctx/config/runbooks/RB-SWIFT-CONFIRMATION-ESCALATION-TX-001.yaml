@@ -1,0 +1,78 @@
+apiVersion: runbooks.korenet.cloud/v1
+kind: Runbook
+metadata:
+  id: RB-SWIFT-CONFIRMATION-ESCALATION-TX-001
+  title: Enable non-value SWIFT payment confirmations and status requests
+  risk: CRITICAL
+spec:
+  registered: true
+  disabledForExecutionByDefault: false
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SWIFT-CONFIRMATION-ESCALATION-TX-001"
+  movesMoney: false
+  setsCustomerVisible: false
+  allowedMessages:
+    - messageType: MT199
+      purposes:
+        - PAYMENT_CONFIRMATION
+        - REQUEST_ACKNOWLEDGMENT
+    - messageType: pacs.028.001.03
+      purposes:
+        - PAYMENT_STATUS_REQUEST
+  forbiddenMessages:
+    - pain.001
+    - pacs.008
+    - MT103
+  controls:
+    valueBearingOutbound: false
+    immutableImagesRequired: true
+    authorizedSenderBicRequired: true
+    lickTimestampRequired: true
+    realNetworkMessageIdRequired: true
+    endpointFromKeyVaultSecretRequired: true
+    rollbackOnUnhealthyDeployment: true
+  parameters:
+    senderBic:
+      type: string
+      pattern: "^[A-Z0-9]{6}[A-Z2-9][A-NP-Z0-9]([A-Z0-9]{3})?$"
+    ackMessageFormat:
+      type: string
+      enum: [mt199, pacs028, auto]
+    mxReceiverBics:
+      type: string
+      requiredWhen:
+        ackMessageFormat: auto
+    koreSwiftNetImage:
+      type: string
+      format: acr-digest
+    swiftGatewayImage:
+      type: string
+      format: acr-digest
+    paymentConfirmationImage:
+      type: string
+      format: acr-digest
+    swiftEndpointSecretName:
+      type: string
+      description: Kubernetes Secret synchronized from Azure Key Vault; value is never included in parameters or logs.
+    swiftEndpointSecretKey:
+      type: string
+      description: Key containing the SWIFT status-request endpoint in the synchronized Secret.
+    execute:
+      const: true
+    executionFlag:
+      const: true
+    executionIntentObject:
+      type: object
+      required:
+        runbookId: RB-SWIFT-CONFIRMATION-ESCALATION-TX-001
+        requestedAction: ENABLE_NON_VALUE_SWIFT_CONFIRMATIONS
+        valueBearingOutbound: false
+  dispatcher: Scripts/rb_swift_confirmation_escalation_tx_001.py
+  audit:
+    successEvent: swift.confirmation.escalation.activation
+    errorTopic: korenet-infrastructure-errors
+    transmissionErrorTopic: korenet-payment-errors

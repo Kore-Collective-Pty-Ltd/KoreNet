@@ -25,30 +25,11 @@ builder.Services.AddKoreCardGateway(builder.Configuration);
 builder.Services.AddKoreVirtualCardManager();
 builder.Services.AddCardCorrespondence();
 
-// Database configuration - uses Azure SQL for persistent card storage
-var connectionString = builder.Configuration.GetConnectionString("CardOrchestratorDb")
-    ?? builder.Configuration["Database:ConnectionString"]
-    ?? Environment.GetEnvironmentVariable("CARD_ORCHESTRATOR_DB_CONNECTION_STRING");
-
-if (!string.IsNullOrEmpty(connectionString))
-{
-    builder.Services.AddDbContext<CardOrchestratorDbContext>(options =>
-        options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorNumbersToAdd: null);
-        }));
-
-    // Use database-backed service for persistent storage
-    builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
-    Console.WriteLine("Using PostgreSQL database backend for card orchestration storage");
-}
-else
-{
-    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
-}
+// Persistence — all data access via the shared Fabric data layer (SQL Server),
+// registered above via AddFabricData (fails fast when no connection is configured).
+// Use database-backed service for persistent storage
+builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
+Console.WriteLine("Using Fabric SQL Server database backend for card orchestration storage");
 
 builder.Services.AddScoped<IUniversalCardOrchestrator, UniversalCardOrchestrator>();
 builder.Services.AddScoped<IPairedCardProductionOrchestrator, PairedCardProductionOrchestrator>();
@@ -86,32 +67,29 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
-// Apply pending migrations on startup (if database is configured)
-if (!string.IsNullOrEmpty(connectionString))
+// Apply pending migrations on startup (shared Fabric store, mirrors the AccountsOrchestrator module pattern)
+try
 {
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await dbContext.Database.MigrateAsync();
+    Console.WriteLine("CardOrchestrator database migrations applied successfully");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
+
+    // Fallback: try to create the database if migrations fail
     try
     {
         using var scope = app.Services.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<CardOrchestratorDbContext>();
-        await dbContext.Database.MigrateAsync();
-        Console.WriteLine("CardOrchestrator database migrations applied successfully");
+        var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+        await dbContext.Database.EnsureCreatedAsync();
+        Console.WriteLine("CardOrchestrator database created successfully");
     }
-    catch (Exception ex)
+    catch (Exception createEx)
     {
-        Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
-
-        // Fallback: try to create the database if migrations fail
-        try
-        {
-            using var scope = app.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<CardOrchestratorDbContext>();
-            await dbContext.Database.EnsureCreatedAsync();
-            Console.WriteLine("CardOrchestrator database created successfully");
-        }
-        catch (Exception createEx)
-        {
-            Console.WriteLine($"Failed to create database - cards will not be persisted: {createEx.Message}");
-        }
+        Console.WriteLine($"Failed to create database - cards will not be persisted: {createEx.Message}");
     }
 }
 

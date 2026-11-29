@@ -80,9 +80,12 @@ def test_pay_pack_bridge_derives_settlement_no_fabrication():
     tx_settled = build_template_tx(
         _ctx(settlement_confirmed=True, blockchain_anchor="0xREALTX"), profile
     )
-    assert tx_settled["settlement_status"] == "SETTLED"
+    # W22-CAPABILITY: pay_pack_bridge holds no rail/ledger evidence, so even a
+    # confirmed ctx flag yields UNCONFIRMED settlement / NOT_EVIDENCED APO —
+    # never fabricated SETTLED/SPENDABLE (wave-15 contract).
+    assert tx_settled["settlement_status"] == "UNCONFIRMED"
     assert tx_settled["confirmed_settlement"] is True
     assert tx_settled["blockchain_anchor"] == "0xREALTX"
     assert tx_settled["gpi_status"] == "ACSC"
     assert tx_settled["gpi_status_description"] == "Accepted Settlement Completed"
-    assert tx_settled["apo_state"] == "SPENDABLE"
+    assert tx_settled["apo_state"] == "NOT_EVIDENCED"
