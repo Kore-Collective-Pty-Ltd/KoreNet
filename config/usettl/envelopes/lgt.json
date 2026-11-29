@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "lgt:BAP-LGTBLI22-KORE-LI-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "LGTBLI22",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-LGTBLI22-KORE-LI-001",
+    "LGTBLI22"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "LGTBLI22",
+    "nodeId": "lgt",
+    "pairingId": "BAP-LGTBLI22-KORE-LI-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "NO_PAIRING_MANIFEST_ON_DISK",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "lgt-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "lgt",
+      "bic": "LGTBLI22",
+      "bankName": "Lgt",
+      "jurisdiction": "LI",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-LGTBLI22-KORE-LI-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": false
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "lgt-agent-node",
+      "namespace": "bank-lgtbli22",
+      "cluster": "aks-korenet-banks-westeurope",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/45"
+    },
+    {
+      "ref": "config/desired-state/cluster-westeurope.banks.json",
+      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=lgt-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "lgt",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "e4ac8ff2-debb-595e-91a6-79f69ed0a36c",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "2a29bb8e6221de6d3b6037fae3704a30cb457f9b5961192f7a603a72f17b4a16"
+}

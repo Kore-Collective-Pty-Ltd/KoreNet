@@ -1,0 +1,52 @@
+runbookId: RB-SOVEREIGN-BANK-GO-LIVE-777
+title: Sovereign Bank Connectivity Production Go-Live 777
+version: "1.0.0"
+status: IMPLEMENTED_PENDING_EXTERNAL_EVIDENCE
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SOVEREIGN-BANK-GO-LIVE-777"
+
+contract:
+  movesMoney: false
+  deploys: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  exactConfirmationPhraseRequired: true
+  rollbackRequired: true
+  runtimeReadbackRequired: true
+
+implementation:
+  script: Scripts/rb_sovereign_bank_go_live_777.py
+  posture: evidence_gate_only
+  mutationSurface: none
+  liveGoLiveExecutor: NOT_REGISTERED_PENDING_BANK_SIGNOFF
+
+requiredEvidence:
+  - sovereign control-plane evidence
+  - Kore Collective organization OV evidence
+  - CA-signed bank PKI evidence
+  - APIM evidence
+  - outbound mTLS evidence
+  - inbound mTLS evidence
+  - USETTLE evidence
+  - ISO 20022 evidence
+  - UAT approval
+  - bank acceptance
+  - authenticated external credit evidence
+  - zero-variance reconciliation evidence
+
+gates:
+  pnrArmed: required
+  killSwitchFalse: required
+  executorCredentialsReady: required
+  exactConfirmation: required
+  signedApprovalEnvelope: required
+  rollbackRegistered: required
+  runtimeReadback: required
+
+behavior:
+  missingEvidence: HOLD
+  missingConfirmation: HOLD
+  missingPNR: HOLD
+  syntheticPass: prohibited
+  executionPerformed: false

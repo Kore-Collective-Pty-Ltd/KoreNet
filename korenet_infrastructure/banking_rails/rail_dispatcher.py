@@ -60,6 +60,8 @@ from .clearstream_connector import ClearstreamConnector
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
 from .agent_node_connector import AgentNodeConnector, agent_node_url_for
+from .barclays_connector import BarclaysConnector
+from .deutsche_bank_connector import DeutscheBankConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
@@ -549,29 +551,97 @@ class RailDispatcher:
             "Stanlib Asset Management",
         )
 
-        # Initialize Barclays (GB) — staged transactions terminate at the
-        # in-cluster barclays-agent-node (RTN). The escrow debtor BIC BUKBGB22
-        # resolves here; the node itself reports BARCGB22, so the connector's
-        # identity BIC is BARCGB22 and both keys resolve to it.
+        # Initialize Barclays (GB). The direct API-key rail is primary under
+        # direct/hybrid transport; the in-cluster barclays-agent-node remains
+        # the explicit agent-node transport and hybrid fallback. The escrow
+        # debtor BIC BUKBGB22 aliases to the selected connector.
         barclays_creds = _resolve_bank_credentials("BARCGB22", credentials)
         barclays_creds.setdefault("agent_node_url", agent_node_url_for("barclays"))
-        barclays_connector = _safe_construct(
-            lambda: AgentNodeConnector(
-                bank_name="Barclays Bank",
-                bic="BARCGB22",
-                rail_type=BankingRailType.SWIFT_PACS008,
-                agent_node_url=barclays_creds["agent_node_url"],
-            ),
-            "Barclays Bank",
-        )
+
+        def _barclays_agent_node():
+            return _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name="Barclays Bank",
+                    bic="BARCGB22",
+                    rail_type=BankingRailType.SWIFT_PACS008,
+                    agent_node_url=barclays_creds["agent_node_url"],
+                ),
+                "Barclays Bank",
+            )
+
+        if transport == "agent-node":
+            barclays_connector = _barclays_agent_node()
+        else:
+            barclays_connector = _safe_construct(
+                lambda: BarclaysConnector(rail_type=BankingRailType.CHAPS),
+                "Barclays Bank",
+            )
         barclays_connected = (
             _safe_connect(barclays_connector, barclays_creds, "Barclays Bank")
             if barclays_connector is not None
             else False
         )
+        if transport == "hybrid" and not barclays_connected:
+            _barclays_node = _barclays_agent_node()
+            _barclays_node_connected = (
+                _safe_connect(_barclays_node, barclays_creds, "Barclays Bank")
+                if _barclays_node is not None
+                else False
+            )
+            if _barclays_node_connected:
+                barclays_connector = _barclays_node
+                barclays_connected = True
         _register("BARCGB22", barclays_connector, barclays_connected, "Barclays Bank")
         if barclays_connector is not None:
             self._connectors["BUKBGB22"] = barclays_connector
+
+        # Initialize Deutsche Bank (DE). The API-key rail is primary for the
+        # held API credential; deutsche-bank-agent-node remains the explicit
+        # agent-node transport and hybrid fallback.
+        deutsche_creds = dict(credentials)
+        deutsche_creds.setdefault("agent_node_url", agent_node_url_for("deutsche-bank"))
+
+        def _deutsche_agent_node():
+            return _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name="Deutsche Bank",
+                    bic="DEUTDEFF",
+                    rail_type=BankingRailType.SWIFT_PACS008,
+                    agent_node_url=deutsche_creds["agent_node_url"],
+                    validation_profile="obu",
+                ),
+                "Deutsche Bank",
+            )
+
+        if transport == "agent-node":
+            deutsche_connector = _deutsche_agent_node()
+        else:
+            deutsche_connector = _safe_construct(
+                lambda: DeutscheBankConnector(rail_type=BankingRailType.SEPA_SCT),
+                "Deutsche Bank",
+            )
+        deutsche_connected = (
+            _safe_connect(deutsche_connector, deutsche_creds, "Deutsche Bank")
+            if deutsche_connector is not None
+            else False
+        )
+        if transport == "hybrid" and not deutsche_connected:
+            _deutsche_node = _deutsche_agent_node()
+            _deutsche_node_connected = (
+                _safe_connect(_deutsche_node, deutsche_creds, "Deutsche Bank")
+                if _deutsche_node is not None
+                else False
+            )
+            if _deutsche_node_connected:
+                deutsche_connector = _deutsche_node
+                deutsche_connected = True
+        _register(
+            "DEUTDEFF",
+            deutsche_connector,
+            deutsche_connected,
+            "Deutsche Bank",
+            country="DE",
+        )
 
         # Initialize Modhumoti (BD, OBU) — staged transactions terminate at
         # the in-cluster modhumoti-agent-node (RTN). Registered as destination
@@ -746,6 +816,14 @@ class RailDispatcher:
                 # ABN AMRO: EBICS (H005) channel + Business Account API
                 # fallback; inherits SWIFT gpi dispatch otherwise.
                 intl_factory = lambda: ABNAmroConnector()
+            elif intl_bic == "BARCGB2LXXX":
+                intl_factory = lambda: BarclaysConnector(
+                    rail_type=BankingRailType.SWIFT_PACS008
+                )
+            elif intl_bic == "DEUTDEFFXXX":
+                intl_factory = lambda: DeutscheBankConnector(
+                    rail_type=BankingRailType.SWIFT_PACS008
+                )
             elif dedicated_cls is not None:
                 intl_factory = lambda cls=dedicated_cls: cls(
                     rail_type=BankingRailType.FEDWIRE

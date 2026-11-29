@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korenet.cloud/schemas/777.1.1/ecosystem-envelope.schema.json",
+  "title": "KoreNet 777 Shared Ecosystem Data Envelope",
+  "$comment": "Hardened 777.1.1: (a) memberNode state/flag consistency, (b) institutionId/nodeId/pairingId binding for any signed-off/verified/live node, (c) MEMBER_NODE_SIGNED_OFF requires top-level evidenceRefs, (d) evidence/receipt refs require ref + sha256. 'format' is annotation-only in 2020-12; validators MUST enable format assertion (e.g. jsonschema FORMAT_CHECKER) so uuid/date-time are enforced.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "eventType",
+    "eventVersion",
+    "eventTimeUtc",
+    "sourceSystem",
+    "sourceRecordId",
+    "category",
+    "projectId",
+    "releaseClass",
+    "environment",
+    "correlationId",
+    "status",
+    "evidenceState",
+    "payload",
+    "evidenceRefs",
+    "receiptRefs",
+    "security",
+    "routing"
+  ],
+  "$defs": {
+    "evidenceRef": {
+      "type": "object",
+      "required": ["ref", "sha256"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "kind": { "type": "string" },
+        "pointer": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "receiptRef": {
+      "type": "object",
+      "required": ["ref", "sha256"],
+      "properties": {
+        "ref": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "kind": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "boundId": { "type": "string", "minLength": 1 }
+  },
+  "properties": {
+    "schemaVersion": { "const": "777.1.1" },
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string", "minLength": 1 },
+    "eventVersion": { "type": "integer", "minimum": 1 },
+    "eventTimeUtc": { "type": "string", "format": "date-time" },
+    "sourceSystem": {
+      "type": "string",
+      "enum": [
+        "korebank",
+        "wise",
+        "ncd",
+        "kcm1",
+        "koreone",
+        "crm",
+        "payroll",
+        "treasury",
+        "settlement",
+        "escrow",
+        "vault",
+        "compliance",
+        "runbooks",
+        "benjii",
+        "usettl"
+      ]
+    },
+    "sourceRecordId": { "type": "string", "minLength": 1 },
+    "sourceRecordType": { "type": "string" },
+    "category": { "type": "string", "minLength": 1 },
+    "subcategory": { "type": "string" },
+    "entityOrCustomerId": { "type": ["string", "null"] },
+    "koreId": { "type": ["string", "null"] },
+    "relationshipIds": { "type": "array", "items": { "type": "string" } },
+    "projectId": { "type": "string", "minLength": 1 },
+    "releaseId": { "type": "string" },
+    "releaseClass": { "const": "777" },
+    "environment": { "enum": ["production", "staging", "development"] },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "causationId": { "type": ["string", "null"], "format": "uuid" },
+    "runId": { "type": ["string", "null"], "format": "uuid" },
+    "idempotencyKey": { "type": "string" },
+    "status": { "type": "string" },
+    "evidenceState": {
+      "enum": [
+        "MISSING",
+        "WAITING_FOR_SOURCE",
+        "DISCOVERED",
+        "VALIDATED",
+        "APPLIED",
+        "REVALIDATED",
+        "MEMBER_NODE_SIGNED_OFF",
+        "PASS",
+        "BLOCKED",
+        "FAILED"
+      ]
+    },
+    "memberNode": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": ["MEMBER_NODE_SIGNED_OFF", "BANK_VERIFIED", "LIVE", "BLOCKED"]
+        },
+        "institutionId": { "$ref": "#/$defs/boundId" },
+        "nodeId": { "$ref": "#/$defs/boundId" },
+        "pairingId": { "$ref": "#/$defs/boundId" },
+        "signoffEvidenceRefs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "runtimeConnectivityVerified": { "type": "boolean" },
+        "live": { "type": "boolean" }
+      },
+      "required": ["state", "signoffEvidenceRefs", "runtimeConnectivityVerified", "live"],
+      "allOf": [
+        {
+          "if": {
+            "properties": { "state": { "enum": ["MEMBER_NODE_SIGNED_OFF", "BANK_VERIFIED", "LIVE"] } },
+            "required": ["state"]
+          },
+          "then": {
+            "required": ["institutionId", "nodeId", "pairingId"],
+            "properties": { "signoffEvidenceRefs": { "minItems": 1 } }
+          }
+        },
+        {
+          "if": { "properties": { "state": { "const": "LIVE" } }, "required": ["state"] },
+          "then": {
+            "properties": {
+              "live": { "const": true },
+              "runtimeConnectivityVerified": { "const": true }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "live": { "const": true } }, "required": ["live"] },
+          "then": { "properties": { "state": { "const": "LIVE" } } }
+        },
+        {
+          "if": { "properties": { "state": { "const": "BLOCKED" } }, "required": ["state"] },
+          "then": { "properties": { "live": { "const": false } } }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "payload": { "type": "object" },
+    "evidenceRefs": { "type": "array", "items": { "$ref": "#/$defs/evidenceRef" } },
+    "receiptRefs": { "type": "array", "items": { "$ref": "#/$defs/receiptRef" } },
+    "security": { "type": "object" },
+    "routing": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "evidenceState": { "const": "MEMBER_NODE_SIGNED_OFF" } },
+        "required": ["evidenceState"]
+      },
+      "then": {
+        "required": ["memberNode"],
+        "properties": {
+          "evidenceRefs": { "minItems": 1 },
+          "memberNode": {
+            "properties": {
+              "state": { "const": "MEMBER_NODE_SIGNED_OFF" },
+              "signoffEvidenceRefs": { "minItems": 1 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "evidenceState": { "const": "PASS" } },
+        "required": ["evidenceState"]
+      },
+      "then": {
+        "properties": {
+          "evidenceRefs": { "minItems": 1 },
+          "receiptRefs": { "minItems": 1 }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true
+}
