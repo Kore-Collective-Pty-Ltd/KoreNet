@@ -46,7 +46,7 @@ from fastapi.responses import JSONResponse  # noqa: E402
 
 from adapters import AdapterRegistry  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SERVICE = "bank-proxy"
 
 app = FastAPI(title=SERVICE, version=VERSION)
