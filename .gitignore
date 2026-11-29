@@ -182,6 +182,8 @@ _verify_main/
 infra/agent-registry/provision-results.json
 
 
+publication_gate_out/
+
 # All-payments Omega LICK UV output (generated on demand; archived 2026-10-05)
 all_payments_omega_lick_uv_output/
 

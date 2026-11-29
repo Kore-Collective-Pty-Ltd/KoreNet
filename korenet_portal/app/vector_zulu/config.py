@@ -116,16 +116,21 @@ SUPPORT_CONTACT = os.environ.get(
     ),
 )
 
-# LICK HMAC key for signing audit events. Falls back to the portal session
-# secret (same key the rotation workbench LICK-signs against) so a fresh
-# deploy still gets cryptographic integrity even before
-# ``LICK_HMAC_SECRET`` / ``KORE_LICK_HMAC_KEY`` are wired in.
+# LICK HMAC key for signing audit events. Sourced from env / Key Vault —
+# ``LICK_HMAC_SECRET`` / ``KORE_LICK_HMAC_KEY`` / ``KORENET_SESSION_SECRET``.
+# W26 credential scrub: fail closed when none is provisioned — no literal
+# dev-key fallback.
 LICK_SECRET = (
     os.environ.get("LICK_HMAC_SECRET")
     or os.environ.get("KORE_LICK_HMAC_KEY")
     or os.environ.get("KORENET_SESSION_SECRET")
-    or "korenet-tenant-intake-dev-lick-key"
 )
+if not LICK_SECRET:
+    raise RuntimeError(
+        "LICK HMAC key not configured — set LICK_HMAC_SECRET / "
+        "KORE_LICK_HMAC_KEY / KORENET_SESSION_SECRET. No literal fallback "
+        "permitted (W26)."
+    )
 
 # Fernet key (urlsafe base64, 32 bytes after decode) for at-rest encryption
 # of sensitive credential payloads (uploaded private-key files + pasted

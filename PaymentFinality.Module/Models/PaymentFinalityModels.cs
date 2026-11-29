@@ -1,4 +1,4 @@
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 
 namespace PaymentFinality.Module.Models
 {

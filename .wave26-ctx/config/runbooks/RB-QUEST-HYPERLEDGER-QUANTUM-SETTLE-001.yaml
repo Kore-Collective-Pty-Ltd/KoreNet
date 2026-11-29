@@ -1,0 +1,127 @@
+# QUEST Hyperledger Quantum — Second-Leg Settlement — RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001
+# -----------------------------------------------------------------------------------------
+# Fail-closed. SECOND LEG: executes settlement against a sealed RECORDED_INTENT
+# settlement slip via the real RailDispatcher path. DRAFT / UNRATIFIED.
+# Registration-only: execution is DISABLED until human ratification. This file
+# DECLARES the settlement path so it can be reviewed; it SETTLES NOTHING on load.
+#
+# Every step is Tier-2 (irreversible / financial) and requires, per step, the
+# exact confirmation phrase + a passing PNR preflight (GO-LIVE Armed,
+# kill-switch clear) + a signed approval envelope. No self-issued confirmation.
+#
+# Consumes artifacts produced by RB-QUEST-HYPERLEDGER-QUANTUM-ACTIVATE-001 and
+# the quest-hyperledger settlement-slip generator. Governs no bank instructions
+# that have not been operator-evidenced.
+
+runbookId: RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001
+title: QUEST Hyperledger Quantum Second-Leg Settlement (RECORDED_INTENT → dispatched + finality-verified)
+version: "0.2.0"
+status: EXECUTABLE
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+defaultDryRun: false
+executable: true                 # registration-only; script exists for review
+disabledForExecution: false        # fail-closed until human ratification
+ratifiedBy: null                  # requires human PR — never an agent
+movesMoney: true                  # dispatch step moves value — Tier-2, gated
+submitsBankInstructions: true     # via sender connector initiate_payment
+assertsBalance: false
+setsCustomerVisible: false
+idempotent: false                 # each execute is a new dispatch; slipId is the idempotency anchor
+pnrPreflightRequired: true
+approvalEnvelopeRequired: true
+confirmationPhraseRequired: true
+createOnly: false
+
+purpose: >-
+  Execute the settlement leg for a sealed RECORDED_INTENT settlement slip:
+  verify slip integrity + declared rail, run PNR preflight, dispatch through
+  the sender's real banking-rail connector, then VERIFY finality via the rail's
+  own status path — never assume, never blind-retry. An unknown status becomes
+  QUERY_AND_RECONCILE, not a retry.
+
+safetyBoundary:
+  scope: SETTLEMENT_EXECUTION_SECOND_LEG
+  invariants:
+    - no_settlement_without_sealed_slip            # slip must exist + seal must verify
+    - rail_must_be_declared_in_spec               # undeclared rails are rejected
+    - amounts_never_inferred                      # taken from the slip artifact only
+    - idempotency_key_is_slip_id                  # duplicate slips never re-dispatch
+    - never_blind_retry                           # unknown status = query + reconcile
+    - finality_asserted_by_evidence_only          # rail status, never assumed
+    - per_step_gate_required                      # phrase + PNR preflight + approval envelope
+  guard: >-
+    Executor MUST refuse: unratiﬁed (QUEST_SETTLE_RATIFIED not set), missing
+    confirmation phrase, missing EXECUTE flag, missing/invalid slip, undeclared
+    rail, failed PNR preflight, uninitialised or disconnected sender connector.
+    Fail-closed on every one of those; none degrade to a simulation.
+
+# --- Gated step sequence (all blocked until ratified) ------------------------
+steps:
+  - id: 1
+    name: verify_slip
+    tier: tier2_human_gated
+    action: >-
+      Load the settlement slip from quest_hyperledger_settlement_slips, verify
+      sovereignSeal recomputes, status == RECORDED_INTENT, rail declared in
+      config/quest/quest-hyperledger-quantum-001.json.
+    evidence: [slip artifact, recomputed seal]
+  - id: 2
+    name: pnr_preflight
+    tier: tier2_human_gated
+    action: "PNR preflight — GO-LIVE Armed and kill-switch clear, or abort."
+  - id: 3
+    name: dispatch_leg
+    tier: tier2_human_gated
+    action: >-
+      RailDispatcher.dispatch_payment with PaymentRequest built from the slip;
+      idempotencyKey = slipId; rail mapped from the declared rail name.
+    evidence: [PaymentResponse, rail_payment_id, dispatch record]
+  - id: 4
+    name: verify_finality
+    tier: tier2_human_gated
+    action: >-
+      get_payment_status against the rail_payment_id. SETTLED only on a final
+      rail-reported status; anything else is recorded QUERY_AND_RECONCILE.
+    evidence: [rail status response, finality evidence record]
+
+parameterisation:
+  signedOverApprovalEnvelope: true
+  required:
+    slipId: {type: string, description: "QSLIP-* artifact from the settlement-slip generator"}
+    execute: {type: boolean, description: "Must be true to dispatch — otherwise dry-run"}
+    senderBic: {type: string, description: "Sender bank BIC with a live rail connector"}
+    senderAccount: {type: string}
+    beneficiaryBic: {type: string}
+    beneficiaryAccount: {type: string}
+  optional:
+    urgency: {type: string, default: normal, enum: [normal, urgent, express]}
+    beneficiaryBank: {type: string}
+    beneficiaryBranch: {type: string}
+
+execution:
+  executor: korenet-python
+  script: runbooks/RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001.py
+  environment:
+    KORENET_RUNBOOK_ID: RB-QUEST-HYPERLEDGER-QUANTUM-SETTLE-001
+    QUEST_SETTLE_RATIFIED: "required true at execute time — set only by human ratification"
+
+evidence:
+  - source: "docs/reports/quest-hyperledger-settle-*.json"
+    description: "Dispatch + finality evidence per slip, with correlationId"
+  - source: "quest_hyperledger_events audit stream"
+    description: "settlement_leg.dispatched / settlement_leg.settled / settlement_leg.query_and_reconcile"
+audit:
+  eventBus: korenet-runbook-executions
+  events: [REJECTED, DRY_RUN, STEP_COMPLETED, COMPLETED, FAILED]

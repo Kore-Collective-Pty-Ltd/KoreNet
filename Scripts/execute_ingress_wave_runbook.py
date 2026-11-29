@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """Execute (or dry-verify) ingress wave runbook payloads.
 
 This script is intentionally conservative:
@@ -170,7 +177,7 @@ def main() -> int:
         "runbookId": context.runbook_id,
         "correlationId": context.correlation_id,
         "timestamp": utc_now_iso(),
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "mode": "DRY_RUN" if context.dry_run else "OPERATOR_EXECUTION_READY",
         "artifact": {
             "path": str(sheet_path),

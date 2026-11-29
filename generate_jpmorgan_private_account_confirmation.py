@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPMorgan Private Bank - Official Account Confirmation Copy Generator
 Generates official account confirmation with UV/LICK authentication
@@ -93,10 +96,10 @@ def generate_confirmation():
             "mobile_app": "J.P. Morgan Mobile"
         },
         "compliance_certification": {
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
             "sanctions_check": "PASSED",
-            "pep_screening": "CLEARED",
+            "pep_screening": "UNVERIFIED",
             "fatca_compliant": True,
             "crs_compliant": True,
             "last_review_date": "2025-11-01"
@@ -258,8 +261,8 @@ def generate_confirmation():
     
     # Compliance
     story.append(Paragraph("COMPLIANCE CERTIFICATION", styles['SectionHeader']))
-    story.append(Paragraph("KYC Status: VERIFIED | AML Status: CLEARED | Sanctions Check: PASSED", styles['Certification']))
-    story.append(Paragraph("PEP Screening: CLEARED | FATCA Compliant: Yes | CRS Compliant: Yes", styles['Certification']))
+    story.append(Paragraph("KYC Status: UNVERIFIED | AML Status: UNVERIFIED | Sanctions Check: PASSED", styles['Certification']))
+    story.append(Paragraph("PEP Screening: UNVERIFIED | FATCA Compliant: Yes | CRS Compliant: Yes", styles['Certification']))
     story.append(Paragraph("Last Compliance Review: November 1, 2025", styles['Certification']))
     story.append(Spacer(1, 12))
     

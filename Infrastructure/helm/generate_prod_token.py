@@ -8,9 +8,7 @@ def b64url(data: bytes) -> str:
 def main():
     secret = os.environ.get(
         "KORENET_JWT_SECRET",
-        os.environ.get(
-            "JWT_SECRET_KEY", "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
-        ),
+        os.environ["JWT_SECRET_KEY"],
     )
     issuer = os.environ.get("JWT_ISSUER", "korenet.cloud")
     audience = os.environ.get("JWT_AUDIENCE", "api.korenet.cloud")

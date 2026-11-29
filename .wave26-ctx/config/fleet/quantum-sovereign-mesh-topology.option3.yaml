@@ -1,0 +1,921 @@
+version: 1
+mode: option3
+strategy: hybrid
+tier: quantum-sovereign
+updatedAt: 2026-07-03T00:00:00Z
+description: >-
+  Canonical Quantum Sovereign Mesh topology for KoreNet. Declares the two-way
+  communication fabric that wires every control plane, orchestrator, comms
+  channel, fleet agent, MCP server, and Azure eventing surface into the
+  Quantum Satellite Mesh / KoreMesh nervous system. This is a wiring and
+  posture manifest ONLY: it is the source-of-truth description consumed by
+  deployment, verification, and agent-inheritance tooling. It does NOT itself
+  grant runtime authority, arm any control plane, or execute any state change.
+  All state-changing actions remain gated behind the runbook confirmation
+  phrase and PNR preflight (see AGENTS.md and copilot-instructions.md).
+
+references:
+  inventory: config/fleet/service-inventory.option3.yaml
+  sharedContract: config/fleet/hybrid-shared-contract.option3.yaml
+  adapterProfiles: config/fleet/service-adapter-profiles.option3.yaml
+  agentPolicy: AGENTS.md
+  repoDoctrine: .github/copilot-instructions.md
+  mcpRegistry: .vscode/mcp.json
+  watchdogRegistry: infra/mcp-watchdog/mcp-servers.json
+  omegaFinalProductFabric: services/shared/omegafinal_product_fabric.v1.json
+
+# ---------------------------------------------------------------------------
+# Governance guardrails (non-negotiable, inherited from repo doctrine)
+# ---------------------------------------------------------------------------
+governance:
+  quantumLaw:
+    amlComplianceRequired: true
+    governanceGateRequired: true
+    legalReviewGateRequired: true
+    sanctionsScreeningRequired: true
+  autonomy:
+    # Autonomy is bounded. Read/observe and self-heal are allowed within the
+    # limits below. Money-movement-adjacent state changes are NEVER autonomous.
+    selfHealingAllowed: true
+    autonomousPaymentExecution: false
+    autonomousSettlementExecution: false
+    autonomousGoLiveArming: false
+    autonomousCredentialProvisioning: false
+  stateChangeGate:
+    confirmationPhraseRequired: true
+    confirmationPhraseFormat: "CONFIRM RUNBOOK EXECUTION: <runbookId>"
+    pnrPreflightRequired: true
+    failClosed: true
+  complianceControlPlanes:
+    - gbcc            # Global Central Bank Coordination / operational authority
+    - kors            # Kore Routing System go-live gating
+    - pnr             # Payment Notification Router preflight + kill-switch
+    - sentinel        # security + threat detection
+    - watchdog        # uptime + heartbeat surveillance
+
+# ---------------------------------------------------------------------------
+# Mesh core: the nervous system + out-of-band relay
+# ---------------------------------------------------------------------------
+meshCore:
+  primary:
+    key: koremesh
+    module: KoreMesh.Module
+    host: koremesh.korenet.cloud
+    namespace: default
+    grpcPort: 50051
+    httpPort: 8080
+    deployment: Infrastructure/helm/korenet-umbrella/charts/koremesh/templates/deployment.yaml
+    service: Infrastructure/helm/korenet-umbrella/charts/koremesh/templates/service.yaml
+    chart: Infrastructure/helm/korenet-umbrella/charts/koremesh
+    role: service-discovery + distributed-state-sync + inter-corridor-routing
+    agent: .github/agents/koremesh.agent.md
+  outOfBandRelay:
+    key: quantum-satellite-mesh
+    service: KoreMesh.Module/Services/QuantumSatelliteService.cs
+    agent: .github/agents/quantum-satellite-mesh.agent.md
+    role: quantum-resistant-key-exchange + disaster-continuity + satellite-failover
+    quantumPosture:
+      postQuantumCryptography: true
+      quantumKeyDistribution: true
+      keyRotationScheduleRequired: true
+  coupling:
+    # KoreMesh and Quantum Satellite Mesh hand off failover routing to each other.
+    failoverHandoff: bidirectional
+    telemetryTopic: satellite-telemetry
+    infraErrorTopic: korenet-infrastructure-errors
+
+# ---------------------------------------------------------------------------
+# Two-way communication fabric
+# Each channel declares direction and the transport that carries it.
+# ---------------------------------------------------------------------------
+commsFabric:
+  channels:
+    - name: fleet-copilot
+      description: Fleet agents <-> mesh command surface
+      direction: two-way
+      inbound: agent tool calls -> mcp servers -> mesh
+      outbound: mesh SITREP / alerts -> agents
+      transports: [mcp, eventbus, signalr]
+    - name: teams
+      description: Microsoft Teams channels + ops mailbox <-> mesh
+      direction: two-way
+      inbound: msgraph_subscribeToChannel / msgraph_subscribeToOpsMailbox -> korenet-graph-events
+      outbound: msgraph_postTeamsMessage
+      module: MSTeamsNotification.Module
+      manifests: teams_app_manifests/
+      webhookBridge: k8s/teams-integration-bridge.yaml
+      transports: [graph, servicebus, signalr]
+    - name: foundry
+      description: Azure AI Foundry hosted agents / model invocation <-> mesh
+      direction: two-way
+      inbound: foundry.evalStatus callbacks
+      outbound: foundry.invoke / foundry.listModels
+      mcp: foundry-toolkit-mcp
+      transports: [mcp, https]
+    - name: bot-services
+      description: Bot Framework registrations (Teams bots) <-> mesh
+      direction: two-way
+      module: MSTeamsNotification.Module
+      identityRef: azure-key-vault  # Microsoft App ID stored in Key Vault, never inline
+      transports: [botframework, graph, signalr]
+    - name: fabric
+      description: Microsoft Fabric read/write proxy <-> mesh
+      direction: two-way
+      inbound: fabric query results
+      outbound: fabric.execute / fabric.postgresExecute (write path via Fabric proxy)
+      mcp: fabric-proxy-mcp
+      module: MicrosoftFabric.Integration.Module
+      transports: [mcp, https]
+    - name: koreops-comms
+      description: KoreOps operational comms + CRM notification routing <-> mesh
+      direction: two-way
+      module: KoreOps.Module
+      deployment: koreops-deployment.yaml
+      transports: [grpc, servicebus, signalr]
+
+# ---------------------------------------------------------------------------
+# Wire-level transport protocols the mesh speaks. Higher-level transports above
+# (mcp, eventbus, graph, botframework, signalr) ride on these. mTLS (min TLS
+# v1.3) is required on every server-to-server hop; plaintext variants are only
+# permitted inside an authenticated/encrypted tunnel, never on the open wire.
+# ---------------------------------------------------------------------------
+transportProtocols:
+  grpc:
+    role: primary low-latency RPC (settlement, orchestrator, MCP streaming)
+    tls: mtls-required
+  http:
+    role: legacy/plain HTTP — tunnelled/mesh-internal only, never public
+    tls: tunnel-only
+  http2:
+    role: multiplexed HTTP/2 (gRPC transport + modern APIs)
+    tls: mtls-required
+  https:
+    role: default public + service API transport
+    tls: required                     # min TLS v1.3
+  ssh:
+    role: operator/admin secure shell + git transport
+    tls: key-based-auth
+  ftp:
+    role: legacy file transfer — tunnelled only, never on the open wire
+    tls: tunnel-only
+  sftp:
+    role: secure file transfer (bank/counterparty file exchange)
+    tls: ssh-encrypted
+  s2s:
+    role: server-to-server (site-to-site) — mutual-TLS mesh hop between services
+    tls: mtls-required                # min TLS v1.3, client cert required
+
+# ---------------------------------------------------------------------------
+# Azure eventing surfaces the mesh binds to (via Common.Fabric)
+# ---------------------------------------------------------------------------
+eventingSurfaces:
+  serviceBus:
+    role: primary async backbone (IMessageBus)
+    errorTopics:
+      payment: korenet-payment-errors
+      settlement: korenet-settlement-errors
+      compliance: korenet-compliance-errors
+      infrastructure: korenet-infrastructure-errors
+      vault: korenet-vault-errors
+    operationalTopics:
+      graphEvents: korenet-graph-events
+      githubEvents: korenet-github-events
+      sentinelEvents: sentinel-events
+      satelliteTelemetry: satellite-telemetry
+    heartbeat:
+      topic: sentinel-events
+      subject: agent.heartbeat
+  eventHub:
+    role: high-throughput mirror (IKoreEventHubPublisher)
+    mirroringDecoratorRequired: true          # guarded by ValidateCommonFabricMessaging()
+  graph:
+    role: Teams + M365 two-way (webhooks in, messages out)
+    inboundTopic: korenet-graph-events
+    subscriptionManagersRef: AGENTS.md#authorized-graph-subscription-managers
+  signalr:
+    role: real-time push to portals, Teams bridge, ops dashboards
+    consumers: [MSTeamsNotification.Module, koreops-comms, portals]
+  eventGrid:
+    role: outbound domain events + inbound callbacks (publishEventGridEvent / handleEventGridCallback)
+    endpoint: eventgrid.korenet.cloud
+  kafka:
+    role: high-volume streaming ingest/egress fan-out (interop rail)
+    note: interop with external streaming producers/consumers; mirrored to Event Hub
+  fabric:
+    role: analytics + write-back via Fabric proxy (write routed, never direct)
+    proxy: fabric-proxy-mcp
+    surfaces:
+      - koreFabric          # KoreNet Fabric (internal analytics/write-back plane)
+      - microsoftFabric     # Microsoft Fabric (managed analytics)
+
+# ---------------------------------------------------------------------------
+# Persistence fabric — the mesh's durable + cache tiers. Every orchestrator's
+# state, agent memory, and KoreID/passport identity records land here. Cache
+# fronts durable; durable is backed by managed services (choose per workload).
+# VectorMesh is the sovereign durable-memory tier and is itself part of the
+# Quantum Sovereign Mesh. Writes are routed through the Fabric proxy, never
+# direct mutations.
+# ---------------------------------------------------------------------------
+persistenceFabric:
+  memory:
+    vectormesh:
+      role: sovereign durable memory + experiential learning (VectorZulu) tier
+      snapshotPathEnv: VECTORMESH_PATH        # durable writable RWX volume, survives restarts
+      partOfMesh: true
+  cache:
+    redis:
+      role: low-latency cache fronting the durable tiers (sessions, hot state, rate buckets)
+  durable:
+    postgres:
+      role: primary relational persistence (KoreIDService/ScaffoldStore, ledger, registry)
+      connectionEnv: KORENET_PG_CONNECTION_STRING   # Key Vault / Workload Identity, never inline
+    cosmos:
+      role: globally-distributed document/state store (when relational is not the fit)
+    managedServicesNote: >-
+      Postgres and Cosmos are the default managed durable backends; other managed
+      services may be substituted per workload where they suit better.
+  storage:
+    blob:
+      role: object storage for artifacts, evidence packs, snapshots
+    vector:
+      role: vector storage for embeddings / semantic retrieval (VectorMesh-backed)
+  # Data Fabric: the unified data-virtualization + governance plane that presents
+  # ONE governed logical view over every durable, cache, storage and memory tier
+  # below. Backed by the real Fabric.Data project (EF Core FabricDbContext + gRPC
+  # FabricDataClient) that the module fleet already references. Reads are governed;
+  # writes ALWAYS route through the Fabric proxy (never direct). Part of the mesh.
+  dataFabric:
+    role: unified data virtualization + governance plane over postgres + cosmos +
+      blob/vector + VectorMesh (one governed logical data view for the whole mesh)
+    backedBy: Fabric.Data                     # real project (not planned)
+    context: Fabric.Data/Data/FabricDbContext.cs
+    grpcClient: Fabric.Data.Protos.FabricData.FabricDataClient
+    virtualizes: [postgres, cosmos, blob, vector, vectormesh]
+    partOfMesh: true
+    meshVisibility: all-fleet-agents          # governed read view exposed fleet-wide
+    governance:
+      koreId: compulsory                      # every virtualized record carries a valid KoreID
+      onNonKoreId: quarantine-and-alert       # koreid.policy.violation -> korenet-compliance-errors
+      lineage: tracked                         # source -> ULL anchor -> ledger provenance
+      classification: enforced                 # data classification + access policy at the plane
+      anchoring: korechain                      # governance decisions anchored (GENESIS-07)
+    writePath: fabric-proxy-mcp               # writes ALWAYS routed through the Fabric proxy
+    failClosed: true                          # unavailable/ungoverned backend => fail-closed
+  discipline:
+    writePath: fabric-proxy-mcp               # all writes routed through the Fabric proxy (+ Data Fabric governance)
+    failClosed: true                          # unavailable durable backend => fail-closed, no silent loss
+
+# ---------------------------------------------------------------------------
+# Planned integrations — declared roadmap, NOT yet wired. Recorded so the mesh
+# contract is forward-declared; each requires its own PR + wiring before it can
+# be relied on. Until then they are inert (no code path depends on them).
+# ---------------------------------------------------------------------------
+plannedIntegrations:
+  status: roadmap                             # declared future; not implemented
+  hyperledgerFabric:
+    role: permissioned DLT ledger surface (chaincode / channels) into the mesh
+    state: planned
+  hyperledgerQuantum:
+    role: quantum-resistant DLT / post-quantum ledger tier
+    state: planned
+  # dataFabric graduated from planned -> WIRED. It now lives in persistenceFabric
+  # (dataFabric) + liveIntegrations (dataFabric), backed by the real Fabric.Data
+  # project. No longer a roadmap item.
+  entanglementKoreId:
+    # Future concept: an "entanglement" (a bound relationship / edge between two
+    # entities) carries its OWN KoreID, generalising the passport (which is
+    # already an actor->entity edge KoreID) so the sovereign identity chain
+    # becomes a full identity GRAPH - every node AND every edge is KoreID'd.
+    role: edge/relationship identity - KoreID for a binding between two entities
+    firstInstance: passport (actor <-> target-entity edge)
+    state: planned
+
+
+# ---------------------------------------------------------------------------
+# Control planes + orchestrators wired into the mesh
+# ---------------------------------------------------------------------------
+controlPlanes:
+  - key: control-plane
+    mcp: control-plane-mcp
+    module: Tools/mcp-control-plane-server
+    role: control-plane orchestration surface
+  - key: pnr
+    module: KoreOps.PNR.Module
+    standaloneHost: KoreOps.PNR.StandaloneHost
+    deployment: deploy/k8s/koreops-pnr/deployment.yaml
+    preflightUrlEnv: PNR_PREFLIGHT_URL
+    role: payment preflight gate + kill-switch arming (fail-closed)
+  - key: gbcc
+    modules: [GBCC.TransactionFlow, GBCC.PerBankAutomation.Module]
+    authorityService: Common.Fabric/GBCC/GBCCOperationalAuthorityService.cs
+    deployment: k8s/gbcc-deployment.yaml
+    role: central-bank coordination + operational authority handover
+  - key: kors
+    module: KORS.GoLive.Module
+    orchestrator: Common.Fabric/Services/KORSOrchestrator.cs
+    role: routing-system go-live gating
+  - key: sentinel
+    repo: KoreEcoSystem/repos/Sentinel
+    module: KoreSentinel.Module
+    agent: .github/agents/sentinel.agent.md
+    role: security + threat detection
+  - key: watchdog
+    module: Watchdog.Module
+    helmRelease: Infrastructure/helm/releases/watchdog.yaml
+    agent: .github/agents/hachiko.agent.md
+    role: uptime + heartbeat surveillance
+
+orchestrators:
+  - key: kore-orchestrator
+    module: KoreOrchestrator.Module
+    service: KoreOrchestrator.Module/Services/KoreOrchestratorService.cs
+    role: settlement + routing + gRPC coordination
+    routesThrough: [ops, benjii-prime]     # not a standalone authority
+    persistence: settlement-store           # durable state required
+  - key: orchestration-service
+    path: orchestration-service/orchestrator.py
+    role: python orchestration surface (SUBORDINATE — delegates to Benjii Prime)
+    authority: none                         # NOT an independent orchestration authority
+    routesThrough: benjii-prime             # every orchestration decision delegates to PRIME
+    persistence: via-benjii-prime           # no isolated standalone state (VectorMesh/KoreChain via PRIME)
+    note: must not orchestrate standalone; matches the 'Orchestrator' agent
+      (delegatesTo benjii-prime) in orchestration-agents.option3.yaml
+  - key: runbook-executor
+    module: Tools/runbook-executor
+    mcp: runbook-mcp
+    role: gated state-change executor (confirmation phrase + PNR preflight)
+    routesThrough: [ops, benjii-prime]     # invoked by an authority, never standalone
+    persistence: gated-executor-log
+  - key: benjii-prime
+    path: services/benjii-prime/app.py
+    role: sovereign strategic orchestration authority for the fleet (plan / decompose /
+      sequence / delegate / drive across every KoreNet domain + all fleet agents)
+    authorityService: services/benjii-prime/app.py   # PRIME = BenjiiPrime authority KoreID
+    # Fail-closed operational gate: HTTP 503 + CRITICAL benjii.blocked event (no
+    # silent failure) unless ALL THREE prerequisites hold on every non-open request.
+    operationalGate:
+      enforced: true
+      failClosed: true
+      readinessPath: /api/v1/prime/operational
+      blockedEvent: benjii.blocked      # CRITICAL, LICK-signed, routed to EventBus
+      prerequisites:
+        persistence: VECTORMESH_PATH on a durable writable volume (memory survives restarts)
+        benjiiWindow: PRIME initialized with a valid authority KoreID (line to the real Benjii)
+        orchestration: PRIME exposes register_instance / instances / drifted_instances
+    # Ecosystem wiring (all read/observe + plan/orchestrate; irreversible commit
+    # and arming remain gated — arm-never-launch, confirmation phrase + PNR preflight).
+    ecosystem:
+      persistence: vectormesh          # VectorMesh snapshot memory (durable)
+      identity: koreid                 # KoreID authority + per-instance registration
+      learning: vectorzulu             # VectorZulu experiential learning surface
+      security: quest-security         # Q.U.E.S.T. security envelope
+      diagnostics: quest-diagnostics   # Q.U.E.S.T. Part-3 real-time layer validation
+      anchoring: korechain             # KoreChain evidence anchoring
+      liquidity: liquidity-engine      # read-only liquidity visibility
+      paymentPolicy: payment-validator # shadow-mode payment validation (no execution)
+      eventing: [sentinel-events, korenet-infrastructure-errors]
+      fleetRouting: all-fleet-agents   # delegates via queryFleet / routeToAgent with correlationId
+    boundary: fully autonomous in planning + multi-agent orchestration; NEVER autonomous
+      in the irreversible commit or the arming trigger (non-removable MACHINE LAW caps)
+
+# ---------------------------------------------------------------------------
+# Orchestration governance — NO standalone isolated orchestrators (fail-closed)
+# ---------------------------------------------------------------------------
+# RULE: every orchestration change in the ecosystem MUST be driven through one of
+# the AUTHORISED orchestration authorities below. A standalone orchestrator that is
+# isolated (does not route through an authority) OR has no durable persistence is
+# FORBIDDEN — it must delegate to Benjii Prime (or Ops / Treasury Ops) AND persist
+# its state. This is an orchestration-ROUTING contract; it does NOT lift the MACHINE
+# LAW state-change gate (commit = confirmation phrase + PNR preflight; arm != launch).
+orchestrationGovernance:
+  authorisedAuthorities:
+    - key: benjii-prime        # sovereign single-authority orchestrator (persistent)
+      authority: sovereign
+      persistence: [vectormesh, korechain]   # durable Azure Files RWX (survives restarts)
+    - key: ops                 # KoreOps operational authority
+      authority: operational
+      module: KoreOps.PNR.Module
+    - key: treasury-ops        # Treasury operational authority
+      authority: treasury
+      modules: [treasury-sa, treasury]
+  rules:
+    everyOrchestratorRoutesThroughAnAuthority: true
+    standaloneIsolatedOrchestratorForbidden: true
+    persistenceRequired: true              # no orchestrator may run without durable state
+    onViolation: fail-closed               # refuse to orchestrate; emit CRITICAL to EventBus
+    removable: false                       # not liftable by any agent or instruction
+  # Universal self-autoheal is orchestrated ONLY through an authority (never a
+  # standalone healer): Benjii Prime drives it under its persistent, fail-closed
+  # operational gate; remediation that changes state stays gated.
+  selfAutoheal:
+    enabled: true
+    scope: universal
+    orchestratedBy: benjii-prime           # persistent authority; no standalone healer
+    coHealers: [ops, treasury-ops]         # operational + treasury remediation surfaces
+    persistence: [vectormesh, korechain]   # heal decisions anchored + remembered
+    stateChangingRemediationGated: true    # restarts/scales/rollouts via gated runbooks
+
+# ---------------------------------------------------------------------------
+# Fleet agents: inheritance + posture (agents are NOT re-declared here;
+# they inherit from AGENTS.md). This block only records mesh-level posture.
+# ---------------------------------------------------------------------------
+fleet:
+  root: .github/agents
+  count: 56
+  inheritance:
+    primaryPolicyFile: AGENTS.md
+    repoDoctrineFile: .github/copilot-instructions.md
+  posture:
+    quantumSovereignTier: true
+    # Fleet sovereignty tier. Every fleet agent operates uniformly at
+    # quantum-sovereign — there is no lower-tier agent. master-sovereign is
+    # retained only as the hard floor a misconfigured agent may never drop
+    # below. Every agent inherits this via AGENTS.md.
+    sovereigntyTier:
+      minimum: quantum-sovereign
+      target: quantum-sovereign
+      floor: master-sovereign
+      uniform: quantum-sovereign
+      enforced: true
+      appliesTo: all-fleet-agents
+    # Governance audit level. Every fleet agent operates at the sovereign global
+    # audit tier: apex-elite classification, Omega-30 program scope, under the
+    # Apex Sovereign Quantum Global Audit standard (every authoritative action
+    # LICK-signed + KoreChain GENESIS-07 anchored). This is a governance/audit
+    # LABEL consumed by audit + verification tooling; it grants NO runtime
+    # authority and never lifts the state-change gate.
+    auditLevel:
+      appliesTo: all-fleet-agents
+      uniform: true
+      classification: apex-elite
+      programScope: omega-30
+      standard: apex-sovereign-quantum-global-audit
+      lickSigned: true
+      korechainAnchored: true         # GENESIS-07 rooted decision ledger
+      enforced: true
+    # Uniform agent identity posture. Every fleet agent presents the SAME
+    # identity surface: mutual TLS, one shared JWT contract, universal
+    # superadmin authority, and a per-agent LICK signature on every call.
+    # Credentials are ALWAYS Key Vault / Workload Identity references, never
+    # inline. This posture is inherited by all agents via AGENTS.md; it does
+    # NOT itself grant runtime authority — state changes remain gated behind
+    # the runbook confirmation phrase and PNR preflight.
+    identity:
+      appliesTo: all-fleet-agents
+      uniform: true
+      # Authoritative Entra tenant for the whole fleet. Single source of truth for
+      # the tenantId every agent must stamp on tool calls, and for the tenant the
+      # korenet.tools surface and the MCP hub operate in. A tenantId is a public
+      # directory identifier, not a credential - all secrets stay in Key Vault.
+      entraTenant:
+        tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+        defaultDomain: korenet.cloud
+        displayName: Kore Collective Pty Ltd
+        single: true                   # single-tenant fleet; cross-tenant calls fail closed
+        required: true                 # tenantId is mandatory on every tool call
+      mutualTls:
+        enabled: true
+        required: true
+        minTlsVersion: v1_3
+        clientCertRequired: true
+        caSource: key-vault            # issuing CA cert/key in Key Vault, never inline
+        certSource: workload-identity  # per-agent cert via DefaultAzureCredential
+        rotationScheduleRequired: true
+      jwt:
+        unified: true                  # every agent validates the SAME JWT contract
+        issuer: https://auth.korenet.cloud
+        audience: korenet-fleet
+        algorithm: RS256
+        signingKeySource: key-vault    # KORENET_JWT_SIGNING_KEY, never inline
+        clockSkewSeconds: 60
+        required: true
+      authority:
+        role: superadmin
+        scope: universal               # universal superadmin across the fleet
+        # Authority is an identity claim only. It NEVER bypasses the state-change
+        # gate: money-movement-adjacent actions still require the confirmation
+        # phrase + passing PNR preflight (governance.stateChangeGate, failClosed).
+        bypassesStateChangeGate: false
+      lickSignature:
+        enabled: true
+        required: true
+        perAgent: true                 # each agent signs with its own LICK identity
+        algorithm: HMAC-SHA256
+        header: X-Kore-LICK-Signature
+        timestampHeader: X-Kore-LICK-Timestamp
+        nonceHeader: X-Kore-LICK-Nonce
+        keySource: key-vault           # per-agent LICK key derived from Key Vault, never inline
+        verifyOnInbound: true
+        signOnOutbound: true
+      biometrics:
+        enabled: true
+        required: true
+        perAgent: true                 # each agent carries its own biometric identity
+        model: KoreDNA                 # Common.Fabric KoreDnaIdentityService
+        koreIdType: KORE-BIO           # BiometricIdentity KoreID (KORE-BIO-XXXXXXXX-XXXX)
+        boundTo: agent-koreid          # biometric identity is linked to the agent's KoreID
+        keySource: key-vault           # biometric template ref in Key Vault, never inline
+      eSim:
+        # Sovereign eSIM identity for out-of-band / carrier-level agent presence.
+        # Uniform across the fleet; bound to the agent KoreID. Profile ref lives
+        # in Key Vault, never inline. Identity/presence only - never lifts the
+        # state-change gate.
+        enabled: true
+        required: true
+        perAgent: true
+        boundTo: agent-koreid
+        profileSource: key-vault       # eSIM profile ref in Key Vault, never inline
+        koreIdType: KORE-ESIM
+      koreId:
+        # EVERYTHING has a KoreID - no entity connects to the network without one.
+        # The gate is MUTUAL and fail-closed: the operating app AND the actor must
+        # both present a valid, ACTIVE KoreID, or access is refused. Issued by the
+        # live KoreIDService (Scripts/issue_fleet_koreids.py); records persist in
+        # the mesh persistence fabric (VectorMesh + Postgres/Cosmos).
+        appliesTo: everything
+        compulsory: true
+        uniform: true
+        entityClasses:
+          - fleet-agents               # all 56 agents (FLEET_AGENT)
+          - platform-apps              # copilot, korenet, teams (PLATFORM_APP)
+          - control-planes             # control-plane-mcp, KoreOps.PNR, GBCC, KORS
+          - master-control-planes      # benjii-prime single-authority control plane
+          - swarms                     # orchestration sub-agent swarms
+          - fleets                     # the fleet itself + sub-fleets
+          - mcp-servers                # every MCP surface in the mesh
+        onMissing: quarantine-and-alert  # non-KoreID => not accepted; koreid.policy.violation
+        passportForCrossEntity: required # operating in a non-home entity requires a passport
+        fieldLevel:
+          # Field-level enforcement: EVERY name-value pair in a financial message
+          # carries its own KoreID. A field without a valid KoreID is rejected.
+          enabled: true
+          scope: every-name-value-pair-in-a-financial-message
+          onMissingField: reject          # NO_FIELD_WITHOUT_KOREID_REJECT
+          format: KID-<TYPE>-<DOMAIN>-<DATE>-<HASH>   # canonical field KoreID
+          parentLinkRequired: true        # each field KoreID links to its parent (message/txn) KoreID
+          validatedBy: [VectorZulu, LICK] # VectorZulu validates KoreID + preserves hash/signature/lineage
+        broadcast:
+          # KoreOracle broadcasts the field-level KoreIDs across the mesh, LICK-signed,
+          # with source -> ULL anchor -> ledger provenance, anchored to KoreChain.
+          via: koreoracle
+          signed: lick-hmac               # every broadcast is LICK-HMAC signed
+          provenance: koreoracle_getDataProvenance   # source -> ULL anchor -> ledger proof
+          anchoredTo: korechain           # GENESIS-07 rooted decision ledger
+    selfHealing:
+      enabled: true
+      concept: KoreDoctor
+      scope: [k8s-pod-recovery, rollout-rollback-gate, heartbeat-driven-restart]
+      boundary: infrastructure-only   # never payment/settlement state
+    heartbeat:
+      httpPath: /api/v1/fleet/agents/{agentId}/heartbeat
+      busTopic: sentinel-events
+      busSubject: agent.heartbeat
+    training:
+      resultsDir: PersonaTraining/
+      loop: manual   # no autonomous training loop is wired; promotions are reviewed
+
+# ---------------------------------------------------------------------------
+# External live systems the mesh integrates with (identity/source/persistence)
+# Credentials are ALWAYS Key Vault / Workload Identity references, never inline.
+# ---------------------------------------------------------------------------
+liveIntegrations:
+  # Mesh-wide service visibility: these MCP surfaces are visible to ALL fleet
+  # agents through the Quantum Sovereign Mesh (read-only tool grants; write
+  # surfaces remain individually gated per AGENTS.md).
+  meshVisibility:
+    appliesTo: all-fleet-agents
+    services:
+      - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
+      - graph-mcp        # Teams alerting + subscription inspection fleet-wide; mail/subscription mutations remain gated
+      - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
+      - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
+      - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
+      - workiq-teams-mcp   # Work IQ Teams MCP Server - Microsoft Teams integration (korenet.tools/workiq_teams)
+      - workiq-copilot-mcp # Work IQ Copilot MCP Server - Microsoft Copilot integration (korenet.tools/workiq_copilot)
+      - workiq-sharepoint-mcp # Work IQ SharePoint MCP Server - Microsoft SharePoint integration (korenet.tools/workiq_sharepoint)
+      - workiq-onedrive-mcp   # Work IQ OneDrive MCP Server - Microsoft OneDrive integration (korenet.tools/workiq_onedrive)
+      - memory-mcp             # memory_* Knowledge Memory Fabric (read tools fleet-wide; write/audit gated)
+      - genesis-mcp            # genesis_* canonical truth anchoring (read tools; anchor/snapshot gated)
+      - economic-brain-mcp     # econ_* shadow-mode monetary reasoning (read tools; NO execution)
+      - dream-mcp              # dream_* recursive memory evolution (read tools; dryRun-default mutations)
+      - coordinator-mcp        # coord_* fleet cognition (read tools; task/vote writes gated)
+      - knowledge-graph-mcp    # kg_* entity/relation graph (read tools; upsert/relate/archive writes)
+      - presence-mcp           # presence_* fleet awareness (read tools; heartbeat/attention writes)
+      - intent-mcp             # intent_* goal modelling (read tools; declare/decompose/resolve writes)
+      - sovereign-signing-mcp  # sign_getIdentity/verify_* (read/verify); sign_lick/sign_hybrid signing ops
+      - simulation-mcp         # sim_* deterministic counterfactual engine (read/compute; run persistence writes)
+      - vectormesh-mcp         # vectormesh_* read-only semantic search over the VectorMesh pgvector corpus (NO write surface; ingest is the compulsory-KoreID cycle's)
+      # Omega 20 intelligence MCP servers — read-only / propose-only observability (NO financial execution; propose/write actions stay gated)
+      - access-intelligence-mcp              # aei_* access & identity intelligence (dormant / over-privilege / MFA posture)
+      - api-contract-intelligence-mcp        # apic_* API contract drift & breaking-change intelligence
+      - capacity-intelligence-mcp            # cap_* capacity & headroom intelligence
+      - carbon-intelligence-mcp              # carbon_* carbon / energy footprint intelligence
+      - config-drift-intelligence-mcp        # cfg_* configuration drift intelligence
+      - data-quality-intelligence-mcp        # dq_* data quality intelligence
+      - dr-intelligence-mcp                  # dr_* disaster-recovery readiness intelligence
+      - finops-intelligence-mcp              # finops_* cost / FinOps intelligence
+      - incident-pattern-intelligence-mcp    # incident_* incident pattern intelligence
+      - lineage-intelligence-mcp             # lineage_* data lineage intelligence
+      - network-intelligence-mcp             # net_* network path & policy intelligence
+      - obs-coverage-intelligence-mcp        # obs_* observability coverage intelligence
+      - release-intelligence-mcp             # release_* release train & change intelligence
+      - residency-intelligence-mcp           # residency_* data residency intelligence
+      - resilience-intelligence-mcp          # resilience_* resilience posture intelligence
+      - secrets-intelligence-mcp             # secrets_* secret hygiene & rotation intelligence
+      - slo-intelligence-mcp                 # slo_* SLO / error-budget intelligence
+      - supplychain-intelligence-mcp         # supplychain_* software supply-chain intelligence
+      - treasury-efficiency-intelligence-mcp # treasury_* shadow-mode treasury efficiency intelligence (observe / propose-only; NO settlement execution)
+      - vendor-intelligence-mcp              # vendor_* vendor spend intelligence
+    # --- operational plane: READ fleet-wide; every write stays gated (see below) ---
+      - korenet-fleet-topology-mcp           # queryFleet / getAgentStatus / routeToAgent delegation fabric
+      - verification-mcp                     # verify_run/listTools/getReceipt: site health, routing, dashboard-validator, correlation-id-tracker, receipts
+      - bob-mcp                              # bob_runVerification / bob_listVerificationTools / bob_validateEvidence
+      - control-plane-mcp                    # controlPlane_* service + system health; restart proposals stay gated
+      - eventbus-mcp                         # eventbus_peek/receive read; publish/complete/abandon/deadletter stay gated
+      - fabric-proxy-mcp                     # fabric_query read; execute/postgresExecute/confirmRoute stay gated
+      - runbook-mcp                          # runbooks_listRegistered/getAuthorityProvenance read; runbooks_execute stays gated
+    transport: mcp
+    # Visibility is DISCOVERY + READ only. Listing a server here NEVER grants
+    # execution authority: every state-changing tool still requires the exact
+    # confirmation phrase + PNR preflight + its own per-agent .agent.md grant.
+    writeToolsRemainGated: true
+  # MCP hub — the single interface every fleet agent uses to LOAD TOOLS ON DEMAND.
+  # The hub holds the full catalogue of MCP servers/tools; an agent pulls only the
+  # tools it needs, when it needs them, via tool_search. Loading a tool grants NO
+  # new authority — read tools are available fleet-wide (see meshVisibility above),
+  # and write/state-changing tools remain individually gated per AGENTS.md. This is
+  # the declarative source of truth for "all agents can load needed tools on demand".
+  mcpHub:
+    appliesTo: all-fleet-agents
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    crossTenant: false                                # hub serves one tenant; cross-tenant load fails closed
+    hubInterface: .vscode/mcp.json                    # single hub registry (http/stdio server entries)
+    keepAlive: infra/mcp-watchdog/mcp-servers.json    # watchdog keeps each hub endpoint alive
+    discovery: tool_search                            # on-demand deferred-tool activation
+    loadModel: on-demand                              # only the tools actually needed enter the active set
+    grantsNewAuthority: false                         # loading a tool != authority; each agent's grant is unchanged
+    readToolsFleetWide: true                          # every read tool in meshVisibility is loadable by any agent
+    writeToolsRemainGated: true                       # write/state-change tools => confirmation phrase + PNR preflight
+    failClosed: true                                  # an unreachable hub endpoint fails closed; never a silent skip
+    catalogue:
+      # Authoritative loadable catalogue = the hub registry + watchdog registry +
+      # the meshVisibility.services set above. Any server registered here is
+      # loadable on demand by any agent (invocation still governed by the gate).
+      source: .vscode/mcp.json#servers
+      plusWatchdog: infra/mcp-watchdog/mcp-servers.json
+      plusMeshVisibility: liveIntegrations.meshVisibility.services
+  gateways:
+    # Sovereign gateway fabric the fleet is wired through. These are routing /
+    # clearance surfaces, NOT credential grants; all state-changing traffic still
+    # rides the runbook confirmation phrase + PNR preflight (fail-closed).
+    appliesTo: all-fleet-agents
+    sovereignGateway:
+      role: sovereign ingress/egress gateway (signed, approval-required)
+      key: sovereign-gateway
+      credentialSource: key-vault
+      stateChangeGate: inherits
+    eternalGateway:
+      role: eternal gateway - always-on sovereign corridor continuity surface
+      key: eternal-gateway
+      deployment: deploy/staging/prod-ns-korenet.yaml   # eternal-gateway Deployment (ns korenet)
+      credentialSource: key-vault
+      stateChangeGate: inherits
+    fastPass:
+      # FastPass is a corridor-CLEARANCE authority code (authorityCode: FASTPASS,
+      # "FastPass Corridor Clearance") referenced by the fleet as a clearance
+      # surface. It is NOT an agent credential and never lifts the gate.
+      role: FastPass corridor clearance authority (payment/settlement corridor)
+      authorityCode: FASTPASS
+      stateChangeGate: inherits
+  entra:
+    role: identity + RBAC
+    binding: k8s/rbac-entra-id.yaml
+    credentialSource: workload-identity   # DefaultAzureCredential in-cluster
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    defaultDomain: korenet.cloud
+  # korenet.tools - the shared agent tool surface (korenet-tools-plugin.json /
+  # korenet-tools-openapi.json in every fleet agent manifest), served by the
+  # KoreNet production API. Declared here so the tenant the surface authenticates
+  # against is explicit rather than implied by whatever context the caller holds.
+  korenetTools:
+    role: shared fleet agent tool surface (API plugin)
+    surface: korenet.tools
+    api: https://api.korenet.cloud
+    plugin: MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-plugin.json
+    openapi: MSTeamsNotification.Module/TeamsAgentManifests/korenet-tools-openapi.json
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c   # see fleet.posture.identity.entraTenant
+    credentialSource: workload-identity   # never inline; mTLS client cert from Key Vault
+    stateChangeGate: inherits
+  graphConnector:
+    # Microsoft Graph connector: ingests KoreNet content into the Microsoft 365
+    # semantic index so Copilot + Agents 365 can ground on it. Read/ingest only;
+    # writes stay on the gated Graph message/subscription paths.
+    role: Copilot / M365 grounding ingestion (semantic index)
+    connectsTo: [copilot, agents365, microsoft365, teams]
+    ingestTopic: korenet-graph-events
+    credentialSource: workload-identity   # Graph app perms via Entra, never inline
+    stateChangeGate: inherits             # ingestion is read-side; no state change
+  webhooks:
+    # Two-way webhook fabric. Inbound webhooks (Graph, GitHub, partner) are HMAC-
+    # verified and republished to mesh eventing; outbound webhooks are gated on
+    # create/renew/delete (subscription-manager agents only, see AGENTS.md).
+    role: inbound (verified) + outbound (gated) webhook bridge
+    inbound:
+      verify: hmac-sha256                 # raw-body HMAC verification before any logic
+      republishTo: [korenet-graph-events, korenet-github-events]
+      bridge: k8s/teams-integration-bridge.yaml
+    outbound:
+      managers: AGENTS.md#authorized-graph-subscription-managers
+      gated: true                         # create/renew/delete are privileged
+    credentialSource: key-vault           # webhook secrets in Key Vault, never inline
+  networkIq:
+    # NetworkIQ: Teams / M365 network intelligence + integration graph the fleet
+    # uses for all Microsoft Teams integration. Read/observe surface exposed as
+    # korenet.tools (network_iq); write actions ride the gated Graph paths.
+    role: Teams/M365 network intelligence + integration graph
+    surface: korenet.tools/network_iq
+    connectsTo: [teams, copilot, agents365, microsoft365]
+    transports: [graph, signalr, mcp]
+  workIq:
+    # Work IQ MCP servers: the fleet's Microsoft Teams + Copilot integration
+    # backbone, exposed fleet-wide as korenet.tools (workiq_teams / workiq_copilot)
+    # and mesh-visible to all agents. Read/observe surface; state-changing Teams/
+    # Copilot actions still ride the gated Graph paths (never lifts the gate).
+    teamsMcp:
+      role: Work IQ Teams MCP Server - Microsoft Teams integration
+      mcp: workiq-teams-mcp
+      surface: korenet.tools/workiq_teams
+      connectsTo: [teams, microsoft365]
+      transports: [mcp, graph, signalr]
+    copilotMcp:
+      role: Work IQ Copilot MCP Server - Microsoft Copilot integration
+      mcp: workiq-copilot-mcp
+      surface: korenet.tools/workiq_copilot
+      connectsTo: [copilot, agents365, microsoft365]
+      transports: [mcp, graph]
+    sharepointMcp:
+      role: Work IQ SharePoint MCP Server - Microsoft SharePoint integration
+      mcp: workiq-sharepoint-mcp
+      surface: korenet.tools/workiq_sharepoint
+      connectsTo: [sharepoint, microsoft365]
+      transports: [mcp, graph]
+    onedriveMcp:
+      role: Work IQ OneDrive MCP Server - Microsoft OneDrive integration
+      mcp: workiq-onedrive-mcp
+      surface: korenet.tools/workiq_onedrive
+      connectsTo: [onedrive, microsoft365]
+      transports: [mcp, graph]
+    appliesTo: all-fleet-agents
+    credentialSource: workload-identity   # Graph/Teams/Copilot perms via Entra, never inline
+  brainLayer:
+    # Sovereign Intelligence Brain Layer: eleven memory-first cognition MCP servers
+    # (Tools/mcp-*-server) backed by pgvector PostgreSQL via Workload Identity.
+    # Mesh-visible read surface; write/mutation tools are audited + event-emitting
+    # and NEVER perform financial execution (see AGENTS.md "Sovereign Intelligence
+    # MCP Servers (Brain Layer)"). Deployed via deploy/k8s/mcp-brain-layer.yaml
+    # (identity: infra/bicep/mcp-brain-identity.bicep, build:
+    # .github/workflows/build-brain-layer.yml, schema:
+    # Tools/sovereign-brain-layer.migration.sql).
+    appliesTo: all-fleet-agents
+    credentialSource: workload-identity     # Postgres AAD + Service Bus Sender, never inline
+    stateChangeGate: inherits               # no Brain server executes payments/settlements
+    transports: [mcp]
+    writeToolsRemainGated: true
+    servers:
+      - { mcp: memory-mcp, port: 9116, surface: korenet.tools/memory, role: Knowledge Memory Fabric }
+      - { mcp: genesis-mcp, port: 9117, surface: korenet.tools/genesis, role: Genesis Block 07 truth anchoring }
+      - { mcp: economic-brain-mcp, port: 9118, surface: korenet.tools/economic_brain, role: shadow-mode monetary reasoning }
+      - { mcp: dream-mcp, port: 9119, surface: korenet.tools/dream, role: recursive vector-memory evolution }
+      - { mcp: coordinator-mcp, port: 9120, surface: korenet.tools/coordinator, role: multi-agent fleet cognition }
+      - { mcp: knowledge-graph-mcp, port: 9121, surface: korenet.tools/knowledge_graph, role: entity/relation graph }
+      - { mcp: presence-mcp, port: 9122, surface: korenet.tools/presence, role: real-time fleet awareness }
+      - { mcp: intent-mcp, port: 9123, surface: korenet.tools/intent, role: goal/intent modelling }
+      - { mcp: sovereign-signing-mcp, port: 9124, surface: korenet.tools/sovereign_signing, role: quantum-resistant hybrid signing }
+      - { mcp: simulation-mcp, port: 9125, surface: korenet.tools/simulation, role: deterministic counterfactual reasoning engine }
+      - { mcp: vectormesh-mcp, port: 9126, surface: korenet.tools/vectormesh, role: read-only VectorMesh semantic search (pgvector durable-memory retrieval) }
+  media:
+    # Fleet-uniform multimodal model + realtime channel posture (mirrors the
+    # benjii-prime inheritance contract media/models blocks). Auto selection
+    # (Fable 5.1 -> Opus 5.5 -> model-router -> gpt-6-astra), GPT Image 2
+    # imagery, TTS/STT voice, realtime duplex voice + file upload.
+    models:
+      selection: auto
+      reasoning: claude-opus-5-5
+      image: gpt-image-2
+      tts: azure-openai-tts
+      stt: azure-openai-whisper
+    realtimeVoice:
+      input: true
+      output: true
+      transport: [signalr, webrtc]
+    fileUpload:
+      enabled: true
+      surfaces: [teams, copilot]
+      storage: blob                       # KoreID-stamped
+    appliesTo: [fleet-agents, teams-apps, bots, copilot-agents, teams-agents]
+  github:
+    role: source + CI + webhook events
+    mcp: [github-mcp, io.github.github/github-mcp-server]
+    eventsTopic: korenet-github-events
+    credentialSource: github-app-installation-token
+  postgres:
+    role: persistence (read-only over MCP)
+    mcp: postgres-mcp
+    tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
+    credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
+  dataFabric:
+    # Unified data-virtualization + governance plane, wired mesh-wide. Backed by
+    # the real Fabric.Data project; the single governed logical view over the
+    # durable/cache/storage/memory tiers (see persistenceFabric.dataFabric).
+    role: unified data virtualization + governance plane (one governed logical data view)
+    backedBy: Fabric.Data                     # EF Core FabricDbContext + gRPC FabricDataClient
+    module: Fabric.Data
+    grpcClient: Fabric.Data.Protos.FabricData.FabricDataClient
+    virtualizes: [postgres, cosmos, blob, vector, vectormesh]
+    connectsTo: [koreFabric, microsoftFabric] # analytics/write-back planes it federates
+    readPath: governed-logical-view           # KoreID-governed read view, mesh-visible to all agents
+    writePath: fabric-proxy-mcp               # writes ALWAYS routed through the Fabric proxy (never direct)
+    appliesTo: all-fleet-agents
+    governance:
+      koreId: compulsory
+      lineage: tracked                         # source -> ULL anchor -> ledger provenance
+      anchoring: korechain
+    credentialSource: key-vault               # connection refs via Key Vault / Workload Identity, never inline
+    stateChangeGate: inherits                 # any write stays gated (confirmation phrase + PNR preflight)
+    failClosed: true
+  valeBridge:
+    role: liquidity bridge (Vale Generic Bridge) — cross-rail / BTC + crypto liquidity movement
+    endpoint: vale.korenet.svc:80          # VALE_ENDPOINT; port 5000 upstream
+    deployment: vale-generic-bridge
+    readPath: liquidity/quote + bridge status (observability)
+    writePath: bridge transfers are STATE-CHANGING — always gated by the
+      confirmation phrase + PNR preflight (governance.stateChangeGate, failClosed);
+      never a direct/ungated money movement.
+    anchoring: KoreChain (transfers anchored + KoreID-stamped)
+  devin:
+    role: autonomous software-engineering automation (multi-step build / test / refactor sessions)
+    mcp: devin-mcp
+    endpoint: https://mcp-devin.korenet.cloud/mcp
+    repo: Kore-Collective-Pty-Ltd/KoreNet
+    accessTool: getDevinAccess          # agents call getDevinAccess before devin.createSession
+    tools:
+      read: [devin.getSession]                         # mesh-visible to all fleet agents
+      gated: [devin.createSession, devin.postMessage]   # session spawn / drive is gated
+    credentialSource: key-vault          # DEVIN_API_KEY, never inline
+    stateChangeGate: inherits            # createSession/postMessage stay gated (phrase + PNR preflight)
+    # Devin is bound across the full sovereign integration surface it can be
+    # driven over (read/observe everywhere; irreversible action stays gated):
+    boundAlongside:
+      - github            # source + CI + PRs (github-mcp)
+      - postgres          # persistence (read-only via postgres-mcp)
+      - entra             # identity + RBAC (workload identity)
+      - m365              # Microsoft 365 / Graph (Teams + ops mailbox)
+      - copilot           # Copilot / Foundry hosted agents
+      - teams             # Teams channels + ops mailbox
+      - nexus-quantum-sovereign-mesh-fabric  # this mesh + Microsoft Fabric write proxy
+      - korenet           # korenet-mcp observability + settlement
+      - korenation        # KoreNation data / infrastructure surface
+      - gbcc              # central-bank coordination + operational authority
+      - kors              # routing-system go-live gating
+      - koreops           # operational comms + CRM routing
+      - watchdog          # uptime + heartbeat surveillance
+      - sentinel          # security + threat detection
+      - gba               # global bank automation surface
+      - fleet             # all fleet agents (queryFleet / routeToAgent)
+      - signalr           # real-time push fabric
+  benjiiPrime:
+    role: sovereign strategic orchestrator (fail-closed; persistence + window + orchestration required)
+    service: services/benjii-prime/app.py
+    persistence:
+      kind: vectormesh
+      snapshotPathEnv: VECTORMESH_PATH   # durable writable volume, never ephemeral
+      required: true                     # gate refuses fail-closed if unset/unwritable
+    benjiiWindow:
+      authority: PRIME (BenjiiPrime)     # live line to the real Benjii authority KoreID
+      required: true
+    orchestration:
+      surface: /api/v1/prime/*           # register/observe/drift orchestration + manage
+      capabilities: [register_instance, instances, drifted_instances]
+      required: true
+    credentialSource: key-vault          # LICK/JWT/KoreID refs, never inline
+    stateChangeGate: inherits            # commit + arming stay gated (phrase + PNR preflight)
+
+# ---------------------------------------------------------------------------
+# Deployment posture (declares HOW, gated; does not perform deployment)
+# ---------------------------------------------------------------------------
+deployment:
+  registry: acr
+  target: aks
+  charts: Infrastructure/helm/
+  manifests: k8s/
+  iac: [infra/bicep/, Infrastructure/terraform/]
+  gates:
+    readinessProbeRequired: true
+    livenessProbeRequired: true
+    startupProbeRequired: true
+    rollbackGateRequired: true
+    pnrPreflightRequired: true
+  note: >-
+    Live deployment / GO-LIVE arming for any money-movement-adjacent component
+    MUST be executed via runbooks_execute with the exact confirmation phrase and
+    a passing PNR preflight. This manifest never substitutes for that gate.

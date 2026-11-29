@@ -263,7 +263,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 || true
+          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 psycopg[binary] psycopg2-binary || true
           pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.
@@ -498,7 +498,7 @@ jobs:
             dockerfile: services/sentinel-krpt-api/Dockerfile
             image: sentinel-krpt-api
           - service: sentinel-omniview
-            context: services/sentinel-omniview
+            context: .
             dockerfile: services/sentinel-omniview/Dockerfile
             image: sentinel-omniview
           - service: external-integrations

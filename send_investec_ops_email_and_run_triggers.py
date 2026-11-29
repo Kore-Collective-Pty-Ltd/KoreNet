@@ -37,7 +37,7 @@ TO_EMAILS = ["treasury.ops@investec.co.za", "digital.banking@investec.co.za"]
 CC_EMAILS = ["jarrett.geldenhuys@investec.com"]
 
 # LICK HMAC key
-LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY", "GENERAL_BENJII_LICK_AUTH_2025")
+LICK_HMAC_KEY = os.environ["LICK_HMAC_KEY"]
 
 # Reference from generated files
 REFERENCE = "OPS-IB-ACT-20260119_061250"

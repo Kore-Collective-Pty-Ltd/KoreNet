@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury SWIFT Credit Confirmation, Delivery Confirmation, and Payment Receipt Generator
 Generates documentation for escrow ESC-FNB-INT-20251215-D3BECFB1 showing original FNB Treasury transfer
@@ -374,7 +377,7 @@ SETTLEMENT: T+0 SAME DAY - COMPLETED
 
     c.setFont("Helvetica-Bold", 14)
     c.setFillColorRGB(0.0, 0.4, 0.0)
-    c.drawCentredString(width / 2, y - 25, "DELIVERY STATUS: CONFIRMED")
+    c.drawCentredString(width / 2, y - 25, "DELIVERY STATUS: UNCONFIRMED")
 
     c.setFont("Helvetica", 10)
     c.setFillColor(colors.black)

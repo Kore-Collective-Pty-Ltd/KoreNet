@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """Generate comprehensive KIP pack for Leah Silofsky Family Trust payment"""
 
 import datetime
@@ -266,7 +271,7 @@ ledger_data = [
     ["Value Date", timestamp.strftime("%Y-%m-%d")],
     ["Posting Time", timestamp.strftime("%H:%M:%S UTC")],
     ["Reference", payment["trn"]],
-    ["Status", "POSTED - VERIFIED"],
+    ["Status", "NOT_POSTED - UNVERIFIED"],
     ["GL Account", f"GL-{sender['swift_code']}-NOSTRO-{payment['currency']}"],
 ]
 ledger_table = Table(ledger_data, colWidths=[2 * inch, 4.5 * inch])
@@ -299,7 +304,7 @@ receiver_data = [
     ["Value Date", timestamp.strftime("%Y-%m-%d")],
     ["Posting Time", timestamp.strftime("%H:%M:%S UTC")],
     ["Reference", payment["trn"]],
-    ["Status", "POSTED - CREDITED - AVAILABLE"],
+    ["Status", "NOT_POSTED - NOT CREDITED - AVAILABLE"],
     ["GL Account", f"GL-{payment['swift_code']}-CUSTOMER-{payment['currency']}"],
 ]
 receiver_table = Table(receiver_data, colWidths=[2 * inch, 4.5 * inch])
@@ -350,13 +355,13 @@ compliance_data = [
     ],
     [
         "Source of Funds",
-        "VERIFIED",
+        "UNVERIFIED",
         timestamp.strftime("%H:%M:%S"),
         f"SOF-{uuid.uuid4().hex[:8].upper()}",
     ],
     [
         "Beneficiary Verification",
-        "CONFIRMED",
+        "UNCONFIRMED",
         timestamp.strftime("%H:%M:%S"),
         f"BEN-{uuid.uuid4().hex[:8].upper()}",
     ],
@@ -389,7 +394,7 @@ for level in range(1, 7):
         ["Hop Count", str(level + 2)],
         ["Latency", f"{level * 12 + 5}ms"],
         ["Behavioral Analysis", "NORMAL PATTERN"],
-        ["Status", "VERIFIED"],
+        ["Status", "UNVERIFIED"],
     ]
     trace_table = Table(trace_data, colWidths=[1.5 * inch, 5 * inch])
     trace_table.setStyle(
@@ -414,7 +419,7 @@ for level in range(1, 7):
         [f"Level {level} Trace", f"SS-L{level}-{uuid.uuid4().hex[:12].upper()}"],
         ["Packet Analysis", f"{level * 15 + 10} packets"],
         ["Downstream Monitoring", "ACTIVE"],
-        ["Integrity", "VERIFIED"],
+        ["Integrity", "UNVERIFIED"],
         ["Anomalies", "NONE DETECTED"],
     ]
     trace_table = Table(trace_data, colWidths=[1.5 * inch, 5 * inch])
@@ -470,37 +475,37 @@ ack_data = [
         "MT103 Sent ACK",
         f"ACK-{uuid.uuid4().hex[:8].upper()}",
         timestamp.strftime("%H:%M:%S.%f")[:12],
-        "CONFIRMED",
+        "UNCONFIRMED",
     ],
     [
         "SWIFT Network ACK",
         f"SWF-{uuid.uuid4().hex[:8].upper()}",
         timestamp.strftime("%H:%M:%S.%f")[:12],
-        "CONFIRMED",
+        "UNCONFIRMED",
     ],
     [
         "SAMOS Settlement ACK",
         f"SAM-{uuid.uuid4().hex[:8].upper()}",
         timestamp.strftime("%H:%M:%S.%f")[:12],
-        "CONFIRMED",
+        "UNCONFIRMED",
     ],
     [
         "Beneficiary Bank ACK",
         f"BNK-{uuid.uuid4().hex[:8].upper()}",
         timestamp.strftime("%H:%M:%S.%f")[:12],
-        "CONFIRMED",
+        "UNCONFIRMED",
     ],
     [
         "Settlement ACK",
         f"STL-{uuid.uuid4().hex[:8].upper()}",
         timestamp.strftime("%H:%M:%S.%f")[:12],
-        "CONFIRMED",
+        "UNCONFIRMED",
     ],
     [
         "Credit Confirmation",
         f"CRD-{uuid.uuid4().hex[:8].upper()}",
         timestamp.strftime("%H:%M:%S.%f")[:12],
-        "CONFIRMED",
+        "UNCONFIRMED",
     ],
     [
         "GPI Tracker Update",
@@ -573,13 +578,13 @@ story.append(Spacer(1, 0.15 * inch))
 story.append(Paragraph("12. RELEASE NOTES & ULL BROADCAST", section_style))
 release_data = [
     ["Field", "Value"],
-    ["Release Status", "FUNDS RELEASED - SETTLEMENT FINAL"],
-    ["ULL Broadcast", "COMPLETED TO ALL SYSTEMS"],
+    ["Release Status", "FUNDS RELEASE_UNCONFIRMED - SETTLEMENT FINAL"],
+    ["ULL Broadcast", "NOT_EVIDENCED TO ALL SYSTEMS"],
     ["KoreNetwork Sync", "SYNCHRONIZED"],
     ["KorePulse Update", "BROADCASTED"],
-    ["KoreGuard Verification", "VERIFIED"],
-    ["KoreRouter Status", "ROUTE COMPLETED"],
-    ["KoreSettlement", "SETTLED - IRREVOCABLE"],
+    ["KoreGuard Verification", "UNVERIFIED"],
+    ["KoreRouter Status", "ROUTE NOT_EVIDENCED"],
+    ["KoreSettlement", "UNCONFIRMED - IRREVOCABLE"],
     ["Blockchain Anchor", hash_data(f"BCA-{payment['uetr']}")[:48]],
     [
         "Release Code",
@@ -609,7 +614,7 @@ story.append(Spacer(1, 0.1 * inch))
 uetr_val = payment["uetr"]
 ts_iso = timestamp.isoformat()
 doc_hash = hash_data(f"{uetr_val}-{ts_iso}")[:32]
-footer_text = f"This document is an official KIP Transaction Report Pack issued by Kore Collective Pty Ltd (Reg: 2020/118214/07). The payment has been successfully processed and settled via SWIFT MT103 GPI with T+0 settlement. Funds are now CREDITED, AVAILABLE, and SPENDABLE in the beneficiary account. Document Hash: {doc_hash}"
+footer_text = f"This document is an official KIP Transaction Report Pack issued by Kore Collective Pty Ltd (Reg: 2020/118214/07). The payment has been successfully processed and settled via SWIFT MT103 GPI with T+0 settlement. Funds are now NOT CREDITED, AVAILABLE, and NOT_EVIDENCED in the beneficiary account. Document Hash: {doc_hash}"
 story.append(Paragraph(footer_text, footer_style))
 
 doc.build(story)

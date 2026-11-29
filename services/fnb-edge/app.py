@@ -17,6 +17,14 @@ DOCTRINE — the edge is a conduit, never a simulator:
     distinguishable from a bank response.
   * It does not decide anything. Money-movement authorisation stays with the
     gated runbook executor; the edge only carries an already-authorised call.
+  * Payment-truth posture (canonical services/shared/payment_truth.py): the
+    edge is a transport conduit — it never mints, stores, or upgrades
+    evidence. Any upstream FNB response it relays is a bank-side transport
+    attestation at most; evidence-class labelling and outcome decisions are
+    the responsibility of the gated executor and the confirmation fabric
+    downstream. The edge therefore asserts no canonicalEvidenceClass of its
+    own and needs no dedupe/decision wiring of its own (W5 review verdict:
+    REVIEWED — conduit only, no value semantics to adjudicate).
 
 Secrets are projected from Azure Key Vault (never inline). Errors are logged as
 structured JSON and routed to Service Bus with the caller's correlationId.
@@ -222,6 +230,22 @@ async def oauth_token_passthrough(
     )
     headers.setdefault("X-Correlation-Id", correlation_id)
     return Response(content=content, status_code=status, headers=headers)
+
+
+@app.api_route(
+    "/v1/{path:path}",
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+)
+async def proxy_v1(
+    path: str,
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> Response:
+    """KoreNet.API's FnbApiService calls FNB-native ``/v1/...`` paths when
+    ``FnbApi:UseSovereignStack`` is on (leading-slash request URIs drop any
+    base-address path, so ``/api/v1/fnb`` prefixing cannot carry them). Map
+    them onto the same conduit: upstream sees ``{api_base}/v1/...``."""
+    return await proxy(f"v1/{path}", request, x_correlation_id)
 
 
 @app.api_route(

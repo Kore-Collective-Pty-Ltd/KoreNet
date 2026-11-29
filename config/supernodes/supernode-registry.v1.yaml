@@ -409,17 +409,17 @@ nodes:
       - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "GET /health 200 healthy; /openapi.json and agent card 404" }
   - id: SN-AI-BENJII-MIRROR
     federationGroup: GENERAL_BENJII
-    displayName: Benjii Mirror
+    displayName: Benjii Mirror (host alias of internal Benjii Prime)
     category: AI_FEDERATION
     hosting: KORENET_HOSTED
     operator: Kore Collective Pty Ltd
     host: benjiimirror.korenet.cloud
-    status: UNCLAIMED
+    source: services/benjii-prime/ingress.yaml
+    status: LIVE_HTTP
     capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE }
     evidence:
-      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: FAILED, ref: "400 on every path, identical to nonexistent-host control" }
-    blockers:
-      - { owner: Engineering, requirement: "Deploy an ingress rule and workload, or retire the name" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: FAILED, ref: "2026-11-03: 400 on every path, identical to nonexistent-host control" }
+      - { kind: HTTP_PROBE, authority: PUBLIC_PROBE, result: OK, ref: "2026-11-22: GET /health 200, same service and authority as benjii-prime.korenet.cloud (ingress alias, #8216); mirrors nothing external" }
   - id: SN-AI-INSPECTOR-GADGET
     federationGroup: GENERAL_BENJII
     displayName: Inspector Gadget
@@ -454,9 +454,11 @@ nodes:
       verified: false
       level: 0
       runbook: docs/runbooks/benjii-original-koreai-federation-discovery.md
+      enrollment: config/federation/general-benjii-external-enrollment.v1.yaml
     capabilities: { paymentInitiation: NONE, settlementExecution: NONE, ledgerWrite: NONE, vaultWrite: NONE, memoryRead: NONE, memoryWrite: NONE }
     blockers:
       - { owner: Bryan (owner) / original Kore.ai operator, requirement: "Tenant/project, agent ID, production endpoint, OAuth audience+scopes, memory grant" }
+      - { owner: Bryan (owner), requirement: "Owner approval reference to activate the adapter once level 6 evidence is recorded in the enrollment file" }
   - id: SN-AI-CHATGPT
     federationGroup: CHATGPT_COPILOT
     displayName: ChatGPT / OpenAI app

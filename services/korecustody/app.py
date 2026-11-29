@@ -25,6 +25,22 @@ from typing import Any, Dict, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# credit/propose-debit/settlement transitions are internal outcomes that
+# advance workflow — each is preceded by a durable InternalOutcomeDecision.
+# settlement_reference on a credit is a caller-supplied claim, never rail
+# settlement or beneficiary-credit evidence: canonicalEvidenceClass stays
+# null on every payment-adjacent response.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
@@ -56,6 +72,41 @@ _publisher = EventPublisher()
 _assets = Repository(_store, _publisher, AssetInstrument.rehydrate)
 _accounts = Repository(_store, _publisher, CustodyAccount.rehydrate)
 _instructions = Repository(_store, _publisher, SettlementInstruction.rehydrate)
+
+# Durable internal-outcome decisions (KORECUSTODY_DECISION_LOG_PATH; in-memory
+# only when unset/unavailable). Internal opinions — never settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORECUSTODY_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:korecustody",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -291,7 +342,7 @@ def activate_account(
 def credit_holding(
     account_id: str, req: CreditReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
-    return _mutate_account(
+    snap = _mutate_account(
         account_id,
         "credit_holding",
         _cid(x_correlation_id),
@@ -299,6 +350,24 @@ def credit_holding(
         quantity=req.quantity,
         settlement_reference=req.settlement_reference,
     )
+    # settlement_reference is a caller-supplied claim that settlement
+    # occurred — this service never verifies rail settlement or beneficiary
+    # credit, so the honest label is null and the decision is recorded as an
+    # internal accept-for-purpose, not a settlement verdict.
+    _record_decision(
+        scope=f"korecustody:account:{account_id}",
+        decision="accept_for_purpose",
+        rule_id="custody.credit-holding",
+        evidence_ref=req.settlement_reference or "unspecified",
+        next_action="verify settlement evidence via korerecon before treating as settled receipt",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "credited holding is an internal claim against caller-supplied "
+        "settlement reference — not verified settlement or beneficiary "
+        "credit evidence"
+    )
+    return snap
 
 
 @app.post("/api/v1/accounts/{account_id}/propose-debit")
@@ -313,6 +382,17 @@ def propose_debit(
         isin=req.isin,
         quantity=req.quantity,
         runbook_id=DEBIT_RUNBOOK,
+    )
+    _record_decision(
+        scope=f"korecustody:account:{account_id}",
+        decision="accept_for_purpose",
+        rule_id="custody.propose-debit",
+        evidence_ref=DEBIT_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before delivery",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
     )
     snap["gatedExecution"] = _gate(
         DEBIT_RUNBOOK,
@@ -413,12 +493,25 @@ def create_instruction(
 def match_instruction(
     instruction_id: str, req: MatchReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
-    return _mutate_instruction(
+    snap = _mutate_instruction(
         instruction_id,
         "match",
         _cid(x_correlation_id),
         external_reference=req.external_reference,
     )
+    _record_decision(
+        scope=f"korecustody:instruction:{instruction_id}",
+        decision="accept_for_purpose",
+        rule_id="custody.match-instruction",
+        evidence_ref=req.external_reference or "unspecified",
+        next_action="confirm external reference against rail evidence",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "instruction match is an internal claim against caller-supplied "
+        "external reference — not verified settlement evidence"
+    )
+    return snap
 
 
 @app.post("/api/v1/instructions/{instruction_id}/propose-settlement")
@@ -428,6 +521,17 @@ def propose_instruction_settlement(
     cid = _cid(x_correlation_id)
     snap = _mutate_instruction(
         instruction_id, "propose_settlement", cid, runbook_id=SETTLE_RUNBOOK
+    )
+    _record_decision(
+        scope=f"korecustody:instruction:{instruction_id}",
+        decision="accept_for_purpose",
+        rule_id="custody.propose-settlement",
+        evidence_ref=SETTLE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before settlement",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
     )
     snap["gatedExecution"] = _gate(
         SETTLE_RUNBOOK,

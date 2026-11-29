@@ -41,12 +41,14 @@ WORKDIR /app
 RUN pip install --no-cache-dir \
         "azure-identity>=1.16,<2" \
         "azure-servicebus>=7.12,<8" \
+        "azure-eventhub>=5.11,<6" \
         "fastapi>=0.110,<1" \
         "httpx>=0.27,<0.29" \
         "requests>=2.31,<3" \
         "paramiko>=3.4,<4" \
         "psycopg2-binary>=2.9,<3" \
         "defusedxml>=0.7,<1" \
+        "ebicsclient>=2.0,<3" \
         "pyodbc>=5.1,<6"
 
 # The puller needs the banking_rails package and its in-repo imports

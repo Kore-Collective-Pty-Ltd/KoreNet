@@ -1,0 +1,1295 @@
+{
+  "registerVersion": "1.0.0",
+  "status": "SEALED v1.0 - amendments go to v1.1",
+  "holder": {
+    "entity": "Commonwealth Sovereign Reserve Bank",
+    "under": "Kore Society",
+    "vault": {
+      "type": "KCSA Master Vault",
+      "class": "Omega777 Sovereign",
+      "custodianBank": "Standard Bank"
+    }
+  },
+  "currencyNote": "OWNER-CONFIRMED rules: default currency EUR unless stated; US companies USD; Canadian CAD; all KoreGrants declared in USD but stored/settled in the recipient country's local currency. EUR-paid-as-ZAR entries settle in ZAR at declared FX basis.",
+  "receivingModel": "OWNER-CONFIRMED: all beneficiaries are vaults with an allocated wallet that can be paired",
+  "entityClassifications": {
+    "underKoreSociety": [
+      "ACE Global",
+      "Joint In Harmony",
+      "Equitas",
+      "NEM"
+    ],
+    "treasuryChain": "Kore Collective = treasury of ACB and Kore Society; Kore Operations under Kore Collective",
+    "clearingHouse": "IFICH",
+    "koreNationEntities": [
+      "KoreISO",
+      "SupaPak",
+      "ASADACQA"
+    ],
+    "kingdoms": {
+      "direct": [
+        "Oman",
+        "Netherlands",
+        "United African Kingdom",
+        "Kingdom of the Philippine Islands"
+      ],
+      "underUAK": [
+        "eSwatini",
+        "Nyandeni",
+        "Ashanti",
+        "Royal Sikhoma Kingdom",
+        "Pedi",
+        "isiZulu",
+        "Forum of Kings of Africa"
+      ]
+    }
+  },
+  "allocations": [
+    {
+      "id": "ALLOC-001",
+      "beneficiary": "ACE Global",
+      "amount": "15% of the portfolio",
+      "currency": "PORTFOLIO",
+      "purpose": "acquisition of the assets",
+      "source": "CSRB",
+      "notes": "Owner confirmed: 15% of the portfolio - still requires the portfolio reference + valuation to compute the amount"
+    },
+    {
+      "id": "ALLOC-002",
+      "beneficiary": "ACE Global",
+      "amount": "3000000000000",
+      "currency": "PENDING",
+      "purpose": "separate Omega777 Sovereign vault",
+      "source": "CSRB",
+      "vault": "Omega777 Sovereign (dedicated)"
+    },
+    {
+      "id": "ALLOC-003",
+      "beneficiary": "Joint In Harmony",
+      "amount": "1000000000000",
+      "currency": "EUR",
+      "source": "CSRB",
+      "kyc": "JP Morgan accounts - KYC check required before provision"
+    },
+    {
+      "id": "ALLOC-004",
+      "beneficiary": "Equitas",
+      "amount": "1000000000000",
+      "currency": "EUR",
+      "source": "CSRB",
+      "kyc": "JP Morgan accounts - KYC check required"
+    },
+    {
+      "id": "ALLOC-005",
+      "beneficiary": "NEM",
+      "amount": "1000000000000",
+      "currency": "EUR",
+      "source": "CSRB",
+      "kyc": "JP Morgan accounts - KYC check required"
+    },
+    {
+      "id": "ALLOC-006",
+      "beneficiary": "Dreaming In Colour",
+      "amount": "100000000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-007",
+      "beneficiary": "Blackstone UK Investments Limited",
+      "amount": "1000000000000",
+      "currency": "GBP",
+      "source": "CSRB",
+      "notes": "UK company - local currency per rule"
+    },
+    {
+      "id": "ALLOC-008",
+      "beneficiary": "Buddy Ford",
+      "amount": "50000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-009",
+      "beneficiary": "EAS",
+      "amount": "15000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "10B + 5B combined"
+    },
+    {
+      "id": "ALLOC-010",
+      "beneficiary": "Nicky Bouwer",
+      "amount": "10000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-011",
+      "beneficiary": "Jonathan Gumbi",
+      "amount": "10000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "in custody of Nicky Bouwer"
+    },
+    {
+      "id": "ALLOC-012",
+      "beneficiary": "Promise Ncube",
+      "amount": "5000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-013",
+      "beneficiary": "Marjorie Bingham",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-014",
+      "beneficiary": "Surtie Family",
+      "amount": "1500000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-015",
+      "beneficiary": "SARS",
+      "amount": "660000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "SARS is South African - local currency"
+    },
+    {
+      "id": "ALLOC-016",
+      "beneficiary": "Each named Kingdom (10: Oman, Netherlands, UAK, Philippine Islands, eSwatini, Nyandeni, Ashanti, Royal Sikhoma, Pedi, isiZulu)",
+      "amount": "50000000000 each = 500000000000 total",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-017",
+      "beneficiary": "Bangladesh",
+      "amount": "MERGED-INTO-ALLOC-036",
+      "currency": "n/a",
+      "source": "CSRB",
+      "notes": "10B entry eliminated as duplicate per owner - final figure is the 50B grant in ALLOC-036"
+    },
+    {
+      "id": "ALLOC-018",
+      "beneficiary": "Oman",
+      "amount": "MERGED-INTO-ALLOC-037",
+      "currency": "n/a",
+      "source": "CSRB",
+      "notes": "10B entry eliminated as duplicate per owner - final figure is the 50B grant in ALLOC-037"
+    },
+    {
+      "id": "ALLOC-019",
+      "beneficiary": "Maldives",
+      "amount": "10000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "notes": "KoreGrant rule: declared USD, stored MVR"
+    },
+    {
+      "id": "ALLOC-020",
+      "beneficiary": "Maldives Development Bank",
+      "amount": "10000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "notes": "KoreGrant rule: declared USD, stored MVR"
+    },
+    {
+      "id": "ALLOC-021",
+      "beneficiary": "Andile Nhyonya",
+      "amount": "10000000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "destinationBank": "Emirates NBD"
+    },
+    {
+      "id": "ALLOC-022",
+      "beneficiary": "Bob Beringer",
+      "amount": "5000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-023",
+      "beneficiary": "Infinite Power Systems",
+      "amount": "50000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "50B declared twice - deduplicated to single 50B per owner"
+    },
+    {
+      "id": "ALLOC-024",
+      "beneficiary": "Sarah",
+      "amount": "5000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-025",
+      "beneficiary": "Michael",
+      "amount": "5000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-026",
+      "beneficiary": "Kris",
+      "amount": "5000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-027",
+      "beneficiary": "WAFA",
+      "amount": "5000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "declared twice - deduplicated to single 5B per owner"
+    },
+    {
+      "id": "ALLOC-028",
+      "beneficiary": "Petrus Prinsloo",
+      "amount": "10000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-029",
+      "beneficiary": "Elise Tshilumba",
+      "amount": "10000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-030",
+      "beneficiary": "Jethro Rombwa",
+      "amount": "10000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-031",
+      "beneficiary": "Aristocracy",
+      "amount": "10000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-032",
+      "beneficiary": "Andrea Rahme",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-033",
+      "beneficiary": "National Treasury via SARB",
+      "amount": "215000000000",
+      "currency": "EUR",
+      "source": "CSRB",
+      "instrument": "KoreGrant"
+    },
+    {
+      "id": "ALLOC-034",
+      "beneficiary": "USA",
+      "amount": "200000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "USA grant - KoreGrant rule: declared USD, stored local (USD)"
+    },
+    {
+      "id": "ALLOC-035",
+      "beneficiary": "China",
+      "amount": "200000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "China grant - KoreGrant rule: declared USD, stored CNY"
+    },
+    {
+      "id": "ALLOC-036",
+      "beneficiary": "Bangladesh",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "see ALLOC-017; KoreGrant rule: declared USD, stored BDT"
+    },
+    {
+      "id": "ALLOC-037",
+      "beneficiary": "Oman",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "see ALLOC-018; KoreGrant rule: declared USD, stored OMR"
+    },
+    {
+      "id": "ALLOC-038",
+      "beneficiary": "Netherlands",
+      "amount": "400000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored EUR"
+    },
+    {
+      "id": "ALLOC-039",
+      "beneficiary": "UK",
+      "amount": "200000000000",
+      "currency": "GBP",
+      "source": "CSRB",
+      "instrument": "grant"
+    },
+    {
+      "id": "ALLOC-040",
+      "beneficiary": "Philippines",
+      "amount": "100000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant"
+    },
+    {
+      "id": "ALLOC-041",
+      "beneficiary": "Germany",
+      "amount": "12000000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored EUR"
+    },
+    {
+      "id": "ALLOC-042",
+      "beneficiary": "Switzerland",
+      "amount": "200000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored CHF"
+    },
+    {
+      "id": "ALLOC-043",
+      "beneficiary": "Bold Durj",
+      "amount": "10000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-044",
+      "beneficiary": "Vincent",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-045",
+      "beneficiary": "Andile",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-046",
+      "beneficiary": "Neville",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-047",
+      "beneficiary": "Shaeed",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-048",
+      "beneficiary": "Lucas",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-049",
+      "beneficiary": "Fred",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-050",
+      "beneficiary": "Zain",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-051",
+      "beneficiary": "Bongi",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-052",
+      "beneficiary": "Swinney",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-053",
+      "beneficiary": "Themba",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-054",
+      "beneficiary": "Thandi",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-055",
+      "beneficiary": "Thubekwa",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-056",
+      "beneficiary": "Regige",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-057",
+      "beneficiary": "Hoosain",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-058",
+      "beneficiary": "Shani",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-059",
+      "beneficiary": "Advocate Mabaso",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-060",
+      "beneficiary": "Latham Dixon",
+      "amount": "20000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "CORRECTED: 20B ZAR total, ref Kore Collective (was 10B)"
+    },
+    {
+      "id": "ALLOC-061",
+      "beneficiary": "AFRA",
+      "amount": "5000000000000",
+      "currency": "KUSDv2",
+      "source": "CSRB Africa allocation"
+    },
+    {
+      "id": "ALLOC-062",
+      "beneficiary": "ACB",
+      "amount": "5000000000000",
+      "currency": "KUSDv2",
+      "source": "CSRB Africa allocation"
+    },
+    {
+      "id": "ALLOC-063",
+      "beneficiary": "UAK",
+      "amount": "10000000000000",
+      "currency": "KUSDv2",
+      "source": "CSRB Africa allocation"
+    },
+    {
+      "id": "ALLOC-064",
+      "beneficiary": "KoreNation",
+      "amount": "50000000000000",
+      "currency": "KUSDv2",
+      "source": "CSRB Africa allocation"
+    },
+    {
+      "id": "ALLOC-065",
+      "beneficiary": "Zelmarie Botha",
+      "amount": "2000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-066",
+      "beneficiary": "Benjii Platform",
+      "amount": "BENJII-DETERMINED",
+      "currency": "USD",
+      "purpose": "AFRA aid capital",
+      "source": "CSRB",
+      "notes": "Owner: 'up to Benjii - allocate what he needs to run AFRA-AID without depleting capital and allowing for a % for Benjii Platform'. 10T USD was placeholder - final amount set by Benjii's capital calc"
+    },
+    {
+      "id": "ALLOC-067",
+      "beneficiary": "#nomfc",
+      "amount": "1000000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-068",
+      "beneficiary": "WWF",
+      "amount": "100000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-069",
+      "beneficiary": "Meals on Wheels",
+      "amount": "150000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-070",
+      "beneficiary": "Eastern Cape",
+      "amount": "50000000000",
+      "currency": "EUR paid as ZAR",
+      "source": "CSRB",
+      "notes": "EUR-denominated, ZAR-settled - FX basis needed"
+    },
+    {
+      "id": "ALLOC-071",
+      "beneficiary": "Disaster Relief Fund - Eastern Cape Floods / KZN eThekwini / climate change",
+      "amount": "10000000000",
+      "currency": "EUR paid as ZAR",
+      "source": "CSRB",
+      "notes": "one fund covering three purposes - internal split PENDING"
+    },
+    {
+      "id": "ALLOC-072",
+      "beneficiary": "Food Security & Agriculture - Southern Africa",
+      "amount": "50000000000",
+      "currency": "EUR paid as ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-073",
+      "beneficiary": "KZN",
+      "amount": "50000000000",
+      "currency": "EUR",
+      "source": "CSRB",
+      "instrument": "grant"
+    },
+    {
+      "id": "ALLOC-074",
+      "beneficiary": "Mozambique",
+      "amount": "150000000000",
+      "currency": "EUR",
+      "source": "CSRB",
+      "instrument": "grant"
+    },
+    {
+      "id": "ALLOC-075",
+      "beneficiary": "Botswana",
+      "amount": "100000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored BWP"
+    },
+    {
+      "id": "ALLOC-076",
+      "beneficiary": "Namibia",
+      "amount": "100000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored NAD"
+    },
+    {
+      "id": "ALLOC-077",
+      "beneficiary": "Mauritius",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored MUR"
+    },
+    {
+      "id": "ALLOC-078",
+      "beneficiary": "Angola",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored AOA"
+    },
+    {
+      "id": "ALLOC-079",
+      "beneficiary": "Zimbabwe",
+      "amount": "100000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored local"
+    },
+    {
+      "id": "ALLOC-080",
+      "beneficiary": "Zambia",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored ZMW"
+    },
+    {
+      "id": "ALLOC-081",
+      "beneficiary": "Steve Lin",
+      "amount": "50000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-082",
+      "beneficiary": "Ghana",
+      "amount": "100000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored GHS"
+    },
+    {
+      "id": "ALLOC-083",
+      "beneficiary": "Funding Africa",
+      "amount": "50000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-084",
+      "beneficiary": "Phidile and Kofi Smith",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "1B each or 1B shared - PENDING confirmation"
+    },
+    {
+      "id": "ALLOC-085",
+      "beneficiary": "DRC",
+      "amount": "100000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored CDF"
+    },
+    {
+      "id": "ALLOC-086",
+      "beneficiary": "Uganda",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant"
+    },
+    {
+      "id": "ALLOC-087",
+      "beneficiary": "Uganda",
+      "amount": "150000000000000",
+      "currency": "UGX",
+      "source": "CSRB",
+      "notes": "150T Shillings - additional to USD leg"
+    },
+    {
+      "id": "ALLOC-088",
+      "beneficiary": "Kenya",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant"
+    },
+    {
+      "id": "ALLOC-089",
+      "beneficiary": "Sri Lanka",
+      "amount": "100000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored LKR"
+    },
+    {
+      "id": "ALLOC-090",
+      "beneficiary": "South Sudan",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored SSP"
+    },
+    {
+      "id": "ALLOC-091",
+      "beneficiary": "Egypt",
+      "amount": "50000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored EGP"
+    },
+    {
+      "id": "ALLOC-092",
+      "beneficiary": "Neville Peterson Projects",
+      "amount": "200000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "distinct from ALLOC-046 Neville 1B - confirm if related"
+    },
+    {
+      "id": "ALLOC-093",
+      "beneficiary": "Vector Zulu",
+      "amount": "500000000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-094",
+      "beneficiary": "April",
+      "amount": "100000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-095",
+      "beneficiary": "Robert and Melanie",
+      "amount": "500000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-096",
+      "beneficiary": "Brett Riley",
+      "amount": "1000000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-097",
+      "beneficiary": "Guy and Millicent",
+      "amount": "1000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "notes": "joint allocation - confirm if 1B each or shared"
+    },
+    {
+      "id": "ALLOC-098",
+      "beneficiary": "Robert Terhune",
+      "amount": "500000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-099",
+      "beneficiary": "Jesse B",
+      "amount": "10000000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-100",
+      "beneficiary": "Masina Trade Zone",
+      "amount": "10000000000",
+      "currency": "EUR paid as ZAR",
+      "source": "CSRB",
+      "notes": "EUR-denominated, ZAR-settled"
+    },
+    {
+      "id": "ALLOC-101",
+      "beneficiary": "Andre Fourie",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "1B ZAR each assumed - confirm if shared with Andre Hendricks"
+    },
+    {
+      "id": "ALLOC-102",
+      "beneficiary": "Andre Hendricks",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "1B ZAR each assumed - confirm if shared with Andre Fourie"
+    },
+    {
+      "id": "ALLOC-103",
+      "beneficiary": "Dr Damba",
+      "amount": "1000000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-104",
+      "beneficiary": "Kenya Property Project",
+      "amount": "150000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-105",
+      "beneficiary": "Rail Projects",
+      "amount": "250000000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-106",
+      "beneficiary": "Infinity Foundation",
+      "amount": "5000000000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-107",
+      "beneficiary": "Mahendra Puttur",
+      "amount": "400000000",
+      "currency": "CAD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-108",
+      "beneficiary": "Payroll roster (CRM) - staff salaries",
+      "amount": "COMPUTED: 12 months salary per CRM roster + applicable tax",
+      "currency": "per-employee jurisdiction",
+      "source": "CSRB",
+      "purpose": "12 months advance salary per CRM roster incl. tax",
+      "priority": "URGENT - first payments after genesis",
+      "notes": "amount derives from live CRM roster - needs payroll extract at execution time"
+    },
+    {
+      "id": "ALLOC-109",
+      "beneficiary": "ALL OTHER MAJOR INSTITUTIONS",
+      "amount": "50000000000 each",
+      "currency": "USD",
+      "source": "CSRB",
+      "notes": "blanket rule - applies to every major institution not individually named; needs the qualifying-institution list at finalization"
+    },
+    {
+      "id": "ALLOC-110",
+      "beneficiary": "Forum of Kings of Africa",
+      "amount": "50000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "under United African Kingdom per owner - settled in ZAR"
+    },
+    {
+      "id": "ALLOC-111",
+      "beneficiary": "Shaun Johannes",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-112",
+      "beneficiary": "Eugene Joubert",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-113",
+      "beneficiary": "Corne Kotze",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-114",
+      "beneficiary": "Steve",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "distinct from ALLOC-081 Steve Lin 50B - confirm if same person"
+    },
+    {
+      "id": "ALLOC-115",
+      "beneficiary": "Thabiso",
+      "amount": "20000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-116",
+      "beneficiary": "Ambient Morrison",
+      "amount": "50000000000",
+      "currency": "EUR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-117",
+      "beneficiary": "Sam Fidelis",
+      "amount": "5000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-118",
+      "beneficiary": "Dr Thela",
+      "amount": "5000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-119",
+      "beneficiary": "Rainy Day Vault",
+      "amount": "10000000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "purpose": "reserve fund"
+    },
+    {
+      "id": "ALLOC-120",
+      "beneficiary": "A Nkkosi",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-121",
+      "beneficiary": "Victor Matheba",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-122",
+      "beneficiary": "Shoes",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-123",
+      "beneficiary": "Green Mamba",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-124",
+      "beneficiary": "Lesley Mochaba",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-125",
+      "beneficiary": "SA Intelligence",
+      "amount": "10000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "purpose": "slush fund"
+    },
+    {
+      "id": "ALLOC-126",
+      "beneficiary": "Global Intelligence",
+      "amount": "100000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "fund"
+    },
+    {
+      "id": "ALLOC-127",
+      "beneficiary": "Advocate Mahlati",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "follows global-intelligence declaration - confirm currency"
+    },
+    {
+      "id": "ALLOC-128",
+      "beneficiary": "Glen",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "follows global-intelligence declaration - confirm currency"
+    },
+    {
+      "id": "ALLOC-129",
+      "beneficiary": "Hlangesile",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "follows global-intelligence declaration - confirm currency"
+    },
+    {
+      "id": "ALLOC-130",
+      "beneficiary": "Eugene Smith",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "follows global-intelligence declaration - confirm currency"
+    },
+    {
+      "id": "ALLOC-131",
+      "beneficiary": "Thato",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "follows global-intelligence declaration - confirm currency"
+    },
+    {
+      "id": "ALLOC-132",
+      "beneficiary": "Cornelius",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "follows global-intelligence declaration - confirm currency"
+    },
+    {
+      "id": "ALLOC-133",
+      "beneficiary": "Neo",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "follows global-intelligence declaration - confirm currency"
+    },
+    {
+      "id": "ALLOC-134",
+      "beneficiary": "Jody Block",
+      "amount": "1000000000",
+      "currency": "PENDING",
+      "source": "CSRB",
+      "notes": "follows global-intelligence declaration - confirm currency"
+    },
+    {
+      "id": "ALLOC-135",
+      "beneficiary": "Deon Strydom",
+      "amount": "10000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-136",
+      "beneficiary": "Lana Strydom",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-137",
+      "beneficiary": "Pieter Nienaber",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-138",
+      "beneficiary": "Sipho",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-139",
+      "beneficiary": "Chris Visser",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-140",
+      "beneficiary": "Liam Evans",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-141",
+      "beneficiary": "Laurence Maogi",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-142",
+      "beneficiary": "Grace",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-143",
+      "beneficiary": "Themba",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "Themba may duplicate ALLOC-053 - confirm"
+    },
+    {
+      "id": "ALLOC-144",
+      "beneficiary": "Lucas Ratsoma",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-145",
+      "beneficiary": "Simphiwe Vilakai",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-146",
+      "beneficiary": "Pharoahs",
+      "amount": "100000000",
+      "currency": "PENDING",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-147",
+      "beneficiary": "Mabizela",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-148",
+      "beneficiary": "Dr Nela",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-149",
+      "beneficiary": "Tyga",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-150",
+      "beneficiary": "Zintle",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-151",
+      "beneficiary": "Adrian",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-152",
+      "beneficiary": "Roshnie",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-153",
+      "beneficiary": "Gloria",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-154",
+      "beneficiary": "Eric",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-155",
+      "beneficiary": "Kyle",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-156",
+      "beneficiary": "Mohale",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-157",
+      "beneficiary": "Jan",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-158",
+      "beneficiary": "Bishop",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-159",
+      "beneficiary": "Edgar",
+      "amount": "100000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-160",
+      "beneficiary": "Brian",
+      "amount": "100000000",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-161",
+      "beneficiary": "Tasneem Rossier",
+      "amount": "25000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-162",
+      "beneficiary": "Kore Collective",
+      "amount": "25000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "treasury of ACB and Kore Society"
+    }
+  ],
+  "unresolved": [
+    "Remaining PENDING currencies are individuals/entities - resolve EUR default or USD/CAD by jurisdiction at finalization",
+    "Dedupes applied per owner: Infinite Power 50B, WAFA 5B, Bangladesh->ALLOC-036 50B, Oman->ALLOC-037 50B",
+    "Source pool per entry: CSRB Africa 500T cannot cover non-African grants (Germany 12T etc.) - these draw from broader reserve/liqroot; per-entry source pool needed",
+    "EUR-paid-as-ZAR entries (Eastern Cape, disaster fund, food security) need declared FX conversion basis",
+    "ALLOC-071 disaster fund internal split across EC Floods / KZN eThekwini / climate change PENDING",
+    "ALLOC-087 Uganda UGX 150T is a second currency leg in addition to the USD grant - confirm intended",
+    "ALLOC-084 Phidile/Kofi Smith: 1B each or shared PENDING",
+    "KYC evidence required before provision: Joint In Harmony, Equitas, NEM (JP Morgan accounts)",
+    "ACE Global 15% requires the asset portfolio + valuation reference",
+    "Entity registrations: ACE Global, JIH, Equitas, NEM under Kore Society; IFICH as clearing house; Kore Collective treasury role"
+  ],
+  "governanceNote": "This register is a declaration of intent. No allocation is executable until per-entry: currency, source pool, receiving identifier, KYC evidence where applicable, and owner signature are bound. Provision runs post-ceremony through governed runbooks, not in the [7,14] window.",
+  "seal": {
+    "version": "v1.0",
+    "status": "SEALED",
+    "sha256": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+    "note": "sealed per owner instruction; further allocations go into v1.1 amendments"
+  }
+}

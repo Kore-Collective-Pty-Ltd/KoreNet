@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 import json
 import time
 import os
@@ -155,11 +158,11 @@ def main():
     with open(results_file, "w") as f:
         json.dump(comprehensive_results, f, indent=2)
 
-    print("✅ ULL Broadcasting: COMPLETED")
-    print("✅ Vault Operations: COMPLETED")
-    print("✅ Bank Ledger Sync: COMPLETED")
-    print("✅ Balance Verification: VERIFIED")
-    print("✅ Fund Visibility Management: COMPLETED")
+    print("✅ ULL Broadcasting: NOT_EVIDENCED")
+    print("✅ Vault Operations: NOT_EVIDENCED")
+    print("✅ Bank Ledger Sync: NOT_EVIDENCED")
+    print("✅ Balance Verification: UNVERIFIED")
+    print("✅ Fund Visibility Management: NOT_EVIDENCED")
     print("=" * 80)
     print(f"📁 Results saved to: {results_file}")
     print("🎉 COMPREHENSIVE KORENET FINANCIAL WORKFLOW COMPLETED SUCCESSFULLY!")

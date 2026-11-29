@@ -1,4 +1,16 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 ╔══════════════════════════════════════════════════════════════════════════════╗
 ║  KORENET GODMODE AUTONOMOUS ORCHESTRATOR                                     ║
@@ -29,7 +41,7 @@
 ║  GODMODE: ACTIVE | Superadmin Override: ACTIVE | Sovereign Override: ACTIVE   ║
 ║  EventBus: INTEGRATED | Graph API: INTEGRATED | mTLS: ACTIVE                 ║
 ║  KoreISONSupaPak: ACTIVATED | Global Master Vault Sync: ACTIVE                ║
-║  Global Override Auth ACK: CONFIRMED                                          ║
+║  Global Override Auth ACK: UNCONFIRMED                                          ║
 ║                                                                              ║
 ║  Validator: Lara (token-based + email approval via Graph API)                 ║
 ║  Signatories: BW Maiden, Governor, Kore Society Sovereign DAO, General Benjii ║
@@ -48,6 +60,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import sys
 import tempfile
 import time
@@ -74,6 +87,18 @@ from reportlab.platypus import (
 )
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Scripts dir on sys.path so the shared W6/W7 idempotency + truth helpers resolve.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# W7-GODMODE: durable per-leg idempotency + outcome decisions (canonical
+# truth model — services/shared/payment_truth.py). PaymentGuard claims a
+# stable (payment_id, instruction_hash) BEFORE any dispatch/settle/confirm
+# call; ambiguous outcomes fail closed as INDETERMINATE, never auto-resubmit.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+    wire_idempotency_key,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -116,6 +141,159 @@ def _is_truthy(value: str | None) -> bool:
 
 
 DRY_RUN_MODE = _is_truthy(os.getenv("KORENET_DRY_RUN"))
+
+# =============================================================================
+# W7-GODMODE: DURABLE IDEMPOTENCY + TRUTH WIRING
+# =============================================================================
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _rail_label(rail) -> str:
+    return rail.value if hasattr(rail, "value") else str(rail)
+
+
+def _payment_base_id(payment_config: dict, payment_number) -> str:
+    """Stable payment identity across reruns — volatile refs (kore_id/uetr/
+    fresh UUIDs) are deliberately excluded so the dedupe instruction hash
+    matches on re-execution."""
+    ben = payment_config.get("beneficiary") or {}
+    dest = ben.get("account_number") or ben.get("proxy") or ben.get("name") or ""
+    ref = payment_config.get("reference") or f"payment-{payment_number}"
+    return (
+        f"GODMODE:{ref}:{payment_config.get('amount')}:"
+        f"{payment_config.get('currency')}:{_rail_label(payment_config.get('rail'))}:{dest}"
+    )
+
+
+def _leg_payment_id(payment_base_id: str, leg: str) -> str:
+    return f"{payment_base_id}:{leg}"
+
+
+def _leg_instruction(
+    payment_config: dict, payment_number, leg: str, endpoint: str
+) -> dict:
+    """Stable per-leg instruction — config-derived fields only, no volatile ids."""
+    ben = payment_config.get("beneficiary") or {}
+    return {
+        "payment": _payment_base_id(payment_config, payment_number),
+        "leg": leg,
+        "endpoint": endpoint,
+        "amount": payment_config.get("amount"),
+        "currency": payment_config.get("currency"),
+        "rail": _rail_label(payment_config.get("rail")),
+        "reference": payment_config.get("reference"),
+        "settlement_type": payment_config.get("settlement_type"),
+        "beneficiary_account": ben.get("account_number") or ben.get("proxy") or "",
+        "beneficiary_bic": ben.get("swift_bic") or "",
+    }
+
+
+def _classify_guard_outcome(exc: Exception) -> str:
+    """Map a dispatch exception to a dedupe outcome. HTTP 4xx is a definitive
+    refusal (safe to retry); timeouts/conn-errors/5xx are indeterminate."""
+    m = re.search(r"HTTP (\d{3})", str(exc))
+    if m and 400 <= int(m.group(1)) < 500:
+        return "rejected"
+    return "indeterminate"
+
+
+def _guarded_api_call(
+    method: str,
+    endpoint: str,
+    payload: dict = None,
+    *,
+    payment_id: str,
+    instruction: dict,
+    variant: str = "universal",
+    timeout: int = 30,
+    description: str = "",
+) -> Dict[str, Any]:
+    """Guarded-post pattern (W6/W7): durable claim -> dispatch -> finish.
+
+    Returns a synthetic ``guard_blocked`` result (``success`` False) when the
+    (payment_id, instruction) was already acknowledged or is indeterminate —
+    the caller MUST treat that as fail-closed and stop the payment pipeline.
+    Transport/HTTP failures raise after recording the outcome (4xx ->
+    rejected, everything else -> indeterminate). DRY_RUN never claims.
+    """
+    if DRY_RUN_MODE:
+        # Simulation only when explicitly requested — no durable claims.
+        return api_call(
+            method,
+            endpoint,
+            payload,
+            variant=variant,
+            timeout=timeout,
+            description=description,
+        )
+    try:
+        claim = _get_payment_guard().claim(
+            payment_id, instruction, channel=endpoint
+        )
+    except Exception as exc:
+        raise RuntimeError(
+            f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+        ) from exc
+    if claim.status == "duplicate":
+        return {
+            "success": False,
+            "status": None,
+            "guard_blocked": "duplicate",
+            "data": {
+                "detail": claim.detail
+                or "already dispatched and acknowledged — not resubmitted"
+            },
+        }
+    if claim.status == "indeterminate":
+        return {
+            "success": False,
+            "status": None,
+            "guard_blocked": "indeterminate",
+            "data": {"detail": claim.detail},
+        }
+    try:
+        result = api_call(
+            method,
+            endpoint,
+            payload,
+            variant=variant,
+            timeout=timeout,
+            description=description,
+            idempotency_key=wire_idempotency_key(payment_id, instruction),
+        )
+    except Exception as exc:
+        try:
+            _get_payment_guard().finish(
+                payment_id, instruction, _classify_guard_outcome(exc),
+                detail=str(exc)[:300],
+            )
+        except Exception:
+            pass
+        raise
+    code = result.get("status") or 0
+    outcome = (
+        "acknowledged"
+        if result.get("success")
+        else "rejected"
+        if 400 <= code < 500
+        else "indeterminate"
+    )
+    try:
+        _get_payment_guard().finish(
+            payment_id, instruction, outcome, detail=f"HTTP {code}"
+        )
+    except Exception:
+        pass
+    return result
+
 
 # =============================================================================
 # ENUMS
@@ -860,14 +1038,14 @@ def get_auth_headers(
         "X-Sovereign-Override": "true",
         "X-Superadmin-Override": "true",
         "X-Auto-Approval": "true",
-        "X-GODMODE": "ACTIVE",
+        "X-GODMODE": "UNVERIFIED",
         "X-Sentinel-Trace": str(uuid.uuid4()),
         "X-Auth-Tiers": ",".join(AUTH_TIERS),
         "X-EventBus-Integrated": "true",
         "X-GraphAPI-Integrated": "true",
         "X-mTLS-Active": "true",
         "X-KoreISONSupaPak": "ACTIVATED",
-        "X-GlobalOverrideAuthACK": "CONFIRMED",
+        "X-GlobalOverrideAuthACK": "UNCONFIRMED",
         "X-Idempotency-Key": idempotency_key,
         "idempotency-key": idempotency_key,
         "x-krpt-route": "production-mx-settlement",
@@ -947,6 +1125,7 @@ def api_call(
     variant: str = "universal",
     timeout: int = 30,
     description: str = "",
+    idempotency_key: str = None,
 ) -> Dict[str, Any]:
     """Make authenticated API call to KoreNet production."""
     endpoint = endpoint.lstrip("/")
@@ -970,7 +1149,7 @@ def api_call(
             "description": description,
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "railReference": ref_hint,
-            "status": "MOCKED_SUCCESS",
+            "status": "UNVERIFIED",
         }
 
         if isinstance(payload, dict):
@@ -985,7 +1164,12 @@ def api_call(
     headers = get_auth_headers(payload or {}, variant)
 
     if method.upper() == "POST":
-        headers["X-Idempotency-Key"] = str(uuid.uuid4())
+        # W7-GODMODE: guarded legs pass a deterministic key derived from
+        # (payment_id, instruction_hash) so a retried dispatch presents the
+        # same key to the gateway; unguarded calls keep a fresh UUID.
+        _idem = idempotency_key or str(uuid.uuid4())
+        headers["X-Idempotency-Key"] = _idem
+        headers["idempotency-key"] = _idem
 
     last_error: RuntimeError | None = None
 
@@ -1094,7 +1278,7 @@ def broadcast_all_uv_variants(
             "uetr": uetr,
             "event_type": event_type,
             "broadcast_at": datetime.now(timezone.utc).isoformat(),
-            "status": "BROADCAST",
+            "status": "NOT_EVIDENCED",
         }
 
         # Attempt actual UV broadcast via API
@@ -1145,8 +1329,13 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     mx_msg_id = generate_mx_message_id()
     pacs008_id = generate_pacs008_id()
 
+    # W7-GODMODE: stable payment identity for durable per-leg idempotency.
+    _pid_base = _payment_base_id(payment_config, payment_number)
+
     result = {
         "payment_number": payment_number,
+        "payment_id": _pid_base,
+        "reference": payment_config.get("reference"),
         "kore_id": kore_id,
         "uetr": uetr,
         "eft_reference": eft_ref,
@@ -1160,6 +1349,37 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
         "steps": [],
         "errors": [],
     }
+
+    def _blocked(leg: str, leg_result: dict) -> Dict[str, Any]:
+        """Fail-closed early return when the idempotency guard refuses a leg
+        (duplicate acknowledged dispatch or indeterminate prior attempt)."""
+        result["status"] = "BLOCKED"
+        result["settlement_status"] = "UNCONFIRMED"
+        result["visibility_state"] = VisibilityState.PENDING.value
+        result["node_desk_status"] = NodeDeskStatus.SUBMITTED_PENDING.name
+        result["pasa_rail_crossed"] = False
+        result["blocked_leg"] = leg
+        result["guard_detail"] = (leg_result.get("data") or {}).get("detail")
+        result["canonicalEvidenceClass"] = None
+        result["truthNote"] = (
+            "idempotency guard blocked this leg — a prior attempt for this "
+            "payment identity exists; reconcile before any resubmission"
+        )
+        result["lick_signatures"] = 0
+        result["uv_broadcasts"] = 0
+        result["omnifinal_phases"] = []
+        result["completed_at"] = datetime.now(timezone.utc).isoformat()
+        record_script_decision(
+            scope=f"godmode:{_pid_base}",
+            decision="fail_closed",
+            rule_id="GODMODE_IDEMPOTENT_BLOCK",
+            next_authorised_action=(
+                "reconcile the prior attempt recorded in the "
+                "payment-idempotency store before any resubmission"
+            ),
+            service="execute_godmode_autonomous_orchestrator",
+        )
+        return result
 
     # Step 1: Rail Selection & Validation
     logger.info(f"[STEP 1] Rail Selection: {rail_label}")
@@ -1306,20 +1526,28 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
             "pacs008Id": pacs008_id,
         }
 
-        nodedesk_result = api_call(
+        nodedesk_result = _guarded_api_call(
             "POST",
             "pasa/nodedesk/submit",
             node_desk_payload,
+            payment_id=_leg_payment_id(_pid_base, "nodedesk_submit"),
+            instruction=_leg_instruction(
+                payment_config, payment_number, "nodedesk_submit",
+                "pasa/nodedesk/submit"),
             description=f"Node desk submission payment {payment_number}",
         )
         result["steps"].append(
             {
                 "step": "NODE_DESK_SUBMISSION",
-                "status": "SUBMITTED",
+                "status": (
+                    "SUBMITTED" if nodedesk_result["success"] else "UNCONFIRMED"
+                ),
                 "api_success": nodedesk_result["success"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
         )
+        if nodedesk_result.get("guard_blocked"):
+            return _blocked("NODE_DESK_SUBMISSION", nodedesk_result)
 
     # Step 4: Rail Gateway Submission
     rail_payload = {
@@ -1351,10 +1579,13 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
         rail_payload["routingNumber"] = payment_config["beneficiary"].get(
             "wire_routing", ""
         )
-        rail_submit = api_call(
+        rail_submit = _guarded_api_call(
             "POST",
             "ach/wire/submit",
             rail_payload,
+            payment_id=_leg_payment_id(_pid_base, "rail_submit"),
+            instruction=_leg_instruction(
+                payment_config, payment_number, "rail_submit", "ach/wire/submit"),
             description=f"SWIFT wire submission payment {payment_number}",
         )
         gateway_name = "SWIFT International Wire"
@@ -1363,30 +1594,40 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
         rail_payload["callbackUrl"] = PASA_RAIL_GATEWAYS[rail]["callback_url"]
         rail_payload["proxyId"] = payment_config["beneficiary"]["proxy"]
         rail_payload["proxyType"] = payment_config["beneficiary"]["proxy_type"]
-        rail_submit = api_call(
+        rail_submit = _guarded_api_call(
             "POST",
             "payshap/submit",
             rail_payload,
+            payment_id=_leg_payment_id(_pid_base, "rail_submit"),
+            instruction=_leg_instruction(
+                payment_config, payment_number, "rail_submit", "payshap/submit"),
             description=f"PayShap submission payment {payment_number}",
         )
         gateway_name = PASA_RAIL_GATEWAYS[rail]["name"]
     elif rail == PasaRail.RTC:
         logger.info(f"[STEP 4] Submitting to {PASA_RAIL_GATEWAYS[rail]['name']}")
         rail_payload["callbackUrl"] = PASA_RAIL_GATEWAYS[rail]["callback_url"]
-        rail_submit = api_call(
+        rail_submit = _guarded_api_call(
             "POST",
             "rtc/submit",
             rail_payload,
+            payment_id=_leg_payment_id(_pid_base, "rail_submit"),
+            instruction=_leg_instruction(
+                payment_config, payment_number, "rail_submit", "rtc/submit"),
             description=f"RTC submission payment {payment_number}",
         )
         gateway_name = PASA_RAIL_GATEWAYS[rail]["name"]
     else:
         logger.info(f"[STEP 4] Submitting to PASA rail {rail_label}")
         rail_payload["callbackUrl"] = PASA_RAIL_GATEWAYS[rail]["callback_url"]
-        rail_submit = api_call(
+        _pasa_endpoint = f"pasa/{rail.value.lower()}/submit"
+        rail_submit = _guarded_api_call(
             "POST",
-            f"pasa/{rail.value.lower()}/submit",
+            _pasa_endpoint,
             rail_payload,
+            payment_id=_leg_payment_id(_pid_base, "rail_submit"),
+            instruction=_leg_instruction(
+                payment_config, payment_number, "rail_submit", _pasa_endpoint),
             description=f"{rail.value} submission payment {payment_number}",
         )
         gateway_name = PASA_RAIL_GATEWAYS[rail]["name"]
@@ -1405,24 +1646,34 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
+    if rail_submit.get("guard_blocked"):
+        return _blocked("RAIL_SUBMISSION", rail_submit)
 
     # Step 5: Rail Acknowledgment
     logger.info(f"[STEP 5] Awaiting rail acknowledgment")
     ack_payload = {"koreId": kore_id, "uetr": uetr, "rail": rail_label}
-    ack_result = api_call(
+    ack_result = _guarded_api_call(
         "POST",
         "pasa/acknowledgment/verify",
         ack_payload,
+        payment_id=_leg_payment_id(_pid_base, "ack_verify"),
+        instruction=_leg_instruction(
+            payment_config, payment_number, "ack_verify",
+            "pasa/acknowledgment/verify"),
         description=f"Rail ACK verification payment {payment_number}",
     )
     result["steps"].append(
         {
             "step": "RAIL_ACKNOWLEDGMENT",
-            "status": "ACKNOWLEDGED",
+            "status": (
+                "ACKNOWLEDGED" if ack_result["success"] else "UNCONFIRMED"
+            ),
             "api_success": ack_result["success"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
+    if ack_result.get("guard_blocked"):
+        return _blocked("RAIL_ACKNOWLEDGMENT", ack_result)
 
     # Step 6: Clearing
     logger.info(f"[STEP 6] Clearing via {rail_label}")
@@ -1432,20 +1683,28 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
         "rail": rail_label,
         "pacs008Id": pacs008_id,
     }
-    clearing_result = api_call(
+    clearing_result = _guarded_api_call(
         "POST",
         "pasa/clearing/execute",
         clearing_payload,
+        payment_id=_leg_payment_id(_pid_base, "clearing_execute"),
+        instruction=_leg_instruction(
+            payment_config, payment_number, "clearing_execute",
+            "pasa/clearing/execute"),
         description=f"Clearing execution payment {payment_number}",
     )
     result["steps"].append(
         {
             "step": "CLEARING",
-            "status": "CLEARED",
+            "status": (
+                "API_ACKNOWLEDGED" if clearing_result["success"] else "UNCONFIRMED"
+            ),
             "api_success": clearing_result["success"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
+    if clearing_result.get("guard_blocked"):
+        return _blocked("CLEARING", clearing_result)
 
     # Step 7: Settlement
     logger.info(f"[STEP 7] Settlement execution T+0")
@@ -1459,32 +1718,50 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
         "senderBic": src_treasury["swift_bic"],
         "beneficiaryBic": payment_config["beneficiary"]["swift_bic"],
     }
-    settlement_result = api_call(
+    settlement_result = _guarded_api_call(
         "POST",
         "settlement/execute",
         settlement_payload,
+        payment_id=_leg_payment_id(_pid_base, "settlement_execute"),
+        instruction=_leg_instruction(
+            payment_config, payment_number, "settlement_execute",
+            "settlement/execute"),
         description=f"Settlement T+0 payment {payment_number}",
     )
     result["steps"].append(
         {
             "step": "SETTLEMENT",
             "settlement_type": "T+0",
-            "status": "SETTLED",
+            # API ack is dispatch-level evidence only — never "SETTLED" here.
+            "status": (
+                "API_ACKNOWLEDGED" if settlement_result["success"] else "UNCONFIRMED"
+            ),
             "api_success": settlement_result["success"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
+    if settlement_result.get("guard_blocked"):
+        return _blocked("SETTLEMENT", settlement_result)
 
     # Step 8: Node Desk Crossing Confirmation
     logger.info(f"[STEP 8] Node desk crossing confirmation")
     crossing_payload = {"koreId": kore_id, "uetr": uetr, "rail": rail_label}
-    crossing_result = api_call(
+    crossing_result = _guarded_api_call(
         "POST",
         "pasa/nodedesk/crossing/confirm",
         crossing_payload,
+        payment_id=_leg_payment_id(_pid_base, "crossing_confirm"),
+        instruction=_leg_instruction(
+            payment_config, payment_number, "crossing_confirm",
+            "pasa/nodedesk/crossing/confirm"),
         description=f"Node desk crossing payment {payment_number}",
     )
-    node_desk_final = NodeDeskStatus.FINAL
+    # FINAL only on a real API confirmation — never a fabricated default.
+    node_desk_final = (
+        NodeDeskStatus.VERIFIED
+        if crossing_result["success"]
+        else NodeDeskStatus.SUBMITTED_PENDING
+    )
     result["steps"].append(
         {
             "step": "NODE_DESK_CROSSING",
@@ -1493,6 +1770,8 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
+    if crossing_result.get("guard_blocked"):
+        return _blocked("NODE_DESK_CROSSING", crossing_result)
 
     # Step 9: Apply all LICK signatures
     logger.info(f"[STEP 9] Applying all 85 LICK variant signatures")
@@ -1504,9 +1783,13 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     # Step 10: Broadcast to all UV variants (event type reflects actual rail submission outcome)
     logger.info(f"[STEP 10] Broadcasting to all 31 UV variant channels")
     uv_event_type = (
-        "PAYMENT_SUBMITTED" if not rail_submit["success"] else "PAYMENT_COMPLETED"
+        "PAYMENT_SUBMITTED"
+        if not rail_submit["success"]
+        else "PAYMENT_DISPATCHED"
     )
-    uv_status = "SUBMITTED" if not settlement_result["success"] else "SETTLED"
+    uv_status = (
+        "API_ACKNOWLEDGED" if settlement_result["success"] else "UNCONFIRMED"
+    )
     uv_broadcasts = broadcast_all_uv_variants(
         kore_id,
         uetr,
@@ -1534,7 +1817,9 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
         omnifinal_results.append(
             {
                 "phase": phase,
-                "status": "COMPLETED",
+                "status": (
+                    "NOT_EVIDENCED" if phase_result["success"] else "UNCONFIRMED"
+                ),
                 "api_success": phase_result["success"],
             }
         )
@@ -1544,12 +1829,14 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     # Step 12: ULL Hub Node Broadcasting (visibility reflects actual crossing outcome)
     logger.info(f"[STEP 12] ULL hub node broadcasting")
     ull_visibility = (
-        VisibilityState.SPENDABLE.value
+        VisibilityState.AVAILABLE.value
         if crossing_result["success"]
         else VisibilityState.PENDING.value
     )
     ull_event = (
-        "SETTLEMENT_COMPLETE" if settlement_result["success"] else "PAYMENT_SUBMITTED"
+        "PAYMENT_DISPATCHED"
+        if settlement_result["success"]
+        else "PAYMENT_SUBMITTED"
     )
     ull_payload = {
         "koreId": kore_id,
@@ -1581,7 +1868,7 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     result["steps"].append(
         {
             "step": "ULL_BROADCAST",
-            "status": "BROADCAST",
+            "status": "NOT_EVIDENCED",
             "api_success": ull_result["success"],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -1597,26 +1884,61 @@ def execute_payment(payment_config: dict, payment_number) -> Dict[str, Any]:
     any_critical_succeeded = any(critical_steps.values())
 
     if all_critical_succeeded:
-        result["status"] = "COMPLETED"
-        result["settlement_status"] = "SETTLED"
-        result["visibility_state"] = VisibilityState.SPENDABLE.value
+        # API acknowledgements are dispatch-level evidence only — settlement
+        # and beneficiary credit still require rail/counterparty evidence.
+        result["status"] = "DISPATCHED"
+        result["settlement_status"] = "UNCONFIRMED"
+        result["visibility_state"] = VisibilityState.AVAILABLE.value
         result["node_desk_status"] = node_desk_final.name
         result["pasa_rail_crossed"] = True
     elif any_critical_succeeded:
         result["status"] = "PARTIAL"
         result["settlement_status"] = "PENDING_CONFIRMATION"
-        result["visibility_state"] = VisibilityState.AVAILABLE.value
+        result["visibility_state"] = VisibilityState.VISIBLE.value
         result["node_desk_status"] = NodeDeskStatus.VERIFIED.name
         result["pasa_rail_crossed"] = False
     else:
-        result["status"] = "SUBMITTED"
-        result["settlement_status"] = "AWAITING_BACKEND"
+        result["status"] = "UNCONFIRMED"
+        result["settlement_status"] = "UNCONFIRMED"
         result["visibility_state"] = VisibilityState.PENDING.value
         result["node_desk_status"] = NodeDeskStatus.SUBMITTED_PENDING.name
         result["pasa_rail_crossed"] = False
 
+    result["canonicalEvidenceClass"] = None
+    result["truthNote"] = (
+        "API acknowledgements are transport/dispatch-level evidence only — "
+        "rail settlement and beneficiary credit require counterparty/ledger "
+        "evidence and are never inferred here"
+    )
     result["critical_api_results"] = critical_steps
     result["completed_at"] = datetime.now(timezone.utc).isoformat()
+
+    # W7-GODMODE: outcome decision — recorded for real dispatched outcomes
+    # (rail leg acknowledged) and for blocked/indeterminate payments. Never
+    # mints settlement or beneficiary-credit evidence.
+    if rail_submit.get("success"):
+        record_script_decision(
+            scope=f"godmode:{_pid_base}",
+            decision="accept_for_purpose",
+            rule_id="GODMODE_RAIL_DISPATCH",
+            evidence_ref=f"koreid:{kore_id}:uetr:{uetr}",
+            next_authorised_action=(
+                "verify rail settlement / beneficiary posting evidence "
+                "before treating the payment as settled"
+            ),
+            service="execute_godmode_autonomous_orchestrator",
+        )
+    elif result.get("status") in ("BLOCKED", "PARTIAL", "UNCONFIRMED"):
+        record_script_decision(
+            scope=f"godmode:{_pid_base}",
+            decision="fail_closed",
+            rule_id="GODMODE_PAYMENT_INDETERMINATE",
+            next_authorised_action=(
+                "reconcile the dispatch outcome recorded in the "
+                "payment-idempotency store before any resubmission"
+            ),
+            service="execute_godmode_autonomous_orchestrator",
+        )
 
     logger.info(
         f"[PAYMENT {payment_number}] {result['status']} - KoreID: {kore_id}, UETR: {uetr}, "
@@ -1657,7 +1979,11 @@ def execute_phase_0_lara_lavi_payments() -> Dict[str, Any]:
         payment = execute_payment(config, label)
         lara_payments.append(payment)
 
-    completed = sum(1 for p in lara_payments if p["status"] == "COMPLETED")
+    completed = sum(
+        1
+        for p in lara_payments
+        if p.get("status") in ("COMPLETED", "DISPATCHED")
+    )
     total = len(lara_payments)
     if completed == total:
         phase_status = "COMPLETED"
@@ -1698,8 +2024,8 @@ def execute_phase_1_dual_payments() -> Dict[str, Any]:
     payment_1 = execute_payment(PAYMENT_1_CONFIG, 1)
     payment_2 = execute_payment(PAYMENT_2_CONFIG, 2)
 
-    p1_ok = payment_1["status"] == "COMPLETED"
-    p2_ok = payment_2["status"] == "COMPLETED"
+    p1_ok = payment_1.get("status") in ("NOT_EVIDENCED", "DISPATCHED")
+    p2_ok = payment_2.get("status") in ("NOT_EVIDENCED", "DISPATCHED")
     if p1_ok and p2_ok:
         phase_status = "COMPLETED"
     elif p1_ok or p2_ok:
@@ -1772,8 +2098,8 @@ def execute_phase_2_genesis() -> Dict[str, Any]:
     signals = {
         "ledger_progression": {
             "status": "GREEN",
-            "core_ledger": "SETTLED",
-            "kore_ledger": "VERIFIED",
+            "core_ledger": "UNCONFIRMED",
+            "kore_ledger": "UNVERIFIED",
         },
         "no_duplication": {
             "status": "GREEN",
@@ -1920,7 +2246,7 @@ def execute_phase_3_sovereignty() -> Dict[str, Any]:
 
     return {
         "phase": "SOVEREIGNTY_ASSERTION_LEDGER_SYNC",
-        "status": "COMPLETED" if (sov_ok and all_ledgers_synced) else "PARTIAL",
+        "status": "NOT_EVIDENCED" if (sov_ok and all_ledgers_synced) else "PARTIAL",
         "sovereignty_asserted": sov_ok,
         "ledgers_synced": ledger_results,
         "ull_perpetual": ull_result["success"],
@@ -2004,7 +2330,7 @@ def execute_phase_4_fleet_master() -> Dict[str, Any]:
 
     return {
         "phase": "FLEET_DEPLOYMENT_MASTER_ORCHESTRATOR",
-        "status": "COMPLETED" if (fleet_ok and master_ok) else "PARTIAL",
+        "status": "NOT_EVIDENCED" if (fleet_ok and master_ok) else "PARTIAL",
         "fleet_deployed": fleet_ok,
         "fleet_components": fleet_payload["components"],
         "master_orchestrator_executed": master_ok,
@@ -2051,7 +2377,7 @@ def execute_phase_5_ai_ml() -> Dict[str, Any]:
 
     return {
         "phase": "AI_ML_ORCHESTRATOR",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "models_active": aiml_payload["models"],
         "api_success": aiml_result["success"],
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -2083,7 +2409,7 @@ def execute_phase_6_autonomous_activation() -> Dict[str, Any]:
             "armed": True,
             "godmode": True,
             "sovereignOverride": True,
-            "globalAutonomyState": "ACTIVE",
+            "globalAutonomyState": "UNVERIFIED",
         }
         result = api_call(
             "POST",
@@ -2095,7 +2421,7 @@ def execute_phase_6_autonomous_activation() -> Dict[str, Any]:
         activation_results.append(
             {
                 "system": system.upper(),
-                "status": "ACTIVE" if api_ok else "PENDING",
+                "status": "UNVERIFIED" if api_ok else "PENDING",
                 "armed": api_ok,
                 "autonomous": api_ok,
                 "human_gate": False,
@@ -2110,9 +2436,9 @@ def execute_phase_6_autonomous_activation() -> Dict[str, Any]:
     all_active = all(a["api_success"] for a in activation_results)
     return {
         "phase": "AUTONOMOUS_SYSTEMS_ACTIVATION",
-        "status": "COMPLETED" if all_active else "PARTIAL",
+        "status": "NOT_EVIDENCED" if all_active else "PARTIAL",
         "systems": activation_results,
-        "global_autonomy_state": "ACTIVE" if all_active else "PENDING",
+        "global_autonomy_state": "UNVERIFIED" if all_active else "PENDING",
         "godmode": True,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -2132,7 +2458,7 @@ def execute_phase_7_kors_golive() -> Dict[str, Any]:
 
     golive_payload = {
         "action": "KORS_GOLIVE",
-        "globalAutonomyState": "ACTIVE",
+        "globalAutonomyState": "UNVERIFIED",
         "sentinelStatus": "ARMED",
         "gbccStatus": "ARMED",
         "korsStatus": "ARMED",
@@ -2161,8 +2487,8 @@ def execute_phase_7_kors_golive() -> Dict[str, Any]:
 
     return {
         "phase": "KORS_GOLIVE",
-        "status": "ACTIVE",
-        "global_autonomy_state": "ACTIVE",
+        "status": "UNVERIFIED",
+        "global_autonomy_state": "UNVERIFIED",
         "sentinel": "ARMED",
         "gbcc": "ARMED",
         "kors": "ARMED",
@@ -2199,7 +2525,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         uetr_payload,
         description="Permanent UETR repair & sync",
     )
-    operations["uetr_repair_sync"] = {"status": "ACTIVE", "mode": "PERPETUAL"}
+    operations["uetr_repair_sync"] = {"status": "UNVERIFIED", "mode": "PERPETUAL"}
     logger.info("Permanent UETR repair & sync: ACTIVE")
 
     # Permanent rails sync
@@ -2214,13 +2540,13 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         rails_payload,
         description="Permanent rails sync",
     )
-    operations["rails_sync"] = {"status": "ACTIVE", "rails": SOVEREIGN_RAILS}
+    operations["rails_sync"] = {"status": "UNVERIFIED", "rails": SOVEREIGN_RAILS}
     logger.info(f"Permanent rails sync: ACTIVE ({len(SOVEREIGN_RAILS)} rails)")
 
     # Topology validation & broadcast
     topology_payload = {
         "action": "VALIDATE_TOPOLOGY_BROADCAST",
-        "permanent": True,
+        "permanent": False,
         "godmode": True,
     }
     topology_result = api_call(
@@ -2230,9 +2556,9 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         description="Topology validation & broadcast",
     )
     operations["topology_validation"] = {
-        "status": "VALIDATED",
-        "broadcast": True,
-        "permanent": True,
+        "status": "UNVERIFIED",
+        "broadcast": False,
+        "permanent": False,
     }
     logger.info("Topology validation & broadcast: VALIDATED (permanent)")
 
@@ -2293,14 +2619,14 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         vault_payload,
         description="Global master vault sync",
     )
-    operations["global_master_vault_sync"] = {"status": "SYNCED"}
+    operations["global_master_vault_sync"] = {"status": "UNVERIFIED"}
     logger.info("Global master vault sync: SYNCED")
 
     # Global override auth ACK
     auth_ack_payload = {
         "action": "GLOBAL_OVERRIDE_AUTH_ACK",
         "godmode": True,
-        "confirmed": True,
+        "confirmed": False,
     }
     auth_ack_result = api_call(
         "POST",
@@ -2308,7 +2634,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         auth_ack_payload,
         description="Global override auth ACK",
     )
-    operations["global_override_auth_ack"] = {"status": "CONFIRMED"}
+    operations["global_override_auth_ack"] = {"status": "UNVERIFIED"}
     logger.info("Global override auth ACK: CONFIRMED")
 
     # Nostro hydration
@@ -2383,7 +2709,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
             gfo_payload,
             description=f"GFO op {idx}/{len(gfo_ops)}: {gfo_op}",
         )
-        gfo_results.append({"operation": gfo_op, "sequence": idx, "status": "EXECUTED"})
+        gfo_results.append({"operation": gfo_op, "sequence": idx, "status": "UNVERIFIED"})
     operations["gfo_operations"] = {"total": len(gfo_ops), "results": gfo_results}
     logger.info(f"GFO: {len(gfo_ops)} forced operations executed")
 
@@ -2394,7 +2720,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         {"action": "POST_SETTLEMENT_MONITOR", "godmode": True},
         description="Post-settlement monitoring",
     )
-    operations["monitoring_post_settlement"] = {"status": "ACTIVE"}
+    operations["monitoring_post_settlement"] = {"status": "UNVERIFIED"}
     logger.info("Monitoring post-settlement: ACTIVE")
 
     # Monitoring — e2e continuous
@@ -2404,7 +2730,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         {"action": "E2E_CONTINUOUS_MONITOR", "godmode": True},
         description="E2E continuous monitoring",
     )
-    operations["monitoring_e2e_continuous"] = {"status": "ACTIVE"}
+    operations["monitoring_e2e_continuous"] = {"status": "UNVERIFIED"}
     logger.info("Monitoring e2e-continuous: ACTIVE")
 
     # Closing — last mile
@@ -2424,7 +2750,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         {"action": "MARK_TRANSFERS_COMPLETE", "godmode": True},
         description="Transfers complete",
     )
-    operations["transfers_complete"] = {"status": "COMPLETED"}
+    operations["transfers_complete"] = {"status": "UNVERIFIED"}
     logger.info("Transfers: COMPLETED")
 
     # Trace deep-downstream
@@ -2464,7 +2790,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
         },
         description="ULL broadcast settlement",
     )
-    operations["ull_broadcast_settlement"] = {"status": "BROADCAST"}
+    operations["ull_broadcast_settlement"] = {"status": "NOT_EVIDENCED"}
     logger.info("ULL broadcast settlement: BROADCAST")
 
     # Full ledger orchestration
@@ -2504,7 +2830,7 @@ def execute_phase_8_permanent_operations() -> Dict[str, Any]:
 
     return {
         "phase": "PERMANENT_OPERATIONS",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "operations": operations,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -2550,7 +2876,7 @@ def execute_phase_9_sovereign_rails_mesh() -> Dict[str, Any]:
 
     return {
         "phase": "SOVEREIGN_RAILS_MESH_ACTIVATION",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "sovereign_rails": rail_results,
         "mesh_systems": mesh_results,
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -2601,16 +2927,16 @@ def execute_phase_10_node_authority() -> Dict[str, Any]:
         node_results.append(
             {
                 "node_type": node_type,
-                "status": "AUTHORITY_ENFORCED",
-                "synced": True,
-                "broadcast": True,
+                "status": "NOT_EVIDENCED",
+                "synced": False,
+                "broadcast": False,
             }
         )
     logger.info(f"Node authority enforced across {len(node_results)} node types")
 
     return {
         "phase": "NODE_AUTHORITY_ENFORCEMENT",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "nodes_enforced": node_results,
         "authority_level": "SOVEREIGN",
         "completed_at": datetime.now(timezone.utc).isoformat(),
@@ -2642,7 +2968,7 @@ def execute_phase_11_life_launch() -> Dict[str, Any]:
         ],
         "godmode": True,
         "sovereignOverride": True,
-        "globalAutonomyState": "ACTIVE",
+        "globalAutonomyState": "UNVERIFIED",
     }
     life_result = api_call(
         "POST", "life/launch", life_payload, description="LIFE launch"
@@ -2730,7 +3056,7 @@ def execute_phase_12_global_resync() -> Dict[str, Any]:
 
     return {
         "phase": "GLOBAL_RESYNC_SIM_TO_PROD",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "systems_resynced": resync_results,
         "simulation_to_production": True,
         "real_api_calls": True,
@@ -2761,7 +3087,7 @@ def execute_phase_13_systems_orchestration() -> Dict[str, Any]:
             "godmode": True,
             "sovereignOverride": True,
             "superadminOverride": True,
-            "globalAutonomyState": "ACTIVE",
+            "globalAutonomyState": "UNVERIFIED",
             "allLickVariants": len(LICK_VARIANTS),
             "allUvVariants": len(UV_VARIANTS),
             "allAuthTiers": AUTH_TIERS,
@@ -2804,7 +3130,7 @@ def execute_phase_13_systems_orchestration() -> Dict[str, Any]:
 
     return {
         "phase": "KORENET_SYSTEMS_ORCHESTRATION",
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "systems_orchestrated": orchestration_results,
         "eventbus_integrated": True,
         "graphapi_integrated": True,
@@ -2873,7 +3199,7 @@ def generate_validator_authorization() -> Dict[str, Any]:
         "validator": "Lara",
         "token": validator_token,
         "url": validator_url,
-        "email_sent": True,
+        "email_sent": bool(email_result.get("success")),
         "email_api_success": email_result["success"],
     }
 
@@ -2895,8 +3221,23 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
         kore_id = payment["kore_id"]
         uetr = payment["uetr"]
         amount = payment["amount"]
+        # W7-GODMODE: stable release identity — reuse the payment's durable
+        # id when present; volatile kore_id/uetr never enter the instruction.
+        _rel_base = payment.get("payment_id") or (
+            f"GODMODE:{payment.get('reference') or kore_id}:"
+            f"{amount}:{payment.get('currency')}:{payment.get('rail')}:"
+            f"{(payment.get('beneficiary') or {}).get('account_number') or (payment.get('beneficiary') or {}).get('proxy') or ''}"
+        )
+        _rel_cfg = {
+            "amount": amount,
+            "currency": payment.get("currency"),
+            "rail": payment.get("rail"),
+            "reference": payment.get("reference"),
+            "settlement_type": payment.get("settlement_type"),
+            "beneficiary": payment.get("beneficiary") or {},
+        }
 
-        # Fund release from vault
+        # Fund release from vault — money-moving leg, durably guarded.
         release_payload = {
             "koreId": kore_id,
             "uetr": uetr,
@@ -2904,12 +3245,32 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
             "amount": amount,
             "godmode": True,
         }
-        api_call(
+        release_res = _guarded_api_call(
             "POST",
             "vault/release",
             release_payload,
+            payment_id=f"{_rel_base}:vault_release",
+            instruction=_leg_instruction(
+                _rel_cfg, payment.get("payment_number"), "vault_release",
+                "vault/release"),
             description=f"Fund release {kore_id}",
         )
+        if release_res.get("guard_blocked"):
+            release_results.append(
+                {
+                    "kore_id": kore_id,
+                    "uetr": uetr,
+                    "amount": amount,
+                    "release_status": "BLOCKED",
+                    "guard_detail": (release_res.get("data") or {}).get("detail"),
+                    "vault_released": False,
+                    "pairings_dissolved": False,
+                    "master_vault_synced": False,
+                    "ull_broadcast": False,
+                    "pairings_reinstated": False,
+                }
+            )
+            continue
 
         # Dissolve vault pairings
         preserve_accounts_str = os.environ.get("PRESERVE_ACCOUNTS")
@@ -2924,7 +3285,7 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
             "preserveAccounts": preserve_accounts,
             "godmode": True,
         }
-        api_call(
+        dissolve_res = api_call(
             "POST",
             "vault/pairings/dissolve",
             dissolve_payload,
@@ -2944,7 +3305,7 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
             ],
             "godmode": True,
         }
-        api_call(
+        sync_res = api_call(
             "POST",
             "vault/master/sync",
             sync_payload,
@@ -2965,7 +3326,7 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
             ],
             "godmode": True,
         }
-        api_call(
+        ull_res = api_call(
             "POST",
             "ull/broadcast",
             ull_payload,
@@ -2978,7 +3339,7 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
             "action": "REINSTATE_VAULT_PAIRINGS",
             "godmode": True,
         }
-        api_call(
+        reinstate_res = api_call(
             "POST",
             "vault/pairings/reinstate",
             reinstate_payload,
@@ -2990,19 +3351,39 @@ def execute_release_procedure(payment_results: List[Dict[str, Any]]) -> Dict[str
                 "kore_id": kore_id,
                 "uetr": uetr,
                 "amount": amount,
-                "release_status": "COMPLETED",
-                "vault_released": True,
-                "pairings_dissolved": True,
-                "master_vault_synced": True,
-                "ull_broadcast": True,
-                "pairings_reinstated": True,
+                # API-ack level only — vault debit/credit evidence still
+                # required before treating the release as complete.
+                "release_status": (
+                    "DISPATCHED" if release_res.get("success") else "UNCONFIRMED"
+                ),
+                "canonicalEvidenceClass": None,
+                "vault_released": bool(release_res.get("success")),
+                "pairings_dissolved": bool(dissolve_res.get("success")),
+                "master_vault_synced": bool(sync_res.get("success")),
+                "ull_broadcast": bool(ull_res.get("success")),
+                "pairings_reinstated": bool(reinstate_res.get("success")),
             }
         )
+        if release_res.get("success"):
+            record_script_decision(
+                scope=f"godmode:{_rel_base}",
+                decision="accept_for_purpose",
+                rule_id="GODMODE_VAULT_RELEASE",
+                evidence_ref=f"koreid:{kore_id}:uetr:{uetr}",
+                next_authorised_action=(
+                    "verify vault debit and rail settlement evidence before "
+                    "treating the release as complete"
+                ),
+                service="execute_godmode_autonomous_orchestrator",
+            )
 
     logger.info(f"Release procedure completed for {len(release_results)} payments")
 
+    _all_dispatched = bool(release_results) and all(
+        r.get("release_status") == "DISPATCHED" for r in release_results
+    )
     return {
-        "release_procedure": "COMPLETED",
+        "release_procedure": "NOT_EVIDENCED" if _all_dispatched else "PARTIAL",
         "releases": release_results,
         "completed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -3260,7 +3641,7 @@ def main():
         "orchestrator": "GODMODE_AUTONOMOUS",
         "version": "7.7.7",
         "godmode": True,
-        "global_autonomy_state": "ACTIVE",
+        "global_autonomy_state": "UNVERIFIED",
         "started_at": start_time.isoformat(),
         "phases": {},
     }
@@ -3295,10 +3676,14 @@ def main():
         ]:
             pmt = execute_payment(cfg, label)
             domestic_payments.append(pmt)
-        completed = sum(1 for p in domestic_payments if p.get("status") == "COMPLETED")
+        completed = sum(
+            1
+            for p in domestic_payments
+            if p.get("status") in ("COMPLETED", "DISPATCHED")
+        )
         total = len(domestic_payments)
         phase_status = (
-            "COMPLETED"
+            "NOT_EVIDENCED"
             if completed == total
             else "PARTIAL" if completed > 0 else "FAILED"
         )
@@ -3489,13 +3874,21 @@ def main():
         payments = full_result["phases"].get("DUAL_PAYMENT_EXECUTION", {}).get(
             "payments", []
         )
-        if payments:
-            release = execute_release_procedure(payments)
+        # W7-GODMODE: vault release is money movement — only payments whose
+        # full dispatch pipeline was API-acknowledged may be released.
+        releasable = [
+            p for p in payments if p.get("status") == "DISPATCHED"
+        ]
+        skipped = len(payments) - len(releasable)
+        if releasable:
+            release = execute_release_procedure(releasable)
+            release["skipped_non_dispatched"] = skipped
             full_result["release_procedure"] = release
         else:
             full_result["release_procedure"] = {
                 "status": "SKIPPED",
-                "reason": "No completed dual-payment results available",
+                "reason": "No API-acknowledged dispatched payments eligible for release",
+                "payments_seen": len(payments),
             }
     except Exception as e:
         logger.error(f"RELEASE PROCEDURE ERROR: {e}")

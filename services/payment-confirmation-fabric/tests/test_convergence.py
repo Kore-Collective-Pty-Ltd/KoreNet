@@ -4,6 +4,12 @@ Invariant under test: a payment cannot reach DELIVERY_FINAL unless every
 required leg of the finality vector is PROVEN on authority-sufficient
 evidence. Internal KoreNet state can never prove an external leg.
 """
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
 
 import os
 import sys
@@ -103,7 +109,7 @@ AVAILABLE = {
         {
             "payment_id": "sp1",
             "customer_visible": True,
-            "funds_available": True,
+            "funds_available": "NOT_EVIDENCED",
             "refreshed_at": "2026-10-02T10:00:24Z",
         }
     ],
