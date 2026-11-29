@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "korenet-sovereign-intelligence",
-  "version": "0.3.0",
-  "description": "Read-only KoreNet fleet discovery and status with server-reported provenance, authenticated per-user through Microsoft Entra ID.",
+  "version": "0.4.0",
+  "description": "Read-only KoreNet fleet discovery, status and payroll planning with server-reported provenance and per-user Microsoft Entra authentication.",
   "author": {
     "name": "Kore Collective Pty Ltd",
     "url": "https://korenet.cloud"
@@ -16,17 +16,22 @@
     "settlement",
     "observability",
     "entra",
-    "oauth"
+    "oauth",
+    "payroll",
+    "hr",
+    "statutory"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "KoreNet Sovereign Intelligence",
-        "shortDescription": "KoreNet fleet discovery (read-only)",
-        "longDescription": "Read-only KoreNet fleet discovery, service status and evidence lookups through the Entra-authenticated, policy-filtered KoreNet MCP edge. Workspace-managed connector: each member signs in with their Microsoft Entra account on first use, and every call is enforced against the fail-closed ChatGPT tool policy. It cannot move money, settle, write ledgers or vaults, or send bank instructions.",
+        "shortDescription": "Fleet and payroll visibility",
+        "longDescription": "KoreNet fleet discovery, service status, evidence lookups and non-disbursing payroll planning through the Entra-authenticated, policy-filtered MCP edge. Payroll tools depend on deployed gateway discovery and access policy. CRM roster and policy reads remain restricted. No employee registration, salary preloading, money movement, settlement, ledger or vault writes, or bank instructions.",
         "developerName": "Kore Collective Pty Ltd",
         "category": "Productivity",
-        "capabilities": ["Read"],
+        "capabilities": [
+          "Read"
+        ],
         "websiteURL": "https://korenet.cloud",
         "defaultPrompt": [
           "Call korenet.discover and show the fleet catalogue and provenance block.",
