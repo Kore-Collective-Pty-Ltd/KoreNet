@@ -69,6 +69,17 @@ env:
   # — served by the korechain-rpc endpoint below (mirrors
   # KoreChain__EvmRpcEndpoint). If this adapter is ever repointed at public
   # Ethereum mainnet, ExpectedChainId must change to "1" with the RpcUrl.
+  # NOTE: the .NET config binder APPENDS configured array entries after the
+  # pre-populated code defaults instead of merging by index — entries must be
+  # contiguous from index 0 and carry their Name or the adapters' Find() misses.
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__0__Name
+    value: "BTC_INDEXER"
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__0__Enabled
+    value: "true"
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__1__Name
+    value: "ETH_INDEXER"
+  - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__1__Enabled
+    value: "true"
   - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__1__RpcUrl
     value: "http://korechain-rpc.korechain-mainnet.svc:8545"
   - name: OmniView__KoreNetSources__KoreChain__ChainIndexers__1__ExpectedChainId
