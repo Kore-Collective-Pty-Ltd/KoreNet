@@ -38,15 +38,29 @@ SEPT_DIR = Path("artifacts/payroll_payslips/2026-11")
 OUT_DIR = Path("artifacts/payroll_payslips/2026-11-backpay-combined")
 BACKPAY_MONTHS = [
     "2025-12",
-    "2026-01", "2026-02", "2026-03", "2026-04",
-    "2026-05", "2026-06", "2026-07", "2026-08",
-    "2026-09", "2026-10",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09",
+    "2026-10",
 ]
 MONTH_NAMES = [
     "December 2025",
-    "January 2026", "February 2026", "March 2026", "April 2026",
-    "May 2026", "June 2026", "July 2026", "August 2026",
-    "September 2026", "October 2026",
+    "January 2026",
+    "February 2026",
+    "March 2026",
+    "April 2026",
+    "May 2026",
+    "June 2026",
+    "July 2026",
+    "August 2026",
+    "September 2026",
+    "October 2026",
 ]
 
 _AMOUNT_RE = re.compile(r"([\d,]+(?:\.\d+)?)\s*([A-Z]{3})")
@@ -65,16 +79,35 @@ def parse_money(text: str):
 
 
 def money(amount: Decimal, currency: str) -> str:
-    return f"R {amount:,.2f} {currency}" if currency == "ZAR" else f"{amount:,.2f} {currency}"
+    return (
+        f"R {amount:,.2f} {currency}"
+        if currency == "ZAR"
+        else f"{amount:,.2f} {currency}"
+    )
 
 
 def _styles():
     ss = getSampleStyleSheet()
     return {
-        "brand": ParagraphStyle("brand", parent=ss["Title"], fontSize=15, textColor=colors.HexColor("#0a2540")),
-        "h": ParagraphStyle("h", parent=ss["Heading2"], fontSize=11, textColor=colors.HexColor("#0a2540")),
+        "brand": ParagraphStyle(
+            "brand",
+            parent=ss["Title"],
+            fontSize=15,
+            textColor=colors.HexColor("#0a2540"),
+        ),
+        "h": ParagraphStyle(
+            "h",
+            parent=ss["Heading2"],
+            fontSize=11,
+            textColor=colors.HexColor("#0a2540"),
+        ),
         "n": ParagraphStyle("n", parent=ss["Normal"], fontSize=9, leading=12),
-        "small": ParagraphStyle("small", parent=ss["Normal"], fontSize=7.5, textColor=colors.HexColor("#555555")),
+        "small": ParagraphStyle(
+            "small",
+            parent=ss["Normal"],
+            fontSize=7.5,
+            textColor=colors.HexColor("#555555"),
+        ),
     }
 
 
@@ -82,57 +115,102 @@ def backpay_pdf(out: Path, emp: dict, details: dict) -> None:
     s = _styles()
     gross, ccy = parse_money(emp["gross"])
     net, _ = parse_money(emp["net_pay"])
-    doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm)
+    doc = SimpleDocTemplate(
+        str(out),
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+    )
     story = [
         Paragraph("KORE COLLECTIVE - BACK PAY STATEMENT", s["brand"]),
-        Paragraph("11-month arrears settlement - generated 28 November 2026", s["small"]),
+        Paragraph(
+            "11-month arrears settlement - generated 28 November 2026", s["small"]
+        ),
         Spacer(1, 6 * mm),
-        Table([
-            ["Employee", f"{emp['full_name']}  -  {emp['employee_id']}"],
-            ["Position", f"{details.get('position', '')} - {details.get('department', '')}".strip(" -")],
-            ["Employer", "KORE COLLECTIVE (PTY) LTD"],
-            ["Arrears period", f"{BACKPAY_MONTHS[0]} .. {BACKPAY_MONTHS[-1]} (11 months)"],
-            ["Pay currency", ccy],
-            ["Statement type", "ARREARS / BACK PAY - settlement of unpaid months"],
-        ], colWidths=[35 * mm, 135 * mm], style=TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-            ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#0a2540")),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ])),
+        Table(
+            [
+                ["Employee", f"{emp['full_name']}  -  {emp['employee_id']}"],
+                [
+                    "Position",
+                    f"{details.get('position', '')} - {details.get('department', '')}".strip(
+                        " -"
+                    ),
+                ],
+                ["Employer", "KORE COLLECTIVE (PTY) LTD"],
+                [
+                    "Arrears period",
+                    f"{BACKPAY_MONTHS[0]} .. {BACKPAY_MONTHS[-1]} (11 months)",
+                ],
+                ["Pay currency", ccy],
+                ["Statement type", "ARREARS / BACK PAY - settlement of unpaid months"],
+            ],
+            colWidths=[35 * mm, 135 * mm],
+            style=TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+                    ("TEXTCOLOR", (0, 0), (0, -1), colors.HexColor("#0a2540")),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            ),
+        ),
         Spacer(1, 5 * mm),
         Paragraph("ARREARS BY MONTH", s["h"]),
     ]
     rows = [["Month", "Gross", "Deductions", "Net payable"]]
     for label in MONTH_NAMES:
-        rows.append([label, money(gross, ccy), money(Decimal("0"), ccy), money(net, ccy)])
-    rows.append(["TOTAL - 11 months", money(gross * 11, ccy), money(Decimal("0"), ccy), money(net * 11, ccy)])
+        rows.append(
+            [label, money(gross, ccy), money(Decimal("0"), ccy), money(net, ccy)]
+        )
+    rows.append(
+        [
+            "TOTAL - 11 months",
+            money(gross * 11, ccy),
+            money(Decimal("0"), ccy),
+            money(net * 11, ccy),
+        ]
+    )
     t = Table(rows, colWidths=[50 * mm, 40 * mm, 35 * mm, 45 * mm])
-    t.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0a2540")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
-        ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#e8eef5")),
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#b8c4d0")),
-        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-    ]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0a2540")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+                ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#e8eef5")),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#b8c4d0")),
+                ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
     story += [
         t,
         Spacer(1, 5 * mm),
         Paragraph("PAYMENT", s["h"]),
-        Table([
-            ["Purpose", "SOV-SALARY-ARREARS"],
-            ["From", "KORE COLLECTIVE (PTY) LTD - 6279****2095"],
-            ["To", f"{details.get('bank_name', 'per CRM record')} - {details.get('account_number', '')}"],
-        ], colWidths=[35 * mm, 135 * mm], style=TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ])),
+        Table(
+            [
+                ["Purpose", "SOV-SALARY-ARREARS"],
+                ["From", "KORE COLLECTIVE (PTY) LTD - 6279****2095"],
+                [
+                    "To",
+                    f"{details.get('bank_name', 'per CRM record')} - {details.get('account_number', '')}",
+                ],
+            ],
+            colWidths=[35 * mm, 135 * mm],
+            style=TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 8.5),
+                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            ),
+        ),
         Spacer(1, 5 * mm),
         Paragraph(
             "This statement settles eleven consecutive unpaid payroll months at the employee's "
@@ -146,24 +224,43 @@ def backpay_pdf(out: Path, emp: dict, details: dict) -> None:
 
 def cover_pdf(out: Path, entries: list[dict]) -> None:
     s = _styles()
-    doc = SimpleDocTemplate(str(out), pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=16 * mm, bottomMargin=16 * mm)
+    doc = SimpleDocTemplate(
+        str(out),
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+    )
     story = [
         Paragraph("KORE COLLECTIVE (PTY) LTD", s["brand"]),
         Paragraph("Combined Payslips - November 2026 + 11-Month Back Pay", s["h"]),
         Paragraph(f"Generated: {datetime.now(timezone.utc).isoformat()}Z", s["small"]),
-        Paragraph(f"Employees: {len(entries)}   |   Per employee: November 2026 payslip, then 11-month arrears statement ({BACKPAY_MONTHS[0]}..{BACKPAY_MONTHS[-1]})", s["n"]),
+        Paragraph(
+            f"Employees: {len(entries)}   |   Per employee: November 2026 payslip, then 11-month arrears statement ({BACKPAY_MONTHS[0]}..{BACKPAY_MONTHS[-1]})",
+            s["n"],
+        ),
         Spacer(1, 4 * mm),
-        Table([["#", "Employee", "Employee ID"]] + [
-            [str(i + 1), e["full_name"], e["employee_id"]] for i, e in enumerate(entries)
-        ], colWidths=[10 * mm, 120 * mm, 40 * mm], repeatRows=1, style=TableStyle([
-            ("FONTSIZE", (0, 0), (-1, -1), 7.5),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0a2540")),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#cccccc")),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
-            ("TOPPADDING", (0, 0), (-1, -1), 2),
-        ])),
+        Table(
+            [["#", "Employee", "Employee ID"]]
+            + [
+                [str(i + 1), e["full_name"], e["employee_id"]]
+                for i, e in enumerate(entries)
+            ],
+            colWidths=[10 * mm, 120 * mm, 40 * mm],
+            repeatRows=1,
+            style=TableStyle(
+                [
+                    ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0a2540")),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#cccccc")),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+                    ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ]
+            ),
+        ),
     ]
     doc.build(story)
 
@@ -171,11 +268,16 @@ def cover_pdf(out: Path, entries: list[dict]) -> None:
 def crm_details() -> dict:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     try:
-        from _sql_env import connect as _sql_connect, try_sql_connection_string as _sql_connstr_opt
+        from _sql_env import connect as _sql_connect
+        from _sql_env import try_sql_connection_string as _sql_connstr_opt
     except ImportError:
         return {}
     raw = ""
-    for key in ("KORENET_CRM_SQL_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING", "SQL_CONNECTION_STRING"):
+    for key in (
+        "KORENET_CRM_SQL_CONNECTION_STRING",
+        "KORENET_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
+    ):
         if os.environ.get(key, "").strip():
             raw = os.environ[key].strip()
             break
@@ -191,9 +293,15 @@ def crm_details() -> dict:
                 "SELECT employee_id, position, department, bank_name, account_number "
                 "FROM crm_payroll_employees"
             )
-            return {r[0]: {"position": r[1] or "", "department": r[2] or "",
-                           "bank_name": r[3] or "", "account_number": r[4] or ""}
-                    for r in cur.fetchall()}
+            return {
+                r[0]: {
+                    "position": r[1] or "",
+                    "department": r[2] or "",
+                    "bank_name": r[3] or "",
+                    "account_number": r[4] or "",
+                }
+                for r in cur.fetchall()
+            }
         finally:
             conn.close()
     except Exception as exc:
@@ -244,16 +352,20 @@ def main() -> int:
         per_path = per_emp / f"{sept_pdf.stem}_COMBINED.pdf"
         with per_path.open("wb") as fh:
             writer.write(fh)
-        combined.append({
-            "employee_id": e["employee_id"],
-            "full_name": e["full_name"],
-            "payslipPdf": str(sept_pdf),
-            "backpayPdf": str(bp),
-            "combinedPdf": str(per_path),
-            "combinedSha256": sha256(per_path),
-        })
+        combined.append(
+            {
+                "employee_id": e["employee_id"],
+                "full_name": e["full_name"],
+                "payslipPdf": str(sept_pdf),
+                "backpayPdf": str(bp),
+                "combinedPdf": str(per_path),
+                "combinedSha256": sha256(per_path),
+            }
+        )
 
-    master_path = out_dir / "KORE_COLLECTIVE_Payslips_2026-11_plus_11M-Backpay_COMBINED.pdf"
+    master_path = (
+        out_dir / "KORE_COLLECTIVE_Payslips_2026-11_plus_11M-Backpay_COMBINED.pdf"
+    )
     with master_path.open("wb") as fh:
         master.write(fh)
 
@@ -269,14 +381,21 @@ def main() -> int:
         "perEmployeeDir": str(per_emp),
         "files": combined,
     }
-    (out_dir / "manifest.json").write_text(json.dumps(out_manifest, indent=2), encoding="utf-8")
-    print(json.dumps({
-        "employees": len(combined),
-        "skipped": skipped,
-        "masterPdf": str(master_path),
-        "masterSha256": out_manifest["masterSha256"],
-        "masterBytes": out_manifest["masterBytes"],
-    }, indent=2))
+    (out_dir / "manifest.json").write_text(
+        json.dumps(out_manifest, indent=2), encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                "employees": len(combined),
+                "skipped": skipped,
+                "masterPdf": str(master_path),
+                "masterSha256": out_manifest["masterSha256"],
+                "masterBytes": out_manifest["masterBytes"],
+            },
+            indent=2,
+        )
+    )
     return 0 if not skipped else 1
 
 
