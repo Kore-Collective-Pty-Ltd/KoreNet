@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Send bank-issued email from Investec (noreply@investec.co.za) to HSBC Hong Kong
 regarding 4 completed transactions with full documentation packs.
@@ -121,7 +126,7 @@ def create_hsbc_uk_email():
             "type": "standard",
             "account": "004-848-668886-838",
             "mt103": ":20:FT251013142530-1\n:23B:CRED\n:32A:251013EUR10000000000.00\n:50K:/investec-nostro-marjorie\nINVESTEC BANK LIMITED\nNOSTRO ACCOUNT OPERATIONS\nJOHANNESBURG ZA\n:52A:IVESZAJJ\n:59:/004-848-668886-838\nHSBC HONG KONG INSTITUTIONAL ACCOUNT\nHONG KONG HK\n:70:HSBC HK STANDARD TRANSFER\n10B EUR INSTITUTIONAL PAYMENT\nKOREID: KORE-TXN-HSBCHK1-10B\n:71A:BEN\n:72:/ACC/VALIDATED\n/INS/HSBC HK INSTITUTIONAL TRANSFER\n/REF/STANDARD-10B\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
         },
         {
             "bank": "HSBC Hong Kong #2",
@@ -130,7 +135,7 @@ def create_hsbc_uk_email():
             "type": "standard",
             "account": "004-848-668886-838",
             "mt103": ":20:FT251013142530-2\n:23B:CRED\n:32A:251013EUR10000000000.00\n:50K:/investec-nostro-marjorie\nINVESTEC BANK LIMITED\nNOSTRO ACCOUNT OPERATIONS\nJOHANNESBURG ZA\n:52A:IVESZAJJ\n:59:/004-848-668886-838\nHSBC HONG KONG INSTITUTIONAL ACCOUNT\nHONG KONG HK\n:70:HSBC HK STANDARD TRANSFER\n10B EUR INSTITUTIONAL PAYMENT\nKOREID: KORE-TXN-HSBCHK2-10B\n:71A:BEN\n:72:/ACC/VALIDATED\n/INS/HSBC HK INSTITUTIONAL TRANSFER\n/REF/STANDARD-10B\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
         },
         {
             "bank": "HSBC Hong Kong #3",
@@ -139,7 +144,7 @@ def create_hsbc_uk_email():
             "type": "standard",
             "account": "004-848-668886-838",
             "mt103": ":20:FT251013142530-3\n:23B:CRED\n:32A:251013EUR10000000000.00\n:50K:/investec-nostro-marjorie\nINVESTEC BANK LIMITED\nNOSTRO ACCOUNT OPERATIONS\nJOHANNESBURG ZA\n:52A:IVESZAJJ\n:59:/004-848-668886-838\nHSBC HONG KONG INSTITUTIONAL ACCOUNT\nHONG KONG HK\n:70:HSBC HK STANDARD TRANSFER\n10B EUR INSTITUTIONAL PAYMENT\nKOREID: KORE-TXN-HSBCHK3-10B\n:71A:BEN\n:72:/ACC/VALIDATED\n/INS/HSBC HK INSTITUTIONAL TRANSFER\n/REF/STANDARD-10B\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
         },
         {
             "bank": "HSBC Hong Kong #4",
@@ -148,7 +153,7 @@ def create_hsbc_uk_email():
             "type": "standard",
             "account": "004-848-668886-838",
             "mt103": ":20:FT251013142530-4\n:23B:CRED\n:32A:251013EUR5000000000.00\n:50K:/investec-nostro-marjorie\nINVESTEC BANK LIMITED\nNOSTRO ACCOUNT OPERATIONS\nJOHANNESBURG ZA\n:52A:IVESZAJJ\n:59:/004-848-668886-838\nHSBC HONG KONG INSTITUTIONAL ACCOUNT\nHONG KONG HK\n:70:HSBC HK STANDARD TRANSFER\n5B EUR INSTITUTIONAL PAYMENT\nKOREID: KORE-TXN-HSBCHK4-5B\n:71A:BEN\n:72:/ACC/VALIDATED\n/INS/HSBC HK INSTITUTIONAL TRANSFER\n/REF/STANDARD-5B\n/ACK/REQUEST ACKNOWLEDGMENT",
-            "status": "EXECUTED",
+            "status": "UNVERIFIED",
         },
     ]
 

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0.0",
+  "solutionUniqueName": "KoreNetApprovalTools",
+  "environment": {
+    "id": "f16984d2-2c06-e037-a29f-c9e0189c314a",
+    "displayName": "KoreNet Docs"
+  },
+  "deploymentPosture": {
+    "proposeOnly": true,
+    "liveDeploymentBlocked": true,
+    "blocker": "FastAPI currently waits synchronously for human decisions with 30/120 second HTTP timeouts; an asynchronous callback and durable status contract is required before flow creation.",
+    "movesMoney": false,
+    "createsBankInstruction": false,
+    "executesRunbook": false,
+    "connectionBinding": "import-time",
+    "callbackUrlsMayBeExported": false
+  },
+  "connectionReferences": {
+    "korenet_sharedapprovals": {
+      "connector": "shared_approvals",
+      "displayName": "KoreNet Standard Approvals",
+      "requiredStatus": "Connected"
+    },
+    "korenet_sharedteams": {
+      "connector": "shared_teams",
+      "displayName": "KoreNet Microsoft Teams",
+      "requiredStatus": "Connected"
+    },
+    "korenet_sharedsharepointonline": {
+      "connector": "shared_sharepointonline",
+      "displayName": "KoreNet Docs SharePoint",
+      "requiredStatus": "Connected"
+    }
+  },
+  "flows": [
+    {
+      "uniqueName": "KoreNetSingleTeamsApproval",
+      "operationId": "requestTeamsApproval",
+      "trigger": "WhenAnHttpRequestIsReceived",
+      "approvalType": "ApproveRejectFirstToRespond",
+      "connectionReferences": [
+        "korenet_sharedapprovals",
+        "korenet_sharedteams"
+      ],
+      "requestSchema": "single-approval.request.schema.json",
+      "responseSchema": "single-approval.response.schema.json",
+      "keyVaultSecretName": "KORENET-POWER-AUTOMATE-APPROVAL-FLOW-URL"
+    },
+    {
+      "uniqueName": "KoreNetBoardQuorumApproval",
+      "operationId": "requestBoardQuorumApproval",
+      "trigger": "WhenAnHttpRequestIsReceived",
+      "approvalType": "ParallelIndividualApprovals",
+      "quorum": {
+        "required": 3,
+        "eligible": 7,
+        "computedByBackend": true,
+        "flowSuppliedQuorumTrusted": false
+      },
+      "connectionReferences": [
+        "korenet_sharedapprovals",
+        "korenet_sharedteams"
+      ],
+      "requestSchema": "board-quorum.request.schema.json",
+      "responseSchema": "board-quorum.response.schema.json",
+      "keyVaultSecretName": "KORENET-POWER-AUTOMATE-BOARD-QUORUM-FLOW-URL"
+    },
+    {
+      "uniqueName": "KoreNetSovereignSignature",
+      "operationId": "requestSovereignSignature",
+      "trigger": "WhenAnHttpRequestIsReceived",
+      "approvalType": "ApproveRejectFirstToRespond",
+      "signer": {
+        "displayName": "Bryan Maiden",
+        "entraObjectId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038"
+      },
+      "allowedSignatureTypes": [
+        "HMAC",
+        "ES"
+      ],
+      "connectionReferences": [
+        "korenet_sharedapprovals",
+        "korenet_sharedteams",
+        "korenet_sharedsharepointonline"
+      ],
+      "requestSchema": "sovereign-signature.request.schema.json",
+      "responseSchema": "sovereign-signature.response.schema.json",
+      "keyVaultSecretName": "KORENET-POWER-AUTOMATE-SOVEREIGN-SIGNATURE-FLOW-URL"
+    }
+  ]
+}

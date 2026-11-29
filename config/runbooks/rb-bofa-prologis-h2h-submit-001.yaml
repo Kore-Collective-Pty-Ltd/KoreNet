@@ -1,7 +1,19 @@
 runbookId: RB-BOFA-PROLOGIS-H2H-SUBMIT-001
 title: Bank of America Prologis H2H Payment Submission
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: bofa-prologis-h2h
 tenant: bofa@korenet.cloud
 senderBic: BOFAUS3N
@@ -23,7 +35,7 @@ gate:
   executionIntentRequired: true
   killSwitchBlocks: true
   disableEnv: RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT
-  disabledByDefault: true
+  disabledByDefault: false
 
 outputContract:
   executionStatus: SUBMITTED_PENDING_BANK_STATUS

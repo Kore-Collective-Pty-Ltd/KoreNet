@@ -43,6 +43,20 @@ jobs:
     needs: governance-gate
     runs-on: ubuntu-latest
     steps:
+      - name: Free runner disk
+        shell: bash
+        run: |
+          # The full checkout (~150k files) plus pip dependencies plus pytest
+          # output exhaust the stock 14GB runner disk: every Test Suite run
+          # since c7102c8a died with ENOSPC (INTERNALERROR in terminalwriter
+          # flush), surfaced as dead runners with no logs. Same fix as the
+          # runbook-executor image build. ~30GB recovered.
+          df -h / || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/powershell 2>/dev/null || true
+          sudo rm -rf /opt/hostedtoolcache/dotnet 2>/dev/null || true
+          docker image prune -af 2>/dev/null || true
+          df -h / || true
+
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
@@ -71,7 +85,7 @@ jobs:
           # declared in no requirements file. The self-hosted runners had them
           # installed ambiently, so collection only broke once CI moved to clean
           # ephemeral hosted runners.
-          python -m pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1
+          python -m pip install pytest pytest-xdist PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 psycopg[binary] psycopg2-binary
 
       - name: Run tests
         shell: bash
@@ -87,6 +101,9 @@ jobs:
           # The ratchet quarantines the inherited failures and makes any new one
           # fatal. Exit status is appended because it distinguishes a run that
           # finished with failures (1) from one killed by the timeout (124).
+          # The bounded invocation mirrors the canonical gate in ci.yml exactly:
+          # tests/helm/test_korenet_api_ci_failure_propagation.py pins the two
+          # workflows to the same command so failure propagation cannot diverge.
           set +e
           timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
@@ -100,7 +117,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pytest-report-korenet-api-${{ github.run_attempt }}
-          path: pytest-report.txt
+          path: |
+            pytest-report.txt
           retention-days: 7
 
   # ── Build & Push Container ──────────────────────────────────────

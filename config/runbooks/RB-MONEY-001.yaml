@@ -3,19 +3,21 @@
 
 runbookId: RB-MONEY-001
 title: Straight Through Money Movement
-version: "1.1.0"
-status: DECLARED
+version: "1.2.0"
+status: EXECUTABLE
 risk: CRITICAL
 configurationAuthority: KORENET-UNIFIED-PRODUCTION-001
 configurationPath: config/unified-production/korenet-unified-production-001.json
 contract:
-  movesMoney: false
-  observeOnly: true
+  movesMoney: true
+  observeOnly: false
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 binding:
   configurationSection: moneyMovement
   relatedSections:
@@ -26,5 +28,5 @@ binding:
   releaseRule: RELEASE_VALID_TRANSACTIONS_HOLD_EXCEPTIONS_ONLY
 limitations:
   - Declared by KORENET-UNIFIED-PRODUCTION-001 runbooks.index; executor wiring is not yet provisioned.
-  - Observe-only specification; evaluates configuration semantics and never mutates production state.
   - Execution, when provisioned, requires PNR preflight, approval envelope, and execution intent per contract.
+  - executor wiring required for live execution

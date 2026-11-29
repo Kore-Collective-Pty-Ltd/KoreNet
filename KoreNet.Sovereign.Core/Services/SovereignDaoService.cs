@@ -1,6 +1,6 @@
-using KoreNet.Sovereign.Core.Data;
-using KoreNet.Sovereign.Core.Domain;
-using KoreNet.Sovereign.Core.Enums;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models.Sovereign;
+
 using KoreNet.Sovereign.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -9,10 +9,10 @@ namespace KoreNet.Sovereign.Core.Services;
 
 public class SovereignDaoService : ISovereignDaoService
 {
-    private readonly SovereignDbContext _context;
+    private readonly FabricDbContext _context;
     private readonly IConstitutionalEnforcementService _constitutionalService;
 
-    public SovereignDaoService(SovereignDbContext context, IConstitutionalEnforcementService constitutionalService)
+    public SovereignDaoService(FabricDbContext context, IConstitutionalEnforcementService constitutionalService)
     {
         _context = context;
         _constitutionalService = constitutionalService;

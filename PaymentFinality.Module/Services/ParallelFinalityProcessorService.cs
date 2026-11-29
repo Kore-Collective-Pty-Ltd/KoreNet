@@ -6,7 +6,8 @@ using System.Threading.Channels;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
 namespace PaymentFinality.Module.Services
@@ -42,7 +43,7 @@ namespace PaymentFinality.Module.Services
 
     public class ParallelFinalityProcessorService : IParallelFinalityProcessorService
     {
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ISettlementSentinelService _settlementSentinel;
         private readonly IPostingSentinelService _postingSentinel;
         private readonly IReconciliationEngineService _reconciliationEngine;
@@ -55,7 +56,7 @@ namespace PaymentFinality.Module.Services
         private const int MaxParallelism = 30;
 
         public ParallelFinalityProcessorService(
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             ISettlementSentinelService settlementSentinel,
             IPostingSentinelService postingSentinel,
             IReconciliationEngineService reconciliationEngine,
@@ -298,7 +299,7 @@ namespace PaymentFinality.Module.Services
                 async (koreId, ct) =>
                 {
                     var result = await _reconciliationEngine.PerformFullChainReconciliationAsync(koreId, ct);
-                    var isReconciled = result.Status == Entities.ReconciliationStatus.MATCHED && !result.HasMismatch;
+                    var isReconciled = result.Status == ReconciliationStatus.MATCHED && !result.HasMismatch;
                     return new PaymentFinalityResult
                     {
                         Success = isReconciled,
@@ -354,6 +355,31 @@ namespace PaymentFinality.Module.Services
                     var conditions = await _finalityService.CheckEconomicFinalityConditionsAsync(koreId, ct);
                     if (conditions.AllConditionsMet)
                     {
+                        // TRUTH CONTROL: recording ECONOMICALLY_FINAL is the
+                        // completion claim for this payment. Under the
+                        // settlement-truth contract a durable internal-outcome
+                        // decision must authorise RECORD_ECONOMICALLY_FINAL
+                        // before the state may advance; absent, conflicting or
+                        // ambiguous authority fails closed and the payment
+                        // stays RECONCILED.
+                        var truthVerdict = await FinalityTruthGuards.AuthorizeEconomicFinalityAsync(
+                            koreId, $"econ-finality-conditions:{koreId}",
+                            "PARALLEL-FINALITY-PROCESSOR", ct);
+                        if (!truthVerdict.Allowed)
+                        {
+                            _logger.LogWarning(
+                                "Economic finality blocked for {KoreId} by settlement-truth guard: {Code} — {Detail}",
+                                koreId, truthVerdict.Code, truthVerdict.Detail);
+                            return new PaymentFinalityResult
+                            {
+                                Success = false,
+                                KoreId = koreId,
+                                CurrentState = PaymentFinalityStates.RECONCILED,
+                                ErrorMessage = $"blocked: TRUTH_GUARD_{truthVerdict.Code} — {truthVerdict.Detail}",
+                                Timestamp = DateTime.UtcNow
+                            };
+                        }
+
                         return await _finalityService.RecordEconomicFinalityAsync(koreId, new EconomicFinalityEvent
                         {
                             ClientCanWithdraw = conditions.ClientCanWithdraw,

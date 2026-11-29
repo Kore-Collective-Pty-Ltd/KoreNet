@@ -1,4 +1,4 @@
-{{- if .Values.autoscaling.enabled }}
+{{- if (.Values.autoscaling | default dict).enabled }}
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
@@ -12,7 +12,7 @@ spec:
   minReplicas: {{ .Values.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   metrics:
-    {{- if .Values.autoscaling.targetCPUUtilizationPercentage }}
+    {{- if (.Values.autoscaling | default dict).targetCPUUtilizationPercentage }}
     - type: Resource
       resource:
         name: cpu

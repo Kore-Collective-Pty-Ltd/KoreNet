@@ -172,7 +172,7 @@ public class CoreBankingConnectorRegistrationTests
         var catalog = new Mock<IConnectorInstitutionalCatalog>(MockBehavior.Strict);
         var balance = new LedgerStateResult(true, "ACCOUNT-1", 123.45m, 100m, null, null,
             "USD", new DateTime(2026, 9, 12), new DateTime(2026, 9, 12));
-        catalog.Setup(instance => instance.GetLedgerStateAsync("ACCOUNT-1", null, It.IsAny<CancellationToken>()))
+        catalog.Setup(instance => instance.GetLedgerStateAsync("TEST_CONNECTOR", "ACCOUNT-1", null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(balance);
         var service = new ConnectorObApiGatewayService(Mock.Of<IHttpClientFactory>(), ConfigurationWith(),
             NullLogger<ConnectorObApiGatewayService>.Instance, catalog.Object);
@@ -182,7 +182,7 @@ public class CoreBankingConnectorRegistrationTests
         result.StatusCode.Should().Be(HttpStatusCode.OK);
         using var document = JsonDocument.Parse(result.Body);
         document.RootElement.GetProperty("bookBalance").GetDecimal().Should().Be(123.45m);
-        catalog.Verify(instance => instance.GetLedgerStateAsync("ACCOUNT-1", null, It.IsAny<CancellationToken>()), Times.Once);
+        catalog.Verify(instance => instance.GetLedgerStateAsync("TEST_CONNECTOR", "ACCOUNT-1", null, It.IsAny<CancellationToken>()), Times.Once);
         catalog.VerifyNoOtherCalls();
     }
 
@@ -555,7 +555,7 @@ public class CoreBankingConnectorRegistrationTests
     {
         using var cancellation = new CancellationTokenSource();
         var catalog = new Mock<IConnectorInstitutionalCatalog>(MockBehavior.Strict);
-        catalog.Setup(instance => instance.GetLedgerStateAsync("ACCOUNT-1", null, It.IsAny<CancellationToken>()))
+        catalog.Setup(instance => instance.GetLedgerStateAsync("TEST_CONNECTOR", "ACCOUNT-1", null, It.IsAny<CancellationToken>()))
             .Returns(() =>
             {
                 cancellation.Cancel();

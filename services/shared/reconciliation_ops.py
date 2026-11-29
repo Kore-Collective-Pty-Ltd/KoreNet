@@ -205,6 +205,14 @@ class ReconResult:
             "layer_totals": {k: str(v) for k, v in self.layer_totals.items()},
             "balanced": self.balanced,
             "reconciles_to_zero": self.reconciles_to_zero,
+            # Truth labels: "matched"/"balanced" describe agreement between
+            # CALLER-SUPPLIED layer records only. Nothing here authenticates
+            # the sources or verifies rail settlement — those stay False and
+            # no canonical evidence class is asserted.
+            "provenance": "caller-supplied-unverified",
+            "sourceAuthenticityVerified": False,
+            "settlementVerified": False,
+            "canonicalEvidenceClass": None,
         }
 
 
@@ -1524,6 +1532,17 @@ class PaymentEvidenceGenerator:
             "manifest_hash": pack.manifest_hash,  # SHA-256 manifest anchor
         }
         d["verified"] = pack.verify()
+        # Truth labels (canonical payment-truth doctrine): the pack anchors
+        # whatever settlement_proof the CALLER supplied — it authenticates
+        # integrity of the bundle, not the truth of the settlement claim.
+        # Nothing here verifies rail settlement, destination posting, or
+        # beneficiary credit, so those flags stay explicitly False and no
+        # evidence class is asserted.
+        d["provenance"] = "caller-supplied-unverified"
+        d["sourceAuthenticityVerified"] = False
+        d["settlementVerified"] = False
+        d["beneficiaryCreditVerified"] = False
+        d["canonicalEvidenceClass"] = None
         return d
 
 

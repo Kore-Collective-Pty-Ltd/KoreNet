@@ -9,8 +9,18 @@ from datetime import datetime
 
 import psycopg2
 
-USERNAME = os.getenv("KORENET_DB_USER", "bryanadmin")
-PASSWORD = os.getenv("KORENET_DB_PASSWORD")
+USERNAME = os.getenv("KORENET_DB_USER") or os.getenv("KORENET_PG_USER")
+if not USERNAME:
+    raise RuntimeError(
+        "KORENET_DB_USER (or KORENET_PG_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
+PASSWORD = os.getenv("KORENET_DB_PASSWORD") or os.getenv("KORENET_PG_PASSWORD")
+if not PASSWORD:
+    raise RuntimeError(
+        "KORENET_DB_PASSWORD (or KORENET_PG_PASSWORD) env var is required — "
+        "no hardcoded password fallback permitted (W26)."
+    )
 DATABASE = os.getenv("KORENET_DB_NAME", "korenet_fabric")
 PORT = int(os.getenv("KORENET_DB_PORT", "5432"))
 HOST = os.getenv("KORENET_DB_HOST", "korenetprog.postgres.database.azure.com")

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 South Africa Sovereign Topology Atlas — single consolidated PDF.
 
@@ -167,7 +170,7 @@ SA_WELCOME_PACK_SLUGS = {
 # welcome-pack. Sourced from
 #   Infrastructure/banks/terraform/inputs-prod/banks-by-region/southafricanorth/
 SA_REGISTRY_ONLY_BANKS = {
-    "POSCZAJJ": ("Postbank SOC Limited", "100100", "ZAR"),
+    "POSKZAJJ": ("Postbank SOC Limited", "100100", "ZAR"),
     "SCBLZAJJ": ("Standard Chartered Bank — Johannesburg Branch", "730020", "ZAR"),
     "HSBCZAJJ": ("HSBC Bank plc — Johannesburg Branch", "587100", "ZAR"),
     "SARBZAJP": ("South African Reserve Bank", "999999", "ZAR"),
@@ -567,7 +570,7 @@ _SA_REG_NUMBERS = {
     "DISCZAJJ": "2017/067775/06",
     "SCBLZAJJ": "2003/020177/06",
     "HSBCZAJJ": "1995/008137/10",
-    "POSCZAJJ": "2010/008954/06",
+    "POSKZAJJ": "2010/008954/06",
     "SARBZAJP": "1989/002840/06",
 }
 
@@ -585,7 +588,7 @@ _SA_BRANCH_NAMES = {
     "DISCZAJJ": "Discovery Bank Sandton",
     "SCBLZAJJ": "Standard Chartered Sandton Branch",
     "HSBCZAJJ": "HSBC Bank plc Johannesburg Branch",
-    "POSCZAJJ": "Postbank Pretoria Head Office",
+    "POSKZAJJ": "Postbank Pretoria Head Office",
     "SARBZAJP": "South African Reserve Bank Head Office",
 }
 
@@ -603,13 +606,13 @@ _SA_BRANCH_ADDRS = {
     "DISCZAJJ": "1 Discovery Place, Sandton, 2196",
     "SCBLZAJJ": "2nd Floor, 115 West Street, Sandton, 2196",
     "HSBCZAJJ": "1 Mutual Place, 107 Rivonia Road, Sandton, 2196",
-    "POSCZAJJ": "497 Stanza Bopape Street, Arcadia, Pretoria, 0083",
+    "POSKZAJJ": "497 Stanza Bopape Street, Arcadia, Pretoria, 0083",
     "SARBZAJP": "370 Helen Joseph Street, Pretoria, 0002",
 }
 
 _REG_COLORS = {
     "SARBZAJP": "#1B3D2F",
-    "POSCZAJJ": "#1E3A5F",
+    "POSKZAJJ": "#1E3A5F",
     "SCBLZAJJ": "#0473EA",
     "HSBCZAJJ": "#DB0011",
 }
@@ -2822,7 +2825,7 @@ def build_bank_chapter(chapter: BankChapter, index: int) -> List[Any]:
                     _CELL_MULTI,
                 ),
                 v.state,
-                "YES" if v.integration_sealed else "NO",
+                "UNVERIFIED" if v.integration_sealed else "NO",
             ]
         )
     story.append(
@@ -2929,7 +2932,7 @@ def build_vault_certificate(bank: Bank, vault: Vault, idx: int) -> List[Any]:
         ("Currency", vault.currency),
         ("Role", vault.role),
         ("Owner", f"{vault.owner_name} (Reg {vault.owner_registration or '—'})"),
-        ("Integration sealed", "YES" if vault.integration_sealed else "NO"),
+        ("Integration sealed", "UNVERIFIED" if vault.integration_sealed else "NO"),
         ("State", vault.state),
         ("SSI reference", vault.ssi_ref or "—"),
         ("Issued at", TS_DISPLAY),
@@ -3033,7 +3036,7 @@ def build_vault_black_screen(bank: Bank, vault: Vault, idx: int) -> List[Any]:
         f"  korevault: bank.jurisdiction   = {bank.jurisdiction}",
         f"  korevault: kore.atlas_id       = {ATLAS_KORE_ID}",
         f"  korevault: timestamp           = {TS_DISPLAY}",
-        "  korevault: visibility           = SPENDABLE",
+        "  korevault: visibility           = NOT_EVIDENCED",
         "  korevault: gfo                  = APPLIED",
         "  korevault: sentinel             = ARMED",
         "  korevault: pnr                  = ARMED",
@@ -3135,7 +3138,7 @@ def build_bank_issued_vault_certificate(
         ("State", vault.state),
         (
             "Integration sealed",
-            "YES" if vault.integration_sealed else "NO — pending bank countersignature",
+            "UNVERIFIED" if vault.integration_sealed else "NO — pending bank countersignature",
         ),
         ("Issued by", f"{bank.name} Corporate Banking · Treasury Operations"),
         ("Issued on", TS_DISPLAY),

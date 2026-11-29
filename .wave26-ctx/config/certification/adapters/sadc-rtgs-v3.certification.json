@@ -1,0 +1,72 @@
+{
+  "schema": "korenet.adapter-certification-evidence/v1",
+  "adapterId": "sadc-rtgs-v3",
+  "rail": "SADC_RTGS",
+  "railAlias": ["SADC-RTGS", "REGIONAL_RTGS"],
+  "country": "ZA",
+  "region": "SOUTHERN_AFRICA",
+  "environment": "PRODUCTION",
+  "governingManifest": "config/payments/manifests/kore-za-samos-iso20022-dlt-prod-003.json",
+  "certificationState": "CERTIFICATION_OPEN",
+  "certified": false,
+  "certifiedBy": null,
+  "certifiedAtUtc": null,
+  "releaseId": "UNASSIGNED",
+
+  "manifestRequirements": {
+    "AUTHORIZED_PARTICIPATION_OR_SPONSORED_ROUTE": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "SADC-RTGS participation or sponsored route, plus domestic cross-border authority (SARB FinSurv AD/ADLA) for the ZA leg.", "application": { "document": "docs/bank-onboarding/sarb-finsurv-authorised-dealer-application-za.md", "state": "PREPARED_NOT_SUBMITTED", "preparedAt": "2026-11-20", "submittedAt": null, "authorityReference": null } },
+    "PRODUCTION_CONNECTIVITY_VERIFIED": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "Verified connectivity to SADC-RTGS production endpoints." },
+    "CURRENCY_AND_PARTICIPANT_VALIDATION": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "SADC-RTGS currencies and participant identifiers validated." },
+    "AUTHENTICATED_SETTLEMENT_EVIDENCE": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "Authenticated regional settlement evidence verified." },
+    "REGIONAL_RECONCILIATION_TESTED": { "status": "PENDING_EVIDENCE", "evidence": [], "detail": "Regional reconciliation tested to zero unexplained variance." }
+  },
+
+  "iso20022Certification": {
+    "gateId": "GATE-PER-RAIL-ISO20022-CERTIFICATION",
+    "status": "PENDING_EVIDENCE",
+    "schemaValidation": { "status": "NOT_RUN", "evidence": [], "detail": "pacs.008/pacs.009 schema validation against SADC-RTGS profile." },
+    "implementationProfileAcceptance": { "status": "NOT_RUN", "evidence": [], "detail": "SADC-RTGS operator/sponsor implementation-profile acceptance." },
+    "statusReturnReversalTests": { "status": "NOT_RUN", "evidence": [], "detail": "pacs.002 status, returns and exception flows tested." }
+  },
+
+  "regulatoryDependencies": {
+    "sarbFinsurvAdAdla": { "required": true, "status": "PENDING_EVIDENCE", "application": "docs/bank-onboarding/sarb-finsurv-authorised-dealer-application-za.md", "detail": "Cross-border authority for the ZA leg of regional payments." }
+  },
+
+  "checks": {
+    "BUILD": { "status": "NOT_RUN", "evidence": [], "detail": "No release build evidence supplied." },
+    "UNIT": { "status": "NOT_RUN", "evidence": [], "detail": "No complete unit-test evidence supplied." },
+    "INTEGRATION": { "status": "NOT_RUN", "evidence": [], "detail": "No integration-test evidence supplied." },
+    "SECURITY": { "status": "NOT_RUN", "evidence": [], "detail": "No security assessment evidence supplied." },
+    "CRYPTO": { "status": "NOT_RUN", "evidence": [], "detail": "No cryptography verification evidence supplied." },
+    "POLICY": { "status": "NOT_RUN", "evidence": [], "detail": "No policy-gate evidence supplied." },
+    "AUTHORIZATION": { "status": "NOT_RUN", "evidence": [], "detail": "No authorization test evidence supplied." },
+    "RECONCILIATION": { "status": "NOT_RUN", "evidence": [], "detail": "No external reconciliation evidence supplied." },
+    "FAILURE": { "status": "NOT_RUN", "evidence": [], "detail": "No failure-path test evidence supplied." },
+    "CHAOS": { "status": "NOT_RUN", "evidence": [], "detail": "No chaos-test evidence supplied." },
+    "RECOVERY": { "status": "NOT_RUN", "evidence": [], "detail": "No recovery-test evidence supplied." },
+    "SBOM": { "status": "NOT_RUN", "evidence": [], "detail": "No release-scoped SBOM supplied." },
+    "CONTAINER_SCAN": { "status": "NOT_RUN", "evidence": [], "detail": "No release image scan supplied." },
+    "DEPLOYMENT": { "status": "NOT_RUN", "evidence": [], "detail": "No deployment receipt supplied." },
+    "POST_DEPLOYMENT": { "status": "NOT_RUN", "evidence": [], "detail": "No post-deployment verification supplied." },
+    "AUDIT": { "status": "NOT_RUN", "evidence": [], "detail": "No audit-completeness evidence supplied." }
+  },
+
+  "safetyInvariants": {
+    "settlementModel": "REGIONAL_RTGS",
+    "unknownOutcome": "RECONCILING_NO_BLIND_RETRY",
+    "zeroUnexplainedVarianceRequired": true,
+    "unexplainedMonetaryVarianceTolerance": 0,
+    "duplicateEconomicPaymentsTolerance": 0,
+    "sadcRtgsEvidenceAuthoritativeForRegionalSettlement": true,
+    "noReleaseOnPendingOrRejectedSettlement": true,
+    "secretsInEvidencePackProhibited": true
+  },
+
+  "enablement": {
+    "adapterEnabled": false,
+    "enableCondition": "ALL_MANIFEST_REQUIREMENTS_ATTESTED_AND_GATE_PASSED_AND_PRODUCTION_AUTHORIZED",
+    "governingGate": "GATE-SADC-RTGS-PATH",
+    "productionAuthorizationRequired": true
+  }
+}

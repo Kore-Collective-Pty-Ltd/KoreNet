@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Truist Bank Vault Documentation Pack
 ==============================================
@@ -206,11 +209,11 @@ class TruistVaultDocumentationGenerator:
                 "total_available": str(
                     TRUIST_ACCOUNT["account_balance"] + TRUIST_ACCOUNT["credit_line"]
                 ),
-                "clearance_status": "CLEARED",
+                "clearance_status": "UNVERIFIED",
                 "funds_origin": "TREASURY_ALLOCATION",
-                "verification_status": "VERIFIED",
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
+                "verification_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "sanctions_check": "PASSED",
             },
             "confirmation": {
@@ -369,9 +372,9 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
             "compliance": {
                 "insurance": "Lloyd's of London Coverage",
                 "registration": "Binance Exchange Verified",
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
-                "regulatory": "COMPLIANT",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
+                "regulatory": "UNVERIFIED",
             },
             "authorization": {
                 "authority": "Kore Collective Treasury",
@@ -463,7 +466,7 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
             "system_status": {
                 "korenet_api": "OPERATIONAL",
                 "vault_system": "ACTIVE",
-                "mathematics": "VERIFIED",
+                "mathematics": "UNVERIFIED",
                 "pulse_monitor": "REAL-TIME",
                 "treasury_sync": "SYNCHRONIZED",
                 "blockchain": "ANCHORED",
@@ -472,9 +475,9 @@ Verification URL:   https://verify.korenet.cloud/funds/{doc_data['document_id']}
             "compliance": {
                 "insurance": "Lloyd's of London Coverage",
                 "registration": "Binance Exchange Verified",
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
-                "regulatory": "COMPLIANT",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
+                "regulatory": "UNVERIFIED",
             },
             "authorization": {
                 "authority": "KoreNet Sovereign Authority",
@@ -662,11 +665,11 @@ Verification URL:   https://verify.korenet.cloud/vault/{doc_data['certificate_id
             },
             "relationship_manager": TRUIST_ACCOUNT["relationship_manager"],
             "compliance_status": {
-                "aml": "CLEARED",
-                "kyc": "VERIFIED",
+                "aml": "UNVERIFIED",
+                "kyc": "UNVERIFIED",
                 "sanctions": "PASSED",
                 "insurance": "ACTIVE",
-                "regulatory": "COMPLIANT",
+                "regulatory": "UNVERIFIED",
             },
             "signatories": [
                 {"name": s["name"], "role": s["role"]} for s in SIGNATORIES
@@ -759,7 +762,7 @@ AUTHORIZED SIGNATORIES
 
         # Generate verification hashes
         vault_config_str = f"{TRUIST_ACCOUNT['vault_id']}-{self.timestamp.isoformat()}-{TRUIST_ACCOUNT['account_balance']}"
-        tx_hash = hashlib.sha256(vault_config_str.encode()).hexdigest()
+        integrity_digest = hashlib.sha256(vault_config_str.encode()).hexdigest()
         merkle_root = hashlib.sha256(f"KORENET-{self.kore_id}".encode()).hexdigest()
         blockchain_anchor = hashlib.sha256(f"ETH-{self.kore_id}".encode()).hexdigest()[
             :32
@@ -816,14 +819,14 @@ AUTHORIZED SIGNATORIES
                 },
             ],
             "cryptographic_verification": {
-                "transaction_hash": tx_hash,
+                "transaction_hash": integrity_digest,
                 "merkle_root": merkle_root,
                 "blockchain_anchor": blockchain_anchor,
             },
             "system_status": {
                 "korenet_api": "OPERATIONAL",
                 "vault_system": "ACTIVE",
-                "mathematics": "VERIFIED",
+                "mathematics": "UNVERIFIED",
                 "pulse_monitor": "REAL-TIME",
                 "treasury_sync": "SYNCHRONIZED",
                 "blockchain": "ANCHORED",
@@ -1067,7 +1070,7 @@ AUTHORIZED SIGNATORIES
                 "transaction_hash": "",
                 "block_number": 12345678 + int(self.timestamp.timestamp()) % 1000000,
                 "gas_used": 185000,
-                "confirmation_status": "CONFIRMED",
+                "confirmation_status": "UNCONFIRMED",
                 "confirmations": 12,
                 "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
                 "trading_enabled": False,
