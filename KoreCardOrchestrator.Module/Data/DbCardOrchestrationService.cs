@@ -4,8 +4,8 @@ using Common.Fabric.Services;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using KoreCardOrchestrator.Module.Services;
-using CardTransaction = KoreCardOrchestrator.Module.Services.CardTransaction;
 using CardTransactionResult = KoreCardOrchestrator.Module.Services.CardTransactionResult;
+using CardTransaction = KoreCardOrchestrator.Module.Services.CardTransaction;
 using KoreIdType = Common.Fabric.Services.KoreIdType;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -14,8 +14,7 @@ namespace KoreCardOrchestrator.Module.Data;
 
 /// <summary>
 /// Database-backed implementation of ICardOrchestrationService
-/// Provides persistent storage for cards and transactions via the shared
-/// FabricDbContext (SQL Server, korecard schema).
+/// Provides persistent storage for cards and transactions using Azure SQL
 /// Uses real card network integration for card issuance and transaction processing
 /// </summary>
 public class DbCardOrchestrationService : ICardOrchestrationService

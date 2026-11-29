@@ -6,12 +6,12 @@ using KoreVirtualCardManager.Module;
 using CardCorrespondence.Module;
 using Common.Fabric;
 using Fabric.Data;
-using Fabric.Data.Data;
 using Microsoft.EntityFrameworkCore;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddGrpc();
@@ -25,10 +25,11 @@ builder.Services.AddKoreCardGateway(builder.Configuration);
 builder.Services.AddKoreVirtualCardManager();
 builder.Services.AddCardCorrespondence();
 
-// Persistence — all card data access goes through the shared FabricDbContext
-// (SQL Server, korecard schema) registered by AddFabricData above, which fails
-// closed when no FabricDb connection string is configured.
+// Persistence — all data access via the shared Fabric data layer (SQL Server),
+// registered above via AddFabricData (fails fast when no connection is configured).
+// Use database-backed service for persistent storage
 builder.Services.AddScoped<ICardOrchestrationService, DbCardOrchestrationService>();
+Console.WriteLine("Using Fabric SQL Server database backend for card orchestration storage");
 
 builder.Services.AddScoped<IUniversalCardOrchestrator, UniversalCardOrchestrator>();
 builder.Services.AddScoped<IPairedCardProductionOrchestrator, PairedCardProductionOrchestrator>();
@@ -66,12 +67,30 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
-// Ensure the shared Fabric schema (including the korecard.* tables) exists on
-// startup — mirrors the Escrow.Module pattern.
-using (var scope = app.Services.CreateScope())
+// Apply pending migrations on startup (shared Fabric store, mirrors the AccountsOrchestrator module pattern)
+try
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
     await dbContext.Database.MigrateAsync();
+    Console.WriteLine("CardOrchestrator database migrations applied successfully");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
+
+    // Fallback: try to create the database if migrations fail
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+        await dbContext.Database.EnsureCreatedAsync();
+        Console.WriteLine("CardOrchestrator database created successfully");
+    }
+    catch (Exception createEx)
+    {
+        Console.WriteLine($"Failed to create database - cards will not be persisted: {createEx.Message}");
+    }
 }
 
 app.UseRouting();

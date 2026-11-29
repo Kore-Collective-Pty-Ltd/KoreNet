@@ -11,6 +11,7 @@ using Watchdog.Module.Services;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
@@ -50,24 +51,14 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
 
-// Database configuration — shared FabricDb (SQL Server) for persistent metrics storage.
-// Resolves ConnectionStrings:FabricDb, then FABRIC_DB_CONNECTION_STRING /
-// AZURE_SQL_CONNECTION_STRING / ConnectionStrings__FabricDb env vars.
-var connectionString = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(builder.Configuration);
+// Persistence — all data access via the shared Fabric data layer (SQL Server).
+// AddFabricData resolves ConnectionStrings:FabricDb (or KORENET_SQL_CONNECTION_STRING /
+// FABRIC_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
+builder.Services.AddFabricData(builder.Configuration);
 
-if (!string.IsNullOrEmpty(connectionString))
-{
-    builder.Services.AddFabricData(builder.Configuration);
-
-    // Use database-backed service for persistent metrics storage
-    builder.Services.AddScoped<IMonitoringService, DbMonitoringService>();
-    Console.WriteLine("Using FabricDb (SQL Server) backend for Watchdog metrics storage");
-}
-else
-{
-    Console.WriteLine("Watchdog database connection string is not configured; starting degraded in-memory monitoring mode. Set ConnectionStrings:FabricDb or FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING to enable persistence.");
-    builder.Services.AddSingleton<IMonitoringService, MonitoringService>();
-}
+// Use database-backed service for persistent metrics storage
+builder.Services.AddScoped<IMonitoringService, DbMonitoringService>();
+Console.WriteLine("Using Fabric SQL Server database backend for Watchdog metrics storage");
 
 // Watchdog service — delegates to real monitoring infrastructure via HTTP
 builder.Services.AddHttpClient();
@@ -91,32 +82,29 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
-// Apply pending migrations on startup (if database is configured)
-if (!string.IsNullOrEmpty(connectionString))
+// Apply pending migrations on startup
+try
 {
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await dbContext.Database.MigrateAsync();
+    Console.WriteLine("Watchdog database migrations applied successfully");
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
+
+    // Fallback: try to create the database if migrations fail
     try
     {
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-        await dbContext.Database.MigrateAsync();
-        Console.WriteLine("Watchdog database migrations applied successfully");
+        await dbContext.Database.EnsureCreatedAsync();
+        Console.WriteLine("Watchdog database created successfully");
     }
-    catch (Exception ex)
+    catch (Exception createEx)
     {
-        Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
-
-        // Fallback: try to create the database if migrations fail
-        try
-        {
-            using var scope = app.Services.CreateScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-            await dbContext.Database.EnsureCreatedAsync();
-            Console.WriteLine("Watchdog database created successfully");
-        }
-        catch (Exception createEx)
-        {
-            Console.WriteLine($"Failed to create database - metrics will not be persisted: {createEx.Message}");
-        }
+        Console.WriteLine($"Failed to create database - metrics will not be persisted: {createEx.Message}");
     }
 }
 

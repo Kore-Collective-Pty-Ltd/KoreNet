@@ -1,17 +1,17 @@
 # bank-core-gateway
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06654 |
+| Module ID | KORE-MOD-06662 |
 | Kind | service-app |
 | Category | banking |
 | Family | unclassified |
 | Path | `services/bank-core-gateway` |
-| Files / size | 4 / 40715 B |
+| Files / size | 4 / 66577 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform, settlement-card-rails |
@@ -26,5 +26,5 @@ Implementation lives at `services/bank-core-gateway`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06654` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06662` for the full
 evidence map backing every truth state above.
