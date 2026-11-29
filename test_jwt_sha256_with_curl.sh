@@ -2,9 +2,9 @@
 
 API_BASE_URL="http://korenet-api.korenet-prod.svc.cluster.local:8080"
 
-JWT_TOKEN_AKV='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJzdWIiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyxibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJpYXQiOjE3NjM2MTYyMTUsImV4cCI6MTc2NjIwODIxNX0.4XixDL3jDAGzm73O7_9v1n7BQcnh6ukhVtGGRtEwRLw'
+JWT_TOKEN_AKV='${KORENET_SUPERADMIN_JWT:?KORENET_SUPERADMIN_JWT env var required (W26 credential scrub)}'
 
-JWT_TOKEN_K8S='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJrb3JlbmV0LmNsb3VkIiwiYXVkIjoiYXBpLmtvcmVuZXQuY2xvdWQiLCJzdWIiOiJzdXBlcmFkbWluIiwicm9sZXMiOiJrb3JldmF1bHQud3JpdGUsdHJhbnNmZXJzLnJlYWQsdHJhbnNmZXJzLndyaXRlLHZhdWx0X2FkbWluOmFjY2VzcyxibG9ja2NoYWluOnByb2R1Y3Rpb24iLCJpYXQiOjE3NjM2MTYyMTUsImV4cCI6MTc2NjIwODIxNX0.w_XuKFUnFiBgqR694bGyg2Ftqmmcp1a7rlYcNRi3kO8'
+JWT_TOKEN_K8S='${KORENET_SUPERADMIN_JWT:?KORENET_SUPERADMIN_JWT env var required (W26 credential scrub)}'
 
 PAYLOAD='{"FromVaultId":"sohar-bank-oman-reserve-vault","ToIban":"BE44967234903145","Amount":5000000.00,"Currency":"EUR","RemittanceInfo":"Payroll","BeneficiaryName":"Kings Queens TV Ltd","BeneficiaryBic":"TRWIBEB1XXX","Signers":["BW Maiden Governor","General Benjii","Kore Society Sovereign DAO Cooperative","Notary Public"]}'
 

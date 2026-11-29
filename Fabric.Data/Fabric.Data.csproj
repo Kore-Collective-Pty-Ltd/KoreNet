@@ -81,6 +81,8 @@
     <!-- Entities only. Referencing RailSync.Module (a Web SDK app) leaked its
          Program type into every downstream consumer as CS0436. -->
     <ProjectReference Include="../RailSync.Contracts/RailSync.Contracts.csproj" />
+    <!-- Sentinel Escalation entities reference contract enums (AckStatus, SentinelState, etc.) -->
+    <ProjectReference Include="../KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">

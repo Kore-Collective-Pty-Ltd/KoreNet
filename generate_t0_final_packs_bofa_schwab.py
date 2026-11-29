@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate T+0 Final Pack PDFs and Deposit Slips
 -----------------------------------------------
@@ -371,7 +374,7 @@ def generate_deposit_slip_bofa(payment_data):
         ["TRN", payment_data['trn']],
         ["Message ID", payment_data['message_id']],
         ["Settlement Type", payment_data['settlement_type']],
-        ["Settlement Status", "COMPLETED - FUNDS CREDITED"],
+        ["Settlement Status", "NOT_EVIDENCED - FUNDS NOT CREDITED"],
     ]
     table = Table(ref_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style('#012169'))
@@ -379,7 +382,7 @@ def generate_deposit_slip_bofa(payment_data):
     story.append(Spacer(1, 0.3*inch))
     
     # Funds Status
-    story.append(Paragraph("FUNDS STATUS: AVAILABLE - IMMEDIATELY SPENDABLE", styles['BofAHeader']))
+    story.append(Paragraph("FUNDS STATUS: AVAILABLE - IMMEDIATELY NOT_EVIDENCED", styles['BofAHeader']))
     story.append(Spacer(1, 0.2*inch))
     
     # Footer
@@ -470,7 +473,7 @@ def generate_deposit_slip_korenet(payment_data):
         ["TRN", payment_data['trn']],
         ["Message ID", payment_data['message_id']],
         ["Settlement Type", payment_data['settlement_type']],
-        ["Settlement Status", "COMPLETED - FUNDS CREDITED"],
+        ["Settlement Status", "NOT_EVIDENCED - FUNDS NOT CREDITED"],
     ]
     table = Table(ref_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style('#1a365d'))
@@ -478,7 +481,7 @@ def generate_deposit_slip_korenet(payment_data):
     story.append(Spacer(1, 0.3*inch))
     
     # Funds Status
-    story.append(Paragraph("FUNDS STATUS: AVAILABLE - IMMEDIATELY SPENDABLE", styles['KoreTitle']))
+    story.append(Paragraph("FUNDS STATUS: AVAILABLE - IMMEDIATELY NOT_EVIDENCED", styles['KoreTitle']))
     story.append(Spacer(1, 0.2*inch))
     
     # Footer
@@ -637,8 +640,8 @@ def generate_final_pack_investec(payment_data):
         ["Beneficiary Account", payment_data['beneficiary']['account']],
         ["Beneficiary Bank", f"{payment_data['beneficiary']['bank']} ({payment_data['beneficiary']['swift']})"],
         ["Payment Method", payment_data['settlement_type']],
-        ["Settlement Status", "COMPLETED"],
-        ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+        ["Settlement Status", "NOT_EVIDENCED"],
+        ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
     ]
     table = Table(pop_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style('#003366'))
@@ -658,19 +661,19 @@ def generate_final_pack_investec(payment_data):
     add_section_header(story, styles, 5, "COMPREHENSIVE AUDIT LOG")
     audit_data = [
         ["Timestamp", "Event", "Actor", "Status"],
-        ["2026-01-14T03:23:00Z", "Transaction Initiated", "BW Maiden Governor", "SUCCESS"],
-        ["2026-01-14T03:23:05Z", "KYC/AML Screening", "Compliance Engine", "CLEARED"],
-        ["2026-01-14T03:23:10Z", "Sanctions Check", "OFAC/UN/EU/FATF", "CLEARED"],
-        ["2026-01-14T03:23:15Z", "Basel III Check", "Risk Engine", "COMPLIANT"],
-        ["2026-01-14T03:23:20Z", "LICK Authentication", "Auth Service", "VERIFIED"],
+        ["2026-01-14T03:23:00Z", "Transaction Initiated", "BW Maiden Governor", "NOT_EVIDENCED"],
+        ["2026-01-14T03:23:05Z", "KYC/AML Screening", "Compliance Engine", "UNVERIFIED"],
+        ["2026-01-14T03:23:10Z", "Sanctions Check", "OFAC/UN/EU/FATF", "UNVERIFIED"],
+        ["2026-01-14T03:23:15Z", "Basel III Check", "Risk Engine", "UNVERIFIED"],
+        ["2026-01-14T03:23:20Z", "LICK Authentication", "Auth Service", "UNVERIFIED"],
         ["2026-01-14T03:23:25Z", "Digital Signature 1", "BW Maiden Governor", "SIGNED"],
         ["2026-01-14T03:23:28Z", "Digital Signature 2", "General Benjii", "SIGNED"],
         ["2026-01-14T03:23:30Z", "Digital Signature 3", "Kore Society DAO", "SIGNED"],
         ["2026-01-14T03:23:32Z", "Digital Signature 4", "Notary Public", "SIGNED"],
-        ["2026-01-14T03:23:35Z", "MT103 Generated", "SWIFT Module", "SUCCESS"],
-        ["2026-01-14T03:23:38Z", "FEDWIRE Submitted", "Settlement Engine", "ACCEPTED"],
-        ["2026-01-14T03:23:42Z", "FEDWIRE Settled", "Federal Reserve", "COMPLETED"],
-        ["2026-01-14T03:23:45Z", "Beneficiary Credit", "Bank of America", "POSTED"],
+        ["2026-01-14T03:23:35Z", "MT103 Generated", "SWIFT Module", "NOT_EVIDENCED"],
+        ["2026-01-14T03:23:38Z", "FEDWIRE Submitted", "Settlement Engine", "UNVERIFIED"],
+        ["2026-01-14T03:23:42Z", "FEDWIRE Settled", "Federal Reserve", "NOT_EVIDENCED"],
+        ["2026-01-14T03:23:45Z", "Beneficiary Credit", "Bank of America", "NOT_POSTED"],
         ["2026-01-14T03:23:50Z", "ULL Broadcast", "ULL Network", "SYNCED"],
     ]
     table = Table(audit_data, colWidths=[1.6*inch, 1.8*inch, 1.5*inch, 1.1*inch])
@@ -778,7 +781,7 @@ def generate_final_pack_investec(payment_data):
         ["KoreID", payment_data['kore_id']],
         ["UETR", payment_data['uetr']],
         ["Narrative", f"T+0 Settlement to {payment_data['beneficiary']['name']}"],
-        ["Status", "POSTED - VERIFIED"],
+        ["Status", "NOT_POSTED - UNVERIFIED"],
         ["Verification Hash", hashlib.sha256(f"{payment_data['uetr']}{payment_data['trn']}DEBIT".encode()).hexdigest()],
     ]
     table = Table(debit_data, colWidths=[2.5*inch, 4*inch])
@@ -806,8 +809,8 @@ def generate_final_pack_investec(payment_data):
         ["KoreID", payment_data['kore_id']],
         ["UETR", payment_data['uetr']],
         ["Narrative", f"T+0 Settlement from {payment_data['source']['account_name']}"],
-        ["Status", "POSTED - VERIFIED"],
-        ["Funds Status", "AVAILABLE - SPENDABLE"],
+        ["Status", "NOT_POSTED - UNVERIFIED"],
+        ["Funds Status", "AVAILABLE - NOT_EVIDENCED"],
         ["Verification Hash", hashlib.sha256(f"{payment_data['uetr']}{payment_data['trn']}CREDIT".encode()).hexdigest()],
     ]
     table = Table(credit_data, colWidths=[2.5*inch, 4*inch])
@@ -833,7 +836,7 @@ def generate_final_pack_investec(payment_data):
         ["Correspondent SWIFT", payment_data['beneficiary']['swift']],
         ["Settlement Rail", "FEDWIRE"],
         ["Reconciliation Status", "MATCHED"],
-        ["Statement Entry", "CONFIRMED"],
+        ["Statement Entry", "UNCONFIRMED"],
         ["Audit Trail", "COMPLETE"],
     ]
     table = Table(nostro_data, colWidths=[2.5*inch, 4*inch])
@@ -892,7 +895,7 @@ def generate_final_pack_investec(payment_data):
         ["Remitter", payment_data['source']['account_name']],
         ["Remitter Reference", payment_data['kore_id']],
         ["UETR", payment_data['uetr']],
-        ["Funds Status", "AVAILABLE - IMMEDIATELY SPENDABLE"],
+        ["Funds Status", "AVAILABLE - IMMEDIATELY NOT_EVIDENCED"],
     ]
     table = Table(confirm_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style('#003366'))
@@ -937,12 +940,12 @@ def generate_final_pack_investec(payment_data):
     story.append(Paragraph("SniffSniff Trace (L1-L6)", styles['KoreSubHeader']))
     ss_data = [
         ["Level", "Network Hop", "Status"],
-        ["L1", "KoreNet Settlement Node", "VERIFIED"],
-        ["L2", "Investec Bank Limited", "VERIFIED"],
-        ["L3", "Federal Reserve / Fedwire", "VERIFIED"],
-        ["L4", "Bank of America, N.A.", "VERIFIED"],
-        ["L5", "Beneficiary Account", "VERIFIED"],
-        ["L6", "ULL Broadcast Complete", "VERIFIED"],
+        ["L1", "KoreNet Settlement Node", "UNVERIFIED"],
+        ["L2", "Investec Bank Limited", "UNVERIFIED"],
+        ["L3", "Federal Reserve / Fedwire", "UNVERIFIED"],
+        ["L4", "Bank of America, N.A.", "UNVERIFIED"],
+        ["L5", "Beneficiary Account", "UNVERIFIED"],
+        ["L6", "ULL Broadcast Complete", "UNVERIFIED"],
     ]
     table = Table(ss_data, colWidths=[1*inch, 3*inch, 2.5*inch])
     table.setStyle(create_table_style('#003366'))
@@ -955,15 +958,15 @@ def generate_final_pack_investec(payment_data):
     
     compliance_data = [
         ["Check", "Status", "Details"],
-        ["KYC Verification", "CLEARED", "Customer identity verified"],
-        ["AML Screening", "CLEARED", "No adverse findings"],
-        ["Sanctions Check (OFAC)", "CLEARED", "Not on sanctions list"],
-        ["Sanctions Check (UN)", "CLEARED", "Not on sanctions list"],
-        ["Sanctions Check (EU)", "CLEARED", "Not on sanctions list"],
-        ["FATF Travel Rule", "COMPLIANT", "All required data provided"],
-        ["Basel III", "COMPLIANT", "Capital requirements met"],
-        ["Source of Funds", "VERIFIED", "Treasury funds verified"],
-        ["UCC-1 Filing", "VERIFIED", "Security interest confirmed"],
+        ["KYC Verification", "UNVERIFIED", "Customer identity verified"],
+        ["AML Screening", "UNVERIFIED", "No adverse findings"],
+        ["Sanctions Check (OFAC)", "UNVERIFIED", "Not on sanctions list"],
+        ["Sanctions Check (UN)", "UNVERIFIED", "Not on sanctions list"],
+        ["Sanctions Check (EU)", "UNVERIFIED", "Not on sanctions list"],
+        ["FATF Travel Rule", "UNVERIFIED", "All required data provided"],
+        ["Basel III", "UNVERIFIED", "Capital requirements met"],
+        ["Source of Funds", "UNVERIFIED", "Treasury funds verified"],
+        ["UCC-1 Filing", "UNVERIFIED", "Security interest confirmed"],
     ]
     table = Table(compliance_data, colWidths=[2*inch, 1.2*inch, 3.3*inch])
     table.setStyle(create_table_style('#003366'))
@@ -1010,7 +1013,7 @@ def generate_final_pack_investec(payment_data):
         ["Blockchain Anchor", payment_data['blockchain_anchor']],
         ["Escrow ID", payment_data['escrow_id']],
         ["Timestamp", TIMESTAMP.isoformat()],
-        ["Notarization Status", "VERIFIED - TAMPER-PROOF"],
+        ["Notarization Status", "UNVERIFIED - TAMPER-PROOF"],
     ]
     table = Table(notary_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style('#003366'))
@@ -1169,8 +1172,8 @@ def generate_final_pack_schwab(payment_data):
         ["Beneficiary Account", payment_data['beneficiary']['account']],
         ["Beneficiary Bank", f"{payment_data['beneficiary']['bank']} ({payment_data['beneficiary']['swift']})"],
         ["Payment Method", payment_data['settlement_type']],
-        ["Settlement Status", "COMPLETED"],
-        ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+        ["Settlement Status", "NOT_EVIDENCED"],
+        ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
     ]
     table = Table(pop_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style('#00A0DF'))
@@ -1190,19 +1193,19 @@ def generate_final_pack_schwab(payment_data):
     add_section_header(story, styles, 5, "COMPREHENSIVE AUDIT LOG")
     audit_data = [
         ["Timestamp", "Event", "Actor", "Status"],
-        ["2026-01-04T04:04:00Z", "Transaction Initiated", "BW Maiden Governor", "SUCCESS"],
-        ["2026-01-04T04:04:05Z", "KYC/AML Screening", "Compliance Engine", "CLEARED"],
-        ["2026-01-04T04:04:10Z", "Sanctions Check", "OFAC/UN/EU/FATF", "CLEARED"],
-        ["2026-01-04T04:04:15Z", "Basel III Check", "Risk Engine", "COMPLIANT"],
-        ["2026-01-04T04:04:20Z", "LICK Authentication", "Auth Service", "VERIFIED"],
+        ["2026-01-04T04:04:00Z", "Transaction Initiated", "BW Maiden Governor", "NOT_EVIDENCED"],
+        ["2026-01-04T04:04:05Z", "KYC/AML Screening", "Compliance Engine", "UNVERIFIED"],
+        ["2026-01-04T04:04:10Z", "Sanctions Check", "OFAC/UN/EU/FATF", "UNVERIFIED"],
+        ["2026-01-04T04:04:15Z", "Basel III Check", "Risk Engine", "UNVERIFIED"],
+        ["2026-01-04T04:04:20Z", "LICK Authentication", "Auth Service", "UNVERIFIED"],
         ["2026-01-04T04:04:25Z", "Digital Signature 1", "BW Maiden Governor", "SIGNED"],
         ["2026-01-04T04:04:28Z", "Digital Signature 2", "General Benjii", "SIGNED"],
         ["2026-01-04T04:04:30Z", "Digital Signature 3", "Kore Society DAO", "SIGNED"],
         ["2026-01-04T04:04:32Z", "Digital Signature 4", "Notary Public", "SIGNED"],
-        ["2026-01-04T04:04:35Z", "MT103 Generated", "SWIFT Module", "SUCCESS"],
-        ["2026-01-04T04:04:38Z", "FEDWIRE Submitted", "Settlement Engine", "ACCEPTED"],
-        ["2026-01-04T04:04:40Z", "FEDWIRE Settled", "Federal Reserve", "COMPLETED"],
-        ["2026-01-04T04:04:42Z", "Beneficiary Credit", "KoreNet Settlement", "POSTED"],
+        ["2026-01-04T04:04:35Z", "MT103 Generated", "SWIFT Module", "NOT_EVIDENCED"],
+        ["2026-01-04T04:04:38Z", "FEDWIRE Submitted", "Settlement Engine", "UNVERIFIED"],
+        ["2026-01-04T04:04:40Z", "FEDWIRE Settled", "Federal Reserve", "NOT_EVIDENCED"],
+        ["2026-01-04T04:04:42Z", "Beneficiary Credit", "KoreNet Settlement", "NOT_POSTED"],
         ["2026-01-04T04:04:45Z", "ULL Broadcast", "ULL Network", "SYNCED"],
     ]
     table = Table(audit_data, colWidths=[1.6*inch, 1.8*inch, 1.5*inch, 1.1*inch])
@@ -1303,7 +1306,7 @@ def generate_final_pack_schwab(payment_data):
         ["KoreID", payment_data['kore_id']],
         ["UETR", payment_data['uetr']],
         ["Narrative", f"T+0 Settlement to {payment_data['beneficiary']['name']}"],
-        ["Status", "POSTED - VERIFIED"],
+        ["Status", "NOT_POSTED - UNVERIFIED"],
         ["Verification Hash", hashlib.sha256(f"{payment_data['uetr']}{payment_data['trn']}DEBIT".encode()).hexdigest()],
     ]
     table = Table(debit_data, colWidths=[2.5*inch, 4*inch])
@@ -1331,8 +1334,8 @@ def generate_final_pack_schwab(payment_data):
         ["KoreID", payment_data['kore_id']],
         ["UETR", payment_data['uetr']],
         ["Narrative", f"T+0 Settlement from {payment_data['source']['account_name']}"],
-        ["Status", "POSTED - VERIFIED"],
-        ["Funds Status", "AVAILABLE - SPENDABLE"],
+        ["Status", "NOT_POSTED - UNVERIFIED"],
+        ["Funds Status", "AVAILABLE - NOT_EVIDENCED"],
         ["Verification Hash", hashlib.sha256(f"{payment_data['uetr']}{payment_data['trn']}CREDIT".encode()).hexdigest()],
     ]
     table = Table(credit_data, colWidths=[2.5*inch, 4*inch])
@@ -1358,7 +1361,7 @@ def generate_final_pack_schwab(payment_data):
         ["Settlement SWIFT", payment_data['beneficiary']['swift']],
         ["Settlement Rail", "FEDWIRE"],
         ["Reconciliation Status", "MATCHED"],
-        ["Statement Entry", "CONFIRMED"],
+        ["Statement Entry", "UNCONFIRMED"],
         ["Audit Trail", "COMPLETE"],
     ]
     table = Table(nostro_data, colWidths=[2.5*inch, 4*inch])
@@ -1417,7 +1420,7 @@ def generate_final_pack_schwab(payment_data):
         ["Remitter", payment_data['source']['account_name']],
         ["Remitter Reference", payment_data['kore_id']],
         ["UETR", payment_data['uetr']],
-        ["Funds Status", "AVAILABLE - IMMEDIATELY SPENDABLE"],
+        ["Funds Status", "AVAILABLE - IMMEDIATELY NOT_EVIDENCED"],
     ]
     table = Table(confirm_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style('#00A0DF'))
@@ -1462,12 +1465,12 @@ def generate_final_pack_schwab(payment_data):
     story.append(Paragraph("SniffSniff Trace (L1-L6)", styles['KoreSubHeader']))
     ss_data = [
         ["Level", "Network Hop", "Status"],
-        ["L1", "Charles Schwab Treasury", "VERIFIED"],
-        ["L2", "CSCHUS6S - Charles Schwab", "VERIFIED"],
-        ["L3", "Federal Reserve / Fedwire", "VERIFIED"],
-        ["L4", "KoreNet Settlement Services", "VERIFIED"],
-        ["L5", "Settlement Account", "VERIFIED"],
-        ["L6", "ULL Broadcast Complete", "VERIFIED"],
+        ["L1", "Charles Schwab Treasury", "UNVERIFIED"],
+        ["L2", "CSCHUS6S - Charles Schwab", "UNVERIFIED"],
+        ["L3", "Federal Reserve / Fedwire", "UNVERIFIED"],
+        ["L4", "KoreNet Settlement Services", "UNVERIFIED"],
+        ["L5", "Settlement Account", "UNVERIFIED"],
+        ["L6", "ULL Broadcast Complete", "UNVERIFIED"],
     ]
     table = Table(ss_data, colWidths=[1*inch, 3*inch, 2.5*inch])
     table.setStyle(create_table_style('#00A0DF'))
@@ -1480,14 +1483,14 @@ def generate_final_pack_schwab(payment_data):
     
     compliance_data = [
         ["Check", "Status", "Details"],
-        ["KYC Verification", "CLEARED", "Customer identity verified"],
-        ["AML Screening", "CLEARED", "No adverse findings"],
-        ["Sanctions Check (OFAC)", "CLEARED", "Not on sanctions list"],
-        ["Sanctions Check (UN)", "CLEARED", "Not on sanctions list"],
-        ["Sanctions Check (EU)", "CLEARED", "Not on sanctions list"],
-        ["FATF Travel Rule", "COMPLIANT", "All required data provided"],
-        ["Basel III", "COMPLIANT", "Capital requirements met"],
-        ["Source of Funds", "VERIFIED", "Treasury funds verified"],
+        ["KYC Verification", "UNVERIFIED", "Customer identity verified"],
+        ["AML Screening", "UNVERIFIED", "No adverse findings"],
+        ["Sanctions Check (OFAC)", "UNVERIFIED", "Not on sanctions list"],
+        ["Sanctions Check (UN)", "UNVERIFIED", "Not on sanctions list"],
+        ["Sanctions Check (EU)", "UNVERIFIED", "Not on sanctions list"],
+        ["FATF Travel Rule", "UNVERIFIED", "All required data provided"],
+        ["Basel III", "UNVERIFIED", "Capital requirements met"],
+        ["Source of Funds", "UNVERIFIED", "Treasury funds verified"],
     ]
     table = Table(compliance_data, colWidths=[2*inch, 1.2*inch, 3.3*inch])
     table.setStyle(create_table_style('#00A0DF'))
@@ -1534,7 +1537,7 @@ def generate_final_pack_schwab(payment_data):
         ["Blockchain Anchor", payment_data['blockchain_anchor']],
         ["Escrow ID", payment_data['escrow_id']],
         ["Timestamp", TIMESTAMP.isoformat()],
-        ["Notarization Status", "VERIFIED - TAMPER-PROOF"],
+        ["Notarization Status", "UNVERIFIED - TAMPER-PROOF"],
     ]
     table = Table(notary_data, colWidths=[2.5*inch, 4*inch])
     table.setStyle(create_table_style('#00A0DF'))

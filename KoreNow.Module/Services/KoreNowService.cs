@@ -146,16 +146,20 @@ public class KoreNowService : IKoreNowService
 
     public Task<PaymentStatus> GetPaymentStatusAsync(string paymentId)
     {
-        _logger.LogInformation("Getting payment status for {PaymentId}", paymentId);
-        
+        _logger.LogWarning("Payment status requested for {PaymentId} but no settlement evidence is recorded; reporting UNVERIFIED", paymentId);
+
+        // Truth guard: this service holds no payment evidence store, so it
+        // must never surface a payment as settled/credited/completed. Report
+        // UNVERIFIED with no fabricated amount, timestamps or completion.
         return Task.FromResult(new PaymentStatus(
             PaymentId: paymentId,
-            Status: "COMPLETED",
-            Amount: 0m,
-            Currency: "USD",
-            InitiatedAt: DateTime.UtcNow.AddMinutes(-5),
-            CompletedAt: DateTime.UtcNow,
-            FailureReason: null
+            Status: "UNVERIFIED",
+            Amount: null,
+            Currency: null,
+            InitiatedAt: null,
+            CompletedAt: null,
+            FailureReason: "No recorded settlement evidence for this payment; status cannot be confirmed.",
+            BeneficiaryCredit: "UNVERIFIED"
         ));
     }
 
@@ -211,14 +215,16 @@ public class KoreNowService : IKoreNowService
 
     public Task<SettlementStatus> GetSettlementStatusAsync(string settlementId)
     {
-        _logger.LogInformation("Getting settlement status for {SettlementId}", settlementId);
-        
+        _logger.LogWarning("Settlement status requested for {SettlementId} but no settlement evidence is recorded; reporting UNVERIFIED", settlementId);
+
+        // Truth guard: no settlement evidence store is held here — never
+        // claim COMPLETED or name a rail that was not evidenced.
         return Task.FromResult(new SettlementStatus(
             SettlementId: settlementId,
-            Status: "COMPLETED",
-            Rail: "KORE_INSTANT",
-            InitiatedAt: DateTime.UtcNow.AddMinutes(-2),
-            CompletedAt: DateTime.UtcNow
+            Status: "UNVERIFIED",
+            Rail: null,
+            InitiatedAt: null,
+            CompletedAt: null
         ));
     }
 

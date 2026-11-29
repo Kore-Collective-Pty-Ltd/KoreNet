@@ -40,7 +40,12 @@ spec:
             initialDelaySeconds: 30
             periodSeconds: 30
           env:
-            {{- toYaml .Values.env | nindent 12 }}
+{{- $reservedEnv := dict "AzureWebJobsStorage" true "KSSCP_COSMOS_CONNECTION" true "KSSCP_COSMOS_CONTAINER" true "KSSCP_COSMOS_DATABASE" true "KSSCP_EVENTS_BUS_CONNECTION" true "KSSCP_EVENTS_TOPIC" true "KSSCP_FEEDS_CONFIG" true "KSSCP_FEED_WATCH_DIR" true "KSSCP_REGISTRY_PATH" true "KSSCP_REGISTRY_STORE" true "KSSCP_SQL_TENANT_ID" true "KSSCP_SQL_WRITER_CONNECTION_STRING" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 12 }}
+            {{- end }}
+            {{- end }}
             - name: KSSCP_REGISTRY_STORE
               value: {{ .Values.ksscp.registryStore | quote }}
             - name: KSSCP_REGISTRY_PATH
@@ -83,7 +88,7 @@ spec:
             - name: feeds-catalog
               mountPath: /etc/ksscp
               readOnly: true
-            {{- if .Values.storage.enabled }}
+            {{- if (.Values.storage | default dict).enabled }}
             - name: ksscp-data
               mountPath: /var/ksscp
             {{- end }}
@@ -91,13 +96,13 @@ spec:
         - name: feeds-catalog
           configMap:
             name: ksscp-feeds-catalog
-        {{- if .Values.storage.enabled }}
+        {{- if (.Values.storage | default dict).enabled }}
         - name: ksscp-data
           persistentVolumeClaim:
             claimName: ksscp-functions-data
         {{- end }}
 ---
-{{- if .Values.storage.enabled }}
+{{- if (.Values.storage | default dict).enabled }}
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

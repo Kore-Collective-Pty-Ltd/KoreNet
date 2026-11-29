@@ -1,5 +1,5 @@
 runbookId: RB-ONBOARD-REVOGB21-001
-version: "1.0.0"
+version: "1.1.0"
 status: PENDING_IMPLEMENTATION
 title: Onboard Revolut Ltd (REVOGB21) - namespace, bank-agent node, edge mTLS gateway, registry rows
 risk: HIGH
@@ -21,7 +21,9 @@ contract:
   shadowModeOnly: true
   idempotent: true
   additiveOnly: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   failClosed: true
   pnrPreflightRequired: true

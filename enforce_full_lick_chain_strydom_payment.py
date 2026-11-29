@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Full LICK Chain Enforcement for DR LI STRYDOM R2.5M ZAR Payment
 Applies: Sovereign LICK, Universal LICK, Infinity LICK, Omega LICK, Omega Omega Prime Infinity LICK
@@ -252,7 +257,7 @@ class FullLickChainEnforcement:
                 "predecessor_signatures": all_sigs,
                 "visibility_override": True,
                 "force_spendable": True,
-                "apo_status": "SPENDABLE",
+                "apo_status": "NOT_EVIDENCED",
                 "beneficiary": {
                     "name": PAYMENT_DETAILS["beneficiary"],
                     "account": PAYMENT_DETAILS["account"],
@@ -274,7 +279,7 @@ class FullLickChainEnforcement:
         return sig
 
     def enforce_apo_visibility(self) -> Dict[str, Any]:
-        """Enforce APO visibility pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"""
+        """Enforce APO visibility pipeline: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"""
         print("\n6. ENFORCING APO VISIBILITY PIPELINE")
         print("   " + "=" * 50)
 
@@ -284,7 +289,7 @@ class FullLickChainEnforcement:
             "transfer_id": PAYMENT_DETAILS["transfer_id"],
             "kore_id": PAYMENT_DETAILS["kore_id"],
             "stages_completed": [],
-            "final_status": "SPENDABLE",
+            "final_status": "NOT_EVIDENCED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -295,11 +300,11 @@ class FullLickChainEnforcement:
                 "enforced_by": "OMEGA_OMEGA_PRIME_INFINITY_LICK",
             }
             apo_result["stages_completed"].append(stage_data)
-            print(f"   APO Stage: {stage} - COMPLETED")
+            print(f"   APO Stage: {stage} - NOT_EVIDENCED")
             time.sleep(0.1)
 
         self.results["apo_status"] = apo_result
-        print(f"   Final APO Status: SPENDABLE")
+        print(f"   Final APO Status: NOT_EVIDENCED")
 
         return apo_result
 
@@ -333,7 +338,7 @@ class FullLickChainEnforcement:
                 {
                     "system": system,
                     "status": "NOTIFIED",
-                    "visibility_status": "SPENDABLE",
+                    "visibility_status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
@@ -364,15 +369,15 @@ class FullLickChainEnforcement:
             "apo_visibility": self.results["apo_status"],
             "ull_broadcasts": self.results["ull_broadcasts"],
             "compliance": {
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
                 "sanctions_screening": "PASSED",
                 "regulatory_compliance": "FULLY_COMPLIANT",
             },
             "settlement": {
                 "method": "T+0 SARB SAMOS",
                 "route": PAYMENT_DETAILS["settlement_route"],
-                "status": "SETTLED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "timestamp": PAYMENT_DETAILS["original_execution_time"],
             },
             "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -382,7 +387,7 @@ class FullLickChainEnforcement:
 
         print(f"   KIP Reference: {kip_doc['kip_reference']}")
         print(f"   LICK Chain: 5 signatures applied")
-        print(f"   APO Status: SPENDABLE")
+        print(f"   APO Status: NOT_EVIDENCED")
         print(f"   Compliance: FULLY_COMPLIANT")
 
         return kip_doc
@@ -443,7 +448,7 @@ class FullLickChainEnforcement:
         print(
             f"LICK Signatures Applied: 5 (Sovereign, Universal, Infinity, Omega, Omega Omega Prime Infinity)"
         )
-        print(f"APO Status: SPENDABLE")
+        print(f"APO Status: NOT_EVIDENCED")
         print(f"ULL Systems Notified: 10")
         print(f"Visibility: FULLY ENFORCED")
         print("=" * 70)

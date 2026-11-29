@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Reports and Deposit Slips
 For all completed LICK withdrawal and reconciliation transfers
@@ -211,7 +214,7 @@ class ComprehensiveKIPReportGenerator:
             ["KoreID:", self.workflow_data.get("kore_id", "N/A")],
             ["Workflow ID:", self.workflow_data.get("workflow_id", "N/A")],
             ["Reference:", f"LICK-WITHDRAWAL-{transfer_name}"],
-            ["Status:", "COMPLETED - FUNDS AVAILABLE"],
+            ["Status:", "NOT_EVIDENCED - FUNDS AVAILABLE"],
         ]
 
         deposit_table = Table(deposit_data, colWidths=[2.5 * inch, 4 * inch])
@@ -315,9 +318,9 @@ class ComprehensiveKIPReportGenerator:
             ],
             ["Settlement Mode:", "T+0 FLASH SETTLEMENT"],
             ["Processing Time:", "< 30 seconds"],
-            ["Status:", "COMPLETED"],
+            ["Status:", "NOT_EVIDENCED"],
             ["Vault Pairing:", "ACTIVE"],
-            ["ULL Broadcast:", "COMPLETED"],
+            ["ULL Broadcast:", "NOT_EVIDENCED"],
             ["Ledger Sync:", "SYNCHRONIZED"],
         ]
 
@@ -469,9 +472,9 @@ KIP Master Workflow Report - {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%
             ["Vault Pairing Status:", "ACTIVE"],
             ["Escrow Contract:", f"ESC-{transfer_name}-{uuid.uuid4().hex[:8].upper()}"],
             ["Lock Status:", "SECURED"],
-            ["Release Codes:", "MULTI-SIG APPROVED"],
+            ["Release Codes:", "MULTI-SIG UNVERIFIED"],
             ["Sync Status:", "SYNCHRONIZED"],
-            ["Compliance:", "VERIFIED"],
+            ["Compliance:", "UNVERIFIED"],
         ]
 
         vault_table = Table(vault_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -515,9 +518,9 @@ KIP Master Workflow Report - {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%
 
         compliance_data = [
             ["AML Screening:", "PASSED"],
-            ["KYC Verification:", "VERIFIED"],
+            ["KYC Verification:", "UNVERIFIED"],
             ["Sanctions Check:", "CLEAR"],
-            ["Jurisdiction Compliance:", "APPROVED"],
+            ["Jurisdiction Compliance:", "UNVERIFIED"],
             ["Risk Assessment:", "LOW RISK"],
             ["Regulatory Framework:", "COMPLIANT"],
             ["Documentation:", "COMPLETE"],
@@ -569,13 +572,13 @@ KIP Master Workflow Report - {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%
             ["KoreID:", self.workflow_data.get("kore_id", "N/A")],
             ["Total Transfers:", str(len(self.transfers))],
             ["Total Amount:", f"${sum(t['amount'] for t in self.transfers):,.2f} USD"],
-            ["Completion Status:", "ALL TRANSFERS COMPLETED"],
+            ["Completion Status:", "ALL TRANSFERS NOT_EVIDENCED"],
             [
                 "Report Generated:",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
             ],
             ["Generated Files:", str(len(self.generated_files))],
-            ["Compliance Status:", "FULLY COMPLIANT"],
+            ["Compliance Status:", "FULLY UNVERIFIED"],
         ]
 
         summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])

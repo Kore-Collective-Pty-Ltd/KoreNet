@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 INVESTEC-NOSTRO-EUR-39.5T to Citibank Vostro Pairing + Global Orchestration
 Execution ID: KRPT-INF-SOV-26FD377F
@@ -1027,7 +1030,7 @@ class KoreOrchestrator:
 
         # Final confirmation
         print("\n" + "=" * 80)
-        print("**CONFIRMED: INFINITY SOVEREIGN PRODUCTION COMPLETE**")
+        print("**UNCONFIRMED: INFINITY SOVEREIGN PRODUCTION COMPLETE**")
         print(f"Execution ID: {EXECUTION_ID}")
         print("=" * 80)
         print(

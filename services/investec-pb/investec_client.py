@@ -21,6 +21,8 @@ licensed issuer) actually reports — this client never invents balances.
 from __future__ import annotations
 
 import base64
+import hashlib
+import json
 import re
 import time
 from decimal import Decimal
@@ -29,6 +31,77 @@ from typing import Any, Dict, Optional
 import httpx
 
 from config import InvestecConfig
+
+# ---------------------------------------------------------------------------
+# W16-CLASSA-MIXED — durable payment idempotency on money-movement writes
+#
+# ``_post`` backs ``pay_multiple`` and ``transfer_multiple`` — the only
+# value-moving calls in this client (reads use ``_get``; the OAuth token
+# fetch is auth, not a payment leg). Every write now claims a durable
+# (payment_id, instruction_hash) record BEFORE transport via the shared
+# ``PaymentGuard`` (``korenet_infrastructure.payment.idempotency`` when
+# importable, else the ``Scripts/payment_idempotency.py`` shim — same
+# dual-resolution as the external-integration providers) and records
+# acknowledged|rejected|indeterminate AFTER. payment_id is the stable
+# economic leg identity (account + endpoint + beneficiary/amount digest —
+# never timestamps or run ids); the full request body is claimed as the
+# instruction so any mutation raises PaymentConflict (fail-closed) instead
+# of minting a second payment. Guard unavailability, a duplicate, or an
+# indeterminate prior claim refuses the dispatch — an unguarded Investec
+# transfer is never sent.
+# ---------------------------------------------------------------------------
+_IDEM_GUARD = None
+_IDEM_GUARD_FAILED = False
+
+
+def _idem_guard():
+    """Lazily build the shared PaymentGuard, or None when unavailable."""
+    global _IDEM_GUARD, _IDEM_GUARD_FAILED
+    if _IDEM_GUARD is not None or _IDEM_GUARD_FAILED:
+        return _IDEM_GUARD
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM_GUARD = _idem_mod.new_payment_guard()
+    except Exception:  # noqa: BLE001
+        try:
+            import payment_idempotency as _pi
+
+            _IDEM_GUARD = _pi.PaymentGuard()
+        except Exception:  # noqa: BLE001
+            _IDEM_GUARD = None
+    _IDEM_GUARD_FAILED = _IDEM_GUARD is None
+    return _IDEM_GUARD
+
+
+def _idem_leg_id(path: str, body: Dict[str, Any]) -> str:
+    """Stable economic identity for an Investec write leg.
+
+    Derived from account + endpoint + the beneficiary/account and amount
+    of every item — deliberately excluding ``myReference``/
+    ``theirReference`` so that a retry mutating only the reference still
+    collides on payment_id and is refused by PaymentConflict rather than
+    double-paying.
+    """
+    m = re.search(r"/accounts/([^/]+)/", path)
+    account = m.group(1) if m else "unknown"
+    endpoint = path.rsplit("/", 1)[-1]
+    items = body.get("paymentList") or body.get("transferList") or []
+    econ = []
+    for it in items:
+        if isinstance(it, dict):
+            econ.append(
+                {
+                    "beneficiary": it.get("beneficiaryId")
+                    or it.get("beneficiaryAccountId"),
+                    "amount": it.get("amount"),
+                }
+            )
+    econ.sort(key=lambda d: json.dumps(d, sort_keys=True, default=str))
+    digest = hashlib.sha256(
+        json.dumps(econ, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()[:24]
+    return f"INVESTEC:{account}:{endpoint}:{digest}"
 
 
 class InvestecError(RuntimeError):
@@ -219,20 +292,66 @@ class InvestecClient:
     # (do not retry blindly — query transactions first to detect a posted debit).
 
     def _post(self, path: str, body: Dict[str, Any]) -> Dict[str, Any]:
-        resp = self._client.post(
-            f"{self._config.api_base}{path}",
-            headers={
-                "Authorization": f"Bearer {self._token_value()}",
-                "x-api-key": self._config.api_key,
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-            },
-            json=body,
-        )
-        if resp.status_code not in (200, 201, 202):
+        # W16-CLASSA-MIXED: durable claim→dispatch→finish (money leg).
+        guard = _idem_guard()
+        if guard is None:
             raise InvestecError(
-                f"POST {path} failed: HTTP {resp.status_code} {resp.text[:300]}",
-                status=resp.status_code,
+                "IDEMPOTENCY_GUARD_UNAVAILABLE: durable payment idempotency "
+                "guard unavailable; refusing unguarded dispatch",
+                status=503,
+            )
+        leg_id = _idem_leg_id(path, body)
+        instruction = {"path": path, "body": body}
+        try:
+            claim = guard.claim(leg_id, instruction, channel="investec-pb")
+        except Exception as exc:  # noqa: BLE001 - PaymentConflict etc.
+            raise InvestecError(
+                f"IDEMPOTENT_CLAIM_REFUSED: leg {leg_id} not dispatched: "
+                f"{type(exc).__name__}: {exc}",
+                status=409,
+            ) from exc
+        cstatus = getattr(claim, "status", None)
+        if cstatus != "proceed":
+            raise InvestecError(
+                f"IDEMPOTENT_{str(cstatus or 'error').upper()}: leg {leg_id} "
+                f"not dispatched: {getattr(claim, 'detail', '') or 'claim refused'}",
+                status=409,
+            )
+        try:
+            resp = self._client.post(
+                f"{self._config.api_base}{path}",
+                headers={
+                    "Authorization": f"Bearer {self._token_value()}",
+                    "x-api-key": self._config.api_key,
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
+                },
+                json=body,
+            )
+        except Exception as exc:  # noqa: BLE001 - transport failure = ambiguous
+            try:
+                guard.finish(
+                    leg_id, instruction, "indeterminate",
+                    detail=f"{type(exc).__name__}: {exc}",
+                )
+            except Exception:  # noqa: BLE001
+                pass
+            raise
+        code = resp.status_code
+        if code in (200, 201, 202):
+            outcome = "acknowledged"
+        elif 400 <= code < 500:
+            outcome = "rejected"
+        else:
+            outcome = "indeterminate"
+        try:
+            guard.finish(leg_id, instruction, outcome, detail=f"HTTP {code}")
+        except Exception:  # noqa: BLE001 - audit must never break dispatch
+            pass
+        if code not in (200, 201, 202):
+            raise InvestecError(
+                f"POST {path} failed: HTTP {code} {resp.text[:300]}",
+                status=code,
             )
         return resp.json()
 

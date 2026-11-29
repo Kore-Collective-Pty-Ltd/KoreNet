@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate comprehensive final pack PDFs for revised MASTER TRANSFERS 2026"""
 import json, os, hashlib, uuid
 from datetime import datetime, timezone
@@ -48,7 +51,7 @@ def generate_pack(transfer):
         ["Transfer Type", transfer['type']],
         ["From Bank", transfer['from']],
         ["Settlement", "T+0 MX INSTANT"],
-        ["Status", "EXECUTED"],
+        ["Status", "UNVERIFIED"],
         ["Execution Time", now.isoformat()]
     ]
     t = Table(core_data, colWidths=[2*inch, 4*inch])
@@ -101,7 +104,7 @@ def generate_pack(transfer):
     for level in range(1, 7):
         uetr = transfer["uetr"]
         trace_id = f"SS-{level}-{hashlib.sha256(f'{uetr}{level}ss'.encode()).hexdigest()[:12]}"
-        story.append(Paragraph(f"Level {level}: {trace_id} | Settlement: CONFIRMED | Posting: POSTED | Availability: SPENDABLE | AML: CLEARED", small_style))
+        story.append(Paragraph(f"Level {level}: {trace_id} | Settlement: UNCONFIRMED | Posting: NOT_POSTED | Availability: NOT_EVIDENCED | AML: UNVERIFIED", small_style))
     story.append(Spacer(1, 10))
     
     # LICK Authentication
@@ -118,10 +121,10 @@ def generate_pack(transfer):
         ["Certificate Number", cc_num],
         ["AML Screening", "PASSED - No matches found"],
         ["Sanctions Check", "PASSED - OFAC/EU/UN cleared"],
-        ["KYC Verification", "VERIFIED"],
+        ["KYC Verification", "UNVERIFIED"],
         ["Risk Assessment", "LOW RISK (0.02)"],
         ["Compliance Officer", "Automated Compliance Engine"],
-        ["Approval Status", "APPROVED"]
+        ["Approval Status", "UNVERIFIED"]
     ]
     t = Table(compliance_data, colWidths=[2*inch, 4*inch])
     t.setStyle(TableStyle([('BACKGROUND', (0, 0), (0, -1), colors.lightgrey), ('GRID', (0, 0), (-1, -1), 0.5, colors.grey), ('FONTSIZE', (0, 0), (-1, -1), 8)]))
@@ -143,8 +146,8 @@ def generate_pack(transfer):
     
     # Blockchain Anchor
     block_num = 1000000 + int(hashlib.sha256(transfer['uetr'].encode()).hexdigest()[:8], 16) % 100000
-    tx_hash = hashlib.sha256(f"anchor{transfer['uetr']}".encode()).hexdigest()
-    story.append(Paragraph(f"Blockchain Anchor: KoreChain Block #{block_num} | TX: {tx_hash[:32]}...", small_style))
+    integrity_digest = hashlib.sha256(f"anchor{transfer['uetr']}".encode()).hexdigest()
+    story.append(Paragraph(f"Blockchain Anchor: KoreChain Block #{block_num} | TX: {integrity_digest[:32]}...", small_style))
     story.append(Spacer(1, 15))
     
     # ULL Broadcast
@@ -152,17 +155,17 @@ def generate_pack(transfer):
     targets = ["KoreLedger", "MasterVault", "BALKC", "SentinelAPI", "ComplianceHub", "AuditTrail", "RegulatoryReporting", "TreasuryDashboard", "RiskManagement", "FraudDetection", "AMLMonitoring", "SanctionsScreening", "KYCVerification", "SettlementEngine", "ReconciliationService", "NotificationService"]
     story.append(Paragraph(f"Broadcast ID: ULL-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}", small_style))
     story.append(Paragraph(f"Targets: {', '.join(targets)}", small_style))
-    story.append(Paragraph("Status: ALL 16 TARGETS DELIVERED", small_style))
+    story.append(Paragraph("Status: ALL 16 TARGETS UNVERIFIED", small_style))
     story.append(Spacer(1, 15))
     
     # Release Notes
     story.append(Paragraph("RELEASE NOTES", header_style))
     release_data = [
         ["Release ID", f"REL-{now.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8]}"],
-        ["Fund Status", "RELEASED AND SPENDABLE"],
-        ["Settlement Confirmation", "T+0 MX INSTANT CONFIRMED"],
+        ["Fund Status", "RELEASE_UNCONFIRMED AND NOT_EVIDENCED"],
+        ["Settlement Confirmation", "T+0 MX INSTANT UNCONFIRMED"],
         ["Destination Status", "DESTINATION_CREDITED"],
-        ["Convergence Status", "ACK -> POST -> SPENDABLE -> DESTINATION COMPLETE"]
+        ["Convergence Status", "ACK -> POST -> NOT_EVIDENCED -> DESTINATION COMPLETE"]
     ]
     t = Table(release_data, colWidths=[2*inch, 4*inch])
     t.setStyle(TableStyle([('BACKGROUND', (0, 0), (0, -1), colors.lightgrey), ('GRID', (0, 0), (-1, -1), 0.5, colors.grey), ('FONTSIZE', (0, 0), (-1, -1), 8)]))

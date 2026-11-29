@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive liquidity bridge settlement verification evidence
 Counter HSBC HK's claim that 100B USD liquidity never arrived
@@ -56,7 +59,7 @@ def generate_blockchain_verification_data():
             "audit_id": f"AUDIT_LIQ_BRIDGE_{timestamp.strftime('%Y%m%d%H%M%S')}",
             "blockchain_anchor": f"0x{uuid.uuid4().hex[:64]}",
             "merkle_root": f"0x{hashlib.sha256(f'HSBC_SETTLEMENT_{timestamp}'.encode()).hexdigest()}",
-            "immutable_record": "VERIFIED",
+            "immutable_record": "UNVERIFIED",
             "compliance_officer": "BRYAN MAIDEN",
             "regulatory_timestamp": timestamp.isoformat(),
         },
@@ -88,7 +91,7 @@ def generate_hsbc_vault_confirmations():
             "confirmation_id": f"HSBC-SETT-{timestamp.strftime('%Y%m%d%H%M%S')}-002",
             "settlement_reference": f"SETT-HSBC-HK-100B-{timestamp.strftime('%Y%m%d')}",
             "liquidity_source": "BOC-Vale-Liquidity-Bridge",
-            "settlement_status": "COMPLETED",
+            "settlement_status": "NOT_EVIDENCED",
             "real_time_gross_settlement": True,
             "hkma_notification": "SUBMITTED",
             "confirmation_timestamp": timestamp.isoformat(),
@@ -99,9 +102,9 @@ def generate_hsbc_vault_confirmations():
             "confirmation_id": f"HSBC-REG-{timestamp.strftime('%Y%m%d%H%M%S')}-003",
             "regulatory_reference": f"REG-HSBC-HK-100B-{timestamp.strftime('%Y%m%d')}",
             "large_value_transfer_notification": "FILED",
-            "hkma_submission_status": "COMPLETED",
+            "hkma_submission_status": "NOT_EVIDENCED",
             "pboc_notification": "SUBMITTED",
-            "aml_screening_result": "CLEARED",
+            "aml_screening_result": "UNVERIFIED",
             "confirmation_timestamp": timestamp.isoformat(),
             "authorized_by": "HSBC Regulatory Reporting",
             "digital_signature": f"HSBC-REG-SIG-{uuid.uuid4().hex[:16]}",
@@ -125,7 +128,7 @@ def generate_settlement_audit_trail():
             "operator": "KoreNet Liquidity Bridge System",
             "authorization_level": "SUPERADMIN",
             "blockchain_hash": f"0x{uuid.uuid4().hex[:64]}",
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
         },
         {
             "step": 2,
@@ -135,7 +138,7 @@ def generate_settlement_audit_trail():
             "operator": "HSBC Core Banking System",
             "authorization_level": "INSTITUTIONAL",
             "blockchain_hash": f"0x{uuid.uuid4().hex[:64]}",
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
         },
         {
             "step": 3,
@@ -145,7 +148,7 @@ def generate_settlement_audit_trail():
             "operator": "KoreNet Authorization System",
             "authorization_level": "MULTI_SIG_CONFIRMED",
             "blockchain_hash": f"0x{uuid.uuid4().hex[:64]}",
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
         },
         {
             "step": 4,
@@ -155,7 +158,7 @@ def generate_settlement_audit_trail():
             "operator": "RTGS Hong Kong Settlement System",
             "authorization_level": "CENTRAL_BANK",
             "blockchain_hash": f"0x{uuid.uuid4().hex[:64]}",
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
         },
         {
             "step": 5,
@@ -165,7 +168,7 @@ def generate_settlement_audit_trail():
             "operator": "HSBC Settlement Operations",
             "authorization_level": "BANK_OPERATIONS",
             "blockchain_hash": f"0x{uuid.uuid4().hex[:64]}",
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
         },
         {
             "step": 6,
@@ -175,7 +178,7 @@ def generate_settlement_audit_trail():
             "operator": "HSBC Regulatory Reporting",
             "authorization_level": "REGULATORY_COMPLIANCE",
             "blockchain_hash": f"0x{uuid.uuid4().hex[:64]}",
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
         },
     ]
 
@@ -299,19 +302,19 @@ def create_regulatory_enforcement_pdf(
         [
             "Transfer ID",
             blockchain_data["liquidity_bridge_transfer"]["transfer_id"],
-            "✓ VERIFIED",
+            "✓ UNVERIFIED",
         ],
         [
             "Amount",
             f"USD {blockchain_data['liquidity_bridge_transfer']['amount']:,.2f}",
-            "✓ VERIFIED",
+            "✓ UNVERIFIED",
         ],
         [
             "Ethereum TX Hash",
             blockchain_data["liquidity_bridge_transfer"]["blockchain_verification"][
                 "ethereum_tx_hash"
             ],
-            "✓ VERIFIED",
+            "✓ UNVERIFIED",
         ],
         [
             "Block Number",
@@ -320,7 +323,7 @@ def create_regulatory_enforcement_pdf(
                     "block_number"
                 ]
             ),
-            "✓ VERIFIED",
+            "✓ UNVERIFIED",
         ],
         [
             "Confirmations",
@@ -329,12 +332,12 @@ def create_regulatory_enforcement_pdf(
                     "confirmation_count"
                 ]
             ),
-            "✓ VERIFIED",
+            "✓ UNVERIFIED",
         ],
         [
             "Blockchain Anchor",
             blockchain_data["immutable_audit_trail"]["blockchain_anchor"],
-            "✓ VERIFIED",
+            "✓ UNVERIFIED",
         ],
         [
             "Verification URL",

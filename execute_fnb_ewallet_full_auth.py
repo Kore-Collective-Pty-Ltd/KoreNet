@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 FNB eWallet Payment Execution Script with Full Authentication Stack
 ====================================================================
@@ -264,8 +270,8 @@ class CelestialSovereignQuantumAuditGrandmasterApexSovereign:
                 "SOVEREIGN_ULTIMATE",
             ],
             "verification_matrix": {
-                "celestial_verified": True,
-                "sovereign_confirmed": True,
+                "celestial_verified": False,
+                "sovereign_confirmed": False,
                 "quantum_entangled": True,
                 "audit_complete": True,
                 "grandmaster_approved": True,

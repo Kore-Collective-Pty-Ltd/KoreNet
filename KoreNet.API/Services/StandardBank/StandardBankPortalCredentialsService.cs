@@ -126,6 +126,32 @@ public sealed class StandardBankPortalCredentialsService : IStandardBankPortalCr
                 : request.BaseUrl.Trim().TrimEnd('/');
             await client.SetSecretAsync($"{prefix}-API-BASE-URL", baseUrl, cancellationToken);
             stored.Add($"{prefix}-API-BASE-URL");
+
+            if (!string.IsNullOrWhiteSpace(request.ApNumber))
+            {
+                await client.SetSecretAsync($"{prefix}-AP-NUMBER", request.ApNumber.Trim(), cancellationToken);
+                stored.Add($"{prefix}-AP-NUMBER");
+            }
+            if (!string.IsNullOrWhiteSpace(request.TopologyReference))
+            {
+                await client.SetSecretAsync($"{prefix}-TOPOLOGY-REFERENCE", request.TopologyReference.Trim(), cancellationToken);
+                stored.Add($"{prefix}-TOPOLOGY-REFERENCE");
+            }
+            if (!string.IsNullOrWhiteSpace(request.CfAccessClientId))
+            {
+                await client.SetSecretAsync($"{prefix}-CF-ACCESS-CLIENT-ID", request.CfAccessClientId.Trim(), cancellationToken);
+                stored.Add($"{prefix}-CF-ACCESS-CLIENT-ID");
+            }
+            if (!string.IsNullOrWhiteSpace(request.CfAccessClientSecret))
+            {
+                await client.SetSecretAsync($"{prefix}-CF-ACCESS-CLIENT-SECRET", request.CfAccessClientSecret.Trim(), cancellationToken);
+                stored.Add($"{prefix}-CF-ACCESS-CLIENT-SECRET");
+            }
+            if (!string.IsNullOrWhiteSpace(request.ClientCertificatePem))
+            {
+                await client.SetSecretAsync($"{prefix}-CLIENT-CERT-PEM", request.ClientCertificatePem, cancellationToken);
+                stored.Add($"{prefix}-CLIENT-CERT-PEM");
+            }
         }
         catch (RequestFailedException ex) when (
             ex.Status == 409

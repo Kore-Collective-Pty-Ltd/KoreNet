@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
@@ -20,17 +20,17 @@ namespace MLG.AnomalyHunt.Module.Tests
     /// </summary>
     public class SilentCreditRejectDetectorTests : IDisposable
     {
-        private readonly MLGAnomalyHuntDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly SilentCreditRejectDetector _detector;
         private readonly MLGAnomalyHuntConfig _config;
 
         public SilentCreditRejectDetectorTests()
         {
-            var options = new DbContextOptionsBuilder<MLGAnomalyHuntDbContext>()
+            var options = new DbContextOptionsBuilder<FabricDbContext>()
                 .UseInMemoryDatabase(databaseName: $"SilentCreditRejectTests_{Guid.NewGuid()}")
                 .Options;
 
-            _dbContext = new MLGAnomalyHuntDbContext(options);
+            _dbContext = new FabricDbContext(options);
             _config = CreateTestConfig();
 
             var logger = new Mock<ILogger<SilentCreditRejectDetector>>();
@@ -70,7 +70,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -86,7 +86,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "Wire transfer",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var credit = new MLGCreditEntity
@@ -101,7 +101,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsPosted = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Credits.Add(credit);
+            _dbContext.MlgCredits.Add(credit);
 
             var rejection = new MLGRejectionEntity
             {
@@ -114,7 +114,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 RejectionType = "RETURN",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Rejections.Add(rejection);
+            _dbContext.MlgRejections.Add(rejection);
 
             await _dbContext.SaveChangesAsync();
 
@@ -143,7 +143,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -158,7 +158,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "Payment received",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var credit = new MLGCreditEntity
@@ -173,7 +173,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsPosted = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Credits.Add(credit);
+            _dbContext.MlgCredits.Add(credit);
 
             var creditNotification = new MLGNotificationEntity
             {
@@ -186,7 +186,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 EvidencePointer = "/notifications/NOT-SCR-002A.json",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Notifications.Add(creditNotification);
+            _dbContext.MlgNotifications.Add(creditNotification);
 
             var rejection = new MLGRejectionEntity
             {
@@ -199,7 +199,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 RejectionType = "RETURN",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Rejections.Add(rejection);
+            _dbContext.MlgRejections.Add(rejection);
 
             var rejectNotification = new MLGNotificationEntity
             {
@@ -212,7 +212,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 EvidencePointer = "/notifications/NOT-SCR-002B.json",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Notifications.Add(rejectNotification);
+            _dbContext.MlgNotifications.Add(rejectNotification);
 
             await _dbContext.SaveChangesAsync();
 
@@ -236,7 +236,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -252,7 +252,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "International wire",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var provisionalCredit = new MLGCreditEntity
@@ -267,7 +267,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsProvisional = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Credits.Add(provisionalCredit);
+            _dbContext.MlgCredits.Add(provisionalCredit);
 
             var rejection = new MLGRejectionEntity
             {
@@ -280,7 +280,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 RejectionType = "RECALL",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Rejections.Add(rejection);
+            _dbContext.MlgRejections.Add(rejection);
 
             await _dbContext.SaveChangesAsync();
 
@@ -305,7 +305,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -321,7 +321,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "Wire transfer",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var gpiCredited = new MLGStatusEventEntity
@@ -334,7 +334,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 GpiStatus = "ACCC",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.StatusEvents.Add(gpiCredited);
+            _dbContext.MlgStatusEvents.Add(gpiCredited);
 
             var gpiReturned = new MLGStatusEventEntity
             {
@@ -346,7 +346,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 GpiStatus = "RJCT",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.StatusEvents.Add(gpiReturned);
+            _dbContext.MlgStatusEvents.Add(gpiReturned);
 
             var rejection = new MLGRejectionEntity
             {
@@ -359,7 +359,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 RejectionType = "REJECT",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Rejections.Add(rejection);
+            _dbContext.MlgRejections.Add(rejection);
 
             await _dbContext.SaveChangesAsync();
 
@@ -385,7 +385,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -400,7 +400,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "Salary deposit",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var credit = new MLGCreditEntity
@@ -415,7 +415,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsPosted = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Credits.Add(credit);
+            _dbContext.MlgCredits.Add(credit);
 
             await _dbContext.SaveChangesAsync();
 
@@ -440,7 +440,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -455,7 +455,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "Transfer",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var rejection = new MLGRejectionEntity
@@ -469,7 +469,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 RejectionType = "REJECT",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Rejections.Add(rejection);
+            _dbContext.MlgRejections.Add(rejection);
 
             var credit = new MLGCreditEntity
             {
@@ -483,7 +483,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsPosted = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Credits.Add(credit);
+            _dbContext.MlgCredits.Add(credit);
 
             await _dbContext.SaveChangesAsync();
 

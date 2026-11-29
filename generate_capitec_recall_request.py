@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
 """Generate SWIFT MT192 Recall/Amendment Request for Capitec Bank"""
 
 import os
@@ -157,7 +158,7 @@ def generate_recall_pdf():
     elements.append(Spacer(1, 0.2*inch))
     
     elements.append(Paragraph("ORIGINAL TRANSACTION DETAILS", section_style))
-    orig_data = [["Value Date:", "2025-12-22"], ["Amount:", "ZAR 100,000,000.00"], ["Beneficiary Name:", "Zelmarie Botha"], ["Beneficiary Account:", "1057831684"], ["Bank:", "Capitec Bank"], ["SWIFT/BIC:", "CABLZAJJ"], ["Status:", "POSTED / SETTLED"]]
+    orig_data = [["Value Date:", "2025-12-22"], ["Amount:", "ZAR 100,000,000.00"], ["Beneficiary Name:", "Zelmarie Botha"], ["Beneficiary Account:", "1057831684"], ["Bank:", "Capitec Bank"], ["SWIFT/BIC:", "CABLZAJJ"], ["Status:", "NOT_POSTED / UNCONFIRMED"]]
     orig_table = Table(orig_data, colWidths=[2*inch, 4.5*inch])
     orig_table.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, -1), 'Helvetica'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('BACKGROUND', (0, 0), (-1, -1), colors.Color(1.0, 0.9, 0.9)), ('BOX', (0, 0), (-1, -1), 1, colors.black), ('INNERGRID', (0, 0), (-1, -1), 0.5, colors.grey)]))
     elements.append(orig_table)

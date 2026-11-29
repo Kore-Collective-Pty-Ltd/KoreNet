@@ -41,7 +41,10 @@ Exit code `0` = armed; `2` = blocked.
 
 ## Phase 1 - seal (after LIFE GREEN)
 
-Operator must type the **exact** confirmation phrase. CEO and CFO quorum flags required (or `SOVEREIGN_CUTOVER_SKIP_QUORUM=1` in non-prod only).
+Operator must type the **exact** confirmation phrase. *(mandatory: AGENTS.md
+confirmation gate + quorum — cutover is an irreversible-affecting transition;
+role: authorized operator + CEO/CFO signatories; resume automation: never.)*
+CEO and CFO quorum flags required (or `SOVEREIGN_CUTOVER_SKIP_QUORUM=1` in non-prod only).
 
 ```powershell
 .\Scripts\Invoke-SovereignCutoverV1.ps1 `

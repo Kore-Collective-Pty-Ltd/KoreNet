@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -36,6 +37,59 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, Callable, Dict, List, Optional
 
 import koreid
+
+# Canonical payment-truth controls (services/shared, optional import): the
+# execution-gate verdict is an internal pre-payment decision recorded as an
+# InternalOutcomeDecision, and validation results carry
+# canonicalEvidenceClass=None — passing the five layers is an internal
+# checklist outcome, NEVER rail-settlement, destination-posting, or
+# beneficiary-credit evidence (the "visibility" layer is a caller-supplied
+# probe, not a verified credit).
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]
+    except ImportError:
+        _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "payment-validator",
+        log_path=os.environ.get("PAYMENT_VALIDATOR_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:shared-payment-validator",
+    )
+    if _tw is not None
+    else None
+)
+
+_PV_TRUTH_NOTE = (
+    "internal pre-payment validation verdict — not rail-settlement, "
+    "destination-posting, or beneficiary-credit evidence"
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str = "",
+    next_action: str = "",
+) -> None:
+    """Audit-only decision record; never blocks validation."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break validation
+        pass
 
 
 def _unavailable(*_args, **_kwargs):
@@ -143,6 +197,8 @@ class PaymentValidationResult:
             "evidence_pack_id": self.evidence_pack_id,
             "total_latency_ms": round(self.total_latency_ms, 3),
             "layers": [l.to_dict() for l in self.layers],
+            "canonicalEvidenceClass": None,
+            "truthNote": _PV_TRUTH_NOTE,
         }
 
 
@@ -736,6 +792,20 @@ class PaymentValidator:
                 "corridor": req.corridor,
                 "mode": req.mode,
             },
+        )
+
+        # Canonical payment-truth: the execution-gate verdict is an internal
+        # pre-payment decision — recorded durably, never settlement evidence.
+        _record_decision(
+            scope=f"payment-validation:{run_id}",
+            decision="accept_for_purpose" if all_passed else "fail_closed",
+            rule_id="payment_validator.execution_gate",
+            evidence_ref=(evidence_pack_id or kore_id) if all_passed else "",
+            next_action=(
+                "gate OPEN — caller may submit the payment instruction"
+                if all_passed
+                else "gate BLOCKED — do not submit; remediate failed layer"
+            ),
         )
 
         return PaymentValidationResult(
