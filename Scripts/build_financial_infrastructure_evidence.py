@@ -216,7 +216,9 @@ def validate(contract: dict, root: Path = ROOT) -> list[str]:
                 err(f"{cid}: source {rel} does not exist")
             else:
                 texts[rel] = text
-                if rel.endswith("LedgerFinalityEnums.cs"):
+                # Canonical home of the Sentinel.LedgerFinality.Enums set moved to
+                # Fabric.Data (commit 4b02eb787c deduplicated the shadow copy).
+                if rel.endswith(("LedgerFinalityEnums.cs", "SentinelEntities.cs")):
                     sentinel_states = sentinel_ledger_states(text)
 
         for surface in comp.get("readSurfaces") or []:
