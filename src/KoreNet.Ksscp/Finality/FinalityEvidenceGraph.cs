@@ -67,7 +67,8 @@ public sealed class FinalityEvidenceGraph : IFinalityEvidenceGraph
             }
         }, ct);
 
-        return stored;
+        // Return a copy: the mutable hash fields must not expose stored evidence.
+        return stored with { };
     }
 
     public Task<IReadOnlyList<string>> ListKoreIdsAsync(CancellationToken ct = default)
@@ -77,7 +78,8 @@ public sealed class FinalityEvidenceGraph : IFinalityEvidenceGraph
     {
         if (!_chains.TryGetValue(koreId, out var chain))
             return Task.FromResult<IReadOnlyList<FinalityEvidence>>(Array.Empty<FinalityEvidence>());
-        lock (chain) return Task.FromResult<IReadOnlyList<FinalityEvidence>>(chain.ToArray());
+        lock (chain) return Task.FromResult<IReadOnlyList<FinalityEvidence>>(
+            chain.Select(e => e with { }).ToArray());
     }
 
     public Task<bool> VerifyChainAsync(string koreId, CancellationToken ct = default)
@@ -111,5 +113,102 @@ public sealed class FinalityEvidenceGraph : IFinalityEvidenceGraph
             e.Jurisdiction, e.EvidencePointer, e.SequenceNumber
         });
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
+    }
+}
+
+
+/// <summary>SQL-backed finality evidence chain. Registry versions serialize competing
+/// appends, and registry history preserves prior snapshots. No in-process fallback.
+/// Raw observations cannot establish external authority until verified ingress exists.</summary>
+public sealed class MssqlFinalityEvidenceGraph : IFinalityEvidenceGraph
+{
+    public sealed record ChainSnapshot(string KoreId, FinalityEvidence[] Items);
+    private readonly KoreNet.Ksscp.Persistence.MssqlKsscpRegistry<ChainSnapshot> _store;
+
+    public MssqlFinalityEvidenceGraph(KoreNet.Ksscp.Persistence.MssqlKsscpRegistryFactory factory,
+        IKsscpEventSink events)
+    {
+        _store = (KoreNet.Ksscp.Persistence.MssqlKsscpRegistry<ChainSnapshot>)
+            factory.Create<ChainSnapshot>("finality-chain", events, KrptEvents.TruthEvidenceAppended);
+    }
+
+    private static FinalityEvidence Normalize(FinalityEvidence evidence) => evidence with
+    {
+        SequenceNumber = 0, PreviousEvidenceHash = null, EvidenceHash = null
+    };
+
+    private static void Validate(ChainSnapshot snapshot, string koreId)
+    {
+        if (snapshot.KoreId != koreId || snapshot.Items is null || snapshot.Items.Length == 0)
+            throw new InvalidOperationException("Invalid stored finality evidence chain.");
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        string? previous = "GENESIS";
+        for (var i = 0; i < snapshot.Items.Length; i++)
+        {
+            var item = snapshot.Items[i];
+            if (item.KoreId != koreId || item.SequenceNumber != i + 1 ||
+                string.IsNullOrWhiteSpace(item.EvidenceId) || !ids.Add(item.EvidenceId) ||
+                item.PreviousEvidenceHash != previous ||
+                item.EvidenceHash != FinalityEvidenceGraph.ComputeHash(item))
+                throw new InvalidOperationException("Stored finality evidence chain failed integrity verification.");
+            previous = item.EvidenceHash;
+        }
+    }
+
+    public async Task<FinalityEvidence> AppendAsync(FinalityEvidence evidence, string correlationId,
+        CancellationToken ct = default)
+    {
+        if (evidence.AuthorityClass != EvidenceClass.H)
+            throw new InvalidOperationException("Verified institutional ingress is required for external evidence.");
+        if (string.IsNullOrWhiteSpace(evidence.KoreId))
+            throw new ArgumentException("KoreId is required.");
+        var incoming = Normalize(evidence);
+        incoming = incoming with { EvidenceId = incoming.EvidenceId ??
+            "EV-" + FinalityEvidenceGraph.ComputeHash(incoming) };
+        var snapshot = await _store.GetAsync(evidence.KoreId, ct);
+        if (snapshot is not null) Validate(snapshot, evidence.KoreId);
+        var items = snapshot?.Items ?? Array.Empty<FinalityEvidence>();
+        var existing = items.FirstOrDefault(x => x.EvidenceId == incoming.EvidenceId);
+        if (existing is not null)
+        {
+            if (Normalize(existing) != incoming)
+                throw new InvalidOperationException("Evidence identifier reused with different content.");
+            return existing with { };
+        }
+        var stored = incoming with
+        {
+            SequenceNumber = items.Length + 1L,
+            PreviousEvidenceHash = items.LastOrDefault()?.EvidenceHash ?? "GENESIS"
+        };
+        stored.EvidenceHash = FinalityEvidenceGraph.ComputeHash(stored);
+        var next = new ChainSnapshot(evidence.KoreId, items.Append(stored).ToArray());
+        // A stale writer fails; the caller may re-read and retry evidence ingestion only.
+        // Never retry an underlying payment on an evidence-store failure.
+        if (snapshot is null)
+            await _store.PutAsync(evidence.KoreId, next, correlationId, ct);
+        else
+            await _store.ReplaceAsync(evidence.KoreId, snapshot, next, correlationId, ct);
+        return stored with { };
+    }
+
+    public async Task<IReadOnlyList<FinalityEvidence>> GetChainAsync(string koreId, CancellationToken ct = default)
+    {
+        var snapshot = await _store.GetAsync(koreId, ct);
+        if (snapshot is null) return Array.Empty<FinalityEvidence>();
+        Validate(snapshot, koreId);
+        return snapshot.Items.Select(item => item with { }).ToArray();
+    }
+
+    public async Task<IReadOnlyList<string>> ListKoreIdsAsync(CancellationToken ct = default)
+    {
+        var snapshots = await _store.ListAsync(ct);
+        foreach (var snapshot in snapshots) Validate(snapshot, snapshot.KoreId);
+        return snapshots.Select(snapshot => snapshot.KoreId).ToArray();
+    }
+
+    public async Task<bool> VerifyChainAsync(string koreId, CancellationToken ct = default)
+    {
+        try { return (await GetChainAsync(koreId, ct)).Count > 0; }
+        catch (InvalidOperationException) { return false; }
     }
 }

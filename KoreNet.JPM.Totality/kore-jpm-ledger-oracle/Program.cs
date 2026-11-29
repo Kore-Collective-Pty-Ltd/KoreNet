@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
+using Microsoft.OpenApi.Models;
 using System.Text;
+using Fabric.Data;
 using KoreNet.JPM.LedgerOracle.Services;
+using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,6 +52,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
         };
     });
+
+// Ledger-oracle persistence — all data access via the shared Fabric data layer
+// (SQL Server). The module's private PostgreSQL LedgerDbContext and its four
+// entity types were migrated to schema "jpm_ledger" on FabricDbContext.
+builder.Services.AddFabricData(builder.Configuration);
 
 var redisConnection = builder.Configuration["Redis:ConnectionString"]
     ?? builder.Configuration.GetConnectionString("Redis")
