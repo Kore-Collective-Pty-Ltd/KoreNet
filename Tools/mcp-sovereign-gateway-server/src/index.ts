@@ -1717,6 +1717,9 @@ function createMcpServer(): McpServer {
     { name: 'development.pull_requests', desc: 'List pull requests (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listPullRequests' },
     { name: 'development.issues', desc: 'List issues (read). Args: {repo?, state?}.', server: 'github', tool: 'github_listIssues' },
     { name: 'development.workflow_runs', desc: 'List CI workflow runs (read). Args: {repo?, workflow?}.', server: 'github', tool: 'github_listWorkflowRuns' },
+    { name: 'fabric.query', desc: 'Query the Fabric transaction store (read-only). Args: {uetr} — ROUTE-{routeId} works for fleet routes.', server: 'fabric-proxy', tool: 'fabric_query' },
+    { name: 'fabric.health', desc: 'Deep health of the Fabric write gate: front proxy + back KoreNet API FabricDb (read-only).', server: 'fabric-proxy', tool: 'fabric_health' },
+    { name: 'fabric.repair', desc: 'Diagnose a Fabric-gate fault and PROPOSE a remediation (propose-only; never executes).', server: 'fabric-proxy', tool: 'fabric_repair' },
   ];
   for (const t of FLEET_TOOLS) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -2080,6 +2083,9 @@ const REST_FLEET: Record<string, { server: string; tool: string }> = {
   'development.pull_requests': { server: 'github', tool: 'github_listPullRequests' },
   'development.issues': { server: 'github', tool: 'github_listIssues' },
   'development.workflow_runs': { server: 'github', tool: 'github_listWorkflowRuns' },
+  'fabric.query': { server: 'fabric-proxy', tool: 'fabric_query' },
+  'fabric.health': { server: 'fabric-proxy', tool: 'fabric_health' },
+  'fabric.repair': { server: 'fabric-proxy', tool: 'fabric_repair' },
 };
 
 const REST_TOOLS = [
@@ -2106,10 +2112,11 @@ const REST_TOOLS = [
 // implements the contract: real liveness/status data, an in-memory command
 // store, and the fleet LICK signature check on every request.
 // ---------------------------------------------------------------------------
-const FABRIC_FACADE_LICK_KEY = process.env['FABRIC_FACADE_LICK_KEY'] ?? 'NotMyCircu$_NotMyMonkey$';
+const FABRIC_FACADE_LICK_KEY = process.env['FABRIC_FACADE_LICK_KEY'] ?? '';
 const fabricCommandStore = new Map<string, Record<string, unknown>>();
 
 function fabricLickOk(req: ExpressRequest): boolean {
+  if (!FABRIC_FACADE_LICK_KEY) return false;
   const ts = String(req.header('x-lick-ts') ?? '');
   const sig = String(req.header('x-lick-sig') ?? '');
   if (!ts || !sig) return false;
@@ -2348,6 +2355,9 @@ const TOOL_SPECS: Record<string, ToolSpec> = {
   'development.pull_requests': { desc: 'List pull requests', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
   'development.issues': { desc: 'List GitHub issues', props: { state: { type: 'string', enum: ['open', 'closed', 'all'] } } },
   'development.workflow_runs': { desc: 'List CI workflow runs', props: {} },
+  'fabric.query': { desc: 'Query the Fabric transaction store by UETR (read-only). Pass upstream args inside args, e.g. {"args":{"uetr":"..."}} — ROUTE-{routeId} works for fleet routes', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_query arguments, e.g. {"uetr":"..."}' } } },
+  'fabric.health': { desc: 'Deep health of the Fabric write gate (read-only)', props: { args: { type: 'object', additionalProperties: true } } },
+  'fabric.repair': { desc: 'Diagnose a Fabric-gate fault and propose a remediation (propose-only, never executes)', props: { args: { type: 'object', additionalProperties: true, description: 'Upstream fabric_repair arguments (fault description/diagnostics)' } } },
 };
 
 function openApiDoc() {

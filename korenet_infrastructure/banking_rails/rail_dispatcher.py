@@ -30,6 +30,7 @@ Supported banks (International):
 
 import asyncio
 import copy
+import hashlib
 import json
 import logging
 import os
@@ -39,8 +40,6 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from .absa_connector import ABSAConnector
-from .agent_node_connector import AgentNodeConnector, agent_node_url_for
-from .akopay_connector import AkoPayConnector
 from .bank_zero_connector import BankZeroConnector
 from .base import (
     BankingRailConnector,
@@ -60,10 +59,14 @@ from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
+from .agent_node_connector import AgentNodeConnector, agent_node_url_for
+from .barclays_connector import BarclaysConnector
+from .deutsche_bank_connector import DeutscheBankConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
 from .hsbc_canada_connector import HSBCCanadaConnector
+from .abn_amro_connector import ABNAmroConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
@@ -116,7 +119,11 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "name": "Standard Bank of South Africa",
         "branch": "051001",
         "connector": "StandardBankConnector",
-        "status": "SOVEREIGN_CONNECTED",
+        # Static registry label only — live status comes from
+        # connector.connectivity_status after connect(). Must never claim
+        # SOVEREIGN_CONNECTED here: that status is only truthful after auth
+        # and health actually verified.
+        "status": "INTEGRATION_READY",
         "agent_node_slug": "standardbank",
         "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
         # Matches StandardBankApi__H2H__AuthUrl on korenet-korenet-api.
@@ -216,6 +223,26 @@ SA_BANK_ENV_PREFIX: Dict[str, str] = {
 }
 
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
 def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
     """
     Merge generic dispatcher credentials with per-bank env credentials.
@@ -255,7 +282,9 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
             else None
         )
         or registry.get("auth_url"),
-        "agent_node_url": (env.get(f"{prefix}_AGENT_NODE_URL") if prefix else None)
+        "agent_node_url": (
+            env.get(f"{prefix}_AGENT_NODE_URL") if prefix else None
+        )
         or (
             agent_node_url_for(registry["agent_node_slug"])
             if registry.get("agent_node_slug")
@@ -296,9 +325,6 @@ class RailDispatcher:
 
     def __init__(self) -> None:
         self._connectors: Dict[str, BankingRailConnector] = {}
-        # Non-bank payment-provider rails (AkoPay etc.) — keyed by provider
-        # name, not BIC. Resolved via get_provider_connector().
-        self._provider_connectors: Dict[str, BankingRailConnector] = {}
         self._default_credentials: Dict[str, Any] = {}
         self._dispatch_history: List[Dict[str, Any]] = []
         self._initialized = False
@@ -525,29 +551,97 @@ class RailDispatcher:
             "Stanlib Asset Management",
         )
 
-        # Initialize Barclays (GB) — staged transactions terminate at the
-        # in-cluster barclays-agent-node (RTN). The escrow debtor BIC BUKBGB22
-        # resolves here; the node itself reports BARCGB22, so the connector's
-        # identity BIC is BARCGB22 and both keys resolve to it.
+        # Initialize Barclays (GB). The direct API-key rail is primary under
+        # direct/hybrid transport; the in-cluster barclays-agent-node remains
+        # the explicit agent-node transport and hybrid fallback. The escrow
+        # debtor BIC BUKBGB22 aliases to the selected connector.
         barclays_creds = _resolve_bank_credentials("BARCGB22", credentials)
         barclays_creds.setdefault("agent_node_url", agent_node_url_for("barclays"))
-        barclays_connector = _safe_construct(
-            lambda: AgentNodeConnector(
-                bank_name="Barclays Bank",
-                bic="BARCGB22",
-                rail_type=BankingRailType.SWIFT_PACS008,
-                agent_node_url=barclays_creds["agent_node_url"],
-            ),
-            "Barclays Bank",
-        )
+
+        def _barclays_agent_node():
+            return _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name="Barclays Bank",
+                    bic="BARCGB22",
+                    rail_type=BankingRailType.SWIFT_PACS008,
+                    agent_node_url=barclays_creds["agent_node_url"],
+                ),
+                "Barclays Bank",
+            )
+
+        if transport == "agent-node":
+            barclays_connector = _barclays_agent_node()
+        else:
+            barclays_connector = _safe_construct(
+                lambda: BarclaysConnector(rail_type=BankingRailType.CHAPS),
+                "Barclays Bank",
+            )
         barclays_connected = (
             _safe_connect(barclays_connector, barclays_creds, "Barclays Bank")
             if barclays_connector is not None
             else False
         )
+        if transport == "hybrid" and not barclays_connected:
+            _barclays_node = _barclays_agent_node()
+            _barclays_node_connected = (
+                _safe_connect(_barclays_node, barclays_creds, "Barclays Bank")
+                if _barclays_node is not None
+                else False
+            )
+            if _barclays_node_connected:
+                barclays_connector = _barclays_node
+                barclays_connected = True
         _register("BARCGB22", barclays_connector, barclays_connected, "Barclays Bank")
         if barclays_connector is not None:
             self._connectors["BUKBGB22"] = barclays_connector
+
+        # Initialize Deutsche Bank (DE). The API-key rail is primary for the
+        # held API credential; deutsche-bank-agent-node remains the explicit
+        # agent-node transport and hybrid fallback.
+        deutsche_creds = dict(credentials)
+        deutsche_creds.setdefault("agent_node_url", agent_node_url_for("deutsche-bank"))
+
+        def _deutsche_agent_node():
+            return _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name="Deutsche Bank",
+                    bic="DEUTDEFF",
+                    rail_type=BankingRailType.SWIFT_PACS008,
+                    agent_node_url=deutsche_creds["agent_node_url"],
+                    validation_profile="obu",
+                ),
+                "Deutsche Bank",
+            )
+
+        if transport == "agent-node":
+            deutsche_connector = _deutsche_agent_node()
+        else:
+            deutsche_connector = _safe_construct(
+                lambda: DeutscheBankConnector(rail_type=BankingRailType.SEPA_SCT),
+                "Deutsche Bank",
+            )
+        deutsche_connected = (
+            _safe_connect(deutsche_connector, deutsche_creds, "Deutsche Bank")
+            if deutsche_connector is not None
+            else False
+        )
+        if transport == "hybrid" and not deutsche_connected:
+            _deutsche_node = _deutsche_agent_node()
+            _deutsche_node_connected = (
+                _safe_connect(_deutsche_node, deutsche_creds, "Deutsche Bank")
+                if _deutsche_node is not None
+                else False
+            )
+            if _deutsche_node_connected:
+                deutsche_connector = _deutsche_node
+                deutsche_connected = True
+        _register(
+            "DEUTDEFF",
+            deutsche_connector,
+            deutsche_connected,
+            "Deutsche Bank",
+            country="DE",
+        )
 
         # Initialize Modhumoti (BD, OBU) — staged transactions terminate at
         # the in-cluster modhumoti-agent-node (RTN). Registered as destination
@@ -569,85 +663,67 @@ class RailDispatcher:
             if modhumoti_connector is not None
             else False
         )
-        _register(
-            "MODHBDDH", modhumoti_connector, modhumoti_connected, "Modhumoti Bank PLC"
-        )
+        _register("MODHBDDH", modhumoti_connector, modhumoti_connected, "Modhumoti Bank PLC")
 
         # Across-the-board agent-node connectors — every deployed bank-agent
         # node (RTN) gets a staged-transaction connector keyed by its BIC.
         # Non-SA BICs use the OBU validation profile; SA BICs already
         # registered above are skipped.
         _AGENT_NODE_BIC_SLUG = {
+            # Major SA banks — these BICs are also SA_BANK_REGISTRY keys; the
+            # mesh-forward creditor lookup only consults this map, so without
+            # them the beneficiary-side agent node never sees the inbound leg
+            # and no CREDIT_EVIDENCE can be classified.
+            "SBZAZAJJ": "standardbank", "CABLZAJJ": "capitec",
+            "FIRNZAJJ": "fnb-bank", "ABSAZAJJ": "absa",
+            "NEDSZAJJ": "nedbank", "IVESZAJJ": "investec",
+            "CBZAZAJJ": "tymebank", "ZERMZAJJ": "zerobank",
+            "SANLZAJJ": "stanlib",
             # Southern Africa (ZA + neighbours)
-            "AFRCZAJJ": "african-bank",
-            "BIDVZAJJ": "bidvest",
+            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
             "LOYDZA2X": "discovery",
-            "EMLMZAJJ": "eml-mutual",
-            "GRIDZAJJ": "grindrod",
-            "ITHLZAJJ": "ithala",
-            "LISAZAJJ": "mercantile",
-            "SARBZAJP": "sarb",
-            "SASFZAJJ": "sasfin",
-            "UBANZAJJ": "ubank",
+            "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
+            "LISAZAJJ": "mercantile", "POSKZAJJ": "postbank", "SARBZAJP": "sarb",
+            "SASFZAJJ": "sasfin", "UBANZAJJ": "ubank",
             # Uganda
-            "BARCUGKX": "absa-uganda",
-            "UGBAUGKA": "bank-of-uganda",
-            "CITIUGKA": "citibank-uganda",
-            "DFCUUGKA": "dfcu-uganda",
-            "EQBLUGKA": "equity-uganda",
-            "SBICUGKX": "stanbic-uganda",
+            "BARCUGKX": "absa-uganda", "UGBAUGKA": "bank-of-uganda",
+            "CITIUGKA": "citibank-uganda", "DFCUUGKA": "dfcu-uganda",
+            "EQBLUGKA": "equity-uganda", "SBICUGKX": "stanbic-uganda",
             # UK / Europe / Nordics
-            "HBUKGB4B": "hsbc-uk",
-            "LOYDGB2L": "lloyds",
-            "INGBNL2A": "ing",
-            "RABONL2U": "rabobank",
-            "DEUTDEFF": "deutsche-bank",
-            "EFGBLULL": "efg",
-            "CEKOSKBX": "csob-sk",
+            "HBUKGB4B": "hsbc-uk", "LOYDGB2L": "lloyds", "INGBNL2A": "ing",
+            "RABONL2U": "rabobank", "DEUTDEFF": "deutsche-bank",
+            "EFGBLULL": "efg", "CEKOSKBX": "csob-sk",
             # North America
-            "BOFAUS3N": "bank-of-america",
-            "IRVTUS3N": "bny-mellon",
-            "CSCHUS6S": "charles-schwab-ny",
-            "CITIUS33": "citibank-ny",
-            "TRUSUS33": "truist",
-            "TDOMCATT": "td-bank",
+            "BOFAUS3N": "bank-of-america", "IRVTUS3N": "bny-mellon",
+            "CSCHUS6S": "charles-schwab-ny", "CITIUS33": "citibank-ny",
+            "TRUSUS33": "truist", "TDOMCATT": "td-bank",
             # Middle East / Asia-Pacific
-            "EBILAEAD": "emirates-nbd",
-            "SGBDBHB2": "sgbd",
-            "BNORPHMM": "bdo",
-            "BKCHCNBJ": "bank-of-china",
-            "HSBCHKHH": "hsbc-hong-kong",
-            "MHCBJPJT": "mizuho",
-            "BOTKJPJT": "mufg",
-            "SMBCJPJT": "smbc",
-            "ANZBAU3M": "anz",
-            "CTBAAU2S": "commonwealth-bank",
+            "EBILAEAD": "emirates-nbd", "SGBDBHB2": "sgbd",
+            "BNORPHMM": "bdo", "BKCHCNBJ": "bank-of-china",
+            "HSBCHKHH": "hsbc-hong-kong", "MHCBJPJT": "mizuho",
+            "BOTKJPJT": "mufg", "SMBCJPJT": "smbc",
+            "ANZBAU3M": "anz", "CTBAAU2S": "commonwealth-bank",
             "WPACAU2S": "westpac",
             # Switzerland
-            "UBSWCHZH": "ubs",
-            "ZKBKCHZZ": "zurich-kantonalbank",
+            "UBSWCHZH": "ubs", "ZKBKCHZZ": "zurich-kantonalbank",
             # Asset management (live BIC differs from SA registry SANLZAJJ)
             "SLIBZAJJ": "stanlib",
             # Global rollout — new RTNs deployed for held-account banks and
             # regional anchors (BW/NA/ZM/MZ/AO/MU/MV/ZW/TG + securities CSDs).
-            "FMBZBWGA": "fnb-botswana",
-            "MEBLAEAD": "emirates-islamic",
-            "BNDCCAMM": "national-bank-canada",
-            "CIBCCATT": "cibc",
-            "RBZWZWHAXXX": "rbz",
-            "MGTCBEBEECL": "euroclear",
-            "DAKVDEFFXXX": "clearstream",
-            "ECOCTGTG": "ecobank-togo",
-            "SBICZMLX": "stanbic-zambia",
-            "FIRNNANX": "fnb-namibia",
-            "BIMOMZMX": "bim-mozambique",
-            "BAODAOLU": "bai-angola",
-            "MCBLMUMU": "mcb-mauritius",
-            "BMLBMVMV": "bml-maldives",
+            "FMBZBWGA": "fnb-botswana", "MEBLAEAD": "emirates-islamic",
+            "BNDCCAMM": "national-bank-canada", "CIBCCATT": "cibc",
+            "RBZWZWHAXXX": "rbz", "MGTCBEBEECL": "euroclear",
+            "DAKVDEFFXXX": "clearstream", "ECOCTGTG": "ecobank-togo",
+            "SBICZMLX": "stanbic-zambia", "FIRNNANX": "fnb-namibia",
+            "BIMOMZMX": "bim-mozambique", "BAODAOLU": "bai-angola",
+            "MCBLMUMU": "mcb-mauritius", "BMLBMVMV": "bml-maldives",
             "WFBIUS6S": "wells-fargo",
             # Correspondent network
             "BOMLAEAD": "mashreq",
         }
+        # Publish to module scope so connectors can resolve creditor-node
+        # slugs for mesh-forward delivery after initialize() has run.
+        globals()["_AGENT_NODE_BIC_SLUG"] = _AGENT_NODE_BIC_SLUG
         _SA_BICS = {bic for bic in SA_BANK_REGISTRY}
         # Initialize Wells Fargo (US)
         wf_connector = _safe_construct(
@@ -736,7 +812,19 @@ class RailDispatcher:
                 continue
             dedicated_cls = us_dedicated.get(intl_bic)
             ca_cls = ca_dedicated.get(intl_bic)
-            if dedicated_cls is not None:
+            if intl_bic == "ABNANL2AXXX":
+                # ABN AMRO: EBICS (H005) channel + Business Account API
+                # fallback; inherits SWIFT gpi dispatch otherwise.
+                intl_factory = lambda: ABNAmroConnector()
+            elif intl_bic == "BARCGB2LXXX":
+                intl_factory = lambda: BarclaysConnector(
+                    rail_type=BankingRailType.SWIFT_PACS008
+                )
+            elif intl_bic == "DEUTDEFFXXX":
+                intl_factory = lambda: DeutscheBankConnector(
+                    rail_type=BankingRailType.SWIFT_PACS008
+                )
+            elif dedicated_cls is not None:
                 intl_factory = lambda cls=dedicated_cls: cls(
                     rail_type=BankingRailType.FEDWIRE
                 )
@@ -783,31 +871,6 @@ class RailDispatcher:
             zig_connected,
             "Reserve Bank of Zimbabwe (ZIG Rail)",
         )
-
-        # Initialize AkoPay external payment provider rail (KoreNet -> AkoPay
-        # outbound payouts + AkoPay -> KoreNet callback verification). Provider
-        # rails live outside the BIC-keyed bank registry.
-        akopay_connector = _safe_construct(
-            lambda: AkoPayConnector(rail_type=BankingRailType.AKOPAY),
-            "AkoPay",
-        )
-        akopay_connected = (
-            _safe_connect(akopay_connector, credentials, "AkoPay")
-            if akopay_connector is not None
-            else False
-        )
-        if akopay_connector is not None:
-            self._provider_connectors["akopay"] = akopay_connector
-        results["AKOPAY"] = {
-            "bank": "AkoPay",
-            "provider": True,
-            "connected": akopay_connected,
-            "status": (
-                akopay_connector.connectivity_status
-                if akopay_connector is not None
-                else "CONSTRUCTION_FAILED"
-            ),
-        }
 
         # Initialize Euroclear
         euroclear_connector = _safe_construct(EuroclearConnector, "Euroclear Bank")
@@ -1034,10 +1097,72 @@ class RailDispatcher:
             request = copy.copy(request)
             request.rail_type = rail_override
 
+        # --- Durable payment-idempotency claim (W10-INFRA-ORCH) -------------
+        # Claim BEFORE transport. payment_id = stable economic identity only
+        # (UETR / kore_id / economic-field hash) — never timestamps or run ids.
+        # The full instruction (amount included) is claimed so any mutation
+        # raises PaymentConflict (fail-closed). Guard unavailability also
+        # fails closed: an unguarded money dispatch is never sent.
+        idem = _payment_idempotency()
+        if idem is None:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="IDEMPOTENCY_GUARD_UNAVAILABLE",
+                status_message="Durable payment idempotency guard unavailable; refusing dispatch",
+                error_code="IDEMPOTENCY_UNAVAILABLE",
+                error_message="payment_idempotency module could not be loaded (Scripts/ absent or opted out)",
+            )
+        pid_source = request.uetr or request.kore_id
+        if pid_source:
+            leg_payment_id = f"RDP:{pid_source}"
+        else:
+            eco = "|".join([
+                sender_bic, beneficiary_bic, request.beneficiary_account,
+                f"{request.amount:.2f}", request.currency,
+                request.payment_reference, request.rail_type.value,
+            ])
+            leg_payment_id = "RDP-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+        leg_instruction = {
+            "rail": "banking_rails.dispatch_payment",
+            "rail_type": request.rail_type.value,
+            "sender_bic": sender_bic,
+            "sender_account": request.sender_account,
+            "sender_name": request.sender_name,
+            "beneficiary_bic": beneficiary_bic,
+            "beneficiary_account": request.beneficiary_account,
+            "beneficiary_name": request.beneficiary_name,
+            "amount": f"{request.amount:.2f}",
+            "currency": request.currency,
+            "payment_reference": request.payment_reference,
+            "remittance_info": request.remittance_info,
+            "urgency": request.urgency,
+        }
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_payment_id, leg_instruction, channel="rail_dispatcher")
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status=f"IDEMPOTENT_{str(cstatus).upper()}",
+                status_message=(
+                    f"Payment leg {leg_payment_id} not dispatched: "
+                    f"{getattr(claim, 'detail', '') or claim_err}"
+                ),
+                error_code="IDEMPOTENT_BLOCKED",
+                error_message=f"claim status={cstatus} {getattr(claim, 'detail', '')}",
+            )
+
         # Initiate payment
         try:
             response = sender_connector.initiate_payment(request)
         except ValueError as exc:
+            idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                            idem.STATUS_REJECTED, detail=str(exc))
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -1047,6 +1172,31 @@ class RailDispatcher:
                 error_code="RAIL_NOT_ALLOWED",
                 error_message=str(exc),
             )
+        except Exception as exc:  # noqa: BLE001 - post-claim failure is indeterminate
+            idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                            idem.STATUS_INDETERMINATE,
+                            detail=f"initiate_payment raised {type(exc).__name__}: {exc}")
+            raise
+
+        # Record leg outcome: accepted-by-bank statuses are acknowledged;
+        # REJECTED is a definitive refusal; FAILED/TIMEOUT/CANCELLED are
+        # ambiguous post-submit -> indeterminate (never auto-resubmit).
+        _accepted = {
+            PaymentStatus.CREATED, PaymentStatus.VALIDATING,
+            PaymentStatus.AUTHORIZED, PaymentStatus.SUBMITTED,
+            PaymentStatus.DISPATCHED, PaymentStatus.ACKNOWLEDGED,
+            PaymentStatus.PROCESSING, PaymentStatus.SETTLING,
+            PaymentStatus.SETTLED, PaymentStatus.CONFIRMED,
+            PaymentStatus.COMPLETED,
+        }
+        if response.status == PaymentStatus.REJECTED:
+            _outcome = idem.STATUS_REJECTED
+        elif response.status in _accepted:
+            _outcome = idem.STATUS_ACKNOWLEDGED
+        else:
+            _outcome = idem.STATUS_INDETERMINATE
+        idem.finish_leg(guard, leg_payment_id, leg_instruction, _outcome,
+                        detail=f"status={response.status.value} rail_status={response.rail_status}")
 
         # Record dispatch
         dispatch_record = {
@@ -1101,10 +1251,6 @@ class RailDispatcher:
     def get_connector(self, bic: str) -> Optional[BankingRailConnector]:
         """Get connector for a specific BIC (supports 8/11-char SWIFT forms)."""
         return self._connectors.get(self._resolve_connector_bic(bic))
-
-    def get_provider_connector(self, provider: str) -> Optional[BankingRailConnector]:
-        """Get a non-bank payment-provider connector by name (e.g. "akopay")."""
-        return self._provider_connectors.get(provider.strip().lower())
 
     def ensure_statement_connectors(self) -> List[str]:
         """Register available statement readers without connecting payment rails."""
@@ -1205,7 +1351,8 @@ class RailDispatcher:
                 now = time.monotonic()
                 if (
                     state["sig"] != sig
-                    or (now - state["last_emit"]) >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
+                    or (now - state["last_emit"])
+                    >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
                 ):
                     state["sig"] = sig
                     state["last_emit"] = now
@@ -1374,8 +1521,4 @@ class RailDispatcher:
             "connected_connectors": connected,
             "dispatch_count": len(self._dispatch_history),
             "connectors": connectors_health,
-            "providers": {
-                name: connector.health_check()
-                for name, connector in self._provider_connectors.items()
-            },
         }

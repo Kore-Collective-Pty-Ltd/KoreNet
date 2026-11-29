@@ -81,6 +81,14 @@ namespace PaymentFinality.Module.Services
                 ConfirmationReceived = payment.InterbankSettled
             };
 
+            // Terminal rows are the honest record of non-settlement — they are
+            // never re-monitored and never escalated as breaches.
+            if (PaymentFinalityStates.IsTerminalState(payment.CurrentState))
+            {
+                _logger.LogDebug("Payment {KoreId} is in terminal state {State}; skipping settlement monitoring", koreId, payment.CurrentState);
+                return result;
+            }
+
             // Check if settlement is confirmed
             if (payment.InterbankSettled)
             {
@@ -135,9 +143,14 @@ namespace PaymentFinality.Module.Services
 
         public async Task<IEnumerable<PaymentFinalityEntity>> GetAwaitingSettlementAsync(int limit = 100, CancellationToken cancellationToken = default)
         {
+            // Terminal states are excluded explicitly (defence in depth — the
+            // state equality already cannot match them): a terminated payment
+            // must never be re-monitored or re-reported as a breach.
+            var terminalStates = PaymentFinalityStates.TerminalStates;
             return await _dbContext.PaymentFinalities
                 .AsNoTracking()
-                .Where(p => p.CurrentState == PaymentFinalityStates.INSTRUCTION_ACCEPTED && !p.InterbankSettled)
+                .Where(p => p.CurrentState == PaymentFinalityStates.INSTRUCTION_ACCEPTED && !p.InterbankSettled
+                            && !terminalStates.Contains(p.CurrentState))
                 .OrderBy(p => p.CreatedAt)
                 .Take(limit)
                 .ToListAsync(cancellationToken);
