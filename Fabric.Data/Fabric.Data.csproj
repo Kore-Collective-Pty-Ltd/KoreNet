@@ -89,7 +89,7 @@
       <Protobuf Include="Protos/card_operations.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/omniversal_integration.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/database_service.proto" GrpcServices="Both" />
-      <Protobuf Include="Protos/ops_control_plane.proto" GrpcServices="Server" />
+      <Protobuf Include="Protos/ops_control_plane.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/post_settlement.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/muntaha_deposit_rail.proto" GrpcServices="Both" />
     </ItemGroup>
