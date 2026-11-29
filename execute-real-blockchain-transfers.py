@@ -256,7 +256,7 @@ def execute_real_tron_usdt_transfer():
 
             if "transaction" in transfer_result:
                 raw_tx = transfer_result["transaction"]
-                tx_id = raw_tx.get("txID", "REAL_TRON_TX_ID")
+                tx_id = raw_tx.get("txID")
 
                 print(f"✅ REAL Tron USDT Transfer Created")
                 print(f"   Transaction ID: {tx_id}")

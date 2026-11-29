@@ -359,7 +359,7 @@ class ESCAnchorService:
                                   uv_enforcement: UVEnforcement, omniview: OmniviewIntegration) -> ESCAnchor:
         """Create comprehensive visibility anchor with OMNIVIEW + LICK + UV"""
         timestamp = datetime.now(timezone.utc).isoformat()
-        tx_id = transaction.get('transaction_id', str(uuid.uuid4()))
+        tx_id = transaction.get('transaction_id')
         
         # Generate settlement hash from transaction + LICK + UV data
         settlement_data = json.dumps({
@@ -487,7 +487,7 @@ class AnchorVisibilityOrchestrator:
     
     def anchor_transaction(self, transaction: Dict[str, Any]) -> AnchoredVisibilityRecord:
         """Anchor a single transaction with OMNIVIEW + ALL LICK + UV"""
-        tx_id = transaction.get('transaction_id', str(uuid.uuid4()))
+        tx_id = transaction.get('transaction_id')
         
         # Create canonical payload for LICK signing
         payload = json.dumps({

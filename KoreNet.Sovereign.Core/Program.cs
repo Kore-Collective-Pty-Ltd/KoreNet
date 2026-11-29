@@ -9,10 +9,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 
-// Sovereign persistence — all data access via the shared Fabric data layer
-// (SQL Server, "sovereign" schema). Connection string resolution happens inside
-// AddFabricData (ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
-// AZURE_SQL_CONNECTION_STRING) and fails closed when unresolved.
+// Persistence — all data access via the shared Fabric data layer (SQL Server).
+// AddFabricData resolves ConnectionStrings:FabricDb (or KORENET_SQL_CONNECTION_STRING /
+// FABRIC_SQL_CONNECTION_STRING env vars) and fails fast when none is configured.
 builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddHealthChecks()
@@ -33,6 +32,35 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<DigitalAssetControlContextProvider>();
 
 var app = builder.Build();
+
+// Ensure the sovereign schema exists on startup (mirrors the AccountsOrchestrator module pattern).
+try
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+    await dbContext.Database.MigrateAsync();
+    var startupLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("SovereignCore.Startup");
+    startupLogger.LogInformation("Sovereign Core database migrations applied successfully");
+}
+catch (Exception ex)
+{
+    var startupLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("SovereignCore.Startup");
+    startupLogger.LogWarning(ex, "Error applying database migrations - attempting to ensure database is created");
+
+    // Fallback: try to create the database if migrations fail
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        await dbContext.Database.EnsureCreatedAsync();
+        startupLogger.LogInformation("Sovereign Core database created successfully");
+    }
+    catch (Exception createEx)
+    {
+        startupLogger.LogError(createEx, "Failed to create database - sovereign records will not be persisted");
+    }
+}
+
 app.UseAuthentication();
 app.UseAuthorization();
 
