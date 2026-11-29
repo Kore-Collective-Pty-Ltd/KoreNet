@@ -1,0 +1,113 @@
+# OMEGA777 US nostro vault estate — declaration of record.
+# Federal Reserve (FRBNY, FRNYUS33) is the US central-bank leg; JPMorgan
+# (CHASUS33) is the commercial master correspondent, mirroring the JP estate
+# (SMBC master + BOJ leg) and the NL estate (ING master + DNB leg).
+# Materialised 2026-11-25 by direct Entra-auth pyODBC writes against
+# korenet-sql-san-prod/KoreNetProd (db/azure-sql/apply_sql.py path) — the
+# Fabric gateway async worker was silently dropping batches.
+# All bank-side balances are registry values — every row carries
+# evidenceState/evidence UNVERIFIED_AT_BANK until bank confirmation.
+version: "1.0.0"
+estateId: OMEGA777-US-NOSTRO-ESTATE
+mode: ACTIVE_REGISTRY
+governance: >-
+  Internal ledger + node registration only. Bank-side onboarding,
+  credential issuance, Fedwire/FedNow participation and settlement authority
+  remain external approvals.
+masterVault:
+  vaultId: JPM-SOV-PERPETUAL-7F3A9C21
+  role: master_vault_nostro
+  currency: USD
+  seededBalanceUsd: "100000000000.00"
+  account_owner_bic: CHASUS33        # JPMorgan Chase — commercial master correspondent
+  account_held_at_bic: FRNYUS33      # Federal Reserve Bank of New York — central bank leg
+  nostro_ref: NOSTRO-JPM-USD-001
+  central_bank_nostro: NOSTRO-FRBNY-USD-001
+  pairing_ref: BAP-FRNYUS33-US-001
+  instructionRails: [FEDWIRE, FEDNOW, SWIFT, CHIPS]
+  rail_state: PROVISIONED_INTERNAL   # Fedwire/FedNow access is an external FRBNY approval
+
+corridorVaults:
+  - {vaultId: FRNYUS33_USD_CORRIDOR, bic: FRNYUS33, name: Federal Reserve Bank of New York USD Corridor, role: central_bank}
+  - {vaultId: CHASUS33_USD_CORRIDOR, bic: CHASUS33, name: JPMorgan Chase USD Corridor, role: master_correspondent}
+  - {vaultId: CITIUS33_USD_CORRIDOR, bic: CITIUS33, name: Citibank USD Corridor}
+  - {vaultId: BOFAUS3N_USD_CORRIDOR, bic: BOFAUS3N, name: Bank of America USD Corridor}
+  - {vaultId: IRVTUS3N_USD_CORRIDOR, bic: IRVTUS3N, name: BNY Mellon USD Corridor}
+  - {vaultId: GSLTUS33_USD_CORRIDOR, bic: GSLTUS33, name: Goldman Sachs USD Corridor}
+  - {vaultId: MSBKUS5W_USD_CORRIDOR, bic: MSBKUS5W, name: Morgan Stanley USD Corridor}
+  - {vaultId: WFBIUS6S_USD_CORRIDOR, bic: WFBIUS6S, name: Wells Fargo USD Corridor}
+  - {vaultId: USBKUS44_USD_CORRIDOR, bic: USBKUS44, name: US Bancorp USD Corridor}
+  - {vaultId: PNCCUS33_USD_CORRIDOR, bic: PNCCUS33, name: PNC USD Corridor}
+  - {vaultId: TRUSUS33_USD_CORRIDOR, bic: TRUSUS33, name: Truist USD Corridor}
+  - {vaultId: HIBKUS44_USD_CORRIDOR, bic: HIBKUS44, name: Capital One USD Corridor}
+  - {vaultId: CSCHUS6S_USD_CORRIDOR, bic: CSCHUS6S, name: Charles Schwab USD Corridor}
+  - {vaultId: TDOMUS33_USD_CORRIDOR, bic: TDOMUS33, name: TD Bank USA USD Corridor}
+  - {vaultId: SBOSUS33_USD_CORRIDOR, bic: SBOSUS33, name: State Street USD Corridor}
+
+treasuryVaults:
+  - {vaultId: FRNYUS33-USD-TREASURY, bic: FRNYUS33, role: sovereign_treasury, seededBalanceUsd: "1000000000.00"}
+
+memberVaults:   # existing USD member vaults re-paired from SOV-USD-GLOBAL-EST to the US estate master
+  - {vaultId: KORE-VLT-E96D9296-7FB2, bank: JPMorgan Chase, balanceUsd: 111000000}
+  - {vaultId: KORE-VLT-E778FC14-3FDA, bank: JPMorgan Chase, balanceUsd: 990000000}
+  - {vaultId: KORE-VLT-89C6DF01-98A0, bank: Citibank, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-AFA96268-FBE8, bank: Citibank, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-15886D6C-A59C, bank: Goldman Sachs, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-199F12EF-523A, bank: Goldman Sachs, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-976E6FAE-BEE9, bank: Morgan Stanley, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-99BBEF72-3D48, bank: Morgan Stanley, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-86073B6D-5729, bank: Bank of America, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-94CE1520-F347, bank: Bank of America, balanceUsd: 884075000}
+  - {vaultId: KORE-VLT-2020731F-90E5, bank: Wells Fargo, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-8BF34A78-53A2, bank: Wells Fargo, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-258C8AEB-B2E3, bank: US Bancorp, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-5C08EC78-D70E, bank: PNC Financial, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-DF2B297A-62C1, bank: Truist Financial, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-457B2715-A44C, bank: Capital One, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-EE04AFEB-94CA, bank: TD Bank USA, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-4F649E16-5E1B, bank: Bank of NY Mellon, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-98DC9561-4C2B, bank: State Street, balanceUsd: 1000000000}
+  - {vaultId: KORE-VLT-631C432F-BDC7, bank: Charles Schwab, balanceUsd: 1000000000}
+
+nostroAccounts:
+  - {id: NOSTRO-FRBNY-USD-001, vault: JPM-SOV-PERPETUAL-7F3A9C21, bank: Federal Reserve Bank of New York, bic: FRNYUS33, role: CENTRAL_BANK_NOSTRO, balanceUsd: 0, status: ACTIVE}
+  - {id: NOSTRO-JPM-USD-001, vault: CHASUS33_USD_CORRIDOR, bank: JPMorgan Chase, bic: CHASUS33, role: TREASURY_NOSTRO, balanceUsd: 1101000000, status: ACTIVE}
+  - {id: NOSTRO-CITI-USD-001, vault: CITIUS33_USD_CORRIDOR, bank: Citibank N.A., bic: CITIUS33, role: TREASURY_NOSTRO, balanceUsd: 2000000000, status: ACTIVE}
+  - {id: NOSTRO-GS-USD-001, vault: GSLTUS33_USD_CORRIDOR, bank: Goldman Sachs Bank USA, bic: GSLTUS33, role: TREASURY_NOSTRO, balanceUsd: 2000000000, status: ACTIVE}
+  - {id: NOSTRO-MS-USD-001, vault: MSBKUS5W_USD_CORRIDOR, bank: Morgan Stanley Bank, N.A., bic: MSBKUS5W, role: TREASURY_NOSTRO, balanceUsd: 2000000000, status: ACTIVE}
+  - {id: NOSTRO-BOFA-USD-001, vault: BOFAUS3N_USD_CORRIDOR, bank: Bank of America N.A., bic: BOFAUS3N, role: TREASURY_NOSTRO, balanceUsd: 1884075000, status: ACTIVE}
+  - {id: NOSTRO-WFC-USD-001, vault: WFBIUS6S_USD_CORRIDOR, bank: Wells Fargo Bank N.A., bic: WFBIUS6S, role: TREASURY_NOSTRO, balanceUsd: 2000000000, status: ACTIVE}
+  - {id: NOSTRO-USB-USD-001, vault: USBKUS44_USD_CORRIDOR, bank: U.S. Bancorp, bic: USBKUS44, role: TREASURY_NOSTRO, balanceUsd: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-PNC-USD-001, vault: PNCCUS33_USD_CORRIDOR, bank: PNC Bank N.A., bic: PNCCUS33, role: TREASURY_NOSTRO, balanceUsd: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-TRU-USD-001, vault: TRUSUS33_USD_CORRIDOR, bank: Truist Bank, bic: TRUSUS33, role: TREASURY_NOSTRO, balanceUsd: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-CAPONE-USD-001, vault: HIBKUS44_USD_CORRIDOR, bank: Capital One N.A., bic: HIBKUS44, role: TREASURY_NOSTRO, balanceUsd: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-SCHWAB-USD-001, vault: CSCHUS6S_USD_CORRIDOR, bank: Charles Schwab Bank, bic: CSCHUS6S, role: TREASURY_NOSTRO, balanceUsd: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-TD-USD-001, vault: TDOMUS33_USD_CORRIDOR, bank: TD Bank N.A., bic: TDOMUS33, role: TREASURY_NOSTRO, balanceUsd: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-BNY-USD-001, vault: IRVTUS3N_USD_CORRIDOR, bank: The Bank of New York Mellon, bic: IRVTUS3N, role: TREASURY_NOSTRO, balanceUsd: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-SS-USD-001, vault: SBOSUS33_USD_CORRIDOR, bank: State Street Bank N.A., bic: SBOSUS33, role: TREASURY_NOSTRO, balanceUsd: 1000000000, status: ACTIVE}
+
+bankAccountPairings:
+  - {id: BAP-FRNYUS33-US-001, vault: JPM-SOV-PERPETUAL-7F3A9C21, bank: Federal Reserve Bank of New York, bic: FRNYUS33, nostro: NOSTRO-FRBNY-USD-001}
+  - {id: BAP-CHASUS33-US-001, vault: CHASUS33_USD_CORRIDOR, bank: JPMorgan Chase, bic: CHASUS33, nostro: NOSTRO-JPM-USD-001}
+  - {id: BAP-CITIUS33-US-001, vault: CITIUS33_USD_CORRIDOR, bank: Citibank N.A., bic: CITIUS33, nostro: NOSTRO-CITI-USD-001}
+  - {id: BAP-GSLTUS33-US-001, vault: GSLTUS33_USD_CORRIDOR, bank: Goldman Sachs Bank USA, bic: GSLTUS33, nostro: NOSTRO-GS-USD-001}
+  - {id: BAP-MSBKUS5W-US-001, vault: MSBKUS5W_USD_CORRIDOR, bank: Morgan Stanley Bank, N.A., bic: MSBKUS5W, nostro: NOSTRO-MS-USD-001}
+  - {id: BAP-BOFAUS3N-US-001, vault: BOFAUS3N_USD_CORRIDOR, bank: Bank of America N.A., bic: BOFAUS3N, nostro: NOSTRO-BOFA-USD-001}
+  - {id: BAP-WFBIUS6S-US-001, vault: WFBIUS6S_USD_CORRIDOR, bank: Wells Fargo Bank N.A., bic: WFBIUS6S, nostro: NOSTRO-WFC-USD-001}
+  - {id: BAP-USBKUS44-US-001, vault: USBKUS44_USD_CORRIDOR, bank: U.S. Bancorp, bic: USBKUS44, nostro: NOSTRO-USB-USD-001}
+  - {id: BAP-PNCCUS33-US-001, vault: PNCCUS33_USD_CORRIDOR, bank: PNC Bank N.A., bic: PNCCUS33, nostro: NOSTRO-PNC-USD-001}
+  - {id: BAP-TRUSUS33-US-001, vault: TRUSUS33_USD_CORRIDOR, bank: Truist Bank, bic: TRUSUS33, nostro: NOSTRO-TRU-USD-001}
+  - {id: BAP-HIBKUS44-US-001, vault: HIBKUS44_USD_CORRIDOR, bank: Capital One N.A., bic: HIBKUS44, nostro: NOSTRO-CAPONE-USD-001}
+  - {id: BAP-CSCHUS6S-US-001, vault: CSCHUS6S_USD_CORRIDOR, bank: Charles Schwab Bank, bic: CSCHUS6S, nostro: NOSTRO-SCHWAB-USD-001}
+  - {id: BAP-TDOMUS33-US-001, vault: TDOMUS33_USD_CORRIDOR, bank: TD Bank N.A., bic: TDOMUS33, nostro: NOSTRO-TD-USD-001}
+  - {id: BAP-IRVTUS3N-US-001, vault: IRVTUS3N_USD_CORRIDOR, bank: The Bank of New York Mellon, bic: IRVTUS3N, nostro: NOSTRO-BNY-USD-001}
+  - {id: BAP-SBOSUS33-US-001, vault: SBOSUS33_USD_CORRIDOR, bank: State Street Bank N.A., bic: SBOSUS33, nostro: NOSTRO-SS-USD-001}
+
+usettlNodes:   # all ADMITTED, ledger flags post/read/sync enabled at admission
+  [federal-reserve, jpmorgan, citibank, bank-of-america, bny-mellon, goldman-sachs,
+   morgan-stanley, wells-fargo, us-bancorp, pnc, truist, capital-one,
+   charles-schwab, td-bank, state-street]
+
+supersedes: SOV-USD-GLOBAL-EST for the 20 US-member USD vaults listed above;
+  non-member USD vaults (HSBC USA, Fifth Third, KeyBank, Regions, Citizens,
+  First Republic, SVB, Banco Pichincha, Banco Guayaquil) remain on the global estate.
