@@ -29,7 +29,7 @@ spec:
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
         # Immutable repair release validated by full Helm render and API-server
         # dry-runs. Never point this fleet ApplicationSet at a moving branch.
-        targetRevision: af530ce4ef54274d242b55d667e14dd8806317fe
+        targetRevision: 1b5f49604d732d062c00e1bfc412d9bc894e8246
         path: Infrastructure/helm/korenet-umbrella
         helm:
           valueFiles:
@@ -38,6 +38,8 @@ spec:
             - values-prod-tls.yaml
             - values-prod-endpoints.yaml
             - values-{{region}}.yaml
+            - values-appset.yaml
+            - values-adopt.yaml
           parameters:
             # :77.7.7 verified present in ACR for all four repos.
             - name: kore-aegis.image.tag
@@ -77,6 +79,26 @@ spec:
           jqPathExpressions:
             - .spec.template.spec.containers[].image
             - .spec.template.spec.initContainers[].image
+        # Volume layout (sentinel /korenet-cfg config mounts, payment-truth
+        # store PVCs) is normalized on the live fleet out-of-band; a sync must
+        # never strip validated mounts.
+        - group: apps
+          kind: Deployment
+          jqPathExpressions:
+            - .spec.template.spec.volumes
+            - .spec.template.spec.containers[].volumeMounts
+            - .spec.template.spec.initContainers[].volumeMounts
+        - group: apps
+          kind: StatefulSet
+          jqPathExpressions:
+            - .spec.template.spec.volumes
+            - .spec.template.spec.containers[].volumeMounts
+        # PVC spec is immutable after creation; drift (e.g. jpm-genesis-pvc)
+        # cannot be resolved by sync and only blocks the pipeline.
+        - group: ""
+          kind: PersistentVolumeClaim
+          jsonPointers:
+            - /spec
         # Replica counts are governed by the scale-control corpus
         # (config/scale-control/instructions + DSM approved targets), not by
         # chart values — self-heal must never scale a workload up or down.
