@@ -496,12 +496,6 @@ builder.Services.AddHostedService<KoreNet.API.Workers.MovementOrchestratorWorker
 builder.Services.AddHostedService<KoreNet.API.Workers.MovementReconciliationWorker>();
 builder.Services.AddHostedService<KoreNet.API.Workers.PaymentFinalitySentinelWorker>();
 builder.Services.AddHostedService<KoreNet.API.Workers.AckRetrievalWorker>();
-// Periodic settlement reconciliation backlog prevention. The worker itself reads
-// SettlementReconciliation:Enabled (default true) so the hosted-service registration
-// remains stable across deployments while operations can disable execution by config.
-builder.Services.Configure<KoreNet.API.Workers.SettlementReconciliationOptions>(
-    builder.Configuration.GetSection(KoreNet.API.Workers.SettlementReconciliationOptions.SectionName));
-builder.Services.AddHostedService<KoreNet.API.Workers.SettlementReconciliationWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
@@ -1428,14 +1422,6 @@ builder.Services.AddSingleton<IKoreChainClient>(sp =>
     var http = new HttpClient { BaseAddress = !string.IsNullOrWhiteSpace(opts.Endpoint) ? new Uri(opts.Endpoint) : null };
     return new KoreChainHttpClient(http, opts);
 });
-builder.Services.AddSingleton(sp =>
-{
-    var cfg = sp.GetRequiredService<IConfiguration>();
-    var opts = new KoreChainOptions();
-    cfg.GetSection("KoreChain").Bind(opts);
-    return opts;
-});
-builder.Services.AddHttpClient<KoreNet.API.Services.KoreChain.IKoreChainLedgerClient, KoreNet.API.Services.KoreChain.KoreChainLedgerClient>();
 builder.Services.AddHttpClient("UniversalLedger", (sp, client) =>
 {
     var cfg = sp.GetRequiredService<IConfiguration>();

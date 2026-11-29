@@ -6,7 +6,6 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DV-BTC-KRAKEN-ETH-001"
 
 contract:
-  observeOnly: false
   movesMoney: true
   createsNonZeroBalance: true
   unlocksVault: true          # sovereign Dragon Vault BTC custody release
@@ -15,7 +14,7 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true   # 2-of-3 cosignatory multisig + sovereign reserve release sign-off
   executionIntentRequired: true
-  dryRunByDefault: false
+  dryRunByDefault: true
   rollbackOnFailure: false    # BTC mainnet sends and exchange fills are irreversible - no rollback, only remediation
   notes: >-
     Releases 17 BTC from sovereign Dragon Vault custody to the KoreNet

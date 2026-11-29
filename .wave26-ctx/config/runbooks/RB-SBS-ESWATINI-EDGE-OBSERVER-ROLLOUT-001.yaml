@@ -1,0 +1,76 @@
+runbookId: RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001
+version: "1.0.0"
+status: ACTIVE
+title: Roll out SBS Bank Eswatini shadow-only observer, bank MCP, and mTLS gateway
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  shadowModeOnly: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableEdgeImageRequired: true
+  immutableBankServerImageRequired: true
+  immutableGatewayImageRequired: true
+  bankServerReadOnly: true
+  bankServerBicScopeRequired: true
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-southafricanorth
+  cluster: aks-korenet-banks-southafricanorth
+  oidcIssuer: https://southafricanorth.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/530cd96b-899e-41f6-901b-3a15f50356d9/
+  namespaces:
+    - bank-sbswszmb
+  canonicalServices:
+    - edge-sbs-eswatini-southafricanorth
+    - bank-sbs-eswatini-southafricanorth
+  gatewayHosts:
+    - sbs.edge.korenet.cloud
+
+requiredParameters:
+  - image
+  - bankServerImage
+  - gatewayImage
+  - serviceBusNamespaceFqdn
+  - dnsZoneResourceId
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sbs_eswatini_edge_observer_rollout_001.py
+  registrationStatus: ACTIVE
+  helmVersion: v4.2.3
+  imagePolicy: immutable-acr-digest-only
+  minimumReplicasPerBank: 2
+  workloadsPerBank: 3
+  readinessEvidence:
+    - EdgeNode and bank-server desired and Ready replicas
+    - edge and bank-server EndpointSlice ready addresses
+    - EdgeNode Kubernetes API service-proxy /health/ready
+    - bank-server authenticated Kubernetes API service-proxy /readyz
+    - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
+    - gateway LoadBalancer IPv4 address
+    - transactionally published korenet.cloud A record
+  executionPreconditions:
+    - executor image contains checksum-verified Helm v4.2.3
+    - executor needs least-privilege cross-cluster RBAC for the bank-sbswszmb namespace
+    - SBS-scoped Workload Identity, Azure SQL Entra principal (bank_sbswszmb / r_bank_sbswszmb), TLS and client-CA bindings
+    - CBE/FSRA licence reference is DEFERRED pending bank confirmation under KRN-SBS-ESWATINI-MS-PROPOSAL-20261004-001; shadow-mode rollout proceeds with bindings.sbs_eswatini.sarbLicenseReference omitted and the deployment renders bank.sarbLicense=UNVERIFIED-DEFERRED (owner amendment; non-shadow promotion remains blocked until a verified reference is supplied)
+    - SBS-scoped API token Secret for the read-only bank server
+    - SBS-scoped TLS certificate and client-CA Secrets for the mTLS gateway
+    - dedicated production egress IPv4 for sbs.edge.korenet.cloud allocated and verified before production; shared UAT egress requires explicit approval
+    - bank-confirmed endpoints, credentials and allowlist returned under the KoreNation proposal KRN-SBS-ESWATINI-MS-PROPOSAL-20261004-001

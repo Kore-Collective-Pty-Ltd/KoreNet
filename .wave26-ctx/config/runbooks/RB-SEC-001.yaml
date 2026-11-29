@@ -1,0 +1,35 @@
+# Card Data Security Incident — declared by KORENET-UNIFIED-PRODUCTION-001
+# Source of truth: config/unified-production/korenet-unified-production-001.json
+
+runbookId: RB-SEC-001
+title: Card Data Security Incident
+version: "1.1.0"
+status: DECLARED
+risk: CRITICAL
+configurationAuthority: KORENET-UNIFIED-PRODUCTION-001
+configurationPath: config/unified-production/korenet-unified-production-001.json
+contract:
+  movesMoney: false
+  observeOnly: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+binding:
+  configurationSection: runbooks.securityIncidentTriggers
+  relatedSections:
+    - cardControls.panProtection
+    - cardControls.cvvProtection
+  incidentTriggers:
+    - UNMASKED_PAN_EXPOSURE
+    - CVV_EXPOSURE
+    - UNAUTHORIZED_CARD_ACCESS
+    - ATTESTATION_BYPASS
+    - BIN_VALIDATION_BYPASS
+    - NETWORK_CREDENTIAL_EXPOSURE
+    - SIGNING_KEY_EXPOSURE
+limitations:
+  - Declared by KORENET-UNIFIED-PRODUCTION-001 runbooks.index; executor wiring is not yet provisioned.
+  - Observe-only specification; evaluates configuration semantics and never mutates production state.
+  - Execution, when provisioned, requires PNR preflight, approval envelope, and execution intent per contract.
