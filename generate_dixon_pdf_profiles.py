@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate PDF Profiles for Dixon Attorneys Transfers
 Creates comprehensive PDF profiles for each Dixon transfer (5B, 3B, 1B ZAR)
@@ -67,11 +70,11 @@ class DixonPDFProfileGenerator:
                 },
                 "executive_summary": {
                     "transfer_overview": f"Transfer of {transfer['amount']:,.2f} ZAR to Dixon Attorneys",
-                    "execution_status": "COMPLETED",
-                    "compliance_status": "APPROVED",
+                    "execution_status": "NOT_EVIDENCED",
+                    "compliance_status": "UNVERIFIED",
                     "risk_assessment": "LOW_RISK",
                     "regulatory_approval": "GRANTED",
-                    "digital_signatures": "VERIFIED",
+                    "digital_signatures": "UNVERIFIED",
                 },
                 "mt103_confirmation": {
                     "message_type": "MT103",
@@ -95,7 +98,7 @@ class DixonPDFProfileGenerator:
                         "Dixon_Attorneys_Account",
                     ],
                     "settlement_path": "RTGS_IMMEDIATE",
-                    "confirmation_status": "CONFIRMED",
+                    "confirmation_status": "UNCONFIRMED",
                 },
                 "compliance_documentation": {
                     "aml_screening": "PASSED",
@@ -105,23 +108,23 @@ class DixonPDFProfileGenerator:
                     "compliance_override": "APPLIED",
                     "lick_authentication": "VALIDATED",
                     "digital_signatures": {
-                        "bw_maiden_governor": "VERIFIED",
-                        "kore_society_sovereign_dao": "VERIFIED",
-                        "general_benjii": "VERIFIED",
-                        "notary_public": "VERIFIED",
+                        "bw_maiden_governor": "UNVERIFIED",
+                        "kore_society_sovereign_dao": "UNVERIFIED",
+                        "general_benjii": "UNVERIFIED",
+                        "notary_public": "UNVERIFIED",
                     },
                 },
                 "vault_operations": {
                     "fund_release": {
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "vault_id": f"Capitec-ZAR-Vault-1051447178",
                         "release_amount": f"{transfer['amount']:,.2f} {self.currency}",
                         "release_timestamp": datetime.now(timezone.utc).isoformat() + "Z",
                     },
                     "pairing_dissolution": {
-                        "status": "EXECUTED",
+                        "status": "UNVERIFIED",
                         "escrow_preservation": "MAINTAINED",
-                        "vault_unlinking": "COMPLETED",
+                        "vault_unlinking": "NOT_EVIDENCED",
                     },
                     "master_vault_sync": {
                         "status": "SYNCHRONIZED",
@@ -137,7 +140,7 @@ class DixonPDFProfileGenerator:
                         "KoreRouter",
                         "KoreSettlement",
                     ],
-                    "broadcast_status": "COMPLETED",
+                    "broadcast_status": "NOT_EVIDENCED",
                     "acknowledgments": {
                         "KoreNetwork": "ACKNOWLEDGED",
                         "KorePulse": "ACKNOWLEDGED",
@@ -258,7 +261,7 @@ def main():
         "consolidated_summary": consolidated_summary,
         "total_transfers_profiled": len(profiles),
         "total_amount_profiled": f"{sum(transfer['amount'] for transfer in generator.transfers):,.2f} {generator.currency}",
-        "profile_generation_status": "COMPLETED",
+        "profile_generation_status": "NOT_EVIDENCED",
     }
 
     results_file = "dixon_attorneys_pdf_profiles_comprehensive.json"
@@ -266,7 +269,7 @@ def main():
         json.dump(comprehensive_results, f, indent=2)
 
     print("=" * 80)
-    print("✅ PDF PROFILE GENERATION: COMPLETED")
+    print("✅ PDF PROFILE GENERATION: NOT_EVIDENCED")
     print("✅ INDIVIDUAL PROFILES: GENERATED")
     print("✅ CONSOLIDATED SUMMARY: CREATED")
     print("✅ COMPREHENSIVE DOCUMENTATION: COMPLETE")

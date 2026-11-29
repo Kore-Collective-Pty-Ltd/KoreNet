@@ -1,0 +1,69 @@
+version: 1
+status: PROPOSAL_ONLY_PENDING_SOURCE_VERIFICATION
+sourceOfRequest: Owner conversation dated 2026-09-10
+tenantContext: matilda
+tenantContextBasis: Existing conversation; legal owner still requires confirmation
+execute: false
+createsVault: false
+movesMoney: false
+target:
+  requestedNameVerbatim: vagina vault
+  nameConfirmed: false
+  purpose: humanitarian
+  legalOwnerId: null
+  vaultId: null
+  currency: USD
+  requestedFundingAmount: "25000000000"
+  actualFundedBalance: null
+  relationToExistingVaults: Additional third vault; no replacement or change to existing EUR proposals
+source:
+  requestedNameVerbatim: infinity perpetual sovereign vagina vault
+  vaultId: null
+  legalOwnerId: null
+  currency: null
+  availableBalance: null
+  reservedBalance: null
+  backingEvidenceReference: null
+  drawdownAuthorityReference: null
+  verification: UNVERIFIED
+  searchScope: config/vaults declarations only; no matching name found
+requestedOperation:
+  type: SOURCE_VAULT_DRAWDOWN_TO_HUMANITARIAN_VAULT
+  amount: "25000000000"
+  currency: USD
+  executionRunbookId: null
+  approvalEnvelope: null
+  confirmationReceived: false
+  executionPerformed: false
+bankApproval:
+  institutionName: Matilda
+  institutionRole: Bank approving the proposed movement
+  roleSource: Owner clarification in conversation dated 2026-09-10
+  institutionalStatusIndependentlyVerified: false
+  status: AWAITING_MATILDA_APPROVAL
+  approvalReceived: false
+  approvalEvidenceReference: null
+  authorisedSignatoryEvidenceReference: null
+  requiredScope:
+    amount: "25000000000"
+    currency: USD
+    purpose: humanitarian
+    sourceVaultId: null
+    destinationVaultId: null
+  authorityBoundary: Matilda bank approval is distinct from source-owner drawdown authority and automated executor authorisation.
+reviewSequence:
+  - Confirm exact source and destination names, legal owners and tenant assignment.
+  - Resolve canonical source vault ID through authenticated approved records.
+  - Independently verify USD funds, custody/backing, restrictions, reserves and drawdown authority.
+  - Review humanitarian beneficiary mandate, permitted use and applicable compliance requirements.
+  - Obtain reviewed destination declaration and separately approve locked zero-balance creation if eligible.
+  - Obtain Matilda bank approval from authorised signatories for the exact source, destination, USD 25B amount and humanitarian purpose; retain independently verified approval evidence.
+  - Identify a registered drawdown handler supporting the exact source, destination, USD amount and authority.
+  - Obtain required human approvals, exact runbook confirmation and passing PNR preflight before automated execution.
+  - Independently reconcile source debit, destination credit, reservations and audit receipts after any authorised execution.
+constraints:
+  - This proposal is not a bank declaration, proof of funds, credit entry or executable runbook payload.
+  - RB-BANK-VAULT-CREATE-001 creates locked zero-balance vaults only; it cannot fund or draw down.
+  - No currency conversion or M1 token valuation is implied.
+  - The separate 5 billion M1 master-wallet request is not backing for this USD request.
+  - Existing welcome ZIP remains unchanged and does not include this proposal.

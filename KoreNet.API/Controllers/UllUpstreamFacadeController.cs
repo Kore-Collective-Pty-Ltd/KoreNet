@@ -16,7 +16,7 @@ namespace KoreNet.API.Controllers
     /// store instead of dead external calls. Aggregate/read-only payloads only.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "ServiceCaller")]
     public class UllUpstreamFacadeController : ControllerBase
     {
         private readonly IConfiguration _configuration;

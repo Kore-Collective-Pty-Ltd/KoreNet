@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Consolidated PDF Generator for KoreNet Financial Operations
 Generates single PDF documents per transfer containing all supporting documentation
@@ -403,7 +406,7 @@ class ConsolidatedPDFGenerator:
             ],
             [
                 "Source of Funds",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
                 "SOF-2025-090715",
                 "Legitimate source of funds documented",
             ],
@@ -427,7 +430,7 @@ class ConsolidatedPDFGenerator:
             ],
             [
                 "LICK Authorization",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 "LICK-2025-090715",
                 "Multi-signature authorization completed",
             ],
@@ -721,19 +724,19 @@ class ConsolidatedPDFGenerator:
                 transfer_data.get("timestamp", "N/A"),
                 "LICK Authorization",
                 "Multi-Sig System",
-                "APPROVED",
+                "UNVERIFIED",
             ],
             [
                 transfer_data.get("timestamp", "N/A"),
                 "Vault Operation",
                 "KoreVault System",
-                "EXECUTED",
+                "UNVERIFIED",
             ],
             [
                 transfer_data.get("timestamp", "N/A"),
                 "Settlement Processing",
                 "Settlement Module",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 transfer_data.get("timestamp", "N/A"),
@@ -889,7 +892,7 @@ def main():
         "account": "9030018774606",
         "bank_swift": "SBICUGKX",
         "settlement": "T+0",
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "timestamp": datetime.now().isoformat(),
         "mt103_reference": "MT103-KORE-20250907154627-ABC123",
         "quantum_security": "NIST-PQC-L5",

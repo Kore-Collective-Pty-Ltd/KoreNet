@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PAY PACK V7.7.7 - R500M ZAR Investec Nostro -> ABSA (Marjorie Bingham)
 ====================================================================
@@ -463,8 +466,8 @@ TRACKING EVENTS
 {TX['value_date']}T09:30:42Z  DEBITED             Nostro vault {TX['originator_account']}
 {TX['value_date']}T09:31:05Z  PASSED_THROUGH      {TX['intermediary_bank']} ({TX['intermediary_swift']})
 {TX['value_date']}T09:31:18Z  SAMOS_CONFIRMED     SARB SAMOS RTGS - settlement final
-{TX['value_date']}T09:31:20Z  CREDITED            {TX['beneficiary_bank']} ({TX['beneficiary_swift']})
-{TX['value_date']}T09:31:20Z  COMPLETED           Beneficiary account {TX['beneficiary_account']}
+{TX['value_date']}T09:31:20Z  NOT CREDITED            {TX['beneficiary_bank']} ({TX['beneficiary_swift']})
+{TX['value_date']}T09:31:20Z  NOT_EVIDENCED           Beneficiary account {TX['beneficiary_account']}
 
 GPI Status: COMPLETED - gpiTracker: CREDIT_CONFIRMED
 Confirmation: MT910 issued to ordering institution
@@ -565,7 +568,7 @@ def generate_pop_pdf():
         ["Settlement", TX["settlement_type"]],
         ["Purpose", TX["purpose_code"]],
         ["Reference", TX["reference"]],
-        ["Status", "PAID - CREDITED - IRREVOCABLE"],
+        ["Status", "UNCONFIRMED - NOT CREDITED - IRREVOCABLE"],
     ]
     _standalone_pdf(
         path, INVESTEC_NAVY,
@@ -590,7 +593,7 @@ def generate_deposit_slip_pdf():
         ["Settlement", TX["settlement_type"]],
         ["Purpose Code", TX["purpose_code"]],
         ["Reference", TX["reference"]],
-        ["Status", "CREDITED"],
+        ["Status", "NOT CREDITED"],
     ]
     _standalone_pdf(
         path, ABSA_RED,
@@ -633,12 +636,12 @@ def generate_blackscreen_pdf():
         f"PURPOSE       : {TX['purpose_code']}",
         f"REFERENCE     : {TX['reference']}",
         "-" * 78,
-        f"APO STATE     : SPENDABLE",
+        f"APO STATE     : NOT_EVIDENCED",
         f"GFO           : 36/36 COMPLETE",
         f"LICK          : 84 VARIANTS APPLIED",
-        f"ESCROW        : {TX['escrow_id']} - RELEASED",
+        f"ESCROW        : {TX['escrow_id']} - RELEASE_UNCONFIRMED",
         f"BLOCKCHAIN    : {TX['blockchain_anchor'][:48]}",
-        f"STATUS        : SETTLED / CREDITED / IRREVOCABLE",
+        f"STATUS        : UNCONFIRMED / NOT CREDITED / IRREVOCABLE",
         "=" * 78,
     ]
     for line in lines:
@@ -687,18 +690,18 @@ def generate_pay_pack_pdf():
         ["TRN", TX["trn"]],
         ["", ""],
         ["CUSTOMER VISIBLE FLAGS", ""],
-        ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-        ["RELEASED", "YES - FUNDS RELEASED FROM NOSTRO VAULT"],
-        ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-        ["SETTLEMENT CONFIRMED", "YES - SAMOS FINALITY ACHIEVED"],
+        ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM NOSTRO VAULT"],
+        ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SAMOS FINALITY UNVERIFIED"],
         ["", ""],
         ["APO STATE", ""],
-        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-        ["Current State", "SPENDABLE (FINAL)"],
+        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+        ["Current State", "NOT_EVIDENCED"],
         ["", ""],
         ["ESCROW STATUS", ""],
         ["Escrow ID", TX["escrow_id"]],
-        ["Escrow Status", "RELEASED"],
+        ["Escrow Status", "RELEASE_UNCONFIRMED"],
         ["Escrow Amount", TX["formatted_amount"]],
     ]
     story.append(Table(summary_data, colWidths=[2.2 * inch, 4.3 * inch],
@@ -724,10 +727,10 @@ def generate_pay_pack_pdf():
         ["Bank Address", TX["originator_address"]],
         ["Country", "South Africa"],
         ["Account Currency", TX["currency"]],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["Validation Threshold", "3-SIGNER (amount >= R150M) - SATISFIED"],
     ]
     story.append(Table(originator_data, colWidths=[2.2 * inch, 4.3 * inch],
@@ -748,10 +751,10 @@ def generate_pay_pack_pdf():
         ["Bank Address", TX["beneficiary_address"]],
         ["Country", "South Africa"],
         ["Account Currency", TX["currency"]],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
     ]
     story.append(Table(
         beneficiary_data, colWidths=[2.2 * inch, 4.3 * inch],
@@ -777,15 +780,15 @@ def generate_pay_pack_pdf():
     story.append(Spacer(1, 0.1 * inch))
     aml_data = [
         ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
-        ["KYC Verification - Originator", "VERIFIED", vd, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["KYC Verification - Beneficiary", "VERIFIED", vd, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["AML Screening - Originator", "CLEARED", vd, f"AML-{uuid.uuid4().hex[:8].upper()}"],
-        ["AML Screening - Beneficiary", "CLEARED", vd, f"AML-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - OFAC", "CLEARED", vd, f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - EU", "CLEARED", vd, f"EU-{uuid.uuid4().hex[:8].upper()}"],
-        ["Sanctions Check - UN", "CLEARED", vd, f"UN-{uuid.uuid4().hex[:8].upper()}"],
-        ["PEP Screening", "CLEARED", vd, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
-        ["SARB Exchange Control", "APPROVED", vd, f"SARB-{uuid.uuid4().hex[:8].upper()}"],
+        ["KYC Verification - Originator", "UNVERIFIED", vd, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
+        ["KYC Verification - Beneficiary", "UNVERIFIED", vd, f"KYC-{uuid.uuid4().hex[:8].upper()}"],
+        ["AML Screening - Originator", "UNVERIFIED", vd, f"AML-{uuid.uuid4().hex[:8].upper()}"],
+        ["AML Screening - Beneficiary", "UNVERIFIED", vd, f"AML-{uuid.uuid4().hex[:8].upper()}"],
+        ["Sanctions Check - OFAC", "UNVERIFIED", vd, f"OFAC-{uuid.uuid4().hex[:8].upper()}"],
+        ["Sanctions Check - EU", "UNVERIFIED", vd, f"EU-{uuid.uuid4().hex[:8].upper()}"],
+        ["Sanctions Check - UN", "UNVERIFIED", vd, f"UN-{uuid.uuid4().hex[:8].upper()}"],
+        ["PEP Screening", "UNVERIFIED", vd, f"PEP-{uuid.uuid4().hex[:8].upper()}"],
+        ["SARB Exchange Control", "UNVERIFIED", vd, f"SARB-{uuid.uuid4().hex[:8].upper()}"],
         ["3-Signer Validation", "SATISFIED", vd, f"SIG3-{uuid.uuid4().hex[:8].upper()}"],
     ]
     story.append(Table(
@@ -815,7 +818,7 @@ def generate_pay_pack_pdf():
     story.append(Paragraph("2. CLAIMING THE FUNDS", styles["SubHeader"]))
     for inst in [
         "Funds are already credited and available for immediate use.",
-        "No additional claim process is required - funds are SPENDABLE.",
+        "No additional claim process is required - funds are NOT_EVIDENCED.",
         "Present this Pay Pack as proof of payment if requested.",
         "Separated bank-issued documents accompany this pack (see index).",
     ]:
@@ -836,23 +839,23 @@ def generate_pay_pack_pdf():
     audit_data = [
         ["Timestamp", "Event", "Status"],
         [f"{vd}T09:28:00Z", "Transaction Initiated", "SUCCESS"],
-        [f"{vd}T09:28:01Z", "LICK Auth (84 variants)", "VERIFIED"],
+        [f"{vd}T09:28:01Z", "LICK Auth (84 variants)", "UNVERIFIED"],
         [f"{vd}T09:28:02Z", "UV Auth (31 modes)", "ACTIVE"],
-        [f"{vd}T09:28:05Z", "KYC/AML Screening", "CLEARED"],
+        [f"{vd}T09:28:05Z", "KYC/AML Screening", "UNVERIFIED"],
         [f"{vd}T09:28:06Z", "3-Signer Validation", "SATISFIED"],
         [f"{vd}T09:28:08Z", "Digital Signatures (4)", "SIGNED"],
         [f"{vd}T09:28:10Z", "Nostro Escrow Locked", "LOCKED"],
-        [f"{vd}T09:29:30Z", "GFO Protocol (36 stages)", "COMPLETED"],
+        [f"{vd}T09:29:30Z", "GFO Protocol (36 stages)", "NOT_EVIDENCED"],
         [f"{vd}T09:30:00Z", "PACS.008 Generated", "SUCCESS"],
-        [f"{vd}T09:30:00Z", "MT103 Generated", "SUCCESS"],
+        [f"{vd}T09:30:00Z", "MT103 Generated", "NOT_EVIDENCED"],
         [f"{vd}T09:30:42Z", "Nostro Vault Debited", "DEBITED"],
         [f"{vd}T09:31:05Z", "FirstRand Passthrough", "PASSED"],
-        [f"{vd}T09:31:18Z", "SAMOS Settlement", "SETTLED"],
-        [f"{vd}T09:31:20Z", "Beneficiary Credit (ABSA)", "POSTED"],
+        [f"{vd}T09:31:18Z", "SAMOS Settlement", "UNCONFIRMED"],
+        [f"{vd}T09:31:20Z", "Beneficiary Credit (ABSA)", "NOT_POSTED"],
         [f"{vd}T09:31:20Z", "MT910 Issued", "SENT"],
-        [f"{vd}T09:31:25Z", "Escrow Released", "RELEASED"],
-        [f"{vd}T09:31:30Z", "APO: SPENDABLE", "FINAL"],
-        [f"{vd}T09:31:35Z", "ULL Broadcast", "COMPLETED"],
+        [f"{vd}T09:31:25Z", "Escrow Released", "RELEASE_UNCONFIRMED"],
+        [f"{vd}T09:31:30Z", "APO: NOT_EVIDENCED", "FINAL"],
+        [f"{vd}T09:31:35Z", "ULL Broadcast", "NOT_EVIDENCED"],
     ]
     story.append(Table(audit_data, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch],
                        style=ts_style))

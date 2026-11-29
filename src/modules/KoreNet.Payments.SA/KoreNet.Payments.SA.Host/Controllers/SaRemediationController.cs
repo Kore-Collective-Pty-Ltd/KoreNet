@@ -33,6 +33,7 @@ public sealed class SaRemediationController : ControllerBase
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
+    [Authorize]
     [HttpPost("run")]
     public async Task<IActionResult> Run([FromBody] RemediationRequest request, CancellationToken ct)
     {
@@ -50,6 +51,7 @@ public sealed class SaRemediationController : ControllerBase
     /// <response code="400">Bad Request</response>
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
+    [Authorize]
     [HttpPost("sweep")]
     public async Task<IActionResult> Sweep([FromBody] SweepRequest request, CancellationToken ct)
     {

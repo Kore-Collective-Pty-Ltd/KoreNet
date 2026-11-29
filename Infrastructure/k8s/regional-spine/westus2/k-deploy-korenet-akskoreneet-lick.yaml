@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/korenet-akskoreneet-lick
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
     meta.helm.sh/release-name: korenet-akskoreneet-lick
     meta.helm.sh/release-namespace: korenet
   generation: 1158
@@ -18,7 +20,7 @@ metadata:
   namespace: korenet
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -429,3 +431,18 @@ spec:
           defaultMode: 420
           name: korenet-sentinel-yaml
         name: sentinel-config
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-akskoreneet-lick-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-akskoreneet
+      app.kubernetes.io/name: lick

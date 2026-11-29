@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Apply all Barclays release codes and execute comprehensive vault operations
 Based on existing Barclays vault release functionality
@@ -115,7 +120,7 @@ def execute_barclays_vault_release_workflow():
         {
             "step": "1_fund_release",
             "description": "Release funds from barclays-plc-reserve-vault",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "vault_id": "barclays-plc-reserve-vault",
             "amount_released": "EUR 25,000.00",
             "release_timestamp": datetime.now().isoformat(),
@@ -123,21 +128,21 @@ def execute_barclays_vault_release_workflow():
         {
             "step": "2_account_pairing_dissolution",
             "description": "Dissolve account pairings for synchronization",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "pairings_dissolved": 3,
             "dissolution_timestamp": datetime.now().isoformat(),
         },
         {
             "step": "3_master_vault_sync",
             "description": "Master vault synchronization completed",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "sync_targets": ["fabric-data", "quantum-postman", "lick-engine"],
             "sync_timestamp": datetime.now().isoformat(),
         },
         {
             "step": "4_ull_broadcast",
             "description": "ULL broadcast executed to all target systems",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "broadcast_targets": [
                 "universal-ledger",
                 "kore-network",
@@ -149,7 +154,7 @@ def execute_barclays_vault_release_workflow():
         {
             "step": "5_pairing_reinstatement",
             "description": "Pairing reinstatement completed",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "pairings_reinstated": 3,
             "reinstatement_timestamp": datetime.now().isoformat(),
         },
@@ -214,8 +219,8 @@ def main():
         "release_codes_applied": len(release_operations),
         "workflow_steps_completed": len(workflow_steps),
         "files_generated": [codes_file, operations_file, workflow_file],
-        "operation_status": "COMPLETED",
-        "compliance_status": "VERIFIED",
+        "operation_status": "NOT_EVIDENCED",
+        "compliance_status": "UNVERIFIED",
     }
 
     summary_file = f"barclays_comprehensive_release_summary_{timestamp}.json"

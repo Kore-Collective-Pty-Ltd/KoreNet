@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using KoreNet.Sentinel.Worker.Data;
+using Fabric.Data.Data;
 using KoreNet.Sentinel.Worker.Models;
 
 namespace KoreNet.Sentinel.Worker.Services;
@@ -12,13 +12,13 @@ namespace KoreNet.Sentinel.Worker.Services;
 /// </summary>
 public class VisibilityWatchdogService : IVisibilityWatchdogService
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly VisibilitySlaOptions _slaOptions;
     private readonly IEnumerable<IEscalationChannelService> _escalationChannels;
     private readonly ILogger<VisibilityWatchdogService> _logger;
 
     public VisibilityWatchdogService(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         IOptions<VisibilitySlaOptions> slaOptions,
         IEnumerable<IEscalationChannelService> escalationChannels,
         ILogger<VisibilityWatchdogService> logger)
@@ -32,7 +32,7 @@ public class VisibilityWatchdogService : IVisibilityWatchdogService
     /// <inheritdoc />
     public async Task<PaymentVisibilityState> UpsertVisibilityStateAsync(VisibilityEvent visibilityEvent)
     {
-        var existing = await _dbContext.PaymentVisibilityStates
+        var existing = await _dbContext.SentinelPaymentVisibilityStates
             .FirstOrDefaultAsync(p => p.KoreId == visibilityEvent.KoreId);
 
         if (existing == null)
@@ -54,7 +54,7 @@ public class VisibilityWatchdogService : IVisibilityWatchdogService
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow
             };
-            _dbContext.PaymentVisibilityStates.Add(existing);
+            _dbContext.SentinelPaymentVisibilityStates.Add(existing);
         }
 
         existing.LastEventAt = visibilityEvent.EventTimestamp;
@@ -125,7 +125,7 @@ public class VisibilityWatchdogService : IVisibilityWatchdogService
     {
         var now = DateTime.UtcNow;
 
-        return await _dbContext.PaymentVisibilityStates
+        return await _dbContext.SentinelPaymentVisibilityStates
             .Where(p => p.VisibilityStatus != VisibilityStatuses.CONFIRMED &&
                         p.NextEscalationAt != null &&
                         p.NextEscalationAt <= now &&
@@ -200,7 +200,7 @@ public class VisibilityWatchdogService : IVisibilityWatchdogService
                     ReferenceId = channelResult.ReferenceId,
                     DurationMs = channelResult.DurationMs
                 };
-                _dbContext.EscalationEventLogs.Add(logEntry);
+                _dbContext.SentinelEscalationEventLogs.Add(logEntry);
             }
 
             payment.EscalationLevel = result.EscalationLevel;
@@ -247,7 +247,7 @@ public class VisibilityWatchdogService : IVisibilityWatchdogService
 
         try
         {
-            var payment = await _dbContext.PaymentVisibilityStates
+            var payment = await _dbContext.SentinelPaymentVisibilityStates
                 .FirstOrDefaultAsync(p => p.KoreId == request.KoreId);
 
             if (payment == null)
@@ -301,14 +301,14 @@ public class VisibilityWatchdogService : IVisibilityWatchdogService
     /// <inheritdoc />
     public async Task<PaymentVisibilityState?> GetVisibilityStateAsync(Guid koreId)
     {
-        return await _dbContext.PaymentVisibilityStates
+        return await _dbContext.SentinelPaymentVisibilityStates
             .FirstOrDefaultAsync(p => p.KoreId == koreId);
     }
 
     /// <inheritdoc />
     public async Task<(bool CanReplay, string? Reason)> CanReplayPaymentAsync(Guid koreId)
     {
-        var payment = await _dbContext.PaymentVisibilityStates
+        var payment = await _dbContext.SentinelPaymentVisibilityStates
             .FirstOrDefaultAsync(p => p.KoreId == koreId);
 
         if (payment == null)

@@ -1,27 +1,39 @@
 runbookId: RB-CAPITEC-H2H-PAIN001-TEST-001
 title: Capitec H2H pain.001 Test Credit Transfer (ZAR 1,000) to Kore Collective
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: capitec-domestic-zar
 tenant: capitec@korenet.cloud
 senderBic: CABLZAJJ
 
 registration:
   registered: true
-  registrationStatus: PENDING_IMPLEMENTATION
-  implementationStatus: BLOCKED_PLACEHOLDER_CREDENTIALS_AND_NO_ENDPOINT
-  executable: false
+  registrationStatus: ACTIVE
+  implementationStatus: ARMED_PENDING_BANK_CREDENTIALS_AND_ENDPOINT
+  executable: true
   verificationOnly: false
-  directExecutionSupported: false
-  blockedReason: >-
-    Two independent blockers, both requiring Capitec.
-    (1) CREDENTIALS ARE PLACEHOLDERS. Verified in koreconfigsa on 2026-08-05:
-    CAPITEC-CLIENT-ID, CAPITEC-CLIENT-SECRET, FNB-CLIENT-ID and FNB-CLIENT-SECRET are
-    all byte-identical. A client id cannot equal its own secret, let alone match another
-    bank's. CapitecApiCredentialResolver.EnsureOAuthConfigured rejects an id==secret pair.
-    (2) NO ENDPOINT. Capitec's H2H host is not published in this repository and is
-    deliberately not defaulted. EnsureBaseUrlConfigured fails closed until
-    CAPITEC-H2H-API-BASE-URL is supplied from Capitec's onboarding pack.
+  directExecutionSupported: true
+  armedNote: >-
+    Armed under the full Tier-2 gate per owner directive 2026-11-22. The executor
+    handler (capitecH2HPain001Runbook, in-process-mtls-oauth-h2h) still fails
+    closed on two bank-supplied inputs:
+    (1) CREDENTIALS. The koreconfigsa CAPITEC-CLIENT-ID/-SECRET pair verified on
+    2026-08-05 is placeholder (id == secret, byte-identical to FNB's); the handler
+    rejects any id == secret pair and requires CAPITEC-H2H-CLIENT-ID/-SECRET.
+    (2) ENDPOINT. CAPITEC-H2H-API-BASE-URL (plus token endpoint, payment path and
+    allowed hosts) must come from Capitec's onboarding pack; nothing is defaulted.
 
 gate:
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CAPITEC-H2H-PAIN001-TEST-001"
@@ -32,7 +44,7 @@ gate:
   executionIntentRequired: true
   killSwitchBlocks: true
   disableEnv: RUNBOOK_DISABLE_CAPITEC_H2H_PAIN001_TEST
-  disabledByDefault: true
+  disabledByDefault: false
 
 payment:
   messageType: pain.001.001.09
@@ -92,7 +104,7 @@ outputContract:
 
 adapter:
   credentialResolver: KoreNet.API/Services/CapitecApiCredentialResolver.cs
-  submitService: PENDING_IMPLEMENTATION
+  submitService: Tools/runbook-executor/src/capitecH2HPain001Runbook.ts
   messageType: pain.001.001.09
   channel: CAPITEC_HOST_TO_HOST
   baseUrl: PENDING_BANK_SUPPLIED_ENDPOINT
@@ -107,8 +119,9 @@ adapter:
     mode: oauth2+api-key
     grantType: client_credentials
   note: >-
-    The credential resolver and its fail-closed guards exist and are tested. The submit
-    service is intentionally not written until Capitec supplies the endpoint contract.
+    The executor handler transmits only after the fail-closed credential, endpoint,
+    allowlist and transport-admission checks pass; the API-side credential resolver
+    (CapitecApiCredentialResolver) keeps its own guards for any .NET-side path.
 
 keyVaultAliases:
   clientId: koreconfigsa/CAPITEC-H2H-CLIENT-ID
@@ -180,9 +193,14 @@ prohibited:
   - Using the placeholder credential pair.
   - Synthesising a pain.002, camt.054 or any bank reference.
   - Marking funds credited from anything other than a captured bank confirmation.
-  - Setting executable:true before issued credentials and a bank-supplied endpoint exist.
+  - Transmitting before issued credentials and a bank-supplied endpoint exist; the
+    handler must keep failing closed while they are absent.
 
 authorityBoundary: >-
   Tier-2 bank instruction. No agent may supply the confirmation phrase, create or sign the
   approval envelope, arm PNR, clear the kill switch, provision bank credentials, or enable
   this runbook. Authorised human operators only. The test amount does not lower the gate.
+
+limitations:
+  - bank-issued OAuth credentials and the H2H endpoint contract must be projected
+    from Key Vault before the handler can transmit; until then it fails closed

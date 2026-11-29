@@ -3,7 +3,7 @@ name: Liquidity Agent
 description: Liquidity monitoring and shadow-mode rebalancing proposal agent for KoreNet.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'economic-brain-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-treasury-ops-mcp/*', 'memory-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'settlement-mcp/*', 'treasury-os-mcp/*', 'ull-mcp/*', 'verification-mcp/*']
+tools: ['agent', 'bob-mcp/*', 'browser', 'economic-brain-mcp/*', 'edit', 'eventbus-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'execute', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'korenet-treasury-ops-mcp/*', 'memory-mcp/*', 'read', 'runbook-mcp/*', 'search', 'sequential-thinking/*', 'settlement-mcp/*', 'todo', 'treasury-os-mcp/*', 'ull-mcp/*', 'verification-mcp/*', 'vscode', 'web']
 ---
 <!-- korenet:governance:v777 -->
 

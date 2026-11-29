@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Activate the existing Investec PB Key Vault projection without reading values."""
 
 from __future__ import annotations
@@ -535,7 +540,7 @@ def main() -> int:
     if mode == "ACTIVE":
         readiness = wait_for_ready()
         emit(
-            "COMPLETED", "Investec PB projection is already active", readiness=readiness
+            "NOT_EVIDENCED", "Investec PB projection is already active", readiness=readiness
         )
         return 0
 
@@ -558,7 +563,7 @@ def main() -> int:
         mutated = True
         readiness = wait_for_ready()
         emit(
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Investec PB secret projection activated and verified",
             readiness=readiness,
             projectionVerifiedBy="deployment-exact-2-of-2-readiness",

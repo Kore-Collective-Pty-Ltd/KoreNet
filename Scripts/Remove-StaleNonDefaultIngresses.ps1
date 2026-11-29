@@ -3,9 +3,34 @@
 .SYNOPSIS
     Remove duplicate ingresses in non-default namespaces that point at missing services
     when default already has a healthy ingress for the same host.
+
+.NOTES
+    Owner directive (SCRIPTS remediation): deleting an ingress removes traffic
+    routing — a reclaim-class operation with no implicit script authority.
+    Requires -InstructionId referencing
+    config/scale-control/instructions/<id>.json (action: reclaim) with targets
+    kind "ingress" covering each namespace below.
 #>
+param(
+    [string]$InstructionId = ''
+)
 $ErrorActionPreference = 'Stop'
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+. (Join-Path $RepoRoot 'Scripts\lib\ScaleInstructionGate.ps1')
 $TargetNamespaces = @('korenet', 'korenetprod', 'korenet-umbrella', 'korenet-database')
+
+if ([string]::IsNullOrWhiteSpace($InstructionId)) {
+    throw 'Stale-ingress removal requires -InstructionId referencing ' +
+          'config/scale-control/instructions/<id>.json (action: reclaim, kind: ingress).'
+}
+$instruction = Get-ScaleInstruction -InstructionId $InstructionId -RepoRoot $RepoRoot
+if ([string]$instruction.action -cne 'reclaim') {
+    throw "Instruction $InstructionId action '$($instruction.action)' does not authorise 'reclaim'."
+}
+foreach ($ns in $TargetNamespaces) {
+    Assert-ScaleInstructionTarget -Instruction $instruction `
+        -Kind 'ingress' -Namespace $ns -Name '*'
+}
 
 $ingJson = kubectl get ingress -A -o json | ConvertFrom-Json
 $svcJson = kubectl get svc -A -o json | ConvertFrom-Json
@@ -64,6 +89,8 @@ foreach ($ing in $ingJson.items) {
 
 Write-Host "Stale ingresses safe to delete: $($toDelete.Count)" -ForegroundColor Cyan
 foreach ($item in $toDelete) {
+    Assert-ScaleInstructionTarget -Instruction $instruction `
+        -Kind 'ingress' -Namespace $item.Namespace -Name $item.Name
     Write-Host "  DELETE $($item.Namespace)/$($item.Name) hosts=$($item.Hosts)"
     kubectl delete ingress $item.Name -n $item.Namespace --ignore-not-found
 }
