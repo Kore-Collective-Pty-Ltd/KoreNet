@@ -24,7 +24,7 @@ metadata:
   namespace: korenet
   labels:
     app: bank-proxy
-    version: "1.2.1"
+    version: "1.3.0"
     layer: "integrations"
 spec:
   replicas: 2
@@ -40,7 +40,7 @@ spec:
     metadata:
       labels:
         app: bank-proxy
-        version: "1.2.1"
+        version: "1.3.0"
         azure.workload.identity/use: "true"
     spec:
       volumes:
@@ -55,7 +55,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bank-proxy
-          image: korenetsacr.azurecr.io/bank-proxy:1.2.1
+          image: korenetsacr.azurecr.io/bank-proxy:1.3.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -89,6 +89,18 @@ spec:
                 configMapKeyRef:
                   name: bank-proxy-channels
                   key: bindings.json
+                  optional: true
+            # korenet-rail-iso20022 adapter — in-cluster rail controllers.
+            # RAIL_LICK_KEY is the fleet machine-auth key (same value the
+            # korenet-api verifier uses, projected from korenet-secrets
+            # UNIVERSAL_LICK_HMAC_KEY into bank-proxy-secrets rail-lick-key).
+            - name: RAIL_BASE_URL
+              value: "http://korenet-api.default.svc.cluster.local"
+            - name: RAIL_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bank-proxy-secrets
+                  key: rail-lick-key
                   optional: true
           envFrom:
             # Per-desk signing secrets PROXY_DESK_SECRET_<DESK> projected from
