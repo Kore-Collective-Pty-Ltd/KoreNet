@@ -92,6 +92,22 @@ EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
 EF_MIGRATION_ID = "efcore-all-contexts"
 EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 
+# Generated-migration persistence: when 'dotnet ef database update' reports
+# pending model changes, the runner scaffolds a migration, applies it, and
+# stores the generated files in Azure Blob so the next run hydrates them back
+# into the baked (read-only) source tree. Without persistence the generated
+# migration would be lost with the container and the DB history row would
+# reference code that no longer exists.
+GENERATED_MIGRATIONS_CONTAINER = os.getenv(
+    "MIGRATION_ARTIFACT_CONTAINER", ""
+).strip()
+MIGRATION_AUTO_ADD = os.getenv("MIGRATION_AUTO_ADD", "true").lower() == "true"
+STORAGE_CONNECTION_STRING = (
+    os.getenv("Azure__Storage__ConnectionString")
+    or os.getenv("STORAGE_CONNECTION_STRING")
+    or ""
+).strip()
+
 # Full registry of all EF Core projects — each has an IDesignTimeDbContextFactory.
 # The runner iterates this list and calls 'dotnet ef database update' per project.
 EF_PROJECTS = [
@@ -927,6 +943,120 @@ def _ensure_dotnet_ef(env: Dict[str, str]) -> Optional[str]:
     ).strip()
 
 
+def _blob_container():
+    """Return a BlobServiceClient container for generated-migration artifacts.
+
+    Returns None when unconfigured or the SDK is unavailable - callers treat
+    that as 'no persistence', in which case auto-add stays disabled because a
+    generated migration that cannot be persisted would leave the database
+    history referencing code that does not exist in the image.
+    """
+    if not GENERATED_MIGRATIONS_CONTAINER or not STORAGE_CONNECTION_STRING:
+        return None
+    try:
+        from azure.storage.blob import BlobServiceClient
+    except ImportError:
+        # Older images predate the pip dependency - install at runtime so the
+        # feature works before the next image rebuild.
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "pip", "install", "-q", "azure-storage-blob"],
+                check=True, timeout=300,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            from azure.storage.blob import BlobServiceClient
+        except Exception:
+            logging.getLogger("MigrationRunner.EF").warning(
+                "azure-storage-blob unavailable; generated-migration persistence disabled"
+            )
+            return None
+    try:
+        service = BlobServiceClient.from_connection_string(STORAGE_CONNECTION_STRING)
+        return service.get_container_client(GENERATED_MIGRATIONS_CONTAINER)
+    except Exception as exc:
+        logging.getLogger("MigrationRunner.EF").warning(
+            "Blob artifact store unavailable: %s", exc
+        )
+        return None
+
+
+def _project_migrations_dir(proj_path: str) -> str:
+    return os.path.join(os.path.dirname(proj_path), "Migrations")
+
+
+def _find_migrations_output_dir(proj_path: str) -> str:
+    """Locate the directory holding the project's EF model snapshot so new
+    migrations land next to existing ones (some projects use Data/Migrations
+    or Migrations/EF subfolders)."""
+    proj_dir = os.path.dirname(proj_path)
+    for dirpath, _dirnames, filenames in os.walk(proj_dir):
+        if any(name.endswith("ModelSnapshot.cs") for name in filenames):
+            return os.path.relpath(dirpath, proj_dir)
+    return "Migrations"
+
+
+def hydrate_generated_migrations(logger) -> int:
+    """Download previously generated migrations from blob into the baked tree."""
+    container = _blob_container()
+    if container is None:
+        return 0
+    hydrated = 0
+    for proj in EF_PROJECTS:
+        proj_path = os.path.join(SCRIPTS_DIR, proj["rel_path"].replace("/", os.sep))
+        prefix = f"ef-generated-migrations/{proj['id']}/"
+        try:
+            blobs = list(container.list_blobs(name_starts_with=prefix))
+        except Exception as exc:
+            logger.warning("[EF] artifact list failed for %s: %s", proj["id"], exc)
+            continue
+        mdir = _project_migrations_dir(proj_path)
+        for blob in blobs:
+            rel = blob.name[len(prefix):]
+            if not rel or rel.startswith(".."):
+                continue
+            dest = os.path.join(mdir, rel.replace("/", os.sep))
+            try:
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                data = container.download_blob(blob.name).readall()
+                with open(dest, "wb") as fh:
+                    fh.write(data)
+                hydrated += 1
+            except Exception as exc:
+                logger.warning("[EF] artifact download failed %s: %s", blob.name, exc)
+    if hydrated:
+        logger.info("[EF] Hydrated %d generated migration file(s) from blob", hydrated)
+    return hydrated
+
+
+def upload_project_migrations(container, proj: Dict[str, Any], proj_path: str) -> int:
+    """Upload every .cs file under the project's Migrations dir to blob."""
+    mdir = _project_migrations_dir(proj_path)
+    if not os.path.isdir(mdir):
+        return 0
+    uploaded = 0
+    for dirpath, _dirnames, filenames in os.walk(mdir):
+        for fn in filenames:
+            if not fn.endswith(".cs"):
+                continue
+            full = os.path.join(dirpath, fn)
+            rel = os.path.relpath(full, mdir).replace(os.sep, "/")
+            blob_name = f"ef-generated-migrations/{proj['id']}/{rel}"
+            try:
+                with open(full, "rb") as fh:
+                    container.upload_blob(blob_name, fh, overwrite=True)
+                uploaded += 1
+            except Exception as exc:
+                logging.getLogger("MigrationRunner.EF").warning(
+                    "[EF] artifact upload failed %s: %s", blob_name, exc
+                )
+    return uploaded
+
+
+def _has_pending_model_changes(output: str) -> bool:
+    lowered = (output or "").lower()
+    return "pending changes" in lowered or "pendingmodelchanges" in lowered
+
+
 def execute_ef_migrations(
     conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
@@ -973,6 +1103,14 @@ def execute_ef_migrations(
     logger = logging.getLogger("MigrationRunner.EF")
     summary_lines: List[str] = []
     failed_contexts: List[str] = []
+
+    artifact_container = _blob_container() if MIGRATION_AUTO_ADD else None
+    if MIGRATION_AUTO_ADD and artifact_container is None:
+        logger.warning(
+            "[EF] MIGRATION_AUTO_ADD enabled but no artifact store configured "
+            "(MIGRATION_ARTIFACT_CONTAINER + storage conn string); auto-add disabled"
+        )
+    hydrate_generated_migrations(logger)
 
     for proj in EF_PROJECTS:
         proj_path = os.path.join(SCRIPTS_DIR, proj["rel_path"].replace("/", os.sep))
@@ -1041,6 +1179,71 @@ def execute_ef_migrations(
             output = ((proc.stdout or "") + (proc.stderr or "")).strip()
             proj_result["output"] = output[-3000:] if output else ""
             proj_result["Success"] = proc.returncode == 0
+
+            # PendingModelChangesWarning: the model drifted from the snapshot.
+            # Scaffold a migration, retry update once, then persist the
+            # generated files to blob so the next run hydrates them.
+            if (
+                proc.returncode != 0
+                and artifact_container is not None
+                and _has_pending_model_changes(output)
+            ):
+                mig_name = (
+                    f"AutoModelSync_{datetime.now(timezone.utc):%Y%m%d%H%M%S}"
+                )
+                out_dir = _find_migrations_output_dir(proj_path)
+                logger.warning(
+                    "[EF] %s has pending model changes; scaffolding %s in %s",
+                    context, mig_name, out_dir,
+                )
+                add_cmd = [
+                    "dotnet", "ef", "migrations", "add", mig_name,
+                    "--project", proj_path,
+                    "--startup-project", proj_path,
+                    "--context", context,
+                    "--output-dir", out_dir,
+                ]
+                add_proc = subprocess.run(
+                    add_cmd, capture_output=True, text=True, timeout=1200, env=env
+                )
+                add_output = ((add_proc.stdout or "") + (add_proc.stderr or "")).strip()
+                if add_proc.returncode != 0:
+                    proj_result["output"] += (
+                        f"\n--- migrations add failed (exit {add_proc.returncode}) ---\n"
+                        + add_output[-2000:]
+                    )
+                    logger.error(
+                        "[EF] FAIL %s (migrations add exit %s): %s",
+                        context, add_proc.returncode, add_output[-400:],
+                    )
+                else:
+                    retry = subprocess.run(
+                        cmd, capture_output=True, text=True, timeout=1200, env=env
+                    )
+                    retry_output = ((retry.stdout or "") + (retry.stderr or "")).strip()
+                    proj_result["output"] += (
+                        f"\n--- auto migration {mig_name} applied, retry update ---\n"
+                        + retry_output[-2000:]
+                    )
+                    if retry.returncode == 0:
+                        uploaded = upload_project_migrations(
+                            artifact_container, proj, proj_path
+                        )
+                        proj_result["Success"] = True
+                        logger.info(
+                            "[EF] OK  %s (auto-added %s, uploaded %d artifact file(s))",
+                            context, mig_name, uploaded,
+                        )
+                        summary_lines.append(
+                            f"  OK    {context} (auto-migration {mig_name}, {uploaded} files persisted)"
+                        )
+                        aggregate["Projects"].append(proj_result)
+                        continue
+                    logger.error(
+                        "[EF] FAIL %s (update retry exit %s after auto-add): %s",
+                        context, retry.returncode, retry_output[-400:],
+                    )
+
             if proc.returncode == 0:
                 logger.info(f"[EF] OK  {context}")
                 summary_lines.append(f"  OK    {context}")
