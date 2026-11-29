@@ -91,9 +91,9 @@ def sha256_bytes(data: bytes) -> str:
 
 def sha256_json(value: Any) -> str:
     """Same canonicalisation as the receipt dependency evaluator."""
-    encoded = json.dumps(
-        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-    ).encode("utf-8")
+    encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode(
+        "utf-8"
+    )
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -143,14 +143,10 @@ def validate_layout(layout: Mapping[str, Any]) -> None:
             if spec.get("type") not in ("A", "N"):
                 raise SasLayoutError(f"{record_name}.{spec.get('name')}: type must be A or N")
             if ("value" in spec) == ("key" in spec):
-                raise SasLayoutError(
-                    f"{record_name}.{spec.get('name')}: exactly one of value/key required"
-                )
+                raise SasLayoutError(f"{record_name}.{spec.get('name')}: exactly one of value/key required")
             total += length
         if total != record_length:
-            raise SasLayoutError(
-                f"records.{record_name} widths sum to {total}, recordLength is {record_length}"
-            )
+            raise SasLayoutError(f"records.{record_name} widths sum to {total}, recordLength is {record_length}")
     if "{batchReference}" not in str(layout.get("fileNamePattern", "")):
         raise SasLayoutError("fileNamePattern must include {batchReference}")
 
@@ -191,9 +187,7 @@ def to_minor_units(amount: Any, exponent: int) -> int:
         raise SasInstructionError("amount must be a finite value greater than zero")
     scaled = value.scaleb(exponent)
     if scaled != scaled.to_integral_value():
-        raise SasInstructionError(
-            f"amount {amount!r} has more than {exponent} decimal places; refusing to round"
-        )
+        raise SasInstructionError(f"amount {amount!r} has more than {exponent} decimal places; refusing to round")
     return int(scaled)
 
 
@@ -217,17 +211,13 @@ def _render_field(value: Any, spec: Mapping[str, Any], where: str) -> str:
             raise SasInstructionError(f"{where}: {len(text)} digits exceed width {length}")
         return text.rjust(length, "0")
     if not _PRINTABLE_ASCII.match(text):
-        raise SasInstructionError(
-            f"{where}: contains characters outside printable ASCII; not transliterated"
-        )
+        raise SasInstructionError(f"{where}: contains characters outside printable ASCII; not transliterated")
     if len(text) > length:
         raise SasInstructionError(f"{where}: {len(text)} chars exceed width {length}; not truncated")
     return text.ljust(length, " ")
 
 
-def _render_record(
-    fields: Sequence[Mapping[str, Any]], context: Mapping[str, Any], record: str
-) -> str:
+def _render_record(fields: Sequence[Mapping[str, Any]], context: Mapping[str, Any], record: str) -> str:
     parts: List[str] = []
     for spec in fields:
         where = f"{record}.{spec['name']}"
@@ -446,9 +436,7 @@ def verify_host_key(expected: str, presented_key_bytes: bytes) -> str:
         raise SasConfigurationError("SAS_SFTP_HOST_KEY_SHA256 is required; unpinned SSH refused")
     presented = host_key_fingerprint(presented_key_bytes)
     if not hmac.compare_digest(pin, presented):
-        raise SasHostKeyMismatch(
-            f"host key mismatch: pinned SHA256:{pin}, presented SHA256:{presented}"
-        )
+        raise SasHostKeyMismatch(f"host key mismatch: pinned SHA256:{pin}, presented SHA256:{presented}")
     return presented
 
 
@@ -476,9 +464,7 @@ def open_pinned_sftp(config: SasSftpConfig, *, need_outbound: bool, timeout: int
         verify_host_key(config.host_key_sha256, transport.get_remote_server_key().asbytes())
         private_key = os.environ.get("SAS_SFTP_PRIVATE_KEY", "")
         if private_key:
-            key = _load_private_key(
-                paramiko, private_key, os.environ.get("SAS_SFTP_PRIVATE_KEY_PASSPHRASE") or None
-            )
+            key = _load_private_key(paramiko, private_key, os.environ.get("SAS_SFTP_PRIVATE_KEY_PASSPHRASE") or None)
             transport.auth_publickey(config.username, key)
         else:
             transport.auth_password(config.username, os.environ.get("SAS_SFTP_PASSWORD", ""))
@@ -720,18 +706,14 @@ def submit_raw_file(
             "indeterminate",
             detail="remote file already exists; reconcile before any action",
         )
-        return SubmitResult(
-            "REMOTE_EXISTS", remote_path, "remote file already present; overwrite refused"
-        )
+        return SubmitResult("REMOTE_EXISTS", remote_path, "remote file already present; overwrite refused")
 
     try:
         with sftp.open(remote_path, "xb") as handle:
             handle.write(content)
     except Exception as exc:  # noqa: BLE001 - any failure here is ambiguous
         guard.finish(payment_id, instruction, "indeterminate", detail=f"upload: {exc}")
-        return SubmitResult(
-            "UNKNOWN", remote_path, f"upload outcome unknown ({type(exc).__name__}); do not resend"
-        )
+        return SubmitResult("UNKNOWN", remote_path, f"upload outcome unknown ({type(exc).__name__}); do not resend")
 
     guard.finish(payment_id, instruction, "acknowledged", detail="written to SAS outbound")
     try:
@@ -759,9 +741,7 @@ def submit_raw_file(
 # --------------------------------------------------------------------------- #
 
 
-def _ack_files(
-    sftp: Any, config: SasSftpConfig, stem: str, patterns: Sequence[str]
-) -> List[Dict[str, Any]]:
+def _ack_files(sftp: Any, config: SasSftpConfig, stem: str, patterns: Sequence[str]) -> List[Dict[str, Any]]:
     if not config.ack_dir:
         return []
     found = []
@@ -846,9 +826,7 @@ def reconcile_submissions(
         if not file_name or not is_sha256(sha):
             rows.append({"record": record.get("batchReference"), "status": "MALFORMED_REGISTER_ENTRY"})
             continue
-        result = verify_processing(
-            sftp=sftp, config=config, file_name=file_name, expected_sha256=sha, layout=layout
-        )
+        result = verify_processing(sftp=sftp, config=config, file_name=file_name, expected_sha256=sha, layout=layout)
         local = record.get("status")
         if local in ("UNKNOWN", "REMOTE_EXISTS"):
             verdict = "NEEDS_MANUAL_RECONCILIATION"
