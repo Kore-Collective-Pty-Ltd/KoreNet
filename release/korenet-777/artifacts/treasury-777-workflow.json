@@ -67,8 +67,8 @@
     ],
     "transitions": [
       {"from": "DISCOVERED", "to": "MAPPED", "requires": ["authoritativeFundingAccountMapping", "nostroVostroLocated"]},
-      {"from": "MAPPED", "to": "RESERVED", "requires": ["sourceVaultReservationBooked", "mirrorZeroDoubleCount"], "gated": true, "runbookId": "RB-K777-TREASURY-RESERVE"},
-      {"from": "RESERVED", "to": "INSTRUCTED", "requires": ["approvedRail", "beneficiaryVerified", "complianceCleared"], "gated": true, "runbookId": "RB-K777-TREASURY-INSTRUCT"},
+      {"from": "MAPPED", "to": "RESERVED", "requires": ["mirrorZeroDoubleCount", "reservationAmountApproved"], "gated": true, "runbookId": "RB-K777-TREASURY-RESERVE"},
+      {"from": "RESERVED", "to": "INSTRUCTED", "requires": ["sourceVaultReservationBooked", "approvedRail", "beneficiaryVerified", "complianceCleared"], "gated": true, "runbookId": "RB-K777-TREASURY-INSTRUCT"},
       {"from": "INSTRUCTED", "to": "EXTERNALLY_FINAL", "requires": ["externalFinalityVerified"]},
       {"from": "INSTRUCTED", "to": "RECONCILING", "requires": ["processorOutcomeUnknown"]},
       {"from": "INSTRUCTED", "to": "FAILED", "requires": ["externalRejectionVerified"]},
