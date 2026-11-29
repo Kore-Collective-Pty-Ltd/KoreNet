@@ -1,17 +1,17 @@
 # deploy
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-20T06:57:41.330741+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00711 |
+| Module ID | KORE-MOD-00726 |
 | Kind | module |
 | Category | infrastructure |
 | Family | unclassified |
 | Path | `deploy` |
-| Files / size | 858 / 32124387 B |
+| Files / size | 905 / 32827442 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | chart:korenet-africa, chart:korenet-ai, chart:korenet-api, chart:korenet-blockchain, chart:korenet-bonds, chart:korenet-core, chart:korenet-crypto, chart:korenet-dashboards, chart:korenet-integrations, chart:korenet-korenation, chart:korenet-omniview, chart:korenet-payments, chart:korenet-recon, chart:korenet-worker |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `deploy`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00711` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00726` for the full
 evidence map backing every truth state above.

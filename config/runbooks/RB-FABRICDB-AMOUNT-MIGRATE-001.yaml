@@ -1,8 +1,20 @@
 runbookId: RB-FABRICDB-AMOUNT-MIGRATE-001
 title: Scoped Azure PostgreSQL Shadow-Ledger Amount Type Migration
-version: "1.0.0"
-status: GOVERNED_ENABLEMENT_CANDIDATE
+version: "1.1.0"
+status: EXECUTABLE
 risk: CRITICAL
+contract:
+  movesMoney: false
+  ledgerMutation: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 registration:
   registered: true
   localCatalogRegistered: true

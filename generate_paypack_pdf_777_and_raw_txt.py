@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Pay Pack PDF v7.7.7 Generator + Raw TXT Bank & Regulator Issued Documents
 
@@ -1061,7 +1064,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["Amount", f"USD {result['amount']:,.2f}"],
         ["Reference", result["reference"]],
         ["Settlement", f"{result['settlementType']} - Same Day ACH / FEDWIRE"],
-        ["Status", "SETTLED - IRREVOCABLE"],
+        ["Status", "UNCONFIRMED - IRREVOCABLE"],
         ["TRN", result["trn"]],
         ["UETR", result["uetr"]],
     ]
@@ -1191,12 +1194,12 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["SWIFT/BIC", source["swiftCode"]],
         ["Debit Amount", f"USD {result['amount']:,.2f}"],
         ["Value Date", datetime.now().strftime("%Y-%m-%d")],
-        ["Posting Status", "POSTED"],
+        ["Posting Status", "NOT_POSTED"],
         ["GL Entry", f"DR {source['accountNumber']} USD {result['amount']:,.2f}"],
-        ["Ledger Status", "CoreLedger: POSTED | KoreLedger: SYNCED | BALKC: ANCHORED"],
+        ["Ledger Status", "CoreLedger: NOT_POSTED | KoreLedger: SYNCED | BALKC: ANCHORED"],
         [
             "MT900 Confirmation",
-            f"CONFIRMED at {result['monitoring']['mt900Debit']['timestamp']}",
+            f"UNCONFIRMED at {result['monitoring']['mt900Debit']['timestamp']}",
         ],
         ["Verification Hash", generate_hash(f"SENDER-DEBIT-{result['trn']}")],
     ]
@@ -1216,15 +1219,15 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["SWIFT/BIC", beneficiary["swiftCode"]],
         ["Credit Amount", f"USD {result['amount']:,.2f}"],
         ["Value Date", datetime.now().strftime("%Y-%m-%d")],
-        ["Posting Status", "POSTED"],
+        ["Posting Status", "NOT_POSTED"],
         ["GL Entry", f"CR {beneficiary['accountNumber']} USD {result['amount']:,.2f}"],
-        ["Ledger Status", "CoreLedger: POSTED | KoreLedger: SYNCED | BALKC: ANCHORED"],
+        ["Ledger Status", "CoreLedger: NOT_POSTED | KoreLedger: SYNCED | BALKC: ANCHORED"],
         [
             "MT910 Confirmation",
-            f"CONFIRMED at {result['monitoring']['mt910Credit']['timestamp']}",
+            f"UNCONFIRMED at {result['monitoring']['mt910Credit']['timestamp']}",
         ],
         ["Fund Location", f"Beneficiary Ledger Account at {beneficiary['bankName']}"],
-        ["APO Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+        ["APO Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
         ["Verification Hash", generate_hash(f"RECEIVER-CREDIT-{result['trn']}")],
     ]
     elements.append(make_table(receiver_data, [100, 380], "#2f855a"))
@@ -1239,14 +1242,14 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     aml_data = [
         ["Check", "Status", "Timestamp", "Authority"],
         ["AML Screening", "PASSED", now_str, "FinCEN / BSA"],
-        ["Sanctions Check (OFAC)", "CLEARED", now_str, "OFAC / Treasury"],
-        ["KYC Verification (CIP)", "VERIFIED", now_str, "31 CFR 1020.220"],
-        ["Source of Funds", "VERIFIED", now_str, "BSA Compliance"],
-        ["FATF Travel Rule", "COMPLIANT", now_str, "FATF Rec. 16"],
-        ["OFAC SDN List", "CLEARED", now_str, "OFAC"],
+        ["Sanctions Check (OFAC)", "UNVERIFIED", now_str, "OFAC / Treasury"],
+        ["KYC Verification (CIP)", "UNVERIFIED", now_str, "31 CFR 1020.220"],
+        ["Source of Funds", "UNVERIFIED", now_str, "BSA Compliance"],
+        ["FATF Travel Rule", "UNVERIFIED", now_str, "FATF Rec. 16"],
+        ["OFAC SDN List", "UNVERIFIED", now_str, "OFAC"],
         ["PEP Screening", "CLEAR", now_str, "World-Check"],
-        ["CDD/EDD", "COMPLETED", now_str, "31 CFR 1010.230"],
-        ["Beneficial Ownership", "VERIFIED", now_str, "CDD Rule"],
+        ["CDD/EDD", "NOT_EVIDENCED", now_str, "31 CFR 1010.230"],
+        ["Beneficial Ownership", "UNVERIFIED", now_str, "CDD Rule"],
         ["CTR Filing (>$10K)", "FILED", now_str, "31 USC 5313"],
     ]
     elements.append(make_table(aml_data, [110, 65, 130, 175], "#2c5282"))
@@ -1258,11 +1261,11 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
     elements.append(Paragraph("11. ALL APPROVALS & PID CODES", heading_style))
     approval_data = [
         ["Approval", "Status", "Approver"],
-        ["Board Signoff", "APPROVED", "BW Maiden, Governor"],
-        ["Treasury Authorization", "APPROVED", "settlement.executor@korenet.vip"],
-        ["Legal Review", "APPROVED", "General Benjii"],
-        ["Compliance Clearance", "APPROVED", "BSA/AML Compliance Dept"],
-        ["Escrow Authorization", "LOCKED -> RELEASED", "Multisig (2/2)"],
+        ["Board Signoff", "UNVERIFIED", "BW Maiden, Governor"],
+        ["Treasury Authorization", "UNVERIFIED", "settlement.executor@korenet.vip"],
+        ["Legal Review", "UNVERIFIED", "General Benjii"],
+        ["Compliance Clearance", "UNVERIFIED", "BSA/AML Compliance Dept"],
+        ["Escrow Authorization", "LOCKED -> RELEASE_UNCONFIRMED", "Multisig (2/2)"],
     ]
     elements.append(make_table(approval_data, [130, 80, 270], "#4a5568"))
     elements.append(Spacer(1, 4))
@@ -1349,7 +1352,7 @@ def generate_paypack_pdf_777(result: dict, pdf_path: str):
         ["TRN", result["trn"]],
         ["Remittance ID", f"REM-{result['trn']}-{uuid.uuid4().hex[:6].upper()}"],
         ["Settlement", f"{result['settlementType']} - Same Day"],
-        ["Status", "SETTLED - IRREVOCABLE"],
+        ["Status", "UNCONFIRMED - IRREVOCABLE"],
     ]
     elements.append(make_table(rem_data, [90, 390], "#1a365d"))
     elements.append(Spacer(1, 6))

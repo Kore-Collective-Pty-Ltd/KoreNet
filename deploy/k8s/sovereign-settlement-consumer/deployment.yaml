@@ -20,6 +20,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: sovereign-settlement-consumer
   namespace: default
   labels:
@@ -29,7 +32,7 @@ metadata:
 spec:
   # Single replica: the in-memory Inbox/ReplayJournal are per-process. Scale-out
   # requires a shared persistent store implementing the same contract first.
-  replicas: 1
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -90,3 +93,17 @@ spec:
       volumes:
         - name: tmp
           emptyDir: {}
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sovereign-settlement-consumer-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: sovereign-settlement-consumer

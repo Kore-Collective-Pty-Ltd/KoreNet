@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet NCD Comprehensive Documentation Generator
 
@@ -333,7 +336,7 @@ def generate_isin_registration_certificate(ncd_data: dict, output_dir: str, styl
         ["Blockchain Anchor:", ncd_data['blockchain_anchor']],
         ["LICK Signature ID:", ncd_data['lick_signature']['signature_id']],
         ["Auth Variant:", ncd_data['lick_signature']['auth_variant']],
-        ["Validation Status:", "VERIFIED" if ncd_data['lick_signature']['validated'] else "PENDING"],
+        ["Validation Status:", "UNVERIFIED" if ncd_data['lick_signature']['validated'] else "PENDING"],
     ]
     story.append(create_info_table(verification_data))
     story.append(Spacer(1, 20))
@@ -539,7 +542,7 @@ def generate_ownership_certificate(ncd_data: dict, output_dir: str, styles) -> s
         ["SWIFT/BIC:", KORE_COLLECTIVE['swift']],
         ["LEI:", KORE_COLLECTIVE['lei']],
         ["Ownership Type:", "Beneficial Owner / Bearer"],
-        ["Ownership Status:", "CONFIRMED"],
+        ["Ownership Status:", "UNCONFIRMED"],
     ]
     story.append(create_info_table(owner_data))
     story.append(Spacer(1, 15))
@@ -607,7 +610,7 @@ def generate_ownership_certificate(ncd_data: dict, output_dir: str, styles) -> s
     verification_data = [
         ["Blockchain Anchor:", ncd_data['blockchain_anchor']],
         ["LICK Signature:", ncd_data['lick_signature']['signature'][:32] + "..."],
-        ["Validation Status:", "VERIFIED" if ncd_data['lick_signature']['validated'] else "PENDING"],
+        ["Validation Status:", "UNVERIFIED" if ncd_data['lick_signature']['validated'] else "PENDING"],
         ["Certificate Hash:", generate_document_hash(json.dumps(ncd_data))[:32] + "..."],
     ]
     story.append(create_info_table(verification_data))

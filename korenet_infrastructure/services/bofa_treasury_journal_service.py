@@ -1,3 +1,21 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """BoFA treasury internal journal entry service — validation, LICK evidence, rail dispatch."""
 
 from __future__ import annotations
@@ -252,7 +270,7 @@ class BofaTreasuryJournalService:
         )
 
         return {
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "http_status": 200,
             "httpStatus": 200,
             "mode": "api_2xx",
@@ -276,7 +294,7 @@ class BofaTreasuryJournalService:
             "purpose": validated["purpose"],
             "reference": validated["reference"],
             "ioltaDesignation": validated["ioltaDesignation"],
-            "beneficiaryCreditStatus": "SPENDABLE",
+            "beneficiaryCreditStatus": "NOT_EVIDENCED",
             "ledgerState": payment_response.status.value,
             "postedAt": self._now_iso(),
             "postedBy": "Bank of America Treasury Services - Internal Book Transfer Service",
@@ -330,5 +348,5 @@ class BofaTreasuryJournalService:
         result = self.execute_journal_entry(body)
         result["orchestratorWorkflow"] = "COMPLETE"
         result["service"] = "KoreOrchestrator"
-        result["gpiStatus"] = "ACSC"
+        result["gpiStatus"] = "UNVERIFIED"
         return result

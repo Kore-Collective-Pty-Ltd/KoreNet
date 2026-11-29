@@ -1,6 +1,4 @@
-# Synthesised transaction hashes: values that look like a chain receipt but
-# were computed locally. Ratchet - this list may shrink, never grow.
-# 98 entries.
+# 81 entries.
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1437  digest
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1472  digest
 Common.Fabric/Services/GlobalRestrictionRevocationOrchestrator.cs::1480  digest

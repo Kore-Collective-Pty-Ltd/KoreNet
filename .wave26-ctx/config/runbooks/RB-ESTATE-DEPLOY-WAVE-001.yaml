@@ -1,0 +1,208 @@
+runbookId: RB-ESTATE-DEPLOY-WAVE-001
+version: "1.0.0"
+status: ACTIVE
+title: Estate Deploy Wave 01 — dormant deployment of manifest-backed units
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ESTATE-DEPLOY-WAVE-001"
+
+# Deploys a fixed wave of estate units that have (a) real authored k8s
+# manifests and (b) immutable images in korenetsacr, in DORMANT posture —
+# pods run with no ingress publication and no traffic cut-over. Success is
+# the workloads running healthy (or reporting their declared degraded
+# dormant state). This is infrastructure creation only: nothing moves money,
+# publishes endpoints, or touches secrets, vaults, or financial state.
+#
+# Origin: Benjii Prime orchestration plan BENJII-PLAN-20261004T164846 gated
+# step (estate missing-deployed remediation). The proposal label
+# RB-BENJII-ORCH-COMMIT-20261004T164846-08 was never a registered runbook;
+# this spec is the executable form of that intent, scoped to the units that
+# actually have deployment artifacts.
+
+governance:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  dryRunFirstRequired: true
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  idempotent: true
+  additiveOnly: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  failClosed: true
+
+requiredParameters:
+  - units            # non-empty list of {name, manifestSha256, imageDigest}
+  - executionIntentObject
+
+optionalParameters:
+  - execute          # absent/false => server dry-run only, no mutation
+
+executionIntent:
+  requestedAction: DEPLOY_ESTATE_WAVE_DORMANT
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+  publishesEndpoints: false
+
+forbiddenMutations:
+  - ingress
+  - dns
+  - secret
+  - credential
+  - vault
+  - paymentRail
+  - financialState
+  - korenetApiDeployment
+  # An Ingress anywhere in a unit manifest is rejected outright — dormant
+  # wave never publishes an endpoint.
+
+# Fixed scope: only these units may be touched. Digest bindings were resolved
+# from korenetsacr on 2026-10-04 (read-only az acr repository show-manifests).
+units:
+  - unit: bank-node
+    namespace: korenet
+    manifest: services/bank-node/k8s.yaml
+    deployment: bank-node
+    image: korenetsacr.azurecr.io/bank-node@sha256:70f1d837d2d4a46acee80b8fd2183865515f43069f8e61709476cd0e2b954538
+  - unit: fnb-agent-node
+    namespace: korenet
+    manifest: services/fnb-agent-node/k8s.yaml
+    deployment: fnb-agent-node
+    image: korenetsacr.azurecr.io/fnb-agent-node@sha256:ed1944bd7b610b9a6fe7847ffa3fec012ff4db89751f8fc69b1f34aeb0027e7a
+  - unit: fnb-qa-harness
+    namespace: korenet
+    manifest: services/fnb-qa-harness/k8s.yaml
+    deployment: fnb-qa-harness
+    image: korenetsacr.azurecr.io/fnb-qa-harness@sha256:b1cb98a3bfb3d919449241d0cbdae880e326622061a39da481f03be18c02164c
+    expectDegraded: true
+    degradedReason: SecretProviderClass mounts a CSI secret object; pods may
+      stay ContainerCreating until the Key Vault object exists — accepted
+      dormant outcome, reported not hidden.
+  - unit: korekyc-register-sync
+    namespace: default
+    manifest: services/korekyc-register-sync/k8s.yaml
+    deployment: korekyc-register-sync
+    image: korenetsacr.azurecr.io/korekyc-register-sync@sha256:88c1f4dc04f0155a5d92f4ffc808e01f75780de871a1ad3d4b8e98376b55c324
+  - unit: payment-confirmation-fabric
+    namespace: default
+    manifest: services/payment-confirmation-fabric/k8s.yaml
+    deployment: payment-confirmation-ledger-bridge
+    image: korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:9e7427fd65c0219943736f8b5ff6a7a45026c4461345ba7a687045ee19dbc0f4
+  - unit: swift-gpi-oracle
+    namespace: korenet
+    manifest: services/swift-gpi-oracle/k8s.yaml
+    deployment: korenet-swift-gpi
+    image: korenetsacr.azurecr.io/swift-gpi-oracle@sha256:5e9a190929c77211dba3893db7f04aea36019c4e0648916bfe6aad3158d32bf6
+
+  # Wave 2 — root-module units with authored manifests. Manifests carry
+  # :latest; the dispatcher pins repo@digest at render/apply time. Digests
+  # resolved from korenetsacr 2026-10-05 (77.7.7 is the estate release tag
+  # where :latest does not exist).
+  - unit: CardManagementPortal.Module
+    namespace: default
+    manifest: CardManagementPortal.Module/k8s.yaml
+    deployment: cardportal
+    image: korenetsacr.azurecr.io/korenet/cardportal@sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c
+  - unit: CredentialLifecycle.Host
+    namespace: default
+    manifest: CredentialLifecycle.Host/k8s.yaml
+    deployment: credential-lifecycle
+    image: korenetsacr.azurecr.io/credential-lifecycle@sha256:345457777e99e3bb7cafadc684cbef7da1fe1f9f181197c0dd4fe89efb96a08f
+  - unit: FX.Module
+    namespace: default
+    manifest: FX.Module/k8s.yaml
+    deployment: fx
+    image: korenetsacr.azurecr.io/fx@sha256:47b7c1b77e092704dd941d6bd1ea888061b1964d8ee556ecf1fac5ecac521b60
+  - unit: GBCC.PerBankAutomation.Module
+    namespace: default
+    manifest: GBCC.PerBankAutomation.Module/k8s.yaml
+    deployment: gbcc
+    image: korenetsacr.azurecr.io/korenet/gbcc@sha256:ebb1b2001e04fa47f190b49099a41bd5d4091e4c5564b349c508febe919d92ca
+  - unit: KoreNet.StripeWebhook
+    namespace: default
+    manifest: KoreNet.StripeWebhook/k8s.yaml
+    deployment: stripehook
+    image: korenetsacr.azurecr.io/stripehook@sha256:298a183d044e78e8238d10e14ead5249224e05e2d01b6197ff81a13fcc78d182
+  - unit: SentinelWebApi
+    namespace: default
+    manifest: SentinelWebApi/k8s.yaml
+    deployment: sentinel-web-api
+    image: korenetsacr.azurecr.io/sentinel-web-api@sha256:6c1f3cdbe0b32cf9826f2a1621d0c45412dac0558d86424dbb02a41a0c7fc5e7
+  - unit: SentinelWebApp
+    namespace: default
+    manifest: SentinelWebApp/k8s.yaml
+    deployment: sentinel-web-app
+    image: korenetsacr.azurecr.io/sentinel-web-app@sha256:04f76532e616ce1d0e51d33afe2a713369c8235b1010ae16222d1763ee991835
+
+excluded:
+  - unit: fnb-edge
+    reason: already covered by RB-FNB-EDGE-DEPLOY-001 (registered, READY)
+  - unit: fnb-bank-node
+    reason: authored manifest publishes an Ingress — endpoint publication is
+      a separate governed change, out of wave scope
+  - unit: KorePerformance.Benchmarking
+    reason: authored manifest is a CronJob — scheduled active work is not a
+      dormant deploy; needs a separate reviewed runbook
+  - unit: KoreIdBankSettlement.Module
+    reason: authored manifest publishes an Ingress — endpoint publication is
+      a separate governed change, out of wave scope
+  - unit: koreconsensus-rootmetric
+    reason: manifest present but no ACR repository exists — image build is
+      prerequisite
+  - unit: koreperformance-monitoring
+    reason: manifest present but no ACR repository exists — image build is
+      prerequisite
+  - unit: korequantum-security
+    reason: manifest present but no ACR repository exists — image build is
+      prerequisite
+  - unit: koreid-portal
+    reason: manifest present but no ACR repository exists — image build is
+      prerequisite
+  - unit: CelestialQuantumOrchestrator.Module
+    reason: ACR image exists but no authored k8s.yaml — manifest authoring is
+      prerequisite
+  - unit: KoreCompliance.Module
+    reason: ACR image exists but no authored k8s.yaml — manifest authoring is
+      prerequisite
+  - unit: SovereignDomains.Module
+    reason: ACR image exists but no authored k8s.yaml — manifest authoring is
+      prerequisite
+  - unit: remaining-missing-deployed
+    reason: residual estate units have no authored manifest and/or no ACR
+      image — manifest authoring and image build remain prerequisite work
+
+# Post-spec evidence note (2026-10-04): a complete workload-inventory refresh
+# plus image-repo matching revealed every unit in this wave is ALREADY
+# observed live in the cluster (dry-run verified: all 6 returned
+# "deployment already exists — skipping create"). The wave therefore stands
+# as the registered, approved vehicle for re-imaging these units or onboarding
+# future manifest-backed units — not as pending first-deploy work.
+
+verification:
+  - manifestSha256Binding
+  - immutableImageDigestBinding
+  - serverSideDryRun
+  - namespaceAndNameScopeBinding
+  - forbiddenKindRejection
+  - rolloutCompletesWithinTimeout
+  - podHealthProbe
+  - skipIfDeploymentExists
+  - deleteAppliedObjectsOnFailure
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_estate_deploy_wave_001.py
+  disableEnv: RUNBOOK_DISABLE_ESTATE_DEPLOY_WAVE
+
+audit:
+  eventsTo: stdout + korenet-infrastructure-errors
+  correlationId: required
+  perUnitResult: required
+  neverPrintSecrets: true

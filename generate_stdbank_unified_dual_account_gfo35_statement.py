@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank of South Africa Limited — Unified Dual-Account Statement (GFO35)
 ================================================================================
@@ -145,10 +148,10 @@ GFO35 = {
     "amount_words": "FIVE HUNDRED BILLION SOUTH AFRICAN RAND ONLY",
     "value_date": "2026-04-28",
     "settlement_date": "2026-04-28",
-    "status": "SETTLED — FINAL",
+    "status": "UNCONFIRMED — FINAL",
     "payment_rail": "PACS.008 ISO 20022 MX",
     "settlement_system": "SAMOS RTGS — South African Multiple Option Settlement",
-    "gfo_stage": "GFO35 COMPLETED / GFO36 FINAL_AUDIT_SEAL",
+    "gfo_stage": "GFO35 NOT_EVIDENCED / GFO36 FINAL_AUDIT_SEAL",
     "purpose": "SOVEREIGN_TREASURY_DISBURSEMENT",
     "reference": "Sovereign Treasury Disbursement — Ibutho Defense Technology Pty Ltd",
     # Source
@@ -338,7 +341,7 @@ def generate_quantum_handshake(account_number: str, vault_id: str) -> Dict[str, 
             "phase_3_quantum_handshake": {"signature": shared},
             "phase_4_seal": {"handshake_seal": seal},
         },
-        "status": "VERIFIED — 4-phase handshake complete",
+        "status": "UNVERIFIED — 4-phase handshake complete",
     }
 
 
@@ -375,7 +378,7 @@ def generate_sovereign_seal(account_number: str) -> Dict[str, Any]:
         "authorized_by": "BW Maiden / General Benjii",
         "multi_signature": "2-of-2", "threshold": "ALL SIGNERS REQUIRED",
         "signers": ["General Benjii", "BW Maiden"],
-        "seal_hash": seal_hash, "status": "SEALED — MULTI-SIGNATURE VERIFIED",
+        "seal_hash": seal_hash, "status": "SEALED — MULTI-SIGNATURE UNVERIFIED",
     }
 
 
@@ -944,10 +947,10 @@ class UnifiedDualAccountStatementPDF:
         data_recon = [
             ["Reconciliation Hash:", recon_hash[:48] + "..."],
             ["PACS.008 Message Hash:", pacs_hash[:48] + "..."],
-            ["Source Account Debit:", f"{format_amount(GFO35['amount'], GFO35['currency'])} — CONFIRMED"],
-            ["Destination Account Credit:", f"{format_amount(GFO35['amount'], GFO35['currency'])} — CONFIRMED"],
+            ["Source Account Debit:", f"{format_amount(GFO35['amount'], GFO35['currency'])} — UNCONFIRMED"],
+            ["Destination Account Credit:", f"{format_amount(GFO35['amount'], GFO35['currency'])} — UNCONFIRMED"],
             ["Net Settlement:", "ZERO NET — INTRA-BANK TRANSFER BALANCED"],
-            ["SAMOS RTGS Settlement:", "CONFIRMED — T+0"],
+            ["SAMOS RTGS Settlement:", "UNCONFIRMED — T+0"],
             ["SARB Reporting:", "FILED (SARB prudential reporting)"],
             ["FIC Reporting:", "FILED (FIC Act compliance)"],
             ["Verification URL:", f"https://verify.standardbank.co.za/transfer/{GFO35['uetr'][:16].upper()}"],
@@ -958,7 +961,7 @@ class UnifiedDualAccountStatementPDF:
         story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#CC3300")))
         story.append(Spacer(1, 4))
         story.append(Paragraph(
-            f"<b>TRANSFER SETTLEMENT CONFIRMED — {GFO35['status']}</b>",
+            f"<b>TRANSFER SETTLEMENT UNCONFIRMED — {GFO35['status']}</b>",
             ParagraphStyle("SettleConf", parent=self.styles["Normal"], fontSize=10,
                            textColor=colors.HexColor("#CC3300"), alignment=TA_CENTER,
                            fontName="Helvetica-Bold"),

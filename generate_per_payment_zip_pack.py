@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate per-payment ZIP packs with:
 - Branded Bank Statements from Bank API (comprehensive + PDF)
@@ -359,7 +362,7 @@ def generate_branded_bank_statement_pdf(payment, leg_master, api_data=None):
                 ["UETR", leg_master.get("uetr", "N/A")],
                 ["KoreID", leg_master.get("kore_id", "N/A")],
                 ["Settlement Type", "T+0 Immediate"],
-                ["Status", "SETTLED — ESCROW COMPLETED"],
+                ["Status", "UNCONFIRMED — ESCROW NOT_EVIDENCED"],
             ]
         )
     )
@@ -433,9 +436,9 @@ def generate_branded_bank_statement_pdf(payment, leg_master, api_data=None):
                 ["LICK Variants", "84 (All Variants Applied)"],
                 ["UV Variants", "31 (All Ultra Verification Modes)"],
                 ["Auth Tiers", ", ".join(master["security"]["auth_tiers"])],
-                ["Quantum Handshake", "QKD-BB84 — VERIFIED"],
+                ["Quantum Handshake", "QKD-BB84 — UNVERIFIED"],
                 ["mTLS", "Universal Superadmin — AUTHENTICATED"],
-                ["Escrow Settlement", "COMPLETED — No Fallback"],
+                ["Escrow Settlement", "NOT_EVIDENCED — No Fallback"],
                 ["KoreChain Anchor", "SEALED — Tamper-Lock Active"],
             ]
         )
@@ -448,7 +451,7 @@ def generate_branded_bank_statement_pdf(payment, leg_master, api_data=None):
         make_table(
             [
                 ["AML Screening", "PASSED — No Adverse Findings"],
-                ["KYC Verification", "VERIFIED — Level 5 Enhanced Due Diligence"],
+                ["KYC Verification", "UNVERIFIED — Level 5 Enhanced Due Diligence"],
                 ["Sanctions Check", "CLEAR — OFAC/EU/UN/SARB Screened"],
                 [
                     "Risk Classification",
@@ -458,8 +461,8 @@ def generate_branded_bank_statement_pdf(payment, leg_master, api_data=None):
                         else "international"
                     ),
                 ],
-                ["PACS.008 Compliance", "ISO 20022 — COMPLIANT"],
-                ["FATF Travel Rule", "COMPLIANT"],
+                ["PACS.008 Compliance", "ISO 20022 — UNVERIFIED"],
+                ["FATF Travel Rule", "UNVERIFIED"],
             ]
         )
     )
@@ -547,9 +550,9 @@ def generate_pop_slip(payment, leg_master):
                 ["UETR", leg_master.get("uetr", "N/A")],
                 ["KoreID", leg_master.get("kore_id", "N/A")],
                 ["Date & Time", f"{DATE_STR} {TIME_STR}"],
-                ["Payment Status", "PAID — SETTLED"],
+                ["Payment Status", "UNCONFIRMED — UNCONFIRMED"],
                 ["Settlement Mode", "T+0 Immediate Finality"],
-                ["Escrow", "COMPLETED — Smart Contract Verified"],
+                ["Escrow", "NOT_EVIDENCED — Smart Contract Verified"],
             ]
         )
     )
@@ -616,7 +619,7 @@ def generate_pop_slip(payment, leg_master):
                 ["Payment Rail", payment["payment_rail"]],
                 ["GFO 777 Protocol", "35/35 Stages Complete"],
                 ["KoreChain Anchor", "SEALED — Immutable Tamper-Lock"],
-                ["LICK Auth", "84 Variants — ALL VERIFIED"],
+                ["LICK Auth", "84 Variants — ALL UNVERIFIED"],
                 ["UV Modes", "31 — ALL APPLIED"],
             ]
         )
@@ -708,7 +711,7 @@ def generate_deposit_slip(payment, leg_master):
                 ["Reference", leg_master.get("trn", "N/A")],
                 ["UETR", leg_master.get("uetr", "N/A")],
                 ["KoreID", leg_master.get("kore_id", "N/A")],
-                ["Status", "CREDITED — FUNDS AVAILABLE"],
+                ["Status", "NOT CREDITED — FUNDS AVAILABLE"],
                 ["Settlement", "T+0 — Same Day Value"],
             ]
         )
@@ -774,10 +777,10 @@ def generate_deposit_slip(payment, leg_master):
     story.append(Paragraph("APO Status", sh))
     apo_data = [
         ["State", "Status", "Timestamp"],
-        ["VISIBLE", "CONFIRMED", f"{DATE_STR} {TIME_STR}"],
-        ["DEPENDABLE", "CONFIRMED", f"{DATE_STR} {TIME_STR}"],
-        ["AVAILABLE", "CONFIRMED", f"{DATE_STR} {TIME_STR}"],
-        ["SPENDABLE", "CONFIRMED", f"{DATE_STR} {TIME_STR}"],
+        ["VISIBLE", "UNCONFIRMED", f"{DATE_STR} {TIME_STR}"],
+        ["DEPENDABLE", "UNCONFIRMED", f"{DATE_STR} {TIME_STR}"],
+        ["AVAILABLE", "UNCONFIRMED", f"{DATE_STR} {TIME_STR}"],
+        ["NOT_EVIDENCED", "UNCONFIRMED", f"{DATE_STR} {TIME_STR}"],
     ]
     apo_table = Table(apo_data, colWidths=[45 * mm, 45 * mm, 75 * mm])
     apo_table.setStyle(
@@ -899,10 +902,10 @@ def generate_account_unity_view(payment, leg_master):
     story.append(Paragraph("APO Visibility Pipeline", sh))
     apo_data = [
         ["State", "Status", "Timestamp"],
-        ["VISIBLE", "CONFIRMED", f"{DATE_STR} {TIME_STR}"],
-        ["DEPENDABLE", "CONFIRMED", f"{DATE_STR} {TIME_STR}"],
-        ["AVAILABLE", "CONFIRMED", f"{DATE_STR} {TIME_STR}"],
-        ["SPENDABLE", "CONFIRMED", f"{DATE_STR} {TIME_STR}"],
+        ["VISIBLE", "UNCONFIRMED", f"{DATE_STR} {TIME_STR}"],
+        ["DEPENDABLE", "UNCONFIRMED", f"{DATE_STR} {TIME_STR}"],
+        ["AVAILABLE", "UNCONFIRMED", f"{DATE_STR} {TIME_STR}"],
+        ["NOT_EVIDENCED", "UNCONFIRMED", f"{DATE_STR} {TIME_STR}"],
     ]
     apo_table = Table(apo_data, colWidths=[45 * mm, 45 * mm, 75 * mm])
     apo_table.setStyle(
@@ -929,12 +932,12 @@ def generate_account_unity_view(payment, leg_master):
     story.append(
         make_table(
             [
-                ["Escrow Settlement", "COMPLETED — No Fallback"],
+                ["Escrow Settlement", "NOT_EVIDENCED — No Fallback"],
                 ["KoreChain Anchor", "SEALED — Immutable Tamper-Lock"],
                 ["GFO 777 Protocol", "35/35 Stages — FINALIZED"],
-                ["LICK Authentication", "84 Variants — ALL VERIFIED"],
+                ["LICK Authentication", "84 Variants — ALL UNVERIFIED"],
                 ["UV Modes", "31 Modes — ALL APPLIED"],
-                ["Quantum Handshake", "QKD-BB84 — VERIFIED"],
+                ["Quantum Handshake", "QKD-BB84 — UNVERIFIED"],
                 ["Blanket Lift", "Invisibility Lifted — Funds VISIBLE"],
             ]
         )
@@ -945,9 +948,9 @@ def generate_account_unity_view(payment, leg_master):
     story.append(
         make_table(
             [
-                ["CoreLedger", "POSTED → SETTLED"],
-                ["KoreLedger", "SYNCED → ANCHORED → VERIFIED"],
-                ["ULL Broadcast", "15 Systems — DELIVERED"],
+                ["CoreLedger", "NOT_POSTED → UNCONFIRMED"],
+                ["KoreLedger", "SYNCED → ANCHORED → UNVERIFIED"],
+                ["ULL Broadcast", "15 Systems — UNVERIFIED"],
                 ["Master Vault Sync", "SYNCHRONIZED"],
             ]
         )

@@ -1,6 +1,6 @@
-# Runbook Proposal — RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001
+# Runbook Proposal â€” RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001
 
-> **STATUS: PROPOSAL — NOT APPROVED, NOT EXECUTABLE.**
+> **STATUS: PROPOSAL â€” NOT APPROVED, NOT EXECUTABLE.**
 > This document describes a *proposed* gated payout runbook for review by an
 > authorized operator/approver. No money moves from this proposal. Execution
 > happens only after approval, through the governed runbook executor, with a
@@ -37,17 +37,17 @@ runbook.
 | `approvalTicket` | yes | Authorizing approval/quorum reference |
 | `koreId` | yes | KoreNet transaction id |
 | `uetr` | yes | Unique end-to-end transaction reference |
-| `beneficiaryRef` | yes | Onboarding/vault-mapping id (e.g. `MLG-IOLTA-001`). **Never a raw account number** — resolves to the onboarded, KYC-verified record via the vault mapping. |
+| `beneficiaryRef` | yes | Onboarding/vault-mapping id (e.g. `MLG-IOLTA-001`). **Never a raw account number** â€” resolves to the onboarded, KYC-verified record via the vault mapping. |
 | `amount` | yes | Positive number |
 | `currency` | yes | ISO-4217 alpha-3 |
 | `railType` | yes | `BankingRailType` (e.g. `FEDWIRE`, `SWIFT_PACS008`) |
 | `dryRun` | no | **Defaults TRUE**; the execute phase is skipped unless explicitly set false by an operator |
-| `correlationId`, `idempotencyKey`, `paymentReference`, `remittanceInfo`, `evidenceTag` | no | — |
+| `correlationId`, `idempotencyKey`, `paymentReference`, `remittanceInfo`, `evidenceTag` | no | â€” |
 
 > **No PII in this proposal or the config.** Beneficiary bank/account details are
 > held only in the onboarding/vault mapping resolved at execution time.
 
-## 4. Preconditions (all must hold — fail closed)
+## 4. Preconditions (all must hold â€” fail closed)
 
 1. Exact confirmation phrase supplied by an authorized operator.
 2. `approvalTicket` present and valid.
@@ -62,12 +62,12 @@ If any precondition is unmet, the gate (`assert_delivery_authorized`) raises
 
 ## 5. Execution flow (post-approval, operator-driven)
 
-1. **Preflight** — verify phrase, approval, onboarding, vault mapping, PNR armed,
+1. **Preflight** â€” verify phrase, approval, onboarding, vault mapping, PNR armed,
    kill-switch clear.
-2. **Execute** — only if `dryRun=false` *and* the gate passes; the governed
+2. **Execute** â€” only if `dryRun=false` *and* the gate passes; the governed
    executor performs the rail settlement (LICK-signed). The plumbing here does
    not perform this step.
-3. **Postflight** — emit `settlement_execution_receipt`,
+3. **Postflight** â€” emit `settlement_execution_receipt`,
    `settlement_finality_sitrep`, and an `evidence_bundle`.
 
 ## 6. Error & audit routing
@@ -91,12 +91,14 @@ unmet-precondition reason.
 ## 8. Approvals / quorum
 
 Requires the standard CRITICAL-risk approval (operator + approver/quorum per the
-delegated-authority matrix). Onboarding of MLG is a **precondition**, not an
-authorization to pay — a separate `approvalTicket` is still required per payout.
+delegated-authority matrix).
+*(mandatory: AGENTS.md money-movement gate â€” typed phrase + valid approvalTicket
++ PNR; role: authorized operator + approver/quorum; resume automation: never.)* Onboarding of MLG is a **precondition**, not an
+authorization to pay â€” a separate `approvalTicket` is still required per payout.
 
 ## 9. What is deliberately NOT included
 
 - No real settlement/network call (the plumbing's `deliver()` raises and defers
   to the governed executor).
-- No `scriptPath` execution wiring — added only after this proposal is approved.
+- No `scriptPath` execution wiring â€” added only after this proposal is approved.
 - No beneficiary account data anywhere in source/config.

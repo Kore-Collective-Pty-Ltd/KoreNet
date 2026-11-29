@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Payment Channel Manager - Round 17 Feature 1.
 Multi-channel payment routing (mobile, web, POS, API).
@@ -46,7 +51,7 @@ class ChannelTransaction:
     amount_zar: float = 0.0
     rail: str = ""
     kore_id: str = ""
-    status: str = "COMPLETED"
+    status: str = "NOT_EVIDENCED"
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     def to_dict(self) -> Dict[str, Any]:
         return {"txn_id": self.txn_id, "channel": self.channel.value, "amount_zar": round(self.amount_zar, 2), "rail": self.rail, "kore_id": self.kore_id, "status": self.status, "created_at": self.created_at}

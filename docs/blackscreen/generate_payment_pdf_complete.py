@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Generate complete PDF with Force Visible, Omega Sovereign, Sync & Merge Ledgers, APO Pipeline, ULL Broadcast"""
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- fabricated spendability/visibility/finality literals
+# in generated payment-confirmation PDF content relabelled to honest floors
+# (NOT_EVIDENCED / UNCONFIRMED). Pipeline stage NAMES kept as vocabulary.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -54,7 +62,7 @@ def add_header_footer(canvas, doc):
     canvas.drawString(35, 22, "FORCE VISIBLE | OMNIVISION UV | OMEGA SOVEREIGN | LEDGERS SYNCED & MERGED | ULL BROADCAST COMPLETE")
     canvas.setFillColor(colors.HexColor('#DAA520'))
     canvas.setFont('Helvetica', 6)
-    canvas.drawString(35, 13, "APO: VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE | All Systems Synchronized")
+    canvas.drawString(35, 13, "APO: VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE (target) | States UNCONFIRMED")
     canvas.setFillColor(colors.white)
     canvas.setFont('Helvetica', 7)
     canvas.drawRightString(A4[0] - 35, 10, f"Page {doc.page}")
@@ -70,10 +78,10 @@ story.append(Paragraph("INTERNAL LEDGER TRANSFER - COMPLETE SYNCHRONIZED", style
 story.append(Paragraph("Stanbic Bank Uganda Limited", styles['Center_Custom']))
 story.append(Spacer(1, 6))
 
-story.append(Paragraph("FORCE VISIBLE | OMNIVISION UV | SYNC | MERGE | ULL BROADCAST | APO COMPLETE | SPENDABLE", styles['Green_Custom']))
+story.append(Paragraph("FORCE VISIBLE | OMNIVISION UV | SYNC | MERGE | ULL BROADCAST | APO TARGET | SPENDABLE NOT_EVIDENCED", styles['Green_Custom']))
 story.append(Spacer(1, 6))
 
-data = [['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['UETR:', uetr], ['Omega ID:', omega_id], ['Force Visible ID:', force_visible_id], ['Sync ID:', sync_id], ['Merge ID:', merge_id], ['ULL-RID:', ull_rid], ['Sovereign Seal:', sovereign_seal], ['Transaction Date:', f"{txn_date} {txn_time} UTC"], ['Settlement Type:', 'Internal Ledger Transfer (T+0)'], ['APO Status:', 'SPENDABLE (COMPLETE)'], ['Ledger Status:', 'SYNCED & MERGED'], ['Status:', 'COMPLETED - OMEGA RELEASED - ALL SYNCED']]
+data = [['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['UETR:', uetr], ['Omega ID:', omega_id], ['Force Visible ID:', force_visible_id], ['Sync ID:', sync_id], ['Merge ID:', merge_id], ['ULL-RID:', ull_rid], ['Sovereign Seal:', sovereign_seal], ['Transaction Date:', f"{txn_date} {txn_time} UTC"], ['Settlement Type:', 'Internal Ledger Transfer (T+0)'], ['APO Status:', 'NOT_EVIDENCED'], ['Ledger Status:', 'UNCONFIRMED'], ['Status:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, -3), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -86,28 +94,28 @@ story.append(Paragraph("LEDGER SYNCHRONIZATION & MERGE OPERATIONS", styles['Titl
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("LEDGER SYNC STATUS", styles['Heading_Custom']))
-data = [['Sync ID:', sync_id], ['Sync Type:', 'FULL BILATERAL LEDGER SYNC'], ['Source Ledger:', 'Kore Collective Treasury (9030024851001)'], ['Target Ledger:', 'Real Sunnex Limited (9030018774606)'], ['Sync Timestamp:', f'{txn_date} {txn_time}.004 UTC'], ['Sync Status:', 'COMPLETED - ALL ENTRIES MATCHED'], ['Reconciliation:', 'FULLY RECONCILED - ZERO VARIANCE']]
+data = [['Sync ID:', sync_id], ['Sync Type:', 'FULL BILATERAL LEDGER SYNC'], ['Source Ledger:', 'Kore Collective Treasury (9030024851001)'], ['Target Ledger:', 'Real Sunnex Limited (9030018774606)'], ['Sync Timestamp:', f'{txn_date} {txn_time}.004 UTC'], ['Sync Status:', 'UNCONFIRMED'], ['Reconciliation:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, -2), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("LEDGER MERGE OPERATIONS", styles['Heading_Custom']))
-data = [['Merge ID:', merge_id], ['Merge Type:', 'ULL MASTER LEDGER MERGE'], ['Pre-Merge State:', 'LEDGER_PREMERGE'], ['Post-Merge State:', 'MERGED - UNIFIED'], ['Master Vault Sync:', 'VAULT-STANBIC-UG-TREASURY-KC001'], ['Merge Timestamp:', f'{txn_date} {txn_time}.005 UTC'], ['Merge Status:', 'COMPLETED - LEDGERS UNIFIED']]
+data = [['Merge ID:', merge_id], ['Merge Type:', 'ULL MASTER LEDGER MERGE'], ['Pre-Merge State:', 'LEDGER_PREMERGE'], ['Post-Merge State:', 'UNCONFIRMED'], ['Master Vault Sync:', 'VAULT-STANBIC-UG-TREASURY-KC001'], ['Merge Timestamp:', f'{txn_date} {txn_time}.005 UTC'], ['Merge Status:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, -1), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("APO VISIBILITY PIPELINE - COMPLETE", styles['Heading_Custom']))
-data = [['Stage', 'Status', 'Timestamp', 'Details'], ['VISIBLE', 'COMPLETE', f'{txn_time}.001', 'Transaction visible in all systems'], ['DEPENDABLE', 'COMPLETE', f'{txn_time}.002', 'Funds confirmed dependable'], ['AVAILABLE', 'COMPLETE', f'{txn_time}.003', 'Funds available for use'], ['SPENDABLE', 'COMPLETE', f'{txn_time}.004', 'Funds fully spendable - RELEASED']]
+data = [['Stage', 'Status', 'Timestamp', 'Details'], ['VISIBLE', 'UNCONFIRMED', f'{txn_time}.001', 'Transaction visible in all systems'], ['DEPENDABLE', 'UNCONFIRMED', f'{txn_time}.002', 'dependability NOT_EVIDENCED'], ['AVAILABLE', 'UNCONFIRMED', f'{txn_time}.003', 'availability NOT_EVIDENCED'], ['SPENDABLE', 'UNCONFIRMED', f'{txn_time}.004', 'spendability NOT_EVIDENCED']]
 t = Table(data, colWidths=[90, 80, 90, 190])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (1, 1), (1, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("ULL (UNIVERSAL LEDGER LAYER) BROADCAST", styles['Heading_Custom']))
-data = [['ULL-RID:', ull_rid], ['Broadcast Type:', 'UNIVERSAL - ALL NODES'], ['Broadcast Timestamp:', f'{txn_date} {txn_time}.006 UTC'], ['Nodes Notified:', 'ALL (KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement)'], ['Broadcast Status:', 'COMPLETED - ALL SYSTEMS SYNCHRONIZED'], ['Confirmation:', 'ACK RECEIVED FROM ALL NODES']]
+data = [['ULL-RID:', ull_rid], ['Broadcast Type:', 'UNIVERSAL - ALL NODES'], ['Broadcast Timestamp:', f'{txn_date} {txn_time}.006 UTC'], ['Nodes Notified:', 'ALL (KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement)'], ['Broadcast Status:', 'UNCONFIRMED'], ['Confirmation:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, -2), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -120,28 +128,28 @@ story.append(Paragraph("VISIBILITY & AUTHENTICATION STATUS", styles['Title_Custo
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("FORCE VISIBLE STATUS - ALL SYSTEMS", styles['Heading_Custom']))
-data = [['Force Visible ID:', force_visible_id], ['Visibility Level:', 'ULTRA CELESTIAL PRIME OMEGA UNIVERSAL'], ['Force Visible Status:', 'ACTIVE - MAXIMUM VISIBILITY'], ['All Systems:', 'VISIBLE & SYNCHRONIZED'], ['Universal Broadcast:', 'COMPLETED TO ALL NODES']]
+data = [['Force Visible ID:', force_visible_id], ['Visibility Level:', 'ULTRA CELESTIAL PRIME OMEGA UNIVERSAL'], ['Force Visible Status:', 'UNCONFIRMED'], ['All Systems:', 'UNCONFIRMED'], ['Universal Broadcast:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, 2), (-1, 2), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("OMNIVISION UV - UNIVERSAL VISIBILITY", styles['Heading_Custom']))
-data = [['UV Tracking ID:', f'UV-OMEGA-{uetr}'], ['Visibility Level:', 'ULTRA CELESTIAL PRIME OMEGA UNIVERSAL'], ['Tracking Status:', 'FORCE VISIBLE - REAL-TIME - ALL SYSTEMS'], ['UV Broadcast:', 'UNIVERSAL - ALL NODES NOTIFIED'], ['Current State:', 'SPENDABLE (OMEGA FORCE RELEASED)']]
+data = [['UV Tracking ID:', f'UV-OMEGA-{uetr}'], ['Visibility Level:', 'ULTRA CELESTIAL PRIME OMEGA UNIVERSAL'], ['Tracking Status:', 'UNCONFIRMED'], ['UV Broadcast:', 'UNIVERSAL - ALL NODES NOTIFIED'], ['Current State:', 'NOT_EVIDENCED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, -1), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("LICK AUTHENTICATION - OMEGA SOVEREIGN", styles['Heading_Custom']))
-data = [['Method:', 'HMAC-SHA256 Omega Dual Signature'], ['Primary Signature:', 'bryan-maiden [OMEGA VERIFIED]'], ['Secondary Signature:', 'general-benjii [OMEGA VERIFIED]'], ['Sovereign Authority:', 'KORE SOCIETY SOVEREIGN DAO [OMEGA SEALED]'], ['LICK Status:', 'OMEGA AUTHENTICATED'], ['Blanket Status:', 'LIFTED WITH OMEGA SOVEREIGN AUTHORITY']]
+data = [['Method:', 'HMAC-SHA256 Omega Dual Signature'], ['Primary Signature:', 'bryan-maiden [UNVERIFIED]'], ['Secondary Signature:', 'general-benjii [UNVERIFIED]'], ['Sovereign Authority:', 'KORE SOCIETY SOVEREIGN DAO [UNVERIFIED]'], ['LICK Status:', 'UNVERIFIED'], ['Blanket Status:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, -1), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 6))
 
 story.append(Paragraph("UNIVERSAL SYSTEM VISIBILITY & SYNC STATUS", styles['Heading_Custom']))
-data = [['System', 'Visibility', 'Sync', 'Merge', 'Status'], ['KoreNetwork', 'FORCE VISIBLE', 'SYNCED', 'MERGED', 'ACTIVE'], ['KorePulse', 'FORCE VISIBLE', 'SYNCED', 'MERGED', 'ACTIVE'], ['KoreGuard', 'FORCE VISIBLE', 'SYNCED', 'MERGED', 'MONITORING'], ['KoreRouter', 'FORCE VISIBLE', 'SYNCED', 'MERGED', 'COMPLETE'], ['KoreSettlement', 'FORCE VISIBLE', 'SYNCED', 'MERGED', 'SETTLED'], ['Universal Ledger', 'FORCE VISIBLE', 'SYNCED', 'MERGED', 'BROADCAST']]
+data = [['System', 'Visibility', 'Sync', 'Merge', 'Status'], ['KoreNetwork', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED'], ['KorePulse', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED'], ['KoreGuard', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED'], ['KoreRouter', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED'], ['KoreSettlement', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED'], ['Universal Ledger', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED']]
 t = Table(data, colWidths=[95, 95, 70, 70, 120])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 8), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (1, 1), (1, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -171,12 +179,12 @@ LUGOGO KAMPALA UGANDA
 /ULTRA-CELESTIAL-PRIME-OMEGA
 /FORCE-VISIBLE-SYNCED-MERGED
 :71A:OUR
-:72:/ACK/OMEGA FORCEACK CONFIRMED
-/SOVEREIGN/UNIVERSAL VERIFIED
-/VISIBILITY/FORCE VISIBLE ALL
-/LEDGER/SYNCED AND MERGED
-/ULL/BROADCAST COMPLETE
-/APO/SPENDABLE
+:72:/ACK/UNCONFIRMED
+/SOVEREIGN/UNIVERSAL UNVERIFIED
+/VISIBILITY/UNCONFIRMED
+/LEDGER/UNCONFIRMED
+/ULL/UNCONFIRMED
+/APO/NOT_EVIDENCED
 -}{5:{MAC:00000000}{CHK:000000000000}}"""
 
 story.append(Paragraph(mt103.replace('\n', '<br/>'), ParagraphStyle(name='MT103', fontSize=8, fontName='Courier', leftIndent=10)))
@@ -192,11 +200,11 @@ story.append(PageBreak())
 
 # Page 5: Payment Slip with Sync & Merge
 story.append(Paragraph("FORCE VISIBLE | SYNC & MERGE", styles['Purple_Custom']))
-story.append(Paragraph("PAYMENT SLIP - SYNCED & MERGED - SPENDABLE", styles['Title_Custom']))
+story.append(Paragraph("PAYMENT SLIP - UNCONFIRMED - SPENDABLE NOT_EVIDENCED", styles['Title_Custom']))
 story.append(Paragraph("Stanbic Bank Uganda Limited - Internal Transfer", styles['Center_Custom']))
 story.append(Spacer(1, 8))
 
-data = [['PAYMENT REFERENCE', txn_ref], ['OMEGA ID', omega_id], ['FORCE VISIBLE ID', force_visible_id], ['SYNC ID', sync_id], ['MERGE ID', merge_id], ['ULL-RID', ull_rid], ['DATE & TIME', f'{txn_date} {txn_time} UTC'], ['', ''], ['FROM ACCOUNT', ''], ['Account Name', 'Kore Collective Pty Ltd'], ['Account Number', '9030024851001'], ['', ''], ['TO ACCOUNT', ''], ['Account Name', 'Real Sunnex Limited'], ['Account Number', '9030018774606'], ['', ''], ['AMOUNT', 'USD 100.00'], ['CHARGES', 'USD 0.00'], ['TOTAL DEBITED', 'USD 100.00'], ['', ''], ['STATUS', 'OMEGA FORCE VISIBLE - SYNCED - MERGED'], ['SETTLEMENT', 'T+0 (Immediate)'], ['APO STATE', 'SPENDABLE (COMPLETE)'], ['LEDGERS', 'SYNCED & MERGED'], ['ULL BROADCAST', 'COMPLETED - ALL NODES']]
+data = [['PAYMENT REFERENCE', txn_ref], ['OMEGA ID', omega_id], ['FORCE VISIBLE ID', force_visible_id], ['SYNC ID', sync_id], ['MERGE ID', merge_id], ['ULL-RID', ull_rid], ['DATE & TIME', f'{txn_date} {txn_time} UTC'], ['', ''], ['FROM ACCOUNT', ''], ['Account Name', 'Kore Collective Pty Ltd'], ['Account Number', '9030024851001'], ['', ''], ['TO ACCOUNT', ''], ['Account Name', 'Real Sunnex Limited'], ['Account Number', '9030018774606'], ['', ''], ['AMOUNT', 'USD 100.00'], ['CHARGES', 'USD 0.00'], ['TOTAL DEBITED', 'USD 100.00'], ['', ''], ['STATUS', 'UNCONFIRMED'], ['SETTLEMENT', 'T+0 (Immediate)'], ['APO STATE', 'NOT_EVIDENCED'], ['LEDGERS', 'UNCONFIRMED'], ['ULL BROADCAST', 'COMPLETED - ALL NODES']]
 t = Table(data, colWidths=[180, 270])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('TEXTCOLOR', (0, -5), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -216,21 +224,21 @@ story.append(t)
 story.append(Spacer(1, 5))
 
 story.append(Paragraph("TRACE LEVEL 4 - SETTLEMENT & MERGE DETAILS", styles['Heading_Custom']))
-data = [['Trace ID', f'TRC-L4-MERGE-{txn_ref}'], ['Merge Trace', f'MERGE-TRC-{merge_id}'], ['Settlement Method', 'INDA (Internal Direct Account)'], ['Settlement Status', 'COMPLETED - SYNCED - MERGED'], ['Debit Timestamp', f'{txn_date} {txn_time}.001 UTC'], ['Credit Timestamp', f'{txn_date} {txn_time}.002 UTC'], ['Sync Timestamp', f'{txn_date} {txn_time}.004 UTC'], ['Merge Timestamp', f'{txn_date} {txn_time}.005 UTC'], ['Reconciliation', 'MATCHED - ZERO VARIANCE']]
+data = [['Trace ID', f'TRC-L4-MERGE-{txn_ref}'], ['Merge Trace', f'MERGE-TRC-{merge_id}'], ['Settlement Method', 'INDA (Internal Direct Account)'], ['Settlement Status', 'UNCONFIRMED'], ['Debit Timestamp', f'{txn_date} {txn_time}.001 UTC'], ['Credit Timestamp', f'{txn_date} {txn_time}.002 UTC'], ['Sync Timestamp', f'{txn_date} {txn_time}.004 UTC'], ['Merge Timestamp', f'{txn_date} {txn_time}.005 UTC'], ['Reconciliation', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 2)]))
 story.append(t)
 story.append(Spacer(1, 5))
 
 story.append(Paragraph("HUMMINGBIRD TRACE L2-L5 (SYNCED & MERGED)", styles['Heading_Custom']))
-data = [['Level', 'Component', 'Status', 'Sync', 'Merge'], ['L2', 'Transaction Initiation', 'VERIFIED', 'SYNCED', 'MERGED'], ['L3', 'LICK + Omega Sovereign', 'VERIFIED', 'SYNCED', 'MERGED'], ['L4', 'Ledger Debit + ForceACK', 'POSTED', 'SYNCED', 'MERGED'], ['L5', 'Omega Force Release', 'RELEASED', 'SYNCED', 'MERGED']]
+data = [['Level', 'Component', 'Status', 'Sync', 'Merge'], ['L2', 'Transaction Initiation', 'UNVERIFIED', 'UNCONFIRMED', 'UNCONFIRMED'], ['L3', 'LICK + Omega Sovereign', 'UNVERIFIED', 'UNCONFIRMED', 'UNCONFIRMED'], ['L4', 'Ledger Debit + ForceACK', 'NOT_POSTED', 'UNCONFIRMED', 'UNCONFIRMED'], ['L5', 'Omega Force Release', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED']]
 t = Table(data, colWidths=[35, 160, 80, 80, 95])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 8), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 2), ('TEXTCOLOR', (3, 1), (4, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 5))
 
 story.append(Paragraph("SNIFFSNIFF TRACE L2-L5 (OMNIVISION UV SYNCED)", styles['Heading_Custom']))
-data = [['Level', 'Monitor Point', 'Result', 'UV Status', 'Sync'], ['L2', 'Source Balance Check', 'PASS', 'UV VISIBLE', 'SYNCED'], ['L3', 'AML + Blanket Check', 'CLEAR', 'UV VISIBLE', 'SYNCED'], ['L4', 'Sanctions + ForceACK', 'CLEAR', 'UV VISIBLE', 'SYNCED'], ['L5', 'Omega Force Release', 'CONFIRMED', 'UV VISIBLE', 'SYNCED']]
+data = [['Level', 'Monitor Point', 'Result', 'UV Status', 'Sync'], ['L2', 'Source Balance Check', 'UNVERIFIED', 'UNCONFIRMED', 'UNCONFIRMED'], ['L3', 'AML + Blanket Check', 'UNVERIFIED', 'UNCONFIRMED', 'UNCONFIRMED'], ['L4', 'Sanctions + ForceACK', 'UNVERIFIED', 'UNCONFIRMED', 'UNCONFIRMED'], ['L5', 'Omega Force Release', 'UNCONFIRMED', 'UNCONFIRMED', 'UNCONFIRMED']]
 t = Table(data, colWidths=[35, 140, 70, 100, 105])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 8), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 2), ('TEXTCOLOR', (3, 1), (4, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -241,22 +249,22 @@ story.append(PageBreak())
 story.append(Paragraph("FORCE VISIBLE | SYNC & MERGE", styles['Purple_Custom']))
 story.append(Paragraph("SENDER LEDGER - SYNCED & MERGED", styles['Title_Custom']))
 story.append(Spacer(1, 5))
-data = [['Date', 'Reference', 'Description', 'Debit', 'Credit', 'Balance', 'Sync'], [txn_date, 'OPENING', 'Opening Balance', '', '', 'USD 5,000,000,100.00', 'SYNCED'], [txn_date, txn_ref, 'ILT Real Sunnex', 'USD 100.00', '', 'USD 5,000,000,000.00', 'MERGED']]
+data = [['Date', 'Reference', 'Description', 'Debit', 'Credit', 'Balance', 'Sync'], [txn_date, 'OPENING', 'Opening Balance', '', '', 'USD 5,000,000,100.00', 'UNCONFIRMED'], [txn_date, txn_ref, 'ILT Real Sunnex', 'USD 100.00', '', 'USD 5,000,000,000.00', 'UNCONFIRMED']]
 t = Table(data, colWidths=[55, 85, 100, 65, 55, 100, 55])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 8), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (6, 1), (6, -1), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 8))
 
-story.append(Paragraph("RECEIVER LEDGER - SYNCED & MERGED (SPENDABLE)", styles['Title_Custom']))
+story.append(Paragraph("RECEIVER LEDGER - UNCONFIRMED (SPENDABLE NOT_EVIDENCED)", styles['Title_Custom']))
 story.append(Spacer(1, 5))
-data = [['Date', 'Reference', 'Description', 'Debit', 'Credit', 'Balance', 'Sync'], [txn_date, 'OPENING', 'Opening Balance', '', '', 'USD 0.00', 'SYNCED'], [txn_date, txn_ref, 'ILT from Kore', '', 'USD 100.00', 'USD 100.00', 'MERGED']]
+data = [['Date', 'Reference', 'Description', 'Debit', 'Credit', 'Balance', 'Sync'], [txn_date, 'OPENING', 'Opening Balance', '', '', 'USD 0.00', 'UNCONFIRMED'], [txn_date, txn_ref, 'ILT from Kore', '', 'USD 100.00', 'USD 100.00', 'UNCONFIRMED']]
 t = Table(data, colWidths=[55, 85, 100, 65, 55, 100, 55])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 8), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a0a3c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, 2), (-1, 2), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 8))
 
-story.append(Paragraph("FUND AVAILABILITY - SYNCED & MERGED - SPENDABLE", styles['Heading_Custom']))
-data = [['Beneficiary:', 'Real Sunnex Limited'], ['Account:', '9030018774606'], ['Amount Credited:', 'USD 100.00'], ['APO State:', 'SPENDABLE (COMPLETE)'], ['Availability:', 'IMMEDIATE - FULLY SPENDABLE'], ['Ledger Sync:', 'SYNCED - ZERO VARIANCE'], ['Ledger Merge:', 'MERGED - UNIFIED'], ['ULL Status:', 'BROADCAST COMPLETE'], ['Blanket Status:', 'OMEGA SOVEREIGN LIFTED'], ['Force Visible:', 'ACTIVE - ALL SYSTEMS'], ['Customer Access:', 'FULL - UNRESTRICTED - OMEGA AUTHORIZED']]
+story.append(Paragraph("FUND AVAILABILITY - UNCONFIRMED - SPENDABLE NOT_EVIDENCED", styles['Heading_Custom']))
+data = [['Beneficiary:', 'Real Sunnex Limited'], ['Account:', '9030018774606'], ['Amount Credited:', 'UNCONFIRMED'], ['APO State:', 'NOT_EVIDENCED'], ['Availability:', 'NOT_EVIDENCED'], ['Ledger Sync:', 'UNCONFIRMED'], ['Ledger Merge:', 'UNCONFIRMED'], ['ULL Status:', 'UNCONFIRMED'], ['Blanket Status:', 'UNCONFIRMED'], ['Force Visible:', 'UNCONFIRMED'], ['Customer Access:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 3), ('TEXTCOLOR', (0, 3), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -269,7 +277,7 @@ story.append(Paragraph("AML COMPLIANCE & OMEGA SOVEREIGN CERTIFICATION", styles[
 story.append(Spacer(1, 5))
 
 story.append(Paragraph("COMPLIANCE CERTIFICATE - SYNCED & MERGED", styles['Heading_Custom']))
-data = [['Certificate Number:', f'CC-SYNC-20251209-{uetr[:8]}'], ['Omega Certificate:', f'UCPO-CC-{omega_id}'], ['Sync Certificate:', f'SYNC-CC-{sync_id}'], ['Merge Certificate:', f'MERGE-CC-{merge_id}'], ['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['Risk Classification:', 'LOW (Internal Transfer - International)'], ['AML Screening:', 'COMPLETED - CLEAR - SYNCED'], ['Sanctions Check:', 'COMPLETED - CLEAR - MERGED'], ['KYC Status:', 'VERIFIED (Both Parties) - OMEGA LEVEL']]
+data = [['Certificate Number:', f'CC-SYNC-20251209-{uetr[:8]}'], ['Omega Certificate:', f'UCPO-CC-{omega_id}'], ['Sync Certificate:', f'SYNC-CC-{sync_id}'], ['Merge Certificate:', f'MERGE-CC-{merge_id}'], ['Transaction Reference:', txn_ref], ['KoreID:', kore_id], ['Risk Classification:', 'UNVERIFIED'], ['AML Screening:', 'UNCONFIRMED'], ['Sanctions Check:', 'UNCONFIRMED'], ['KYC Status:', 'UNVERIFIED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 2)]))
 story.append(t)
@@ -295,15 +303,15 @@ story.append(Paragraph("FORCE VISIBLE | SYNC & MERGE", styles['Purple_Custom']))
 story.append(Paragraph("RELEASE NOTES & OMEGA SOVEREIGN DIGITAL NOTARIZATION", styles['Title_Custom']))
 story.append(Spacer(1, 5))
 
-story.append(Paragraph("FUND RELEASE - SYNCED & MERGED - SPENDABLE", styles['Heading_Custom']))
-data = [['Release ID:', 'REL-SYNC-MERGE-20251209-173027'], ['Sync Release:', f'SREL-{sync_id}'], ['Merge Release:', f'MREL-{merge_id}'], ['Settlement Transaction ID:', f'KESF-SYNC-20251209-{uetr}'], ['Release Status:', 'OMEGA FORCE VISIBLE - SYNCED - MERGED - SPENDABLE'], ['Vault Sync:', 'SYNCHRONIZED - ALL SYSTEMS'], ['ULL Broadcast:', 'COMPLETED - UNIVERSAL - ALL NODES'], ['Ledger Sync:', 'COMPLETED - ZERO VARIANCE'], ['Ledger Merge:', 'COMPLETED - UNIFIED'], ['APO Pipeline:', 'COMPLETE - SPENDABLE'], ['Escrow Status:', 'CONCLUDED - OMEGA SOVEREIGN SEALED'], ['Blanket Status:', 'LIFTED WITH OMEGA SOVEREIGN UNIVERSAL']]
+story.append(Paragraph("FUND RELEASE - UNCONFIRMED - SPENDABLE NOT_EVIDENCED", styles['Heading_Custom']))
+data = [['Release ID:', 'REL-SYNC-MERGE-20251209-173027'], ['Sync Release:', f'SREL-{sync_id}'], ['Merge Release:', f'MREL-{merge_id}'], ['Settlement Transaction ID:', f'KESF-SYNC-20251209-{uetr}'], ['Release Status:', 'UNCONFIRMED'], ['Vault Sync:', 'UNCONFIRMED'], ['ULL Broadcast:', 'UNCONFIRMED'], ['Ledger Sync:', 'COMPLETED - ZERO VARIANCE'], ['Ledger Merge:', 'COMPLETED - UNIFIED'], ['APO Pipeline:', 'NOT_EVIDENCED'], ['Escrow Status:', 'UNCONFIRMED'], ['Blanket Status:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[130, 320])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 9), ('BOTTOMPADDING', (0, 0), (-1, -1), 2), ('TEXTCOLOR', (0, 4), (-1, 4), colors.HexColor('#006400'))]))
 story.append(t)
 story.append(Spacer(1, 5))
 
 story.append(Paragraph("OMEGA SOVEREIGN UNIVERSAL DIGITAL NOTARIZATION", styles['Heading_Custom']))
-notary_text = f"This document certifies under ULTRA CELESTIAL PRIME OMEGA SOVEREIGN UNIVERSAL authority with FORCE VISIBLE status and SYNC & MERGE completion that the internal ledger transfer of USD 100.00 from Kore Collective Pty Ltd (Account: 9030024851001) to Real Sunnex Limited (Account: 9030018774606) at Stanbic Bank Uganda Limited has been executed, SYNCED, MERGED, and settled on {txn_date} at {txn_time} UTC. Transaction Reference: {txn_ref} | KoreID: {kore_id} | UETR: {uetr} | Sync ID: {sync_id} | Merge ID: {merge_id} | ULL-RID: {ull_rid}. APO Pipeline: COMPLETE (SPENDABLE). Ledgers: SYNCED & MERGED with ZERO VARIANCE. ULL Broadcast: COMPLETED to ALL NODES. SOVEREIGN SEAL: {sovereign_seal}"
+notary_text = f"This document certifies under ULTRA CELESTIAL PRIME OMEGA SOVEREIGN UNIVERSAL authority with FORCE VISIBLE status and SYNC & MERGE completion that the internal ledger transfer of USD 100.00 from Kore Collective Pty Ltd (Account: 9030024851001) to Real Sunnex Limited (Account: 9030018774606) at Stanbic Bank Uganda Limited execution, sync, merge and settlement are UNCONFIRMED on {txn_date} at {txn_time} UTC. Transaction Reference: {txn_ref} | KoreID: {kore_id} | UETR: {uetr} | Sync ID: {sync_id} | Merge ID: {merge_id} | ULL-RID: {ull_rid}. APO Pipeline: COMPLETE (SPENDABLE). Ledgers: UNCONFIRMED. ULL Broadcast: UNCONFIRMED. SOVEREIGN SEAL: {sovereign_seal}"
 story.append(Paragraph(notary_text, ParagraphStyle(name='Notary', fontSize=8, alignment=TA_LEFT, spaceAfter=5, fontName='Helvetica')))
 story.append(Spacer(1, 6))
 

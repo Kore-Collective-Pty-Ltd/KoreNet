@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "7"
+    korenet.io/scale-down-requires: "human-instruction"
   name: kore-validator
   labels:
     app: korechain
@@ -199,3 +202,17 @@ data:
     cache_size = 20000
     max_txs_bytes = 1073741824
     max_tx_bytes = 1048576
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kore-validator-pdb
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: korechain
+      component: validator

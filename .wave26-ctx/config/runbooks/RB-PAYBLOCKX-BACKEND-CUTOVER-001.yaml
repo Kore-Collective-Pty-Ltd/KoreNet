@@ -1,0 +1,147 @@
+runbookId: RB-PAYBLOCKX-BACKEND-CUTOVER-001
+version: "1.1.0"
+status: DRAFT
+title: PayBlockX Backend Cutover - replace the korenet-api placeholder
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYBLOCKX-BACKEND-CUTOVER-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  autoRollbackOnFailure: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+# Observed live state at authoring time (2026-08-03):
+#   payblockx.korenet.cloud DOES have an ingress, DOES answer 200, and the
+#   Service HAS a healthy endpoint (10.224.17.250). The host is not down.
+#   What it serves is the shared KoreNet FastAPI - a real, substantial API
+#   (korenet_infrastructure/api/app.py, 54,433 lines) - NOT a placeholder and
+#   NOT the .NET KoreNet.API. Runtime fingerprint:
+#     GET /openapi.json -> openapi 3.1.0, title "KoreNet API", version 7.7.7,
+#                          7,855 paths   (3.1.0 + path count => FastAPI)
+#     GET /docs         -> 404 ;  GET /swagger -> 301 ;  /docs/openapi -> 302
+#   The issue is ROUTING, not implementation quality: this hostname is not
+#   wired to a PayBlockX application.
+currentState:
+  host: payblockx.korenet.cloud
+  ingress: korenet/korenet-akskoreneet-payblockx
+  deployment: korenet/korenet-akskoreneet-payblockx
+  runningImage: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
+  ready: 1/1
+  serviceEndpoints: 10.224.17.250      # selector matches; not an endpoint gap
+  servedApplication: shared-korenet-fastapi
+  servedApplicationIsReal: true        # explicitly NOT a stub or spoof responder
+  classification: HOSTNAME-NOT-WIRED-TO-PAYBLOCKX
+  # Evidence that this host carries no PayBlockX surface:
+  evidence:
+    - id: identical-to-nonexistent-host
+      detail: >-
+        With the timestamp field normalised, GET / on payblockx.korenet.cloud,
+        on paylockx.korenet.cloud (which has NO ingress) and on a deliberately
+        nonexistent host all hash to sha12=6fbf339d0eb1 - i.e. this hostname
+        returns exactly what an unmatched hostname returns.
+    - id: zero-payblockx-routes
+      detail: 0 of the 7,855 served paths match /payblock|paylock|blockx|lockx/i.
+    - id: paylockx-backend-not-served
+      detail: >-
+        The PayLockx repo's own FastAPI (backend/app/main.py, 311,181 bytes,
+        287 distinct routes) has 0/287 routes present in the live API. Its
+        entire surface is absent - autoboxx/{autochain,autodefi,autoloop,
+        autovault}, benjii-core, cybershield, ecofortress, metacommand,
+        bank-china, ai/sniff-sniff-monitor.
+  realSource: PayBlockX.Module
+  realSourceFiles:
+    - PayBlockX.Module/Program.cs
+    - PayBlockX.Module/Services/IPayBlockXService.cs
+    - PayBlockX.Module/Services/IPayBlockXUetrSearchService.cs
+    - PayBlockX.Module/Services/PayBlockXUetrSearchService.cs
+  dockerfile: PayBlockX.Module/Dockerfile   # exists; .NET 10 aspnet, EXPOSE 8080
+  sourceLocationNote: >-
+    PayBlockX source is in the KoreNet repo only. The PayLockx repo contains
+    NO file matching /payblockx/i, so it is not the origin for this host.
+
+deployment:
+  sourceRepository: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+  sourceCommit: caller-supplied-40-character-commit
+  sourceCommitRule: must-equal-current-main-at-execution
+  tagRule: caller-supplied-tags-must-end-with-sourceCommit-first-12
+  registry: korenetsacr
+  repository: korenet/payblockx
+  dockerfile: PayBlockX.Module/Dockerfile
+  namespace: korenet
+  deployment: korenet-akskoreneet-payblockx
+  containerPort: 8080
+  imageResolution: immutable-digest
+
+# The Dockerfile carries LABEL version="7.7.7". Confirm this is a genuine build
+# and not the stub-factory pattern (dotnet build ... || true publishing an empty
+# image) before trusting a green build. See PR #6092.
+preflight:
+  - id: no-masked-build-steps
+    assert: PayBlockX.Module/Dockerfile contains no '|| true' on restore/build/publish
+  - id: entrypoint-dll-guard
+    assert: final stage verifies the published DLL exists
+  - id: config-requirements-resolved
+    assert: >-
+      Program.cs configuration reads (connection strings, JWT, Service Bus) are
+      satisfied by existing secrets in namespace korenet. Enumerate and confirm
+      before cutover; a missing key fails closed at pod start, not at build.
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_payblockx_backend_cutover_001.py
+  buildSource: exact-sourceCommit
+  immutableDigestResolution: true
+  healthGateOrder:
+    - image-present-in-acr-by-digest
+    - surge-rollout-maxUnavailable-0
+    - readiness-probe-pass
+    - public-host-serves-payblockx
+  rollbackTargets:
+    - deployment-image
+
+prerequisiteArtifacts:
+  - path: Scripts/rb_payblockx_backend_cutover_001.py
+    state: MISSING
+    requirement: Implementation script following the house executor contract.
+
+steps:
+  - id: build
+    action: acr-build-by-digest
+    verify: digest-present-in-acr
+  - id: cutover
+    action: set-deployment-image
+    strategy: surge-only-maxUnavailable-0
+    note: >-
+      Customer-visible. payblockx.korenet.cloud stops returning the KoreNet.API
+      payload and starts serving PayBlockX. Any consumer currently depending on
+      the KoreNet.API shape on this host will break - enumerate callers first.
+    verify: rollout-complete
+  - id: verify-public
+    action: probe-public-host
+    expect:
+      - path: /
+        status: 200
+        mustNotContain: '"service":"KoreNet.API"'
+
+verification:
+  - confirmNoOtherHostAffected      # deployment is single-host; assert no shared ingress
+  - confirmReadyReplicasMatchSpec
+  - confirmNoRestartLoop
+
+rollback:
+  trigger: anyRolloutOrVerificationFailure
+  action: setDeploymentImageBackTo
+  target: korenetsacr.azurecr.io/korenet-api:77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb
+  note: >-
+    Restores the current state: the host answers 200 again, served by the shared
+    KoreNet FastAPI. That restores availability but NOT correctness - the
+    hostname would again carry no PayBlockX surface - so a rollback must reopen
+    the work item rather than close it.
