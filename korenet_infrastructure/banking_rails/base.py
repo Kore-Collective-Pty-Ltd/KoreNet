@@ -54,7 +54,6 @@ class BankingRailType(Enum):
     SWIFT_GPI = "SWIFT_GPI"  # SWIFT gpi (cross-border)
     SWIFT_MT103 = "SWIFT_MT103"  # SWIFT MT103 single customer credit
     SWIFT_PACS008 = "SWIFT_PACS008"  # ISO 20022 pacs.008
-    AKOPAY = "AKOPAY"  # Provider rail identifier; not a route authorization
 
     # United States
     ACH = "ACH"  # Automated Clearing House (US domestic)
