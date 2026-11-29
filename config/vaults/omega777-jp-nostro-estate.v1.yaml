@@ -1,0 +1,64 @@
+# OMEGA777 Japan nostro vault estate — declaration of record.
+# Sumitomo Mitsui Banking Corporation (SMBCJPJT) is the commercial master
+# correspondent; Bank of Japan (BOJPJPJT) is the central-bank leg.
+# Materialised 2026-11-24/25 via direct Entra-auth pyODBC writes against
+# korenet-sql-san-prod/KoreNetProd (db/azure-sql/apply_sql.py path) after the
+# Fabric gateway async worker was found to silently drop batches.
+# All positions UNVERIFIED_AT_BANK; mode ACTIVE_REGISTRY (fail-closed
+# markers remediated 2026-11-24).
+version: "1.0.0"
+estateId: OMEGA777-JP-NOSTRO-ESTATE
+mode: ACTIVE_REGISTRY
+governance: Internal ledger + node registration only. Bank-side onboarding,
+  credential issuance, BOJ-NET/Zengin participation and settlement authority
+  remain external approvals.
+
+masterVault:
+  vaultId: SMBC-SOV-PERPETUAL-F61C0A2E
+  role: master_vault_nostro
+  currency: JPY
+  seededBalanceJpy: "100000000000.00"
+  account_owner_bic: SMBCJPJT
+  account_held_at_bic: BOJPJPJT
+  nostro_ref: NOSTRO-SMBC-JPY-001
+  central_bank_nostro: NOSTRO-BOJ-JPY-001
+  pairing_ref: BAP-BOJPJPJT-JP-001
+  instructionRails: [BOJ_NET, ZENGIN, SWIFT, FXYS]
+  rail_state: PROVISIONED_INTERNAL
+
+corridorVaults:
+  - {vaultId: SMBCJPJT_JPY_CORRIDOR, bic: SMBCJPJT, bank: Sumitomo Mitsui Banking Corporation}
+  - {vaultId: BOTKJPJT_JPY_CORRIDOR, bic: BOTKJPJT, bank: MUFG Bank, Ltd.}
+  - {vaultId: MHCBJPJT_JPY_CORRIDOR, bic: MHCBJPJT, bank: Mizuho Bank, Ltd.}
+
+memberVaults:
+  - {vaultId: KORE-VLT-89C9FF5B-7559, bank: Sumitomo Mitsui, nostro: NOSTRO-SMBC-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-9AD6CD9D-BB1A, bank: Sumitomo Mitsui, nostro: NOSTRO-SMBC-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-308CC2B3-7976, bank: MUFG Bank, nostro: NOSTRO-MUFG-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-67E444C4-B745, bank: MUFG Bank, nostro: NOSTRO-MUFG-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-5AC03E84-8E15, bank: Mizuho Bank, nostro: NOSTRO-MIZUHO-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-B5F8991D-AD4D, bank: Mizuho Bank, nostro: NOSTRO-MIZUHO-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-4E9366E6-51BA, bank: Resona Bank, nostro: NOSTRO-RESONA-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-D584F7C0-E8A7, bank: Shinsei Bank, nostro: NOSTRO-SHINSEI-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-9307DC86-F40B, bank: Aozora Bank, nostro: NOSTRO-AOZORA-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-411D7261-EE26, bank: Norinchukin Bank, nostro: NOSTRO-NORINCHUKIN-JPY-001, balanceJpy: 1000000000}
+  - {vaultId: KORE-VLT-CF203BDE-B436, bank: Shizuoka Bank, nostro: NOSTRO-SHIZUOKA-JPY-001, balanceJpy: 1000000000}
+
+nostroAccounts:
+  - {id: NOSTRO-SMBC-JPY-001, vault: SMBCJPJT_JPY_CORRIDOR, bank: Sumitomo Mitsui Banking Corporation, bic: SMBCJPJT, account: "3004005003", role: COMMERCIAL_NOSTRO, balanceJpy: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-BOJ-JPY-001, vault: SMBC-SOV-PERPETUAL-F61C0A2E, bank: Bank of Japan, bic: BOJPJPJT, role: CENTRAL_BANK_NOSTRO, balanceJpy: 0, status: ACTIVE}
+  - {id: NOSTRO-MUFG-JPY-001, vault: BOTKJPJT_JPY_CORRIDOR, bank: MUFG Bank, Ltd., bic: BOTKJPJT, role: COMMERCIAL_NOSTRO, balanceJpy: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-MIZUHO-JPY-001, vault: MHCBJPJT_JPY_CORRIDOR, bank: Mizuho Bank, Ltd., bic: MHCBJPJT, role: COMMERCIAL_NOSTRO, balanceJpy: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-RESONA-JPY-001, bank: Resona Bank, role: TREASURY_NOSTRO, status: ACTIVE}
+  - {id: NOSTRO-SHINSEI-JPY-001, bank: Shinsei Bank, role: TREASURY_NOSTRO, status: ACTIVE}
+  - {id: NOSTRO-AOZORA-JPY-001, bank: Aozora Bank, role: TREASURY_NOSTRO, status: ACTIVE}
+  - {id: NOSTRO-NORINCHUKIN-JPY-001, bank: Norinchukin Bank, role: TREASURY_NOSTRO, status: ACTIVE}
+  - {id: NOSTRO-SHIZUOKA-JPY-001, bank: Shizuoka Bank, role: TREASURY_NOSTRO, status: ACTIVE}
+
+bankAccountPairings:
+  - {id: BAP-SMBCJPJT-JP-001, bank: Sumitomo Mitsui Banking Corporation, bic: SMBCJPJT, account: "3004005003", nostro: NOSTRO-SMBC-JPY-001}
+  - {id: BAP-BOJPJPJT-JP-001, bank: Bank of Japan, bic: BOJPJPJT, nostro: NOSTRO-BOJ-JPY-001}
+  - {id: BAP-BOTKJPJT-JP-001, bank: MUFG Bank, Ltd., bic: BOTKJPJT, nostro: NOSTRO-MUFG-JPY-001}
+  - {id: BAP-MHCBJPJT-JP-001, bank: Mizuho Bank, Ltd., bic: MHCBJPJT, nostro: NOSTRO-MIZUHO-JPY-001}
+
+usettlNodes: [smbc, boj, bank-of-japan(revoked-superseded)]

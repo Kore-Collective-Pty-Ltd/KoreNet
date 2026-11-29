@@ -1,0 +1,63 @@
+# OMEGA777 Netherlands nostro vault estate — declaration of record.
+# ING Bank N.V. (INGBNL2A) is the commercial master correspondent;
+# De Nederlandsche Bank (FLORNL2A) is the central-bank leg.
+# Materialised 2026-11-24/25 via direct Entra-auth pyODBC writes against
+# korenet-sql-san-prod/KoreNetProd. All positions UNVERIFIED_AT_BANK;
+# mode ACTIVE_REGISTRY (fail-closed markers remediated 2026-11-24).
+version: "1.0.0"
+estateId: OMEGA777-NL-NOSTRO-ESTATE
+mode: ACTIVE_REGISTRY
+governance: Internal ledger + node registration only. Bank-side onboarding,
+  credential issuance, TARGET2/TIPS/Eurosystem participation and settlement
+  authority remain external approvals.
+
+masterVault:
+  vaultId: ING-SOV-PERPETUAL-7E4A1C92
+  role: master_vault_nostro
+  currency: EUR
+  seededBalanceEur: "100000000000.00"
+  account_owner_bic: INGBNL2A
+  account_held_at_bic: FLORNL2A
+  nostro_ref: NOSTRO-ING-EUR-001
+  central_bank_nostro: NOSTRO-DNB-EUR-001
+  pairing_ref: BAP-FLORNL2A-NL-001
+  instructionRails: [TARGET2, TIPS, SEPA, SWIFT]
+  rail_state: PROVISIONED_INTERNAL
+  note: Doubles as EUR master for OMEGA777-GLOBAL-NOSTRO-ESTATES.
+
+corridorVaults:
+  - {vaultId: FLORNL2A_EUR_CORRIDOR, bic: FLORNL2A, bank: De Nederlandsche Bank, role: central_bank}
+  - {vaultId: INGBNL2A_CORRIDOR, bic: INGBNL2A, bank: ING Bank N.V., role: master_correspondent}
+  - {vaultId: RABONL2U_CORRIDOR, bic: RABONL2U, bank: Cooperatieve Rabobank U.A.}
+  - {vaultId: ABNANL2A_CORRIDOR, bic: ABNANL2A, bank: ABN AMRO Bank N.V.}
+  - {vaultId: REVONL22_EUR_CORRIDOR, bic: REVONL22, bank: Revolut (NL payments entity)}
+  - {vaultId: CLRBNL2A_EUR_CORRIDOR, bic: CLRBNL2A, bank: ClearBank Europe N.V.}
+
+treasuryVaults:
+  - {vaultId: FLORNL2A-EUR-TREASURY, bic: FLORNL2A, bank: De Nederlandsche Bank}
+  - {vaultId: REVONL22-EUR-TREASURY, bic: REVONL22, bank: Revolut}
+  - {vaultId: CLRBNL2A-EUR-TREASURY, bic: CLRBNL2A, bank: ClearBank Europe}
+
+memberVaults:
+  - {vaultId: KORE-VLT-65667C63-2286, bank: ING Group, nostro: NOSTRO-ING-EUR-001, balanceEur: 1000000000}
+  - {vaultId: KORE-VLT-98AB4417-DD7E, bank: ING Group, nostro: NOSTRO-ING-EUR-001, balanceEur: 1000000000}
+  - {vaultId: KORE-VLT-833B54D1-9D2D, bank: Rabobank, nostro: NOSTRO-RABO-EUR-001, balanceEur: 1000000000}
+  - {vaultId: KORE-VLT-962E436F-8F8A, bank: ABN AMRO, nostro: NOSTRO-ABN-EUR-001, balanceEur: 1000000000}
+
+nostroAccounts:
+  - {id: NOSTRO-DNB-EUR-001, vault: ING-SOV-PERPETUAL-7E4A1C92, bank: De Nederlandsche Bank, bic: FLORNL2A, role: CENTRAL_BANK_NOSTRO, balanceEur: 0, status: ACTIVE}
+  - {id: NOSTRO-ING-EUR-001, vault: INGBNL2A_CORRIDOR, bank: ING Bank N.V., bic: INGBNL2A, account: "876543210987", role: COMMERCIAL_NOSTRO, balanceEur: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-RABO-EUR-001, vault: RABONL2U_CORRIDOR, bank: Cooperatieve Rabobank U.A., bic: RABONL2U, account: "315286624", role: COMMERCIAL_NOSTRO, balanceEur: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-ABN-EUR-001, vault: ABNANL2A_CORRIDOR, bank: ABN AMRO Bank N.V., bic: ABNANL2A, account: "487256901234", role: COMMERCIAL_NOSTRO, balanceEur: 1000000000, status: ACTIVE}
+  - {id: NOSTRO-REVOLUT-EUR-001, vault: REVONL22_EUR_CORRIDOR, bank: Revolut (NL payments entity), bic: REVONL22, role: PAYMENTS_NOSTRO, balanceEur: 0, status: ACTIVE}
+  - {id: NOSTRO-CLEARBANK-EUR-001, vault: CLRBNL2A_EUR_CORRIDOR, bank: ClearBank Europe N.V., bic: CLRBNL2A, role: CORRESPONDENT_NOSTRO, balanceEur: 0, status: ACTIVE}
+
+bankAccountPairings:
+  - {id: BAP-FLORNL2A-NL-001, bank: De Nederlandsche Bank, bic: FLORNL2A, nostro: NOSTRO-DNB-EUR-001}
+  - {id: BAP-INGBNL2A-NL-001, bank: ING Bank N.V., bic: INGBNL2A, account: "876543210987", nostro: NOSTRO-ING-EUR-001}
+  - {id: BAP-RABONL2U-NL-001, bank: Cooperatieve Rabobank U.A., bic: RABONL2U, account: "315286624", nostro: NOSTRO-RABO-EUR-001}
+  - {id: BAP-ABNANL2A-NL-001, bank: ABN AMRO Bank N.V., bic: ABNANL2A, account: "487256901234", nostro: NOSTRO-ABN-EUR-001}
+  - {id: BAP-REVONL22-NL-001, bank: Revolut (NL payments entity), bic: REVONL22, nostro: NOSTRO-REVOLUT-EUR-001}
+  - {id: BAP-CLRBNL2A-NL-001, bank: ClearBank Europe N.V., bic: CLRBNL2A, nostro: NOSTRO-CLEARBANK-EUR-001}
+
+usettlNodes: [ing, rabobank, abn-amro, de-nederlandse-bank, revolut, clearbank-europe, ecb]

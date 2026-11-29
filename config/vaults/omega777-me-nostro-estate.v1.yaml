@@ -1,0 +1,55 @@
+# OMEGA777 Middle East nostro vault estate — declaration of record.
+# UAE bloc: Emirates NBD (EBILAEAD) is the commercial master correspondent;
+# Central Bank of the UAE (CBAUAEAA) is the central-bank leg.
+# Oman bloc: Sohar International (BSOTOMRU) is both master and member,
+# with the Central Bank of Oman (CBOMOMRU) as central-bank leg.
+# Materialised 2026-11-25 by direct Entra-auth pyODBC writes against
+# korenet-sql-san-prod/KoreNetProd. All positions UNVERIFIED_AT_BANK.
+version: "1.0.0"
+estateId: OMEGA777-ME-NOSTRO-ESTATE
+mode: ACTIVE_REGISTRY
+governance: Internal ledger + node registration only. Bank-side onboarding,
+  credential issuance, UAEFTS/IPPX and SARIE participation, and KYC/biometric
+  attestation remain external approvals.
+
+blocs:
+  AED:
+    masterVault: EBIL-SOV-PERPETUAL-4C8D2E61
+    masterBank: Emirates NBD
+    masterBic: EBILAEAD
+    seededBalanceAed: "100000000000.00"
+    nostro_ref: NOSTRO-EBIL-AED-001
+    centralBankNostro: NOSTRO-CBUAE-AED-001
+    centralBankBic: CBAUAEAA
+    centralBankPairing: BAP-CBUAE-AE-001
+    instructionRails: [UAEFTS, IPPX, SWIFT, GCC_CORRIDOR]
+    rail_state: PROVISIONED_INTERNAL
+    members:
+      - {node: emirates-nbd, bic: EBILAEAD, bank: Emirates NBD, nostro: NOSTRO-EBIL-AED-001, pairing: BAP-EBILAEAD-AE-001, balanceAed: 4000000000}
+      - {node: emirates-islamic, bic: MEBLAEAD, bank: Emirates Islamic Bank PJSC, nostro: NOSTRO-MEB-AED-001, pairing: BAP-MEBLAEAD-AE-001, balanceAed: 2000000000}
+      - {node: adcb, bic: ADCBAEAA, bank: Abu Dhabi Commercial Bank, nostro: NOSTRO-ADCB-AED-001, pairing: BAP-ADCBAEAA-AE-001, balanceAed: 2000000000}
+      - {node: first-abu-dhabi, bic: NBADOMAS, bank: First Abu Dhabi Bank, nostro: NOSTRO-FAB-AED-001, pairing: BAP-NBADOMAS-AE-001, balanceAed: 2000000000}
+  OMR:
+    masterVault: BSOT-SOV-PERPETUAL-9A1F6D34
+    masterBank: Sohar International
+    masterBic: BSOTOMRU
+    seededBalanceOmr: "10000000000.00"
+    nostro_ref: NOSTRO-BSOT-OMR-001
+    centralBankNostro: NOSTRO-CBO-OMR-001
+    centralBankBic: CBOMOMRU
+    centralBankPairing: BAP-CBO-OM-001
+    instructionRails: [SARIE, UAEFTS_GCC, SWIFT]
+    rail_state: PROVISIONED_INTERNAL
+    members:
+      - {node: sohar-international, bic: BSOTOMRU, bank: Sohar International Bank S.A.O.G., nostro: NOSTRO-BSOT-OMR-001, pairing: BAP-BSOTOMRU-OM-001, balanceOmr: 1000000000}
+
+operationalAccounts:   # per member leg: suspense / posting / operational vaults
+  pattern: <BIC>-<CCY>-{SUSPENSE|POSTING|OPERATIONAL}
+  balances: {SUSPENSE: 0, POSTING: 100000000, OPERATIONAL: 1000000000}
+
+usettlNodes: [emirates-nbd, emirates-islamic, adcb, first-abu-dhabi, sohar-international, central-bank-uae, central-bank-oman]
+
+notes:
+  - Central bank BICs verified against public SWIFT directory (CBAUAEAA, CBOMOMRU).
+  - KYC/biometric enrollment asserted at registry level (manifest delegation/mandate/cert/trust-anchor chain); bank-side attestation is external.
+  - "Abu Dhabi" coverage includes both ADCB and First Abu Dhabi Bank (FAB).
