@@ -9,7 +9,6 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Messaging;
 using System.Text.Json;
 using global::Common.Fabric.Services;
-
 namespace KoreNet.API.Controllers
 {
     [ApiController]
@@ -21,7 +20,6 @@ namespace KoreNet.API.Controllers
         private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
         private readonly global::Common.Fabric.Services.IUniversalVisibilityService _visibilityService;
         private readonly ILogger<WiseWebhookController> _logger;
-
         public WiseWebhookController(
             WiseWebhookIngress ingress,
             WiseWebhookSignatureVerifier verifier,
@@ -57,14 +55,12 @@ namespace KoreNet.API.Controllers
                 await Request.Body.CopyToAsync(buffer, ct);
                 body = buffer.ToArray();
             }
-
             var result = await _ingress.ReceiveAsync(
                 body,
                 Request.Headers[WiseWebhookSignatureVerifier.SignatureHeader].FirstOrDefault(),
                 Request.Headers["X-Delivery-Id"].FirstOrDefault(),
                 string.Equals(Request.Headers["X-Test-Notification"].FirstOrDefault(), "true", StringComparison.OrdinalIgnoreCase),
                 ct);
-
             return StatusCode(result.StatusCode, result.Body);
         }
         /// <summary>
@@ -92,7 +88,6 @@ namespace KoreNet.API.Controllers
         public IActionResult Ready()
         {
             var isReady = _verifier.IsConfigured;
-
             return Ok(new
             {
                 status = isReady ? "ready" : "not_configured",
@@ -113,10 +108,12 @@ namespace KoreNet.API.Controllers
         [HttpPost("wise/test")]
         public async Task<IActionResult> TestWebhook([FromBody] JsonElement testPayload)
         {
+            // TODO(owner): unsigned test webhook endpoint — accepts arbitrary
+            // anonymous POSTs (echo only, no side effects). Restrict or remove
+            // in production.
             try
             {
                 _logger.LogInformation("Test Wise webhook endpoint called");
-
                 return Ok(new
                 {
                     message = "Test webhook received",
@@ -257,6 +254,5 @@ namespace KoreNet.API.Controllers
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
-
 }
 }
