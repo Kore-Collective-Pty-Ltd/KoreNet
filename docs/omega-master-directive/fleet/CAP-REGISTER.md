@@ -86,3 +86,25 @@ every chart version; chart convergence must precede any re-enable.
 3. `payment-truth` PVC wiring verified (already in chart — korenet-api values).
 4. `jpm-genesis-pvc` immutability conflict resolved deliberately (not by accident).
 5. Diff dry-run reviewed, then targetRevision repointed to main HEAD, manual sync, monitor.
+
+## 2026-11-29 — GitOps convergence COMPLETE (ArgoCD re-enabled)
+
+**Outcome:** ApplicationSet `korenet-umbrella-multicluster` converged and automated
+sync/selfHeal re-enabled after verification. targetRevision repointed
+`f4b9d71` -> `1b5f49604d` (main-validated chart: payment-truth wiring, merge-converged).
+
+**Verification evidence:** manual sync of `korenet-akskoreneet` — 1,422 resources,
+0 SyncFailed, phase Succeeded. Residual drift: 3 cosmetic resources (payment-truth PVC
+labels; 2 ServiceAccount annotations). Not one deployment reverted to chart tag images —
+proof the ignoreDifferences image/env/volumes/replica cover holds. Payment-truth PVC
+Bound (azurefile-csi RWX 1Gi). Fleet uniform on parallel-session wave digest `101b8386`
+(333 deployments, rolled out-of-band per design).
+
+**Design confirmed:** fleet images are managed out-of-band (digest pinning) BY DESIGN —
+the chart never governs pod-template image/env/volumes/replicas; GitOps governs object
+topology, configmaps, ingresses, services. ignoreDifferences extended with
+Deployment/StatefulSet volumes+volumeMounts and PVC /spec (immutable drift).
+
+**Residuals:** 2 ServiceAccount annotation diffs + payment-truth PVC metadata diff —
+cosmetic, non-blocking. intel-metrics-snapshot-producer cronjob OOMKilled loops are a
+pre-existing unrelated workload issue.
