@@ -1,6 +1,7 @@
 """Exercise the actual executor build step with an isolated fake ACR CLI."""
 
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -52,7 +53,7 @@ exit 1
     attempts = tmp_path / "attempts"
     env = dict(
         os.environ,
-        PATH=f"{tmp_path}:{os.environ['PATH']}",
+        PATH=f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
         MODE=mode,
         ATTEMPTS=str(attempts),
         RUNNER_TEMP=str(tmp_path),
@@ -60,8 +61,10 @@ exit 1
         SOURCE_SHA="a" * 40,
         EXECUTOR_CONTEXT=str(tmp_path),
     )
+    bash = shutil.which("bash")
+    assert bash is not None, "POSIX bash is required to exercise the workflow step"
     result = subprocess.run(
-        ["bash", "-c", step["run"]],
+        [bash, "-c", step["run"]],
         env=env,
         capture_output=True,
         text=True,

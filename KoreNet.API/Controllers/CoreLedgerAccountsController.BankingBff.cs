@@ -28,7 +28,7 @@ namespace KoreNet.API.Controllers
         {
             // FabricDb is contractually PostgreSQL in this deployment; SQL Server
             // consumers must resolve via the shared helper which prefers FabricSqlDb.
-            var cs = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(_configuration)
+            var cs = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(_configuration, provider: null)
                      ?? _configuration.GetConnectionString("Default")
                      ?? _configuration["ConnectionStrings:Default"]
                      ?? _configuration.GetConnectionString("FabricDb")
