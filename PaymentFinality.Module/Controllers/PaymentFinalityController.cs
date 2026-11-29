@@ -266,10 +266,10 @@ namespace PaymentFinality.Module.Controllers
 
         /// <summary>
         /// POST /payment/{id}/economically-final
-        /// 
+        ///
         /// Records economic finality achievement.
         /// Transitions: RECONCILED → ECONOMICALLY_FINAL
-        /// 
+        ///
         /// This is THE ULTIMATE STATE. Money is real only after this.
         /// </summary>
         [HttpPost("{id}/economically-final")]
@@ -279,6 +279,41 @@ namespace PaymentFinality.Module.Controllers
         {
             var result = await _paymentFinalityService.RecordEconomicFinalityAsync(id, eventData, cancellationToken);
             return result.Success ? Ok(result) : BadRequest(result);
+        }
+
+        /// <summary>
+        /// POST /payment/{id}/terminate
+        ///
+        /// Terminates a payment that can never settle.
+        /// Transitions: INITIATED|INSTRUCTION_ACCEPTED → CANCELLED|EXPIRED|FAILED|REJECTED_OR_RETURNED
+        ///
+        /// This is the honest recording of non-settlement — it never fabricates
+        /// settlement. Fail-closed:
+        /// - 400 when the outcome is unknown or evidenceRef is empty
+        /// - 404 when the payment does not exist
+        /// - 409 when the row is past the pre-settlement window, already settled,
+        ///   or any evidence indicates live bank-side processing
+        /// </summary>
+        [HttpPost("{id}/terminate")]
+        [ProducesResponseType(typeof(PaymentTerminationResult), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
+        public async Task<ActionResult<PaymentTerminationResult>> TerminatePayment(string id, [FromBody] TerminatePaymentRequest request, CancellationToken cancellationToken)
+        {
+            var result = await _paymentFinalityService.TerminatePaymentAsync(id, request, cancellationToken);
+
+            if (result.Success)
+            {
+                return Ok(result);
+            }
+
+            return result.RefusalCode switch
+            {
+                "NOT_FOUND" => NotFound(result),
+                "INVALID_OUTCOME" or "EVIDENCE_REQUIRED" => BadRequest(result),
+                _ => Conflict(result)
+            };
         }
 
         #endregion

@@ -1,0 +1,140 @@
+# Barclays USD desk -> IDBI Bank (India), USD 10,000,000.00
+#
+# DRAFT — NOT REGISTERED. Authored 2026-11-14 to back Node Desk crossing
+# PMT-IDBI-USD10000000 (XNG-MWGBT4MV-5891F803, barclays -> idbi, gpi).
+# Modelled on the GLOBALPI outbound convention. This runbook submits the bank
+# instruction ONLY — it never marks the crossing settled. Settlement is claimed
+# exclusively by the reconciler on real bank evidence for the UETR.
+#
+# BLOCKERS BEFORE REGISTRATION (preflight refuses placeholder values):
+#   - source.accountRef: Barclays USD sender account must resolve from a Key
+#     Vault reference in koreconfigsa (never inline)
+#   - beneficiary.accountSuffix / beneficiaryRef: IDBI beneficiary account must
+#     be supplied by the bank and a beneficiary config created
+#   - implementation.endpoint: no Barclays payment-order handler is registered;
+#     all existing GLOBALPI handlers are JPM-specific. Either a Barclays H2H /
+#     treasury handler is required, or the leg must re-route via JPMorgan
+#     (USD intermediary) with its own spec.
+
+runbookId: RB-NODEDESK-BARCLAYS-IDBI-SWIFT-USD10000000-001
+version: "1.0.0"
+status: DRAFT
+title: Barclays USD desk SWIFT gpi to IDBI Bank India, USD 10,000,000.00
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-NODEDESK-BARCLAYS-IDBI-SWIFT-USD10000000-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true   # USD 10M band — recommend maker/checker
+  approverAuthorityId: bryan-maiden
+  failClosed: true
+
+ledgerSyncBinding:
+  crossingId: XNG-MWGBT4MV-5891F803
+  reference: PMT-IDBI-USD10000000
+  uetr: UNRESOLVED            # assign at registration; becomes idempotency key
+  settlementStateAtRegistration: PENDING
+  settlementOwnedBy: ledger-reconciler
+  handlerMarksSettled: false
+
+payment:
+  amount: "10000000.00"
+  currency: USD
+  totalDebit: "10000000.00"
+  reference: OWNER_DIRECTED_TRANSFER
+
+source:
+  treasuryId: TREASURY-EUROPE-USD-001
+  bank: Barclays Bank PLC
+  bic: BARCGB22XXX
+  accountRef: UNRESOLVED
+  accountResolution: REQUIRED_BEFORE_EXECUTION
+  accountSecretRefParam: senderAccountSecretRef
+  accountSecretRefVault: koreconfigsa
+
+beneficiary:
+  beneficiaryId: IBKLINBB-BENEFICIARY-IDBI-001
+  name: IDBI Bank Limited
+  bank: IDBI Bank Limited, Mumbai
+  bic: IBKLINBB
+  accountSuffix: UNRESOLVED   # last-4 of the destination account the bank confirms
+  beneficiaryRef: config/beneficiaries/idbi-beneficiary.yaml   # TO BE CREATED from bank evidence
+  screeningStatus: PENDING
+  riskAttestationParam: riskAttestations
+
+rail:
+  selected: SWIFT_GPI
+  corridor: BARC-IBKL-IN
+  settlementSpeed: SAME_DAY_IF_RAIL_SUPPORTS
+  finality: NOT_FINAL_UNTIL_BANK_CONFIRMED
+
+ackWorkflow:
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
+
+preflightGate:
+  refusePlaceholderValue: true
+  placeholderTokens: [UNRESOLVED, REQUIRED_BEFORE_EXECUTION, TBD]
+  scanFields: [source.accountRef, beneficiary.accountSuffix, senderAccountSecretRef]
+  onRefusal: FAIL_CLOSED_AND_PUBLISH_PAYMENT_ERROR
+  errorTopic: korenet-payment-errors
+
+sourceFundingControls:
+  clearedFundsRequired: true
+  overdraftFundingPermitted: false
+  creditLineFundingPermitted: false
+  clearedBalanceMustCover: "10000000.00"
+  clearedFundsAttestedParam: clearedFundsAttested
+
+manualSettlement:
+  permitted: false
+  transmitsBankInstruction: true
+  requiredEvidence:
+    - Bank-issued payment id returned by the sending bank API
+    - Bank-issued payment reference (SWIFT UETR echo)
+    - Bank statement line or credit advice matching the UETR
+  ledgerEffect:
+    commitOnCreditEvidence: true
+    ambiguousStatus: UNKNOWN
+
+acceptance:
+  - sender account resolves from a Key Vault reference, never an inline number
+  - every approval-pinned parameter equals the runbook spec exactly
+  - beneficiary account ends with the approved suffix
+  - no field still holds a placeholder value
+  - bank response carries bank-issued identifiers and no synthetic flag
+  - UETR echo, if returned, matches the registered instruction UETR
+
+evidenceContract:
+  submittedStatusRequires: bank-issued payment id and payment reference
+  debitStatusRequires: Barclays statement line or debit advice
+  creditStatusRequires: beneficiary-bank credit evidence matched by UETR
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+  syntheticResponses: REJECTED
+
+idempotency:
+  retries: 0
+  keyField: uetr
+  referenceUniquenessRequired: true
+  note: >-
+    The UETR is the idempotency key on the wire. A timeout or ambiguous
+    response is UNKNOWN and requires bank inquiry — never automatic retry.
+
+implementation:
+  registrationStatus: DRAFT
+  implementationStatus: UNRESOLVED
+  executionPath: UNRESOLVED   # needs a Barclays outbound-payment handler or JPM re-route
+  prohibitedInputs:
+    - raw sender account numbers
+    - synthetic connector responses as bank evidence

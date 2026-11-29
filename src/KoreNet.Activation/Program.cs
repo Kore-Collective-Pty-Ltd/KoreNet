@@ -3,11 +3,11 @@ using KoreNet.PostGenesisVerification.Host;
 using KoreNet.Activation;
 using KoreNet.Activation.Services;
 using Common.Fabric;
-using Common.Fabric.Genesis.Persistence;
-using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Common.Fabric.Genesis;
+using KoreNet.Common.Persistence;
+using Microsoft.EntityFrameworkCore;
 using KoreNet.PreGenesisReadiness.Host;
 using KoreNet.GenesisFinalization.Host;
 using OpenTelemetry.Trace;
@@ -43,17 +43,29 @@ builder.Services.AddSingleton<KoreNet.Activation.Services.IActivationEventPublis
 
 builder.Services.AddActivationServices(builder.Configuration);
 
-// IActivationRepository (Common.Fabric.Genesis) resolves a base DbContext; back
-// it with the Genesis activation context (activation_records, vault_postings,
-// vault_balance_snapshots, ...) on the GenesisDb connection.
-var genesisDbCs = builder.Configuration.GetConnectionString("GenesisDb")
+// Activation persistence — fixes InvalidOperationException (HTTP 500) on every
+// /api/Activation/* endpoint: Common.Fabric.Genesis repositories inject a bare
+// DbContext that this host never registered. Register a posting_core-scoped
+// context (the same store korenet-posting reads for its epoch gate) and alias
+// it for every activated repository. Mirrors the Posting service fix.
+var activationConnectionString = builder.Configuration.GetConnectionString("PostingDb")
+    ?? builder.Configuration.GetConnectionString("GenesisDb")
     ?? builder.Configuration.GetConnectionString("DefaultConnection")
     ?? builder.Configuration.GetConnectionString("FabricSqlDb")
-    ?? throw new InvalidOperationException("[DB-CONNECTION] GenesisDb/DefaultConnection/FabricSqlDb connection string required for activation persistence");
-builder.Services.AddDbContext<GenesisActivationDbContext>(o => o.UseSqlServer(genesisDbCs,
-    sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "posting_core")));
+    ?? builder.Configuration["DATABASE_CONNECTION_STRING"]
+    ?? builder.Configuration["KORENET_SQL_CONNECTION_STRING"]
+    ?? throw new InvalidOperationException("A connection string named 'PostingDb', 'GenesisDb', 'DefaultConnection', 'FabricSqlDb', DATABASE_CONNECTION_STRING or KORENET_SQL_CONNECTION_STRING is required for the Activation service.");
+builder.Services.AddDbContext<KoreNet.Activation.Data.ActivationDbContext>(options =>
+{
+    options.UseKoreDb(activationConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+    {
+        sqlOptions.EnableRetryOnFailure(maxRetryCount: 5, maxRetryDelay: TimeSpan.FromSeconds(30), errorNumbersToAdd: null);
+    });
+});
+// Common.Fabric.Genesis repositories inject a bare DbContext - resolve it to
+// the activation context so every activated repository gets a working store.
 builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
-    sp.GetRequiredService<GenesisActivationDbContext>());
+    sp.GetRequiredService<KoreNet.Activation.Data.ActivationDbContext>());
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
@@ -95,18 +107,6 @@ builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementM
 builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
-
-// Reconcile Genesis activation persistence: the posting_core schema may already
-// exist; otherwise the baseline migration provisions it on first run.
-try
-{
-    await Common.Fabric.Genesis.Persistence.GenesisSchemaBootstrapper
-        .EnsureSchemaAsync(app.Services, app.Logger);
-}
-catch (Exception ex)
-{
-    app.Logger.LogError(ex, "GENESIS-PERSISTENCE: failed to apply GenesisActivationDbContext migrations");
-}
 
 app.UseSwagger();
 app.UseSwaggerUI(c =>

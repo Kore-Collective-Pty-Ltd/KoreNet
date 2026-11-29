@@ -1,0 +1,68 @@
+{
+  "discoveryId": "MONETARY-V2-DISCOVERY-2026-11-16",
+  "generatedAt": "2026-11-16T19:20:00Z",
+  "generatedBy": "Devin via K-ALEF (read-only eth_call/eth_getCode probes + Monetary.V2.Evidence service)",
+  "scope": "Phase 1 discovery — KoreChain + Ethereum live state; Amitis",
+
+  "korechain": {
+    "chainId": 7777,
+    "rpc": "https://rpc.korenet.cloud",
+    "observedBlock": 260,
+    "blockTimestamp": "2026-11-11T13:35:02Z",
+    "chainHealth": "STALE — tip block ~5 days old at probe time; chain may be stalled or RPC serving stale head",
+    "liveEstate": "contract-registry production set (verified on-chain 2026-11-02), NOT the 2026-10-03 'estate-deploy' address set which returns NO_CODE on this chain",
+    "tokens": {
+      "KUSDv2": { "address": "0x6Bc64a1d9C066440Bd2dC2e1e0f1A584999651e7", "contract": "KoreStableV2", "decimals": 6, "totalSupply": "0", "note": "on-chain representation of DC; 1 KUSDv2 = 1 DC" },
+      "KSOVv2": { "address": "0x48fe93D1871C073950c9F2BB57Df74808986495d", "contract": "KoreSovereignV2", "decimals": 6, "totalSupply": "0" },
+      "KUSD_Legacy": { "address": "0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f", "contract": "KoreStable", "decimals": 18, "totalSupply": "10000000000000000000000000", "inScope": false }
+    },
+    "pools": {
+      "KUSD-KUSDv2": { "address": "0x92A102D5740e3cCe3F2D7Eb8e29Eb77ec298BC08", "dex": "PrivateKoreLiquidityPair", "token0": "KUSD legacy", "token1": "KUSDv2", "reserve0": "0", "reserve1": "0", "feeBps": 30, "status": "DEPLOYED-UNFUNDED" }
+    },
+    "monetaryLayer": {
+      "v2": { "address": "0x2cC708B1dc8A0c323bFd30fc8b1e4a335919deb4", "abi": "contracts_v2/MonetaryLayerV2.sol", "policyStateReadable": true, "genesisSeedComplete": false, "m0SovereignReserves": "0", "m1Circulating": "0", "reserveCoverage": "uint256.max (undefined — M1 circulating = 0)", "paused": false },
+      "legacyV1": { "address": "0x28DC065f1801Bb9E05f1f767D38E638aBefd6ad3", "abi": "contracts/monetary/MonetaryLayerV2.sol", "totalReserveUsd6": "0", "outstandingM1Usd6": "0", "outstandingM2Usd6": "0", "collateralizationBps": "10000", "paused": false }
+    },
+    "lockMintBridge": { "address": "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e", "threshold": 1, "lockedKUSDv2": "0", "lockedKSOVv2": "0" },
+    "supplyFinding": "Canonical KUSDv2/KSOVv2 supply on KoreChain is ZERO. No M1 has been minted through either MonetaryLayerV2 deployment."
+  },
+
+  "ethereum": {
+    "chainId": 1,
+    "rpc": "https://ethereum-rpc.publicnode.com",
+    "observedBlock": 26429620,
+    "liveEstate": "estate deployment set (Etherscan/Sourcify verified 2026-10-21/22)",
+    "tokens": {
+      "KUSDv2": { "address": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1", "decimals": 6, "totalSupply": "10060750000000000", "formatted": "10060750000" },
+      "KSOVv2": { "address": "0x5b61f82e9d8495dd33957D449746780348e3F50b", "decimals": 6, "totalSupply": "60750000000000", "formatted": "60750000" },
+      "wKUSDv2": { "address": "0x34f55e6Ab5cad63A6Bc54c7fc9009bfAB70e4810", "decimals": 6, "totalSupply": "10000000000000000", "formatted": "10000000000" }
+    },
+    "pools": {
+      "KUSDv2-KSOVv2": { "address": "0xF655502509fEC2D7D15bf7a361F990A037850a28", "dex": "PrivateKoreLiquidityPair", "reserves": "50250000 / 50250000", "status": "TRADING", "poolPrice": "1", "note": "reference price intentionally null — no approved oracle/governance valuation wired" },
+      "uniV3-KUSDv2-USDT-500": { "address": "0x4219457EF303F8d8ed3072E5BDDd7263FF5379B9", "dex": "UniswapV3 0.05%", "token0": "KUSDv2", "token1": "USDT", "balance0": "50000000", "balance1": "0", "activeLiquidity": "0", "status": "FUNDED (one-sided offer, no in-range liquidity)", "note": "50M KUSDv2 standing offer above spot; NOT tradeable depth — must not be reported as liquid" }
+    },
+    "monetaryLayer": {
+      "v2": { "address": "0xb28c23931275AbA9C791Ee6Eaa7A0dEF168C01D3", "abi": "v2-policyState", "genesisSeedComplete": true, "m0SovereignReserves": "30000000000000000000000", "m1Circulating": "60750000000000", "reserveRatioBps": "10000", "mintableHeadroom": "29999999939250000000000", "paused": false }
+    },
+    "lockMintBridge": { "address": "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4", "lockedKUSDv2": "0", "lockedKSOVv2": "0", "lockedwKUSDv2": "0" },
+    "supplyFinding": "Ethereum carries ~10.06B KUSDv2 + 60.75M KSOVv2 + 10B wKUSDv2 while KoreChain canonical supply = 0 and ALL bridge locked balances = 0."
+  },
+
+  "crossChainReconciliation": {
+    "status": "REVIEW_REQUIRED_UNBACKED_BRIDGED_SUPPLY",
+    "detail": "Bridged representation supply > 0 on Ethereum while canonical supply = 0 on KoreChain and bridge locked balances = 0 on both chains. Either KoreChain canonical issuance is missing (most likely — KoreChain MonetaryLayerV2 genesis never seeded) or Ethereum supply is unbacked. Bridge ledger/event correlation required before any RECONCILED status. This is the single most important open item in Phase 1.",
+    "globalCanonicalSupply": {
+      "KUSDv2": "0 (canonical) / 10060750000000000 (bridged)",
+      "KSOVv2": "0 (canonical) / 60750000000000 (bridged)",
+      "wKUSDv2": "0 (canonical) / 10000000000000000 (bridged, ethereum only)"
+    }
+  },
+
+  "amitis": {
+    "status": "NOT_DISCOVERED",
+    "detail": "No Amitis chain parameters, RPC endpoint, chainId, or contract deployments exist anywhere in the repository, hardhat configs, or deployment registries as of 2026-11-16. Phase 1 Amitis work is BLOCKED pending owner-supplied chain identity. The evidence service carries an explicit disabled placeholder that fails closed rather than guessing.",
+    "requiredFromOwner": ["chainId", "RPC endpoint", "finality model", "contract inventory or deployment authority"]
+  },
+
+  "kbct_wkbtc": "Explicitly out of scope per build prompt — no interaction performed or planned."
+}

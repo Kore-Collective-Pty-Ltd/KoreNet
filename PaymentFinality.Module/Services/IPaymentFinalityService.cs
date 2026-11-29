@@ -101,6 +101,21 @@ namespace PaymentFinality.Module.Services
         /// </summary>
         Task<PaymentFinalityResult> RecordEconomicFinalityAsync(string koreId, EconomicFinalityEvent eventData, CancellationToken cancellationToken = default);
 
+        /// <summary>
+        /// Terminates a payment that can never settle.
+        /// Transitions: INITIATED|INSTRUCTION_ACCEPTED → CANCELLED|EXPIRED|FAILED|REJECTED_OR_RETURNED
+        ///
+        /// Fail-closed preconditions:
+        /// - current state is INITIATED or INSTRUCTION_ACCEPTED and interbank_settled == false
+        /// - evidenceRef is required non-empty
+        /// - hard-refused when any evidence indicates live bank-side processing
+        ///   (RTN/settlement-truth anchors, provider dispatch status, settlement artifacts)
+        ///
+        /// Termination is only the honest recording of non-settlement —
+        /// it never fabricates settlement.
+        /// </summary>
+        Task<PaymentTerminationResult> TerminatePaymentAsync(string koreId, TerminatePaymentRequest request, CancellationToken cancellationToken = default);
+
         #endregion
 
         #region Booking Instructions

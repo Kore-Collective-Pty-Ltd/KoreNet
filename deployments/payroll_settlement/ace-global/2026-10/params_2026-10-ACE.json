@@ -1,0 +1,10 @@
+{
+  "execute": true,
+  "payPeriod": "2026-10-ACE",
+  "executionIntentObject": {
+    "runbookId": "RB-PAYROLL-SETTLEMENT-DISPATCH-001",
+    "requestedAction": "DISPATCH_PAYROLL_VIA_SETTLEMENT",
+    "verificationOnly": false,
+    "movesMoney": true
+  }
+}

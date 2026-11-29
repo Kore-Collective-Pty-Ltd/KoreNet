@@ -1,0 +1,106 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                             FIRST NATIONAL BANK                              ║
+║                          DEPOSIT INSTRUCTIONS GUIDE                          ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+                    LEDGER DEPOSIT INSTRUCTIONS
+                    FOR Pro Hamms (Pty) Ltd
+
+===============================================================================
+
+DOCUMENT DATE:           5 November 2026
+KORE ID:                 KORE-LEDGER-DEP-FNB-20261105-FC16B3D9
+UETR:                    06c1d32e-806f-463c-9d54-0b43f64013d3
+AMOUNT:                  R 20,000,000.00 (TWENTY MILLION ZAR)
+ACCOUNT NUMBER:          63084167189
+ACCOUNT HOLDER:          Pro Hamms (Pty) Ltd
+ACCOUNT TYPE:            FNB Gold Business Account
+BANK:                    First National Bank (FNB)
+SWIFT CODE:              FIRNZAJJ
+
+===============================================================================
+
+                    HOW TO DEPOSIT FUNDS TO THIS LEDGER
+
+===============================================================================
+
+OPTION 1 (PRIMARY): FNB INTERNAL BOOK TRANSFER - FROM FNB TREASURY ACCOUNT
+
+This deposit is funded from the FNB Treasury Account. Both legs are placed by an
+authorised human in FNB's channel (FNB Online Banking Enterprise / host-to-host).
+
+  Debit Account:           FNB Treasury Account
+  Debit Account Number:    62890547123
+  Debit Account ID:        SOV-FIRNZAJJ-62890547123
+  Debit Ledger Account:    FNB-TREASURY-ZAR (GL-FNB-CR-001)
+
+  Credit Account:          Pro Hamms (Pty) Ltd
+  Credit Account Number:   63084167189
+  Branch Code:             251505 (Pine Crest)
+  Credit Vault Pairing:    FNB-ZAR-VAULT-PRO-HAMMS-630841
+
+  Amount:                  R 20,000,000.00
+  Reference:               LEDGER-DEPOSIT-FNB-20M-PROHAMMS
+  Narrative:               KORE COLLECTIVE - PRO HAMMS FUNDING
+
+  Processing Time:         Same day (EFT internal / RTC high value)
+  Fees:                    Per FNB schedule
+
+  Execution steps:
+    1. Sign on to FNB Online Banking Enterprise (OBE) as authorised operator.
+    2. Select Transfers / Pay a beneficiary.
+    3. From: FNB Treasury Account ...47123
+       To:   Pro Hamms (Pty) Ltd 63084167189 (branch 251505 Pine Crest)
+    4. Amount ZAR 20,000,000.00, reference LEDGER-DEPOSIT-FNB-20M-PROHAMMS.
+    5. Second signatory approves (dual approval mandatory - MANUAL settlement).
+    6. Capture the FNB transfer reference for EACH leg.
+    7. File debit advice (treasury) and credit advice (Pro Hamms account) as
+       evidence; submit outcome to KoreNet record endpoint
+       /api/v1/fnb/iso20022/inbound/pacs002 (pacs.002 status report).
+
+-------------------------------------------------------------------------------
+
+OPTION 2: DOMESTIC WIRE TRANSFER (FROM ANOTHER SA BANK)
+
+  Beneficiary Name:        Pro Hamms (Pty) Ltd
+  Bank Name:               First National Bank
+  Branch Code:             251505
+  Account Number:          63084167189
+  Account Type:            GOLD BUSINESS ACCOUNT
+  Reference:               LEDGER-DEPOSIT-FNB-20M-PROHAMMS
+
+  Clearing:                SAMOS RTGS (high value, same day) or PASA EFT
+  Processing Time:         Same day if submitted before SARB RTGS cut-off
+  Maximum Amount:          No limit (subject to AML verification)
+
+-------------------------------------------------------------------------------
+
+OPTION 3: INTERNATIONAL WIRE TRANSFER (SWIFT)
+
+  Beneficiary Name:        Pro Hamms (Pty) Ltd
+  Beneficiary Bank:        First National Bank, South Africa
+  SWIFT/BIC Code:          FIRNZAJJ
+  Account Number:          63084167189
+  Bank Address:            Bank City, Johannesburg, South Africa
+
+  Reference:               LEDGER-DEPOSIT-FNB-20M-PROHAMMS
+  Purpose Code:            1000 (Corporate Treasury)
+  SWIFT Charges:           OUR (all charges borne by sender)
+  Processing Time:         1-3 business days
+
+===============================================================================
+
+                    POSTING RULES (KORENET LEDGER)
+
+- Reserve on the treasury ledger BEFORE the instruction is placed.
+- Commit the credit to the beneficiary ledger ONLY on credit evidence
+  (FNB credit advice / statement line / pacs.002).
+- Release the reserve on documented failure evidence.
+- Leg 2 (beneficiary credit) must NOT be recorded until Leg 1 (treasury debit)
+  evidence is present.
+- Idempotency key: 7f830cd7-c41b-436f-963b-da9b8553ac44
+- Every event LICK-signed and correlationId-tagged per AGENTS.md MACHINE LAW.
+
+===============================================================================
