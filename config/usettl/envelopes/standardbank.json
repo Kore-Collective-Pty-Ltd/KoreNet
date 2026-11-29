@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "777.1.1",
+  "eventType": "usettl.member.node.state",
+  "eventVersion": 1,
+  "sourceSystem": "usettl",
+  "sourceRecordId": "standardbank:BAP-SBZAZAJJ-KORE-TREASURY-001",
+  "sourceRecordType": "usettl-member-bank-root",
+  "category": "usettl-membership",
+  "subcategory": "member-node-state",
+  "entityOrCustomerId": "SBZAZAJJ",
+  "koreId": null,
+  "relationshipIds": [
+    "BAP-SBZAZAJJ-KORE-TREASURY-001",
+    "SBZAZAJJ"
+  ],
+  "projectId": "usettl-member-registry",
+  "releaseId": "777.1.1",
+  "releaseClass": "777",
+  "environment": "production",
+  "causationId": null,
+  "status": "ADMITTED",
+  "evidenceState": "WAITING_FOR_SOURCE",
+  "memberNode": {
+    "state": "BLOCKED",
+    "institutionId": "SBZAZAJJ",
+    "nodeId": "standardbank",
+    "pairingId": "BAP-SBZAZAJJ-KORE-TREASURY-001",
+    "signoffEvidenceRefs": [],
+    "runtimeConnectivityVerified": false,
+    "live": false,
+    "blockedReasons": [
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
+      "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
+    ],
+    "agentNode": "standardbank-agent-node"
+  },
+  "payload": {
+    "member": {
+      "bankNodeId": "standardbank",
+      "bic": "SBZAZAJJ",
+      "bankName": "Standardbank",
+      "jurisdiction": "ZA",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-SBZAZAJJ-KORE-TREASURY-001",
+      "routes": [
+        "SWIFT",
+        "RTGS"
+      ],
+      "registryEvidenceLabel": "signed-manifest"
+    },
+    "pairingManifest": {
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/standardbank.json",
+      "pairingId": "BAP-SBZAZAJJ-KORE-TREASURY-001",
+      "issuedAt": "2026-11-13T00:00:00Z",
+      "expiresAt": "2027-11-13T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
+    },
+    "agentNodeDesk": {
+      "declared": true,
+      "name": "standardbank-agent-node",
+      "namespace": "bank-sbzazajj",
+      "cluster": "aks-korenet-banks-southafricanorth",
+      "deploymentEvidence": "LIVE_INVENTORY_RECORDED",
+      "note": "KoreNet-side agent node; does not imply bank control or bank runtime connectivity."
+    }
+  },
+  "evidenceRefs": [
+    {
+      "ref": "config/usettl/member-bank-roots.json",
+      "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
+      "kind": "usettl-member-registry",
+      "pointer": "/members/65"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/standardbank.json",
+      "sha256": "1fda6aa6a76421fcebf65abc10ddbab1c30195e3e57043c843f9e5e6fdb2d50c",
+      "kind": "ksscp-pairing-manifest"
+    },
+    {
+      "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
+      "sha256": "32d534d23492da7c3396a07d84607d66cee4ceee24c2cdfea376dd3b99d2e0d4",
+      "kind": "desired-state-bank-desk",
+      "pointer": "Components[Name=standardbank-agent-node]"
+    }
+  ],
+  "receiptRefs": [],
+  "security": {
+    "classification": "CONFIDENTIAL",
+    "containsSecrets": false,
+    "containsPii": false,
+    "signatureState": "UNSIGNED"
+  },
+  "routing": {
+    "subject": "usettl.member.node.state",
+    "partitionKey": "standardbank",
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
+  },
+  "eventId": "9751cc15-46de-5162-b46c-37272791733d",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
+  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
+  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
+  "idempotencyKey": "d363117c282a425ac194f01489ad47e21d6a7e7fc5b0142e43bb6981941cdcb7"
+}

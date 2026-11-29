@@ -5,11 +5,13 @@
 """Sovereign coffee-table topology packs for correspondent banks.
 Deploys missing banks (Wells Fargo, Truist), then renders for each bank:
 landscape PDF topology (fitted, sharp) + sovereign-grade SVG + PNG."""
+import json
 import os
-import subprocess, uuid, secrets
+import subprocess, sys, uuid, secrets
 from datetime import datetime, timezone
 from pathlib import Path
-import psycopg2, psycopg2.extras
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "Scripts"))
+import korenet_mssql  # noqa: E402
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
@@ -18,21 +20,9 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Table, TableStyle
 
-# W26 credential scrub: password must come from env / Key Vault — fail closed.
-_PG_PASSWORD = os.environ.get("KORENET_PG_PASSWORD") or os.environ.get("KORENET_DB_PASSWORD")
-if not _PG_PASSWORD:
-    raise RuntimeError(
-        "KORENET_PG_PASSWORD (or KORENET_DB_PASSWORD) env var is required — "
-        "no hardcoded password fallback permitted (W26)."
-    )
-_PG_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
-if not _PG_USER:
-    raise RuntimeError(
-        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
-        "no hardcoded user fallback permitted (W26)."
-    )
-PG = dict(host="korenetprog.postgres.database.azure.com", user=_PG_USER,
-          password=_PG_PASSWORD, sslmode="require", dbname="korenet_fabric", connect_timeout=20)
+# Post-cutover write target: Azure SQL (KoreNetProd on korenet-sql-san-prod),
+# reached via Scripts/korenet_mssql.py token-auth pyodbc. PostgreSQL is not a
+# supported target (epic #7978).
 NOW = datetime.now(timezone.utc)
 TS = NOW.strftime("%Y%m%d_%H%M%S")
 OUT = Path("KORENOW_KOREISO_ONBOARDING_SUMMARY_20261028_173249")
@@ -40,82 +30,85 @@ OUT.mkdir(exist_ok=True)
 TENANT = "71189107-1fda-4bea-9b91-da7627f8d521"
 BY = "korenow-koreiso-correspondent-onboarding"
 
-conn = psycopg2.connect(**PG)
+conn = korenet_mssql.connect()
 cur = conn.cursor()
 
 # ---------- deploy missing banks ----------
 def deploy(bic, slug, region, name, vault, acct, ccy):
     # Latch-bound per write: bank/vault/pairing inserts below write financial
     # tables; a deploy that cannot consult the latch cannot be stopped.
-    require_autonomy(cur, "sovereign_bank_topology_pack_deploy", dialect="postgres")
+    require_autonomy(cur, "sovereign_bank_topology_pack_deploy", dialect="mssql")
     nid = f"korenet.bank-rail.{slug}.production.{region}"
-    cur.execute("select 1 from railsync.bank_agent_node where node_id=%s", (nid,))
+    cur.execute("select 1 from railsync.bank_agent_node where node_id=?", (nid,))
     if not cur.fetchone():
         cur.execute("""insert into railsync.bank_agent_node (node_id,bank_id,bank_name,bank_swift,node_side,
         environment,region,tenant_id,cluster,namespace,protocol,api_version,capabilities,schema_versions,
         endpoint_host,enabled,production_enabled,registered_at)
-        values (%s,%s,%s,%s,'KORENET','production',%s,%s,'akskoreneet','korenet','korenet.bank-rail','v1',%s,%s,
-        'bank-node.korenet.svc.cluster.local:8080',true,true,%s)""",
-        (nid, bic, name, bic, region, TENANT,
-         psycopg2.extras.Json(["OBSERVE_TRANSACTION","RETRIEVE_STATEMENT","RETRIEVE_BALANCE","ACKNOWLEDGE_EVENT","RECONCILE"]),
-         psycopg2.extras.Json(["1.0.0"]), NOW))
+        values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (nid, bic, name, bic, 'KORENET','production',region,TENANT,
+         'akskoreneet','korenet','korenet.bank-rail','v1',
+         json.dumps(["OBSERVE_TRANSACTION","RETRIEVE_STATEMENT","RETRIEVE_BALANCE","ACKNOWLEDGE_EVENT","RECONCILE"]),
+         json.dumps(["1.0.0"]),
+         'bank-node.korenet.svc.cluster.local:8080',1,1,NOW))
         print("node insert", bic)
     cur.execute("""select binding_id,account_context from railsync.bank_vault_binding
-                   where node_id=%s and vault_id=%s and currency=%s and revoked_at is null""", (nid, vault, ccy))
+                   where node_id=? and vault_id=? and currency=? and revoked_at is null""", (nid, vault, ccy))
     row = cur.fetchone()
     if row:
         if acct not in (row[1] or ""):
-            cur.execute("update railsync.bank_vault_binding set account_context=%s where binding_id=%s",
+            cur.execute("update railsync.bank_vault_binding set account_context=? where binding_id=?",
                         ((row[1]+"; "+acct) if row[1] else acct, row[0])); print("binding merge", bic)
     else:
         cur.execute("""insert into railsync.bank_vault_binding (binding_id,node_id,bank_id,vault_id,account_context,
         currency,environment,ledger_reference,shadow_reference,settlement_context,permissions,reconciliation_policy,granted_at)
-        values (%s,%s,%s,%s,%s,%s,'production','korenet_fabric:CoreLedger','korenet_fabric:railsync.bank_shadow_ledger',%s,%s,%s,%s)""",
-        (str(uuid.uuid4()), nid, bic, vault, acct, ccy, f"KORENOW-KOREISO-{bic}-{ccy}",
-         ["READ_LEDGER","READ_BALANCE","RECONCILE","PUBLISH_LEDGER_EVENT"],
-         psycopg2.extras.Json({"onMismatch":"record verdict and alert; never force to MATCHED","amountTolerance":"0","intervalSeconds":900,"timestampToleranceSeconds":86400}), NOW))
+        values (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (str(uuid.uuid4()), nid, bic, vault, acct, ccy, 'production','korenet_fabric:CoreLedger','korenet_fabric:railsync.bank_shadow_ledger',f"KORENOW-KOREISO-{bic}-{ccy}",
+         json.dumps(["READ_LEDGER","READ_BALANCE","RECONCILE","PUBLISH_LEDGER_EVENT"]),
+         json.dumps({"onMismatch":"record verdict and alert; never force to MATCHED","amountTolerance":"0","intervalSeconds":900,"timestampToleranceSeconds":86400}), NOW))
         print("binding insert", bic)
-    cur.execute('select "Id" from "BankAccountPairings" where "SwiftCode"=%s and "AccountNumber"=%s', (bic, acct))
+    cur.execute('select [Id] from fabric.BankAccountPairings where [SwiftCode]=? and [AccountNumber]=?', (bic, acct))
     if not cur.fetchone():
-        cur.execute("""insert into "BankAccountPairings" ("Id","VaultId","BankName","SwiftCode","RoutingNumber","IBAN",
-        "AccountNumber","AuthorizedSigners","Jurisdiction","IsActive","CreatedAt","LastModified","IsGlobalCollateralAccount",
-        "IsNostroAccount","IsInfinityAccount","CollateralAccountType","NostroAccountReference","EscrowEnabled","LedgerSyncEnabled",
-        "STPEnabled","MoneyCreationEnabled","GoldCertificatesEnabled","IsClientFacing")
-        values (%s,%s,%s,%s,'','',%s,'Sovereign Stack Override','US',true,%s,%s,false,false,false,'','',true,true,true,true,true,false)""",
-        (f"ID-{NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}", vault, name, bic, acct, NOW, NOW))
+        cur.execute("""insert into fabric.BankAccountPairings ([Id],[VaultId],[BankName],[SwiftCode],[RoutingNumber],[IBAN],
+        [AccountNumber],[AuthorizedSigners],[Jurisdiction],[IsActive],[CreatedAt],[LastModified],[IsGlobalCollateralAccount],
+        [IsNostroAccount],[IsInfinityAccount],[CollateralAccountType],[NostroAccountReference],[EscrowEnabled],[LedgerSyncEnabled],
+        [STPEnabled],[MoneyCreationEnabled],[GoldCertificatesEnabled],[IsClientFacing])
+        values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (f"ID-{NOW.strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:6]}", vault, name, bic, '','', acct, 'Sovereign Stack Override','US',1,NOW,NOW,0,0,0,'','',1,1,1,1,1,0))
         print("pairing insert", bic)
-    cur.execute("select id from genesis_finalization.vault_records where vault_name=%s", (vault,))
+    cur.execute("select id from genesis_finalization.vault_records where vault_name=?", (vault,))
     r = cur.fetchone()
     if r: vu = r[0]
     else:
         vu = str(uuid.uuid4()); inst = str(uuid.uuid5(uuid.NAMESPACE_DNS, f"korenow-correspondent.{bic}"))
         cur.execute("""insert into genesis_finalization.vault_records (id,institution_id,vault_type,vault_name,is_active,
         currency_buckets_json,account_pairing_json,routing_rules_json,liquidity_thresholds_json,reserve_buffers_json,
-        capabilities_json,tenant_id,created_at,created_by) values (%s,%s,'CorrespondentVault',%s,true,'{}','{}','{}','{}','{}','{}',%s,%s,%s)""",
-        (vu, inst, vault, TENANT, NOW, BY))
+        capabilities_json,tenant_id,created_at,created_by) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (vu, inst, 'CorrespondentVault', vault, 1, '{}','{}','{}','{}','{}','{}', TENANT, NOW, BY))
     n = 0
     for step in ["link_treasury_accounts","create_liquidity_pools","establish_reserve_buffers","activate_vault_thresholds","bind_vaults_to_corridors","hydrate_corresponding_accounts"]:
-        cur.execute("""select 1 from genesis_finalization.vault_hydration_events where vault_id=%s and event_type=%s
-                       and detail_json->>'corresponding_account'=%s""", (vu, step, acct))
+        cur.execute("""select 1 from genesis_finalization.vault_hydration_events where vault_id=? and event_type=?
+                       and JSON_VALUE(detail_json,'$.corresponding_account')=?""", (vu, step, acct))
         if cur.fetchone(): continue
         cur.execute("""insert into genesis_finalization.vault_hydration_events (id,run_id,vault_id,vault_type,event_type,
-        is_successful,detail_json,tenant_id,created_at,created_by) values (%s,%s,%s,'CorrespondentVault',%s,true,%s,%s,%s,%s)""",
-        (str(uuid.uuid4()), str(uuid.uuid4()), vu, step,
-         psycopg2.extras.Json({"platform":"KORENOW","governance":"KOREISO","corresponding_account":acct,"bank":bic,"currency":ccy,"vault_name":vault,"status":"completed","executedAt":NOW.isoformat()}), TENANT, NOW, BY))
+        is_successful,detail_json,tenant_id,created_at,created_by) values (?,?,?,?,?,?,?,?,?,?)""",
+        (str(uuid.uuid4()), str(uuid.uuid4()), vu, step, 1,
+         json.dumps({"platform":"KORENOW","governance":"KOREISO","corresponding_account":acct,"bank":bic,"currency":ccy,"vault_name":vault,"status":"completed","executedAt":NOW.isoformat()}), TENANT, NOW, BY))
         n += 1
     print("hydration +", n, bic)
-    cur.execute("select 1 from public.onboarding_cases where idempotency_key=%s", (f"korenow-koreiso-{bic}",))
+    cur.execute("select 1 from fabric.onboarding_cases where idempotency_key=?", (f"korenow-koreiso-{bic}",))
     if not cur.fetchone():
-        cur.execute("""insert into public.onboarding_cases (case_id,entity_type,target_platforms,state,risk_score,risk_tier,
+        cur.execute("""insert into fabric.onboarding_cases (case_id,entity_type,target_platforms,state,risk_score,risk_tier,
         submitted_payload_ref,negotiated_capabilities_ref,capability_contract_ref,entity_name,entity_class,jurisdiction_country,
         registration_number,domain_name,website,contact_email,payload_json,metadata_json,owner,reviewers,idempotency_key,
         audit_hash,payload_signature,source_ip,created_at,updated_at,activated_at)
-        values (%s,0,'["KORENOW","KOREISO"]',0,'0.00',0,%s,'','',%s,'','US','','',%s,'onboarding@korenet.cloud',%s,'{}',
-        'korenow-correspondent@korenet.cloud','[]',%s,%s,'','::1',%s,%s,%s)""",
-        (f"KORE-ENT-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}", uuid.uuid4().hex[:16], name,
+        values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (f"KORE-ENT-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}", 0, '["KORENOW","KOREISO"]', 0, "0.00", 0, uuid.uuid4().hex[:16], '', '', name,
+         '', 'US', '', '',
          f"https://{slug}.bank.korenet.cloud",
-         psycopg2.extras.Json({"swiftBic":bic,"platform":"KORENOW","governance":"KOREISO","accounts":[acct]}),
-         f"korenow-koreiso-{bic}", uuid.uuid4().hex[:16], NOW, NOW, NOW))
+         'onboarding@korenet.cloud',
+         json.dumps({"swiftBic":bic,"platform":"KORENOW","governance":"KOREISO","accounts":[acct]}),
+         '{}',
+         'korenow-correspondent@korenet.cloud','[]',f"korenow-koreiso-{bic}", uuid.uuid4().hex[:16], '', '::1', NOW, NOW, NOW))
         print("case insert", bic)
     conn.commit()
 
@@ -141,17 +134,17 @@ NEW_ACCTS = {b[0]: b[5] for b in NEW_BANKS}
 for bic, slug, region, name, vault, acct, ccy in NEW_BANKS:
     deploy(bic, slug, region, name, vault, acct, ccy)
 for bic, slug, region, name, vault, acct, ccy in NEW_BANKS + [("SNTRUS3A","truist","eastus","Truist Bank","SNTRUS3A_USD_CORRIDOR",sntr_acct,"USD")]:
-    cur.execute('select 1 from "Vaults" where "Id"=%s', (vault,))
+    cur.execute('select 1 from fabric.Vaults where [Id]=?', (vault,))
     if not cur.fetchone():
-        cur.execute("""insert into "Vaults" ("Id","Balance","EncryptedOwnerId","VaultType","IsPayLockXVault","MultiSigThreshold",
-        "AuthorizedSigners","WeeklyLimit","DailyLimit","PerTxLimit","CallableInsuranceBondId","Jurisdiction","RegulatoryComplianceLevel",
-        "CreatedAt","LastModified","IsLocked","Currency","VaultName","PairedWallets","IssuedCards","OwnerId","OrganizationType",
-        "EnableInfinityFeatures","EnableDrawdownManagement","EnableImmediateSettlement","Custodian","IntegrationTags","SecondaryCustodians",
-        "JointOwners","OwnershipTier","OwnershipEvidenceRef") values (%s,0,'',1,false,3,'{}',5000000000,1000000000,
-        400000000,'',0,'TIER_A',%s,%s,false,%s,%s,'{}','{}',%s,0,true,true,true,
+        cur.execute("""insert into fabric.Vaults ([Id],[Balance],[EncryptedOwnerId],[VaultType],[IsPayLockXVault],[MultiSigThreshold],
+        [AuthorizedSigners],[WeeklyLimit],[DailyLimit],[PerTxLimit],[CallableInsuranceBondId],[Jurisdiction],[RegulatoryComplianceLevel],
+        [CreatedAt],[LastModified],[IsLocked],[Currency],[VaultName],[PairedWallets],[IssuedCards],[OwnerId],[OrganizationType],
+        [EnableInfinityFeatures],[EnableDrawdownManagement],[EnableImmediateSettlement],[Custodian],[IntegrationTags],[SecondaryCustodians],
+        [JointOwners],[OwnershipTier],[OwnershipEvidenceRef]) values (?,0,'',1,0,3,'{}',5000000000,1000000000,
+        400000000,'',0,'TIER_A',?,?,0,?,?,'{}','{}',?,0,1,1,1,
         'KoreNet Custody','{}','{}','{}',0,'')""",
         (vault, NOW, NOW, ccy, f"{vault} — {name}", slug))
-    cur.execute('''update "Vaults" set "Currency"=%s where "Id"=%s and "Currency"='XXX' ''', (ccy, vault))
+    cur.execute('''update fabric.Vaults set [Currency]=? where [Id]=? and [Currency]='XXX' ''', (ccy, vault))
 conn.commit()
 print("corridor vaults ensured")
 

@@ -1,0 +1,471 @@
+<h1 id="capitec-corporate-api-outward-eft-credit-integration">Capitec
+Corporate API — Outward EFT Credit Integration</h1>
+<h2 id="korenet-usettl-onboarding-response-pack">KoreNet / USETTL
+Onboarding Response Pack</h2>
+<p><strong>Prepared for:</strong> Capitec Bank Limited — Corporate &amp;
+Business Banking API team <strong>Prepared by:</strong> KoreNet
+Collective (Pty) Ltd — Sovereign Settlement Operations
+<strong>Date:</strong> 2026-11-18 <strong>Reference:</strong>
+PMT-CAPITOUS-ZAR100000 / crossing XNG-MWM558BW-1E06F122</p>
+<hr />
+<h2 id="corporate-eft-credit-api-access-use-case">1. Corporate EFT
+Credit API access — use case</h2>
+<p>KoreNet operates a bank consortium settlement network (USETTL).
+Consortium member deposits are settled on the KoreNet DLT broadcast
+ledger and must be delivered to beneficiary business accounts held at
+Capitec as <strong>outward EFT credit instructions</strong> from our
+settlement account.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use case</td>
+<td>Corporate EFT credit (push payments to Capitec business
+accounts)</td>
+</tr>
+<tr>
+<td>Initiating party</td>
+<td>KoreNet Collective (Pty) Ltd — settlement operator</td>
+</tr>
+<tr>
+<td>Beneficiary profile</td>
+<td>Capitec business account holders (e.g. Capiteus Holdings (Pty)
+Ltd)</td>
+</tr>
+<tr>
+<td>Currency</td>
+<td>ZAR only</td>
+</tr>
+<tr>
+<td>Rail</td>
+<td>EFT / RTC — no SWIFT required for domestic ZAR</td>
+</tr>
+<tr>
+<td>Typical instruction</td>
+<td>Single-item credit, R10,000 – R500,000 band</td>
+</tr>
+<tr>
+<td>Volume profile</td>
+<td>Low-frequency, high-value settlement credits (not payroll bulk)</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>KoreNet → Capitec (outward credit only); no debit authority
+requested</td>
+</tr>
+<tr>
+<td>Settlement finality</td>
+<td>Credit-advice callbacks required to close each settlement</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scope requested:</strong> Corporate EFT Credit API — submit
+payment instruction, retrieve instruction status, receive settlement
+confirmation callbacks, and perform beneficiary account verification. No
+collections, no debits, no balance reporting on Capitec customer
+accounts beyond verification responses.</p>
+<hr />
+<h2 id="outward-payment-integration-documentation">2. Outward payment
+integration documentation</h2>
+<h3 id="instruction-submission-korenet-capitec">2.1 Instruction
+submission (KoreNet → Capitec)</h3>
+<p>We will conform to Capitec’s published corporate API contract. For
+planning, our internal payment object maps 1:1 onto ISO 20022
+<code>pain.001</code> semantics:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>KoreNet field</th>
+<th>ISO 20022 mapping</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>payment_id</code></td>
+<td>EndToEndId</td>
+<td><code>PAY-CAPITOUS-ZAR100000-001</code></td>
+</tr>
+<tr>
+<td><code>correlation_id</code></td>
+<td>MsgId / settlement correlation</td>
+<td><code>XNG-MWM558BW-1E06F122</code></td>
+</tr>
+<tr>
+<td><code>amount</code>, <code>currency</code></td>
+<td>InstdAmt</td>
+<td><code>100000</code>, <code>ZAR</code></td>
+</tr>
+<tr>
+<td><code>beneficiary_account</code></td>
+<td>CdtrAcct/Id/Othr</td>
+<td><code>1055662995</code></td>
+</tr>
+<tr>
+<td><code>beneficiary_name</code></td>
+<td>Cdtr/Nm</td>
+<td><code>CAPITEUS HOLDINGS (PTY) LTD</code></td>
+</tr>
+<tr>
+<td><code>branch_code</code></td>
+<td>CdtrAgt/MmbId</td>
+<td><code>450105</code></td>
+</tr>
+<tr>
+<td><code>bic</code></td>
+<td>CdtrAgt/BICFI</td>
+<td><code>CABLZAJJ</code></td>
+</tr>
+<tr>
+<td><code>idempotency_key</code></td>
+<td>Dedup key</td>
+<td><code>PAY-CAPITOUS-ZAR100000-001</code></td>
+</tr>
+</tbody>
+</table>
+<p>If Capitec’s contract uses <code>pacs.008</code> or a proprietary
+JSON schema we will map accordingly — our settlement engine is
+format-agnostic at the boundary.</p>
+<h3 id="signature-integrity">2.2 Signature &amp; integrity</h3>
+<p>Every KoreNet outbound call carries:</p>
+<ul>
+<li><code>X-Kore-LICK-Signature</code> — HMAC-SHA256 over canonical
+request body</li>
+<li><code>X-Kore-LICK-Timestamp</code>, <code>X-Kore-LICK-Nonce</code> —
+replay protection</li>
+<li><code>X-Correlation-Id</code> — end-to-end correlation (required on
+all calls)</li>
+<li>Idempotency key — safe retry semantics, first-write-wins</li>
+</ul>
+<h3 id="error-state-model">2.3 Error &amp; state model</h3>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ACCEPTED</code></td>
+<td>Instruction validated and queued</td>
+</tr>
+<tr>
+<td><code>SUBMITTED</code></td>
+<td>Dispatched to payment rail</td>
+</tr>
+<tr>
+<td><code>BANK_ACCEPTED</code></td>
+<td>Capitec acknowledged receipt (external proof)</td>
+</tr>
+<tr>
+<td><code>SETTLED</code></td>
+<td>Funds confirmed applied to beneficiary account</td>
+</tr>
+<tr>
+<td><code>REJECTED</code></td>
+<td>Declined — reason code required</td>
+</tr>
+</tbody>
+</table>
+<p>A settlement is <strong>not</strong> considered final on our side
+without a bank-side acceptance/settlement callback — our ledger
+reconciliation holds every item open until external proof arrives.</p>
+<hr />
+<h2 id="sandbox-test-environment">3. Sandbox / test environment</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Our callback ingress (live)</td>
+<td><code>https://inward-confirmations.korenet.cloud</code></td>
+</tr>
+<tr>
+<td>Outward API surface</td>
+<td><code>https://bankconnector.korenet.cloud</code></td>
+</tr>
+<tr>
+<td>TLS</td>
+<td>Public CA cert (<code>*.korenet.cloud</code>), TLS ≥ 1.2</td>
+</tr>
+<tr>
+<td>Bank-side agent node</td>
+<td><code>capitec-agent-node</code> — pairing
+<code>BAP-CABLZAJJ-KORE-PAYROLL-001</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sandbox connectivity asks:</strong> Capitec sandbox base URL,
+test credentials, sandbox beneficiary test accounts, and sandbox
+callback signing config. Our side accepts test traffic immediately — the
+callback surface is live.</p>
+<p><strong>Test scenarios we will run:</strong> 1. EFT credit →
+bank-accepted → settled callback (happy path) 2. Beneficiary
+verification (account valid / invalid) 3. Rejected instruction —
+reason-code propagation 4. Duplicate submission — idempotency behavior
+5. Settlement callback signature verification (good/bad signature)</p>
+<hr />
+<h2 id="production-api-credentials">4. Production API credentials</h2>
+<p><strong>What we need Capitec to provision:</strong></p>
+<ul>
+<li>Production API client identity (client_id + secret, or mTLS client
+cert)</li>
+<li>OAuth2/token endpoint (if token-based) + scopes</li>
+<li>Production base URL for the Corporate EFT Credit API</li>
+<li>Outbound source IPs/CIDRs for our ingress allowlist (callback
+calls)</li>
+</ul>
+<p><strong>What we provide:</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Webhook signature scheme</td>
+<td><code>X-Kore-Signature: sha256=&lt;hmac&gt;</code> over raw
+body</td>
+</tr>
+<tr>
+<td>Webhook secret</td>
+<td>Shared out-of-band (Key Vault <code>ICI_WEBHOOK_SECRET</code> —
+never inline)</td>
+</tr>
+<tr>
+<td>Egress IPs</td>
+<td>Static ingress <code>172.191.98.135</code> (callback receiver); API
+egress TBD</td>
+</tr>
+<tr>
+<td>Contact</td>
+<td>Sovereign settlement ops — <code>sovereign:bryan-maiden</code></td>
+</tr>
+</tbody>
+</table>
+<p>We do <strong>not</strong> store Capitec credentials in code or
+config maps — all secrets live in Azure Key Vault and are injected as
+Kubernetes secrets at runtime.</p>
+<hr />
+<h2 id="beneficiary-account-verification">5. Beneficiary account
+verification</h2>
+<p><strong>First beneficiary (already onboarded to the
+consortium):</strong></p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Account holder</td>
+<td>CAPITEUS HOLDINGS (PTY) LTD</td>
+</tr>
+<tr>
+<td>Registration</td>
+<td>2026/609656/07</td>
+</tr>
+<tr>
+<td>Account number</td>
+<td><code>1055662995</code></td>
+</tr>
+<tr>
+<td>Branch code</td>
+<td><code>450105</code></td>
+</tr>
+<tr>
+<td>SWIFT/BIC</td>
+<td><code>CABLZAJJ</code></td>
+</tr>
+<tr>
+<td>Account status</td>
+<td>Active (per Capitec account-confirmation letter,
+DOC-20261031-WA0002)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verification needed:</strong> bank-side account-verification
+response (name-match + account-open confirmation) prior to first
+production instruction. Our beneficiary registry marks the account
+<code>PENDING_VERIFICATION</code> until your AVS response arrives — we
+will not fire an instruction against an unverified beneficiary.</p>
+<p><strong>Verification contract we accept:</strong> any of
+<code>pacs.002</code>, proprietary JSON AVS response, or statement-level
+confirmation via the callback endpoints below.</p>
+<hr />
+<h2 id="payment-status-settlement-callbacks">6. Payment status &amp;
+settlement callbacks</h2>
+<p><strong>Public callback endpoint (live):</strong></p>
+<pre><code>POST https://inward-confirmations.korenet.cloud/api/v1/inward/&lt;channel&gt;</code></pre>
+<h3 id="accepted-inbound-channels">Accepted inbound channels</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Route</th>
+<th>Message type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api/v1/inward/pacs002</code></td>
+<td>ISO 20022 pacs.002</td>
+<td>Payment status report (accepted/rejected)</td>
+</tr>
+<tr>
+<td><code>/api/v1/inward/mt910</code></td>
+<td>SWIFT MT910</td>
+<td>Confirmation of credit</td>
+</tr>
+<tr>
+<td><code>/api/v1/inward/mt900</code></td>
+<td>SWIFT MT900</td>
+<td>Confirmation of debit</td>
+</tr>
+<tr>
+<td><code>/api/v1/inward/camt054</code></td>
+<td>camt.054</td>
+<td>Debit/credit notification</td>
+</tr>
+<tr>
+<td><code>/api/v1/inward/mt940</code> <code>/mt942</code>
+<code>/mt950</code></td>
+<td>SWIFT statements</td>
+<td>Reconciliation statements</td>
+</tr>
+<tr>
+<td><code>/api/v1/inward/camt053</code></td>
+<td>camt.053</td>
+<td>Bank statement</td>
+</tr>
+<tr>
+<td><code>/api/v1/inward/bank-api/statement</code></td>
+<td>Normalised JSON</td>
+<td>Bank-API statement extract</td>
+</tr>
+<tr>
+<td><code>/api/v1/inward/mt012</code> <code>/mt019</code></td>
+<td>System ACK</td>
+<td>Network-level acknowledgements</td>
+</tr>
+</tbody>
+</table>
+<h3 id="normalised-bank-api-statement-contract">Normalised bank-API
+statement contract</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;account&quot;</span><span class="fu">:</span> <span class="st">&quot;1055662995&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;statementReference&quot;</span><span class="fu">:</span> <span class="st">&quot;STMT-...&quot;</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;bankName&quot;</span><span class="fu">:</span> <span class="st">&quot;Capitec Bank&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;swift&quot;</span><span class="fu">:</span> <span class="st">&quot;CABLZAJJ&quot;</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;currency&quot;</span><span class="fu">:</span> <span class="st">&quot;ZAR&quot;</span><span class="fu">,</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;entries&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;creditDebit&quot;</span><span class="fu">:</span> <span class="st">&quot;CRDT&quot;</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;amount&quot;</span><span class="fu">:</span> <span class="st">&quot;100000.00&quot;</span><span class="fu">,</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;currency&quot;</span><span class="fu">:</span> <span class="st">&quot;ZAR&quot;</span><span class="fu">,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;valueDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-11-18&quot;</span><span class="fu">,</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;accountServicerReference&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;bank reference&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;narrative&quot;</span><span class="fu">:</span> <span class="st">&quot;...&quot;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span><span class="ot">]</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h3 id="callback-contract-rules">Callback contract rules</h3>
+<ul>
+<li><code>X-Kore-Signature: sha256=&lt;hmac&gt;</code> over the
+<strong>exact raw body</strong> — verified before parsing;
+unsigned/mis-signed payloads are refused.</li>
+<li><code>X-Correlation-Id</code> echoed in every response.</li>
+<li>Amounts must arrive as <strong>exact decimal strings</strong> —
+floats are rejected to prevent silent precision loss.</li>
+<li><code>2xx</code> = captured; <code>401</code> = signature/auth
+failure; <code>409</code> = duplicate; <code>422</code> =
+schema/validation failure with reason.</li>
+<li>A statement line is never fabricated on our side — entries without a
+usable amount are rejected, not stored.</li>
+</ul>
+<hr />
+<h2 id="first-settlement-pending">7. First settlement pending</h2>
+<p>The first live instruction is already staged on our side pending API
+access:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crossing</td>
+<td><code>XNG-MWM558BW-1E06F122</code></td>
+</tr>
+<tr>
+<td>Settlement ref</td>
+<td><code>SETTLE-PMT-CAPITOUS-ZAR100000-RTN</code></td>
+</tr>
+<tr>
+<td>Amount</td>
+<td><code>100,000.00 ZAR</code></td>
+</tr>
+<tr>
+<td>Beneficiary</td>
+<td>CAPITEUS HOLDINGS (PTY) LTD — <code>1055662995</code></td>
+</tr>
+<tr>
+<td>Consortium ledger state</td>
+<td><code>SETTLED</code> (DLT broadcast); tenant vault credited</td>
+</tr>
+<tr>
+<td>Awaiting</td>
+<td>Bank-side credit via Capitec Corporate EFT Credit API</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>Produced by KoreNet Sovereign Settlement Operations — Devin
+(authorized delegate), under sovereign signature
+<code>sovereign:bryan-maiden</code> +
+<code>devin-omega777-authority</code>.</em></p>

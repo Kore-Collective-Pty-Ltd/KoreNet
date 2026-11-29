@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
@@ -13,7 +13,7 @@ namespace Sentinel.LedgerFinality.Tests.Services;
 
 public class SentinelAutoExecutionServiceTests : IDisposable
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly IRegulatorBundleService _regulatorBundleService;
@@ -24,11 +24,11 @@ public class SentinelAutoExecutionServiceTests : IDisposable
 
     public SentinelAutoExecutionServiceTests()
     {
-        var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_Sentinel_{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new LedgerFinalityDbContext(options);
+        _dbContext = new FabricDbContext(options);
         _dbContext.Database.EnsureCreated();
 
         _loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
@@ -86,7 +86,7 @@ public class SentinelAutoExecutionServiceTests : IDisposable
 
         await _service.ProcessViolationAsync(violation.Id);
 
-        var updated = await _dbContext.ViolationEvents.FindAsync(violation.Id);
+        var updated = await _dbContext.LedgerFinalityViolationEvents.FindAsync(violation.Id);
         updated!.HasTriggeredAutoEscalation.Should().BeTrue();
     }
 
@@ -237,7 +237,7 @@ public class SentinelAutoExecutionServiceTests : IDisposable
             RecordHash = Guid.NewGuid().ToString()
         };
 
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
         await _dbContext.SaveChangesAsync();
 
         return violation;

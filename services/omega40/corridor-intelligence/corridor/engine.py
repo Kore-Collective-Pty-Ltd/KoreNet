@@ -39,6 +39,7 @@ class CorridorEngine:
 
         degraded = sum(1 for s in scored if s.status == CorridorStatus.DEGRADED)
         failing = sum(1 for s in scored if s.status == CorridorStatus.FAILING)
+        idle = sum(1 for s in scored if s.status == CorridorStatus.IDLE)
         breaches = sum(
             (1 if s.latency_breach else 0)
             + (1 if s.cost_breach else 0)
@@ -53,6 +54,7 @@ class CorridorEngine:
             allHealthy=all_healthy,
             degradedCount=degraded,
             failingCount=failing,
+            idleCount=idle,
             breachCount=breaches,
             corridors=scored,
             proposals=proposals,
