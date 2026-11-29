@@ -62,7 +62,7 @@ def test_globalpipelines_runtime_requirements_exclude_only_postgresql_drivers():
         in dockerfile
     )
     assert "COPY requirements.txt /app/requirements.txt" not in dockerfile
-    assert dockerfile.count("FROM python:3.12-slim-bookworm AS ") == 2
+    assert dockerfile.count("FROM python:3.12-slim AS ") == 2  # trixie base restored for pydeps glibc compat (df5d2972ec)
     assert "PostgreSQL drivers are prohibited" in dockerfile
     assert 'LABEL org.opencontainers.image.revision="${SOURCE_SHA}"' in dockerfile
 
