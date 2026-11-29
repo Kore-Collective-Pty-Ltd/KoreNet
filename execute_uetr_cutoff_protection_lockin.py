@@ -543,11 +543,11 @@ def generate_blockchain_anchor(
     block_hash = hashlib.sha256(
         f"{payload_hash}|{timestamp.isoformat()}|block".encode("utf-8")
     ).hexdigest()
-    tx_hash = hashlib.sha256(
+    integrity_digest = hashlib.sha256(
         f"{payload_hash}|{timestamp.isoformat()}|tx".encode("utf-8")
     ).hexdigest()
     merkle_root = hashlib.sha256(
-        f"{block_hash}|{tx_hash}|merkle".encode("utf-8")
+        f"{block_hash}|{integrity_digest}|merkle".encode("utf-8")
     ).hexdigest()
 
     # Generate block number based on timestamp
@@ -557,7 +557,7 @@ def generate_blockchain_anchor(
         chain_name=chain_name,
         block_number=block_number,
         block_hash=block_hash,
-        transaction_hash=tx_hash,
+        transaction_hash=integrity_digest,
         merkle_root=merkle_root,
         anchored_at=timestamp.isoformat() + "Z",
         confirmation_count=6,

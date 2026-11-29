@@ -1,0 +1,77 @@
+bankCode: TYME
+bankName: "TymeBank Limited"
+swiftCode: "CBZAZAJJ"
+baseCurrency: "ZAR"
+ledgerModelType: "DIRECT"
+
+accounts:
+  - accountId: "TYME-TREASURY-ZAR"
+    accountName: "TymeBank Limited Treasury Account"
+    accountType: "ASSET"
+    accountClass: "TREASURY"
+    currency: "ZAR"
+    glCode: "GL-TYME-TR-001"
+    status: "ACTIVE"
+    koreId: "KORE-TYME-TREASURY-ZAR-001"
+    visibilityState: "NOT_EVIDENCED"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "SAComplianceLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+  - accountId: "TYME-SETTLEMENT-ZAR"
+    accountName: "TymeBank Limited Settlement Account"
+    accountType: "ASSET"
+    accountClass: "SETTLEMENT"
+    currency: "ZAR"
+    glCode: "GL-TYME-ST-001"
+    status: "ACTIVE"
+    koreId: "KORE-TYME-SETTLEMENT-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 25000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+  - accountId: "TYME-NOSTRO-ZAR"
+    accountName: "TymeBank Limited Nostro Account"
+    accountType: "NOSTRO"
+    accountClass: "OPERATING"
+    currency: "ZAR"
+    glCode: "GL-TYME-NS-001"
+    status: "ACTIVE"
+    koreId: "KORE-TYME-NOSTRO-ZAR-001"
+    visibilityState: "AVAILABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
+    overdraftAllowed: true
+    overdraftLimit: 500000000
+    minimumBalance: 250000
+    dailyLimit: 25000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+  - accountId: "TYME-ESCROW-ZAR"
+    accountName: "TymeBank Limited Escrow Account"
+    accountType: "LIABILITY"
+    accountClass: "ESCROW"
+    currency: "ZAR"
+    glCode: "GL-TYME-ESC-001"
+    status: "ACTIVE"
+    koreId: "KORE-TYME-ESCROW-ZAR-001"
+    visibilityState: "DEPENDABLE"
+    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
+    overdraftAllowed: false
+    minimumBalance: 0
+    dailyLimit: 5000000000
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
+
+ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "SAComplianceLedger", "BALKC"]
+
+complianceStatus:
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
+  lastReviewDate: "2026-02-20"

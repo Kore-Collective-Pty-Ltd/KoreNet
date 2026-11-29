@@ -1,0 +1,46 @@
+runbookId: RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001
+title: Cardportal Obsolete HPA Cleanup
+version: "1.1.0"
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001"
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+requiredParameters: [executionIntentObject]
+optionalParameters: [execute]
+executionIntent:
+  requestedAction: REMOVE_OBSOLETE_CARDPORTAL_HPA
+  movesMoney: false
+  verificationOnly: false
+scope:
+  context: akskoreneet
+  namespace: korenet
+  resource: horizontalpodautoscalers/cardportal
+  application: argocd/korenet-akskoreneet
+prerequisites:
+  - Exact Argo tracking identity and scaleTargetRef
+  - Argo marks only this HPA requiresPruning with no active sync
+  - Target Deployment cardportal is absent in namespace korenet
+  - Absolute KORENET_SOVEREIGN_EVIDENCE_DIR for exclusive audit snapshot
+behavior:
+  - Server dry-run using DeleteOptions with UID and resourceVersion preconditions
+  - Persist original HPA without overwriting existing evidence
+  - Recheck application source, target absence, and exact HPA before deletion
+  - Delete only the named HPA with orphan propagation
+  - Verify absence; failed API reads never mean successful cleanup
+  - Already absent is a no-change outcome
+recovery:
+  automaticRecreation: false
+  reason: Recreating an obsolete HPA could introduce conflicting scaling if its former target returns
+  evidence: Original HPA retained for separately approved recovery
+  ambiguousOutcome: Inspect live UID before retrying; do not claim completion
+implementation:
+  handler: Tools/runbook-executor/src/cardportalOrphanHpaRunbook.ts
+  disableSwitch: RUNBOOK_DISABLE_CARDPORTAL_ORPHAN_HPA
+  auditTopic: korenet-infrastructure-errors
