@@ -177,13 +177,12 @@ def crm_details() -> dict:
     if not raw:
         return {}
     try:
-        import psycopg2
-        with psycopg2.connect(raw) as conn:
-            conn.set_session(readonly=True)
+        import pyodbc
+        with pyodbc.connect(raw) as conn:
             with conn.cursor() as cur:
                 cur.execute(
                     "SELECT employee_id, position, department, bank_name, account_number "
-                    "FROM public.crm_payroll_employees"
+                    "FROM dbo.crm_payroll_employees"
                 )
                 return {r[0]: {"position": r[1] or "", "department": r[2] or "",
                                "bank_name": r[3] or "", "account_number": r[4] or ""}
