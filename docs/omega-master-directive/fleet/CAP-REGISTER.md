@@ -86,3 +86,28 @@ every chart version; chart convergence must precede any re-enable.
 3. `payment-truth` PVC wiring verified (already in chart — korenet-api values).
 4. `jpm-genesis-pvc` immutability conflict resolved deliberately (not by accident).
 5. Diff dry-run reviewed, then targetRevision repointed to main HEAD, manual sync, monitor.
+
+## 2026-11-29 — DbContext consolidation merge-regression sweep: 6 casualties repaired
+
+A semantic merge regression class was root-caused fleet-wide: the November
+consolidation of module-private DbContexts into the shared FabricDbContext
+(e496c886c4 family) was silently reverted in module Program.cs files by later
+merges while the private context classes stayed deleted — guaranteed CS0246
+build breaks masked in each case by a single orphaned SnapshotResync migration
+error. Casualties + repairs (all build-verified 0 errors):
+- KoreNet.AccountsOrchestrator.Module (b0ce16fd00) — wiring restored, migration dropped
+- KoreNet.Sovereign.Core + KoreCardOrchestrator.Module (dfcf820fe5) — the latter was
+  double-wired (AddFabricData AND phantom registration); collapsed, service retargeted
+  to consolidated entity sets
+- Watchdog.Module, MLG.AnomalyHunt.Module, KoreVault.CreditReconciliation — same
+  pattern; Watchdog lost its degraded in-memory fallback (consistent with
+  consolidation), CreditReconciliation gained a FabricDb connection bridge line so
+  existing env-var deployments keep their database
+All orphaned SnapshotResync migrations deleted — schema is owned by Fabric.Data.
+Also verified building clean: KoreNet.API, Quest.Module, Escrow.Module,
+BlockchainMonitor.Module. Config-binder append-defect class remediated in the same
+wave (db8a215ec5): AccountsOrchestrator bank fallback ordering + liquidity pools,
+KoreSwiftNet escalation tiers, OmniView adapters repo-truth aligned with prod.
+Cleanup candidates (non-breaking): orphaned private contexts in Escrow.Module +
+BlockchainMonitor.Module; unwired EfQuestTrainingAttestationStore in Quest.Module;
+four separate SentinelDbContext definitions warrant design review.
