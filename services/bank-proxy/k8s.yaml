@@ -19,7 +19,7 @@ metadata:
   namespace: korenet
   labels:
     app: bank-proxy
-    version: "1.0.0"
+    version: "1.1.0"
     layer: "integrations"
 spec:
   replicas: 2
@@ -35,7 +35,7 @@ spec:
     metadata:
       labels:
         app: bank-proxy
-        version: "1.0.0"
+        version: "1.1.0"
         azure.workload.identity/use: "true"
     spec:
       serviceAccountName: bank-proxy
@@ -47,7 +47,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bank-proxy
-          image: korenetsacr.azurecr.io/bank-proxy:1.0.0
+          image: korenetsacr.azurecr.io/bank-proxy:1.1.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
