@@ -1,0 +1,45 @@
+# Approval ticket for RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001
+#
+# This document is the approval reference ("approvalTicket") required by the
+# runbook. It records WHAT is approved; the owner's ratification of this file
+# (PR merge + signature) is the approval act itself. Until ratified, the ticket
+# carries no authority and the runbook's envelope/PNR gates still fail closed.
+#
+# Ticket value to pass as parameters.approvalTicket:
+ticket: APPR-EMP001-STDBANK-TREASURY-2026-11-28-001
+
+runbookId: RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001"
+
+scope:
+  employeeId: EMP-001
+  beneficiary: "BW Maiden — EMP-001 Standard Bank signature account"
+  fundingSourceAccount: "05100727463"   # Standard Bank Sovereign Treasury
+  destinationAccount: "10277185279"     # EMP-001 signature account
+  currency: ZAR
+  lanes:
+    - net_pay_transfer   # treasury -> EMP-001 signature account
+    - statutory_paye     # PAYE remittance to SARS (if payeAmount supplied)
+
+# OWNER-SUPPLIED — fill before ratification (blank = not approved):
+ownerSupplied:
+  amount: ""          # approved net salary (exact decimal ZAR)
+  payeAmount: ""      # statutory PAYE amount (exact decimal ZAR)
+  payPeriod: ""       # e.g. "2026-01"
+  koreId: ""          # EMP-001 KoreID
+  uetr: ""            # fresh RFC 4122 UETR for the bank lane
+  dryRun: false       # owner sets true for a dry-run pass
+
+conditions:
+  - "PNR Armed + kill-switch clear at execution time"
+  - "RS256 approval envelope bound to the exact final parameters (sign via npm run sign:approval)"
+  - "KYC VERIFIED + sanctions CLEAR (verified 2026-11-27, RUNBOOK_COMPLETION_RECEIPT)"
+  - "customer_visible/spendable set ONLY after independent Standard Bank credit confirmation"
+  - "bank HTTP acceptance = SUBMITTED, never SETTLED; finality needs bank-originated evidence"
+
+status: PENDING_OWNER_RATIFICATION
+ratification:
+  vehicle: "PR https://github.com/Kore-Collective-Pty-Ltd/KoreNet/pull/8731"
+  method: "owner merge or written ratification referencing this ticket"
+issuedBy: devin-agent
+issuedAt: "2026-11-28"
