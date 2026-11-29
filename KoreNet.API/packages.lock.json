@@ -1914,7 +1914,7 @@
       "atomicsettlement.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -2102,7 +2102,7 @@
       "koreaegis.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",
@@ -2131,7 +2131,7 @@
       "koreledger.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -2281,6 +2281,7 @@
           "KoreNet.Shared": "[7.7.7, )",
           "Microsoft.ApplicationInsights": "[2.*, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
@@ -2445,6 +2446,7 @@
           "KoreNet.PostGenesisVerification.Host": "[7.7.7, )",
           "KoreNet.PreGenesisReadiness.Host": "[7.7.7, )",
           "Microsoft.ApplicationInsights.AspNetCore": "[2.22.0, )",
+          "Microsoft.Data.SqlClient": "[6.1.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Design": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
@@ -2609,7 +2611,7 @@
       "korepraetor.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",
@@ -2758,7 +2760,7 @@
       "koreveritas.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Common.Fabric": "[1.0.0, )",
           "ControlPlaneEvents": "[1.0.0, )",
           "FleetToolsClient": "[1.0.0, )",
@@ -2788,7 +2790,7 @@
       "lick.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -2819,7 +2821,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.AI.OpenAI": "[2.*, )",
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
           "Common.Fabric": "[1.0.0, )",
@@ -2872,7 +2874,7 @@
       "onofframp.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -3000,7 +3002,7 @@
       "sentinel.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
           "Fabric.Data": "[1.0.0, )",
@@ -3025,7 +3027,7 @@
       "stablecoin.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -3068,7 +3070,7 @@
       "ucc.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.1, )",
+          "Azure.Identity": "[1.14.2, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
