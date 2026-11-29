@@ -1,0 +1,413 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "KORENET_777_MULTI_SITE_FULL_PRODUCTION_INSTALL_GO_LIVE",
+  "package": {
+    "name": "korenet-777-unified-production-install",
+    "version": "7.7.7",
+    "environment": "production",
+    "directive": "GO LIVE",
+    "installMode": "ONE_COMPILED_INSTALL_WITH_PER_SITE_ATOMIC_STAGES",
+    "publicationId": "KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3",
+    "generatedAtUtc": "2026-11-24T03:25:38.870813+00:00",
+    "currentDecision": "EXECUTION_READY_PENDING_LIVE_RUNTIME_RECEIPTS",
+    "deploymentExecuted": false,
+    "productionVerified": false
+  },
+  "targets": {
+    "CRM": {
+      "host": "crm.korenet.cloud",
+      "role": "CLIENT_SERVICE_REFERENCE_AND_UNIFIED_CONTROL",
+      "domains": [
+        "Cards",
+        "Banking",
+        "Benefits",
+        "Insurance",
+        "Treasury reflection",
+        "Rails",
+        "Vaults",
+        "Audit"
+      ]
+    },
+    "KCM1": {
+      "host": "kcm1.korenet.cloud",
+      "role": "OPERATIONS_PAYROLL_CRYPTO_PRESENTATION",
+      "domains": [
+        "Payroll readiness",
+        "Crypto",
+        "Hosting",
+        "Nodes",
+        "Super Nodes",
+        "Broadcast",
+        "Cards presentation"
+      ]
+    },
+    "KCM2": {
+      "host": "kcm2.korenet.cloud",
+      "role": "RECONCILIATION_OVERSIGHT",
+      "domains": [
+        "Payroll",
+        "Crypto oversight",
+        "Cards reconciliation",
+        "Treasury reconciliation"
+      ]
+    },
+    "CARD": {
+      "host": "card.korenet.cloud",
+      "role": "CARD_CONTROL_AUTHORITY",
+      "domains": [
+        "Issuance",
+        "Activation",
+        "Funding",
+        "Authorization",
+        "Clearing",
+        "Settlement",
+        "Reconciliation",
+        "Disputes"
+      ]
+    },
+    "NCD": {
+      "host": "ncd.korenet.cloud",
+      "role": "INSTRUMENT_IDENTITY_VERIFICATION",
+      "domains": [
+        "Instrument registry",
+        "Issuance",
+        "Documents",
+        "MT542/MT543",
+        "Euroclear controls",
+        "Delivery instructions"
+      ]
+    }
+  },
+  "ownership": {
+    "CRM": [
+      "Cards",
+      "Banking",
+      "Benefits",
+      "Insurance"
+    ],
+    "Payroll": [
+      "KCM1",
+      "KCM2",
+      "NCD"
+    ],
+    "CardControl": "card.korenet.cloud",
+    "NCD": "instrument_identity_verification",
+    "Trading": "EXCLUDED_SEPARATE_DOMAIN"
+  },
+  "architecture": {
+    "principle": "one installer, shared contracts, separate authoritative services; never create duplicate sources of truth",
+    "sharedJoinKeys": [
+      "koreId",
+      "coreId",
+      "transactionId",
+      "paymentId",
+      "cardId",
+      "instrumentKoreId",
+      "vaultId",
+      "fundingSourceId",
+      "reservationId",
+      "settlementReference",
+      "ledgerPostingId",
+      "reconciliationId",
+      "eventId",
+      "receiptId",
+      "auditId",
+      "correlationId"
+    ],
+    "databaseReads": "postgres-mcp",
+    "databaseWrites": "fabric-proxy-mcp",
+    "directPostgresMutation": false,
+    "monetaryType": "DECIMAL_STRING"
+  },
+  "evidenceController": {
+    "triggers": [
+      "EVIDENCE_ADDED",
+      "SOURCE_UPDATED",
+      "CONFIG_CHANGED",
+      "DEPENDENCY_RECOVERED",
+      "ARTIFACT_PUBLISHED",
+      "startup_reconcile",
+      "post_deploy_reconcile",
+      "incident_detected",
+      "REPAIR"
+    ],
+    "flow": [
+      "DISCOVER",
+      "RETRIEVE",
+      "NORMALIZE",
+      "CORRELATE",
+      "IDENTIFY_GAPS",
+      "SHADOW_VALIDATE",
+      "SAFE_APPLY_IF_AUTHORIZED",
+      "AUTHORITATIVE_READBACK",
+      "RETEST",
+      "PUBLISH_EVIDENCE",
+      "CROSS_SYSTEM_SYNC",
+      "RECOMPUTE_GO_LIVE"
+    ],
+    "autoClearSatisfiedGates": true,
+    "partialEvidenceClearsPartialGatesOnly": true,
+    "reopenOnDriftOrRevocation": true
+  },
+  "goNoGo": {
+    "states": [
+      "GO",
+      "CONDITIONAL_GO",
+      "HOLD",
+      "NO_GO",
+      "ROLLBACK"
+    ],
+    "goWhen": [
+      "allApplicableChecksPass",
+      "authoritativeSourcesCurrent",
+      "schemaValidationPass",
+      "artifactDigestEqualsRuntimeDigest",
+      "sourceRuntimeDriftEquals0",
+      "healthReady",
+      "productionReadbackPass",
+      "crossSystemSyncPass",
+      "requiredExternalEvidencePresent",
+      "deploymentReceiptPresent",
+      "trafficReceiptPresent"
+    ],
+    "financialFinality": "externalFinalityVerified && ledgerPostingVerified && reconciliationVariance == 0.00"
+  },
+  "commonFixes": [
+    "Unified Control Centre",
+    "REPAIR / AUTO CONNECT WHEN READY",
+    "SAFE-APPLY",
+    "automatic evidence-to-ready",
+    "automatic GO/NO-GO",
+    "runtime digest/drift verification",
+    "health/readiness",
+    "rollback/recovery",
+    "correlation/audit/receipt chain",
+    "sensitive-data masking",
+    "search/index verification",
+    "EventBus and Event Grid evidence propagation",
+    "T+0 eligibility/fail-closed negative paths"
+  ],
+  "crmAddOn": {
+    "canonicalSourceReflection": true,
+    "treasuryRailsVaultsNostroVostroLocations": true,
+    "iso20022Tracking": [
+      "MsgId",
+      "EndToEndId",
+      "UETR"
+    ],
+    "dltNetworkDiscovery": true,
+    "walletCustodyReferenceDiscovery": true,
+    "m1m4Broadcast": true,
+    "tPlus0": true
+  },
+  "cards": {
+    "sharedControlAuthority": "card.korenet.cloud",
+    "embeddedPresentation": [
+      "crm.korenet.cloud",
+      "kcm1.korenet.cloud",
+      "kcm2.korenet.cloud"
+    ],
+    "networks": [
+      "VISA",
+      "MASTERCARD",
+      "AMERICAN_EXPRESS",
+      "DISCOVER"
+    ],
+    "cardTypes": [
+      "PHYSICAL",
+      "VIRTUAL",
+      "SELF_MANAGED",
+      "TOKENIZED",
+      "SINGLE_USE",
+      "CORPORATE",
+      "COMMERCIAL",
+      "DEBIT",
+      "PREPAID"
+    ],
+    "programAuthorityRequired": true,
+    "binSponsorshipEvidenceRequired": true,
+    "networkCertificationRequired": true,
+    "issuerProcessorEvidenceRequired": true,
+    "cvvStorageAllowed": false,
+    "rawPANInGeneralCRM": false,
+    "unknownProcessorOutcome": "RECONCILING_NO_BLIND_RETRY"
+  },
+  "kcm": {
+    "kcm1TradingSeparationRequired": true,
+    "payrollOwners": [
+      "KCM1",
+      "KCM2",
+      "NCD"
+    ],
+    "kcm1Controls": [
+      "KCM1 Health",
+      "Payroll Dependency",
+      "Payroll Readiness",
+      "Employee Record",
+      "Benefits Link",
+      "Mailer Readiness",
+      "Receipt/Audit"
+    ],
+    "kcm2Controls": [
+      "Payroll oversight",
+      "Cards reconciliation",
+      "Vault/Ledger reconciliation",
+      "Crypto oversight"
+    ]
+  },
+  "ncd": {
+    "gates": "V01-V24",
+    "repairCenter": true,
+    "documentCompleteness": true,
+    "pdfQA": true,
+    "euroclearLock": true,
+    "blockReservation": true,
+    "deliveryInstructions": true,
+    "deploymentState": "EXECUTION_READY_PENDING_RUNTIME_RECEIPTS"
+  },
+  "treasurySettlement": {
+    "canonicalGraph": [
+      "LegalEntity",
+      "TreasuryPosition",
+      "FundingAccount",
+      "NostroVostro",
+      "Vault",
+      "Mirror",
+      "RailOrNetwork",
+      "Beneficiary",
+      "ExternalReference",
+      "SettlementFinality",
+      "KoreLedger",
+      "Reconciliation",
+      "AuditReceipt"
+    ],
+    "mirrorRule": "ONE_ECONOMIC_VALUE_NO_DOUBLE_COUNTING",
+    "selfSettleEligibleOnlyWhenVerified": true,
+    "usettleInternalFinalityDistinctFromExternalBankCredit": true,
+    "tPlus0FinalRequiresExternalFinalityLedgerAndZeroVariance": true
+  },
+  "dltIso": {
+    "dltToWalletRequires": [
+      "networkMatch",
+      "destinationVerification",
+      "networkSpecificFinality",
+      "ledger",
+      "reconciliation"
+    ],
+    "dltToBankRequires": [
+      "sourceChainFinality",
+      "approvedFiatRail",
+      "beneficiaryBankEvidence",
+      "ledger",
+      "reconciliationVariance0.00"
+    ],
+    "isoSentIsNotFinal": true
+  },
+  "security": {
+    "rbac": true,
+    "mfaWhereConfigured": true,
+    "jwt": true,
+    "lickForApplicableStateChanges": true,
+    "secretsInKeyVault": true,
+    "prohibitedGeneralSurfaceData": [
+      "fullPAN",
+      "CVV",
+      "CVC",
+      "PIN",
+      "trackData",
+      "chipAuthenticationData",
+      "privateKey",
+      "seedPhrase"
+    ]
+  },
+  "communications": {
+    "inboundTeams": "https://teams-bot.korenet.cloud/api/messages",
+    "outboundTeams": "Microsoft Graph API",
+    "eventHub": "DOWNSTREAM_TELEMETRY_ONLY",
+    "eventGridTwoWay": true,
+    "eventBusTwoWay": true,
+    "publishErrorOnOperationalFailure": true
+  },
+  "installSequence": [
+    "VALIDATE_PACKAGE",
+    "LIVE_AZURE_MAPPING_VALIDATION_AFTER_APPROVAL",
+    "BUILD_ALL_SITE_ARTIFACTS",
+    "GENERATE_SBOM_AND_DIGESTS",
+    "SHADOW_VALIDATE",
+    "DEPLOY_FOUNDATION_SHARED_CONTRACTS",
+    "DEPLOY_TREASURY_WORKFLOW",
+    "DEPLOY_NCD",
+    "DEPLOY_CARD_CONTROL",
+    "DEPLOY_PAYROLL_WORKFLOW",
+    "DEPLOY_KCM1",
+    "DEPLOY_KCM2",
+    "DEPLOY_CRM_CONTROL_CENTRE",
+    "READBACK_EACH_SITE",
+    "RUN_PER_SITE_ACCEPTANCE",
+    "RUN_CROSS_SITE_SYNC_TESTS",
+    "VERIFY_ROLLBACK",
+    "RECOMPUTE_GO_NO_GO",
+    "ENABLE_ONLY_VERIFIED_TRAFFIC",
+    "PUBLISH_MULTI_SITE_GO_LIVE_RECEIPT"
+  ],
+  "atomicity": {
+    "perSiteAtomic": true,
+    "wholeBundleRollbackOnSharedContractFailure": true,
+    "financialTrafficIndependentOfWebsiteDeployment": true,
+    "noFalseCompletion": true
+  },
+  "requiredReceipts": [
+    "repository-paths",
+    "commit-pr",
+    "test-runs",
+    "SBOMs",
+    "artifact-digests",
+    "identity-authorization",
+    "live-azure-mappings",
+    "deployment-receipts",
+    "rollout-receipts",
+    "drift-reports",
+    "runtime-health",
+    "production-readback",
+    "cross-system-sync",
+    "repair-tests",
+    "rollback-verification",
+    "traffic-enable-receipts",
+    "go-live-receipts",
+    "treasury-workflow-readback",
+    "treasury-zero-double-count-check",
+    "payroll-readiness-readback",
+    "payroll-release-integration-test"
+  ],
+  "pendingLiveEvidence": [
+    "exact Azure DevOps service connection",
+    "JWT Key Vault secret reference",
+    "Fabric DB Key Vault secret reference",
+    "repository/application paths per site",
+    "CI build IDs and commit SHAs",
+    "artifact/runtime digests",
+    "sourceRuntimeDrift == 0",
+    "live adapter health",
+    "production readback",
+    "per-site deployment receipts",
+    "cross-site synchronization receipt",
+    "traffic-enable receipts",
+    "signed multi-site GO LIVE receipt",
+    "Treasury workflow runtime receipt",
+    "Payroll workflow runtime receipt",
+    "authoritative Treasury funding/account mappings",
+    "authoritative payroll funding/beneficiary/release evidence"
+  ],
+  "truthStatement": "This is one compiled 7.7.7 production installation/publication manifest that brings CRM, KCM1, KCM2, Card/Cards and NCD to a common execution-ready evidence-driven stage. It does not claim deployment or production verification until live receipts exist.",
+  "treasuryWorkflowArtifact": {
+    "file": "artifacts/treasury-777-workflow.json",
+    "artifactId": "KORENET-TREASURY-777-WORKFLOW",
+    "status": "EXECUTION_READY_PENDING_AUTHORITATIVE_RUNTIME_RECEIPTS"
+  },
+  "payrollWorkflowArtifact": {
+    "file": "artifacts/payroll-777-workflow.json",
+    "artifactId": "KORENET-PAYROLL-777-WORKFLOW",
+    "status": "EXECUTION_READY_PENDING_AUTHORITATIVE_RUNTIME_RECEIPTS"
+  },
+  "manifestDigest": "sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f"
+}
