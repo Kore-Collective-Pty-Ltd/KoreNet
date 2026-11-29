@@ -222,8 +222,8 @@ namespace KoreNet.API.Controllers
                         description = s.Description,
                         createdAt = s.CreatedAt.ToString("O"),
                     }),
-                    apoState = "SPENDABLE",
-                    pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                    apoState = "UNVERIFIED",
+                    pipeline = "UNVERIFIED",
                     digitalNotarization = new { notarizedBy = "KORE_SOVEREIGN_DAO", timestamp = DateTime.UtcNow.ToString("O") },
                     serviceResult = result,
                     generatedAt = DateTime.UtcNow.ToString("O")

@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   annotations:
     meta.helm.sh/release-name: korechain-api
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
     meta.helm.sh/release-namespace: korenet
   generation: 10
   labels:
@@ -15,7 +17,7 @@ metadata:
   namespace: korenet
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
@@ -383,3 +385,18 @@ spec:
           defaultMode: 420
           name: korenet-sentinel-yaml
         name: sentinel-config
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korechain-api-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korechain-api
+      app.kubernetes.io/name: korechain-api

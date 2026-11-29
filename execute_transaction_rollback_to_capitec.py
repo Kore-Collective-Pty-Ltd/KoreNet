@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 import hashlib
 import hmac
 import json
@@ -227,7 +230,7 @@ class KoreNetTransactionRollbackWorkflow:
                 "transfer_id": f"capitec_restore_{int(time.time())}",
                 "swift_mt103_generated": True,
                 "compliance_validated": True,
-                "settlement_status": "completed",
+                "settlement_status": "NOT_EVIDENCED",
             },
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         }
@@ -323,12 +326,12 @@ def main():
         json.dump(comprehensive_results, f, indent=2)
 
     print("=" * 80)
-    print("✅ QUANTUM TIME-LOCK ROLLBACK: COMPLETED")
-    print("✅ KORE MEDIATOR ROLLBACK: COMPLETED")
-    print("✅ QJFS SETTLEMENT ROLLBACK: COMPLETED")
-    print("✅ TREATMENT PROTOCOL ROLLBACK: COMPLETED")
-    print("✅ CAPITEC FUND RESTORATION: COMPLETED")
-    print("✅ ULL ROLLBACK BROADCASTING: COMPLETED")
+    print("✅ QUANTUM TIME-LOCK ROLLBACK: NOT_EVIDENCED")
+    print("✅ KORE MEDIATOR ROLLBACK: NOT_EVIDENCED")
+    print("✅ QJFS SETTLEMENT ROLLBACK: NOT_EVIDENCED")
+    print("✅ TREATMENT PROTOCOL ROLLBACK: NOT_EVIDENCED")
+    print("✅ CAPITEC FUND RESTORATION: NOT_EVIDENCED")
+    print("✅ ULL ROLLBACK BROADCASTING: NOT_EVIDENCED")
     print("=" * 80)
     print(f"💰 Total Amount Restored: 12,900,000,000.00 {workflow.currency}")
     print(f"📤 From: {workflow.fnb_account}")

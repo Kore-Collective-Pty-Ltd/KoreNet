@@ -94,6 +94,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "5"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-nodes
   namespace: universal-nodes
 spec:
@@ -213,3 +216,17 @@ spec:
             name: universal-nodes
             port:
               number: 8545
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-nodes-pdb
+  namespace: universal-nodes
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: universal-nodes

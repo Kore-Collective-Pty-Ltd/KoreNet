@@ -29,6 +29,8 @@ public class PatternCorrelationServiceTests : IDisposable
 
     public PatternCorrelationServiceTests()
     {
+        // These tests instantiate the reporting service without the API host's startup configuration.
+        QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
         var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_Pattern_{Guid.NewGuid()}")
             .Options;

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 SA Commercial Treasury Account Confirmations PDF Generator
 with UV and LICK Authentication
@@ -456,7 +459,7 @@ class SACommercialTreasuryConfirmationGenerator:
             f"Time: {self.timestamp.strftime('%Y-%m-%d %H:%M UTC')}",
         )
         canvas_obj.drawString(0.6 * inch, y_position + 0.2 * inch, "Level: UNIVERSAL")
-        canvas_obj.drawString(0.6 * inch, y_position + 0.05 * inch, "Status: VERIFIED")
+        canvas_obj.drawString(0.6 * inch, y_position + 0.05 * inch, "Status: UNVERIFIED")
 
         canvas_obj.setStrokeColor(colors.HexColor("#0066CC"))
         canvas_obj.setLineWidth(2)
@@ -618,9 +621,9 @@ class SACommercialTreasuryConfirmationGenerator:
         c.setFillColor(colors.black)
         c.setFont("Helvetica", 9)
         compliance_items = [
-            "KYC/AML Verification: COMPLETED - Full corporate KYC under SARB FICA requirements",
+            "KYC/AML Verification: NOT_EVIDENCED - Full corporate KYC under SARB FICA requirements",
             "Sanctions Screening: PASSED - OFAC, EU, UN sanctions lists cleared",
-            "PEP Screening: COMPLETED - No adverse findings",
+            "PEP Screening: NOT_EVIDENCED - No adverse findings",
             "Risk Classification: Corporate Treasury - Standard Risk",
             "Regulatory Framework: SARB, Basel III, FATF compliant",
             "Transaction Monitoring: Active via KoreGuard and KorePulse",

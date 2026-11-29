@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 # Refactors IFICH services from static ConcurrentDictionary state to IIfichStateStore.
 # Applies exact-string replacements; fails loudly on non-match.
 import io, sys
@@ -726,7 +731,7 @@ rep(p, """            if (!_requestsById.TryGetValue(requestId, out var request)
             }""")
 rep(p, """            request.Status = "COMPLETED";
             request.EntriesFound = entries.Count;""",
-"""            request.Status = "COMPLETED";
+"""            request.Status = "NOT_EVIDENCED";
             request.EntriesFound = entries.Count;
 
             await _store.PutAsync("replay.request", requestId, request, ct);""")
@@ -976,10 +981,10 @@ rep(p, """            if (!_batchesById.TryGetValue(batchId, out var batch))
             }""")
 rep(p, """            var now = DateTime.UtcNow;
             batch.SettledAt = now;
-            batch.Status = "SETTLED";""",
+            batch.Status = "UNCONFIRMED";""",
 """            var now = DateTime.UtcNow;
             batch.SettledAt = now;
-            batch.Status = "SETTLED";
+            batch.Status = "UNCONFIRMED";
 
             await _store.PutAsync("netting.batch", batchId, batch, ct);""")
 rep(p, """        public Task<NettingBatch?> GetBatchAsync(string batchId, CancellationToken ct = default)

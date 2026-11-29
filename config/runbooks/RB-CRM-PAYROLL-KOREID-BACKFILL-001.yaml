@@ -1,5 +1,5 @@
 runbookId: RB-CRM-PAYROLL-KOREID-BACKFILL-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: CRM Payroll KoreID Backfill
 risk: MEDIUM
@@ -44,7 +44,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   atomic: true
 parameters:
   required:

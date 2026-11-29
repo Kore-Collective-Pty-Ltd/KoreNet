@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive PDF KIP Pack Generator for 100K EUR Piraeus Bank Transfer
 ========================================================================
@@ -177,7 +180,7 @@ def main():
         ["Purpose:", TRANSFER_DETAILS["purpose"]],
         ["Settlement Type:", "E2E (End-to-End)"],
         ["Settlement Method:", "T+0"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")]
     ]
     
@@ -336,7 +339,7 @@ def main():
     escrow_data = [
         ["Escrow ID:", TRANSFER_DETAILS["escrow_id"]],
         ["Escrow Type:", "E2E_SETTLEMENT"],
-        ["Status:", "FUNDED → RELEASED → SETTLED"],
+        ["Status:", "FUNDED → RELEASE_UNCONFIRMED → UNCONFIRMED"],
         ["Amount:", TRANSFER_DETAILS["formatted_amount"]],
         ["Release Type:", "AUTOMATIC"],
         ["Settlement Type:", "T+0"],
@@ -368,8 +371,8 @@ def main():
         ["Settlement ID:", TRANSFER_DETAILS["settlement_id"]],
         ["Settlement Type:", "E2E (End-to-End)"],
         ["Settlement Method:", "T+0 (Same Day)"],
-        ["Debit Status:", "COMPLETED"],
-        ["Credit Status:", "COMPLETED"],
+        ["Debit Status:", "NOT_EVIDENCED"],
+        ["Credit Status:", "NOT_EVIDENCED"],
         ["Reconciled:", "YES"],
         ["Settled At:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")]
     ]
@@ -397,12 +400,12 @@ def main():
     story.append(Paragraph("4.1 Compliance Status", heading_style))
     
     compliance_data = [
-        ["AML/KYC Status:", "VERIFIED"],
-        ["Sanctions Screening:", "CLEARED"],
+        ["AML/KYC Status:", "UNVERIFIED"],
+        ["Sanctions Screening:", "UNVERIFIED"],
         ["Risk Classification:", "INTERNATIONAL"],
-        ["FATF Compliance:", "COMPLIANT"],
+        ["FATF Compliance:", "UNVERIFIED"],
         ["Source of Funds:", "NCD (Negotiable Certificate of Deposit) - 350B EUR"],
-        ["PEP Screening:", "CLEARED"],
+        ["PEP Screening:", "UNVERIFIED"],
         ["Adverse Media:", "NONE FOUND"],
         ["Transaction Monitoring:", "PASSED"]
     ]

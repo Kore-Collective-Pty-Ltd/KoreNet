@@ -25,6 +25,21 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: journal
+# posting is an internal outcome that advances the ledger — preceded by a
+# durable InternalOutcomeDecision. These are INTERNAL books only: a posted
+# journal is never rail settlement or beneficiary-credit evidence, so
+# payment-adjacent responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from domain import (  # noqa: E402
     Account,
     AccountingPeriod,
@@ -55,6 +70,40 @@ _publisher = EventPublisher()
 _accounts = Repository(_store, _publisher, Account.rehydrate)
 _journals = Repository(_store, _publisher, JournalEntry.rehydrate)
 _periods = Repository(_store, _publisher, AccountingPeriod.rehydrate)
+
+# Durable internal-outcome decisions (KOREGL_DECISION_LOG_PATH; in-memory only
+# when unset/unavailable). Internal opinions — never settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KOREGL_DECISION_LOG_PATH", "").strip() or None,
+        decider="korenet:koregl",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 # In-memory registry of account ids for trial-balance aggregation.
 _account_ids: "set[str]" = set()
@@ -297,7 +346,20 @@ def post_journal(
                 amount=amount, journal_id=journal_id, correlation_id=cid
             )
         _accounts.append(ln["account_id"], [aevt], acct_version)
-    return je.snapshot()
+    _record_decision(
+        scope=f"koregl:journal:{journal_id}",
+        decision="accept_for_purpose",
+        rule_id="gl.post-journal",
+        evidence_ref=f"journal:{journal_id}",
+        next_action="internal books only — settlement evidence flows via korerecon",
+    )
+    snap = je.snapshot()
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "posted journal is internal bookkeeping — not rail settlement or "
+        "beneficiary credit evidence"
+    )
+    return snap
 
 
 @app.post("/api/v1/journals/{journal_id}/reverse")
@@ -365,6 +427,17 @@ def propose_close(
     snap = _mutate_period(
         period_id, "propose_close", _cid(x_correlation_id), runbook_id=CLOSE_RUNBOOK
     )
+    _record_decision(
+        scope=f"koregl:period:{period_id}",
+        decision="accept_for_purpose",
+        rule_id="gl.propose-close",
+        evidence_ref=CLOSE_RUNBOOK,
+        next_action="gated runbook-executor confirms runbook before close",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "internal proposal only — no settlement evidence class is asserted"
+    )
     snap["gatedExecution"] = _gate(
         CLOSE_RUNBOOK,
         "Period close is not executed here — confirm the runbook to close the books.",
@@ -376,12 +449,25 @@ def propose_close(
 def mark_closed(
     period_id: str, req: ClosedReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
-    return _mutate_period(
+    snap = _mutate_period(
         period_id,
         "mark_closed",
         _cid(x_correlation_id),
         close_reference=req.close_reference,
     )
+    _record_decision(
+        scope=f"koregl:period:{period_id}",
+        decision="accept_for_purpose",
+        rule_id="gl.mark-closed",
+        evidence_ref=req.close_reference or "unspecified",
+        next_action="confirm close evidence via runbook record",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "closed status is an internal claim against caller-supplied reference — "
+        "not settlement evidence"
+    )
+    return snap
 
 
 @app.get("/api/v1/periods/{period_id}")
