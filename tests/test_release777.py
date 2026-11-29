@@ -9,6 +9,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import pytest
+import yaml
 
 from korenet_infrastructure.release777 import (
     DEFAULT_MANIFEST_PATH,
@@ -42,6 +43,7 @@ from korenet_infrastructure.release777.domain import (
     scan_prohibited,
 )
 from korenet_infrastructure.release777.gonogo import POST_DECISION_EVIDENCE
+from korenet_infrastructure.release777.plan import ROLLBACK_RUNBOOK_ID
 from korenet_infrastructure.release777.receipts import validate_receipt
 from korenet_infrastructure.release777.stages import STAGE_SPECS, expand
 from korenet_infrastructure.release777.workflows import advance, validate_workflow
@@ -830,3 +832,53 @@ def test_stale_lock_from_a_crashed_writer_is_recovered(tmp_path):
 )
 def test_scanner_catches_dotted_float_and_bare_amount_pans(payload):
     assert scan_prohibited(payload)
+
+
+# ----------------------------------------------------------------- runbook drafts
+def _proposable_runbooks() -> dict:
+    """Every runbook id the engine can propose, mapped to whether it moves money."""
+    ids = {
+        spec.runbook_id: False
+        for spec in STAGE_SPECS.values()
+        if spec.gated and spec.name in MANIFEST["installSequence"]
+    }
+    ids[ROLLBACK_RUNBOOK_ID] = False
+    for key in ("treasuryWorkflowArtifact", "payrollWorkflowArtifact"):
+        doc = json.loads((RELEASE_DIR / MANIFEST[key]["file"]).read_text())
+        for transition in doc["stateMachine"]["transitions"]:
+            if transition.get("gated"):
+                ids[transition["runbookId"]] = True
+    return ids
+
+
+def test_every_proposable_runbook_has_a_draft_spec_bound_to_the_approval_policy():
+    repo = DEFAULT_MANIFEST_PATH.parents[2]
+    policy_bands = [
+        {
+            "tier": b.tier,
+            "above": f"{b.above:.2f}",
+            "namedApprovers": b.approvers,
+            "ownerRequired": b.owner_required,
+        }
+        for b in POLICY.bands
+    ]
+    for runbook_id, moves_money in _proposable_runbooks().items():
+        spec_path = repo / "config" / "runbooks" / f"{runbook_id}.yaml"
+        spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+        assert spec["runbookId"] == runbook_id
+        assert spec["confirmationPhrase"] == f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
+        assert (spec["status"], spec["executable"], spec["disabledForExecution"]) == (
+            "DRAFT",
+            False,
+            True,
+        )
+        assert spec["release"]["manifestDigest"] == MANIFEST["manifestDigest"]
+        assert spec["contract"]["movesMoney"] is moves_money
+        assert spec["contract"]["pnrPreflightRequired"] is True
+        assert spec["contract"]["dualApprovalRequired"] is False
+        approval = spec["approvalPolicy"]
+        if moves_money:
+            assert approval["bands"] == policy_bands
+            assert approval["undeterminedAmountTier"] == POLICY.undetermined_tier
+        else:
+            assert approval["tier"] == POLICY.non_money_tier
