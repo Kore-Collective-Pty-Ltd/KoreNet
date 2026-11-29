@@ -166,3 +166,27 @@ automountServiceAccountToken/imagePullSecrets/secrets. Self-heal active and safe
 - **dbg-api-img** leftover 43-day Completed debug pod removed.
 - CustomerLayerSettlements missing-column issue confirmed already remediated (parallel session).
 - AtomicSwap migration confirmed applied (evidence module-ddl-sqlserver-atomicswap).
+
+## 2026-11-29 — Migration-cutover baselining + branch convergence (PR #8779)
+
+The deepest structural defect of the consolidation era root-caused and eliminated:
+databases pre-dating the shared-Fabric consolidation can never run
+FabricDbContext.Migrate() — module-private migration histories interleave across
+13 per-schema history tables and the fabric baseline was never recorded, so startup
+migration replayed the full baseline and died on the first pre-existing object
+(invariants.acknowledgement_events), proven live in three independent module
+rollouts. Resolution follows the KoreNet.API production-proven pattern: startup
+migration gated behind KORENET_STARTUP_MIGRATIONS (default skip) in all six
+consolidated modules; schema applied out-of-band through the idempotent SQL runner.
+EF-model-exact SQL generated + applied + verified live: korevault 4/4 tables,
+sovereign 101/101, watchdog 3/3, mlg 12/12, korecard 2/2 (340 indexes). Latent
+korecard FK width defect fixed. Branch convergence merge 13639f0ed4 unified the
+module repairs (main) with the runtime fixes (payroll): protobuf 3.28.3 / grpc
+2.71.0 pins fleet-wide, Azure.Identity 1.14.2 alignment, quest attestation wiring,
+omniview adapter dedupe. All 6 target modules build 0/0 post-merge. Production:
+korenet-api crashloop rolled back + root-caused to floating Grpc ranges;
+sovereign-core persistence wired (KORENET_SQL_CONNECTION_STRING was absent —
+persistence had never functioned, failing silently). Final gated rebuilds rolling.
+Owner-decision residue: 20 sovereign indexes unbuildable on nvarchar(max) legacy
+columns (performance-only; ALTER COLUMN is non-additive); watchdog legacy id-column
+drift; deployment sprawl canonical-choice (4 watchdog deployments).
