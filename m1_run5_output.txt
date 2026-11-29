@@ -1,0 +1,26 @@
+>> Pulling JWT_SECRET (jwt-secret-key) and LICK_HMAC_KEY (KORE_LICK_HMAC_KEY) from korenet-secrets/korenet ...
+2026-11-09 14:06:51,746 - INFO - ================================================================================
+2026-11-09 14:06:51,747 - INFO - M1 SETTLEMENT FINALIZATION AND BROADCAST
+2026-11-09 14:06:51,747 - INFO - HSBC HK Ledger Dissolution to Mahkota Vault
+2026-11-09 14:06:51,747 - INFO - ================================================================================
+2026-11-09 14:06:51,747 - INFO - \U0001f511 GENERATING SUPERADMIN JWT TOKEN
+2026-11-09 14:06:51,747 - INFO - \u2705 Superadmin JWT generated (expires in 24h)
+2026-11-09 14:06:51,747 - INFO - \U0001f512 LOCKING IN SETTLEMENT
+2026-11-09 14:06:51,751 - ERROR - \u274c Operation failed: maximum recursion depth exceeded
+Traceback (most recent call last):
+  File "C:\Users\BryanMaiden\KoreNet-main\finalize_m1_settlement_and_broadcast.py", line 1207, in main
+    lock_data = lock_in_settlement(jwt_token)
+  File "C:\Users\BryanMaiden\KoreNet-main\finalize_m1_settlement_and_broadcast.py", line 643, in lock_in_settlement
+    "timestamp": _utc_now_iso(),
+                 ~~~~~~~~~~~~^^
+  File "C:\Users\BryanMaiden\KoreNet-main\finalize_m1_settlement_and_broadcast.py", line 154, in _utc_now_iso
+    return _utc_now_iso().replace("+00:00", "Z")
+           ~~~~~~~~~~~~^^
+  File "C:\Users\BryanMaiden\KoreNet-main\finalize_m1_settlement_and_broadcast.py", line 154, in _utc_now_iso
+    return _utc_now_iso().replace("+00:00", "Z")
+           ~~~~~~~~~~~~^^
+  File "C:\Users\BryanMaiden\KoreNet-main\finalize_m1_settlement_and_broadcast.py", line 154, in _utc_now_iso
+    return _utc_now_iso().replace("+00:00", "Z")
+           ~~~~~~~~~~~~^^
+  [Previous line repeated 994 more times]
+RecursionError: maximum recursion depth exceeded

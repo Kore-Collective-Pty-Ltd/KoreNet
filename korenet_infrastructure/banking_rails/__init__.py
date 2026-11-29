@@ -73,6 +73,7 @@ from .zig_rail_connector import ZIGRailConnector
 __all__ = [
     "BankingRailConnector",
     "BankingRailType",
+    "AkoPayConnector",
     "PaymentRequest",
     "PaymentResponse",
     "PaymentStatus",
