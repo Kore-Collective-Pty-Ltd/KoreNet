@@ -2,13 +2,12 @@
 # Ratchet only: entries may be deleted after a fix, never added.
 Fabric.Data/Migrations/CreateReAnchorLedgerTransactionsProcedure.sql::64
 Fabric.Data/Repositories/SettlementTransactionRepository.cs::83
-KoreNet.API/Controllers/GfoForcedOperationsController.cs::311
 PaymentFinality.Module/Services/PaymentFinalityService.cs::237
-RailSync.Module/Services/UetrSyncService.cs::112
+RailSync.Module/Services/UetrSyncService.cs::113
 Scripts/TransactionRealignment/sql/apply_mapping.sql::49
 Scripts/TransactionRealignment/sql/apply_mapping.sql::61
 Scripts/TransactionRealignment/sql/post_run_report.sql::63
 Scripts/TransactionRealignment/sql/post_run_report.sql::69
 Scripts/TransactionRealignment/sql/validation.sql::56
-Scripts/generate_fnb_treasury_10k_bw_maiden_pasa_pdfs.py::467
+Scripts/generate_fnb_treasury_10k_bw_maiden_pasa_pdfs.py::473
 ops_commands/migrate_settlement_transactions.py::552

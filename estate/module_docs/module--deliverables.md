@@ -1,17 +1,17 @@
 # deliverables
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00721 |
+| Module ID | KORE-MOD-00725 |
 | Kind | module |
 | Category | platform |
 | Family | unclassified |
 | Path | `deliverables` |
-| Files / size | 5933 / 2525519386 B |
+| Files / size | 5966 / 2553375319 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `deliverables`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00721` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00725` for the full
 evidence map backing every truth state above.

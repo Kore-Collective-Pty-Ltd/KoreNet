@@ -34,7 +34,7 @@ contract:
 defaultDryRun: false
 executable: false                 # registration-only; no script bound
 disabledForExecution: true        # fail-closed until human ratification
-ratifiedBy: null                  # requires human PR — never an agent
+ratifiedBy: null                  # requires human PR — never an agent; owner merge of PR ratifies
 movesMoney: true                  # funding step moves value — Tier-2, gated
 setsCustomerVisible: false
 

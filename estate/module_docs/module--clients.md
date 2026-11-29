@@ -1,12 +1,12 @@
 # clients
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-28T18:08:33.558861+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00714 |
+| Module ID | KORE-MOD-00718 |
 | Kind | module |
 | Category | utility |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `clients`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00714` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00718` for the full
 evidence map backing every truth state above.
