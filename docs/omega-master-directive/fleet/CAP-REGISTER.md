@@ -118,3 +118,27 @@ wrong namespace; quest-dashboard SA renders an unsubstituted workload-identity p
 PVC intentionally excluded via existingClaim). Tracking annotations removed — objects are
 now honestly operator-managed, same posture as Secrets. SA ignoreDifferences extended with
 automountServiceAccountToken/imagePullSecrets/secrets. Self-heal active and safe.
+
+## 2026-11-29 — Residual remediation wave (parallel): all items closed and live-verified
+
+- **intel-metrics-producer OOM**: root-caused to multi-GB full-object accumulation in the
+  cluster-only hand-applied script variant; rewritten with streaming pagination + per-type
+  projections + shared inventory cache (27-builder differential test byte-identical).
+  Live pods now complete; 8Gi stopgap no longer needed. RBAC gap (serviceaccounts/configmaps/
+  pvcs + rbac binding lists) repaired live + durably in repo — access domain 403 resolved.
+- **OmniView degradation fully remediated** (image omniview:20261129-omnifix2, ACR run dfbha):
+  (a) ExpectedChainId root cause proven by minimal repro — the .NET config binder APPENDS
+  configured array entries after pre-populated code defaults instead of merging by index;
+  Find() hit the empty default. Both chain adapters now prefer configured entries;
+  contiguous env config applied live + in helm values. (b) visibility worker sync scope
+  disposal threw on IAsyncDisposable-only adapter — now await using CreateAsyncScope;
+  ServiceBus adapter DisposeAsync hardened idempotent. Live verified: zero chain errors,
+  zero disposal errors. Dockerfile.service fixed to repo-root context (KoreNet.Common ref).
+- **sentinel.SentinelTimers**: EF-exact idempotent migration created + applied to KoreNetProd
+  (146/148 statements; 2 errors are a pre-existing splitter artifact in the legacy
+  ShadowLedgerAmountNumeric file, documented). Table verified live.
+- **Chart SA defects**: korehq SA renders into release namespace; quest-dashboard broken
+  workload-identity placeholder removed (SA create:false in values-adopt anyway).
+- **dbg-api-img** leftover 43-day Completed debug pod removed.
+- CustomerLayerSettlements missing-column issue confirmed already remediated (parallel session).
+- AtomicSwap migration confirmed applied (evidence module-ddl-sqlserver-atomicswap).
