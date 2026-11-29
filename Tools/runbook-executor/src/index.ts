@@ -336,10 +336,6 @@ import {
   MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
 } from './microsoftFabricMssqlRolloutRunbook';
 import {
-  dispatchMicrosoftFabricPostgresRolloutRunbook,
-  MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-} from './microsoftFabricPostgresRolloutRunbook';
-import {
   dispatchMcpCatalogSyncRunbook,
   MCP_CATALOG_SYNC_RUNBOOK_ID,
 } from './mcpCatalogSyncRunbook';
@@ -4861,32 +4857,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default (mode=DRY-RUN); live submission requires explicit execute=true and dryRun=false plus the signed TrueLayer authorization contract (authorizationReference, approvedBy, correlationId) issued by the approval gate. Never infers success from an unparseable 2xx; UNKNOWN outcomes are not retried automatically. PNR, RS256 approval envelope, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
-  },
-  {
-    runbookId: MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-    title: 'Microsoft Fabric PostgreSQL Ledger Rollout',
-    registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_MICROSOFT_FABRIC_POSTGRES_ROLLOUT_001',
-      false
-    ),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'in-process-kubernetes-deployment-rollout',
-    requiredParams: [
-      'namespace', 'deployment', 'container', 'image', 'sourceCommit',
-      'rollbackImage', 'rollbackOnFailure', 'verificationUrls', 'executionIntentObject',
-    ],
-    optionalParams: ['dryRun', 'dry_run'],
-    movesMoney: false,
-    setsCustomerVisible: true,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Restricts mutation to the exact korenet Microsoft Fabric Deployment and an approval-bound immutable PostgreSQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the supplied rollback digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
   },
   {
     runbookId: TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID,
@@ -15408,33 +15378,6 @@ function createMcpServer(): McpServer {
       }
     } else if (runbookId === MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID) {
       const dispatched = dispatchMicrosoftFabricMssqlRolloutRunbook(
-        corrId,
-        runbookId,
-        parameters,
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
-            `Review immutable Fabric image, Azure PostgreSQL reconciliation, anti-reversion, and rollback diagnostics.`
-        );
-      }
-    } else if (runbookId === MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID) {
-      const dispatched = dispatchMicrosoftFabricPostgresRolloutRunbook(
         corrId,
         runbookId,
         parameters,
