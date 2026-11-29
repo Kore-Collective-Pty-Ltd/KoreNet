@@ -1,0 +1,73 @@
+{
+  "correlationId": "6b2f7cff-71e5-431d-b2d1-421e22de9a25",
+  "startedAtUtc": "2026-11-29T13:06:05Z",
+  "phase": "transitional",
+  "execute": true,
+  "memberTopic": [],
+  "subscriptions": [
+    {
+      "subscription": "abn-amro-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ABN_AMRO') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule bank-scope",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "bank-scope",
+          "sql": "bankId IN ('ABN_AMRO') OR bankId IS NULL"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ABN_AMRO') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "absa-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ABSA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ABSA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    }
+  ],
+  "finishedAtUtc": "2026-11-29T13:06:52Z",
+  "byStatus": {
+    "APPLIED": 2
+  }
+}

@@ -506,6 +506,8 @@ korenet:
   enabled: true
 liquiditycard:
   enabled: true
+monetary-v2-evidence:
+  enabled: true
 koresettlement:
   enabled: true
 settlement:

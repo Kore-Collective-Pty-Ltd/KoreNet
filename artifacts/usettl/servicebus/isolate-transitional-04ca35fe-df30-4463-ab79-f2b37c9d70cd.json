@@ -1,0 +1,808 @@
+{
+  "correlationId": "04ca35fe-df30-4463-ab79-f2b37c9d70cd",
+  "startedAtUtc": "2026-11-29T15:25:51Z",
+  "phase": "transitional",
+  "execute": true,
+  "moves": [
+    {
+      "from": "african-bank-ledger-sync",
+      "keep": "AFRICAN_BANK",
+      "subscription": "african-bank-afrc-ledger-sync",
+      "key": "AFRC",
+      "servicebus": {
+        "subscription": "african-bank-afrc-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('AFRC') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('AFRC') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-afrczajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "capitec-ledger-sync",
+      "keep": "CAPITEC_BUSINESS",
+      "subscription": "capitec-cap-ledger-sync",
+      "key": "CAP",
+      "servicebus": {
+        "subscription": "capitec-cap-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('CAP') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('CAP') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-cablzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "discovery-ledger-sync",
+      "keep": "DISCOVERY_BANK",
+      "subscription": "discovery-disc-ledger-sync",
+      "key": "DISC",
+      "servicebus": {
+        "subscription": "discovery-disc-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('DISC') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('DISC') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-disczajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "eml-mutual-ledger-sync",
+      "keep": "EML_MUTUAL_BANK",
+      "subscription": "eml-mutual-emlg-ledger-sync",
+      "key": "EMLG",
+      "servicebus": {
+        "subscription": "eml-mutual-emlg-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('EMLG') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('EMLG') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-emlmzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "grindrod-ledger-sync",
+      "keep": "GRINDROD_BANK",
+      "subscription": "grindrod-grin-ledger-sync",
+      "key": "GRIN",
+      "servicebus": {
+        "subscription": "grindrod-grin-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('GRIN') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('GRIN') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-gridzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "investec-ledger-sync",
+      "keep": "INVESTEC",
+      "subscription": "investec-inv-ledger-sync",
+      "key": "INV",
+      "servicebus": {
+        "subscription": "investec-inv-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('INV') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('INV') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-iveszajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "ithala-ledger-sync",
+      "keep": "ITHALA",
+      "subscription": "ithala-itha-ledger-sync",
+      "key": "ITHA",
+      "servicebus": {
+        "subscription": "ithala-itha-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('ITHA') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('ITHA') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-ithlzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "mercantile-ledger-sync",
+      "keep": "MERCANTILE_BANK",
+      "subscription": "mercantile-merc-ledger-sync",
+      "key": "MERC",
+      "servicebus": {
+        "subscription": "mercantile-merc-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('MERC') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('MERC') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-lisazajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "nedbank-ledger-sync",
+      "keep": "NEDBANK",
+      "subscription": "nedbank-ned-ledger-sync",
+      "key": "NED",
+      "servicebus": {
+        "subscription": "nedbank-ned-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('NED') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('NED') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-nedszajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "postbank-ledger-sync",
+      "keep": "POSTBANK",
+      "subscription": "postbank-post-ledger-sync",
+      "key": "POST",
+      "servicebus": {
+        "subscription": "postbank-post-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('POST') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('POST') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-poskzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "sasfin-ledger-sync",
+      "keep": "SASFIN_BANK",
+      "subscription": "sasfin-sasf-ledger-sync",
+      "key": "SASF",
+      "servicebus": {
+        "subscription": "sasfin-sasf-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('SASF') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('SASF') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-sasfzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "standardbank-ledger-sync",
+      "keep": "STANDARD_BANK",
+      "subscription": "standardbank-std-ledger-sync",
+      "key": "STD",
+      "servicebus": {
+        "subscription": "standardbank-std-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('STD') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('STD') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-sbzazajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "standardchartered-ledger-sync",
+      "keep": "STANDARD_CHARTERED",
+      "subscription": "standardchartered-scbl-ledger-sync",
+      "key": "SCBL",
+      "servicebus": {
+        "subscription": "standardchartered-scbl-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('SCBL') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('SCBL') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-scblzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "stanlib-ledger-sync",
+      "keep": "STANLIB",
+      "subscription": "stanlib-stan-ledger-sync",
+      "key": "STAN",
+      "servicebus": {
+        "subscription": "stanlib-stan-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('STAN') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('STAN') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-slibzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "tymebank-ledger-sync",
+      "keep": "TYMEBANK",
+      "subscription": "tymebank-tyme-ledger-sync",
+      "key": "TYME",
+      "servicebus": {
+        "subscription": "tymebank-tyme-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('TYME') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('TYME') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-cbzazajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "ubank-ledger-sync",
+      "keep": "UBANK",
+      "subscription": "ubank-ubnk-ledger-sync",
+      "key": "UBNK",
+      "servicebus": {
+        "subscription": "ubank-ubnk-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('UBNK') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('UBNK') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-ubanzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    },
+    {
+      "from": "zerobank-ledger-sync",
+      "keep": "ZEROBANK",
+      "subscription": "zerobank-zero-ledger-sync",
+      "key": "ZERO",
+      "servicebus": {
+        "subscription": "zerobank-zero-ledger-sync",
+        "phase": "transitional",
+        "rule": "bank-scope-transitional",
+        "expected": "bankId IN ('ZERO') OR bankId IS NULL",
+        "steps": [
+          {
+            "step": "create subscription",
+            "executed": true
+          },
+          {
+            "step": "create rule bank-scope-transitional",
+            "executed": true
+          },
+          {
+            "step": "delete rule $Default",
+            "executed": true
+          }
+        ],
+        "before": [
+          {
+            "name": "$Default",
+            "sql": "1=1"
+          }
+        ],
+        "after": [
+          {
+            "name": "bank-scope-transitional",
+            "sql": "bankId IN ('ZERO') OR bankId IS NULL"
+          }
+        ],
+        "createdSubscription": true,
+        "status": "APPLIED"
+      },
+      "deployments": [
+        {
+          "deployment": "aks-korenet-banks-southafricanorth/bank-zermzajj/korenet-edge-bank-agent",
+          "repointed": true
+        }
+      ],
+      "status": "APPLIED"
+    }
+  ],
+  "finishedAtUtc": "2026-11-29T15:52:56Z"
+}
