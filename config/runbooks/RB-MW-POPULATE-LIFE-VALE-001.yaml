@@ -6,7 +6,6 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MW-POPULATE-LIFE-VALE-001"
 
 contract:
-  observeOnly: false
   movesMoney: true
   createsNonZeroBalance: true
   unlocksVault: false
@@ -15,7 +14,7 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: false
+  dryRunByDefault: true
   rollbackOnFailure: true
   notes: >-
     Source KUSDv2 is locked at origin escrow; fiat/crypto delivery executes

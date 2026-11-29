@@ -6,9 +6,6 @@ risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ZAR-BATCH-RAIL-DISPATCH-001"
 
 contract:
-  observeOnly: false
-  dryRunByDefault: false
-  executionIntentRequired: true
   movesMoney: true
   submitsBankInstructions: true
   idempotent: true

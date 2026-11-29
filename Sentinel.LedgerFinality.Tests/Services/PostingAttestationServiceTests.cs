@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
@@ -13,7 +13,7 @@ namespace Sentinel.LedgerFinality.Tests.Services;
 
 public class PostingAttestationServiceTests : IDisposable
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly IPostingAttestationService _service;
@@ -22,11 +22,11 @@ public class PostingAttestationServiceTests : IDisposable
 
     public PostingAttestationServiceTests()
     {
-        var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_Attestation_{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new LedgerFinalityDbContext(options);
+        _dbContext = new FabricDbContext(options);
         _dbContext.Database.EnsureCreated();
 
         _loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
@@ -141,7 +141,7 @@ public class PostingAttestationServiceTests : IDisposable
         result.HasTriggeredEscalation.Should().BeTrue();
         result.EscalationTriggeredAt.Should().NotBeNull();
 
-        var violations = await _dbContext.ViolationEvents
+        var violations = await _dbContext.LedgerFinalityViolationEvents
             .Where(v => v.TransactionId == transaction.Id)
             .ToListAsync();
         violations.Should().ContainSingle(v => v.ViolationType == LedgerViolationType.ATTESTATION_REFUSED);
@@ -194,11 +194,11 @@ public class PostingAttestationServiceTests : IDisposable
 
         await _service.ProcessOverdueAttestationsAsync();
 
-        var updated = await _dbContext.PostingAttestations.FindAsync(attestation.Id);
+        var updated = await _dbContext.LedgerFinalityPostingAttestations.FindAsync(attestation.Id);
         updated!.Status.Should().Be(PostingAttestationStatus.SILENT);
         updated.HasTriggeredEscalation.Should().BeTrue();
 
-        var violations = await _dbContext.ViolationEvents
+        var violations = await _dbContext.LedgerFinalityViolationEvents
             .Where(v => v.TransactionId == transaction.Id)
             .ToListAsync();
         violations.Should().ContainSingle(v => v.ViolationType == LedgerViolationType.ATTESTATION_MISSING);
@@ -212,7 +212,7 @@ public class PostingAttestationServiceTests : IDisposable
 
         await _service.SendAttestationReminderAsync(attestation.Id);
 
-        var updated = await _dbContext.PostingAttestations.FindAsync(attestation.Id);
+        var updated = await _dbContext.LedgerFinalityPostingAttestations.FindAsync(attestation.Id);
         updated!.ReminderCount.Should().Be(1);
         updated.LastReminderAt.Should().NotBeNull();
     }
@@ -228,7 +228,7 @@ public class PostingAttestationServiceTests : IDisposable
 
         await _service.SendAttestationReminderAsync(attestation.Id);
 
-        var updated = await _dbContext.PostingAttestations.FindAsync(attestation.Id);
+        var updated = await _dbContext.LedgerFinalityPostingAttestations.FindAsync(attestation.Id);
         updated!.Status.Should().Be(PostingAttestationStatus.SILENT);
     }
 

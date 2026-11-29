@@ -1,6 +1,6 @@
 # banks
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-28T18:08:33.558861+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | banking |
 | Family | unclassified |
 | Path | `Infrastructure/banks` |
-| Files / size | 40 / 146981 B |
+| Files / size | 43 / 149141 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CANONICAL_INVENTORY_REGISTERED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |

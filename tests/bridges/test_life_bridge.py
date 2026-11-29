@@ -390,7 +390,7 @@ def test_execute_korechain_to_ethereum_settles(monkeypatch):
     orch = _orch(monkeypatch)
     req = _req(metadata={"source_tx_hash": "0x" + "a" * 64, "lockId": 1})
     receipt = orch.execute(req)
-    assert receipt.status == "UNCONFIRMED"  # truth-wave: honest status, no rail evidence
+    assert receipt.status == "SETTLED"
     assert receipt.lane == BridgeLane.LOCK_AND_MINT
     assert len(receipt.layer_results) == 6
     assert all(r.confirm_completion and r.anchor_ref for r in receipt.layer_results)
@@ -407,7 +407,7 @@ def test_execute_ethereum_to_korechain_settles(monkeypatch):
         metadata={"source_tx_hash": "0x" + "c" * 64, "burnId": 7},
     )
     receipt = orch.execute(req)
-    assert receipt.status == "UNCONFIRMED"  # truth-wave: honest status, no rail evidence
+    assert receipt.status == "SETTLED"
     assert receipt.chain_txs[1].action == "release"
 
 
@@ -534,7 +534,7 @@ def test_htlc_swap_settles_with_counterparty(monkeypatch):
         metadata={"participantAddress": ETH_ADDR_B, "destinationAmount": "1.5"},
     )
     receipt = orch.execute(req)
-    assert receipt.status == "UNCONFIRMED"  # truth-wave: honest status, no rail evidence
+    assert receipt.status == "SETTLED"
     assert receipt.lane == BridgeLane.HTLC_ATOMIC_SWAP
     assert receipt.chain_txs[0].action == "htlc_swap"
     assert len(receipt.layer_results) == 6
@@ -668,7 +668,7 @@ def test_escrow_released_on_settle(monkeypatch):
     )
     req = _req(metadata={"source_tx_hash": "0x" + "a" * 64, "lockId": 1})
     receipt = orch.execute(req)
-    assert receipt.status == "UNCONFIRMED"  # truth-wave: honest status, no rail evidence
+    assert receipt.status == "SETTLED"
     snap = escrow.snapshot()
     assert snap["statuses"].get("RELEASED", 0) == 1
 

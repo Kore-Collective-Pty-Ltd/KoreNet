@@ -1457,31 +1457,9 @@ def generate_final_pack_for_transaction(tx_data: Dict[str, Any], output_dir: str
 # ============================================================================
 # EXAMPLE TRANSACTION DATA (R5.25M) — synthetic placeholders only, no real PII.
 # ============================================================================
-def _example_kore_id(nonce: str) -> str:
-    """Spec-compliant example KoreID via the canonical generator.
-
-    The template examples must never hand-build typed KORE ids; the
-    canonical display-number service is the only sanctioned minter.
-    """
-    from symbolic.core.koreid_display_service import build_display_number
-
-    return build_display_number(
-        current_id_type="01",
-        parent_id_type="00",
-        parent_treasury="0",
-        parent_network="00001",
-        currency_iso_numeric=710,  # ZAR
-        current_network="00000001",
-        current_treasury="0",
-        parent_monthly_seq=1,
-        current_monthly_seq=1,
-        nonce=nonce,
-    )
-
-
 TX_5_25M = {
     'transfer_id': 'MX-YYYYMMDD-0000',
-    'kore_id': _example_kore_id('a01'),
+    'kore_id': f'KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}',
     'uetr': str(uuid.uuid4()),
     'trn': 'MX-YYYYMMDD-0000',
     'message_id': f'PACS008-YYYYMMDD-{uuid.uuid4().hex[:8].upper()}',
@@ -1496,7 +1474,7 @@ TX_5_25M = {
     
     # Originator (Sender) - LOCKED IN BRANDING
     'originator_name': 'ORIGINATOR NAME',
-    'originator_account': '0000000000',
+    'originator_account': 'SAMPLE-NOT-A-REAL-ACCOUNT',
     'originator_bank': 'CAPITEC BANK LIMITED',
     'originator_swift': 'CABLZAJJ',
     'originator_branch': '470010',
@@ -1504,7 +1482,7 @@ TX_5_25M = {
     
     # Beneficiary
     'beneficiary_name': 'BENEFICIARY NAME',
-    'beneficiary_account': '0000000000',
+    'beneficiary_account': 'SAMPLE-NOT-A-REAL-ACCOUNT',
     'beneficiary_bank': 'First National Bank',
     'beneficiary_swift': 'FIRNZAJJ',
     'beneficiary_branch': '250655',
@@ -1526,7 +1504,7 @@ TX_5_25M = {
 # ============================================================================
 TX_80K = {
     'transfer_id': 'MX-20260126-8000',
-    'kore_id': _example_kore_id('b02'),
+    'kore_id': f'KORE-TXN-{uuid.uuid4().hex[:8].upper()}-{uuid.uuid4().hex[:4].upper()}',
     'uetr': str(uuid.uuid4()),
     'trn': 'MX-20260126-8000',
     'message_id': f'PACS008-20260126-{uuid.uuid4().hex[:8].upper()}',
@@ -1541,7 +1519,7 @@ TX_80K = {
     
     # Originator (Sender) - LOCKED IN BRANDING
     'originator_name': 'ORIGINATOR NAME',
-    'originator_account': '0000000000',
+    'originator_account': 'SAMPLE-NOT-A-REAL-ACCOUNT',
     'originator_bank': 'CAPITEC BANK LIMITED',
     'originator_swift': 'CABLZAJJ',
     'originator_branch': '470010',
@@ -1549,7 +1527,7 @@ TX_80K = {
     
     # Beneficiary
     'beneficiary_name': 'BENEFICIARY NAME',
-    'beneficiary_account': '0000000000',
+    'beneficiary_account': 'SAMPLE-NOT-A-REAL-ACCOUNT',
     'beneficiary_bank': 'First National Bank',
     'beneficiary_swift': 'FIRNZAJJ',
     'beneficiary_branch': '250655',

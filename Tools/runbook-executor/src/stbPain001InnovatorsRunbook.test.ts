@@ -102,7 +102,7 @@ describe('executeStbPain001Innovators', () => {
   });
 
   it('rejects any creditor account other than the on-us Innovators account', async () => {
-    await expect(executeStbPain001Innovators({ parameters: { ...parameters, creditorAccount: '999999999' }, correlationId: '17c8b575-d6cc-4bcc-b6fc-3ce80b9e1be8', config, request: okRequest }))
+    await expect(executeStbPain001Innovators({ parameters: { ...parameters, creditorAccount: '020739998' }, correlationId: '17c8b575-d6cc-4bcc-b6fc-3ce80b9e1be8', config, request: okRequest }))
       .rejects.toThrow('creditorAccount must equal 020739273');
   });
 

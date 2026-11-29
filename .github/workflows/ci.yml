@@ -190,6 +190,24 @@ jobs:
         python-version: [ '3.10', '3.11', '3.12' ]
 
     steps:
+      - name: Free runner disk
+        shell: bash
+        run: |
+          # The full checkout (~150k files, incl. the .wave*-ctx snapshots) plus
+          # pip dependencies (PyMuPDF 2.x pulls onnxruntime/pymupdf4llm) plus
+          # pytest output exhausts the stock 14GB runner disk: the suite dies
+          # with ENOSPC mid-run, surfaced as a dead runner — step never
+          # completes, logs BlobNotFound, no pytest-report artifact, and
+          # fail-fast cancels whichever matrix legs are still running (which
+          # is why "Test (Python 3.10)" was the visible failure). Same fix as
+          # the korenet-api Test Suite job (5d3fcb10) and runbook-executor
+          # image build. ~30GB recovered.
+          df -h / || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/powershell 2>/dev/null || true
+          sudo rm -rf /opt/hostedtoolcache/dotnet 2>/dev/null || true
+          docker image prune -af 2>/dev/null || true
+          df -h / || true
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -263,7 +281,7 @@ jobs:
 
       - name: Run tests
         run: |
-          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 pyodbc || true
+          pip install pytest PyPDF2 openpyxl requests python-docx cryptography pyOpenSSL SQLAlchemy jsonschema PyMuPDF bcrypt docxtpl defusedxml==0.7.1 psycopg[binary] psycopg2-binary || true
           pip install -r infra/sql/requirements.txt
           # A module that cannot be imported is always a defect, so collection is
           # enforced outright.

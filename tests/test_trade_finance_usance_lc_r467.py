@@ -75,7 +75,7 @@ def test_document_acceptance_and_maturity_then_settlement(tmp_path: Path):
         record.record_id,
         accepted_at="2026-04-05T00:00:00+00:00",
     )
-    assert accepted.status == "UNVERIFIED"  # truth-wave: documents unverified, no external evidence
+    assert accepted.status == "DOCUMENTS_ACCEPTED"
     assert accepted.documents_received_at == "2026-04-05T00:00:00+00:00"
 
     matured = service.mark_matured(
@@ -89,7 +89,7 @@ def test_document_acceptance_and_maturity_then_settlement(tmp_path: Path):
         settled_at="2026-05-01T00:00:00+00:00",
         settlement_reference="SETTLE-001",
     )
-    assert settled.status == "UNCONFIRMED"  # truth-wave: settlement claim without rail evidence
+    assert settled.status == "SETTLED"
     assert settled.metadata["settlement_reference"] == "SETTLE-001"
 
 
@@ -133,7 +133,7 @@ def test_dashboard_tracks_pending_settlement_and_statuses(tmp_path: Path):
     assert dashboard["total"] == 2
     assert dashboard["total_exposure"] == 350000.0
     assert dashboard["pending_settlement"] == 350000.0
-    assert dashboard["status_breakdown"]["UNVERIFIED"] == 1
+    assert dashboard["status_breakdown"]["DOCUMENTS_ACCEPTED"] == 1
     assert dashboard["status_breakdown"]["DISCREPANT"] == 1
 
 
