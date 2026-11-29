@@ -1,5 +1,4 @@
 using System.Numerics;
-using KoreNet.API.Auth;
 using KoreNet.API.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -104,6 +103,5 @@ public sealed class CryptoWithdrawalReadinessServiceTests
         new Mock<IProductionOperationalGuard>(MockBehavior.Strict).Object,
         new Mock<IHttpClientFactory>(MockBehavior.Strict).Object,
         new ConfigurationBuilder().Build(),
-        NullLogger<CryptoWithdrawalReadinessService>.Instance,
-        new FabricServiceTokenProvider(new ConfigurationBuilder().Build()));
+        NullLogger<CryptoWithdrawalReadinessService>.Instance);
 }
