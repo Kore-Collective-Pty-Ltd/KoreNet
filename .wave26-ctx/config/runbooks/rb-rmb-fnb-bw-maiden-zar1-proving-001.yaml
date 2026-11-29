@@ -1,0 +1,104 @@
+runbookId: RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001
+title: RMB Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction
+version: "1.1.0"
+risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+corridor: rmb-to-fnb-domestic-zar
+
+registration:
+  registered: true
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executable: true
+  verificationOnly: false
+  directExecutionSupported: false
+  movesMoney: true
+  disabledByDefault: false
+  scriptPath: Scripts/execute_zar1_proving_transaction.py
+  dispatcherBound: true
+  executionGate: >-
+    EVIDENCE-GATED. The reviewed dispatcher
+    (Scripts/execute_zar1_proving_transaction.py) is bound via the
+    runbook-executor script registry and registered ACTIVE/READY. Execution
+    still fails closed at runtime until the spec's bank-evidence artifacts
+    are supplied: current FNB beneficiary ownership/receiving-eligibility
+    evidence, RMB source debit-authority and cleared-balance evidence,
+    duplicate-payment clearance, and Treasury/Compliance approval references
+    are all required parameters/env artifacts — their absence refuses
+    execution even when every other gate passes. No confirmation phrase has
+    been issued. A submitted payment is reported SUBMITTED only with a
+    source-bank receipt; DEBITED/CREDITED require bank-originated evidence,
+    and an ambiguous outcome is UNKNOWN with zero retries.
+
+proposal:
+  sourceDocument: docs/runbooks/proving-transactions/fnb-bw-maiden-zar1-rmb-source-proposal.json
+  operatorHandover: docs/runbooks/proving-transactions/FNB_BW_MAIDEN_ZAR1_OPERATOR_HANDOVER.md
+  bankEvidenceChecklist: docs/runbooks/proving-transactions/FNB_BW_MAIDEN_ZAR1_BANK_EVIDENCE_CHECKLIST.md
+  nextActions: docs/runbooks/proving-transactions/FNB_STANDARD_BANK_NEXT_ACTIONS.md
+
+payment:
+  currency: ZAR
+  amount: "1.00"
+  sourceBank: Rand Merchant Bank
+  sourceControlledReference: RMB_ZAR_CORRIDOR
+  sourceVerificationStatus: REQUIRES_CURRENT_BANK_EVIDENCE
+  sourceRoutingStatus: REQUIRES_RMB_CONFIRMATION
+  beneficiaryName: BW Maiden
+  beneficiaryBank: FNB
+  beneficiaryAccountSuffix: "6273"
+  beneficiaryVerificationStatus: REQUIRES_CURRENT_BANK_EVIDENCE
+  purpose: Verification-first proving transaction
+  accountNumbersStored: false
+
+gate:
+  confirmationPhraseIssued: false
+  signedApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  dualApprovalRequired: true
+
+executionPreparation:
+  status: EVIDENCE_GATED
+  dispatcherStatus: BOUND_AND_REGISTERED
+  remainingExternalInputs:
+    - Current FNB account ownership and receiving-eligibility evidence
+    - Current RMB debit authority and cleared-balance evidence
+    - RMB confirmation of the source product and FirstRand routing
+    - Unique payment reference and duplicate-payment clearance
+    - RMB payment method, fee, value-date and receipt contract
+    - Treasury and Compliance approval evidence
+    - Issued confirmation phrase (operator act; enforced at runtime)
+  prohibitedUntilComplete:
+    - Payment submission
+    - Automatic retry or source-bank fallback
+    - Customer-visible settlement status
+    - Confirmation phrase issuance
+
+evidenceContract:
+  submittedStatusRequires: Source-bank receipt with stable reference
+  debitStatusRequires: Source-bank statement line or debit advice
+  creditStatusRequires: FNB-originated credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
+
+limitations:
+  - executor wiring required for live execution

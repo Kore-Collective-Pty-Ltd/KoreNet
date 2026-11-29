@@ -1,0 +1,50 @@
+runbookId: RB-KOREORACLE-IMAGE-BUILD-001
+version: "1.1.0"
+status: ACTIVE
+title: KoreOracle Backend and MCP Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREORACLE-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  approvalEnvelopeRequired: true
+  pnrPreflightRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+executionIntent:
+  runbookId: RB-KOREORACLE-IMAGE-BUILD-001
+  requestedAction: BUILD_KOREORACLE_BACKEND_AND_MCP_IMAGES
+  movesMoney: false
+  deploymentPerformed: false
+
+outputs:
+  - backendImageDigest
+  - mcpImageDigest
+  - workflowRunId
+  - workflowRunUrl
+
+implementation:
+  executionPath: github-workflow-dispatch
+  workflowPath: .github/workflows/koreoracle-image-build.yml
+  scriptPath: Scripts/rb_koreoracle_image_build_001.py
+
+boundaries:
+  - builds only KoreOracle.Module/Dockerfile and Tools/mcp-koreoracle-server/Dockerfile
+  - emits correlation-bound immutable digest receipt
+  - performs no Kubernetes, Entra, Graph, payment, settlement, ledger, or rollout mutation
+  - deployment remains exclusively under RB-KOREORACLE-REPAIR-001

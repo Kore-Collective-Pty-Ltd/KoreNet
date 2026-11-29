@@ -1,0 +1,110 @@
+# Delta Resorts (Pvt) Ltd - Bank of Ceylon, Male, Maldives
+#
+# DECLARATION ONLY. This is a THIRD-PARTY account, not a KoreNet or Kore Collective
+# account and not a vault. It is recorded here in the beneficiary shape because that
+# is what it is. It confers no trusted status and no payment authority. Onboarding a
+# beneficiary is a gated runbook (precedent:
+# config/runbooks/RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001.yaml) and has not run.
+version: "1.0.0"
+status: PROPOSED
+mode: FAIL_CLOSED
+
+beneficiary:
+  beneficiaryId: BCEYMVMV-BENEFICIARY-DELTA-RESORTS-001
+  legalName: DELTA RESORTS (PVT) LTD
+  registrationNumber: "C-169/2007"
+  registeredAddress: "Ever Chance, Postal Code 20074, Kashimaahigun, Henveiru, Male', Republic of Maldives"
+  countryCode: MV
+  accountSignatory: MR. ISMAIL WASEEM
+  # NOT trusted. Trust is conferred only by a completed, gated onboarding.
+  trustStatus: UNTRUSTED
+  screeningStatus: NOT_SCREENED
+
+bank:
+  bankName: BANK OF CEYLON
+  branch: MALE, MALDIVES
+  swiftBic: BCEYMVMV
+  address: "#12 Aage, Boduthakurufaanu Magu, Male', Republic of Maldives"
+  # BIC resolves in config/accounts/correspondents/asia_south.json.
+  bicResolves: true
+
+accounts:
+  - currency: USD
+    accountNumber: "6320339633"
+    verification: AS-STATED-UNVERIFIED
+    correspondents: [BKTRUS33, HANYUS33]
+  - currency: EUR
+    accountNumber: "6320342151"
+    verification: AS-STATED-UNVERIFIED
+    correspondents: [BCEYGB2L]
+
+statedContacts:
+  # Reproduced from the document. Never use these to confirm the document itself -
+  # confirmation must come from a channel obtained independently of it.
+  companyEmail: iwdeltaprince@gmail.com
+  companyPhone: "+9609777504"
+  bankOfficers:
+    - name: WDRD GUNAWARDANA
+      role: Chief Operation Manager
+    - name: HASSAN SIYAZ
+      role: Bank Officer
+  bankOfficerEmail: smit@bocmale.com.mv
+  bankOfficerPhone: "+960 3020515, +960 7782347"
+  verification: AS-STATED-UNVERIFIED
+
+evidence:
+  sourceDocument: new doc 2024-02-25 16.54.44.pdf
+  sha256: d93dc936ae0d177d03e739274b39c6f935e157ee191500ddc9d915abc852f1e0
+  receivedAt: 2026-09-06
+  documentDate: 2024-02-25
+  pagesSupplied: 1
+  pagesStated: 5
+  isBankIssuedConfirmation: false
+  # The Inotrah precedent requires cisSha256 + bankConfirmationSha256. Neither exists here.
+  cisSha256: NOT_SUPPLIED
+  bankConfirmationSha256: NOT_SUPPLIED
+
+riskFlags:
+  - id: DR-01
+    severity: HIGH
+    detail: >-
+      Self-declared bank-details sheet on the counterparty's own letterhead. Not a
+      bank-issued confirmation. This is the standard vector for beneficiary
+      substitution fraud, where correct-looking details route funds to the wrong party.
+  - id: DR-02
+    severity: HIGH
+    detail: >-
+      Details are 2.5 years old (2024-02-25). Account numbers and correspondent
+      routing must be re-confirmed with the bank before any use.
+  - id: DR-03
+    severity: MEDIUM
+    detail: >-
+      Corporate contact is a free webmail address (gmail.com), not a company domain.
+  - id: DR-04
+    severity: MEDIUM
+    detail: >-
+      BIC HANYUS33 is registered as HABIB AMERICAN BANK; the sheet states "HABIB BANK".
+      Different institutions. Resolve before relying on the USD correspondent chain.
+  - id: DR-05
+    severity: MEDIUM
+    detail: >-
+      Only page 01 of 05 was supplied. The unseen pages may carry terms, amounts, or
+      instructions that change the meaning of this page.
+
+requiredBeforeTrust:
+  - Bank of Ceylon Male confirms the account name, numbers and correspondent chain on a
+    channel sourced independently of this document (published bank contact, not the
+    contacts listed above).
+  - Sanctions, PEP and adverse-media screening on DELTA RESORTS (PVT) LTD and
+    MR. ISMAIL WASEEM, recorded with results.
+  - Remaining 4 pages supplied and reviewed.
+  - Documented commercial relationship establishing why this beneficiary exists.
+  - Gated onboarding runbook executed under confirmation phrase + PNR preflight.
+
+governance:
+  tier: 2
+  movesMoney: false
+  paymentAuthority: NONE
+  errorTopics:
+    compliance: korenet-compliance-errors
+    payment: korenet-payment-errors

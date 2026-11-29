@@ -10,6 +10,7 @@ import subprocess, uuid, secrets
 from datetime import datetime, timezone
 from pathlib import Path
 import psycopg2, psycopg2.extras
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4, landscape
@@ -44,6 +45,9 @@ cur = conn.cursor()
 
 # ---------- deploy missing banks ----------
 def deploy(bic, slug, region, name, vault, acct, ccy):
+    # Latch-bound per write: bank/vault/pairing inserts below write financial
+    # tables; a deploy that cannot consult the latch cannot be stopped.
+    require_autonomy(cur, "sovereign_bank_topology_pack_deploy", dialect="postgres")
     nid = f"korenet.bank-rail.{slug}.production.{region}"
     cur.execute("select 1 from railsync.bank_agent_node where node_id=%s", (nid,))
     if not cur.fetchone():
