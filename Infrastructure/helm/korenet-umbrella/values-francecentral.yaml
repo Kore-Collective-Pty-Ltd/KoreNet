@@ -348,9 +348,6 @@ serviceBus:
   enabled: false
 azureServiceBus:
   enabled: false
-postgresql:
-  # Disabled: Azure PostgreSQL Flexible Server only.
-  enabled: false
 rabbitmq:
   enabled: false
 tlsSync:

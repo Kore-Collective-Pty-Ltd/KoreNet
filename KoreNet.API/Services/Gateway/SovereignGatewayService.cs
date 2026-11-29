@@ -20,8 +20,15 @@ namespace KoreNet.API.Services.Gateway
         /// <summary>Read-oriented GET probe against a control-plane / mesh endpoint's status path.</summary>
         Task<GatewayResult> GetStatusAsync(string key, string correlationId, CancellationToken ct);
 
-        /// <summary>Forward a JSON body (JSON-RPC for MCP, memory op for VectorMesh) via POST.</summary>
-        Task<GatewayResult> PostAsync(string key, string relativePath, string bodyJson, string correlationId, CancellationToken ct);
+        /// <summary>
+        /// Forward a JSON body (JSON-RPC for MCP, memory op for VectorMesh) via POST.
+        /// <paramref name="requiredKind"/> optionally pins the call to a single
+        /// <see cref="SovereignSurfaceKind"/>: the MCP invoke surface passes
+        /// <see cref="SovereignSurfaceKind.Mcp"/> so ControlPlane/Mesh/Memory keys
+        /// can never receive a tool-call POST, even if a future upstream gains one.
+        /// </summary>
+        Task<GatewayResult> PostAsync(string key, string relativePath, string bodyJson, string correlationId,
+            CancellationToken ct, SovereignSurfaceKind? requiredKind = null);
     }
 
     /// <summary>
@@ -63,11 +70,19 @@ namespace KoreNet.API.Services.Gateway
         }
 
         public async Task<GatewayResult> PostAsync(
-            string key, string relativePath, string bodyJson, string correlationId, CancellationToken ct)
+            string key, string relativePath, string bodyJson, string correlationId, CancellationToken ct,
+            SovereignSurfaceKind? requiredKind = null)
         {
             var ep = SovereignEndpointRegistry.Find(key);
             if (ep is null)
                 return Deny(key, correlationId, "endpoint not in allow-list registry");
+
+            // Kind allow-listing: a tool-call/state-changing surface may only POST to
+            // endpoints of its declared kind. ControlPlane keys stay read-only (GET
+            // statusPath via GetStatusAsync); they must never receive a JSON-RPC POST.
+            if (requiredKind is { } kind && ep.Kind != kind)
+                return Deny(key, correlationId,
+                    $"endpoint kind '{ep.Kind}' is not invocable via this surface (requires kind '{kind}')");
 
             var suffix = string.IsNullOrEmpty(relativePath)
                 ? string.Empty

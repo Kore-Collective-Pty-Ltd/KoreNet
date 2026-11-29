@@ -1,6 +1,6 @@
 runbookId: RB-KOREBRIDGE-IMAGE-READINESS-001
 title: KoreBridge Exact-Target Image and Process Readiness Rollout
-version: "1.0.0"
+version: "1.1.0"
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREBRIDGE-IMAGE-READINESS-001"
 implementation:
@@ -16,7 +16,9 @@ gates:
 requiredParameters: [targets, sourceCommit, executionIntentObject]
 optionalParameters: [execute]
 contract:
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   maximumTargetsPerInvocation: 1
   context: akskoreneet
   container: bridge

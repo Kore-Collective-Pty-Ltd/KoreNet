@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.SettlementTruth;
 using KoreOrchestrator.Module.Models;
 using System.Collections.Concurrent;
 using System.Net.Http.Json;
@@ -1136,13 +1137,41 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
             // Generate per-entry transaction hashes and persist entries in parallel
             var entryTxHashes = new ConcurrentDictionary<string, string>();
             var settledAmounts = new ConcurrentBag<decimal>();
+            var duplicateSettlements = new ConcurrentDictionary<string, string>(StringComparer.Ordinal);
             using var settleSemaphore = new SemaphoreSlim(parallelism);
 
             var entryTasks = entries.Select(async entry =>
             {
                 await settleSemaphore.WaitAsync(ct);
+                string? settleExecutionId = null;
                 try
                 {
+                    // TRUTH CONTROL: per-payment settlement dedupe — a payment
+                    // can never be settled twice across retries, concurrent
+                    // callers, delayed callbacks, failover or overlapping
+                    // honour-all runs. The instruction hash binds the
+                    // payment economics (amount, currency, source account,
+                    // rail) — NOT the batch id or run id, so a second run
+                    // attempting the same payment settlement is denied.
+                    // Ambiguous outcomes are marked indeterminate and block
+                    // resubmission until resolved with evidence.
+                    var settleHash = KoreOrchestratorTruthGuards.InstructionHash(
+                        $"nrso-settle|{entry.Amount}|{entry.Currency}|" +
+                        $"{entry.UnifiedView?.SourceAccount}|{entry.UnifiedView?.Rail}");
+                    var settleGate = await KoreOrchestratorTruthGuards.DuplicateExecutions.TryBeginAsync(
+                        new PaymentExecutionIdentity(entry.PaymentId, settleHash),
+                        $"NRSO-SETTLE-{entry.PaymentId}-{Guid.NewGuid():N}",
+                        "KOREORCH-NOSTRO-RECON", ct);
+                    if (!settleGate.Granted)
+                    {
+                        _logger.LogWarning(
+                            "NostroReconSettlement [{RunId}]: Settlement of {PaymentId} blocked by duplicate-execution guard: {Code} — {Detail}",
+                            runId, entry.PaymentId, settleGate.Code, settleGate.Detail);
+                        duplicateSettlements[entry.PaymentId] = settleGate.Code;
+                        return;
+                    }
+                    settleExecutionId = settleGate.ExecutionId!;
+
                     // Generate production transaction hash for this entry
                     var nonce = GenerateSecureHex(16);
                     var timestamp = DateTime.UtcNow.ToString("O");
@@ -1174,8 +1203,42 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                         return;
                     }
 
+                    // TRUTH CONTROL: marking the payment SETTLED is a
+                    // completion claim — it requires a durable
+                    // internal-outcome decision backed by the settlement
+                    // entry evidence. Absent, conflicting or ambiguous
+                    // authority fails closed: the payment state is NOT
+                    // updated and the entry is not counted as settled.
+                    var settledVerdict = await KoreOrchestratorTruthGuards.AuthorizeSettledClaimAsync(
+                        entry.PaymentId,
+                        "KoreOrchestrator.NostroRecon.Settled",
+                        entryTxHash,
+                        "KOREORCH-NOSTRO-RECON",
+                        "KoreOrchestrator.Module.NostroReconSettlementOrchestrator",
+                        ct);
+                    if (!settledVerdict.Allowed)
+                    {
+                        _logger.LogWarning(
+                            "NostroReconSettlement [{RunId}]: SETTLED claim denied for {PaymentId} by settlement-truth guard: {Code} — {Detail}",
+                            runId, entry.PaymentId, settledVerdict.Code, settledVerdict.Detail);
+                        await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkFailedAsync(
+                            settleExecutionId, ct);
+                        return;
+                    }
+
                     // Update payment state to SETTLED (throw on failure to prevent false settlement)
                     await UpdatePaymentStateAsync(entry.PaymentId, "SETTLED", ct, throwOnFailure: true);
+
+                    // TRUTH CONTROL: settlement-entry persistence + payment
+                    // SETTLED state is a posting on the internal settlement
+                    // ledger — DestinationPosting evidence, never
+                    // beneficiary credit or end-to-end completion.
+                    await KoreOrchestratorTruthGuards.RecordEvidenceAsync(
+                        SettlementEvidenceClass.DestinationPosting, entry.PaymentId, entry.Amount,
+                        entry.Currency, "KOREORCH-SETTLEMENT-BATCH", entryTxHash,
+                        batchId, null, ct);
+                    await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                        settleExecutionId, entryTxHash, ct);
 
                     // Only record as settled AFTER persistence and state update succeed
                     entryTxHashes[entry.PaymentId] = entryTxHash;
@@ -1190,6 +1253,15 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                     _logger.LogWarning(ex,
                         "NostroReconSettlement [{RunId}]: Failed to settle entry {PaymentId}",
                         runId, entry.PaymentId);
+                    // TRUTH CONTROL: an exception after the settlement entry
+                    // may have persisted is an ambiguous outcome — mark
+                    // indeterminate so resubmission is blocked until
+                    // resolved with evidence.
+                    if (settleExecutionId is not null)
+                    {
+                        await KoreOrchestratorTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                            settleExecutionId, CancellationToken.None);
+                    }
                 }
                 finally
                 {
@@ -1237,9 +1309,12 @@ public class NostroReconSettlementOrchestrator : INostroReconSettlementOrchestra
                 "NostroReconSettlement [{RunId}]: Settlement complete — batch={BatchId}, settled={Count}, amount={Amount} {Currency}, batchTxHash={TxHash}",
                 runId, batchId, result.SettledCount, result.TotalAmount, currency, result.TxHash);
 
-            if (batchEntryCount < entries.Count)
+            if (batchEntryCount + duplicateSettlements.Count < entries.Count)
             {
-                result.Error = $"{entries.Count - batchEntryCount} of {entries.Count} entries failed to settle";
+                result.Error = $"{entries.Count - batchEntryCount - duplicateSettlements.Count} of {entries.Count} entries failed to settle" +
+                    (duplicateSettlements.Count > 0
+                        ? $" ({duplicateSettlements.Count} entries blocked by duplicate-execution guard: {string.Join(", ", duplicateSettlements.Values.Distinct())})"
+                        : string.Empty);
             }
         }
         catch (Exception ex)

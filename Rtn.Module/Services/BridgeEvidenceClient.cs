@@ -1,6 +1,4 @@
 using System.Net.Http.Json;
-using Grpc.Net.Client;
-using KoreBridge.Module.Protos;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Rtn.Module.Models;
@@ -10,8 +8,8 @@ namespace Rtn.Module.Services
     /// <summary>
     /// Independent corroboration source for bridge-transfer claims.
     /// A bridge document/event is a claim — it verifies only when the
-    /// bridge's own status surface confirms it (KoreBridge gRPC
-    /// GetBridgeStatus, or BitcoinService /api/bridge/swap/{id}/status).
+    /// bridge's own status surface confirms it (BitcoinService
+    /// /api/bridge/swap/{id}/status, fleet status, estate records).
     /// Every source fails CLOSED: unreachable, timeout or ambiguous data
     /// contributes nothing and the claim stays UNCORROBORATED.
     /// Evidence strings carry provenance: "&lt;source&gt;:&lt;ref&gt;:&lt;status&gt;".
@@ -21,53 +19,6 @@ namespace Rtn.Module.Services
     public interface IBridgeEvidenceSource
     {
         Task<List<string>> CorroborateAsync(ConfirmationClaim claim);
-    }
-
-    /// <summary>KoreBridge gRPC status source (GetBridgeStatus).</summary>
-    public sealed class KoreBridgeGrpcEvidenceSource : IBridgeEvidenceSource
-    {
-        private readonly KoreBridgeService.KoreBridgeServiceClient? _client;
-        private readonly ILogger _logger;
-
-        public KoreBridgeGrpcEvidenceSource(IConfiguration config,
-            ILogger<KoreBridgeGrpcEvidenceSource> logger)
-        {
-            _logger = logger;
-            var address = config["KoreBridge:Address"];
-            if (string.IsNullOrEmpty(address))
-            {
-                _client = null;   // unconfigured -> contributes nothing
-                return;
-            }
-            _client = new KoreBridgeService.KoreBridgeServiceClient(
-                GrpcChannel.ForAddress(address));
-        }
-
-        public async Task<List<string>> CorroborateAsync(ConfirmationClaim claim)
-        {
-            if (_client is null || string.IsNullOrEmpty(claim.Reference))
-                return new();
-            var tag = $"korebridge:{claim.Reference[..Math.Min(20, claim.Reference.Length)]}";
-            try
-            {
-                var resp = await _client.GetBridgeStatusAsync(
-                    new BridgeStatusRequest { TransferKoreId = claim.Reference });
-                return resp.Status?.ToUpperInvariant() switch
-                {
-                    "COMPLETED" or "CONFIRMED" when !string.IsNullOrEmpty(resp.TargetTxHash)
-                        => new() { $"{tag}:{resp.Status.ToLowerInvariant()} mint={resp.TargetTxHash[..Math.Min(20, resp.TargetTxHash.Length)]}" },
-                    "COMPLETED" or "CONFIRMED" => new() { $"{tag}:{resp.Status.ToLowerInvariant()}" },
-                    "FAILED" => new() { $"{tag}:status_mismatch" },
-                    _ => new(),   // pending/not_found -> no evidence
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "KoreBridge evidence lookup failed for {Ref}",
-                    claim.Reference);
-                return new();
-            }
-        }
     }
 
     /// <summary>BitcoinService bridge REST status source
@@ -321,8 +272,6 @@ namespace Rtn.Module.Services
         {
             _sources = new IBridgeEvidenceSource[]
             {
-                new KoreBridgeGrpcEvidenceSource(config,
-                    loggerFactory.CreateLogger<KoreBridgeGrpcEvidenceSource>()),
                 new BitcoinBridgeEvidenceSource(config,
                     loggerFactory.CreateLogger<BitcoinBridgeEvidenceSource>()),
                 new FleetBridgeEvidenceSource(config,

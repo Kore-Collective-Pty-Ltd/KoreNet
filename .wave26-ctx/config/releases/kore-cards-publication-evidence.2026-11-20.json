@@ -1,0 +1,46 @@
+{
+  "_collectedBy": "devin-agent",
+  "_collectedAt": "2026-11-20T21:16Z",
+  "_note": "Only records backed by real measurement are present. Absent records stay NOT_MEASURED (fail-closed).",
+  "receipt": {
+    "releaseId": "KORE-CARDS-KCM1-KCM2-CRM-FINAL-PUBLICATION-CHECKLIST-001",
+    "imageDigest": "card+kcm2=korenetsacr.azurecr.io/african-ai-engine@sha256:04dc3e2da8e60d3107c016b47c219ec9ef4084c3c086b261d391e10e92c9c559; crm=korenetsacr.azurecr.io/crm-portal@sha256:2cd77aacbdeb9e379c7cd824554f48ab3dd56cbaa092b8b45f3da7063b9b173f; kcm1=korenetsacr.azurecr.io/korenet/kcm1-frontend@sha256:607943430b99cd7618336c003ed3980c5ded0c74c7cc2252fc1333c208ff8cb2"
+  },
+  "checks": {
+    "IMAGE_DIGEST_RECORDED": {
+      "status": "PASS",
+      "source": "live:kubectl akskoreneet-admin ns=default pods app=cardportal,crm-portal,kcm1-frontend",
+      "detail": "Running image IDs resolved to registry digests. NOTE: kcm2.korenet.cloud ingress routes to the cardportal service (african-ai-engine image) - worth confirming intended backend."
+    },
+    "CORRELATION_ID_PRESENT": {
+      "status": "PASS",
+      "source": "live:eventbus_peek korenet-infrastructure-events+settlement-events /mcp-eventbus (8 messages)",
+      "detail": "Every sampled message carried correlationId on envelope and/or applicationProperties."
+    },
+    "TIMESTAMP_PRESENT": {
+      "status": "PASS",
+      "source": "live:eventbus_peek (8 messages)",
+      "detail": "All sampled messages carry body timestamp/occurredAt and broker enqueuedTimeUtc."
+    },
+    "ACTOR_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "live:eventbus_peek (8 messages)",
+      "detail": "settlement-events messages carry no actor field; infrastructure-events carry source=runbook-executor. No uniform actorId in the sampled audit chain."
+    },
+    "AUDIT_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "live:eventbus_peek (8 messages)",
+      "detail": "No auditId field present in sampled messages."
+    },
+    "RECEIPT_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "live:eventbus_peek (8 messages)",
+      "detail": "No receiptId field present in sampled messages."
+    },
+    "NO_SILENT_EVENT_FAILURES": {
+      "status": "FAIL",
+      "source": "live:az servicebus subscription show korenet-infrastructure-events/mcp-eventbus",
+      "detail": "deadLetterMessageCount=1271, activeMessageCount=262641. Dead letters are visible (not silent) but unresolved; backlog unprocessed."
+    }
+  }
+}

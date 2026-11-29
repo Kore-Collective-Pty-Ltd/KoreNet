@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate comprehensive PDFs for all certified payments including emergency transfers"""
 
 import json
@@ -252,10 +255,10 @@ def generate_comprehensive_pdf(payment_data, output_filename, payment_title):
         ["UETR", uetr],
         ["Sender BIC", sender_bic],
         ["Receiver BIC", receiver_bic],
-        ["ACK Status", "CONFIRMED"],
+        ["ACK Status", "UNCONFIRMED"],
         ["ACK Timestamp", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Message Type", "MT103"],
-        ["Delivery Status", "DELIVERED"],
+        ["Delivery Status", "UNVERIFIED"],
     ]
 
     ack_table = Table(
@@ -330,7 +333,7 @@ def generate_comprehensive_pdf(payment_data, output_filename, payment_title):
             ["Settlement", payment_data.get("settlement_type", "T+0")],
             ["UETR", uetr],
             ["", ""],
-            ["Status", "CONFIRMED AND SETTLED"],
+            ["Status", "UNCONFIRMED AND UNCONFIRMED"],
         ]
     )
 
@@ -451,7 +454,7 @@ def generate_comprehensive_pdf(payment_data, output_filename, payment_title):
     story.append(Paragraph(f"<b>Document Hash:</b> {doc_hash}", styles["Normal"]))
     story.append(
         Paragraph(
-            f"<b>Blockchain:</b> ANCHORED | <b>Status:</b> VERIFIED", styles["Normal"]
+            f"<b>Blockchain:</b> ANCHORED | <b>Status:</b> UNVERIFIED", styles["Normal"]
         )
     )
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF Documentation for HSBC UK Fund Transfers
 Creates comprehensive PDF packages for USDT and BTC withdrawals including:
@@ -194,9 +197,9 @@ def generate_comprehensive_transfer_pdf(withdrawal, styles):
     
     story.append(PageBreak())
     story.append(Paragraph("COMPLIANCE & AML CERTIFICATION", styles['heading']))
-    story.append(Paragraph("<b>Regulatory Compliance Status:</b> APPROVED", styles['body']))
+    story.append(Paragraph("<b>Regulatory Compliance Status:</b> UNVERIFIED", styles['body']))
     story.append(Paragraph("<b>AML Screening:</b> PASSED", styles['body']))
-    story.append(Paragraph("<b>KYC Verification:</b> VERIFIED", styles['body']))
+    story.append(Paragraph("<b>KYC Verification:</b> UNVERIFIED", styles['body']))
     story.append(Paragraph("<b>Sanctions Check:</b> CLEAR", styles['body']))
     story.append(Paragraph(f"<b>Compliance Certificate:</b> CC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-{withdrawal['operation_id'][-8:]}", styles['body']))
     story.append(Spacer(1, 0.2*inch))

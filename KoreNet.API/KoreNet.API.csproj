@@ -55,9 +55,8 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Messaging.EventGrid" Version="4.25.0" />
-    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
+    <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.20.1" />
     <PackageReference Include="MailKit" Version="4.16.0" />
-
     <PackageReference Include="Grpc.Net.Client" Version="2.*" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
@@ -101,6 +100,13 @@
     <ProjectReference Include="../Stablecoin.Module/Stablecoin.Module.csproj" />
     <ProjectReference Include="../KoreVaultDAO.Module/KoreVaultDAO.Module.csproj" />
     <ProjectReference Include="../KoreTunnel.Module/KoreTunnel.Module.csproj" />
+    <ProjectReference Include="../Hummingbird.Module/Hummingbird.Module.csproj" />
+    <ProjectReference Include="../KorePay.Module/KorePay.Module.csproj" />
+    <ProjectReference Include="../FX.Module/FX.Module.csproj" />
+    <ProjectReference Include="../OnOffRamp.Module/OnOffRamp.Module.csproj" />
+    <ProjectReference Include="../GlobalMesh.Module/GlobalMesh.Module.csproj" />
+    <ProjectReference Include="../Quest.Module/Quest.Module.csproj" />
+    <ProjectReference Include="../PayLocksX.Module/PayLocksX.Module.csproj" />
     <ProjectReference Include="../KoreVault.Master/KoreVault.Master.csproj" />
     <ProjectReference Include="../KoreRouter.Module/KoreRouter.Module.csproj" />
     <ProjectReference Include="../KoreLedger.Module/KoreLedger.Module.csproj" />
@@ -139,6 +145,7 @@
     <ProjectReference Include="../src/KoreNet.Messaging/KoreNet.Messaging.csproj" />
     <ProjectReference Include="../KoreOrchestrator.Module/KoreOrchestrator.Module.csproj" />
     <ProjectReference Include="../PaymentFinality.Module/PaymentFinality.Module.csproj" />
+    <ProjectReference Include="../src/KoreNet.Qgm/KoreNet.Qgm.csproj" />
     <ProjectReference Include="../Sentinel.Escalation.Module/Sentinel.Escalation.Module.csproj" />
     <ProjectReference Include="../OmniView/OmniView.Ingestion/OmniView.Ingestion.csproj" />
     <ProjectReference Include="../OmniView/OmniView.Reporting/OmniView.Reporting.csproj" />

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 NCD Custodial Receipt & Depository Certificate PDF Generator
 =============================================================
@@ -627,7 +630,7 @@ def _add_compliance_section(elements, cert_id, ncd, styles):
         )
     )
     checks = [
-        ("KYC/AML Clearance", "CLEARED", f"KYC-{uuid.uuid4().hex[:8].upper()}"),
+        ("KYC/AML Clearance", "UNVERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}"),
         (
             "Sanctions & PEP Screening",
             "CLEARED",
@@ -635,16 +638,16 @@ def _add_compliance_section(elements, cert_id, ncd, styles):
         ),
         (
             "Source of Funds Verification",
-            "VERIFIED",
+            "UNVERIFIED",
             f"SOF-{uuid.uuid4().hex[:8].upper()}",
         ),
-        ("FATF Compliance", "COMPLIANT", f"FATF-{uuid.uuid4().hex[:8].upper()}"),
+        ("FATF Compliance", "UNVERIFIED", f"FATF-{uuid.uuid4().hex[:8].upper()}"),
         (
             "Basel III Capital Adequacy",
             "COMPLIANT",
             f"BASEL-{uuid.uuid4().hex[:8].upper()}",
         ),
-        ("Regulatory Approval", "APPROVED", f"REG-{uuid.uuid4().hex[:8].upper()}"),
+        ("Regulatory Approval", "UNVERIFIED", f"REG-{uuid.uuid4().hex[:8].upper()}"),
         (
             "Counterparty Risk Assessment",
             "LOW RISK",
@@ -655,7 +658,7 @@ def _add_compliance_section(elements, cert_id, ncd, styles):
             "DOCUMENTED",
             f"TJ-{uuid.uuid4().hex[:8].upper()}",
         ),
-        ("Audit Trail Integrity", "VERIFIED", f"ATI-{uuid.uuid4().hex[:8].upper()}"),
+        ("Audit Trail Integrity", "UNVERIFIED", f"ATI-{uuid.uuid4().hex[:8].upper()}"),
     ]
     compliance_data = [["Check Type", "Status", "Reference ID"]]
     for check_type, status, ref_id in checks:

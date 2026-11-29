@@ -1,0 +1,47 @@
+{
+  "runbookId": "RB-GAB-CYRUS-ZAR-4000000-001",
+  "execute": true,
+  "startedAt": "2026-11-20T00:22:52.191166+00:00",
+  "instruction": {
+    "externalReference": "KORE-CYRUS-ZAR-4000000-20261119-01",
+    "idempotencyKey": "KORE_CYRUS_ZAR_4000000_20261119_01",
+    "instructionType": "FIAT_CREDIT",
+    "currency": "ZAR",
+    "declaredAmount": "4000000.00",
+    "beneficiaryAccountNumber": "GAB-LGR-CYRUS-ZAR-201516062407",
+    "remittanceInformation": "CYRUS-ZAR4000000 UETR c5a2c8b4-3f1e-4a9b-8c2d-9e7f5a1b2c3d"
+  },
+  "gab": {
+    "submitted": true,
+    "httpStatus": 202,
+    "instructionId": "GFS-09406eac-0e50-4397-9832-ce6efb8a6f76",
+    "status": "ACCEPTED",
+    "body": {
+      "instructionId": "GFS-09406eac-0e50-4397-9832-ce6efb8a6f76",
+      "counterpartyId": "KORE-COLLECTIVE-PTY-LTD",
+      "externalReference": "KORE-CYRUS-ZAR-4000000-20261119-01",
+      "instructionType": "FIAT_CREDIT",
+      "currency": "ZAR",
+      "declaredAmount": "4000000.00",
+      "verifiedSettledAmount": null,
+      "beneficiary": "GFS:CYRUS:BENEFICIARY:ZAR",
+      "status": "ACCEPTED",
+      "settlementStatus": "AWAITING_SETTLEMENT",
+      "verificationStatus": "PENDING_VERIFICATION",
+      "reconciliationStatus": "PENDING",
+      "ledgerStatus": "NOT_POSTED",
+      "settlementId": "GSS-25bb65a9-01be-49c4-8d86-41dce2638a5c",
+      "reconciliationId": "GRC-2933b3ad-4af0-42d4-80a2-98f102cd8335",
+      "transactionId": null,
+      "journalReference": null,
+      "createdAt": "2026-11-20T00:23:15.695885483Z",
+      "updatedAt": "2026-11-20T00:23:15.695885483Z"
+    },
+    "requestId": "f809e233-a6fe-424c-b19f-0f0a49a4f1b9",
+    "correlationId": "509bde68-6759-41d3-816d-949de9332fe8",
+    "gabRequestId": "00ce3310-a542-4781-a840-9a787f2ed6c7",
+    "gabCorrelationId": "GFC-3ccadd47-9ba6-4d42-a3bf-af002707e011",
+    "payloadFingerprint": "sha256:ffc424699ff05730c731c2e4cac1360ac40b91cbfdc06f1c63973e2d79f7f70b"
+  },
+  "completedAt": "2026-11-20T00:23:19.366446+00:00"
+}

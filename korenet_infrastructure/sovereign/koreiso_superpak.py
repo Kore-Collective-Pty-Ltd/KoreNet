@@ -183,8 +183,8 @@ class KoreISOSuperPak:
         record = ISOPackRecord(
             record_id=record_id,
             standard=standard,
-            validation_result="COMPLIANT",
-            compliant=True,
+            validation_result="UNVERIFIED",
+            compliant=False,
         )
         sealed = self._seal(
             f"iso_validation_{record_id}",

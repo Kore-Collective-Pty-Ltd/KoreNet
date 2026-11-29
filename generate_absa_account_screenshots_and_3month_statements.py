@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Account Screenshots & 3-Month OpenBanking Statements Generator
 =====================================================================
@@ -128,7 +131,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Mphakong Matsomane",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-001",
@@ -145,7 +148,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-002",
@@ -162,7 +165,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-003",
@@ -179,7 +182,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-004",
@@ -196,7 +199,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-005",
@@ -213,7 +216,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-006",
@@ -230,7 +233,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-007",
@@ -247,7 +250,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-TREASURY-002",
@@ -264,7 +267,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Mphakong Matsomane",
         "bank_officer": "Baahier Noordien",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-TREASURY-003",
@@ -281,7 +284,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -1093,7 +1096,7 @@ class ABSAStatementGenerator:
                 "Entity:",
                 f"{ENTITY_CONFIG['legal_name']} ({ENTITY_CONFIG['registration_number']})",
             ],
-            ["Verification Status:", "BANK VERIFIED - AUTHENTIC"],
+            ["Verification Status:", "BANK UNVERIFIED - AUTHENTIC"],
         ]
         t = Table(ref_data, colWidths=[130, 350])
         t.setStyle(
@@ -1237,7 +1240,7 @@ class ABSAStatementGenerator:
             ["OmniVision:", f"ALL {len(OMNIVISION_SCOPES)} SCOPES ACTIVE"],
             ["Sovereign Quantum Handshake:", "COMPLETE"],
             ["Modifiers:", f"ALL {len(ALL_MODIFIERS)} ACTIVE"],
-            ["Response Status:", "200 OK - BANK VERIFIED"],
+            ["Response Status:", "200 OK - BANK UNVERIFIED"],
         ]
         t = Table(data, colWidths=[160, 320])
         t.setStyle(

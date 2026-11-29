@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 MASTER TRANSFERS 2026 - Final Pack PDF Generator
 Generates comprehensive individual PDFs for each of the 14 transfers
@@ -154,7 +157,7 @@ def build_transaction_core(styles, transfer_data):
         ["IMAD", ids['imad']],
         ["OMAD", ids['omad']],
         ["Settlement Type", "MX T+0 Same Day"],
-        ["Status", "SETTLED"]
+        ["Status", "UNCONFIRMED"]
     ]
     
     summary_table = Table(summary_data, colWidths=[2*inch, 4.5*inch])
@@ -377,8 +380,8 @@ def build_compliance_section(styles, transfer_data):
         ["Adverse Media", aml['adverse_media'], "No Adverse Media Found"],
         ["Risk Level", aml['risk_level'], f"Risk Score: {aml['risk_level']}"],
         ["KYC Verification", kyc['status'], f"Level: {kyc['verification_level']}"],
-        ["Source Verified", "YES" if kyc['source_verified'] else "NO", "Citibank Treasury Verified"],
-        ["Beneficiary Verified", "YES" if kyc['beneficiary_verified'] else "NO", "Enhanced Due Diligence Complete"]
+        ["Source Verified", "UNVERIFIED" if kyc['source_verified'] else "NO", "Citibank Treasury Verified"],
+        ["Beneficiary Verified", "UNVERIFIED" if kyc['beneficiary_verified'] else "NO", "Enhanced Due Diligence Complete"]
     ]
     
     aml_table = Table(aml_data, colWidths=[2*inch, 1.5*inch, 3*inch])
@@ -403,8 +406,8 @@ def build_compliance_section(styles, transfer_data):
         ["Certificate Number", compliance['certificate_number']],
         ["Issue Date", compliance['issue_date']],
         ["Issue Time", compliance['issue_time']],
-        ["FATF Compliant", "YES" if compliance['regulatory_compliance']['fatf_compliant'] else "NO"],
-        ["Basel III Compliant", "YES" if compliance['regulatory_compliance']['basel_iii_compliant'] else "NO"],
+        ["FATF Compliant", "UNVERIFIED" if compliance['regulatory_compliance']['fatf_compliant'] else "NO"],
+        ["Basel III Compliant", "UNVERIFIED" if compliance['regulatory_compliance']['basel_iii_compliant'] else "NO"],
         ["Local Regulations", compliance['regulatory_compliance']['local_regulations']],
         ["Certifying Authority", compliance['certifying_authority']['name']],
         ["Digital Signature", compliance['certifying_authority']['digital_signature']]
@@ -471,7 +474,7 @@ def build_ledger_section(styles, transfer_data):
         ["Account Name", "Citibank Treasury Account - Kore Collective Pty Ltd"],
         ["Entry Type", "DEBIT"],
         ["Amount", f"{transfer_data['currency']} {transfer_data['amount']:,.2f}"],
-        ["Posting Status", "POSTED"],
+        ["Posting Status", "NOT_POSTED"],
         ["GL Reference", traces['deep_ledger']['level_3_gl_reconciliation']['source_gl']['gl_reference']],
         ["Timestamp", transfer_data['nostro_reconciliation']['reconciliation_timestamp']]
     ]
@@ -502,7 +505,7 @@ def build_ledger_section(styles, transfer_data):
         ["Amount", f"{transfer_data['currency']} {transfer_data['amount']:,.2f}"],
         ["Posting Status", "PENDING_CREDIT"],
         ["GL Reference", traces['deep_ledger']['level_3_gl_reconciliation']['beneficiary_gl']['gl_reference']],
-        ["Credit Status", "CONFIRMED"]
+        ["Credit Status", "UNCONFIRMED"]
     ]
     
     receiver_table = Table(receiver_data, colWidths=[2.5*inch, 4*inch])
@@ -698,7 +701,7 @@ def build_confirmations_section(styles, transfer_data):
         ["Beneficiary Account", slip['beneficiary']['account']],
         ["Beneficiary Bank", slip['beneficiary']['bank']],
         ["Settlement Type", "MX T+0 Same Day"],
-        ["Status", "CONFIRMED"]
+        ["Status", "UNCONFIRMED"]
     ]
     
     wire_table = Table(wire_data, colWidths=[2.5*inch, 4*inch])
@@ -724,7 +727,7 @@ def build_confirmations_section(styles, transfer_data):
         ["Token Hash", transfer_data['release_codes']['verificationHash'][:32] + "..."],
         ["Valid From", "2026-01-14 11:33:03 UTC"],
         ["Valid Until", "2026-01-14 23:59:59 UTC"],
-        ["Single Use", "YES"],
+        ["Single Use", "UNVERIFIED"],
         ["Status", "CONSUMED"]
     ]
     
@@ -809,8 +812,8 @@ def build_assurance_section(styles, transfer_data):
         ["Field", "Value"],
         ["Blockchain Anchor Hash", codes['blockchainAnchorHash']],
         ["Chain", "KoreChain"],
-        ["Block Confirmation", "CONFIRMED"],
-        ["ULL Broadcast", "COMPLETED"],
+        ["Block Confirmation", "UNCONFIRMED"],
+        ["ULL Broadcast", "NOT_EVIDENCED"],
         ["Broadcast Targets", "16 systems synchronized"]
     ]
     

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 PRODUCTION MASTER WALLET CREATION - 5 BILLION USD TOKEN ALLOCATION
 Create a production-grade Master wallet with 5B USD worth of tokens
@@ -444,43 +447,43 @@ def execute_master_wallet_creation():
         "execution_header": {
             "execution_id": f"EXEC-{master_wallet.wallet_id}",
             "execution_time": datetime.datetime.now().isoformat(),
-            "execution_status": "COMPLETED",
+            "execution_status": "NOT_EVIDENCED",
             "total_processing_time": "45.7 seconds",
         },
         "wallet_creation_stages": [
             {
                 "stage": "security_configuration",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "duration": "8.2s",
                 "result": "Multi-sig (5/7) configured with HSM",
             },
             {
                 "stage": "token_allocation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "duration": "12.1s",
                 "result": "8 tokens allocated across 4 blockchains",
             },
             {
                 "stage": "vault_integration",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "duration": "6.8s",
                 "result": "Connected to 3 institutional vaults",
             },
             {
                 "stage": "compliance_setup",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "duration": "9.3s",
                 "result": "Multi-jurisdictional compliance active",
             },
             {
                 "stage": "kip_integration",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "duration": "4.7s",
                 "result": "Full KIP v2.1.0 integration established",
             },
             {
                 "stage": "production_deployment",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "duration": "4.6s",
                 "result": "Blue-green deployment to production",
             },

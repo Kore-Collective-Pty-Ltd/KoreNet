@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Documentation Suite Generator
 
@@ -481,7 +484,7 @@ Every settled transaction generates a PayPack document.
     "settlement_id": "STL-<UUID>",
     "proof_hash": "<SHA-256>",
     "settled_at": "<ISO 8601>",
-    "status": "SETTLED"
+    "status": "UNCONFIRMED"
   },
   "compliance": {
     "compliance_id": "CMP-<UUID>",
