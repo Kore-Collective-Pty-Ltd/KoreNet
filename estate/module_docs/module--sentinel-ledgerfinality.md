@@ -1,17 +1,17 @@
 # Sentinel.LedgerFinality
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-27T03:29:15.507727+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-29T03:29:20.847385+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00603 |
+| Module ID | KORE-MOD-00607 |
 | Kind | module |
 | Category | edge |
 | Family | unclassified |
 | Path | `Sentinel.LedgerFinality` |
-| Files / size | 26 / 338253 B |
+| Files / size | 27 / 346368 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | common.fabric, fabric.data, korenet.common, sentinel.module |
 | Academy families | ledger-chain-bridge, observability-operations |
@@ -26,5 +26,5 @@ Implementation lives at `Sentinel.LedgerFinality`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00603` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00607` for the full
 evidence map backing every truth state above.

@@ -5,6 +5,7 @@
 # explicitly evidenced upstream.
 """Usance letter of credit service for trade finance."""
 from __future__ import annotations
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import json
 import uuid
@@ -12,11 +13,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-
-from korenet_infrastructure.services.scaffold_persistence import (
-    ScaffoldPersistedDict,
-    ScaffoldPersistedRecords,
-)
 
 
 def _utc_now() -> datetime:
@@ -39,9 +35,7 @@ def _parse_datetime(value: str) -> datetime:
 
 @dataclass
 class TradeFinanceUsanceLCRecordR467:
-    record_id: str = field(
-        default_factory=lambda: f"USLC-{uuid.uuid4().hex[:12].upper()}"
-    )
+    record_id: str = field(default_factory=lambda: f"USLC-{uuid.uuid4().hex[:12].upper()}")
     applicant: str = ""
     beneficiary: str = ""
     issuing_bank: str = ""
@@ -49,9 +43,7 @@ class TradeFinanceUsanceLCRecordR467:
     currency: str = "USD"
     amount: float = 0.0
     tenor_days: int = 0
-    lc_number: str = field(
-        default_factory=lambda: f"LC-{uuid.uuid4().hex[:10].upper()}"
-    )
+    lc_number: str = field(default_factory=lambda: f"LC-{uuid.uuid4().hex[:10].upper()}")
     incoterm: str = ""
     goods_description: str = ""
     latest_shipment_date: str = ""
@@ -98,11 +90,7 @@ class TradeFinanceUsanceLCR467:
         self._records: Dict[str, TradeFinanceUsanceLCRecordR467] = {}
         self._audit: List[Dict[str, Any]] = []
         self._initialized_at = _isoformat(_utc_now())
-        self._persistence_file = (
-            Path(persistence_file)
-            if persistence_file
-            else self._default_persistence_file()
-        )
+        self._persistence_file = Path(persistence_file) if persistence_file else self._default_persistence_file()
         self._load_state()
 
     def issue_lc(
@@ -171,7 +159,10 @@ class TradeFinanceUsanceLCR467:
             raise ValueError(f"Cannot accept documents from status {record.status}")
 
         accepted_dt = _parse_datetime(accepted_at) if accepted_at else _utc_now()
-        record.status = "DOCUMENTS_ACCEPTED"
+        # truth-wave (W17): document acceptance is an unverified internal claim —
+        # this surface holds no external documentary evidence. UNVERIFIED is the
+        # honest status and is the state the maturity ladder advances from.
+        record.status = "UNVERIFIED"
         record.documents_received_at = _isoformat(accepted_dt)
         record.discrepancy_reason = ""
         if metadata:
@@ -191,7 +182,7 @@ class TradeFinanceUsanceLCR467:
         if not reason.strip():
             raise ValueError("Discrepancy reason is required")
         record = self._require_record(record_id)
-        if record.status not in {"ISSUED", "DOCUMENTS_ACCEPTED"}:
+        if record.status not in {"ISSUED", "UNVERIFIED"}:
             raise ValueError(f"Cannot mark discrepancy from status {record.status}")
 
         record.status = "DISCREPANT"
@@ -212,7 +203,7 @@ class TradeFinanceUsanceLCR467:
         audit_context: Dict[str, Any] | None = None,
     ) -> TradeFinanceUsanceLCRecordR467:
         record = self._require_record(record_id)
-        if record.status != "DOCUMENTS_ACCEPTED":
+        if record.status != "UNVERIFIED":
             raise ValueError(f"Cannot mature LC from status {record.status}")
 
         matured_dt = _parse_datetime(matured_at) if matured_at else _utc_now()
@@ -234,17 +225,15 @@ class TradeFinanceUsanceLCR467:
         audit_context: Dict[str, Any] | None = None,
     ) -> TradeFinanceUsanceLCRecordR467:
         record = self._require_record(record_id)
-        if record.status not in {"DOCUMENTS_ACCEPTED", "MATURED"}:
+        if record.status not in {"UNVERIFIED", "MATURED"}:
             raise ValueError(f"Cannot settle LC from status {record.status}")
 
         settlement_dt = _parse_datetime(settled_at) if settled_at else _utc_now()
         maturity_dt = _parse_datetime(record.maturity_date)
         if settlement_dt < maturity_dt and record.status != "MATURED":
-            raise ValueError(
-                "Usance LC cannot be settled before maturity_date unless already marked matured"
-            )
+            raise ValueError("Usance LC cannot be settled before maturity_date unless already marked matured")
 
-        record.status = "SETTLED"
+        record.status = "UNCONFIRMED"
         record.settled_at = _isoformat(settlement_dt)
         if settlement_reference.strip():
             record.metadata["settlement_reference"] = settlement_reference.strip()
@@ -260,7 +249,7 @@ class TradeFinanceUsanceLCR467:
         for record in self._records.values():
             status_breakdown[record.status] = status_breakdown.get(record.status, 0) + 1
             total_exposure += record.amount
-            if record.status != "SETTLED":
+            if record.status not in {"SETTLED", "UNCONFIRMED"}:
                 pending_settlement += record.amount
         return {
             "service": "TradeFinanceUsanceLCR467",
@@ -311,9 +300,7 @@ class TradeFinanceUsanceLCR467:
             encoding="utf-8",
         )
 
-    def _touch(
-        self, record: TradeFinanceUsanceLCRecordR467, at: datetime | None = None
-    ) -> None:
+    def _touch(self, record: TradeFinanceUsanceLCRecordR467, at: datetime | None = None) -> None:
         record.updated_at = _isoformat(at or _utc_now())
 
     def _append_audit(

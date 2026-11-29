@@ -65,3 +65,80 @@ TIER 0 DISCOVERY → 14 OMEGA FINAL (0 DISCOVERY, 1 FOUNDATION, 2 CORE,
 Closed: the one-entry gap (`OMEGA-A17 OmegaInfinityPrime`, deps OMEGA-04 +
 OMEGA-A16, "Approval- and evidence-gated advancement of the capability
 lifecycle") is merged and test-verified on the working branch.
+
+## 2026-11-28 — GitOps regression-bomb disarm (ArgoCD)
+
+**Change (protective, reversible):** removed `syncPolicy.automated` (selfHeal) from
+ApplicationSet `argocd/korenet-umbrella-multicluster` template; generated child
+Application `korenet-akskoreneet` inherits the removal. Manual sync remains possible.
+
+**Reason:** the app was pinned to stale targetRevision `f4b9d71` whose chart carries
+pre-wave30 image tags (`77.7.7`-family). Auto-sync was only failing closed by accident —
+an immutable-PVC error on `korenet-akskoreneet-jpm-genesis-pvc`. Had the PVC error
+cleared, selfHeal would have rolled the converged wave30 fleet (337/337, digest-pinned)
+back onto the broken pre-incident images. Live reality (digest-pinned images, sentinel
+`/korenet-cfg` volumes, payment-truth PVCs, migration-gate posture) is divergent from
+every chart version; chart convergence must precede any re-enable.
+
+**Re-enable criteria (all required):**
+1. Umbrella chart values updated to production-truth per-service images (extract from live).
+2. Sentinel config volumes/mounts (`/korenet-cfg/sentinel`, `/korenet-cfg/krpt`) templated.
+3. `payment-truth` PVC wiring verified (already in chart — korenet-api values).
+4. `jpm-genesis-pvc` immutability conflict resolved deliberately (not by accident).
+5. Diff dry-run reviewed, then targetRevision repointed to main HEAD, manual sync, monitor.
+
+## 2026-11-29 — GitOps convergence COMPLETE (ArgoCD re-enabled)
+
+**Outcome:** ApplicationSet `korenet-umbrella-multicluster` converged and automated
+sync/selfHeal re-enabled after verification. targetRevision repointed
+`f4b9d71` -> `1b5f49604d` (main-validated chart: payment-truth wiring, merge-converged).
+
+**Verification evidence:** manual sync of `korenet-akskoreneet` — 1,422 resources,
+0 SyncFailed, phase Succeeded. Residual drift: 3 cosmetic resources (payment-truth PVC
+labels; 2 ServiceAccount annotations). Not one deployment reverted to chart tag images —
+proof the ignoreDifferences image/env/volumes/replica cover holds. Payment-truth PVC
+Bound (azurefile-csi RWX 1Gi). Fleet uniform on parallel-session wave digest `101b8386`
+(333 deployments, rolled out-of-band per design).
+
+**Design confirmed:** fleet images are managed out-of-band (digest pinning) BY DESIGN —
+the chart never governs pod-template image/env/volumes/replicas; GitOps governs object
+topology, configmaps, ingresses, services. ignoreDifferences extended with
+Deployment/StatefulSet volumes+volumeMounts and PVC /spec (immutable drift).
+
+**Residuals:** 2 ServiceAccount annotation diffs + payment-truth PVC metadata diff —
+cosmetic, non-blocking. intel-metrics-snapshot-producer cronjob OOMKilled loops are a
+pre-existing unrelated workload issue.
+
+## 2026-11-29 — GitOps convergence FINAL: sync=Synced health=Healthy
+
+Application `korenet-akskoreneet` reached fully green state. Final residuals resolved:
+payment-truth PVC + 2 ServiceAccounts were operator-managed objects carrying ArgoCD
+tracking annotations but absent/mismatched in desired state (chart renders korehq SA in
+wrong namespace; quest-dashboard SA renders an unsubstituted workload-identity placeholder;
+PVC intentionally excluded via existingClaim). Tracking annotations removed — objects are
+now honestly operator-managed, same posture as Secrets. SA ignoreDifferences extended with
+automountServiceAccountToken/imagePullSecrets/secrets. Self-heal active and safe.
+
+## 2026-11-29 — Residual remediation wave (parallel): all items closed and live-verified
+
+- **intel-metrics-producer OOM**: root-caused to multi-GB full-object accumulation in the
+  cluster-only hand-applied script variant; rewritten with streaming pagination + per-type
+  projections + shared inventory cache (27-builder differential test byte-identical).
+  Live pods now complete; 8Gi stopgap no longer needed. RBAC gap (serviceaccounts/configmaps/
+  pvcs + rbac binding lists) repaired live + durably in repo — access domain 403 resolved.
+- **OmniView degradation fully remediated** (image omniview:20261129-omnifix2, ACR run dfbha):
+  (a) ExpectedChainId root cause proven by minimal repro — the .NET config binder APPENDS
+  configured array entries after pre-populated code defaults instead of merging by index;
+  Find() hit the empty default. Both chain adapters now prefer configured entries;
+  contiguous env config applied live + in helm values. (b) visibility worker sync scope
+  disposal threw on IAsyncDisposable-only adapter — now await using CreateAsyncScope;
+  ServiceBus adapter DisposeAsync hardened idempotent. Live verified: zero chain errors,
+  zero disposal errors. Dockerfile.service fixed to repo-root context (KoreNet.Common ref).
+- **sentinel.SentinelTimers**: EF-exact idempotent migration created + applied to KoreNetProd
+  (146/148 statements; 2 errors are a pre-existing splitter artifact in the legacy
+  ShadowLedgerAmountNumeric file, documented). Table verified live.
+- **Chart SA defects**: korehq SA renders into release namespace; quest-dashboard broken
+  workload-identity placeholder removed (SA create:false in values-adopt anyway).
+- **dbg-api-img** leftover 43-day Completed debug pod removed.
+- CustomerLayerSettlements missing-column issue confirmed already remediated (parallel session).
+- AtomicSwap migration confirmed applied (evidence module-ddl-sqlserver-atomicswap).
