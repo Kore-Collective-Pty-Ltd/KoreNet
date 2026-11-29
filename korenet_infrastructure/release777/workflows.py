@@ -28,6 +28,10 @@ ERROR_TOPICS = (
     "korenet-vault-errors",
 )
 _RUNBOOK_ID = re.compile(r"^RB-[A-Z0-9]+(-[A-Z0-9]+)+$")
+# The reservation runbook is proposed on approval; the instruction/release that
+# follows requires proof that the reservation was actually booked.
+RESERVATION_APPROVED_TOKEN = "reservationAmountApproved"
+RESERVATION_BOOKED_TOKEN = "sourceVaultReservationBooked"
 
 
 class WorkflowError(ValueError):
@@ -182,7 +186,7 @@ def _validate_treasury(
                 )
             )
 
-    reserve = _transitions_requiring(doc, "sourceVaultReservationBooked")
+    reserve = _transitions_requiring(doc, RESERVATION_APPROVED_TOKEN)
     instruct = _transitions_requiring(doc, "approvedRail")
     if rules.get("reserveBeforeInstruction") is not True or not reserve or not instruct:
         findings.append(
@@ -195,12 +199,13 @@ def _validate_treasury(
     elif (
         not all(t.get("gated") for t in reserve + instruct)
         or instruct[0]["from"] != reserve[0]["to"]
+        or not all(RESERVATION_BOOKED_TOKEN in t["requires"] for t in instruct)
     ):
         findings.append(
             error(
                 "TREASURY_RESERVE_FIRST",
                 path,
-                "instruction must follow a gated reservation",
+                "instruction must follow a gated reservation and require its booking",
             )
         )
 
@@ -278,12 +283,18 @@ def _validate_payroll(
             )
         )
     release = _transitions_requiring(doc, "releaseApproved")
-    if not release or not all(t.get("gated") for t in release):
+    reserve = _transitions_requiring(doc, RESERVATION_APPROVED_TOKEN)
+    if (
+        not release
+        or not reserve
+        or not all(t.get("gated") for t in release + reserve)
+        or not all(RESERVATION_BOOKED_TOKEN in t["requires"] for t in release)
+    ):
         findings.append(
             error(
                 "PAYROLL_RELEASE_GATE",
                 path,
-                "payroll release must be a gated transition",
+                "payroll reserve and release must be gated, release requiring the booking",
             )
         )
     return findings
