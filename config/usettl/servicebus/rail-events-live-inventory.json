@@ -1,5 +1,5 @@
 {
-  "capturedAtUtc": "2026-11-29T15:24:22Z",
+  "capturedAtUtc": "2026-11-29T16:29:46Z",
   "resourceGroup": "korenetprod",
   "namespace": "korenet-servicebus",
   "topic": "rail-events",
@@ -90,6 +90,24 @@
       ]
     },
     {
+      "name": "african-bank-afrc-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('AFRC') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
       "name": "african-bank-ledger-sync",
       "lockDuration": "PT1M",
       "maxDeliveryCount": 10,
@@ -103,7 +121,7 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('AFRC', 'AFRICAN_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('AFRICAN_BANK') OR bankId IS NULL"
         }
       ]
     },
@@ -414,6 +432,24 @@
       ]
     },
     {
+      "name": "capitec-cap-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CAP') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
       "name": "capitec-ledger-sync",
       "lockDuration": "PT1M",
       "maxDeliveryCount": 10,
@@ -427,7 +463,7 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('CAP', 'CAPITEC_BUSINESS') OR bankId IS NULL"
+          "sql": "bankId IN ('CAPITEC_BUSINESS') OR bankId IS NULL"
         }
       ]
     },
@@ -792,6 +828,24 @@
       ]
     },
     {
+      "name": "discovery-disc-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DISC') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
       "name": "discovery-ledger-sync",
       "lockDuration": "PT1M",
       "maxDeliveryCount": 10,
@@ -805,7 +859,7 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('DISC', 'DISCOVERY_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('DISCOVERY_BANK') OR bankId IS NULL"
         }
       ]
     },
@@ -900,6 +954,24 @@
       ]
     },
     {
+      "name": "eml-mutual-emlg-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('EMLG') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
       "name": "eml-mutual-ledger-sync",
       "lockDuration": "PT1M",
       "maxDeliveryCount": 10,
@@ -913,7 +985,7 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('EMLG', 'EML_MUTUAL_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('EML_MUTUAL_BANK') OR bankId IS NULL"
         }
       ]
     },
@@ -1080,6 +1152,24 @@
       ]
     },
     {
+      "name": "grindrod-grin-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('GRIN') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
       "name": "grindrod-ledger-sync",
       "lockDuration": "PT1M",
       "maxDeliveryCount": 10,
@@ -1093,7 +1183,7 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('GRIN', 'GRINDROD_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('GRINDROD_BANK') OR bankId IS NULL"
         }
       ]
     },
@@ -1206,6 +1296,24 @@
       ]
     },
     {
+      "name": "investec-inv-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('INV') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
       "name": "investec-ledger-sync",
       "lockDuration": "PT1M",
       "maxDeliveryCount": 10,
@@ -1219,7 +1327,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('INV', 'INVESTEC') OR bankId IS NULL"
+          "sql": "bankId IN ('INVESTEC') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "ithala-itha-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ITHA') OR bankId IS NULL"
         }
       ]
     },
@@ -1237,7 +1363,7 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('ITHA', 'ITHALA') OR bankId IS NULL"
+          "sql": "bankId IN ('ITHALA') OR bankId IS NULL"
         }
       ]
     },
@@ -1345,7 +1471,7 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('FNB_BOTSWANA') OR bankId IS NULL"
+          "sql": "bankId IN ('MASHREQ') OR bankId IS NULL"
         }
       ]
     },
@@ -1399,7 +1525,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('MERC', 'MERCANTILE_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('MERCANTILE_BANK') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "mercantile-merc-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MERC') OR bankId IS NULL"
         }
       ]
     },
@@ -1525,7 +1669,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('NED', 'NEDBANK') OR bankId IS NULL"
+          "sql": "bankId IN ('NEDBANK') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "nedbank-ned-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('NED') OR bankId IS NULL"
         }
       ]
     },
@@ -1561,7 +1723,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('POST', 'POSTBANK') OR bankId IS NULL"
+          "sql": "bankId IN ('POSTBANK') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "postbank-post-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('POST') OR bankId IS NULL"
         }
       ]
     },
@@ -1687,7 +1867,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('SASF', 'SASFIN_BANK') OR bankId IS NULL"
+          "sql": "bankId IN ('SASFIN_BANK') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "sasfin-sasf-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SASF') OR bankId IS NULL"
         }
       ]
     },
@@ -1849,7 +2047,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('STANDARD_BANK', 'STD') OR bankId IS NULL"
+          "sql": "bankId IN ('STANDARD_BANK') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "standardbank-std-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STD') OR bankId IS NULL"
         }
       ]
     },
@@ -1867,7 +2083,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('SCBL', 'STANDARD_CHARTERED') OR bankId IS NULL"
+          "sql": "bankId IN ('STANDARD_CHARTERED') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "standardchartered-scbl-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SCBL') OR bankId IS NULL"
         }
       ]
     },
@@ -1885,7 +2119,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('STAN', 'STANLIB') OR bankId IS NULL"
+          "sql": "bankId IN ('STANLIB') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "stanlib-stan-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STAN') OR bankId IS NULL"
         }
       ]
     },
@@ -1975,7 +2227,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('TYME', 'TYMEBANK') OR bankId IS NULL"
+          "sql": "bankId IN ('TYMEBANK') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "tymebank-tyme-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('TYME') OR bankId IS NULL"
         }
       ]
     },
@@ -1993,7 +2263,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('UBANK', 'UBNK') OR bankId IS NULL"
+          "sql": "bankId IN ('UBANK') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "ubank-ubnk-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('UBNK') OR bankId IS NULL"
         }
       ]
     },
@@ -2083,7 +2371,25 @@
       "rules": [
         {
           "name": "bank-scope-transitional",
-          "sql": "bankId IN ('ZERO', 'ZEROBANK') OR bankId IS NULL"
+          "sql": "bankId IN ('ZEROBANK') OR bankId IS NULL"
+        }
+      ]
+    },
+    {
+      "name": "zerobank-zero-ledger-sync",
+      "lockDuration": "PT1M",
+      "maxDeliveryCount": 10,
+      "defaultMessageTimeToLive": "P10675199DT2H48M5.4775807S",
+      "deadLetteringOnMessageExpiration": false,
+      "deadLetteringOnFilterEvaluationExceptions": true,
+      "enableBatchedOperations": true,
+      "autoDeleteOnIdle": "P10675199DT2H48M5.4775807S",
+      "isClientAffine": false,
+      "requiresSession": false,
+      "rules": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ZERO') OR bankId IS NULL"
         }
       ]
     },
@@ -2296,20 +2602,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-afrczajj",
-      "deployment": "african-bank-agent-node",
-      "container": "bank-agent-node",
-      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-      "consumerKind": "bank-agent-node",
-      "replicas": 1,
-      "bankSlug": "african-bank",
-      "bankKeyRaw": "AFRICAN_BANK",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "african-bank-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-afrczajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
@@ -2317,6 +2609,20 @@
       "replicas": 2,
       "bankSlug": "african-bank",
       "bankKeyRaw": "AFRC",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "african-bank-afrc-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-afrczajj",
+      "deployment": "african-bank-agent-node",
+      "container": "bank-agent-node",
+      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+      "consumerKind": "bank-agent-node",
+      "replicas": 1,
+      "bankSlug": "african-bank",
+      "bankKeyRaw": "AFRICAN_BANK",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "african-bank-ledger-sync"
@@ -2912,20 +3218,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-cablzajj",
-      "deployment": "capitec-agent-node",
-      "container": "bank-agent-node",
-      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-      "consumerKind": "bank-agent-node",
-      "replicas": 1,
-      "bankSlug": "capitec",
-      "bankKeyRaw": "CAPITEC_BUSINESS",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "capitec-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-cablzajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
@@ -2933,6 +3225,20 @@
       "replicas": 2,
       "bankSlug": "capitec",
       "bankKeyRaw": "CAP",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "capitec-cap-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-cablzajj",
+      "deployment": "capitec-agent-node",
+      "container": "bank-agent-node",
+      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+      "consumerKind": "bank-agent-node",
+      "replicas": 1,
+      "bankSlug": "capitec",
+      "bankKeyRaw": "CAPITEC_BUSINESS",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "capitec-ledger-sync"
@@ -3500,20 +3806,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-disczajj",
-      "deployment": "discovery-agent-node",
-      "container": "bank-agent-node",
-      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-      "consumerKind": "bank-agent-node",
-      "replicas": 1,
-      "bankSlug": "discovery",
-      "bankKeyRaw": "DISCOVERY_BANK",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "discovery-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-disczajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
@@ -3521,6 +3813,20 @@
       "replicas": 2,
       "bankSlug": "discovery",
       "bankKeyRaw": "DISC",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "discovery-disc-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-disczajj",
+      "deployment": "discovery-agent-node",
+      "container": "bank-agent-node",
+      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+      "consumerKind": "bank-agent-node",
+      "replicas": 1,
+      "bankSlug": "discovery",
+      "bankKeyRaw": "DISCOVERY_BANK",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "discovery-ledger-sync"
@@ -3668,20 +3974,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-emlmzajj",
-      "deployment": "eml-mutual-agent-node",
-      "container": "bank-agent-node",
-      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-      "consumerKind": "bank-agent-node",
-      "replicas": 1,
-      "bankSlug": "eml-mutual",
-      "bankKeyRaw": "EML_MUTUAL_BANK",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "eml-mutual-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-emlmzajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
@@ -3689,6 +3981,20 @@
       "replicas": 2,
       "bankSlug": "eml-mutual",
       "bankKeyRaw": "EMLG",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "eml-mutual-emlg-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-emlmzajj",
+      "deployment": "eml-mutual-agent-node",
+      "container": "bank-agent-node",
+      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+      "consumerKind": "bank-agent-node",
+      "replicas": 1,
+      "bankSlug": "eml-mutual",
+      "bankKeyRaw": "EML_MUTUAL_BANK",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "eml-mutual-ledger-sync"
@@ -3976,20 +4282,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-gridzajj",
-      "deployment": "grindrod-agent-node",
-      "container": "bank-agent-node",
-      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-      "consumerKind": "bank-agent-node",
-      "replicas": 1,
-      "bankSlug": "grindrod",
-      "bankKeyRaw": "GRINDROD_BANK",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "grindrod-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-gridzajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
@@ -3997,6 +4289,20 @@
       "replicas": 2,
       "bankSlug": "grindrod",
       "bankKeyRaw": "GRIN",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "grindrod-grin-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-gridzajj",
+      "deployment": "grindrod-agent-node",
+      "container": "bank-agent-node",
+      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+      "consumerKind": "bank-agent-node",
+      "replicas": 1,
+      "bankSlug": "grindrod",
+      "bankKeyRaw": "GRINDROD_BANK",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "grindrod-ledger-sync"
@@ -4242,20 +4548,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-iveszajj",
-      "deployment": "investec-agent-node",
-      "container": "bank-agent-node",
-      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-      "consumerKind": "bank-agent-node",
-      "replicas": 1,
-      "bankSlug": "investec",
-      "bankKeyRaw": "INVESTEC",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "investec-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-iveszajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
@@ -4263,6 +4555,20 @@
       "replicas": 2,
       "bankSlug": "investec",
       "bankKeyRaw": "INV",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "investec-inv-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-iveszajj",
+      "deployment": "investec-agent-node",
+      "container": "bank-agent-node",
+      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+      "consumerKind": "bank-agent-node",
+      "replicas": 1,
+      "bankSlug": "investec",
+      "bankKeyRaw": "INVESTEC",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "investec-ledger-sync"
@@ -4298,20 +4604,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-ithlzajj",
-      "deployment": "ithala-agent-node",
-      "container": "bank-agent-node",
-      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
-      "consumerKind": "bank-agent-node",
-      "replicas": 1,
-      "bankSlug": "ithala",
-      "bankKeyRaw": "ITHALA",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "ithala-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-ithlzajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
@@ -4319,6 +4611,20 @@
       "replicas": 2,
       "bankSlug": "ithala",
       "bankKeyRaw": "ITHA",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "ithala-itha-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-ithlzajj",
+      "deployment": "ithala-agent-node",
+      "container": "bank-agent-node",
+      "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
+      "consumerKind": "bank-agent-node",
+      "replicas": 1,
+      "bankSlug": "ithala",
+      "bankKeyRaw": "ITHALA",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "ithala-ledger-sync"
@@ -4536,20 +4842,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-lisazajj",
-      "deployment": "korenet-edge-bank-agent",
-      "container": "bank-agent",
-      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
-      "consumerKind": "bank-agent-node",
-      "replicas": 2,
-      "bankSlug": "mercantile",
-      "bankKeyRaw": "MERC",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "mercantile-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-lisazajj",
       "deployment": "mercantile-agent-node",
       "container": "bank-agent-node",
       "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
@@ -4588,6 +4880,20 @@
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "mercantile-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-lisazajj",
+      "deployment": "korenet-edge-bank-agent",
+      "container": "bank-agent",
+      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+      "consumerKind": "bank-agent-node",
+      "replicas": 2,
+      "bankSlug": "mercantile",
+      "bankKeyRaw": "MERC",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "mercantile-merc-ledger-sync"
     },
     {
       "context": "aks-korenet-banks-southeastasia",
@@ -4788,20 +5094,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-nedszajj",
-      "deployment": "korenet-edge-bank-agent",
-      "container": "bank-agent",
-      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
-      "consumerKind": "bank-agent-node",
-      "replicas": 2,
-      "bankSlug": "nedbank",
-      "bankKeyRaw": "NED",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "nedbank-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-nedszajj",
       "deployment": "nedbank-agent-node",
       "container": "bank-agent-node",
       "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
@@ -4842,6 +5134,20 @@
       "subscription": "nedbank-ledger-sync"
     },
     {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-nedszajj",
+      "deployment": "korenet-edge-bank-agent",
+      "container": "bank-agent",
+      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+      "consumerKind": "bank-agent-node",
+      "replicas": 2,
+      "bankSlug": "nedbank",
+      "bankKeyRaw": "NED",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "nedbank-ned-ledger-sync"
+    },
+    {
       "context": "aks-korenet-banks-eastus",
       "namespace": "bank-pnccus33",
       "deployment": "pnc-agent-node",
@@ -4872,20 +5178,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-poskzajj",
-      "deployment": "korenet-edge-bank-agent",
-      "container": "bank-agent",
-      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
-      "consumerKind": "bank-agent-node",
-      "replicas": 2,
-      "bankSlug": "postbank",
-      "bankKeyRaw": "POST",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "postbank-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-poskzajj",
       "deployment": "postbank-agent-node",
       "container": "bank-agent-node",
       "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
@@ -4910,6 +5202,20 @@
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "postbank-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-poskzajj",
+      "deployment": "korenet-edge-bank-agent",
+      "container": "bank-agent",
+      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+      "consumerKind": "bank-agent-node",
+      "replicas": 2,
+      "bankSlug": "postbank",
+      "bankKeyRaw": "POST",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "postbank-post-ledger-sync"
     },
     {
       "context": "aks-korenet-banks-westeurope",
@@ -5138,20 +5444,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-sasfzajj",
-      "deployment": "korenet-edge-bank-agent",
-      "container": "bank-agent",
-      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
-      "consumerKind": "bank-agent-node",
-      "replicas": 2,
-      "bankSlug": "sasfin",
-      "bankKeyRaw": "SASF",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "sasfin-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-sasfzajj",
       "deployment": "sasfin-agent-node",
       "container": "bank-agent-node",
       "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
@@ -5190,6 +5482,20 @@
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "sasfin-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-sasfzajj",
+      "deployment": "korenet-edge-bank-agent",
+      "container": "bank-agent",
+      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+      "consumerKind": "bank-agent-node",
+      "replicas": 2,
+      "bankSlug": "sasfin",
+      "bankKeyRaw": "SASF",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "sasfin-sasf-ledger-sync"
     },
     {
       "context": "aks-korenet-banks-southafricanorth",
@@ -5376,20 +5682,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-sbzazajj",
-      "deployment": "korenet-edge-bank-agent",
-      "container": "bank-agent",
-      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
-      "consumerKind": "bank-agent-node",
-      "replicas": 2,
-      "bankSlug": "standard-bank",
-      "bankKeyRaw": "STD",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "standardbank-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-sbzazajj",
       "deployment": "standardbank-agent-node",
       "container": "bank-agent-node",
       "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
@@ -5431,17 +5723,17 @@
     },
     {
       "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-scblzajj",
+      "namespace": "bank-sbzazajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
       "consumerKind": "bank-agent-node",
       "replicas": 2,
-      "bankSlug": "standardchartered",
-      "bankKeyRaw": "SCBL",
+      "bankSlug": "standard-bank",
+      "bankKeyRaw": "STD",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
-      "subscription": "standardchartered-ledger-sync"
+      "subscription": "standardbank-std-ledger-sync"
     },
     {
       "context": "aks-korenet-banks-southafricanorth",
@@ -5473,17 +5765,17 @@
     },
     {
       "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-slibzajj",
+      "namespace": "bank-scblzajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
       "consumerKind": "bank-agent-node",
       "replicas": 2,
-      "bankSlug": "stanlib",
-      "bankKeyRaw": "STAN",
+      "bankSlug": "standardchartered",
+      "bankKeyRaw": "SCBL",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
-      "subscription": "stanlib-ledger-sync"
+      "subscription": "standardchartered-scbl-ledger-sync"
     },
     {
       "context": "aks-korenet-banks-southafricanorth",
@@ -5526,6 +5818,20 @@
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "stanlib-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-slibzajj",
+      "deployment": "korenet-edge-bank-agent",
+      "container": "bank-agent",
+      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+      "consumerKind": "bank-agent-node",
+      "replicas": 2,
+      "bankSlug": "stanlib",
+      "bankKeyRaw": "STAN",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "stanlib-stan-ledger-sync"
     },
     {
       "context": "aks-korenet-banks-eastus",
@@ -5656,20 +5962,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-cbzazajj",
-      "deployment": "korenet-edge-bank-agent",
-      "container": "bank-agent",
-      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
-      "consumerKind": "bank-agent-node",
-      "replicas": 2,
-      "bankSlug": "tymebank",
-      "bankKeyRaw": "TYME",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "tymebank-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-cbzazajj",
       "deployment": "tymebank-agent-node",
       "container": "bank-agent-node",
       "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
@@ -5711,17 +6003,17 @@
     },
     {
       "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-ubanzajj",
+      "namespace": "bank-cbzazajj",
       "deployment": "korenet-edge-bank-agent",
       "container": "bank-agent",
       "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
       "consumerKind": "bank-agent-node",
       "replicas": 2,
-      "bankSlug": "ubank",
-      "bankKeyRaw": "UBNK",
+      "bankSlug": "tymebank",
+      "bankKeyRaw": "TYME",
       "bankKeyUnresolved": false,
       "topic": "rail-events",
-      "subscription": "ubank-ledger-sync"
+      "subscription": "tymebank-tyme-ledger-sync"
     },
     {
       "context": "aks-korenet-banks-southafricanorth",
@@ -5764,6 +6056,20 @@
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "ubank-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-ubanzajj",
+      "deployment": "korenet-edge-bank-agent",
+      "container": "bank-agent",
+      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+      "consumerKind": "bank-agent-node",
+      "replicas": 2,
+      "bankSlug": "ubank",
+      "bankKeyRaw": "UBNK",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "ubank-ubnk-ledger-sync"
     },
     {
       "context": "aks-korenet-banks-westeurope",
@@ -5922,20 +6228,6 @@
     {
       "context": "aks-korenet-banks-southafricanorth",
       "namespace": "bank-zermzajj",
-      "deployment": "korenet-edge-bank-agent",
-      "container": "bank-agent",
-      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
-      "consumerKind": "bank-agent-node",
-      "replicas": 2,
-      "bankSlug": "zerobank",
-      "bankKeyRaw": "ZERO",
-      "bankKeyUnresolved": false,
-      "topic": "rail-events",
-      "subscription": "zerobank-ledger-sync"
-    },
-    {
-      "context": "aks-korenet-banks-southafricanorth",
-      "namespace": "bank-zermzajj",
       "deployment": "zerobank-agent-node",
       "container": "bank-agent-node",
       "image": "korenetsacr.azurecr.io/bank-agent-node:1.1.9",
@@ -5960,6 +6252,20 @@
       "bankKeyUnresolved": false,
       "topic": "rail-events",
       "subscription": "zerobank-ledger-sync"
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "namespace": "bank-zermzajj",
+      "deployment": "korenet-edge-bank-agent",
+      "container": "bank-agent",
+      "image": "korenetsacr.azurecr.io/bank-agent-node@sha256:f68ed9ee8f02c884ea7e69303af797481d526e8d12fe41da279b78ef20871831",
+      "consumerKind": "bank-agent-node",
+      "replicas": 2,
+      "bankSlug": "zerobank",
+      "bankKeyRaw": "ZERO",
+      "bankKeyUnresolved": false,
+      "topic": "rail-events",
+      "subscription": "zerobank-zero-ledger-sync"
     },
     {
       "context": "akskoreneet",

@@ -301,13 +301,30 @@ class IsolateTests(unittest.TestCase):
 
     def test_divergent_agent_moves_to_own_filtered_subscription_before_repoint(self):
         report = sb.isolate(self.tmp, self.az, self.kubectl, "transitional", True, "corr-iso")
-        self.assertEqual([(m["from"], m["subscription"], m["status"]) for m in report["moves"]],
-                         [("beta-ledger-sync", "beta-bet-ledger-sync", "APPLIED")])
-        self.assertEqual(self.az.topics["rail-events"]["beta-bet-ledger-sync"],
-                         {"bank-scope-transitional": "bankId IN ('BET') OR bankId IS NULL"})
+        self.assertEqual(
+            [(m["from"], m["subscription"], m["status"]) for m in report["moves"]],
+            [("beta-ledger-sync", "beta-bet-ledger-sync", "APPLIED")],
+        )
+        self.assertEqual(
+            self.az.topics["rail-events"]["beta-bet-ledger-sync"],
+            {"bank-scope-transitional": "bankId IN ('BET') OR bankId IS NULL"},
+        )
         set_env = [a for a in self.kubectl_calls if "set" in a]
-        self.assertEqual(set_env, [["--context", "aks-a", "-n", "ns", "set", "env", "deploy/korenet-edge-bank-agent",
-                                    "BANK_SERVICE_BUS_SUBSCRIPTION=beta-bet-ledger-sync"]])
+        self.assertEqual(
+            set_env,
+            [
+                [
+                    "--context",
+                    "aks-a",
+                    "-n",
+                    "ns",
+                    "set",
+                    "env",
+                    "deploy/korenet-edge-bank-agent",
+                    "BANK_SERVICE_BUS_SUBSCRIPTION=beta-bet-ledger-sync",
+                ]
+            ],
+        )
 
     def test_dry_run_touches_nothing(self):
         report = sb.isolate(self.tmp, self.az, self.kubectl, "transitional", False, "corr-iso")
