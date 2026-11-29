@@ -76,3 +76,26 @@ Blocked on the items below; do these in order once they are unblocked.
 ChatGPT imports the package directly versus requiring the connector to be
 entered by hand in workspace settings is **NOT VERIFIED** — the URL, OAuth
 client and scopes in `mcp.json` are the values to enter either way.
+
+## v0.4.0 — payroll module and OAuth entrance
+
+This version preserves the existing plugin name, single MCP endpoint and Entra
+OAuth client configuration. It adds a payroll operating skill for the gateway's
+already registered payroll.gross_preview, payroll.reconcile_statutory_draft and
+payroll.evidence_checklist tools. payroll.roster_summary and payroll.policy_summary
+remain in the closed READ_SENSITIVE tier. No access policy is widened. No employee
+registration or preload is implemented by this package.
+
+Workspace members should connect via the host's Microsoft Entra sign-in flow.
+The provided client ID, tenant-specific authorization/token URLs and delegated
+scope are registration metadata, not credentials. A client secret, if required,
+must be entered through the supported connection setup, never bundled. The edge
+publishes OAuth protected-resource and authorization-server metadata in
+services/mcp-entra-edge/app.py. Verify the live metadata, PKCE, callback URI,
+audience, tenant and delegated scope before changing the client mode. Do not
+switch to DCR/CIMD or the unfiltered gateway without a verified compatible
+registration flow. No static access token or bearer is required by the package.
+
+Managed workspace update: republish this source into the existing plugin,
+retaining its audience and app binding. Verify Entra sign-in and actual tools/list
+from the workspace; source merge does not prove deployment or connection.
