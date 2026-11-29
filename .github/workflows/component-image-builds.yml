@@ -35,6 +35,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Free disk space
+        # `az acr build` tars the full repo context on the runner before
+        # upload; the default hosted-runner disk was filling up (ENOSPC /
+        # "lost gzip_file") during the gzip stream.
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/share/dotnet || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - name: Azure login (OIDC -- no long-lived secrets)
         uses: azure/login@v2
         with:
