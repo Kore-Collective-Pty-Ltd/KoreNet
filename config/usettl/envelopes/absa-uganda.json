@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "absa-uganda",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "a9d15fd2-ad3a-5a61-bfaf-12fe542d149f",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "811972ef-4161-52c3-9f3a-e59ce8421a05",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "90b58641b870211cfae0be3219d921e63c8750988c3d48dea864044fb1bfd76a"
+  "idempotencyKey": "f5e204967a70b92a6466cd49e3e1df96b8088b58037e84e3415d3c7ac5fb91d0"
 }

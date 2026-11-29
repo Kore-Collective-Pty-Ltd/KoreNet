@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "goldman-sachs",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "e30d9088-6a17-59e2-ad64-cbcf1e6be502",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "1d7e3cbb-f060-570b-b290-7bc7829ac356",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "857d6755f5e6707d719c56602a98c4ae26d95ab0672b9ecf63a355f90a4c09e1"
+  "idempotencyKey": "1af8cf20902c6dc6408d19011bcd6a4dd737b6072c8057d61caf587ec7aa810a"
 }

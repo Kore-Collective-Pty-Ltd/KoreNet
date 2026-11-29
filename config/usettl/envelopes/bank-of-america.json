@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bank-of-america",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4b415330-3e30-542c-8ff1-9be5baf7cfdc",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "c42624b7-2995-5c2a-ab80-627c378a8e7f",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "2000de75551fd1d3b299e6014ca44925076a9cf60cc59b9120bc101410130bc9"
+  "idempotencyKey": "58e1328f279cb8ffc88f86612bdb23d7eea4898aed08ba2560928f1b4dfcac22"
 }

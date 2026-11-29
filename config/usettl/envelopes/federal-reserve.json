@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "federal-reserve",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "a05cb5d8-7852-52e8-a8b1-19eb039279d0",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "25ca43b3-69d8-5769-80fb-28d53a36e71e",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "46304c6e8a25c1eb48f3a72c8bddbc07b7d36ca9fd7962e6d206f863b049a102"
+  "idempotencyKey": "61659aac8efee36409ac8cdc9185572d4b2240c7b8a08ccdccee751e3c7748f6"
 }

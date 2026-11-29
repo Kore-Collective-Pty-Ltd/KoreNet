@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "td-bank",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "20500a24-1f50-56dd-8cb4-591dfdcab0a0",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "00c9e13f-066a-5c07-b572-4aa33ba688f6",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "dae0b86600c7dcff1d852dffdcdbf8dfb2b04ee241c6701069385b8d057d245d"
+  "idempotencyKey": "78ccafe48a7efcfa5a09115b84fe73ca2e97d52b7bdbce6a614d87c2b61bb503"
 }

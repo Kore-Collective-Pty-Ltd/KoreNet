@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "central-bank-uae",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "06ca0051-887f-5a3c-96e7-11d00b2cef82",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "ea97526e-61b0-5377-8600-b5cd4be8662b",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "e43ed254d6c73a4e7271bbf352b0c9332146c6db3f39032ac1397a5b39eee27d"
+  "idempotencyKey": "43fa59dec996ad5428a2139fc52a6aba3116b70e278f6f1f9c88e1c1a8b0e387"
 }

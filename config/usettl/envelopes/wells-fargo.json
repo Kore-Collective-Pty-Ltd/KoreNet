@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "wells-fargo",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "dab466cc-cae0-56c0-9c9b-ce662e38ab56",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "367d928e-1a12-5f96-9d81-cb6dd350943b",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "32ef32080d1411936b8972ab1dd9d749c3d63965918343f025417a805eed5ead"
+  "idempotencyKey": "23215bd54382c297da718c617201250ce109c54d2bcf7d190b2c4b334d5afbf7"
 }

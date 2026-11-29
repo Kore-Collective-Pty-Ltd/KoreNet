@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "african-bank",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "1417f586-7f90-5355-adba-f7f705383315",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "a2e39768-faff-564f-be53-d332493b2201",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "efc79fa42c492bd2c4bc660fc29cf40c669d168df9f7438dabba753e39b2ef1e"
+  "idempotencyKey": "e46aaf1c7d1dabaaa7d9aac7fc76a24cef069f786a6af2c7717f4ffbe22a4b78"
 }

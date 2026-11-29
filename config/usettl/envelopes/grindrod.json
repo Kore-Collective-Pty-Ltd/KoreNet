@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "grindrod",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "a1d3f1d0-7e00-52c7-9507-ecdc92bdfdb1",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "fba9bd3d-a8b8-5985-bf9b-39cb5c2ea68e",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "40ad77b5cc4a25ad5aaab61568eb9ea1bdb6b95045bd4dce468496017c6ac331"
+  "idempotencyKey": "f1f5331061a0ca016004f592354717eb17143c21b5edf75a98501f2a12d937ae"
 }

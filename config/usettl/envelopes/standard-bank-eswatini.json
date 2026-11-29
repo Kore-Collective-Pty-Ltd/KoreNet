@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "standard-bank-eswatini",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "d3229182-7967-5637-91bf-e3ed0f54628b",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "4cb72138-a4e6-5f1a-ba6b-9fc210508c41",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "6355131d01c6e3299a547fa9c03ac2b7c9646808a850abedb90b637c3b04000d"
+  "idempotencyKey": "6e36cae2b83c07a4e0ed331eb3751673f76566b3518ce6160538747ad3ee50f0"
 }

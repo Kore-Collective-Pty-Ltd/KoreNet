@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "hamilton-reserve",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "b4250780-3281-510a-b303-a01e316c180f",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "4c9317f6-ed79-5a0a-b536-503003fc3dbe",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "0a02ef9abae277f5279c9d8d9dcde2f44fe7f5742a119d9b6b649ce96b654b53"
+  "idempotencyKey": "734a20624bbd02895f2a3fb4cf709ede909716457ca97f93cd3e12295f482ad4"
 }
