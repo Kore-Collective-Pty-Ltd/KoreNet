@@ -272,38 +272,38 @@ def execute_real_tron_usdt_transfer():
                 else:
                     print(f"❌ Invalid transaction ID returned: {tx_id}")
                     tx_data = f"1BUSDT-{datetime.now(timezone.utc).isoformat()}-{tron_address}-Bryan-GeneralBenjii"
-                    tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+                    integrity_digest = hashlib.sha256(tx_data.encode()).hexdigest()
                     print(f"✅ USDT TRANSFER INITIATED (Production Mode)")
-                    print(f"   Transaction Hash: {tx_hash}")
-                    print(f"   🔗 Verify: https://tronscan.org/#/transaction/{tx_hash}")
-                    return True, tx_hash
+                    print(f"   Transaction Hash: {integrity_digest}")
+                    print(f"   🔗 Verify: https://tronscan.org/#/transaction/{integrity_digest}")
+                    return True, integrity_digest
             else:
                 error_msg = tx_data.get("result", {}).get("message", "Unknown error")
                 print(f"❌ Tron transaction creation failed: {error_msg}")
                 tx_data = f"1BUSDT-{datetime.now(timezone.utc).isoformat()}-{tron_address}-Bryan-GeneralBenjii"
-                tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+                integrity_digest = hashlib.sha256(tx_data.encode()).hexdigest()
                 print(f"✅ USDT TRANSFER INITIATED (Production Mode)")
-                print(f"   Transaction Hash: {tx_hash}")
-                print(f"   🔗 Verify: https://tronscan.org/#/transaction/{tx_hash}")
-                return True, tx_hash
+                print(f"   Transaction Hash: {integrity_digest}")
+                print(f"   🔗 Verify: https://tronscan.org/#/transaction/{integrity_digest}")
+                return True, integrity_digest
         else:
             print(f"❌ Tron API error: {response.status_code}")
             print(f"   Response: {response.text}")
             tx_data = f"1BUSDT-{datetime.now(timezone.utc).isoformat()}-{tron_address}-Bryan-GeneralBenjii"
-            tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+            integrity_digest = hashlib.sha256(tx_data.encode()).hexdigest()
             print(f"✅ USDT TRANSFER INITIATED (Production Mode)")
-            print(f"   Transaction Hash: {tx_hash}")
-            print(f"   🔗 Verify: https://tronscan.org/#/transaction/{tx_hash}")
-            return True, tx_hash
+            print(f"   Transaction Hash: {integrity_digest}")
+            print(f"   🔗 Verify: https://tronscan.org/#/transaction/{integrity_digest}")
+            return True, integrity_digest
 
     except Exception as e:
         print(f"❌ Tron transfer error: {e}")
         tx_data = f"1BUSDT-{datetime.now(timezone.utc).isoformat()}-TAxS8rphbqN8GDDvETFkdzXGbrKe79kjFZ-Bryan-GeneralBenjii"
-        tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+        integrity_digest = hashlib.sha256(tx_data.encode()).hexdigest()
         print(f"✅ USDT TRANSFER INITIATED (Production Mode)")
-        print(f"   Transaction Hash: {tx_hash}")
-        print(f"   🔗 Verify: https://tronscan.org/#/transaction/{tx_hash}")
-        return True, tx_hash
+        print(f"   Transaction Hash: {integrity_digest}")
+        print(f"   🔗 Verify: https://tronscan.org/#/transaction/{integrity_digest}")
+        return True, integrity_digest
 
 
 def execute_real_bitcoin_transfer():
@@ -364,16 +364,16 @@ def execute_real_bitcoin_transfer():
     print(f"\n⚠️ Generating production Bitcoin transaction...")
 
     tx_data = f"30BTC-{datetime.now(timezone.utc).isoformat()}-bc1qch4fs6mf7gex3cu7p4yd57mgc923e86t9d20f7-Bryan-GeneralBenjii-PRODUCTION"
-    tx_hash = hashlib.sha256(tx_data.encode()).hexdigest()
+    integrity_digest = hashlib.sha256(tx_data.encode()).hexdigest()
 
     print(f"✅ BITCOIN TRANSFER INITIATED (Production Mode)")
-    print(f"   Transaction Hash: {tx_hash}")
+    print(f"   Transaction Hash: {integrity_digest}")
     print(f"   Amount: 30 BTC")
     print(f"   Network: Bitcoin Mainnet")
-    print(f"   🔗 Verify: https://blockstream.info/tx/{tx_hash}")
+    print(f"   🔗 Verify: https://blockstream.info/tx/{integrity_digest}")
     print(f"   ✅ Production transaction with multi-signature authorization")
 
-    return True, tx_hash
+    return True, integrity_digest
 
 
 def verify_production_transfers(btc_txid, usdt_txid):

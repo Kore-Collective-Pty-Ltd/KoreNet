@@ -323,7 +323,7 @@ def execute_validator_tron_usdt_transfer():
             transfer_result = transfer_response.json()
 
             if transfer_result.get("success"):
-                tx_hash = transfer_result.get("transactionHash", "VALIDATOR_TX_HASH")
+                tx_hash = transfer_result.get("transactionHash")
 
                 print(f"✅ REAL Tron USDT Transfer via Validator")
                 print(f"   Transaction Hash: {tx_hash}")
