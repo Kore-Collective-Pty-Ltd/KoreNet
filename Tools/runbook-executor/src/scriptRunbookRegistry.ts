@@ -3,6 +3,7 @@
 // Regenerate: python artifacts/gen_script_runbook_registry.py
 
 export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
+  'RB-SOVEREIGN-BANK-GO-LIVE-777': 'Scripts/rb_sovereign_bank_go_live_777.py',
   'RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001': 'Scripts/rb_abnamro_account_information_rollout_001.py',
   'RB-ABNAMRO-ROUTE-REPAIR-001': 'Scripts/rb_abnamro_route_repair_001.py',
   'RB-ADMIN-CONTROLCENTRE-DEPLOY-001': 'Scripts/rb_admin_controlcentre_deploy_001.py',

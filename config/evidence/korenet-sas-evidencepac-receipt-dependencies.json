@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "matrixId": "korenet.sas.evidencepac.receipt-dependencies",
+  "version": "1.0.0",
+  "releaseClass": "777",
+  "evaluation": {
+    "defaultPolicy": "ALL",
+    "failClosed": true,
+    "noSyntheticPass": true,
+    "requireCurrentReceipts": true,
+    "requireRuntimeMatch": true,
+    "onMissingReceipt": "HOLD",
+    "onInvalidReceipt": "HOLD",
+    "onConflictingReceipt": "HOLD",
+    "ambiguousTransferAutoReplay": false
+  },
+  "receiptTypes": {
+    "ENTRA_BINDING": {"statusRequired": "PASS"},
+    "ENTRA_AUTH": {"statusRequired": "PASS"},
+    "APIM_BINDING": {"statusRequired": "PASS"},
+    "APIM_ROUTE": {"statusRequired": "PASS"},
+    "MANAGED_IDENTITY": {"statusRequired": "PASS"},
+    "KEY_CUSTODY": {"statusRequired": "PASS"},
+    "SSH_IDENTITY": {"statusRequired": "PASS"},
+    "SSH_HOST_PIN": {"statusRequired": "PASS"},
+    "SAS_PUBKEY_REG": {"statusRequired": "PASS"},
+    "SFTP_AUTH": {"statusRequired": "PASS"},
+    "RUNTIME_HANDLER": {"statusRequired": "PASS"},
+    "ARTIFACT": {"statusRequired": "PASS"},
+    "JSON_SCHEMA": {"statusRequired": "PASS"},
+    "SHA256": {"statusRequired": "PASS"},
+    "TXID": {"statusRequired": "PASS"},
+    "TXID_FILE_CORRELATION": {"statusRequired": "PASS"},
+    "UPLOAD_AUTHORIZATION": {"statusRequired": "PASS"},
+    "DUPLICATE_CHECK": {"statusRequired": "PASS"},
+    "VERIFY_RECEIPT": {"statusRequired": "PASS", "idPrefix": "VERIFY-"},
+    "IDEMPOTENCY": {"statusRequired": "PASS"},
+    "UPLOAD_RECEIPT": {"statusRequired": "PASS", "idPrefix": "UPLOAD-"},
+    "REMOTE_EXISTS": {"statusRequired": "PASS"},
+    "REMOTE_SIZE_INTEGRITY": {"statusRequired": "PASS"},
+    "SAS_RECEIVED": {"statusRequired": "PASS"},
+    "SAS_VALIDATED": {"statusRequired": "PASS"},
+    "SAS_PROCESSED": {"statusRequired": "PASS"},
+    "TRANSACTION_CORRELATION": {"statusRequired": "PASS"},
+    "EVIDENCE_PAC_PASS": {"statusRequired": "PASS"},
+    "CONFIG_DIGEST": {"statusRequired": "PASS"},
+    "RUNTIME_DIGEST": {"statusRequired": "PASS"},
+    "ZERO_DRIFT": {"statusRequired": "PASS"},
+    "PUBLICATION_DIGEST": {"statusRequired": "PASS"},
+    "PUBLICATION_RECEIPT": {"statusRequired": "PASS"},
+    "GO_LIVE_RECEIPT": {"statusRequired": "PASS"}
+  },
+  "functions": {
+    "korenet.sas.evidencepac.go_live": {
+      "requires": ["ENTRA_BINDING", "APIM_BINDING", "MANAGED_IDENTITY", "KEY_CUSTODY", "SSH_HOST_PIN", "SAS_PUBKEY_REG", "SFTP_AUTH", "RUNTIME_HANDLER"],
+      "onPass": ["ENABLE_EVIDENCE_PAC", "REEVALUATE_FUNCTIONS"],
+      "onFail": "HOLD"
+    },
+    "korenet.sas.sftp.reconcile": {
+      "requires": ["ENTRA_AUTH", "APIM_ROUTE", "KEY_CUSTODY", "SSH_IDENTITY", "SSH_HOST_PIN"],
+      "onPass": ["ENABLE_DISCOVERY", "ENABLE_RECONCILIATION"],
+      "onFail": "HOLD"
+    },
+    "korenet.sas.transaction.verify": {
+      "requires": ["ARTIFACT", "JSON_SCHEMA", "SHA256", "TXID", "TXID_FILE_CORRELATION", "UPLOAD_AUTHORIZATION", "DUPLICATE_CHECK"],
+      "produces": ["VERIFY_RECEIPT"],
+      "onPass": ["LOCK_ARTIFACT"],
+      "onFail": "HOLD"
+    },
+    "korenet.sas.sftp.upload": {
+      "requires": ["VERIFY_RECEIPT", "SAS_PUBKEY_REG", "SSH_HOST_PIN", "SFTP_AUTH", "UPLOAD_AUTHORIZATION", "IDEMPOTENCY"],
+      "produces": ["UPLOAD_RECEIPT"],
+      "onPass": ["VERIFY_REMOTE_FILE"],
+      "onFail": "HOLD",
+      "autoReplay": false
+    },
+    "korenet.sas.remote.verify": {
+      "requires": ["UPLOAD_RECEIPT", "REMOTE_EXISTS", "REMOTE_SIZE_INTEGRITY"],
+      "onPass": ["ENABLE_PROCESSING_STATUS_CHECK"],
+      "onFail": "HOLD"
+    },
+    "korenet.sas.transaction.receipt": {
+      "requires": ["UPLOAD_RECEIPT", "SAS_RECEIVED", "TRANSACTION_CORRELATION"],
+      "onPass": ["ENABLE_PROCESSING_EVALUATION"],
+      "onFail": "HOLD"
+    },
+    "korenet.sas.transaction.complete": {
+      "requires": ["SAS_RECEIVED", "SAS_VALIDATED", "SAS_PROCESSED", "TRANSACTION_CORRELATION"],
+      "onPass": ["ISSUE_FINAL_TRANSACTION_RECEIPT"],
+      "onFail": "HOLD"
+    },
+    "korenet.sas.transaction.execute": {
+      "requiresFunctions": ["korenet.sas.sftp.reconcile", "korenet.sas.transaction.verify", "korenet.sas.sftp.upload", "korenet.sas.remote.verify", "korenet.sas.transaction.receipt"],
+      "onPass": ["EXECUTE_AUTHORIZED_CHAIN"],
+      "onFail": "HOLD",
+      "autoReplay": false
+    },
+    "korenet.sas.publication.create": {
+      "requires": ["EVIDENCE_PAC_PASS", "CONFIG_DIGEST", "RUNTIME_DIGEST", "ZERO_DRIFT", "PUBLICATION_DIGEST"],
+      "produces": ["PUBLICATION_RECEIPT"],
+      "onPass": ["CREATE_IMMUTABLE_PUBLICATION"],
+      "onFail": "HOLD"
+    },
+    "korenet.sas.release777.go_live": {
+      "requires": ["PUBLICATION_RECEIPT", "RUNTIME_HANDLER", "GO_LIVE_RECEIPT"],
+      "requiresFunctions": ["korenet.sas.evidencepac.go_live", "korenet.sas.publication.create"],
+      "onPass": ["MARK_RELEASE_777_LIVE", "ENABLE_ALL_EVIDENCE_SATISFIED_FUNCTIONS"],
+      "onFail": "HOLD"
+    }
+  },
+  "receiptValidation": {
+    "requiredFields": ["receiptId", "receiptType", "releaseClass", "status", "correlationId", "evidenceDigest", "observedAt", "synthetic"],
+    "constraints": {
+      "releaseClass": "777",
+      "status": "PASS",
+      "synthetic": false,
+      "revoked": false,
+      "runtimeMatch": true,
+      "conflictFree": true
+    }
+  }
+}
