@@ -25,7 +25,7 @@ scripts**, the fleet JWT signing secret is hardcoded/duplicated across
 `retrieve_*` scripts, Bitcoin RPC passwords sit in committed `bitcoin.conf`
 files, a **live-looking superadmin JWT (exp 2027-05)** is embedded in
 `_pnr_arm_incluster.py`, and a SQL Server service-principal password is
-committed in `deploy/k8s/remediated-deployments.yaml`.
+committed in `deploy/k8s/rendered/remediated-deployments.yaml`.
 
 **All flagged files are git-tracked** — these are committed secrets, not
 local scratch. `.gitignore` covers `*.key/*.pem/secrets/*.json` artifact
@@ -61,7 +61,7 @@ been *executed* is not verifiable from the repo; owner must confirm.
 | S11 | **Embedded superadmin JWT** (HS256, `sub=korenet-superadmin`, perms `sentinel.admin,superadmin,pnr.execute`, `iss=korenet.cloud`, `aud=api.korenet.cloud`, `exp=1810688477` ≈ **2027-05-19**, `nbf=1779152447` ≈ 2026-05-19) | `_pnr_arm_incluster.py:2` — PNR **go-live arm** script hitting `korenet-akskoreneet-koreops…/api/v1/pnr/go-live/arm` | **CRITICAL-HIGH** — a still-valid bearer token granting `pnr.execute`+`superadmin` committed to the repo. Revoke/rotate the signing key; the token dies with it. |
 | S12 | Expired superadmin JWTs (same claim shape, `exp` 2025-08 → 2025-12) | `test_lick_bypass.py:10`, `test_new_production_token.py:173`, `test_nostro_transfer.py:179,232`, `test_pairing_auth.py:183`, `test_user_jwt_token.py:10`, `test_vale_wise_bridge_direct_token.py:172`, `test_vale_wise_bridge_final_jwt.py:284`, `test_vale_wise_bridge_new_jwt.py:284`, `test_vale_wise_bridge_with_user_token.py:284`, `test_jwt_in_api_pod.py:180,182`, `test_all_83_validators.py:16`, `test_both_jwt_approaches.py:177,179` | LOW (expired) — scrub anyway; they prove the signing keys were used to mint superadmin tokens offline. |
 | S13 | Wise API token UUID **`ace68b08-01ed-4878-9240-28b34bea2092`** | `fund_wise_card_100m_with_pdf.py:23`, `pair_wise_card_2b_vault.py:175` (`WISE_API_TOKEN` env default) | MEDIUM-HIGH — real-format provider credential committed. |
-| S14 | SQL Server AD service-principal password **`wVL8Q~…dadxJ`** (`User Id=806affba-91cf-427b-b5bd-2442e24b4961`) | `deploy/k8s/remediated-deployments.yaml:4253,4257,4956,5808` (non-`.py`, found incidentally) | **HIGH** — live-format AAD SP secret in a tracked deployment manifest. |
+| S14 | SQL Server AD service-principal password **`wVL8Q~…dadxJ`** (`User Id=806affba-91cf-427b-b5bd-2442e24b4961`) | `deploy/k8s/rendered/remediated-deployments.yaml:4253,4257,4956,5808` (non-`.py`, found incidentally) | **HIGH** — live-format AAD SP secret in a tracked deployment manifest. |
 | S15 | Misc committed secrets/passwords | `execute_100k_entry_to_entry_settlement.py:353` (S5); `generate_all_portal_credentials.py:87` `initial_password="KoreOne2024!"` + `_pipeline_repair_recon.py:40` `KORENET_NET_AUTH_PASSWORD` default `"KoreOne2024!"`; `execute_250b_usd_surety_bond_catherine_mcleod.py:371` `LICK_KEY` default `KORE-LICK-HMAC-KEY-DEFAULT`; `.acr-ctx/services/korekyc-register-sync/app.py:43` + `kapi-ctx*/…` `SECRET_KEY` default `kyc-register.json`; `korenet_mtls_config.py:839,843` mTLS secret *names* (not values — OK) | LOW-MEDIUM — weak/default credentials; rotate any that gate real endpoints. |
 
 **Placeholder/dev-only (documented, no rotation needed):** `dev-token`,
@@ -153,7 +153,7 @@ Representative set (full families in §1):
 | `Infrastructure/helm/korenet-umbrella/rendered-clean.yaml:65941,81772,114649` | same JWT literal in rendered manifests |
 | `deploys_inv.json` (multiple) | same JWT literal in `last-applied-configuration` |
 | `deliverables/sovereign-certification/cron.json:4910` | same |
-| `deploy/k8s/remediated-deployments.yaml:4253,4257,4956,5808` | SQL SP password S14 |
+| `deploy/k8s/rendered/remediated-deployments.yaml:4253,4257,4956,5808` | SQL SP password S14 |
 | `Infrastructure/blockchain/bitcoin-validator.conf:35-36`, `KoreNet.Blockchain/bitcoin.conf:1-2` | `rpcuser`/`rpcpassword=S!exy123!@#` |
 | `Infrastructure/bitcoin-node/*.yaml`, `Infrastructure/kubernetes/bitcoin-*.yaml`, `Infrastructure/helm/bitcoin-core/values.yaml`, `Infrastructure/monitoring/bitcoin-*.sh/py`, `Infrastructure/blockchain/*.yaml` | BTC RPC password `S!exy123!@#` family |
 | `*.Module/appsettings.json` (~15 modules: ApiKoreMesh, AzureAIFoundry, Extensions, GlobalMesh, Hummingbird, Integrations, KoreNation, Monitoring, One.KoreNet, QuantumHandshake, SmartContracts, Watchdog, KoreS2SIBAN, WCF-Integration/Modern-WCF) | `SecretKey` = S6/S7 JWT literals — **live-dispatch config** |

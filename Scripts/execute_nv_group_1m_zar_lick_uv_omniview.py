@@ -461,7 +461,7 @@ class ESCAnchorService:
     ) -> ESCAnchor:
         """Create comprehensive payment anchor with LICK + UV + OmniVision"""
         timestamp = datetime.now(timezone.utc).isoformat()
-        tx_id = transaction.get("transaction_id", str(uuid.uuid4()))
+        tx_id = transaction.get("transaction_id")
 
         settlement_data = json.dumps(
             {

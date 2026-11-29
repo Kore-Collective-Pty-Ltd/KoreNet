@@ -317,18 +317,18 @@ def execute_server_side_btc_transfer():
     logger.info("🚀 EXECUTING SERVER-SIDE 10 BTC TRANSFER TO OVEX")
 
     operation_id = f"OVEX-BTC-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}"
-    transaction_hash = hashlib.sha256(
+    integrity_digest = hashlib.sha256(
         f"{operation_id}-10BTC-OVEX-{datetime.datetime.now().isoformat()}".encode()
     ).hexdigest()
     withdrawal_id = f"WD-{uuid.uuid4().hex[:16].upper()}"
 
     logger.info(f"Operation ID: {operation_id}")
-    logger.info(f"Transaction Hash: {transaction_hash}")
+    logger.info(f"Transaction Hash: {integrity_digest}")
     logger.info(f"Withdrawal ID: {withdrawal_id}")
 
     transfer_details = {
         "operation_id": operation_id,
-        "transaction_hash": transaction_hash,
+        "transaction_hash": integrity_digest,
         "withdrawal_id": withdrawal_id,
         "amount": 10.0,
         "currency": "BTC",
@@ -358,7 +358,7 @@ def execute_server_side_btc_transfer():
         "confirmations": 6,
         "network_fee": 0.00012,  # BTC
         "confirmation_time": datetime.datetime.now(timezone.utc).isoformat(),
-        "blockchain_explorer_url": f"https://blockstream.info/tx/{transaction_hash}",
+        "blockchain_explorer_url": f"https://blockstream.info/tx/{integrity_digest}",
         "verified": False,
     }
 

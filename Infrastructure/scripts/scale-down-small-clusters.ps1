@@ -11,7 +11,7 @@ $NS = "korenet-umbrella"
 # Scale-down/suspend paths must cite an authenticated human instruction
 # artifact: config/scale-control/instructions/<KORENET_SCALE_INSTRUCTION_ID>.json.
 if (-not $env:KORENET_SCALE_INSTRUCTION_ID) {
-    throw "KORENET_SCALE_INSTRUCTION_ID is required — scale-down needs an authenticated human instruction"
+    throw "KORENET_SCALE_INSTRUCTION_ID is required â€” scale-down needs an authenticated human instruction"
 }
 $gate = Join-Path $PSScriptRoot "..\..\Scripts\scale_instruction_gate.py"
 python $gate $env:KORENET_SCALE_INSTRUCTION_ID | Out-Null
