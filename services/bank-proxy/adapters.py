@@ -599,7 +599,11 @@ class KorenetRailIsoAdapter(ChannelAdapter):
             "RAIL_BASE_URL", "http://korenet-api.default.svc.cluster.local"
         ).rstrip("/")
         self.vault_url = os.environ.get("RAIL_VAULT_URL", "https://korenet-kv.vault.azure.net")
-        self.lick_kv_secret = os.environ.get("RAIL_LICK_KEY_SECRET", "LICK-HMAC-KEY")
+        self.lick_kv_secret = (
+            os.environ.get("RAIL_LICK_KEY_SECRET_NAME")
+            or os.environ.get("RAIL_LICK_KEY_SECRET")
+            or "LICK-HMAC-KEY"
+        )
         self._lick_key_str = (
             os.environ.get("RAIL_LICK_KEY")
             or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
