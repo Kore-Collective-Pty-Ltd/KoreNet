@@ -1,15 +1,17 @@
-using System.Data;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Npgsql;
+using KoreNet.Common.Persistence;
+using Microsoft.Data.SqlClient;
 
 namespace KoreNet.API.Services.Gateway;
 
 /// <summary>
 /// Bounded execution plane for /internal/fabric/execute. Applies runbook
-/// mutations synchronously against korenet_fabric instead of accepting them
-/// silently. Fail-closed: only "postgres.execute" is supported; only a single
-/// DML/SELECT statement per request; DDL is refused outright.
+/// mutations synchronously against the Fabric SQL Server database instead of
+/// accepting them silently. Fail-closed: only "sql.execute" is supported;
+/// only a single DML/SELECT statement per request; DDL is refused outright.
+/// The legacy "postgres.execute" operation is decommissioned — the PostgreSQL
+/// execution plane was removed when the platform went SQL Server-only.
 /// </summary>
 public interface IFabricExecutionService
 {
@@ -28,19 +30,24 @@ public sealed record FabricExecutionResult(
 
 public sealed class FabricExecutionService : IFabricExecutionService
 {
+    private const string SupportedOperation = "sql.execute";
+
     private static readonly HashSet<string> AllowedFirstKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
-        "SELECT", "INSERT", "UPDATE", "DELETE", "WITH", "DO", "CALL", "MERGE"
+        "SELECT", "INSERT", "UPDATE", "DELETE", "WITH", "MERGE"
     };
 
     private static readonly HashSet<string> ForbiddenKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
-        "DROP", "ALTER", "CREATE", "TRUNCATE", "GRANT", "REVOKE", "COPY",
-        "VACUUM", "ANALYZE", "CLUSTER", "REINDEX", "LISTEN", "NOTIFY",
-        "UNLISTEN", "SET", "RESET", "SHOW", "PREPARE", "EXECUTE", "DEALLOCATE",
-        "DECLARE", "FETCH", "CLOSE", "LOCK", "SECURITY", "COMMENT", "IMPORT",
-        "DISCARD", "CHECKPOINT", "LOAD", "CALL_CHAIN_FORBIDDEN"
+        "DROP", "ALTER", "CREATE", "TRUNCATE", "GRANT", "REVOKE", "DENY",
+        "BACKUP", "RESTORE", "DBCC", "SHUTDOWN", "RECONFIGURE", "EXEC", "EXECUTE",
+        "DECLARE", "FETCH", "CLOSE", "LOCK", "COMMENT", "BULK", "OPENROWSET",
+        "OPENDATASOURCE", "OPENQUERY", "CALL_CHAIN_FORBIDDEN"
     };
+
+    // Positional placeholders: $1..$N (legacy contract) are rewritten to @p1..@pN.
+    private static readonly Regex PositionalPlaceholder = new(
+        @"(?<![\w$])\$(\d+)", RegexOptions.Compiled);
 
     private readonly IConfiguration _configuration;
     private readonly ILogger<FabricExecutionService> _logger;
@@ -58,11 +65,20 @@ public sealed class FabricExecutionService : IFabricExecutionService
         Dictionary<string, JsonElement>? payload,
         CancellationToken cancellationToken = default)
     {
-        if (!string.Equals(operation, "postgres.execute", StringComparison.Ordinal))
+        if (string.Equals(operation, "postgres.execute", StringComparison.Ordinal))
         {
             return new FabricExecutionResult(
                 false, null,
-                $"unsupported_operation: '{operation}'. Only 'postgres.execute' is wired to the execution plane.",
+                "unsupported_operation: 'postgres.execute' is decommissioned — " +
+                "PostgreSQL was removed; use 'sql.execute' with T-SQL against the Fabric SQL database.",
+                null);
+        }
+
+        if (!string.Equals(operation, SupportedOperation, StringComparison.Ordinal))
+        {
+            return new FabricExecutionResult(
+                false, null,
+                $"unsupported_operation: '{operation}'. Only '{SupportedOperation}' is wired to the execution plane.",
                 null);
         }
 
@@ -80,18 +96,20 @@ public sealed class FabricExecutionService : IFabricExecutionService
             return new FabricExecutionResult(false, null, rejectReason, null);
         }
 
-        var connectionString = ResolveConnectionString();
+        var connectionString = KoreDb.ResolveConnectionString(_configuration, "FabricDb");
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             return new FabricExecutionResult(
                 false, null,
-                "execution plane unavailable: no FabricDb Npgsql connection string configured",
+                "execution plane unavailable: no FabricDb SQL Server connection string configured",
                 kind);
         }
 
-        await using var connection = new NpgsqlConnection(connectionString);
+        var translatedSql = PositionalPlaceholder.Replace(sql, "@p$1");
+
+        await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = new SqlCommand(translatedSql, connection);
         BindParameters(command, payload);
 
         if (string.Equals(kind, "SELECT", StringComparison.OrdinalIgnoreCase))
@@ -112,27 +130,29 @@ public sealed class FabricExecutionService : IFabricExecutionService
 
         var affected = await command.ExecuteNonQueryAsync(cancellationToken);
         _logger.LogInformation(
-            "[FabricExecution] {Kind} applied against korenet_fabric, rowsAffected={RowsAffected}",
+            "[FabricExecution] {Kind} applied against FabricDb, rowsAffected={RowsAffected}",
             kind, affected);
         return new FabricExecutionResult(true, affected, null, kind);
     }
 
-    private static void BindParameters(NpgsqlCommand command, Dictionary<string, JsonElement> payload)
+    private static void BindParameters(SqlCommand command, Dictionary<string, JsonElement> payload)
     {
         if (!payload.TryGetValue("parameters", out var pEl) || pEl.ValueKind != JsonValueKind.Array)
         {
             return;
         }
 
-        // Unnamed parameters bind positionally to $1..$N in declaration
-        // order (the payload contract uses PostgreSQL-style placeholders).
+        // Positional parameters bind to @p1..@pN in declaration order; callers
+        // may also use named @parameters directly in the SQL text.
+        var index = 0;
         foreach (var element in pEl.EnumerateArray())
         {
-            command.Parameters.Add(new NpgsqlParameter { Value = ToNpgsqlValue(element) });
+            index++;
+            command.Parameters.Add(new SqlParameter($"@p{index}", ToSqlValue(element)));
         }
     }
 
-    private static object ToNpgsqlValue(JsonElement element) => element.ValueKind switch
+    private static object ToSqlValue(JsonElement element) => element.ValueKind switch
     {
         JsonValueKind.String => element.GetString()!,
         JsonValueKind.Number => element.TryGetInt64(out var l)
@@ -188,40 +208,4 @@ public sealed class FabricExecutionService : IFabricExecutionService
 
         return firstKeyword;
     }
-
-    /// <summary>
-    /// FabricDb resolves to SQL Server in this deployment; the execution plane
-    /// needs the real korenet_fabric Postgres conn. Walk candidates and keep
-    /// only Npgsql-shaped strings (Host=/postgres host), never a tcp: SQL conn.
-    /// </summary>
-    private string ResolveConnectionString()
-    {
-        string?[] candidates =
-        {
-            Environment.GetEnvironmentVariable("FABRIC_PG_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
-            Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING"),
-            _configuration["Postgres:ConnectionString"],
-            _configuration["FabricDb:PostgresConnectionString"],
-            _configuration.GetConnectionString("PostgresConnection"),
-            _configuration.GetConnectionString("FabricDb"),
-            _configuration.GetConnectionString("KoreNetDb"),
-        };
-
-        foreach (var candidate in candidates)
-        {
-            if (LooksLikePostgres(candidate))
-            {
-                return candidate!;
-            }
-        }
-        return string.Empty;
-    }
-
-    private static bool LooksLikePostgres(string? cs) =>
-        !string.IsNullOrWhiteSpace(cs)
-        && (cs.Contains("Host=", StringComparison.OrdinalIgnoreCase)
-            || cs.Contains(".postgres.", StringComparison.OrdinalIgnoreCase))
-        && !cs.Contains("Server=tcp:", StringComparison.OrdinalIgnoreCase);
 }
