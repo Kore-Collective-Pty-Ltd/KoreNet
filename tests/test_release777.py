@@ -23,6 +23,13 @@ from korenet_infrastructure.release777 import (
     load_manifest,
     validate_manifest,
 )
+from korenet_infrastructure.release777.approvals import (
+    ApprovalPolicyError,
+    load_policy,
+    parse_policy,
+    required_approval,
+    verify_approvals,
+)
 from korenet_infrastructure.release777.domain import (
     check_mirror_no_double_count,
     evaluate_card_issuance,
@@ -547,3 +554,77 @@ def test_treasury_workflow_gates_reservation_and_enforces_zero_variance():
         doc, "LEDGER_POSTED", "FINAL", {"reconciliationVariance": "1.00"}, CID
     )
     assert blocked["allowed"] is False and blocked["missing"]
+
+
+# ----------------------------------------------------------------- approval bands
+POLICY = load_policy()
+OWNER = POLICY.owner_id
+
+
+@pytest.mark.parametrize(
+    ("amount", "tier", "approvers", "owner"),
+    [
+        ("5000000.00", "STANDARD", 0, False),
+        ("5000000.01", "APPROVER", 1, False),
+        ("500000000.00", "APPROVER", 1, False),
+        ("500000000.01", "OWNER", 1, True),
+        ("5000000000.00", "OWNER", 1, True),
+        ("5000000000.01", "QUORUM", 2, True),
+        (None, "QUORUM", 2, True),
+        (6000000.0, "QUORUM", 2, True),
+        ("-1.00", "QUORUM", 2, True),
+    ],
+)
+def test_amount_bands(amount, tier, approvers, owner):
+    requirement = required_approval(POLICY, amount, moves_money=True)
+    assert (requirement["tier"], requirement["approversRequired"]) == (tier, approvers)
+    assert requirement["ownerRequired"] is owner
+
+
+def test_non_money_runbooks_need_no_named_approver():
+    assert required_approval(POLICY, None, moves_money=False)["approversRequired"] == 0
+
+
+def test_agents_never_count_and_owner_is_enforced():
+    owner_band = required_approval(POLICY, "600000000.00", moves_money=True)
+    assert verify_approvals(owner_band, [{"approverId": "guy", "automated": False}])
+    assert verify_approvals(owner_band, [{"approverId": OWNER, "automated": True}])
+    assert (
+        verify_approvals(owner_band, [{"approverId": OWNER, "automated": False}]) == []
+    )
+
+    quorum = required_approval(POLICY, "6000000000.00", moves_money=True)
+    one_human = [
+        {"approverId": OWNER, "automated": False},
+        {"approverId": "benjii-prime", "automated": True},
+    ]
+    assert verify_approvals(quorum, one_human)
+    two_humans = [
+        {"approverId": OWNER, "automated": False},
+        {"approverId": "guy", "automated": False},
+    ]
+    assert verify_approvals(quorum, two_humans) == []
+
+
+def test_money_transition_proposal_carries_amount_band():
+    doc = json.loads(
+        (RELEASE_DIR / MANIFEST["payrollWorkflowArtifact"]["file"]).read_text()
+    )
+    evidence = {
+        "authoritativePayrollFunding": True,
+        "reservationAmountApproved": True,
+        "amount": "750000000.00",
+        "currency": "ZAR",
+    }
+    result = advance(
+        doc, "INSTRUMENT_VERIFIED", "FUNDING_RESERVED", evidence, CID, POLICY
+    )
+    approval = result["proposal"]["approval"]
+    assert (approval["tier"], approval["ownerId"]) == ("OWNER", OWNER)
+
+
+def test_policy_that_relaxes_a_higher_band_is_rejected():
+    doc = json.loads((RELEASE_DIR / "approval-policy.json").read_text())
+    doc["bands"][3]["ownerRequired"] = False
+    with pytest.raises(ApprovalPolicyError, match="may not relax"):
+        parse_policy(doc)
