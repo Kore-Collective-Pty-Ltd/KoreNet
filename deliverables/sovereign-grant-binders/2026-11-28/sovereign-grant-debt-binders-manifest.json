@@ -1,0 +1,26 @@
+{
+  "schema": "korenet.sovereign-grant-debt-binders/v1",
+  "generatedAt": "2026-11-28T14:08:38.972162+00:00",
+  "outputDir": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\sovereign-grant-binders\\2026-11-28",
+  "truthNotice": "Proposal/evidence documents only; not bank-confirmed settlement, spendable funds, legal debt release, issued insurance or token issuance.",
+  "files": [
+    {
+      "file": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\sovereign-grant-binders\\2026-11-28\\KoreNation_AbuDhabi_Royal_Family_Sovereign_Grant_Debt_Writeoff_Binder_20261128.pdf",
+      "name": "KoreNation_AbuDhabi_Royal_Family_Sovereign_Grant_Debt_Writeoff_Binder_20261128.pdf",
+      "sizeBytes": 1785751,
+      "sha256": "95f4289052e33f30dc979df1272258a030826b9bb2fbddadc9f1ea40aa14c3ec"
+    },
+    {
+      "file": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\sovereign-grant-binders\\2026-11-28\\KoreNation_Imperial_Family_Japan_Sovereign_Grant_Disbursement_Binder_20261128.pdf",
+      "name": "KoreNation_Imperial_Family_Japan_Sovereign_Grant_Disbursement_Binder_20261128.pdf",
+      "sizeBytes": 1792476,
+      "sha256": "aa709ed524a25903f69f0fc461abd4b84f23b02b2e77ace140179378886a63d1"
+    },
+    {
+      "file": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\sovereign-grant-binders\\2026-11-28\\KoreNation_Marine_Foundation_Sovereign_Grant_Disbursement_Binder_20261128.pdf",
+      "name": "KoreNation_Marine_Foundation_Sovereign_Grant_Disbursement_Binder_20261128.pdf",
+      "sizeBytes": 1792259,
+      "sha256": "5008c39dbed62e28876fc3301834a95b53d837b6e27ba5d6331bf27e79388666"
+    }
+  ]
+}

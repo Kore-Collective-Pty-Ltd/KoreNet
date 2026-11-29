@@ -38,6 +38,10 @@ KNOWN_LIVE_EXPORTS = {
     "Infrastructure/k8s/live-export-korenet-api-default.yaml",
     "deploy/staging/prod-deploy.yaml",
     "deploy/staging/prod-statefulset.yaml",
+    # Live-state export snapshot of the cluster (moved under rendered/ in #8749
+    # so it no longer registers as a workload owner). Captures the estate as it
+    # is; keeps matching until the live estate is remediated.
+    "deploy/k8s/rendered/remediated-deployments.yaml",
 }
 
 KNOWN_REFERENCES = KNOWN_CHART_SOURCES | KNOWN_LIVE_EXPORTS

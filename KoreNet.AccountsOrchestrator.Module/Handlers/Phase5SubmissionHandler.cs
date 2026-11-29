@@ -83,8 +83,14 @@ public class Phase5SubmissionHandler : IPhase5SubmissionHandler
 
             if (!supportsApiSubmission)
             {
-                var fallbackChannels = connectorConfig?.SubmissionChannelFallback ?? 
-                    new List<SubmissionChannel> { SubmissionChannel.Portal, SubmissionChannel.RMEmail };
+                // Empty list means unconfigured: apply the default fallback ordering here
+                // rather than in the config class, where pre-populated defaults would be
+                // shadow-configured by the configuration binder's append behavior.
+                var fallbackChannels = connectorConfig?.SubmissionChannelFallback;
+                if (fallbackChannels == null || fallbackChannels.Count == 0)
+                {
+                    fallbackChannels = new List<SubmissionChannel> { SubmissionChannel.Portal, SubmissionChannel.RMEmail };
+                }
 
                 var selectedChannel = fallbackChannels.FirstOrDefault();
                 submission.Channel = selectedChannel;
