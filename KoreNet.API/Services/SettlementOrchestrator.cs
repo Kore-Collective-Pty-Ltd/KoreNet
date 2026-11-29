@@ -334,12 +334,19 @@ namespace KoreNet.API.Services
         {
             _logger.LogInformation("Running reconciliation for settlement: {SettlementId}", request.SettlementId);
 
-            var actualTotal = result.LedgerResults
+            var completedLedgers = result.LedgerResults
                 .Where(l => l.Status == "completed")
-                .Sum(l => l.TotalPosted);
+                .ToList();
+
+            // Each ledger records the same settlement amount independently;
+            // summing across ledgers would multiple-count the settlement.
+            var actualTotal = completedLedgers.Count > 0
+                ? completedLedgers.Max(l => l.TotalPosted)
+                : 0m;
 
             var variance = request.TotalAmount - actualTotal;
-            var reconciled = Math.Abs(variance) < 0.01m;
+            var reconciled = completedLedgers.Count > 0
+                && completedLedgers.All(l => Math.Abs(l.TotalPosted - request.TotalAmount) < 0.01m);
 
             var reconciliation = new ReconciliationResultModel
             {
@@ -350,9 +357,17 @@ namespace KoreNet.API.Services
                 Discrepancies = new List<string>()
             };
 
-            if (!reconciled)
+            if (completedLedgers.Count == 0)
+            {
+                reconciliation.Discrepancies.Add($"No ledger completed posting: expected {request.TotalAmount} {request.Currency}");
+            }
+            else if (!reconciled)
             {
                 reconciliation.Discrepancies.Add($"Total variance: {variance} {request.Currency}");
+                foreach (var ledger in completedLedgers.Where(l => Math.Abs(l.TotalPosted - request.TotalAmount) >= 0.01m))
+                {
+                    reconciliation.Discrepancies.Add($"Ledger {ledger.LedgerName} posted {ledger.TotalPosted} vs expected {request.TotalAmount} {request.Currency}");
+                }
             }
 
             foreach (var ledgerResult in result.LedgerResults.Where(l => l.Status == "failed"))
