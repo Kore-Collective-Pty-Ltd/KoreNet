@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 RB-KRN-FLEET-SECRET-ROTATION-002 — coordinated rotation of non-JWT fleet secrets
 retired in the 2026-10-24 P-16 purge.
@@ -471,6 +476,24 @@ def resolve_plan(
     else:
         wanted = None
 
+    # Keys whose values are governed by an external source of truth (e.g.
+    # Key Vault -> k8s sync jobs such as default/lick-key-sync */5) cannot be
+    # rotated by patching the Secret: the sync reverts the value before
+    # verification and forces a full rollback (observed 2026-11-26, corrs
+    # 2212c56a/6934f975 — every fresh-random key stale in all namespaces).
+    # Operators may exclude them via parameters.excludeKeys
+    # (["secret:key", ...]); those keys are neither patched nor verified.
+    exclude_keys_raw = params.get("excludeKeys")
+    excluded_keys: set = set()
+    if exclude_keys_raw is not None:
+        if not isinstance(exclude_keys_raw, list) or not all(
+            isinstance(x, str) for x in exclude_keys_raw
+        ):
+            raise SystemExit(
+                "FAIL-CLOSED: parameters.excludeKeys must be a list of 'secret:key' strings"
+            )
+        excluded_keys = set(exclude_keys_raw)
+
     skipped: List[str] = []
     ops: List[Dict[str, Any]] = []
     new_values: Dict[Tuple[str, str], str] = {}
@@ -483,6 +506,9 @@ def resolve_plan(
         flag = entry.get("requiresOptIn")
         if flag and not parse_bool(params.get(flag)):
             skipped.append(f"{selector} skipped — parameters.{flag} != true")
+            continue
+        if selector in excluded_keys:
+            skipped.append(f"{selector} skipped — parameters.excludeKeys")
             continue
 
         if "namespaces" in entry:
@@ -735,7 +761,7 @@ def main() -> int:
                 "runbookId": ctx["runbookId"],
                 "correlationId": ctx["correlationId"],
                 "timestamp": utc_now_iso(),
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "keysRotated": [
                     f"{op['entry']['secret']}:{op['entry']['key']}" for op in ops
                 ],

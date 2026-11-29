@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 
 Generate comprehensive PDF documentation for FNB Dixon 20B ZAR transfer
@@ -389,7 +392,7 @@ Generation Time: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}
         logger.info(f"✅ Consolidated Documentation: {consolidated_filename}")
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "files_generated": [
                 mt103_filename,
                 release_notes_filename,

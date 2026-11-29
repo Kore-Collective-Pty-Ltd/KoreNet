@@ -117,6 +117,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korechain-validator
   namespace: korechain-mainnet
 spec:

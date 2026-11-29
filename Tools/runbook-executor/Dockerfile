@@ -2858,8 +2858,6 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/_scan_noncanonical_urls.py ./Scripts/_scan_noncanonical_urls.py
 # COPY Scripts/_scan_remaining.py ./Scripts/_scan_remaining.py
 # COPY Scripts/rb_omegafinal_vault_pair_backfill_001.py ./Scripts/rb_omegafinal_vault_pair_backfill_001.py
-COPY docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-PAIR-BACKFILL-001.yaml
-COPY Scripts/_sql_env.py ./Scripts/_sql_env.py
 # COPY Scripts/_tmp_crm_emp_count.py ./Scripts/_tmp_crm_emp_count.py
 # COPY Scripts/_tmp_fix_absa_canvas.py ./Scripts/_tmp_fix_absa_canvas.py
 # COPY Scripts/_tmp_fnb_h2h_retry.py ./Scripts/_tmp_fnb_h2h_retry.py
@@ -4950,7 +4948,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1 asyncpg==0.30.0
 
 # Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
 # (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).

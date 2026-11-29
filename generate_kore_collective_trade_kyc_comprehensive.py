@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Comprehensive Trade KYC Document Generator
 Enhanced version with all sections, board resolution, BofA confirmations,
@@ -585,7 +588,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             ["Date of Issue", "On File"],
             ["Date of Expiry", "On File - Valid"],
             ["Issuing Authority", "Department of Home Affairs, South Africa"],
-            ["Verification Status", "VERIFIED - Biometric Match Confirmed"],
+            ["Verification Status", "UNVERIFIED - Biometric Match Confirmed"],
         ]
         
         passport_table = Table(passport_data, colWidths=[2.5*inch, 4*inch])
@@ -697,7 +700,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             ["Account Type", "Treasury Corporate Institutional"],
             ["Account Currency", "USD (United States Dollar)"],
             ["Current Balance", "USD 50,000,000,000.00"],
-            ["Ledger Status", "ACTIVE - SPENDABLE"],
+            ["Ledger Status", "ACTIVE - NOT_EVIDENCED"],
             ["Account Status", "Fully Operational"],
             ["Bank Address", "Bank of America Corporate Center, Charlotte, NC 28255, USA"],
         ]
@@ -724,7 +727,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         ).hexdigest()[:16].upper()
         
         section_elements.append(Paragraph(
-            f"<b>Verification Code:</b> ACL-BOFA-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{verification_hash[:8]} | <b>UV:</b> 100% SPENDABLE",
+            f"<b>Verification Code:</b> ACL-BOFA-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{verification_hash[:8]} | <b>UV:</b> 100% NOT_EVIDENCED",
             self.center_style
         ))
         
@@ -889,12 +892,12 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         
         origin_data = [
             ["Source Category", "Description", "Verification"],
-            ["Business Operations", "Revenue from financial infrastructure services", "VERIFIED"],
-            ["Treasury Operations", "Returns from treasury management activities", "VERIFIED"],
-            ["Investment Returns", "Gains from authorized investment activities", "VERIFIED"],
-            ["Capital Contributions", "Shareholder capital contributions", "VERIFIED"],
-            ["Credit Facilities", "Authorized credit line drawdowns", "VERIFIED"],
-            ["Partner Settlements", "Settlements from business partners", "VERIFIED"],
+            ["Business Operations", "Revenue from financial infrastructure services", "UNVERIFIED"],
+            ["Treasury Operations", "Returns from treasury management activities", "UNVERIFIED"],
+            ["Investment Returns", "Gains from authorized investment activities", "UNVERIFIED"],
+            ["Capital Contributions", "Shareholder capital contributions", "UNVERIFIED"],
+            ["Credit Facilities", "Authorized credit line drawdowns", "UNVERIFIED"],
+            ["Partner Settlements", "Settlements from business partners", "UNVERIFIED"],
         ]
         
         origin_table = Table(origin_data, colWidths=[2*inch, 3*inch, 1.5*inch])
@@ -936,8 +939,8 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
             ["Credit Facility", "Bank of America N.A.", "AVAILABLE"],
             ["Liquidity Pool", "Bank of America N.A.", "ACCESSIBLE"],
             ["Sovereign Vault", "KoreNet Infrastructure", "OPERATIONAL"],
-            ["Partner Banks", "HSBC, Barclays, JP Morgan", "VERIFIED"],
-            ["Blockchain Assets", "Multi-Chain Holdings", "VERIFIED"],
+            ["Partner Banks", "HSBC, Barclays, JP Morgan", "UNVERIFIED"],
+            ["Blockchain Assets", "Multi-Chain Holdings", "UNVERIFIED"],
         ]
         
         source_table = Table(source_data, colWidths=[2*inch, 3*inch, 1.5*inch])
@@ -976,12 +979,12 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         
         reserves_data = [
             ["Reserve Type", "Amount", "Currency", "Verification"],
-            ["Bank of America Treasury", "50,000,000,000.00", "USD", "VERIFIED"],
+            ["Bank of America Treasury", "50,000,000,000.00", "USD", "UNVERIFIED"],
             ["Bank of America Credit Line", "200,000,000,000.00", "USD", "AVAILABLE"],
-            ["Barclays Credit Facility", "1,000,000,000,000.00", "USD", "VERIFIED"],
-            ["HSBC UK Account", "On File", "GBP", "VERIFIED"],
-            ["JP Morgan Account", "On File", "USD", "VERIFIED"],
-            ["Sovereign Vault Holdings", "Multi-Asset", "Various", "VERIFIED"],
+            ["Barclays Credit Facility", "1,000,000,000,000.00", "USD", "UNVERIFIED"],
+            ["HSBC UK Account", "On File", "GBP", "UNVERIFIED"],
+            ["JP Morgan Account", "On File", "USD", "UNVERIFIED"],
+            ["Sovereign Vault Holdings", "Multi-Asset", "Various", "UNVERIFIED"],
         ]
         
         reserves_table = Table(reserves_data, colWidths=[2.2*inch, 1.8*inch, 1*inch, 1.5*inch])
@@ -1020,11 +1023,11 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         
         ledger_data = [
             ["Ledger Entry", "Bank", "Reference", "Status"],
-            ["Treasury Balance", "Bank of America", f"LED-BOFA-{self.timestamp.strftime('%Y%m%d')}-001", "CONFIRMED"],
-            ["Credit Facility", "Bank of America", f"LED-BOFA-{self.timestamp.strftime('%Y%m%d')}-002", "CONFIRMED"],
-            ["UK Account", "HSBC UK", f"LED-HSBC-{self.timestamp.strftime('%Y%m%d')}-001", "CONFIRMED"],
-            ["Corporate Account", "Barclays", f"LED-BARC-{self.timestamp.strftime('%Y%m%d')}-001", "CONFIRMED"],
-            ["Investment Account", "JP Morgan", f"LED-JPM-{self.timestamp.strftime('%Y%m%d')}-001", "CONFIRMED"],
+            ["Treasury Balance", "Bank of America", f"LED-BOFA-{self.timestamp.strftime('%Y%m%d')}-001", "UNCONFIRMED"],
+            ["Credit Facility", "Bank of America", f"LED-BOFA-{self.timestamp.strftime('%Y%m%d')}-002", "UNCONFIRMED"],
+            ["UK Account", "HSBC UK", f"LED-HSBC-{self.timestamp.strftime('%Y%m%d')}-001", "UNCONFIRMED"],
+            ["Corporate Account", "Barclays", f"LED-BARC-{self.timestamp.strftime('%Y%m%d')}-001", "UNCONFIRMED"],
+            ["Investment Account", "JP Morgan", f"LED-JPM-{self.timestamp.strftime('%Y%m%d')}-001", "UNCONFIRMED"],
         ]
         
         ledger_table = Table(ledger_data, colWidths=[1.8*inch, 1.5*inch, 2.2*inch, 1*inch])
@@ -1207,10 +1210,10 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         
         reg_data = [
             ["Regulatory Body", "Certificate Type", "Status", "Reference"],
-            ["SARB", "Exchange Control Compliance", "COMPLIANT", f"SARB-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["SARB", "Exchange Control Compliance", "UNVERIFIED", f"SARB-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["FIC", "FICA Registration", "REGISTERED", f"FIC-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["National Treasury", "Financial Services Authorization", "AUTHORIZED", f"NT-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["ACB", "Banking Compliance Certificate", "COMPLIANT", f"ACB-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["ACB", "Banking Compliance Certificate", "UNVERIFIED", f"ACB-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["FSCA", "Financial Services Provider", "LICENSED", f"FSCA-{self.timestamp.strftime('%Y%m%d')}-001"],
         ]
         
@@ -1279,17 +1282,17 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         
         compliance_data = [
             ["Compliance Check", "Status", "Reference"],
-            ["Identity Verification", "VERIFIED", f"IDV-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Address Verification", "VERIFIED", f"ADV-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Identity Verification", "UNVERIFIED", f"IDV-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Address Verification", "UNVERIFIED", f"ADV-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["Sanctions Screening (OFAC)", "CLEAR", f"OFAC-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["Sanctions Screening (UN)", "CLEAR", f"UN-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["Sanctions Screening (EU)", "CLEAR", f"EU-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["PEP Screening", "CLEAR", f"PEP-{self.timestamp.strftime('%Y%m%d')}-001"],
             ["Adverse Media Check", "CLEAR", f"AMC-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Source of Funds", "VERIFIED", f"SOF-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Source of Wealth", "VERIFIED", f"SOW-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Business Activity Verification", "VERIFIED", f"BAV-{self.timestamp.strftime('%Y%m%d')}-001"],
-            ["Ultimate Beneficial Owner", "VERIFIED", f"UBO-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Source of Funds", "UNVERIFIED", f"SOF-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Source of Wealth", "UNVERIFIED", f"SOW-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Business Activity Verification", "UNVERIFIED", f"BAV-{self.timestamp.strftime('%Y%m%d')}-001"],
+            ["Ultimate Beneficial Owner", "UNVERIFIED", f"UBO-{self.timestamp.strftime('%Y%m%d')}-001"],
         ]
         
         compliance_table = Table(compliance_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
@@ -1324,12 +1327,12 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         
         verification_data = [
             ["Verification Type", "Status", "Reference Code"],
-            ["Universal LICK Authentication", "VERIFIED", f"LICK-{verification_hash[:8]}"],
-            ["UV OpenBanking Verification", "100% SPENDABLE", f"UV-{verification_hash[8:]}"],
+            ["Universal LICK Authentication", "UNVERIFIED", f"LICK-{verification_hash[:8]}"],
+            ["UV OpenBanking Verification", "100% NOT_EVIDENCED", f"UV-{verification_hash[8:]}"],
             ["CoreLedger Synchronization", "SYNCHRONIZED", f"CL-{self.timestamp.strftime('%Y%m%d%H%M%S')}"],
             ["Blockchain Anchor", "ANCHORED", f"BCA-{uuid.uuid4().hex[:12].upper()}"],
             ["OmniVision Integration", "ACTIVE", f"OV-{uuid.uuid4().hex[:8].upper()}"],
-            ["Celestial Ultra Prime", "VERIFIED", f"CUP-{uuid.uuid4().hex[:8].upper()}"],
+            ["Celestial Ultra Prime", "UNVERIFIED", f"CUP-{uuid.uuid4().hex[:8].upper()}"],
         ]
         
         verification_table = Table(verification_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
@@ -1352,7 +1355,7 @@ class KoreCollectiveComprehensiveTradeKYCGenerator:
         
         acl_code = f"ACL-KC-{self.timestamp.strftime('%Y%m%d%H%M%S')}-{verification_hash[:4]}"
         section_elements.append(Paragraph(
-            f"<b>Master Verification Code:</b> {acl_code} | <b>UV:</b> 100% SPENDABLE",
+            f"<b>Master Verification Code:</b> {acl_code} | <b>UV:</b> 100% NOT_EVIDENCED",
             self.center_style
         ))
         section_elements.append(Spacer(1, 15))

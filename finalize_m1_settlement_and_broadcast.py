@@ -48,7 +48,7 @@ JWT_AUDIENCE = "api.korenet.cloud"
 
 # LICK signing key MUST come from the secret manager / environment.
 # Never hard-code key material in source.
-LICK_HMAC_KEY = os.environ.get("LICK_HMAC_KEY")
+LICK_HMAC_KEY = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ["LICK_HMAC_KEY"]
 
 # --- Azure SQL Server persistence (KoreNetProd) ---
 # The settlement book of record is Azure SQL, not PostgreSQL.

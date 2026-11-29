@@ -26,7 +26,17 @@ namespace Fabric.Data.Data
 {
     public partial class FabricDbContext : DbContext
     {
+        // Direct FabricDbContext resolution must receive the generic options type:
+        // EF Core validates options.ContextType against the concrete context when
+        // multiple DbContext types are registered. Keep this public ctor for DI.
         public FabricDbContext(DbContextOptions<FabricDbContext> opts) : base(opts) { }
+
+        // Backward-compat module shims (LedgerDbContext, SentinelDbContext,
+        // PaymentFinalityDbContext, TeamsApprovalDbContext, ...) inherit this context
+        // and receive DbContextOptions<TShim>, which is not convertible to
+        // DbContextOptions<FabricDbContext>. Protected non-generic construction lets
+        // those shims compile without exposing an ambiguous ctor to DI.
+        protected FabricDbContext(DbContextOptions opts) : base(opts) { }
         public DbSet<VaultRecord> Vaults { get; set; }
         public DbSet<IdentityRecord> Identities { get; set; }
         public DbSet<ValueRecord> Values { get; set; }

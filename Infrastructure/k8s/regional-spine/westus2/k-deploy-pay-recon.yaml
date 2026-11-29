@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/tracking-id: korenet-akskoreneet:apps/Deployment:korenet/pay-recon
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   generation: 101
   labels:
     app.kubernetes.io/instance: korenet-akskoreneet
@@ -416,3 +418,18 @@ spec:
           defaultMode: 420
           name: korenet-sentinel-yaml
         name: sentinel-config
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pay-recon-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet-akskoreneet
+      app.kubernetes.io/name: payment-reconciliation

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Final Pack PDF for Truist 5M USD Transaction
 ====================================================================
@@ -66,7 +69,7 @@ TRANSACTION = {
     "settlement_ref": "KESF-20260112063121-4B098E8D",
     "escrow_contract": "0x257a9f96614930587641b8cbd5b9887485dbceaa",
     "status": "ORCHESTRATION_COMPLETE",
-    "gpi_status": "SPENDABLE",
+    "gpi_status": "NOT_EVIDENCED",
 }
 
 # Source Account (Investec Marjorie Nostro)
@@ -363,8 +366,8 @@ def generate_trace_section(styles) -> list:
         ["Hop", "Institution", "Status", "Timestamp"],
         ["1", f"{SOURCE['bank']} ({SOURCE['swift']})", "DEBITED", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')],
         ["2", "SWIFT Network (GPI)", "ROUTED", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')],
-        ["3", f"{TRANSACTION['beneficiary_bank']} ({TRANSACTION['beneficiary_swift']})", "CREDITED", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')],
-        ["4", f"Beneficiary: {TRANSACTION['beneficiary_account']}", "SETTLED", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')],
+        ["3", f"{TRANSACTION['beneficiary_bank']} ({TRANSACTION['beneficiary_swift']})", "NOT CREDITED", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')],
+        ["4", f"Beneficiary: {TRANSACTION['beneficiary_account']}", "UNCONFIRMED", datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')],
     ]
     
     trace_table = Table(trace_l3, colWidths=[0.5*inch, 2.5*inch, 1*inch, 2*inch])
@@ -383,10 +386,10 @@ def generate_trace_section(styles) -> list:
     content.append(Paragraph("<b>Deep Ledger Trace - Level 4 (Extended)</b>", styles["SubSection"]))
     trace_l4 = [
         ["Component", "Action", "Reference", "Status"],
-        ["KoreLedger", "DEBIT_POSTED", f"KL-{uuid.uuid4().hex[:8].upper()}", "VERIFIED"],
+        ["KoreLedger", "DEBIT_POSTED", f"KL-{uuid.uuid4().hex[:8].upper()}", "UNVERIFIED"],
         ["MasterVault", "POSITION_LOCKED", f"MV-{uuid.uuid4().hex[:8].upper()}", "LOCKED"],
         ["KoreSettlement", "T+0_INITIATED", TRANSACTION['settlement_ref'], "PROCESSED"],
-        ["KoreRouter", "FEDWIRE_ROUTED", f"FW-{uuid.uuid4().hex[:8].upper()}", "DELIVERED"],
+        ["KoreRouter", "FEDWIRE_ROUTED", f"FW-{uuid.uuid4().hex[:8].upper()}", "UNVERIFIED"],
         ["ULL", "BROADCAST_COMPLETE", f"ULL-{uuid.uuid4().hex[:8].upper()}", "ANCHORED"],
     ]
     
@@ -409,7 +412,7 @@ def generate_trace_section(styles) -> list:
         ["L2", "Transaction Pattern", "NORMAL", "99.2%"],
         ["L3", "Velocity Check", "PASSED", "98.7%"],
         ["L4", "Network Analysis", "CLEAN", "99.5%"],
-        ["L5", "Deep Behavioral", "VERIFIED", "99.8%"],
+        ["L5", "Deep Behavioral", "UNVERIFIED", "99.8%"],
     ]
     
     hb_table = Table(hb_traces, colWidths=[0.75*inch, 2*inch, 1.5*inch, 1.75*inch])
@@ -430,8 +433,8 @@ def generate_trace_section(styles) -> list:
     ss_traces = [
         ["Level", "Monitor Type", "Status", "Details"],
         ["L2", "Correspondent Check", "CLEAR", "No anomalies detected"],
-        ["L3", "Settlement Monitor", "CONFIRMED", "T+0 settlement verified"],
-        ["L4", "Ledger Integrity", "VERIFIED", "All entries balanced"],
+        ["L3", "Settlement Monitor", "UNCONFIRMED", "T+0 settlement verified"],
+        ["L4", "Ledger Integrity", "UNVERIFIED", "All entries balanced"],
         ["L5", "Deep Downstream", "COMPLETE", "Full chain verified"],
     ]
     
@@ -468,11 +471,11 @@ def generate_compliance_section(styles) -> list:
     compliance_checks = [
         ["Check Type", "Status", "Reference", "Date"],
         ["AML Screening", "CLEAR", f"AML-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
-        ["KYC Verification", "VERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
+        ["KYC Verification", "UNVERIFIED", f"KYC-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
         ["Sanctions Check", "CLEAR", f"SAN-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
         ["PEP Screening", "CLEAR", f"PEP-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
         ["OFAC Check", "CLEAR", f"OFAC-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
-        ["Transaction Monitoring", "APPROVED", f"TM-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
+        ["Transaction Monitoring", "UNVERIFIED", f"TM-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
         ["Risk Assessment", "LOW_RISK", f"RA-{uuid.uuid4().hex[:8].upper()}", datetime.now(timezone.utc).strftime('%Y-%m-%d')],
     ]
     

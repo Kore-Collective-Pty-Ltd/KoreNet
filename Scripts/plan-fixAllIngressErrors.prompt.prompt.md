@@ -91,10 +91,7 @@
    ```
    (Only targets currently-zero portals; healthy ones already at ≥1 won't regress since `--replicas=1` is only applied to those at 0)
 
-7. **Fix `treasury-assert`** — scale to 0 (phantom image, no .NET 10 SDK):
-   ```
-   kubectl scale deploy korenet-treasury-assert -n korenetprod --replicas=0
-   ```
+7. **Fix `treasury-assert`** — scale to 0 requires an authenticated human scale-down instruction (`config/scale-control/instructions/<id>.json` + `KORENET_SCALE_INSTRUCTION_ID`); scale-to-zero is otherwise removed by policy. Preferred: fix the phantom image and keep it running.
 
 8. **Re-run portal auth patch** with updated admin list:
    ```

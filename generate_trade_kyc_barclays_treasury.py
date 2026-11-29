@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Trade KYC Document for Barclays Treasury Account Trade
 Includes:
@@ -542,7 +545,7 @@ def create_trade_kyc_pdf():
     sof_data = [
         ["Source", "Treasury Capital Injection"],
         ["Documentation", "Board Resolution / Treasury Authorization"],
-        ["Verification Status", "VERIFIED"],
+        ["Verification Status", "UNVERIFIED"],
         ["Approvers", "Bryan Wayne Maiden, General Benjii"],
         ["Approval ID", "TREAS-650E6BD7"],
     ]
@@ -612,7 +615,7 @@ def create_trade_kyc_pdf():
     
     content.append(Paragraph("KYC/AML Clearance", subsection_style))
     kyc_data = [
-        ["Status", "CLEARED"],
+        ["Status", "UNVERIFIED"],
         ["Entity", "Kore Collective Pty Ltd"],
         ["Registration", "2020/118214/07"],
         ["Document ID", "KYC-24E82966"],
@@ -628,7 +631,7 @@ def create_trade_kyc_pdf():
     
     content.append(Paragraph("Sanctions Screening", subsection_style))
     sanctions_data = [
-        ["Status", "CLEARED"],
+        ["Status", "UNVERIFIED"],
         ["Lists Checked", "OFAC, UN, EU, FATF, FinCEN, FCA, PRA"],
         ["Screening Date", datetime.now().strftime('%Y-%m-%d')],
     ]
@@ -645,7 +648,7 @@ def create_trade_kyc_pdf():
     risk_data = [
         ["Classification", "International"],
         ["Risk Level", "LOW"],
-        ["Status", "APPROVED"],
+        ["Status", "UNVERIFIED"],
     ]
     risk_table = Table(risk_data, colWidths=[2*inch, 4.5*inch])
     risk_table.setStyle(TableStyle([

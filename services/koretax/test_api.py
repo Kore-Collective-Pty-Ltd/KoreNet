@@ -144,8 +144,31 @@ def test_certificate_lifecycle_gated():
     )
     r = client.post(f"/api/v1/certificates/{cid}/propose-remittance")
     assert r.json()["gatedExecution"]["runbookId"] == "RB-TAX-REMIT-001"
+    decision_id = r.json()["decisionId"]
+    # remitted requires a server-recorded outcome decision (fail-closed)
+    assert (
+        client.post(
+            f"/api/v1/certificates/{cid}/remitted",
+            json={"remittance_reference": "REM-1"},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"/api/v1/certificates/{cid}/remitted",
+            json={
+                "remittance_reference": "REM-1",
+                "decision": {"decision_id": "caller-minted"},
+            },
+        ).status_code
+        == 409
+    )
     r = client.post(
-        f"/api/v1/certificates/{cid}/remitted", json={"remittance_reference": "REM-1"}
+        f"/api/v1/certificates/{cid}/remitted",
+        json={
+            "remittance_reference": "REM-1",
+            "decision": {"decision_id": decision_id},
+        },
     )
     assert r.json()["state"] == "remitted"
 

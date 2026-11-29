@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate JPMorgan 250B Vault Balance Artifacts
 Creates comprehensive vault balance documentation including:
@@ -224,8 +227,8 @@ class JPMorganVaultBalanceArtifacts:
                 ],
             },
             "compliance": {
-                "aml_status": "CLEARED",
-                "kyc_status": "VERIFIED",
+                "aml_status": "UNVERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "regulatory_approval": "GRANTED",
                 "lloyds_insurance": "ACTIVE",
             },
@@ -330,10 +333,10 @@ class JPMorganVaultBalanceArtifacts:
             ("VERIFICATION & COMPLIANCE", font_medium, green_color),
             ("=" * 100, font_small, green_color),
             ("", font_small, green_color),
-            ("Status:          TRANSFER COMPLETED", font_small, green_color),
+            ("Status:          TRANSFER NOT_EVIDENCED", font_small, green_color),
             ("Settlement:      T+0 IMMEDIATE", font_small, green_color),
             ("Visibility:      UNIVERSAL + OMNIVERSAL", font_small, green_color),
-            ("ULL Broadcast:   COMPLETED", font_small, green_color),
+            ("ULL Broadcast:   NOT_EVIDENCED", font_small, green_color),
             ("Ledger Sync:     SYNCHRONIZED", font_small, green_color),
             ("", font_small, green_color),
             (f"Verifiable At:   JPMorgan Chase, Federal Reserve, KoreNet, ULL", font_small, green_color),
@@ -529,7 +532,7 @@ class JPMorganVaultBalanceArtifacts:
                 "Kore Society Sovereign DAO",
                 "Cooperative Authority",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Notary Public",
@@ -675,7 +678,7 @@ class JPMorganVaultBalanceArtifacts:
                 "JPMorgan Institutional Banking",
                 "Vault Operations",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
         ]
         

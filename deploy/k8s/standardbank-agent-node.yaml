@@ -1,0 +1,208 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  labels:
+    app: bank-agent-node
+    bank: standardbank
+    region: south_africa
+  name: standardbank-agent-node
+  namespace: korenet
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 2
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: bank-agent-node
+      bank: standardbank
+      region: south_africa
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: bank-agent-node
+        bank: standardbank
+        region: south_africa
+    spec:
+      containers:
+      - env:
+        - name: KORENET_PAIRING_MANIFEST
+          value: /etc/ksscp/pairing-manifest.json
+        - name: ALPHAOMEGA_ENABLED
+          value: 'true'
+        - name: APEX_SOVEREIGN_MODE
+          value: 'true'
+        - name: ENHANCED_INTEGRATION
+          value: 'true'
+        - name: ENTERPRISE_MODE
+          value: 'true'
+        - name: EXPERT_MODE
+          value: 'true'
+        - name: GRANDMASTER_MODE
+          value: 'true'
+        - name: LICK_VARIANT_OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: 'true'
+        - name: MILITARY_MODE
+          value: 'true'
+        - name: MILITARY_SOVEREIGN_MODE
+          value: 'true'
+        - name: OMEGA777_ENABLED
+          value: 'true'
+        - name: OMEGA_ULTRA_PRIME_INFINITY_ENABLED
+          value: 'true'
+        - name: OMNIVERSAL_WORKLOAD_EXPERT
+          value: 'true'
+        - name: ORCHESTRATED_MODE
+          value: 'true'
+        - name: PRIMEVAL_MODE
+          value: 'true'
+        - name: PRIMEVAL_SOVEREIGN_MODE
+          value: 'true'
+        - name: QUANTUM_GLOBAL_AUDIT
+          value: 'true'
+        - name: QUANTUM_GLOBAL_AUDIT_ENABLED
+          value: 'true'
+        - name: QUANTUM_MODE
+          value: 'true'
+        - name: SOVEREIGN_APEX_MODE
+          value: 'true'
+        - name: WORLD_MODE
+          value: 'true'
+        - name: ORCHESTRATION_LEVEL
+          value: Military
+        - name: KORE_DB_PROVIDER
+          value: sqlserver
+        - name: FABRIC_DB_PROVIDER
+          value: sqlserver
+        - name: CONNECTIONSTRINGS__FABRICSQLDB
+          valueFrom:
+            secretKeyRef:
+              key: ConnectionStrings__FabricSqlDb
+              name: korenet-sql-connection
+              optional: true
+        - name: KORENET_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              key: KORENET_SQL_CONNECTION_STRING
+              name: korenet-sql-connection
+              optional: true
+        - name: KORENET_EDGE_NODE_ID
+          value: agent-standardbank
+        - name: KORENET_EDGE_REGION
+          value: south_africa
+        - name: KORENET_BANK_SLUG
+          value: standardbank
+        - name: KORENET_BANK_KEY
+          value: STANDARD_BANK
+        - name: KORENET_BANK_BIC
+          value: SBZAZAJJ
+        - name: KORENET_BANK_NAME
+          value: Standard Bank of South Africa
+        - name: ICI_WEBHOOK_URL
+          value: http://inward-confirmation-ingestor.default.svc.cluster.local
+        - name: UNIVERSAL_SETTLEMENT_URL
+          value: http://universal-settlement.korenet.svc.cluster.local:8080
+        - name: BANK_SERVICE_BUS_TOPIC
+          value: rail-events
+        - name: BANK_SERVICE_BUS_SUBSCRIPTION
+          value: standardbank-ledger-sync
+        - name: ICI_WEBHOOK_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: iciWebhookSecret
+              name: edge-gateway-secrets
+              optional: true
+        - name: EDGE_INSTRUCTION_BUS_URL
+          valueFrom:
+            secretKeyRef:
+              key: serviceBusConnection
+              name: edge-gateway-secrets
+              optional: true
+        - name: EDGE_TO_EDGE_TRANSPORT
+          value: qsm
+        - name: QSM_MESH_ENDPOINT
+          value: http://qsm-relay.korenet.svc.cluster.local:8080
+        - name: EDGE_PEER_PATTERN
+          value: http://{slug}-agent-node.korenet.svc.cluster.local:8080
+        - name: RTN_CALLBACK_ENABLED
+          value: 'true'
+        - name: RTN_EVIDENCE_PATH
+          value: /api/settlement/callback/rtn
+        - name: RTN_CALLBACK_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: rtnCallbackToken
+              name: bank-ledger-sync-secrets
+        image: korenetsacr.azurecr.io/bank-agent-node:1.4.3-statement-evidence-fix
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 5
+          httpGet:
+            path: /health
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: bank-agent-node
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /readyz
+            port: http
+            scheme: HTTP
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 192Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /etc/ksscp
+          name: pairing-manifest
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - name: pairing-manifest
+        secret:
+          defaultMode: 420
+          secretName: standardbank-pairing-manifest
+
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: standardbank-agent-node-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bank-agent-node
+      bank: standardbank
+      region: south_africa

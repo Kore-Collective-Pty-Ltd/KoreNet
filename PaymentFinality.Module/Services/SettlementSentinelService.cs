@@ -2,7 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
@@ -168,7 +168,7 @@ namespace PaymentFinality.Module.Services
             return await _serviceProvider.GetRequiredService<IPaymentFinalityService>().RecordInterbankSettlementAsync(message.KoreId, eventData, cancellationToken);
         }
 
-        public async Task<SentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default)
+        public async Task<FinalitySentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default)
         {
             var payment = await _dbContext.PaymentFinalities
                 .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken)
@@ -181,7 +181,7 @@ namespace PaymentFinality.Module.Services
 
             // Determine escalation level based on breach duration
             var escalationLevel = DetermineEscalationLevel(slaBreachMinutes);
-            var escalationTarget = EscalationTargets.GetTargetForLevel(escalationLevel);
+            var escalationTarget = FinalityEscalationTargets.GetTargetForLevel(escalationLevel);
 
             var activeAlert = await SentinelAlertDedup.FindActiveAlertAsync(
                 _dbContext, koreId, SentinelTypes.SETTLEMENT, SentinelAlertTypes.SETTLEMENT_NOT_CONFIRMED, escalationLevel, cancellationToken);
@@ -193,7 +193,7 @@ namespace PaymentFinality.Module.Services
                 return activeAlert;
             }
 
-            var alert = new SentinelAlertEntity
+            var alert = new FinalitySentinelAlertEntity
             {
                 Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
@@ -201,7 +201,7 @@ namespace PaymentFinality.Module.Services
                 CorrelationId = payment.CorrelationId,
                 SentinelType = SentinelTypes.SETTLEMENT,
                 AlertType = SentinelAlertTypes.SETTLEMENT_NOT_CONFIRMED,
-                Severity = escalationLevel >= 3 ? Entities.AlertSeverity.CRITICAL : Entities.AlertSeverity.HIGH,
+                Severity = escalationLevel >= 3 ? FinalityAlertSeverity.CRITICAL : FinalityAlertSeverity.HIGH,
                 Title = $"Settlement SLA Breach: {koreId}",
                 Description = $"Interbank settlement not confirmed within SLA. Payment has been waiting for {slaBreachMinutes} minutes past deadline.",
                 ExpectedState = PaymentFinalityStates.INTERBANK_SETTLED,

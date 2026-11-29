@@ -1,5 +1,5 @@
 runbookId: RB-ONBOARD-SBICSZMX-001
-version: "1.0.0"
+version: "1.1.0"
 status: PENDING_IMPLEMENTATION
 title: Onboard Standard Bank Eswatini (SBICSZMX) - namespace, bank-agent node, edge mTLS gateway, registry rows
 risk: HIGH
@@ -23,7 +23,9 @@ contract:
   shadowModeOnly: true
   idempotent: true
   additiveOnly: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   failClosed: true
   pnrPreflightRequired: true

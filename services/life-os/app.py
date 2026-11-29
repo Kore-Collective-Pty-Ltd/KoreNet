@@ -60,6 +60,18 @@ import trusted_timestamp as tts  # noqa: E402
 import verifiable_credentials as vc  # noqa: E402
 import wallet_treasury as wt  # noqa: E402
 
+# Canonical payment-truth controls (same shared dir already on sys.path).
+# Optional import: LIFE-unit transfers are INTERNAL ledger postings (own
+# monetary unit, not an external rail) — the controls add durable dedupe on
+# caller idempotency keys and an atomic leg per committed transfer whose
+# SETTLED state cites the KoreID-chained journal entry as its evidence.
+# They never assert beneficiary_credit/end_to_end: nothing here is external
+# settlement evidence.
+try:
+    import payment_truth as _pt
+except ImportError:  # pragma: no cover
+    _pt = None
+
 APP_VERSION = "7.7.7-life"
 UNIT = "LIFE"
 MAX_SUPPLY = 1_000_000_000
@@ -211,6 +223,11 @@ class TransferRequest(BaseModel):
     dst: str
     amount: str
     correlationId: Optional[str] = None
+    # Optional caller idempotency key. When present, a retried submission is
+    # deduplicated on (key, instruction hash) via canonical PaymentDedupe —
+    # same key + mutated instruction fails closed. Absent, no dedupe is
+    # possible (a repeated identical transfer is a legitimate new payment).
+    idempotencyKey: Optional[str] = None
 
 
 class WalletCreateRequest(BaseModel):
@@ -287,9 +304,133 @@ def ledger_mint(req: LedgerMintRequest) -> Dict[str, Any]:
     return {"entry": entry.as_dict(), "correlationId": corr}
 
 
+# ---- canonical payment-truth wiring (internal-unit transfers) --------------
+_transfer_dedupe: "Optional[Any]" = None
+_transfer_dedupe_init = False
+_leg_ledger: "Optional[Any]" = None
+
+
+def _get_transfer_dedupe() -> "Optional[Any]":
+    """Canonical PaymentDedupe; durable JSONL when LIFE_DEDUPE_PATH is set,
+    in-memory otherwise. None when payment_truth is unavailable."""
+    global _transfer_dedupe, _transfer_dedupe_init
+    if _transfer_dedupe_init:
+        return _transfer_dedupe
+    _transfer_dedupe_init = True
+    if _pt is None:
+        return None
+    try:
+        path = (os.environ.get("LIFE_DEDUPE_PATH") or "").strip()
+        store = (
+            _pt.JsonlDedupeStore(path) if path else _pt.InMemoryDedupeStore()
+        )
+        _transfer_dedupe = _pt.PaymentDedupe(store)
+    except Exception:  # noqa: BLE001 - degrade to no canonical dedupe
+        _transfer_dedupe = None
+    return _transfer_dedupe
+
+
+def _get_leg_ledger() -> "Optional[Any]":
+    """AtomicLegLedger for internal-unit transfer legs (in-memory store —
+    matches the in-memory MonetaryLedger's durability posture)."""
+    global _leg_ledger
+    if _leg_ledger is not None or _pt is None:
+        return _leg_ledger
+    _leg_ledger = _pt.AtomicLegLedger(store={})
+    return _leg_ledger
+
+
+def _transfer_truth_gate(
+    req: TransferRequest, corr: str, kind: str
+) -> "Optional[Dict[str, Any]]":
+    """Dedupe check for a transfer carrying an idempotency key.
+
+    Returns a response dict to short-circuit on (deduplicated replay or
+    fail-closed conflict), else None to proceed. Without a key there is no
+    payment identity to dedupe on — the transfer proceeds undeduped.
+    """
+    key = (req.idempotencyKey or "").strip()
+    if not key:
+        return None
+    dedupe = _get_transfer_dedupe()
+    if dedupe is None:
+        return None
+    ihash = _pt.instruction_digest(
+        {"kind": UNIT, "src": req.src, "dst": req.dst, "amount": str(req.amount)}
+    )
+    try:
+        res = dedupe.check(key, ihash, channel=kind)
+    except _pt.DedupeConflict:
+        raise _fail(
+            409,
+            "dedupe_conflict",
+            f"idempotency key {key!r} was already used with a different "
+            "transfer instruction — mutation/replay conflict (fail-closed)",
+            corr,
+        )
+    except _pt.PaymentTruthError:
+        return None
+    if res.duplicate:
+        # Replay: return the original journal entry for this correlation when
+        # resolvable, else fail closed — never post a second transfer.
+        entry = _find_transfer_entry(corr, kind)
+        if entry is None:
+            raise _fail(
+                409,
+                "dedupe_conflict",
+                "transfer was already recorded but the original entry is not "
+                "resolvable — refusing to post a second (fail-closed)",
+                corr,
+            )
+        return {
+            "entry": entry,
+            "correlationId": corr,
+            "deduplicated": True,
+            "note": "idempotent replay — original transfer returned, no second posting",
+        }
+    return None
+
+
+def _find_transfer_entry(corr: str, kind: str) -> "Optional[Dict[str, Any]]":
+    try:
+        for e in reversed(STATE.ledger.journal()):
+            if (
+                getattr(e, "kind", None) == "transfer"
+                and getattr(e, "correlation_id", None) == corr
+            ):
+                return e.as_dict()
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def _record_transfer_leg(entry: Any, corr: str, kind: str) -> "Optional[str]":
+    """Record the committed internal transfer as an atomic leg. SETTLED cites
+    the KoreID-chained journal entry id as evidence — the internal posting IS
+    the evidence at this layer (never external settlement evidence)."""
+    ledger = _get_leg_ledger()
+    if ledger is None or _pt is None:
+        return None
+    try:
+        leg = ledger.open_leg(
+            f"life:{UNIT}:{entry.id}",
+            kind,
+            details={"correlationId": corr, "unit": UNIT},
+        )
+        ledger.transition(
+            leg.leg_id, _pt.LegState.SETTLED, evidence_ref=entry.id
+        )
+        return leg.leg_id
+    except Exception:  # noqa: BLE001 - leg bookkeeping never masks the transfer
+        return None
+
+
 @app.post("/api/v1/ledger/transfer")
 def ledger_transfer(req: TransferRequest) -> Dict[str, Any]:
     corr = _corr(req.correlationId)
+    replay = _transfer_truth_gate(req, corr, "ledger-transfer")
+    if replay is not None:
+        return replay
     try:
         STATE.policy.enforce({"op": "transfer"}, corr)
         entry = STATE.ledger.transfer(req.src, req.dst, req.amount, corr)
@@ -297,7 +438,11 @@ def ledger_transfer(req: TransferRequest) -> Dict[str, Any]:
         raise _fail(422, "transfer_rejected", str(exc), corr)
     except pe.PolicyError as exc:
         raise _fail(403, "policy_denied", str(exc), corr)
-    return {"entry": entry.as_dict(), "correlationId": corr}
+    leg_id = _record_transfer_leg(entry, corr, "ledger-transfer")
+    out = {"entry": entry.as_dict(), "correlationId": corr}
+    if leg_id:
+        out["legId"] = leg_id
+    return out
 
 
 @app.get("/api/v1/ledger/balance/{account}")
@@ -340,11 +485,18 @@ def create_wallet(req: WalletCreateRequest) -> Dict[str, Any]:
 @app.post("/api/v1/wallet/transfer")
 def wallet_transfer(req: TransferRequest) -> Dict[str, Any]:
     corr = _corr(req.correlationId)
+    replay = _transfer_truth_gate(req, corr, "wallet-transfer")
+    if replay is not None:
+        return replay
     try:
         entry = STATE.wallets.transfer(req.src, req.dst, req.amount, corr)
     except (wt.WalletError, ml.LedgerError, koreid.KoreIdError) as exc:
         raise _fail(422, "wallet_transfer_rejected", str(exc), corr)
-    return {"entry": entry, "correlationId": corr}
+    leg_id = _record_transfer_leg(entry, corr, "wallet-transfer")
+    out = {"entry": entry, "correlationId": corr}
+    if leg_id:
+        out["legId"] = leg_id
+    return out
 
 
 # --------------------------------------------------------------------------- #

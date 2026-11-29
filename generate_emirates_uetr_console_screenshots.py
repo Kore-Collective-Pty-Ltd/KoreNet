@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Console-Style UETR Tracker Screenshots for Emirates Payments
 
@@ -155,7 +158,7 @@ class UETRConsoleScreenshotGenerator:
                 "time": "2025-10-01 22:40:17.360 UTC",
                 "institution": "KoreNet Sovereign Vault",
                 "bic": "KORENETXXX",
-                "status": "DEBITED",
+                "status": "UNCONFIRMED_NOT_EVIDENCED",
                 "amount": f"{transfer_data['currency']} {transfer_data['amount']:,.2f}",
             },
             {
@@ -187,7 +190,7 @@ class UETRConsoleScreenshotGenerator:
                 "time": "2025-10-01 22:40:26.890 UTC",
                 "institution": self.settlement_data["beneficiary"]["name"][:50],
                 "bic": self.settlement_data["beneficiary"]["account"],
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "amount": f"{transfer_data['currency']} {transfer_data['amount']:,.2f}",
             },
         ]

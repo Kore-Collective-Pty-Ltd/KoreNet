@@ -110,6 +110,7 @@ __all__ = [
     "LedgerSyncResult",
     "InvestecConnector",
     "ABSAConnector",
+    "AkoPayConnector",
     "FNBConnector",
     "NedbankConnector",
     "JPMorganConnector",

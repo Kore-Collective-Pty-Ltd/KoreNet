@@ -315,7 +315,7 @@ namespace KoreNetMobileApp.Services
             return request.WorkflowType switch
             {
                 "vault-transfer" => new { TransferId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "COMPLETED" },
-                "escrow-settlement" => new { SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "SETTLED" },
+                "escrow-settlement" => new { SettlementId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "PENDING_SETTLEMENT", Simulated = true },
                 "cross-chain-swap" => new { SwapId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "SWAPPED" },
                 "compliance-check" => new { ComplianceId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "PASSED" },
                 "oracle-integration" => new { OracleId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}", Status = "INTEGRATED" },

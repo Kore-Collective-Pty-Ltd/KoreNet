@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Persistent Payment Pipeline
 
@@ -166,7 +171,7 @@ class PersistentPipeline:
                 try:
                     result = handler(payment_data, execution)
                     step.result = result if isinstance(result, dict) else {"result": str(result)}
-                    step.status = "COMPLETED"
+                    step.status = "NOT_EVIDENCED"
                 except Exception as exc:
                     step.status = "FAILED"
                     step.error = str(exc)
@@ -174,7 +179,7 @@ class PersistentPipeline:
             elif step_name == "DB_PERSIST":
                 # Built-in persistence step
                 step.result = self._persist_execution(execution, payment_data)
-                step.status = "COMPLETED"
+                step.status = "NOT_EVIDENCED"
             elif step_name == "VALIDATE_INPUT":
                 # Built-in validation step
                 step.result = self._validate_input(payment_data)
@@ -183,10 +188,10 @@ class PersistentPipeline:
                     step.error = str(step.result.get("errors", []))
                     execution.error = f"Validation failed: {step.error}"
             elif step_name == "RATE_LIMIT_CHECK":
-                step.status = "COMPLETED"
+                step.status = "NOT_EVIDENCED"
                 step.result = {"rate_limited": False, "message": "Rate limit passed"}
             else:
-                step.status = "COMPLETED"
+                step.status = "NOT_EVIDENCED"
                 step.result = {"message": f"Step {step_name} completed (no handler)"}
 
             step.duration_ms = (time.time() - step_start) * 1000
@@ -213,7 +218,7 @@ class PersistentPipeline:
                 break
 
         if execution.status != "FAILED":
-            execution.status = "COMPLETED"
+            execution.status = "NOT_EVIDENCED"
 
         execution.completed_at = datetime.now(timezone.utc).isoformat()
         execution.total_duration_ms = (time.time() - pipeline_start) * 1000

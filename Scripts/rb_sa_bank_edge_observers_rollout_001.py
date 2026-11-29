@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from base64 import b64decode
 from datetime import datetime, timezone
 from ipaddress import IPv4Address
@@ -231,7 +232,7 @@ def acquire_aks_user_kubeconfig(destination: Path) -> Path:
             "kubelogin",
             "convert-kubeconfig",
             "--login",
-            "workloadidentity",
+            "azurecli",
             "--kubeconfig",
             str(destination),
         ],
@@ -667,6 +668,7 @@ def verify_workload(
     service_port: int,
     readiness_path: str,
     expected_image: str,
+    self_probe: bool = False,
 ) -> dict[str, Any]:
     deployment_result = run(
         kubectl_arguments(
@@ -686,6 +688,28 @@ def verify_workload(
     desired = int(deployment["spec"].get("replicas", 0))
     ready = int(deployment.get("status", {}).get("readyReplicas", 0))
     actual_image = deployment["spec"]["template"]["spec"]["containers"][0]["image"]
+    # Freshly upgraded pods can flap readiness transiently after helm --wait
+    # returns; poll instead of trusting a single sample before declaring failure.
+    for _attempt in range(12):
+        if desired >= 2 and ready >= desired:
+            break
+        time.sleep(15)
+        refresh = run(
+            kubectl_arguments(
+                kubeconfig,
+                "get",
+                "deployment",
+                deployment_name,
+                "-n",
+                namespace,
+                "-o",
+                "json",
+            )
+        )
+        if refresh.returncode != 0:
+            continue
+        deployment = json.loads(refresh.stdout)
+        ready = int(deployment.get("status", {}).get("readyReplicas", 0))
     if desired < 2 or ready < desired:
         raise RuntimeError(
             f"{namespace}/{deployment_name} has desired={desired}, ready={ready}"
@@ -722,20 +746,125 @@ def verify_workload(
             f"{namespace}/{service_name} has only {addresses} ready endpoint addresses"
         )
 
-    if readiness_path:
-        health_result = run(
+    if readiness_path and self_probe:
+        # The bank-agent egress policy does not admit gateway pods, so probe
+        # readiness from inside the workload's own pod over loopback — the
+        # same endpoint its readiness probe already exercises.
+        selector = deployment["spec"]["selector"]["matchLabels"]
+        label_selector = ",".join(
+            f"{key}={value}" for key, value in selector.items()
+        )
+        pod_result = run(
             kubectl_arguments(
                 kubeconfig,
                 "get",
-                "--raw",
-                f"/api/v1/namespaces/{namespace}/services/http:{service_name}:{service_port}/proxy{readiness_path}",
-            ),
-            timeout=30,
+                "pods",
+                "-n",
+                namespace,
+                "-l",
+                label_selector,
+                "--field-selector=status.phase=Running",
+                "-o",
+                "jsonpath={.items[0].metadata.name}",
+            )
         )
-        if health_result.returncode != 0:
+        probe_pod = pod_result.stdout.strip() if pod_result.returncode == 0 else ""
+        if not probe_pod:
             raise RuntimeError(
-                f"{namespace}/{service_name} readiness proxy failed: "
-                f"{health_result.stderr[-1000:]}"
+                f"{namespace}/{deployment_name}: no running pod for readiness probe"
+            )
+        health_result = None
+        for _attempt in range(6):
+            try:
+                health_result = run(
+                    kubectl_arguments(
+                        kubeconfig,
+                        "exec",
+                        probe_pod,
+                        "-n",
+                        namespace,
+                        "--",
+                        "python3",
+                        "-c",
+                        "import sys,urllib.request;"
+                        "r=urllib.request.urlopen("
+                        f"'http://localhost:8080{readiness_path}',timeout=10);"
+                        "sys.exit(0 if r.status==200 else 1)",
+                    ),
+                    timeout=60,
+                )
+            except subprocess.TimeoutExpired:
+                health_result = None
+            if health_result is not None and health_result.returncode == 0:
+                break
+            time.sleep(10)
+        if health_result is None or health_result.returncode != 0:
+            raise RuntimeError(
+                f"{namespace}/{service_name} readiness probe failed: "
+                f"{(health_result.stderr if health_result else '')[-1000:]}"
+            )
+    elif readiness_path:
+        # The edge/bank-server NetworkPolicies admit only gateway pods (and
+        # same-namespace workloads) on the data port, so the Kubernetes API
+        # service-proxy path is firewalled by design. Probe readiness from
+        # inside the cluster through the gateway pod instead — it is the
+        # sanctioned in-cluster client for these services.
+        gateway_pod_result = run(
+            kubectl_arguments(
+                kubeconfig,
+                "get",
+                "pods",
+                "-n",
+                namespace,
+                "-l",
+                "app.kubernetes.io/name=korenet-edge-gateway",
+                "--field-selector=status.phase=Running",
+                "-o",
+                "jsonpath={.items[0].metadata.name}",
+            )
+        )
+        gateway_pod = gateway_pod_result.stdout.strip() if gateway_pod_result.returncode == 0 else ""
+        if not gateway_pod:
+            raise RuntimeError(
+                f"{namespace}: no running gateway pod available for readiness probe"
+            )
+        # Retry inside a single exec session: per-attempt kubectl exec setup on
+        # this cluster is slow enough to consume the entire probe budget by
+        # itself, so one in-pod loop is materially more reliable.
+        probe_url = f"http://{service_name}:{service_port}{readiness_path}"
+        inpod_loop = (
+            "i=0; "
+            "while [ $i -lt 40 ]; do "
+            f"wget -q -O /dev/null --timeout=8 '{probe_url}' && exit 0; "
+            "i=$((i+1)); sleep 5; "
+            "done; exit 1"
+        )
+        health_result = None
+        for _attempt in range(3):
+            try:
+                health_result = run(
+                    kubectl_arguments(
+                        kubeconfig,
+                        "exec",
+                        gateway_pod,
+                        "-n",
+                        namespace,
+                        "--",
+                        "sh",
+                        "-c",
+                        inpod_loop,
+                    ),
+                    timeout=280,
+                )
+            except subprocess.TimeoutExpired:
+                health_result = None
+            if health_result is not None and health_result.returncode == 0:
+                break
+            time.sleep(10)
+        if health_result is None or health_result.returncode != 0:
+            raise RuntimeError(
+                f"{namespace}/{service_name} readiness probe failed: "
+                f"{(health_result.stderr if health_result else '')[-1000:]}"
             )
     return {
         "deployment": deployment_name,
@@ -785,6 +914,7 @@ def verify_bank(
         8080,
         "/health/ready",
         bank_agent_image,
+        self_probe=True,
     )
     gateway_service = f"{RELEASE}-gateway"
     gateway = verify_workload(

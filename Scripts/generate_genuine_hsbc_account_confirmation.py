@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 HSBC UK Premiere Account Confirmation Letter Generator
 Generates account confirmation letter with genuine HSBC branding, visual bank stamp,
@@ -409,7 +412,7 @@ def generate_genuine_hsbc_account_confirmation(
         ["Registration Timestamp:", timestamp],
         ["LICK Signature (truncated):", lick_signature[:64] + "..."],
         ["Key Reference:", "akv://koreconfigsa/KORE_LICK_HMAC_KEY"],
-        ["Registration Status:", "COMPLETED"],
+        ["Registration Status:", "NOT_EVIDENCED"],
         ["Verification URL:", "https://api.korenet.cloud/v1/verify/lick"],
     ]
 
@@ -689,7 +692,7 @@ def generate_genuine_hsbc_account_confirmation(
     doc.build(story)
 
     print(
-        f"[SUCCESS] Genuine HSBC UK Premiere Account Confirmation Letter generated: {output_path}"
+        f"[NOT_EVIDENCED] Genuine HSBC UK Premiere Account Confirmation Letter generated: {output_path}"
     )
     print(f"[INFO] File size: {os.path.getsize(output_path)} bytes")
     print(f"[INFO] IBAN: {iban} (MOD97 validated)")
@@ -705,7 +708,7 @@ def generate_genuine_hsbc_account_confirmation(
         "iban": iban,
         "iban_check_digits": check_digits,
         "lick_signature": lick_signature,
-        "registration_status": "COMPLETED",
+        "registration_status": "NOT_EVIDENCED",
         "verification_qr": qr_path,
         "bank_stamp": stamp_path,
     }
@@ -732,7 +735,7 @@ def main():
 
     if result.get("success"):
         print(
-            "\n[SUCCESS] Genuine HSBC UK Premiere Account Confirmation Letter generated successfully!"
+            "\n[NOT_EVIDENCED] Genuine HSBC UK Premiere Account Confirmation Letter generated successfully!"
         )
         print(f"[INFO] Output: {result['output_path']}")
         print(f"[INFO] IBAN: {result['iban']}")
