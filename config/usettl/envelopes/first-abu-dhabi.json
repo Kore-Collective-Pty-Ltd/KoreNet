@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "first-abu-dhabi",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "d9a82d33-ab08-591c-b4d7-6e7197531b4c",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "2999a2bf-7072-54f3-b2b7-ba48c1b4b194",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "f6b2f167b87218380d03998c75a76a58fbd37069d13b11755bea52ed1f784008"
+  "idempotencyKey": "463d9461f188033c52d4e843809caae03aa3aaede4c5cba74e2544a34d08fd4d"
 }

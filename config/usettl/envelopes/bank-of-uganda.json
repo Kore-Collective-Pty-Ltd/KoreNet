@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bank-of-uganda",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "f1738c1c-3c18-51aa-a68c-f62c4a6da365",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "852b70b2-1d7f-5d41-b1bc-380cf6381445",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "5b0c803bf254331ef094598e19b06e227437f4681b23e647e12cc00b99efb9ff"
+  "idempotencyKey": "d732b8c295c73f9d431100a5bb78765de9a7779d30b2ee42b7dcf1fa1b8db809"
 }

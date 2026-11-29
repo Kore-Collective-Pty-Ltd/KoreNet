@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "capitec",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "fec53204-9f3f-5ef8-b8fa-add58bfe974e",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "98934d8d-b6b4-5d79-b267-449a63dded66",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "030e01ff614789e928bc285e1b823cbd5ecb773019091ed33470cbdeba075d9f"
+  "idempotencyKey": "11fc0a69f12b818670378eb69b69245be3ffcd4f5738d4c4a1cdb9e915bdb469"
 }

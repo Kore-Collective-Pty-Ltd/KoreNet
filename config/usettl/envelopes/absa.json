@@ -84,13 +84,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "absa",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "2bcc27f5-db5d-51b1-893a-1a1ff79f3e3a",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "58baba05-960f-51a2-a925-8f9980ca9834",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "6644cae5d5056e10b57d1457533e1e148734e7ab96be5d464232df34ba3bc0b0"
+  "idempotencyKey": "1dfda0444ccb5744b947537794f0f9d71ce55aca0209a28ad832fb2f934d0e37"
 }

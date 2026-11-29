@@ -96,13 +96,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "global-bank-commerce",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "172a2ff5-6bce-5064-8631-385d5112de3b",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "de9fda6f-737e-567f-b99e-ae58e2978838",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "c0dc4c7c8b6bd21356be3520745afdb2fa6a4d5f6b589e7846b4ce706023a194"
+  "idempotencyKey": "598c2563c4a63488b2b45442843fafee4ff1154f66a039b7b7d79dd0655d343b"
 }

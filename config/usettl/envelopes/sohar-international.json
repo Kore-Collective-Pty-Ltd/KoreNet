@@ -85,13 +85,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "sohar-international",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "c402efa8-1b62-50d5-b5bf-6ce01c629455",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "684d2377-0a21-5451-a373-54b4b0c61ba9",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "0b918e4143079defef1a06ab66126edf5f51b6dfb55482bdea03454da466cede"
+  "idempotencyKey": "9d1baf55e58f1a1a25e945b26478666fa8f2f423c1913352538558bb6813bf51"
 }

@@ -95,13 +95,15 @@
   "routing": {
     "subject": "usettl.member.node.state",
     "partitionKey": "bangladesh-bank",
-    "topic": null,
-    "publishState": "NOT_PUBLISHED",
-    "topicNote": "No USETTL member-event topic is provisioned in infra/service-bus-topics.bicep."
+    "namespace": "korenet-servicebus",
+    "topic": "usettl-member-events",
+    "messageIdSource": "eventId",
+    "publishState": "PUBLISHABLE",
+    "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "45e89dd8-a9c3-51de-a44a-f1d4d111b584",
-  "eventTimeUtc": "2026-11-29T11:02:12Z",
+  "eventId": "03ba9f33-1db5-5ba7-91d8-cbe3aff64707",
+  "eventTimeUtc": "2026-11-29T13:07:38Z",
   "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
   "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "11ed463d6de0ca78b69df875e27ed510ffc7d4256e5602d83993c7b05eb7fae7"
+  "idempotencyKey": "eb9c9cf81b412b9fa8bcb05ec0ebf80152b0b853f3c3bdf2021736dc8e7b7318"
 }
