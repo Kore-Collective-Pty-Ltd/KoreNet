@@ -74,8 +74,12 @@ def test_argo_permissions_cannot_delete_or_patch_arbitrary_workloads():
             "namespace": "korenet-copilot",
         }
     ]
-    deployment = yaml.safe_load(
-        (ROOT / "deploy/k8s/mcp-runbook-executor/deployment.yaml").read_text()
+    deployment = next(
+        iter(
+            yaml.safe_load_all(
+                (ROOT / "deploy/k8s/mcp-runbook-executor/deployment.yaml").read_text()
+            )
+        )
     )
     assert (
         deployment["spec"]["template"]["spec"]["serviceAccountName"]

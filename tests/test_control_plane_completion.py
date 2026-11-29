@@ -113,7 +113,7 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
         "statusPath": "/health",
         "tier": "Read",
         "deployed": True,
-        "description": "Unified Platform and Agent control plane (Tool Hub, MCP catalogue, governed agent registry).",
+        "description": "Unified Platform and Agent control plane (Tool Hub, MCP catalogue, governed agent registry). Verified 2026-11-24 (W3-MCP-HUB): upstream KoreNet.Platform exposes registry/orchestration/approval mutations (toolhub register/enable/disable/rollback/promote/delete, orchestrations/run, approvals approve/reject, agents register/delete) but the gateway serves ControlPlane kind as GET {statusPath} only â€” registry mutations are not served at this tier; Read confirmed.",
     }
 
     for key, tier in {
