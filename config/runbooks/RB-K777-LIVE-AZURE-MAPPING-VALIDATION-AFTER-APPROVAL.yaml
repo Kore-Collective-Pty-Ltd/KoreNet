@@ -1,0 +1,104 @@
+# KoreNet 7.7.7 multi-site install — RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL
+# ---------------------------------------------------------------------------
+# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
+# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
+# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
+# declares the path for review and executes nothing on load.
+#
+# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
+# per-execution approval follows release/korenet-777/approval-policy.json.
+
+runbookId: RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL
+title: 7.7.7 live Azure mapping validation (after approval) — references and identities only
+version: 0.1.0
+status: DRAFT
+risk: MEDIUM
+confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL'
+executable: false
+disabledForExecution: true
+ratifiedBy: null
+proposedBy: korenet_infrastructure.release777
+release:
+  publicationId: KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3
+  manifest: release/korenet-777/manifest.json
+  manifestDigest: sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f
+  installStage: LIVE_AZURE_MAPPING_VALIDATION_AFTER_APPROVAL
+  scopes:
+  - BUNDLE
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dualApprovalRequired: false
+  autoRollbackOnFailure: false
+  observeOnly: false
+  dryRunByDefault: false
+approvalPolicy:
+  policy: release/korenet-777/approval-policy.json
+  tier: STANDARD
+  namedApproversRequired: 0
+errorTopic: korenet-infrastructure-errors
+purpose: 'After owner approval, resolve the live Azure mappings the 7.7.7 install depends on and record
+  them as receipts. Reads control-plane metadata only: it verifies that the Azure DevOps service connection,
+  the JWT and Fabric DB Key Vault secret REFERENCES and the per-site repository/application paths exist.
+  Secret VALUES are never read.'
+safetyBoundary:
+  invariants:
+  - no_execution_without_exact_confirmation_phrase
+  - pnr_preflight_armed_and_kill_switch_clear
+  - rs256_approval_envelope_from_enrolled_authority
+  - evidence_recorded_as_release777_receipts_never_asserted
+  - secrets_by_key_vault_reference_only_never_read_into_logs
+  - errors_published_to_mapped_eventbus_topic
+  - no_secret_values_read
+  - no_infrastructure_mutation
+preconditions:
+- python -m korenet_infrastructure.release777 validate reports valid=true (manifest digest sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f)
+- python -m korenet_infrastructure.release777 status reports nextStage=LIVE_AZURE_MAPPING_VALIDATION_AFTER_APPROVAL
+steps:
+- id: 1
+  name: resolve_devops_service_connection
+  tier: tier1_read
+  action: Resolve the exact Azure DevOps service connection used for the 7.7.7 pipelines (OIDC federated;
+    no secrets).
+- id: 2
+  name: verify_key_vault_references
+  tier: tier1_read
+  action: Verify the JWT and Fabric DB secret references exist in Key Vault (metadata/version only).
+- id: 3
+  name: map_site_paths
+  tier: tier1_read
+  action: Map repository/application paths for CRM, KCM1, KCM2, CARD and NCD plus SHARED/TREASURY/PAYROLL.
+- id: 4
+  name: record_receipts
+  tier: tier1_write_evidence
+  action: Ingest identity-authorization, live-azure-mappings and the matching external-evidence receipts.
+evidenceProduced:
+- receiptKind: identity-authorization
+  scope: BUNDLE
+  stage: LIVE_AZURE_MAPPING_VALIDATION_AFTER_APPROVAL
+- receiptKind: live-azure-mappings
+  scope: BUNDLE
+  stage: LIVE_AZURE_MAPPING_VALIDATION_AFTER_APPROVAL
+- receiptKind: external-evidence
+  scope: BUNDLE
+  item: exact Azure DevOps service connection
+- receiptKind: external-evidence
+  scope: BUNDLE
+  item: JWT Key Vault secret reference
+- receiptKind: external-evidence
+  scope: BUNDLE
+  item: Fabric DB Key Vault secret reference
+- receiptKind: external-evidence
+  scope: BUNDLE
+  item: repository/application paths per site
+evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
+enablementPending:
+- bind_reviewed_execution_handler
+- register_in_executor_index_ts
+- ratify_via_human_pr
+- redeploy_mcp_runbook_executor
