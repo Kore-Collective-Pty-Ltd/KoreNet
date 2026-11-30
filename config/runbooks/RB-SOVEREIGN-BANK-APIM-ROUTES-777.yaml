@@ -17,10 +17,10 @@ contract:
 
 implementation:
   script: Scripts/rb_sovereign_bank_action_777.py
-  posture: evidence_gate_only
-  mutationSurface: none
+  posture: executing
+  mutationSurface: real-operations-via-arm-kv-rest-and-https
   cardAction: BANK_APIM_ROUTES_CONFIGURE
-  liveExecutor: NOT_REGISTERED_PENDING_BANK_SIGNOFF
+  liveExecutor: runbook-executor scriptRunbookRegistry+payload
 
 requiredEvidence:
   - validated bank endpoint evidence
