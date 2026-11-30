@@ -381,6 +381,14 @@ import {
   type MlgIoltaWfAchResult,
 } from './mlgIoltaWfAchRunbook';
 import {
+  defaultK777Deps,
+  executeK777Runbook,
+  isK777RunbookId,
+  k777RunbookRegistrations,
+  type K777RunbookResult,
+} from './k777Runbooks';
+import { k777Requirement, loadK777Policy, verifyK777Approval } from './k777ApprovalBands';
+import {
   GLOBALPI_OUTBOUND_SPECS,
   executeGlobalPiOutbound,
   type GlobalPiOutboundResult,
@@ -3126,6 +3134,7 @@ type RunbookExecutionResult =
   | BenjiiCertificateResult
   | FnbKoreCollectiveR25mResult
   | MlgIoltaWfAchResult
+  | K777RunbookResult
   | GlobalPiOutboundResult
   | {
       status: 'COMPLETED';
@@ -3286,6 +3295,10 @@ function isFnbFourOne7R10mResult(
   result: RunbookExecutionResult
 ): result is FnbFourOne7R10mResult {
   return result.runbookId === FNB_FOURONE7_R10M_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+
+function isK777Result(result: RunbookExecutionResult): result is K777RunbookResult {
+  return isK777RunbookId(String(result.runbookId)) && 'receipts' in result && 'movesMoney' in result;
 }
 
 function isFnbR1EftResult(result: RunbookExecutionResult): result is FnbR1EftResult {
@@ -9817,6 +9830,9 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     implementationStatus: 'READY',
     note: 'Enables non-value-bearing MT199 payment confirmations / ACK nudges and pacs.028 status requests. Requires PNR armed + RS256 approval envelope + confirmation phrase + authorized sender BIC + digest-pinned images. Forces SWIFT_LIVE_OUTBOUND=false, verifies rollout health, and rolls back on failure. Fabricates no messageId; fail-closed.'
   },
+  // KoreNet 7.7.7 multi-site install (release/korenet-777). Money runbooks are
+  // additionally bound to the amount bands in approval-policy.json.
+  ...k777RunbookRegistrations((name) => parseBooleanEnv(name, false)),
 ];
 
 // Runbook specifications present in config/runbooks but not yet backed by a
@@ -10451,6 +10467,10 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
   }
 
   if (isFnbR1EftResult(result)) {
+    return { ...result };
+  }
+
+  if (isK777Result(result)) {
     return { ...result };
   }
 
@@ -13209,7 +13229,21 @@ function createMcpServer(): McpServer {
         ?? fnbSyncOuterApprovalOptions(runbookId)
         ?? ledgerFreezeOuterApprovalOptions(runbookId);
       const dualRequirement = resolveDualApprovalRequirement(runbookId, REPO_ROOT);
-      if (dualRequirement.status === 'SPEC_UNREADABLE') {
+      const k777Band = isK777RunbookId(runbookId)
+        ? k777Requirement(runbookId, parameters, loadK777Policy(REPO_ROOT))
+        : null;
+      if (k777Band) {
+        log(corrId, 'HIGH', 'K777 approval band evaluated', { runbookId, ...k777Band });
+        approvalDecision = await verifyK777Approval({
+          requirement: k777Band,
+          maker: approvalEnvelope,
+          checker: checkerApprovalEnvelope,
+          authorities: getTrustedAuthorities(),
+          nonceStore: getApprovalNonceStore(),
+          context: { runbookId, correlationId: corrId, parameters },
+          receiptSigner: getApprovalReceiptSigner(),
+        });
+      } else if (dualRequirement.status === 'SPEC_UNREADABLE') {
         // The runbook's contract cannot be confirmed — fail closed rather than
         // guess at its approval topology.
         approvalDecision = {
@@ -18056,6 +18090,34 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (isK777RunbookId(runbookId)) {
+      // All approval (including the K777 amount band), PNR, phrase, intent and
+      // kill-switch gates above have passed. The handler re-validates its own
+      // preconditions; any outcome other than COMPLETED is reported and recorded
+      // UNKNOWN with retryAllowed=false.
+      const store = executionStore;
+      const k777Result = await executeK777Runbook({
+        runbookId,
+        parameters,
+        correlationId: corrId,
+        deps: defaultK777Deps(REPO_ROOT, store),
+        isRegisteredRail: (railId) => {
+          const rail = registeredRunbook(railId);
+          return Boolean(rail && rail.movesMoney && rail.executable && !rail.disabledForExecution);
+        },
+      });
+      if (k777Result.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, k777Result.status === 'FAILED' ? 'HIGH' : 'CRITICAL', k777Result.errorTopic, {
+          event: 'K777_RUNBOOK_NOT_COMPLETED',
+          runbookId,
+          status: k777Result.status,
+          message: k777Result.message,
+          steps: k777Result.steps,
+          retryAllowed: false,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} ${k777Result.status}: ${k777Result.message}`);
+      }
+      result = k777Result;
     } else if (GLOBALPI_OUTBOUND_SPECS.some((spec) => spec.runbookId === runbookId)) {
       // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
       // and kill-switch gates above have passed before the payment order is

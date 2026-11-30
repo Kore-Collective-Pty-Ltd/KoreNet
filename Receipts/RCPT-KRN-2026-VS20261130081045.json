@@ -1,0 +1,1240 @@
+{
+  "receiptId": "RCPT-KRN-2026-VS20261130081045",
+  "kind": "verification-suite",
+  "correlationId": "633aebba-2698-4b1f-befa-bad2dd9d0adf",
+  "startedUtc": "2026-11-30T06:10:42.2499704Z",
+  "finishedUtc": "2026-11-30T06:10:45.6505925Z",
+  "readOnly": true,
+  "ingressIP": "172.191.98.135",
+  "clusterReachable": false,
+  "query": "",
+  "counts": [
+    {
+      "PASS": 4
+    },
+    {
+      "UNKNOWN": 2
+    }
+  ],
+  "results": [
+    {
+      "priority": 1,
+      "domain": "Deployment",
+      "key": "deployment-receipts",
+      "tool": "Deployment Receipts",
+      "status": "PASS",
+      "evidence": {
+        "matchingCount": 118,
+        "receiptDir": "C:\\Code\\KoreNetFinal\\KoreNet\\receipts",
+        "receipts": [
+          {
+            "file": "koreid-per-tx-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-11-04T04:47:56.5304740Z"
+          },
+          {
+            "file": "koreid-per-tx-executor-rollout.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-11-04T04:47:56.5294793Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20261020131453.json",
+            "receiptId": "RCPT-KRN-2026-VS20261020131453",
+            "kind": "verification-suite",
+            "correlationId": "af92dd47-6986-49f1-9dbf-a925ec38550b",
+            "modifiedUtc": "2026-11-04T04:47:56.5083222Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20261016082114.json",
+            "receiptId": "RCPT-KRN-2026-VS20261016082114",
+            "kind": "verification-suite",
+            "correlationId": "f97c59ee-1154-4876-9b4b-dc4089f67c9a",
+            "modifiedUtc": "2026-11-04T04:47:56.5071168Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20261011211649.json",
+            "receiptId": "RCPT-KRN-2026-VS20261011211649",
+            "kind": "verification-suite",
+            "correlationId": "4e0a89b4-bf5b-4b48-9111-0d5afbf1c721",
+            "modifiedUtc": "2026-11-04T04:47:56.5060993Z"
+          },
+          {
+            "file": "koreops-bindings-a18bcf8d.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-10-27T04:39:43.6914936Z"
+          },
+          {
+            "file": "thorium-audit-repair-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5217745Z"
+          },
+          {
+            "file": "thorium-activation-candidate-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5202642Z"
+          },
+          {
+            "file": "storage-compatible-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5192573Z"
+          },
+          {
+            "file": "sentinel-zero-ready-recovery.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "c389db15-0847-44d0-b7cc-ac013b633b77",
+            "modifiedUtc": "2026-09-30T07:55:25.5172412Z"
+          },
+          {
+            "file": "sentinel-maintenance-executor-build-ca129475.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5135688Z"
+          },
+          {
+            "file": "sentinel-maintenance-executor-build-c110e932.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5115697Z"
+          },
+          {
+            "file": "sentinel-maintenance-executor-build-034aed9e.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5105725Z"
+          },
+          {
+            "file": "sentinel-executor-build-20260912.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5085728Z"
+          },
+          {
+            "file": "sentinel-bootstrap-rebased-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5075522Z"
+          },
+          {
+            "file": "sentinel-bootstrap-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5060422Z"
+          },
+          {
+            "file": "redis-enablement-approval-b185bf5a.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "b185bf5a-088e-44ef-8c12-ee23cdb9b959",
+            "modifiedUtc": "2026-09-30T07:55:25.5000018Z"
+          },
+          {
+            "file": "redis-diagnostics-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4959862Z"
+          },
+          {
+            "file": "redis-diagnostics-approval-0c695725.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "0c695725-6f80-4528-a5db-a74f0f6ca62c",
+            "modifiedUtc": "2026-09-30T07:55:25.4944751Z"
+          },
+          {
+            "file": "redis-crypto-compatible-enablement.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4924748Z"
+          },
+          {
+            "file": "redis-compatible-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4914718Z"
+          },
+          {
+            "file": "redis-client-fix-security-scan.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4894697Z"
+          },
+          {
+            "file": "redis-client-fix-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4884559Z"
+          },
+          {
+            "file": "ncd-sidecar-executor-build-5e5210dd.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4839207Z"
+          },
+          {
+            "file": "ncd-rollout-ce9b5d5f.prepared-dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4824093Z"
+          },
+          {
+            "file": "ncd-rollout-ce9b5d5f.live.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4798777Z"
+          },
+          {
+            "file": "ncd-rollout-0240f222.prepared-dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4788786Z"
+          },
+          {
+            "file": "ncd-connection-executor-build-766456ea.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4758847Z"
+          },
+          {
+            "file": "ncd-connection-executor-build-4592cfab.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4748616Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.live.verification.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "38456456-171e-4431-9c6d-7351000c18a5",
+            "modifiedUtc": "2026-09-30T07:55:25.4735425Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.live.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4719915Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.dry-run.result.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "14fe77ab-c72d-4b1f-b98e-c023f899d783",
+            "modifiedUtc": "2026-09-30T07:55:25.4704840Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4694809Z"
+          },
+          {
+            "file": "ledger-freeze-issuer-key-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4579630Z"
+          },
+          {
+            "file": "koreops-lifecycle-build-c0c4742c.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4554246Z"
+          },
+          {
+            "file": "koreops-lifecycle-build-0240f222.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4544030Z"
+          },
+          {
+            "file": "koreops-executor-rollout-34723338242.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4527555Z"
+          },
+          {
+            "file": "koreops-executor-rollout-34715418028.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4507094Z"
+          },
+          {
+            "file": "koreops-executor-rollout-34707917720.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4497219Z"
+          },
+          {
+            "file": "koreops-executor-build-83a8b1e3.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4486933Z"
+          },
+          {
+            "file": "koreops-connection-executor-build-034aed9e.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4425142Z"
+          },
+          {
+            "file": "korenation-payroll-build-f863cb84.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4408293Z"
+          },
+          {
+            "file": "korenation-payroll-build-28337e5c.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4393172Z"
+          },
+          {
+            "file": "korenation-payroll-build-0240f222.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4383008Z"
+          },
+          {
+            "file": "inward-ingestor-rollout-18facb5b.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4367885Z"
+          },
+          {
+            "file": "inward-ingestor-image-18facb5b.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4347968Z"
+          },
+          {
+            "file": "inward-executor-repair-build-c110e932.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4337737Z"
+          },
+          {
+            "file": "inward-executor-repair-build-9cbeb5c2.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4322164Z"
+          },
+          {
+            "file": "inward-executor-repair-build-034aed9e.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4301652Z"
+          },
+          {
+            "file": "inward-executor-build-18facb5b.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4291694Z"
+          }
+        ],
+        "match": "(?i)deployment|rollout|release"
+      },
+      "correlationId": "633aebba-2698-4b1f-befa-bad2dd9d0adf",
+      "atUtc": "2026-11-30T06:10:45.0252569Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Deployment",
+      "key": "version-verification",
+      "tool": "Version Verification",
+      "status": "UNKNOWN",
+      "evidence": {
+        "note": "cluster not reachable read-only; evidence unavailable"
+      },
+      "correlationId": "633aebba-2698-4b1f-befa-bad2dd9d0adf",
+      "atUtc": "2026-11-30T06:10:45.0715645Z"
+    },
+    {
+      "priority": 1,
+      "domain": "Deployment",
+      "key": "rollback-status",
+      "tool": "Rollback Status",
+      "status": "UNKNOWN",
+      "evidence": {
+        "note": "cluster not reachable read-only; evidence unavailable"
+      },
+      "correlationId": "633aebba-2698-4b1f-befa-bad2dd9d0adf",
+      "atUtc": "2026-11-30T06:10:45.0732999Z"
+    },
+    {
+      "priority": 6,
+      "domain": "ChangeControl",
+      "key": "release-records",
+      "tool": "Release Records",
+      "status": "PASS",
+      "evidence": {
+        "matchingCount": 29,
+        "receiptDir": "C:\\Code\\KoreNetFinal\\KoreNet\\receipts",
+        "receipts": [
+          {
+            "file": "RCPT-KRN-2026-VS20261016082114.json",
+            "receiptId": "RCPT-KRN-2026-VS20261016082114",
+            "kind": "verification-suite",
+            "correlationId": "f97c59ee-1154-4876-9b4b-dc4089f67c9a",
+            "modifiedUtc": "2026-11-04T04:47:56.5071168Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20261011211649.json",
+            "receiptId": "RCPT-KRN-2026-VS20261011211649",
+            "kind": "verification-suite",
+            "correlationId": "4e0a89b4-bf5b-4b48-9111-0d5afbf1c721",
+            "modifiedUtc": "2026-11-04T04:47:56.5060993Z"
+          },
+          {
+            "file": "sentinel-zero-ready-recovery.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "c389db15-0847-44d0-b7cc-ac013b633b77",
+            "modifiedUtc": "2026-09-30T07:55:25.5172412Z"
+          },
+          {
+            "file": "redis-client-fix-security-scan.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4894697Z"
+          },
+          {
+            "file": "ncd-rollout-ce9b5d5f.live.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4798777Z"
+          },
+          {
+            "file": "korenation-payroll-build-f863cb84.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4408293Z"
+          },
+          {
+            "file": "korenation-payroll-build-28337e5c.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4393172Z"
+          },
+          {
+            "file": "korenation-payroll-build-0240f222.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4383008Z"
+          },
+          {
+            "file": "graph-reference-release-bdd99ef1.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4281706Z"
+          },
+          {
+            "file": "graph-reference-release-07af1ad9.incident.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "07af1ad9-b1ef-4f90-a0a4-423dd3f3c8b9",
+            "modifiedUtc": "2026-09-30T07:55:25.4261657Z"
+          },
+          {
+            "file": "global-orchestration-api-fce141ed.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4241473Z"
+          },
+          {
+            "file": "global-orchestration-api-5ca3a169.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4196221Z"
+          },
+          {
+            "file": "fnb-ledger-sync-worker-rollout.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4120965Z"
+          },
+          {
+            "file": "crypto-ingress-ownership.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3906948Z"
+          },
+          {
+            "file": "argo-pin-advance-5c3da4dc.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3821320Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260924033756.json",
+            "receiptId": "RCPT-KRN-2026-VS20260924033756",
+            "kind": "verification-suite",
+            "correlationId": "64a61cf4-54cb-41e6-9cde-b5610e212842",
+            "modifiedUtc": "2026-09-26T03:49:12.6667088Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260913000248.json",
+            "receiptId": "RCPT-KRN-2026-VS20260913000248",
+            "kind": "verification-suite",
+            "correlationId": "c3e4f664-b541-4fcd-97aa-3c1840f030b4",
+            "modifiedUtc": "2026-09-26T03:49:12.6636659Z"
+          },
+          {
+            "file": "runbook-executor-24032d13-security-scan.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T10:33:00.0654782Z"
+          },
+          {
+            "file": "sentinel-live-state-20260919.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "229de872-543a-4847-8a78-ac077fcef3dd",
+            "modifiedUtc": "2026-09-24T02:03:20.9319263Z"
+          },
+          {
+            "file": "sentinel-ingress-ownership.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "e32a90c0-28c5-4d69-b86b-7e50080d7f07",
+            "modifiedUtc": "2026-09-24T02:03:20.9299351Z"
+          },
+          {
+            "file": "runbook-executor-c15588a4-security-scan.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.9253914Z"
+          },
+          {
+            "file": "ncd-application-remediation-beab65de.validation.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.8601384Z"
+          },
+          {
+            "file": "ledger-freeze-issuer-enrollment.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "65caa227-13be-4b12-bfb1-4b9568460551",
+            "modifiedUtc": "2026-09-24T02:03:20.8571437Z"
+          },
+          {
+            "file": "kors-rail-release-20260912.retry-proposal.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.8561370Z"
+          },
+          {
+            "file": "kors-rail-release-20260912.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.8551340Z"
+          },
+          {
+            "file": "kors-rail-release-20260912.failure-evidence.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "2ac9399f-0b87-4917-9e43-f856b9f69016",
+            "modifiedUtc": "2026-09-24T02:03:20.8531093Z"
+          },
+          {
+            "file": "argo-umbrella-railfix-c0d0a95f.live.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.6942503Z"
+          },
+          {
+            "file": "argo-umbrella-railfix-c0d0a95f.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.6916833Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260819071326.json",
+            "receiptId": "RCPT-KRN-2026-VS20260819071326",
+            "kind": "verification-suite",
+            "correlationId": "b98ec265-5c68-4283-b5d3-c4ac3ad677c0",
+            "modifiedUtc": "2026-09-24T02:03:20.5844324Z"
+          }
+        ],
+        "match": "(?i)release"
+      },
+      "correlationId": "633aebba-2698-4b1f-befa-bad2dd9d0adf",
+      "atUtc": "2026-11-30T06:10:45.2548702Z"
+    },
+    {
+      "priority": 6,
+      "domain": "ChangeControl",
+      "key": "change-records",
+      "tool": "Change Records",
+      "status": "PASS",
+      "evidence": {
+        "matchingCount": 55,
+        "receiptDir": "C:\\Code\\KoreNetFinal\\KoreNet\\receipts",
+        "receipts": [
+          {
+            "file": "koreid-per-tx-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-11-04T04:47:56.5304740Z"
+          },
+          {
+            "file": "koreid-per-tx-executor-rollout.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-11-04T04:47:56.5294793Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20261020131453.json",
+            "receiptId": "RCPT-KRN-2026-VS20261020131453",
+            "kind": "verification-suite",
+            "correlationId": "af92dd47-6986-49f1-9dbf-a925ec38550b",
+            "modifiedUtc": "2026-11-04T04:47:56.5083222Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20261016082114.json",
+            "receiptId": "RCPT-KRN-2026-VS20261016082114",
+            "kind": "verification-suite",
+            "correlationId": "f97c59ee-1154-4876-9b4b-dc4089f67c9a",
+            "modifiedUtc": "2026-11-04T04:47:56.5071168Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20261011211649.json",
+            "receiptId": "RCPT-KRN-2026-VS20261011211649",
+            "kind": "verification-suite",
+            "correlationId": "4e0a89b4-bf5b-4b48-9111-0d5afbf1c721",
+            "modifiedUtc": "2026-11-04T04:47:56.5060993Z"
+          },
+          {
+            "file": "thorium-audit-repair-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5217745Z"
+          },
+          {
+            "file": "thorium-activation-candidate-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5202642Z"
+          },
+          {
+            "file": "storage-compatible-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5192573Z"
+          },
+          {
+            "file": "sentinel-zero-ready-recovery.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "c389db15-0847-44d0-b7cc-ac013b633b77",
+            "modifiedUtc": "2026-09-30T07:55:25.5172412Z"
+          },
+          {
+            "file": "sentinel-bootstrap-rebased-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5075522Z"
+          },
+          {
+            "file": "sentinel-bootstrap-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.5060422Z"
+          },
+          {
+            "file": "redis-diagnostics-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4959862Z"
+          },
+          {
+            "file": "redis-crypto-compatible-enablement.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4924748Z"
+          },
+          {
+            "file": "redis-compatible-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4914718Z"
+          },
+          {
+            "file": "redis-client-fix-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4884559Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.live.verification.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "38456456-171e-4431-9c6d-7351000c18a5",
+            "modifiedUtc": "2026-09-30T07:55:25.4735425Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.live.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4719915Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4694809Z"
+          },
+          {
+            "file": "ledger-freeze-issuer-key-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4579630Z"
+          },
+          {
+            "file": "koreops-executor-rollout-34723338242.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4527555Z"
+          },
+          {
+            "file": "koreops-credentials-7b53eb24.metadata.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "7b53eb24-b17e-4103-a1b7-54539e094422",
+            "modifiedUtc": "2026-09-30T07:55:25.4461802Z"
+          },
+          {
+            "file": "koreops-connection-executor-build-034aed9e.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4425142Z"
+          },
+          {
+            "file": "korenation-payroll-build-f863cb84.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4408293Z"
+          },
+          {
+            "file": "korenation-payroll-build-28337e5c.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4393172Z"
+          },
+          {
+            "file": "korenation-payroll-build-0240f222.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4383008Z"
+          },
+          {
+            "file": "graph-reference-release-07af1ad9.incident.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "07af1ad9-b1ef-4f90-a0a4-423dd3f3c8b9",
+            "modifiedUtc": "2026-09-30T07:55:25.4261657Z"
+          },
+          {
+            "file": "fnb-sync-prerequisites-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4186229Z"
+          },
+          {
+            "file": "fnb-ledger-sync-worker-rollout.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4120965Z"
+          },
+          {
+            "file": "executor-patch-transport-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4098002Z"
+          },
+          {
+            "file": "executor-f41b5eaf-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4082870Z"
+          },
+          {
+            "file": "executor-eb066ab5-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4002281Z"
+          },
+          {
+            "file": "crypto-storage-compatible-executor-rollout.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3922065Z"
+          },
+          {
+            "file": "crypto-ingress-ownership.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3906948Z"
+          },
+          {
+            "file": "crypto-host-callbacks.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3896892Z"
+          },
+          {
+            "file": "convergence-executor-build-beab65de.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3851687Z"
+          },
+          {
+            "file": "argo-pin-advance-5c3da4dc.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3821320Z"
+          },
+          {
+            "file": "approval-restore-executor-rollout-34704343816.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3806238Z"
+          },
+          {
+            "file": "approval-graph-federation-execute-d57ea784.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3717760Z"
+          },
+          {
+            "file": "approval-graph-federation-dryrun-7301.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3702632Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260924033756.json",
+            "receiptId": "RCPT-KRN-2026-VS20260924033756",
+            "kind": "verification-suite",
+            "correlationId": "64a61cf4-54cb-41e6-9cde-b5610e212842",
+            "modifiedUtc": "2026-09-26T03:49:12.6667088Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260913000248.json",
+            "receiptId": "RCPT-KRN-2026-VS20260913000248",
+            "kind": "verification-suite",
+            "correlationId": "c3e4f664-b541-4fcd-97aa-3c1840f030b4",
+            "modifiedUtc": "2026-09-26T03:49:12.6636659Z"
+          },
+          {
+            "file": "sentinel-live-state-20260919.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "229de872-543a-4847-8a78-ac077fcef3dd",
+            "modifiedUtc": "2026-09-24T02:03:20.9319263Z"
+          },
+          {
+            "file": "sentinel-ingress-ownership.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "e32a90c0-28c5-4d69-b86b-7e50080d7f07",
+            "modifiedUtc": "2026-09-24T02:03:20.9299351Z"
+          },
+          {
+            "file": "runbook-executor-c15588a4-security-scan.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.9253914Z"
+          },
+          {
+            "file": "ncd-application-remediation-beab65de.validation.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.8601384Z"
+          },
+          {
+            "file": "ledger-freeze-issuer-enrollment.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "65caa227-13be-4b12-bfb1-4b9568460551",
+            "modifiedUtc": "2026-09-24T02:03:20.8571437Z"
+          },
+          {
+            "file": "kors-rail-release-20260912.retry-proposal.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.8561370Z"
+          },
+          {
+            "file": "kors-rail-release-20260912.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.8551340Z"
+          },
+          {
+            "file": "kors-rail-release-20260912.failure-evidence.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "2ac9399f-0b87-4917-9e43-f856b9f69016",
+            "modifiedUtc": "2026-09-24T02:03:20.8531093Z"
+          },
+          {
+            "file": "koreops-executor-rollout-34730338830.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-24T02:03:20.8480376Z"
+          }
+        ],
+        "match": "(?i)change"
+      },
+      "correlationId": "633aebba-2698-4b1f-befa-bad2dd9d0adf",
+      "atUtc": "2026-11-30T06:10:45.4564698Z"
+    },
+    {
+      "priority": 6,
+      "domain": "ChangeControl",
+      "key": "approval-records",
+      "tool": "Approval Records",
+      "status": "PASS",
+      "evidence": {
+        "matchingCount": 31,
+        "receiptDir": "C:\\Code\\KoreNetFinal\\KoreNet\\receipts",
+        "receipts": [
+          {
+            "file": "RCPT-KRN-2026-VS20261016082114.json",
+            "receiptId": "RCPT-KRN-2026-VS20261016082114",
+            "kind": "verification-suite",
+            "correlationId": "f97c59ee-1154-4876-9b4b-dc4089f67c9a",
+            "modifiedUtc": "2026-11-04T04:47:56.5071168Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20261011211649.json",
+            "receiptId": "RCPT-KRN-2026-VS20261011211649",
+            "kind": "verification-suite",
+            "correlationId": "4e0a89b4-bf5b-4b48-9111-0d5afbf1c721",
+            "modifiedUtc": "2026-11-04T04:47:56.5060993Z"
+          },
+          {
+            "file": "sentinel-zero-ready-recovery.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "c389db15-0847-44d0-b7cc-ac013b633b77",
+            "modifiedUtc": "2026-09-30T07:55:25.5172412Z"
+          },
+          {
+            "file": "redis-enablement-approval-b185bf5a.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "b185bf5a-088e-44ef-8c12-ee23cdb9b959",
+            "modifiedUtc": "2026-09-30T07:55:25.5000018Z"
+          },
+          {
+            "file": "redis-dry-run-approval-f85ecdb7.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "f85ecdb7-4444-4847-999f-741930905aec",
+            "modifiedUtc": "2026-09-30T07:55:25.4980046Z"
+          },
+          {
+            "file": "redis-dry-run-approval-0725b29c.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "0725b29c-c7ad-4af0-a675-7405f7ef7827",
+            "modifiedUtc": "2026-09-30T07:55:25.4970017Z"
+          },
+          {
+            "file": "redis-diagnostics-approval-0c695725.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "0c695725-6f80-4528-a5db-a74f0f6ca62c",
+            "modifiedUtc": "2026-09-30T07:55:25.4944751Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.live.verification.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "38456456-171e-4431-9c6d-7351000c18a5",
+            "modifiedUtc": "2026-09-30T07:55:25.4735425Z"
+          },
+          {
+            "file": "ncd-cins-hotfix.dry-run.result.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "14fe77ab-c72d-4b1f-b98e-c023f899d783",
+            "modifiedUtc": "2026-09-30T07:55:25.4704840Z"
+          },
+          {
+            "file": "korenation-payroll-build-28337e5c.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4393172Z"
+          },
+          {
+            "file": "graph-reference-release-07af1ad9.incident.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "07af1ad9-b1ef-4f90-a0a4-423dd3f3c8b9",
+            "modifiedUtc": "2026-09-30T07:55:25.4261657Z"
+          },
+          {
+            "file": "global-orchestration-api-fce141ed.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4241473Z"
+          },
+          {
+            "file": "fnb-ledger-sync-worker-rollout.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.4120965Z"
+          },
+          {
+            "file": "approval-restore-executor-rollout-34704343816.dry-run.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3806238Z"
+          },
+          {
+            "file": "approval-restore-executor-build-558d676b.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3788941Z"
+          },
+          {
+            "file": "approval-restore-api-build-f24194d2.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3773134Z"
+          },
+          {
+            "file": "approval-restore-api-build-4592cfab.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3753125Z"
+          },
+          {
+            "file": "approval-restore-api-build-18facb5b.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3743086Z"
+          },
+          {
+            "file": "approval-graph-federation-execute-d57ea784.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3717760Z"
+          },
+          {
+            "file": "approval-graph-federation-dryrun-7301.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3702632Z"
+          },
+          {
+            "file": "approval-graph-executor-build-28337e5c.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3682626Z"
+          },
+          {
+            "file": "approval-graph-executor-build-0240f222.parameters.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": null,
+            "modifiedUtc": "2026-09-30T07:55:25.3672438Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260924033756.json",
+            "receiptId": "RCPT-KRN-2026-VS20260924033756",
+            "kind": "verification-suite",
+            "correlationId": "64a61cf4-54cb-41e6-9cde-b5610e212842",
+            "modifiedUtc": "2026-09-26T03:49:12.6667088Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260913000248.json",
+            "receiptId": "RCPT-KRN-2026-VS20260913000248",
+            "kind": "verification-suite",
+            "correlationId": "c3e4f664-b541-4fcd-97aa-3c1840f030b4",
+            "modifiedUtc": "2026-09-26T03:49:12.6636659Z"
+          },
+          {
+            "file": "sentinel-live-state-20260919.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "229de872-543a-4847-8a78-ac077fcef3dd",
+            "modifiedUtc": "2026-09-24T02:03:20.9319263Z"
+          },
+          {
+            "file": "sentinel-ingress-ownership.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "e32a90c0-28c5-4d69-b86b-7e50080d7f07",
+            "modifiedUtc": "2026-09-24T02:03:20.9299351Z"
+          },
+          {
+            "file": "ledger-freeze-issuer-enrollment.proposal.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "65caa227-13be-4b12-bfb1-4b9568460551",
+            "modifiedUtc": "2026-09-24T02:03:20.8571437Z"
+          },
+          {
+            "file": "genesis-fabric-history-verification-20260919.json",
+            "receiptId": null,
+            "kind": null,
+            "correlationId": "71cedb78-db86-49f5-9526-71ce63bc158d",
+            "modifiedUtc": "2026-09-24T02:03:20.7922663Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260823161002.json",
+            "receiptId": "RCPT-KRN-2026-VS20260823161002",
+            "kind": "verification-suite",
+            "correlationId": "fef794ce-2240-44e3-9331-89e05037accb",
+            "modifiedUtc": "2026-09-24T02:03:20.6054127Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260819071326.json",
+            "receiptId": "RCPT-KRN-2026-VS20260819071326",
+            "kind": "verification-suite",
+            "correlationId": "b98ec265-5c68-4283-b5d3-c4ac3ad677c0",
+            "modifiedUtc": "2026-09-24T02:03:20.5844324Z"
+          },
+          {
+            "file": "RCPT-KRN-2026-VS20260725150958.json",
+            "receiptId": "RCPT-KRN-2026-VS20260725150958",
+            "kind": "verification-suite",
+            "correlationId": "40b0dcf5-31b7-47bc-8f6c-d98286271a76",
+            "modifiedUtc": "2026-09-24T02:03:20.5472194Z"
+          }
+        ],
+        "match": "(?i)approval"
+      },
+      "correlationId": "633aebba-2698-4b1f-befa-bad2dd9d0adf",
+      "atUtc": "2026-11-30T06:10:45.6190908Z"
+    }
+  ],
+  "missingTools": [],
+  "operatingRules": [
+    "discovery-before-request",
+    "use-existing-capability-first",
+    "evidence-before-representation",
+    "continue-from-existing-chain",
+    "preserve-continuity",
+    "avoid-duplication",
+    "no-new-runbooks",
+    "no-duplicate-orchestrators"
+  ]
+}
