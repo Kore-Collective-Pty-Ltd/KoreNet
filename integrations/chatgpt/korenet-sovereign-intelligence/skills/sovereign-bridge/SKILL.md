@@ -60,6 +60,26 @@ honestly and never claim a replica or delegate is the original.
 - `nodedesk.crossing_create`, `nodedesk.usettl_admit`: state-changing desk
   operations — explicit user instruction + confirm phrase required.
 
+## Microsoft 365 (Work IQ fleet surface)
+
+Read-only Microsoft Graph projections via the `m365.*` tools — Teams,
+OneDrive, SharePoint and Copilot document signals. All are reads; there is
+no mail send, no file write, no membership change on this surface.
+
+- `m365.teams_list`, `m365.teams_get`, `m365.teams_channels`,
+  `m365.teams_members`: team structure. `m365.teams_channel_messages` and
+  `m365.teams_search` return message content (READ_SENSITIVE tier).
+- `m365.onedrive_drive`, `m365.onedrive_children`, `m365.onedrive_item`,
+  `m365.onedrive_search`, `m365.onedrive_recent`: OneDrive reads.
+- `m365.sharepoint_sites`, `m365.sharepoint_site`, `m365.sharepoint_drives`,
+  `m365.sharepoint_lists`, `m365.sharepoint_search`: SharePoint reads.
+- `m365.copilot_search`, `m365.copilot_used`, `m365.copilot_trending`,
+  `m365.copilot_shared`: M365 Copilot document signals.
+- These run under the fleet's app-level Graph permissions (Workload
+  Identity), not the member's delegated token — say so if asked whose
+  context a result reflects. `msgraph.postTeamsMessage` and the Graph
+  subscription writers are NOT exposed.
+
 ## GitHub / development
 
 - `development.repo_status`, `development.pull_requests`,

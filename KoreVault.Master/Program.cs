@@ -2,23 +2,19 @@ using Microsoft.AspNetCore.Builder;
 using Common.Fabric.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.EntityFrameworkCore;
+using Fabric.Data;
 using Fabric.Data.Data;
 using KoreNet.Common.Extensions;
 using Common.Fabric;
 using KoreVault.Master.Extensions;
 
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
-// Always use Azure SQL
-var connectionString = Environment.GetEnvironmentVariable("KV_DB_DSN") ??
-    builder.Configuration.GetConnectionString("KoreVaultDb") ??
-    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ??
-    throw new InvalidOperationException("KoreVaultDb connection string is not configured. Set KV_DB_DSN, ConnectionStrings__KoreVaultDb, or KORENET_SQL_CONNECTION_STRING.");
-
-builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseKoreDb(connectionString));
+// KoreVault Master persistence — all data access via the shared Fabric data
+// layer (SQL Server). Connection string resolution (ConnectionStrings:FabricDb
+// / FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING) happens inside
+// AddFabricData and fails closed when unresolved.
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddControllers();
 
@@ -53,6 +49,6 @@ app.UseCors();
 app.UseRouting();
 app.MapControllers();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow, database = "postgresql" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow, database = "sqlserver-fabric" }));
 
 app.Run();

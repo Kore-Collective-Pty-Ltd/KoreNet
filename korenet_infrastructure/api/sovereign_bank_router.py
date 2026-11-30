@@ -31,6 +31,30 @@ SUPPORTED_VERBS = {
     "korenet.sovereign.bank.go_live",
 }
 
+SOVEREIGN_PLANE_FIELDS = (
+    "sovereignControlPlane",
+    "sovereignCloudRegion",
+    "sovereignTenantId",
+    "sovereignSubscriptionId",
+    "sovereignResourceGroup",
+    "sovereignVnetResourceId",
+)
+
+MICROSOFT_PAIRING_FIELDS = (
+    "azureApimResourceId",
+    "azureApimGatewayUrl",
+    "azureKeyVaultResourceId",
+    "azureManagedIdentityId",
+)
+
+CERTIFICATE_FIELDS = (
+    "profiles",
+    "certificateEnvironment",
+    "legalOrganizationName",
+    "country",
+    "csrSubjectDN",
+)
+
 PRODUCTION_GATES = (
     "sovereignPlane",
     "organizationOV",
@@ -45,6 +69,159 @@ PRODUCTION_GATES = (
     "externalCreditEvidence",
     "reconciliation",
 )
+
+# Every section button on the card is an evidence-gated evaluation, never a
+# mutation surface. ``kind`` controls the terminal decision:
+#   validate — VALIDATED when required inputs (and any evidence gates) pass
+#   propose  — PROPOSED + runbook/confirmation phrase; execution stays in the
+#              registered runbook-executor path
+#   certify  — READY_FOR_HUMAN_CONFIRMATION only with full gate + evidence set
+ACTION_SPECS: Dict[str, Dict[str, Any]] = {
+    "SOVEREIGN_PLANE_VALIDATE": {
+        "kind": "validate",
+        "label": "Sovereign control-plane validation",
+        "required": SOVEREIGN_PLANE_FIELDS,
+    },
+    "SOVEREIGN_MICROSOFT_PAIR": {
+        "kind": "propose",
+        "label": "Sovereign cloud / Microsoft pairing",
+        "runbookId": "RB-SOVEREIGN-MS-PAIR-777",
+        "required": SOVEREIGN_PLANE_FIELDS + MICROSOFT_PAIRING_FIELDS,
+    },
+    "MS_PAIRING_VALIDATE": {
+        "kind": "validate",
+        "label": "Microsoft pairing validation",
+        "required": MICROSOFT_PAIRING_FIELDS,
+    },
+    "MS_KEYVAULT_PAIR": {
+        "kind": "propose",
+        "label": "Key Vault / Managed HSM pairing",
+        "runbookId": "RB-SOVEREIGN-KEYVAULT-PAIR-777",
+        "required": ("azureKeyVaultResourceId", "azureManagedIdentityId"),
+    },
+    "MS_APIM_PAIR": {
+        "kind": "propose",
+        "label": "APIM pairing",
+        "runbookId": "RB-SOVEREIGN-APIM-PAIR-777",
+        "required": ("azureApimResourceId", "azureApimGatewayUrl", "azureManagedIdentityId"),
+    },
+    "CERT_PROFILES_VALIDATE": {
+        "kind": "validate",
+        "label": "Certificate profile validation",
+        "required": CERTIFICATE_FIELDS,
+    },
+    "CERTIFICATE_FACTORY_GENERATE": {
+        "kind": "propose",
+        "label": "Certificate key + CSR generation",
+        "runbookId": "RB-SOVEREIGN-BANK-CERT-GENERATE-777",
+        "required": CERTIFICATE_FIELDS,
+    },
+    "CERT_CA_PACKAGE_BUILD": {
+        "kind": "propose",
+        "label": "CA signing package build",
+        "runbookId": "RB-SOVEREIGN-BANK-CA-PACKAGE-777",
+        "required": CERTIFICATE_FIELDS,
+        "evidenceGates": ("bankPKI",),
+    },
+    "CERT_CA_SUBMIT": {
+        "kind": "propose",
+        "label": "CA submission",
+        "runbookId": "RB-SOVEREIGN-BANK-CA-SUBMIT-777",
+        "required": ("legalOrganizationName", "csrSubjectDN"),
+        "evidenceGates": ("bankPKI",),
+    },
+    "CERT_SIGNED_IMPORT": {
+        "kind": "propose",
+        "label": "Signed certificate import",
+        "runbookId": "RB-SOVEREIGN-BANK-CERT-IMPORT-777",
+        "required": ("profiles", "certificateEnvironment"),
+        "evidenceGates": ("bankPKI",),
+    },
+    "CERT_SIGNED_VALIDATE_ALL": {
+        "kind": "validate",
+        "label": "Signed certificate validation",
+        "required": ("profiles", "certificateEnvironment"),
+        "evidenceGates": ("bankPKI",),
+    },
+    "BANK_URL_VALIDATE": {
+        "kind": "validate",
+        "label": "Bank endpoint URL validation",
+        "required": ("bankProfile", "bankEnvironment"),
+    },
+    "BANK_GATEWAY_PROVISION": {
+        "kind": "propose",
+        "label": "Bank gateway provisioning",
+        "runbookId": "RB-SOVEREIGN-BANK-GATEWAY-777",
+        "required": ("bankProfile", "bankEnvironment"),
+        "evidenceGates": ("apim",),
+    },
+    "BANK_APIM_ROUTES_CONFIGURE": {
+        "kind": "propose",
+        "label": "APIM route configuration",
+        "runbookId": "RB-SOVEREIGN-BANK-APIM-ROUTES-777",
+        "required": ("bankProfile", "azureApimResourceId"),
+        "evidenceGates": ("apim",),
+    },
+    "MS_APIM_CERT_BIND": {
+        "kind": "propose",
+        "label": "Bank certificate binding to APIM",
+        "runbookId": "RB-SOVEREIGN-BANK-CERT-BIND-777",
+        "required": ("outboundClientCertRef",),
+        "evidenceGates": ("bankPKI", "apim"),
+    },
+    "BANK_TRUST_CONFIGURE": {
+        "kind": "propose",
+        "label": "Bank trust bundle configuration",
+        "runbookId": "RB-SOVEREIGN-BANK-TRUST-777",
+        "required": ("bankTrustBundleRef", "bankClientTrustRef"),
+        "evidenceGates": ("bankPKI",),
+    },
+    "BANK_ENDPOINT_MTLS_TEST": {
+        "kind": "validate",
+        "label": "Bank endpoint mTLS test",
+        "required": ("expectedBankHostname",),
+        "evidenceGates": ("outboundMtls", "inboundMtls"),
+    },
+    "USETTLE_VALIDATE": {
+        "kind": "validate",
+        "label": "USETTLE routing validation",
+        "required": ("bankProfile",),
+    },
+    "BANK_UAT_RUN": {
+        "kind": "validate",
+        "label": "Bank UAT run",
+        "required": ("bankProfile", "bankEnvironment"),
+        "evidenceGates": ("uatCertification", "outboundMtls", "inboundMtls"),
+    },
+    "SOVEREIGN_E2E_TEST": {
+        "kind": "validate",
+        "label": "End-to-end settlement test",
+        "required": ("bankProfile",),
+        "evidenceGates": ("usettle", "iso20022", "outboundMtls", "inboundMtls"),
+    },
+    "SETTLEMENT_VERIFY": {
+        "kind": "validate",
+        "label": "Settlement evidence verification",
+        "required": (),
+        "evidenceGates": ("reconciliation", "externalCreditEvidence", "usettle"),
+    },
+    "SOVEREIGN_EVIDENCE_VERIFY": {
+        "kind": "validate",
+        "label": "Sovereign evidence verification",
+        "required": (),
+        "verifyEvidenceRefs": True,
+    },
+    "PRODUCTION_CERTIFY": {
+        "kind": "certify",
+        "label": "Production certification",
+        "runbookId": "RB-SOVEREIGN-BANK-PRODUCTION-CERTIFY-777",
+        "required": ("bankProfile", "bankEnvironment"),
+        "evidenceGates": PRODUCTION_GATES,
+    },
+}
+
+CARD_ACTION_VERBS = frozenset(ACTION_SPECS)
+EVALUATED_VERBS = SUPPORTED_VERBS | CARD_ACTION_VERBS
 
 
 def _merged_payload(payload: Mapping[str, Any]) -> Dict[str, Any]:
@@ -114,6 +291,94 @@ def _verified_external_evidence(value: Any) -> tuple[list[Dict[str, Any]], list[
     return verified, reasons
 
 
+def _field_present(value: Any) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, str):
+        return bool(value.strip())
+    if isinstance(value, (list, tuple, set, dict)):
+        return bool(value)
+    return True
+
+
+def _evaluate_card_action(
+    merged: Mapping[str, Any], verb: str, correlation_id: str
+) -> Dict[str, Any]:
+    spec = ACTION_SPECS[verb]
+    kind = str(spec["kind"])
+    label = str(spec["label"])
+
+    blocking: list[str] = []
+    for field in spec.get("required", ()):
+        if not _field_present(merged.get(field)):
+            blocking.append(f"Missing required input: {field}")
+
+    evidence_refs: list[Dict[str, Any]] = []
+    evidence_gates = tuple(spec.get("evidenceGates", ()))
+    verify_refs_only = bool(spec.get("verifyEvidenceRefs"))
+    if kind == "certify":
+        _, missing_gate_flags = _evidence(merged)
+        blocking.extend(
+            f"Missing or unverified production gate: {gate}"
+            for gate in missing_gate_flags
+        )
+    if evidence_gates or verify_refs_only:
+        evidence_refs, evidence_errors = _verified_external_evidence(
+            merged.get("evidenceReferences")
+        )
+        if verify_refs_only and not evidence_refs and not evidence_errors:
+            evidence_errors = ["Authenticated external evidence references are required"]
+        blocking.extend(evidence_errors)
+        covered = {str(ref.get("gate")) for ref in evidence_refs}
+        for gate in evidence_gates:
+            if gate not in covered:
+                blocking.append(f"Missing verified external evidence for gate: {gate}")
+
+    if kind == "certify":
+        if blocking:
+            decision = "HOLD"
+            runbook_id = None
+        else:
+            decision = "READY_FOR_HUMAN_CONFIRMATION"
+            runbook_id = str(spec["runbookId"])
+    elif kind == "propose":
+        if blocking:
+            decision = "HOLD"
+            runbook_id = None
+        else:
+            decision = "PROPOSED"
+            runbook_id = str(spec["runbookId"])
+    else:
+        decision = "HOLD" if blocking else "VALIDATED"
+        runbook_id = None
+
+    return {
+        "success": True,
+        "eventType": "sovereign-bank.card-action.evaluated",
+        "correlationId": correlation_id,
+        "timestampUtc": utc_now(),
+        "releaseClass": "777",
+        "scope": "sovereign-bank-connectivity",
+        "verb": verb,
+        "action": verb,
+        "actionKind": kind,
+        "actionLabel": label,
+        "bankProfile": str(merged.get("bankProfile") or "UNKNOWN"),
+        "bankEnvironment": str(merged.get("bankEnvironment") or "UNKNOWN"),
+        "decision": decision,
+        "blockingReasons": blocking,
+        "evidenceReferences": evidence_refs,
+        "runbookId": runbook_id,
+        "confirmationPhrase": (
+            f"CONFIRM RUNBOOK EXECUTION: {runbook_id}" if runbook_id else None
+        ),
+        "executionPerformed": False,
+        "rollbackRequired": kind != "validate",
+        "runtimeReadbackRequired": kind != "validate",
+        "omegaCapabilityCount": 77,
+    }
+
+
 def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
     merged = _merged_payload(payload)
     correlation_id = str(
@@ -126,8 +391,10 @@ def _evaluate(payload: Mapping[str, Any]) -> Dict[str, Any]:
         or merged.get("action")
         or "korenet.sovereign.bank.install"
     )
-    if verb not in SUPPORTED_VERBS:
+    if verb not in EVALUATED_VERBS:
         raise HTTPException(status_code=400, detail="Unsupported sovereign-bank verb")
+    if verb in CARD_ACTION_VERBS:
+        return _evaluate_card_action(merged, verb, correlation_id)
 
     gates, missing = _evidence(merged)
     install_mode = str(merged.get("installMode") or "validate")
@@ -202,6 +469,7 @@ async def sovereign_bank_health() -> Dict[str, Any]:
         "success": True,
         "service": "sovereign-bank-connectivity",
         "verbs": sorted(SUPPORTED_VERBS),
+        "cardActions": sorted(CARD_ACTION_VERBS),
         "mode": "EVIDENCE_GATED_NO_DIRECT_EXECUTION",
         "omegaCapabilityCount": 77,
     }
@@ -282,6 +550,9 @@ async def sovereign_bank_invoke(
         {"title": "Environment", "value": result["bankEnvironment"]},
         {"title": "Execution", "value": "Not performed"},
     ]
+    if result.get("action"):
+        facts.insert(1, {"title": "Action", "value": str(result["action"])})
+        facts.insert(2, {"title": "Action kind", "value": str(result.get("actionKind") or "")})
     for reason in result["blockingReasons"][:8]:
         facts.append({"title": "Hold", "value": reason})
 
