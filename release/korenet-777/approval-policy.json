@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "policyId": "KORENET-777-APPROVAL-BANDS",
+  "setBy": "owner-directive-2026-11-29",
+  "owner": {"approverId": "bryan-maiden"},
+  "amountBasis": "INSTRUCTION_TOTAL_IN_INSTRUCTION_CURRENCY",
+  "comparison": "STRICTLY_GREATER_THAN",
+  "bands": [
+    {"tier": "STANDARD", "above": "0.00", "approvers": 0, "ownerRequired": false},
+    {"tier": "APPROVER", "above": "5000000.00", "approvers": 1, "ownerRequired": false},
+    {"tier": "OWNER", "above": "500000000.00", "approvers": 1, "ownerRequired": true},
+    {"tier": "QUORUM", "above": "5000000000.00", "approvers": 2, "ownerRequired": true}
+  ],
+  "undeterminedAmountTier": "QUORUM",
+  "nonMoneyRunbookTier": "STANDARD",
+  "automatedApproversCount": false
+}
