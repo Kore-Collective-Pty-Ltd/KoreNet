@@ -90,6 +90,30 @@ ChatGPT imports the package directly versus requiring the connector to be
 entered by hand in workspace settings is **NOT VERIFIED** — the URL, OAuth
 client and scopes in `mcp.json` are the values to enter either way.
 
+## v0.7.0 — Microsoft 365 surface
+
+Adds 20 read-only `m365.*` tools to the exposed surface (gateway `77.7.26`,
+edge `0.3.4`): Teams (teams/channels/messages/members/search), OneDrive,
+SharePoint and M365 Copilot document signals — all proxied through the
+gateway to the Work IQ fleet servers (`workiq-teams`, `workiq-onedrive`,
+`workiq-sharepoint`, `workiq-copilot`), so they inherit the same Entra
+edge, fail-closed policy and provenance envelope as every other tool.
+Content-bearing reads are `READ_SENSITIVE`; structural lists are `READ`.
+These run under the fleet's app-level Graph permissions — they are NOT the
+member's delegated M365 mail/files/teams (no `Mail.*` user scope exists on
+this connector). `msgraph.postTeamsMessage` and Graph subscription writers
+remain unexposed.
+
+## v0.6.1 — schema-valid connector manifest
+
+`mcp.json` previously carried a `com.openai` auth block inside the server
+entry, which violates the Agent Plugins `mcp.schema.json` (`additionalProperties:
+false` on server objects) and caused ChatGPT to drop the whole MCP server.
+`mcp.json` is now minimal (`type` + `url` only); the Entra `provided`-client
+OAuth declaration lives in `plugin.json` under
+`extensions.com.openai.mcpServers.korenet-sovereign.auth`, where extension
+namespaces are free-form.
+
 ## v0.6.0 — Fabric read surface + messaging/notifications coverage
 
 Adds the three read-only Fabric tools (`fabric.query`, `fabric.health`,
