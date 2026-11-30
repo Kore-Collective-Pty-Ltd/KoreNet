@@ -445,3 +445,10 @@ def test_successful_update_never_triggers_reconcile(ef_project_tree, monkeypatch
     result = runner.execute_ef_migrations({"host": "x"}, dry_run=False)
     assert result["Success"] is True
     connect.assert_not_called()
+
+
+def test_common_fabric_genesis_bootstrapper_owned_schema_is_exempt():
+    # GenesisActivationDbContext is compiled into Common.Fabric, but
+    # GenesisSchemaBootstrapper.EnsureSchemaAsync owns posting_core history
+    # reconciliation at service startup. The bulk runner must not double-own it.
+    assert "Common.Fabric" in runner.EF_PROJECTS_EXEMPT

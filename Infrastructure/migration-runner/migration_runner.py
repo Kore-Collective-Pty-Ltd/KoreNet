@@ -308,6 +308,12 @@ EF_PROJECTS_EXEMPT = {
     # SQL Server, not the PostgreSQL estate this runner migrates.
     "KoreWorkflow.Fabric.Module",
     "src/KoreNet.AzureSql",
+    # GenesisActivationDbContext lives inside Common.Fabric, but its posting_core
+    # schema is owned by GenesisSchemaBootstrapper.EnsureSchemaAsync(). That
+    # bootstrapper already performs the same out-of-band drift reconciliation
+    # before calling MigrateAsync; centralising it here would double-apply the
+    # same migration ownership. Keep it out of the bulk runner inventory.
+    "Common.Fabric",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
