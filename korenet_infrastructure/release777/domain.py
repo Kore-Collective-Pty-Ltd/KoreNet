@@ -20,32 +20,73 @@ ZERO = Decimal("0")
 ZERO_VARIANCE_TOKEN = "reconciliationVariance0.00"
 USETTLE_INTERNAL = "USETTLE_INTERNAL"
 
-# Normalised (lower-case, alphanumeric) field names that may never appear in a
-# general-surface payload: security.prohibitedGeneralSurfaceData plus aliases.
-_PROHIBITED_KEYS = {
-    "fullpan": "fullPAN",
-    "pan": "fullPAN",
-    "primaryaccountnumber": "fullPAN",
-    "cardnumber": "fullPAN",
-    "cvv": "CVV",
-    "cvv2": "CVV",
-    "cvc": "CVC",
-    "cvc2": "CVC",
-    "pin": "PIN",
-    "pinblock": "PIN",
-    "trackdata": "trackData",
-    "track1": "trackData",
-    "track2": "trackData",
-    "chipauthenticationdata": "chipAuthenticationData",
-    "privatekey": "privateKey",
-    "seedphrase": "seedPhrase",
-    "mnemonic": "seedPhrase",
-}
-_DIGIT_RUN = re.compile(r"(?<![\dA-Za-z])(?:\d[ -]?){12,18}\d(?![\dA-Za-z])")
+# Field-name token sequences that may never appear in a general-surface payload:
+# security.prohibitedGeneralSurfaceData plus aliases. A key is prohibited when
+# its camelCase/snake_case tokens contain any of these sequences, so
+# ``cvvCode`` and ``signingPrivateKeyPem`` are caught as well as ``cvv``.
+_PROHIBITED_TOKENS = (
+    (("pan",), "fullPAN"),
+    (("fullpan",), "fullPAN"),
+    (("primary", "account", "number"), "fullPAN"),
+    (("card", "number"), "fullPAN"),
+    (("cardnumber",), "fullPAN"),
+    (("cvv",), "CVV"),
+    (("cvv2",), "CVV"),
+    (("cvc",), "CVC"),
+    (("cvc2",), "CVC"),
+    (("pin",), "PIN"),
+    (("pinblock",), "PIN"),
+    (("pin", "block"), "PIN"),
+    (("track", "data"), "trackData"),
+    (("trackdata",), "trackData"),
+    (("track1",), "trackData"),
+    (("track2",), "trackData"),
+    (("chip", "authentication", "data"), "chipAuthenticationData"),
+    (("private", "key"), "privateKey"),
+    (("privatekey",), "privateKey"),
+    (("seed", "phrase"), "seedPhrase"),
+    (("seedphrase",), "seedPhrase"),
+    (("mnemonic",), "seedPhrase"),
+)
+# Keys whose value is an exact monetary DECIMAL_STRING; a large amount is not a PAN.
+MONETARY_KEYS = frozenset({"amount", "reconciliationVariance"})
+_DIGIT_GROUPS = re.compile(r"(?<![\dA-Za-z])\d+(?:[ -]\d+)*(?![\dA-Za-z])")
+_PEM_PRIVATE_KEY = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
+_MONEY_VALUE = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?")
 
 
-def _normalise_key(key: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", key.lower())
+def _key_tokens(key: str) -> List[str]:
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", key)
+    return [t for t in re.split(r"[^A-Za-z0-9]+", spaced.lower()) if t]
+
+
+def _prohibited_key(key: str) -> str | None:
+    tokens = _key_tokens(key)
+    for sequence, category in _PROHIBITED_TOKENS:
+        size = len(sequence)
+        if any(
+            tuple(tokens[i : i + size]) == sequence
+            for i in range(len(tokens) - size + 1)
+        ):
+            return category
+    return None
+
+
+def _contains_pan(text: str) -> bool:
+    # Card numbers may be grouped ("4111 1111 1111 1111") and followed by more
+    # digits (e.g. a CVV); every run of consecutive groups totalling 13-19 digits
+    # is checked, not only the longest match.
+    for match in _DIGIT_GROUPS.finditer(text):
+        groups = re.split(r"[ -]", match.group(0))
+        for start in range(len(groups)):
+            digits = ""
+            for group in groups[start:]:
+                digits += group
+                if len(digits) > 19:
+                    break
+                if len(digits) >= 13 and _looks_like_pan(digits):
+                    return True
+    return False
 
 
 def luhn_valid(digits: str) -> bool:
@@ -77,25 +118,36 @@ def _looks_like_pan(digits: str) -> bool:
     return issuer_match and luhn_valid(digits)
 
 
-def scan_prohibited(value: Any, path: str = "$") -> List[str]:
+def scan_prohibited(value: Any, path: str = "$", key: str | None = None) -> List[str]:
     """Return JSON paths that carry prohibited card / key material."""
     hits: List[str] = []
     if isinstance(value, Mapping):
-        for key, child in value.items():
-            child_path = f"{path}.{key}"
-            category = _PROHIBITED_KEYS.get(_normalise_key(str(key)))
-            if category is not None and child not in (None, ""):
+        for child_key, child in value.items():
+            name = str(child_key)
+            child_path = f"{path}.{name}"
+            category = _prohibited_key(name)
+            if category is not None and child not in (None, "", [], {}):
                 hits.append(f"{child_path} ({category})")
-            hits.extend(scan_prohibited(child, child_path))
+            if _contains_pan(name):
+                hits.append(f"{child_path} (fullPAN in key)")
+            hits.extend(scan_prohibited(child, child_path, name))
     elif isinstance(value, (list, tuple)):
         for index, child in enumerate(value):
-            hits.extend(scan_prohibited(child, f"{path}[{index}]"))
-    elif isinstance(value, str):
-        for match in _DIGIT_RUN.finditer(value):
-            digits = re.sub(r"[ -]", "", match.group(0))
-            if _looks_like_pan(digits):
-                hits.append(f"{path} (fullPAN)")
-                break
+            hits.extend(scan_prohibited(child, f"{path}[{index}]", key))
+    elif isinstance(value, bool) or value is None:
+        pass
+    elif isinstance(value, (str, int)):
+        text = str(value)
+        if (
+            key in MONETARY_KEYS
+            and isinstance(value, str)
+            and _MONEY_VALUE.fullmatch(text)
+        ):
+            return hits
+        if _contains_pan(text):
+            hits.append(f"{path} (fullPAN)")
+        if isinstance(value, str) and _PEM_PRIVATE_KEY.search(text):
+            hits.append(f"{path} (privateKey)")
     return hits
 
 
