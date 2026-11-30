@@ -38,7 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_REL = "config/usettl/ecosystem-envelope.777.1.1.schema.json"
@@ -106,9 +106,27 @@ def load_json(path: Path) -> tuple[Any, str]:
         raise EnvelopeBuildError(f"malformed JSON in {path}: {exc}") from exc
 
 
+def _is_rfc3339_datetime(instance: object) -> bool:
+    if not isinstance(instance, str):
+        return True
+    text = instance.strip()
+    if not text:
+        return False
+    if text.endswith(("Z", "z")):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None
+
+
 def build_validator(schema: dict[str, Any]) -> Draft202012Validator:
     Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+    checker = FormatChecker()
+    checker.checkers = dict(Draft202012Validator.FORMAT_CHECKER.checkers)
+    checker.checkers["date-time"] = (_is_rfc3339_datetime, ())
+    return Draft202012Validator(schema, format_checker=checker)
 
 
 def validation_errors(validator: Draft202012Validator, envelope: dict[str, Any]) -> list[str]:
