@@ -452,3 +452,9 @@ def test_common_fabric_genesis_bootstrapper_owned_schema_is_exempt():
     # GenesisSchemaBootstrapper.EnsureSchemaAsync owns posting_core history
     # reconciliation at service startup. The bulk runner must not double-own it.
     assert "Common.Fabric" in runner.EF_PROJECTS_EXEMPT
+
+
+def test_auto_model_sync_scaffolding_is_opt_in():
+    # Model-drift scaffolding can generate large destructive migrations. It must
+    # require an explicit MIGRATION_AUTO_ADD=true rather than firing by default.
+    assert runner.MIGRATION_AUTO_ADD is False

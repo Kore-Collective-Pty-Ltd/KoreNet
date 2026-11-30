@@ -102,16 +102,18 @@ EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
 EF_MIGRATION_ID = "efcore-all-contexts"
 EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 
-# Generated-migration persistence: when 'dotnet ef database update' reports
-# pending model changes, the runner scaffolds a migration, applies it, and
-# stores the generated files in Azure Blob so the next run hydrates them back
-# into the baked (read-only) source tree. Without persistence the generated
-# migration would be lost with the container and the DB history row would
-# reference code that no longer exists.
+# Generated-migration persistence: when explicitly enabled and 'dotnet ef
+# database update' reports pending model changes, the runner scaffolds a
+# migration, applies it, and stores the generated files in Azure Blob so the
+# next run hydrates them back into the baked (read-only) source tree. Without
+# persistence the generated migration would be lost with the container and the
+# DB history row would reference code that no longer exists.
 GENERATED_MIGRATIONS_CONTAINER = os.getenv(
     "MIGRATION_ARTIFACT_CONTAINER", ""
 ).strip()
-MIGRATION_AUTO_ADD = os.getenv("MIGRATION_AUTO_ADD", "true").lower() == "true"
+# Auto-scaffolding is opt-in, not default: model drift can scaffold very large
+# destructive migrations (drops/rebuilds) that require explicit human review.
+MIGRATION_AUTO_ADD = os.getenv("MIGRATION_AUTO_ADD", "false").lower() == "true"
 STORAGE_CONNECTION_STRING = (
     os.getenv("Azure__Storage__ConnectionString")
     or os.getenv("STORAGE_CONNECTION_STRING")
