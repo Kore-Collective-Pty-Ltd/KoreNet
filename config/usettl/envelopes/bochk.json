@@ -69,7 +69,7 @@
     },
     {
       "ref": "config/desired-state/cluster-eastasia.banks.json",
-      "sha256": "e62f4d73f9c65647700634cc60f2cba79cf762bab75870931c9fa376ffb4ef67",
+      "sha256": "94e0de9fb82b963e3ec397532ef63f6df7c62455ae434c8a99ba38bdb1317567",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=bochk-agent-node]"
     }
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "7c6e6f5b-5ebf-5508-8818-5ea3f55719ef",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "c6a46233a3250a556284f6861bec447ae70fd7b299c5787ed97183e6217e0065"
+  "eventId": "1949d22a-254d-5f2f-937b-1106847337c4",
+  "eventTimeUtc": "2026-11-30T06:10:20Z",
+  "correlationId": "8b4183f9-e429-54fb-9c3d-1035923eb118",
+  "runId": "949fe244-a304-56c4-866c-1693e20fb770",
+  "idempotencyKey": "4e7479e31ce4555fe85a684658cfb344d1c4aed8b819a3b634f13628cdb4c0e2"
 }
