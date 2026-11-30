@@ -143,6 +143,22 @@ ARM_SCOPE = "https://management.azure.com/.default"
 VAULT_SCOPE = "https://vault.azure.net/.default"
 API_VERSION = "2023-03-01-preview"
 
+# ARM api-versions are provider-specific; the APIM preview version is rejected
+# by KeyVault, Network and ManagedIdentity resource providers.
+PROVIDER_API_VERSIONS = {
+    "microsoft.apimanagement": "2023-03-01-preview",
+    "microsoft.keyvault": "2023-07-01",
+    "microsoft.network": "2023-11-01",
+    "microsoft.managedidentity": "2023-01-31",
+    "microsoft.authorization": "2022-04-01",
+}
+
+
+def _arm_api_version(resource_id: str) -> str:
+    match = re.match(r"(?i)/subscriptions/[^/]+/resourceGroups/[^/]+/providers/([^/]+)", resource_id)
+    namespace = match.group(1).lower() if match else ""
+    return PROVIDER_API_VERSIONS.get(namespace, "2023-07-01")
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -389,7 +405,7 @@ def _parse_resource_id(resource_id: str) -> dict[str, str]:
 
 def _arm_get_resource(resource_id: str) -> dict[str, Any]:
     separator = "&" if "?" in resource_id else "?"
-    url = f"https://management.azure.com{resource_id}{separator}api-version={API_VERSION}"
+    url = f"https://management.azure.com{resource_id}{separator}api-version={_arm_api_version(resource_id)}"
     response = _arm("GET", url)
     response["resourceId"] = resource_id
     return response
@@ -527,22 +543,19 @@ def op_cert_import(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]
     vault_name = _keyvault_name(parameters)
     # Key Vault data-plane certificate import: base64 DER or PEM content.
     content = base64.b64encode(pem.encode("utf-8")).decode("ascii")
-    content_type = "application/x-pkcs12" if parameters.get("signedCertificatePfx") else "application/x-pem-file"
     if parameters.get("signedCertificatePfx"):
         raw = base64.b64decode(str(parameters["signedCertificatePfx"]))
         content = base64.b64encode(raw).decode("ascii")
-    path = f"/certificates/{cert_name}?api-version=7.4"
+    path = f"/certificates/{cert_name}/import?api-version=7.4"
     body = {
-        "value": content,
-        "contentType": content_type,
-        "attributes": {"enabled": True},
+        "base64EncodedCertificate": content,
         "tags": {
             "source": "sovereign-bank-connectivity-factory",
             "environment": str(parameters.get("certificateEnvironment") or ""),
             "profiles": json.dumps(parameters.get("profiles"))[:500],
         },
     }
-    response = _vault_data_plane("PUT", vault_name, path, body=body)
+    response = _vault_data_plane("POST", vault_name, path, body=body)
     status = int(response.get("status") or 0)
     return {
         "decision": "EXECUTED" if 200 <= status < 300 else "FAILED",
