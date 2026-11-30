@@ -4,7 +4,6 @@ LABEL version="7.7.7"
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y \
-    postgresql-client \
     bash \
     wget \
     apt-transport-https \
@@ -37,10 +36,9 @@ RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
 ENV PATH="/root/.dotnet/tools:${PATH}"
 RUN dotnet tool install --global dotnet-ef --version 10.0.0
 
-# pymssql connects to the SQL Server estate for __EFMigrationsHistory drift
-# reconciliation (SQL 2714 repair); psycopg2 covers the PostgreSQL contexts.
+# pymssql connects to the SQL Server estate for script execution and
+# __EFMigrationsHistory drift reconciliation (SQL 2714 repair).
 RUN pip install --no-cache-dir \
-    psycopg2-binary \
     pymssql \
     prometheus-client \
     pika \
