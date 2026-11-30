@@ -1,0 +1,44 @@
+runbookId: RB-SOVEREIGN-BANK-CA-PACKAGE-777
+title: CA Signing Package Build 777
+version: "1.0.0"
+status: IMPLEMENTED_PENDING_EXTERNAL_EVIDENCE
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SOVEREIGN-BANK-CA-PACKAGE-777"
+
+contract:
+  movesMoney: false
+  deploys: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  exactConfirmationPhraseRequired: true
+  rollbackRequired: true
+  runtimeReadbackRequired: true
+
+implementation:
+  script: Scripts/rb_sovereign_bank_action_777.py
+  posture: executing
+  mutationSurface: real-operations-via-arm-kv-rest-and-https
+  cardAction: CERT_CA_PACKAGE_BUILD
+  liveExecutor: runbook-executor scriptRunbookRegistry+payload
+
+requiredEvidence:
+  - validated CSR evidence
+  - bank PKI / certificate-profile evidence
+  - public-material-only package evidence
+
+gates:
+  pnrArmed: required
+  killSwitchFalse: required
+  executorCredentialsReady: required
+  exactConfirmation: required
+  signedApprovalEnvelope: required
+  rollbackRegistered: required
+  runtimeReadback: required
+
+behavior:
+  missingEvidence: HOLD
+  missingConfirmation: HOLD
+  missingPNR: HOLD
+  syntheticPass: prohibited
+  executionPerformed: false

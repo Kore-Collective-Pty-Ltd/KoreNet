@@ -1,0 +1,375 @@
+{
+  "image": "korenetsacr.azurecr.io/korenet-api:20261130-c7278f90fd",
+  "executedAtUtc": "2026-11-30T05:25:45.1760695Z",
+  "note": "Wave 1 (regional small clusters) stopped early: regional clusters lack Service Bus config; HEAD and pattern-hotfix-7.9.35 fail closed at startup (ServiceBusAuthenticationConfiguration.Resolve). Non-converged resources with a serving old ReplicaSet rolled back.",
+  "results": [
+    {
+      "context": "akskoreneet-canadaeast-admin",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-francecentral",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-italynorth",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-canadaeast-admin",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-japanwest",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-francecentral",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-centralindia",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-australiacentral",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-eastasia",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-italynorth",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-indonesiacentral",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-mexicocentral",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-japanwest",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-mexicocentral",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-malaysiawest",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-australiacentral",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-centralindia",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-eastasia",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-norwayeast",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 0,
+      "ready": 0,
+      "status": "UPDATED"
+    },
+    {
+      "context": "akskoreneet-norwayeast",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-newzealandnorth",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-indonesiacentral",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-polandcentral",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-spaincentral",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-swedencentral",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-norwayeast",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-ukwest",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-malaysiawest",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-newzealandnorth",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-polandcentral",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-dashboard",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-dashboard rolled back)"
+    },
+    {
+      "context": "akskoreneet-westus",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-westus3",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 2,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-ukwest",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-api",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-api rolled back)"
+    },
+    {
+      "context": "austriaeast",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "belgiumcentral",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-api",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-westus3",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-api",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-api rolled back)"
+    },
+    {
+      "context": "akskoreneet-westus",
+      "namespace": "korenet",
+      "resource": "deployment/umbrella-api",
+      "replicas": 2,
+      "ready": 2,
+      "status": "ROLLED_BACK (deployment.apps/umbrella-api rolled back)"
+    },
+    {
+      "context": "akskoreneet-westcentralus",
+      "namespace": "default",
+      "resource": "deployment/korenet-api",
+      "replicas": 1,
+      "ready": 1,
+      "status": "UPDATED"
+    },
+    {
+      "context": "uaenorth",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-akskoreneet-enterprise-orchestration",
+      "replicas": 1,
+      "ready": 1,
+      "status": "UPDATED"
+    },
+    {
+      "context": "uaenorth",
+      "namespace": "korenet",
+      "resource": "deployment/korenet-akskoreneet-sentinel-forceclear-engine",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-centralus",
+      "namespace": "korenet-prod",
+      "resource": "deployment/configmap-governance",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-centralus",
+      "namespace": "korenet-prod",
+      "resource": "deployment/genesis-reconcile",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-centralus",
+      "namespace": "korenet-prod",
+      "resource": "deployment/korenet-accounts-orchestrator",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-brazilsouth",
+      "namespace": "default",
+      "resource": "deployment/security",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-brazilsouth",
+      "namespace": "korenet-prod",
+      "resource": "deployment/command-dashboard",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    },
+    {
+      "context": "akskoreneet-brazilsouth",
+      "namespace": "korenet-prod",
+      "resource": "deployment/fabric",
+      "replicas": 1,
+      "ready": 0,
+      "status": "UPDATED_WAS_UNHEALTHY"
+    }
+  ]
+}
