@@ -99,7 +99,6 @@ DEFERRED_MIGRATIONS: dict[str, str] = {
     "20260914000001_AddBankRailAgentNode": "adds bank-rail ledger tables and mutation guards; requires bank writer and role review",
     "20260115_AddTeamsIntegrationSchema": "PostgreSQL reference; the SQL Server twin is handled by the governed Teams R1 review release runbook",
     "20260115_AddTeamsIntegrationSchema.mssql": "handled by the governed Teams R1 review release runbook",
-    "20260914_TeamsApprovalDurability.mssql": "handled by the governed Teams R1 review release runbook after duplicate and approval lifecycle review",
     "20260914_TeamsApprovalDurability": "adds approval uniqueness constraints, nonce and outbox persistence; requires duplicate and approval lifecycle review",
     "20260914_TeamsApprovalDurability.mssql": "adds approval uniqueness constraints, nonce and outbox persistence (Azure SQL twin); requires duplicate and approval lifecycle review",
     "20260918000002_ShadowLedgerAmountNumeric": "converts monetary column types; LedgerEntryEntity already declares numeric(28,8) decimal and both writer and reader use decimal, so the live double precision column is the only half still unconverted and it rounds every write until this lands; held back because ledger DDL runs through the governed gate, not because the application is unready",
