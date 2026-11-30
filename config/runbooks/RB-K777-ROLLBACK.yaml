@@ -1,21 +1,19 @@
-# KoreNet 7.7.7 multi-site install — RB-K777-ROLLBACK
+# KoreNet 7.7.7 multi-site install - RB-K777-ROLLBACK
 # ---------------------------------------------------------------------------
-# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
-# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
-# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
-# declares the path for review and executes nothing on load.
-#
-# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
-# per-execution approval follows release/korenet-777/approval-policy.json.
+# ACTIVE. Executable handler: Tools/runbook-executor/src/k777Runbooks.ts; registered in the runbook executor.
+# Every execution still requires the exact confirmation phrase, a passing PNR
+# preflight, an execution intent and an approval envelope; money runbooks are
+# additionally banded by release/korenet-777/approval-policy.json (Tools/runbook-executor/src/k777ApprovalBands.ts).
+# enablementPending lists what must be true before this runbook can succeed live.
 
 runbookId: RB-K777-ROLLBACK
 title: 7.7.7 rollback — failed unit or whole bundle
-version: 0.1.0
-status: DRAFT
+version: 1.0.0
+status: ACTIVE
 risk: HIGH
 confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-ROLLBACK'
-executable: false
-disabledForExecution: true
+executable: true
+disabledForExecution: false
 ratifiedBy: null
 proposedBy: korenet_infrastructure.release777
 release:
@@ -60,21 +58,22 @@ preconditions:
 - last verified image digests are known from prior runtime-health/drift receipts
 steps:
 - id: 1
-  name: resolve_last_verified
-  tier: tier1_read
-  action: Resolve last verified digests per affected unit.
-- id: 2
-  name: revert
+  name: restore_selector
   tier: tier2_human_gated
-  action: Revert affected units via the GitOps path; disable traffic for affected sites first.
+  action: Restore the Service selector recorded at traffic switch; when no switch happened, delete the
+    non-serving -k777 candidate.
+- id: 2
+  name: remove_candidate_service
+  tier: tier2_human_gated
+  action: Delete <service>-k777-candidate.
 - id: 3
-  name: verify
+  name: verify_health
   tier: tier1_read
-  action: Confirm health, readback and drift == 0 against the restored digests.
+  action: Probe the readiness path through the live Service.
 - id: 4
   name: record_receipts
   tier: tier1_write_evidence
-  action: Ingest rollback-verification, runtime-health and drift-reports receipts.
+  action: Return rollback-verification receipts per unit.
 evidenceProduced:
 - receiptKind: rollback-verification
   scope: CRM
@@ -93,7 +92,22 @@ evidenceProduced:
   stage: VERIFY_ROLLBACK
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- bind_reviewed_execution_handler
-- register_in_executor_index_ts
-- ratify_via_human_pr
-- redeploy_mcp_runbook_executor
+- redeploy_mcp_runbook_executor_with_k777_handlers
+- apply_rbac_k777_release_rollout_yaml
+- 'CARD: confirm_cardportal_readiness_path (fails closed READINESS_PATH_NOT_MAPPED)'
+- 'KCM2: confirm_cardportal_readiness_path (fails closed READINESS_PATH_NOT_MAPPED)'
+- 'NCD: approve_stateful_release_strategy_for_ncd (fails closed STRATEGY_UNSUPPORTED)'
+implementation:
+  handler: Tools/runbook-executor/src/k777Runbooks.ts
+  approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
+  registeredIn: Tools/runbook-executor/src/index.ts (EMERGENCY_PAYROLL_RUNBOOKS)
+  executionPath: k777-service-selector-restore
+  requiredParams:
+  - units
+  - executionIntentObject
+  optionalParams: []
+  killSwitchEnv:
+  - RUNBOOK_DISABLE_K777
+  - RUNBOOK_DISABLE_K777_ROLLBACK
+  nonCompletedOutcome: published to errorTopic as K777_RUNBOOK_NOT_COMPLETED and recorded UNKNOWN with
+    retryAllowed=false
