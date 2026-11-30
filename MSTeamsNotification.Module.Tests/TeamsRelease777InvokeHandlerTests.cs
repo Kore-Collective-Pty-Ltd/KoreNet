@@ -31,8 +31,10 @@ public sealed class TeamsRelease777InvokeHandlerTests
         public string? LickSignature { get; private set; }
         public string? LickTimestamp { get; private set; }
         public string? CorrelationId { get; private set; }
+        public Uri? RequestUri { get; private set; }
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            RequestUri = request.RequestUri;
             Authorization = request.Headers.Authorization?.ToString();
             LickSignature = request.Headers.TryGetValues("x-lick-sig", out var sig) ? sig.Single() : null;
             LickTimestamp = request.Headers.TryGetValues("x-lick-ts", out var ts) ? ts.Single() : null;
@@ -139,12 +141,69 @@ public sealed class TeamsRelease777InvokeHandlerTests
         Assert.Null(capture.Authorization);
     }
 
+    [Theory]
+    [InlineData("SOVEREIGN_PLANE_VALIDATE")]
+    [InlineData("MS_APIM_PAIR")]
+    [InlineData("CERTIFICATE_FACTORY_GENERATE")]
+    [InlineData("BANK_GATEWAY_PROVISION")]
+    [InlineData("PRODUCTION_CERTIFY")]
+    public async Task ForwardsSovereignBankCardActionsToTheSovereignBankEndpoint(string verb)
+    {
+        var config = Configuration("https://example.invalid/api/korenet/orchestrator/release777/invoke");
+        using var capture = new CaptureHandler();
+        var handler = CreateHandler(config, capture, out var turn, verb);
+
+        var response = await handler.TryHandleAsync(turn.Object, CancellationToken.None);
+
+        Assert.NotNull(response);
+        Assert.NotNull(capture.Body);
+        Assert.Equal("/api/korenet/orchestrator/sovereign-bank/invoke", capture.RequestUri?.AbsolutePath);
+        var forwarded = JObject.Parse(capture.Body!)["value"]!;
+        Assert.Equal(verb, forwarded["action"]!["verb"]!.Value<string>());
+        Assert.Equal(Actor, forwarded["actorAadId"]!.Value<string>());
+        Assert.Null(capture.Authorization);
+    }
+
+    [Theory]
+    [InlineData("korenet.sovereign.bank.install")]
+    [InlineData("korenet.sovereign.bank.go_live")]
+    public async Task ForwardsSovereignBankGoLiveVerbsToTheSovereignBankEndpoint(string verb)
+    {
+        var config = Configuration("https://example.invalid/api/korenet/orchestrator/release777/invoke");
+        using var capture = new CaptureHandler();
+        var handler = CreateHandler(config, capture, out var turn, verb);
+
+        var response = await handler.TryHandleAsync(turn.Object, CancellationToken.None);
+
+        Assert.NotNull(response);
+        Assert.NotNull(capture.Body);
+        Assert.Equal("/api/korenet/orchestrator/sovereign-bank/invoke", capture.RequestUri?.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task FallsBackToInvokeResponseCardWhenInPlaceRefreshFails()
+    {
+        var config = Configuration("https://example.invalid/api/korenet/orchestrator/sovereign-bank/invoke");
+        using var capture = new CaptureHandler();
+        var handler = CreateHandler(config, capture, out var turn, "SOVEREIGN_PLANE_VALIDATE", replyToId: "card-message-1");
+
+        var response = await handler.TryHandleAsync(turn.Object, CancellationToken.None);
+
+        Assert.NotNull(response);
+        var body = JObject.FromObject(response!.Body);
+        Assert.Equal(200, body["statusCode"]!.Value<int>());
+        Assert.Equal("application/vnd.microsoft.card.adaptive", body["type"]!.Value<string>());
+    }
+
     private static IConfiguration Configuration(string endpoint, bool useRootTenantFallback = false)
     {
         var values = new Dictionary<string, string?>
         {
             ["Teams:Release777:Endpoint"] = endpoint,
             ["Teams:Release777:OAuthConnectionName"] = "release777-test",
+            ["Teams:SovereignBank:Endpoint"] = "https://example.invalid/api/korenet/orchestrator/sovereign-bank/invoke",
+            ["Teams:SovereignBank:OAuthConnectionName"] = "release777-test",
+            ["Teams:SovereignBank:TenantId"] = Tenant,
             ["LICK:HmacKey"] = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes("test-lick-key")),
             ["Sentinel:CardAuditEnabled"] = "false"
         };
@@ -154,7 +213,7 @@ public sealed class TeamsRelease777InvokeHandlerTests
     }
 
     private static TeamsRelease777InvokeHandler CreateHandler(IConfiguration config, CaptureHandler capture,
-        out Mock<ITurnContext<IInvokeActivity>> turn, string verb = "korenet.777.full.auto")
+        out Mock<ITurnContext<IInvokeActivity>> turn, string verb = "korenet.777.full.auto", string? replyToId = null)
     {
         var http = new HttpClient(capture);
         var clients = new Mock<IHttpClientFactory>();
@@ -166,6 +225,7 @@ public sealed class TeamsRelease777InvokeHandlerTests
         state.Add(BotAdapter.BotIdentityKey, new ClaimsIdentity([], "BotFramework"));
         state.Add(tokens.Object);
         var activity = new Activity { Type = "invoke", Name = "adaptiveCard/action", ChannelId = "msteams",
+            ReplyToId = replyToId,
             From = new ChannelAccount { Id = "teams-user", AadObjectId = Actor },
             ChannelData = JObject.FromObject(new { tenant = new { id = Tenant } }),
             Value = JObject.FromObject(new { projectId = "korenet-777", environment = "production", operation = "validate",
