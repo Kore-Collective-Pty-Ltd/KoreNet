@@ -77,7 +77,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
-    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
     <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
     <PackageReference Include="Azure.Identity" Version="1.14.2" />
@@ -89,7 +89,7 @@
       <Protobuf Include="Protos/card_operations.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/omniversal_integration.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/database_service.proto" GrpcServices="Both" />
-      <Protobuf Include="Protos/ops_control_plane.proto" GrpcServices="Server" />
+      <Protobuf Include="Protos/ops_control_plane.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/post_settlement.proto" GrpcServices="Both" />
       <Protobuf Include="Protos/muntaha_deposit_rail.proto" GrpcServices="Both" />
     </ItemGroup>
