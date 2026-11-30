@@ -72,7 +72,7 @@ moneyPath:
       name: Capitec → KoreNet fiat account → card payment at checkout
       detail: >-
         Capitec sends ZAR (≈R1.8M at ~$100k USD) to a KoreNet-controlled fiat
-      account; a KoreNet operator then pays the invoice checkout by card.
+        account; a KoreNet operator then pays the invoice checkout by card.
         NOTE: no confirmed KoreNet fiat receiving account at a named bank was
         found for this purpose — do not assume one exists.
     - id: C
