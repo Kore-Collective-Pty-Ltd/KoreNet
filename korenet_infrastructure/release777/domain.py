@@ -50,9 +50,11 @@ _PROHIBITED_TOKENS = (
 )
 # Keys whose value is an exact monetary DECIMAL_STRING; a large amount is not a PAN.
 MONETARY_KEYS = frozenset({"amount", "reconciliationVariance"})
-_DIGIT_GROUPS = re.compile(r"(?<![\dA-Za-z])\d+(?:[ -]\d+)*(?![\dA-Za-z])")
+_DIGIT_GROUPS = re.compile(r"(?<![\dA-Za-z])\d+(?:[ .-]\d+)*(?![\dA-Za-z])")
 _PEM_PRIVATE_KEY = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
-_MONEY_VALUE = re.compile(r"-?(0|[1-9]\d*)(\.\d+)?")
+# Only an amount with minor units is exempt; a bare 13-19 digit "amount" is
+# indistinguishable from a PAN and is rejected (fail-closed).
+_MONEY_VALUE = re.compile(r"-?(0|[1-9]\d*)\.\d+")
 
 
 def _key_tokens(key: str) -> List[str]:
@@ -77,7 +79,7 @@ def _contains_pan(text: str) -> bool:
     # digits (e.g. a CVV); every run of consecutive groups totalling 13-19 digits
     # is checked, not only the longest match.
     for match in _DIGIT_GROUPS.finditer(text):
-        groups = re.split(r"[ -]", match.group(0))
+        groups = re.split(r"[ .-]", match.group(0))
         for start in range(len(groups)):
             digits = ""
             for group in groups[start:]:
@@ -136,6 +138,10 @@ def scan_prohibited(value: Any, path: str = "$", key: str | None = None) -> List
             hits.extend(scan_prohibited(child, f"{path}[{index}]", key))
     elif isinstance(value, bool) or value is None:
         pass
+    elif isinstance(value, float):
+        # repr keeps every digit of an integral float PAN (e.g. 4111111111111111.0).
+        if _contains_pan(format(value, "f")):
+            hits.append(f"{path} (fullPAN)")
     elif isinstance(value, (str, int)):
         text = str(value)
         if (

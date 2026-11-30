@@ -107,6 +107,17 @@ _REPLAY_FIELDS = (
     "source",
     "reason",
 )
+# A lock older than this was left by a crashed writer (writes take milliseconds).
+STALE_LOCK_SECONDS = 300.0
+
+
+def is_replay(prior: "Receipt", candidate: "Receipt") -> bool:
+    """Same idempotency key and same meaning; issue time and predecessor may differ."""
+    return (
+        prior.idempotencyKey == candidate.idempotencyKey
+        and prior.chain_key == candidate.chain_key
+        and all(getattr(prior, f) == getattr(candidate, f) for f in _REPLAY_FIELDS)
+    )
 
 
 def build_receipt(
@@ -260,6 +271,18 @@ class ReceiptStore:
                 fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
                 break
             except FileExistsError:
+                try:
+                    age = time.time() - lock.stat().st_mtime
+                except FileNotFoundError:
+                    continue
+                if age > STALE_LOCK_SECONDS:
+                    # Left by a crashed writer; removing it is safe because every
+                    # add re-validates lineage under the lock it then takes.
+                    try:
+                        os.unlink(lock)
+                    except FileNotFoundError:
+                        pass
+                    continue
                 if time.monotonic() >= deadline:
                     raise ReceiptError(
                         f"receipt store {self.root} is locked by another writer ({lock})"
@@ -281,11 +304,7 @@ class ReceiptStore:
         existing = self.all()
         for prior in existing:
             if prior.idempotencyKey == receipt.idempotencyKey:
-                same = prior.chain_key == receipt.chain_key and all(
-                    getattr(prior, name) == getattr(receipt, name)
-                    for name in _REPLAY_FIELDS
-                )
-                if same:
+                if is_replay(prior, receipt):
                     return prior, False
                 raise ReceiptConflictError(
                     f"idempotencyKey {receipt.idempotencyKey!r} already recorded as {prior.receiptId}"
