@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -102,16 +103,16 @@ EF_MIGRATION_NAME = os.getenv("EF_MIGRATION_NAME", "").strip()
 EF_MIGRATION_ID = "efcore-all-contexts"
 EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 
-# Generated-migration persistence: when 'dotnet ef database update' reports
-# pending model changes, the runner scaffolds a migration, applies it, and
-# stores the generated files in Azure Blob so the next run hydrates them back
-# into the baked (read-only) source tree. Without persistence the generated
-# migration would be lost with the container and the DB history row would
-# reference code that no longer exists.
-GENERATED_MIGRATIONS_CONTAINER = os.getenv(
-    "MIGRATION_ARTIFACT_CONTAINER", ""
-).strip()
-MIGRATION_AUTO_ADD = os.getenv("MIGRATION_AUTO_ADD", "true").lower() == "true"
+# Generated-migration persistence: when explicitly enabled and 'dotnet ef
+# database update' reports pending model changes, the runner scaffolds a
+# migration, applies it, and stores the generated files in Azure Blob so the
+# next run hydrates them back into the baked (read-only) source tree. Without
+# persistence the generated migration would be lost with the container and the
+# DB history row would reference code that no longer exists.
+GENERATED_MIGRATIONS_CONTAINER = os.getenv("MIGRATION_ARTIFACT_CONTAINER", "").strip()
+# Auto-scaffolding is opt-in, not default: model drift can scaffold very large
+# destructive migrations (drops/rebuilds) that require explicit human review.
+MIGRATION_AUTO_ADD = os.getenv("MIGRATION_AUTO_ADD", "false").lower() == "true"
 STORAGE_CONNECTION_STRING = (
     os.getenv("Azure__Storage__ConnectionString")
     or os.getenv("STORAGE_CONNECTION_STRING")
@@ -308,6 +309,12 @@ EF_PROJECTS_EXEMPT = {
     # SQL Server, not the PostgreSQL estate this runner migrates.
     "KoreWorkflow.Fabric.Module",
     "src/KoreNet.AzureSql",
+    # GenesisActivationDbContext lives inside Common.Fabric, but its posting_core
+    # schema is owned by GenesisSchemaBootstrapper.EnsureSchemaAsync(). That
+    # bootstrapper already performs the same out-of-band drift reconciliation
+    # before calling MigrateAsync; centralising it here would double-apply the
+    # same migration ownership. Keep it out of the bulk runner inventory.
+    "Common.Fabric",
 }
 
 # Repo-relative directories scanned for raw .sql / .py migration scripts.
@@ -971,8 +978,10 @@ def _blob_container():
         try:
             subprocess.run(
                 [sys.executable, "-m", "pip", "install", "-q", "azure-storage-blob"],
-                check=True, timeout=300,
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                check=True,
+                timeout=300,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
             )
             from azure.storage.blob import BlobServiceClient
         except Exception:
@@ -1021,7 +1030,7 @@ def hydrate_generated_migrations(logger) -> int:
             continue
         mdir = _project_migrations_dir(proj_path)
         for blob in blobs:
-            rel = blob.name[len(prefix):]
+            rel = blob.name[len(prefix) :]
             if not rel or rel.startswith(".."):
                 continue
             dest = os.path.join(mdir, rel.replace("/", os.sep))
@@ -1098,10 +1107,60 @@ _CREATE_TABLE_RE = re.compile(
     r"(?:\[[^\]]+\]|\"[^\"]+\"|[A-Za-z_][\w$]*))?)",
     re.IGNORECASE,
 )
+_IDENTIFIER_PART_RE = re.compile(r"\[([^\]]+)\]|\"([^\"]+)\"|([A-Za-z_][\w$]*)")
+_HISTORY_TABLE_NAMES = {"__efmigrationshistory", "__ef_migrations_history"}
 
 
 def _strip_sql_identifier(part: str) -> str:
     return part.strip().strip("[]").strip('"').lower()
+
+
+def _split_sql_identifier(qualified: str) -> List[str]:
+    """Split a bracketed/quoted possibly schema-qualified SQL identifier."""
+    parts: List[str] = []
+    for match in _IDENTIFIER_PART_RE.finditer(qualified or ""):
+        value = next((group for group in match.groups() if group is not None), "")
+        if value:
+            parts.append(value)
+    return parts
+
+
+def _infer_script_default_schema(sql_text: str) -> str:
+    """Infer the default schema implied by EF script syntax (dbo/public)."""
+    if re.search(r"\[[^\]]+\]|IF\s+OBJECT_ID|\bGO\b", sql_text or "", re.IGNORECASE):
+        return "dbo"
+    return "public"
+
+
+def _canonical_table_name(qualified: str, default_schema: Optional[str] = None) -> str:
+    """Return lowercase schema-qualified table name when the schema is known.
+
+    EF often emits unqualified table names for the default schema. Comparing only
+    leaf names is unsafe in the shared KoreNet database because multiple modules
+    use different schemas and sometimes reuse table names.
+    """
+    parts = _split_sql_identifier(qualified)
+    if not parts:
+        return ""
+    if len(parts) >= 2:
+        return f"{parts[-2].lower()}.{parts[-1].lower()}"
+    if default_schema:
+        return f"{default_schema.lower()}.{parts[-1].lower()}"
+    return parts[-1].lower()
+
+
+def _quote_identifier(dialect: str, identifier: str) -> str:
+    if dialect == "postgres":
+        return '"' + identifier.replace('"', '""') + '"'
+    return "[" + identifier.replace("]", "]]") + "]"
+
+
+def _quote_qualified_table(dialect: str, schema: str, table: str) -> str:
+    if schema:
+        return (
+            f"{_quote_identifier(dialect, schema)}.{_quote_identifier(dialect, table)}"
+        )
+    return _quote_identifier(dialect, table)
 
 
 def _has_object_exists_error(output: str) -> bool:
@@ -1119,17 +1178,25 @@ def _has_object_exists_error(output: str) -> bool:
 def _detect_sql_dialect(conn_str: str) -> Optional[str]:
     """Classify a connection string as sqlserver / postgres for reconciliation."""
     lowered = (conn_str or "").lower()
-    if "server=" in lowered or "data source=" in lowered or "initial catalog" in lowered:
+    if (
+        "server=" in lowered
+        or "data source=" in lowered
+        or "initial catalog" in lowered
+    ):
         return "sqlserver"
     if "host=" in lowered:
         return "postgres"
     return None
 
 
-def parse_ef_idempotent_script(sql_text: str) -> List[Dict[str, Any]]:
+def parse_ef_idempotent_script(
+    sql_text: str, default_schema: Optional[str] = None
+) -> List[Dict[str, Any]]:
     """Parse `dotnet ef migrations script --idempotent` output into ordered
-    migration descriptors: id, product version, and the unqualified names of
-    tables the migration creates (excluding __EFMigrationsHistory itself)."""
+    migration descriptors: id, product version, and schema-qualified names of
+    tables the migration creates (excluding the migrations-history table)."""
+    if default_schema is None:
+        default_schema = _infer_script_default_schema(sql_text)
     migrations: List[Dict[str, Any]] = []
     index: Dict[str, Dict[str, Any]] = {}
 
@@ -1142,21 +1209,42 @@ def parse_ef_idempotent_script(sql_text: str) -> List[Dict[str, Any]]:
     for pos, guard in enumerate(guards):
         mig_id = guard.group(1)
         end = guards[pos + 1].start() if pos + 1 < len(guards) else len(sql_text)
-        segment = sql_text[guard.end():end]
+        segment = sql_text[guard.end() : end]
         entry = index.get(mig_id)
         if entry is None:
             entry = {"id": mig_id, "version": versions.get(mig_id, ""), "tables": []}
             index[mig_id] = entry
             migrations.append(entry)
         for create in _CREATE_TABLE_RE.finditer(segment):
-            qualified = create.group(1)
-            leaf = qualified.split(".")[-1]
-            name = _strip_sql_identifier(leaf)
-            if name == "__efmigrationshistory":
+            name = _canonical_table_name(create.group(1), default_schema)
+            leaf = name.split(".")[-1]
+            if leaf in _HISTORY_TABLE_NAMES:
                 continue
-            if name not in entry["tables"]:
+            if name and name not in entry["tables"]:
                 entry["tables"].append(name)
     return migrations
+
+
+def parse_ef_history_table(
+    sql_text: str, default_schema: Optional[str] = None
+) -> tuple:
+    """Return (schema, table) for the migrations-history table in an EF script.
+
+    Several KoreNet contexts use MigrationsHistoryTable(..., schema). The script
+    is the reliable source because it emits the exact qualified history-table
+    CREATE statement used by EF for that context.
+    """
+    if default_schema is None:
+        default_schema = _infer_script_default_schema(sql_text)
+    for create in _CREATE_TABLE_RE.finditer(sql_text or ""):
+        parts = _split_sql_identifier(create.group(1))
+        if not parts:
+            continue
+        table = parts[-1]
+        if table.lower() in _HISTORY_TABLE_NAMES:
+            schema = parts[-2] if len(parts) >= 2 else default_schema.lower()
+            return schema, table
+    return default_schema.lower(), "__EFMigrationsHistory"
 
 
 def plan_history_reconciliation(
@@ -1180,6 +1268,167 @@ def plan_history_reconciliation(
     return plan
 
 
+_SQLSERVER_RECONCILE_HELPER_CS = r"""
+using System;
+using Microsoft.Data.SqlClient;
+
+var connStr = Environment.GetEnvironmentVariable("SQLRECONCILE_CONNECTION");
+if (string.IsNullOrWhiteSpace(connStr))
+{
+    Console.Error.WriteLine("SQLRECONCILE_CONNECTION is not set");
+    return 2;
+}
+
+var mode = args.Length > 0 ? args[0] : "query";
+var sql = Console.In.ReadToEnd();
+try
+{
+    await using var conn = new SqlConnection(connStr);
+    await conn.OpenAsync();
+
+    if (mode == "exec")
+    {
+        await using var tx = (SqlTransaction)await conn.BeginTransactionAsync();
+        await using var execCmd = new SqlCommand(sql, conn, tx) { CommandTimeout = 300 };
+        await execCmd.ExecuteNonQueryAsync();
+        await tx.CommitAsync();
+        Console.WriteLine("OK");
+        return 0;
+    }
+
+    await using var queryCmd = new SqlCommand(sql, conn) { CommandTimeout = 300 };
+    await using var reader = await queryCmd.ExecuteReaderAsync();
+    while (await reader.ReadAsync())
+    {
+        var value = await reader.IsDBNullAsync(0) ? "" : reader.GetValue(0)?.ToString() ?? "";
+        Console.WriteLine(value);
+    }
+    return 0;
+}
+catch (Exception ex)
+{
+    Console.Error.WriteLine(ex.GetType().Name + ": " + ex.Message);
+    return 1;
+}
+"""
+
+
+class _SqlClientReconcileConnection:
+    """Small DB-API-shaped adapter over Microsoft.Data.SqlClient.
+
+    Azure SQL in this estate uses Active Directory Service Principal auth.
+    pymssql/freeTDS cannot complete that login, while Microsoft.Data.SqlClient
+    (already used by EF) can. Mutating statements are buffered and executed in
+    one transaction on commit so this adapter preserves the reconciliation
+    semantics expected by the caller.
+    """
+
+    def __init__(self, conn_str: str):
+        self.conn_str = conn_str
+        self._pending: List[str] = []
+        self._tmpdir = tempfile.mkdtemp(prefix="sqlreconcile-")
+        self._outdir = os.path.join(self._tmpdir, "out")
+        csproj = os.path.join(self._tmpdir, "SqlReconcile.csproj")
+        program = os.path.join(self._tmpdir, "Program.cs")
+        with open(csproj, "w", encoding="utf-8") as fh:
+            fh.write(
+                '<Project Sdk="Microsoft.NET.Sdk">\n'
+                "  <PropertyGroup>\n"
+                "    <OutputType>Exe</OutputType>\n"
+                "    <TargetFramework>net10.0</TargetFramework>\n"
+                "    <ImplicitUsings>enable</ImplicitUsings>\n"
+                "    <Nullable>enable</Nullable>\n"
+                "  </PropertyGroup>\n"
+                "  <ItemGroup>\n"
+                '    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />\n'
+                "  </ItemGroup>\n"
+                "</Project>\n"
+            )
+        with open(program, "w", encoding="utf-8") as fh:
+            fh.write(_SQLSERVER_RECONCILE_HELPER_CS)
+        build = subprocess.run(
+            [
+                "dotnet",
+                "build",
+                csproj,
+                "-c",
+                "Release",
+                "-o",
+                self._outdir,
+                "--nologo",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        if build.returncode != 0:
+            detail = ((build.stdout or "") + (build.stderr or "")).strip()[-1200:]
+            self.close()
+            raise RuntimeError(f"SQL reconciliation helper build failed: {detail}")
+        self._dll = os.path.join(self._outdir, "SqlReconcile.dll")
+        if not os.path.isfile(self._dll):
+            self.close()
+            raise RuntimeError("SQL reconciliation helper build produced no assembly")
+
+    def cursor(self):
+        return _SqlClientReconcileCursor(self)
+
+    def _run_helper(self, mode: str, sql: str) -> List[str]:
+        env = os.environ.copy()
+        env["SQLRECONCILE_CONNECTION"] = self.conn_str
+        proc = subprocess.run(
+            ["dotnet", self._dll, mode],
+            input=sql,
+            capture_output=True,
+            text=True,
+            timeout=360,
+            env=env,
+        )
+        if proc.returncode != 0:
+            detail = ((proc.stderr or "") + (proc.stdout or "")).strip()
+            raise RuntimeError(f"SQL reconciliation query failed: {detail[-800:]}")
+        return [line for line in (proc.stdout or "").splitlines() if line]
+
+    def execute_query(self, sql: str) -> List[tuple]:
+        return [(line,) for line in self._run_helper("query", sql)]
+
+    def execute_mutation(self, sql: str) -> None:
+        self._pending.append(sql)
+
+    def commit(self) -> None:
+        if not self._pending:
+            return
+        batch = "\n".join(stmt.rstrip().rstrip(";") + ";" for stmt in self._pending)
+        try:
+            self._run_helper("exec", batch)
+        finally:
+            self._pending.clear()
+
+    def rollback(self) -> None:
+        self._pending.clear()
+
+    def close(self) -> None:
+        shutil.rmtree(self._tmpdir, ignore_errors=True)
+
+
+class _SqlClientReconcileCursor:
+    def __init__(self, conn: _SqlClientReconcileConnection):
+        self.conn = conn
+        self.rows: List[tuple] = []
+
+    def execute(self, sql: str, params=None) -> None:
+        if params:
+            raise RuntimeError("parameterised reconcile cursor calls are unsupported")
+        if sql.lstrip().upper().startswith("SELECT"):
+            self.rows = self.conn.execute_query(sql)
+        else:
+            self.rows = []
+            self.conn.execute_mutation(sql)
+
+    def fetchall(self) -> List[tuple]:
+        return self.rows
+
+
 def _open_reconcile_connection(conn_str: str):
     """Open a DB connection for reconciliation. Returns (connection, dialect).
 
@@ -1188,9 +1437,13 @@ def _open_reconcile_connection(conn_str: str):
     update failure is reported as before."""
     dialect = _detect_sql_dialect(conn_str)
     if dialect == "sqlserver":
+        parts = parse_connection_string(conn_str)
+        authentication = (parts.get("authentication") or "").lower()
+        if "active directory" in authentication:
+            return _SqlClientReconcileConnection(conn_str), "sqlserver"
+
         import pymssql  # noqa: F401 - lazy, installed in the runner image
 
-        parts = parse_connection_string(conn_str)
         server = (parts.get("server") or parts.get("data source") or "").strip()
         server = re.sub(r"^tcp:", "", server, flags=re.IGNORECASE)
         host, _, port = server.partition(",")
@@ -1222,22 +1475,28 @@ def _quote_literal(value: str) -> str:
 def _fetch_existing_tables(conn, dialect: str) -> set:
     cur = conn.cursor()
     if dialect == "sqlserver":
-        cur.execute("SELECT LOWER(name) FROM sys.tables")
+        cur.execute(
+            "SELECT LOWER(s.name + '.' + t.name) FROM sys.tables t "
+            "JOIN sys.schemas s ON t.schema_id = s.schema_id"
+        )
     else:
         cur.execute(
-            "SELECT LOWER(tablename) FROM pg_tables "
+            "SELECT lower(schemaname || '.' || tablename) FROM pg_tables "
             "WHERE schemaname NOT IN ('pg_catalog', 'information_schema')"
         )
     return {row[0] for row in cur.fetchall()}
 
 
-def _fetch_applied_migrations(conn, dialect: str) -> set:
+def _fetch_applied_migrations(
+    conn, dialect: str, history_schema: str, history_table: str
+) -> set:
     cur = conn.cursor()
+    qname = _quote_qualified_table(dialect, history_schema, history_table)
     try:
         if dialect == "sqlserver":
-            cur.execute("SELECT [MigrationId] FROM [__EFMigrationsHistory]")
+            cur.execute(f"SELECT [MigrationId] FROM {qname}")
         else:
-            cur.execute('SELECT "MigrationId" FROM "__EFMigrationsHistory"')
+            cur.execute(f'SELECT "MigrationId" FROM {qname}')
         return {row[0] for row in cur.fetchall()}
     except Exception:
         # History table itself missing - nothing recorded as applied. The
@@ -1249,33 +1508,53 @@ def _fetch_applied_migrations(conn, dialect: str) -> set:
         return set()
 
 
-def _ensure_history_table(conn, dialect: str) -> None:
+def _ensure_history_table(
+    conn, dialect: str, history_schema: str, history_table: str
+) -> None:
     cur = conn.cursor()
+    qname = _quote_qualified_table(dialect, history_schema, history_table)
     if dialect == "sqlserver":
+        if history_schema:
+            cur.execute(
+                f"IF SCHEMA_ID(N{_quote_literal(history_schema)}) IS NULL "
+                f"EXEC(N'CREATE SCHEMA {_quote_identifier(dialect, history_schema)};')"
+            )
         cur.execute(
-            "IF OBJECT_ID(N'[__EFMigrationsHistory]', N'U') IS NULL "
-            "CREATE TABLE [__EFMigrationsHistory] ("
+            f"IF OBJECT_ID(N{_quote_literal(qname)}, N'U') IS NULL "
+            f"CREATE TABLE {qname} ("
             "[MigrationId] nvarchar(150) NOT NULL PRIMARY KEY, "
             "[ProductVersion] nvarchar(32) NOT NULL)"
         )
     else:
+        if history_schema:
+            cur.execute(
+                f"CREATE SCHEMA IF NOT EXISTS {_quote_identifier(dialect, history_schema)}"
+            )
         cur.execute(
-            'CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" ('
+            f"CREATE TABLE IF NOT EXISTS {qname} ("
             '"MigrationId" varchar(150) PRIMARY KEY, '
             '"ProductVersion" varchar(32) NOT NULL)'
         )
 
 
-def _insert_history_row(conn, dialect: str, migration_id: str, version: str) -> None:
+def _insert_history_row(
+    conn,
+    dialect: str,
+    migration_id: str,
+    version: str,
+    history_schema: str,
+    history_table: str,
+) -> None:
     cur = conn.cursor()
+    qname = _quote_qualified_table(dialect, history_schema, history_table)
     if dialect == "sqlserver":
         cur.execute(
-            "INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion]) "
+            f"INSERT INTO {qname} ([MigrationId], [ProductVersion]) "
             f"VALUES (N{_quote_literal(migration_id)}, N{_quote_literal(version)})"
         )
     else:
         cur.execute(
-            'INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion") '
+            f'INSERT INTO {qname} ("MigrationId", "ProductVersion") '
             f"VALUES ({_quote_literal(migration_id)}, {_quote_literal(version)})"
         )
 
@@ -1291,10 +1570,6 @@ def reconcile_ef_migration_history(
         "reconciled": [],
         "reason": None,
     }
-    migrations = parse_ef_idempotent_script(script_text)
-    if not migrations:
-        result["reason"] = "no migrations parsed from idempotent script"
-        return result
     try:
         conn, dialect = _open_reconcile_connection(conn_str)
     except Exception as exc:
@@ -1302,24 +1577,48 @@ def reconcile_ef_migration_history(
         log.warning("[EF] history reconciliation unavailable: %s", exc)
         return result
     try:
+        default_schema = "dbo" if dialect == "sqlserver" else "public"
+        migrations = parse_ef_idempotent_script(script_text, default_schema)
+        if not migrations:
+            result["reason"] = "no migrations parsed from idempotent script"
+            return result
+        history_schema, history_table = parse_ef_history_table(
+            script_text, default_schema
+        )
         existing = _fetch_existing_tables(conn, dialect)
-        applied = _fetch_applied_migrations(conn, dialect)
+        applied = _fetch_applied_migrations(
+            conn, dialect, history_schema, history_table
+        )
         plan = plan_history_reconciliation(migrations, applied, existing)
         result["attempted"] = True
         result["dialect"] = dialect
+        result["historyTable"] = f"{history_schema}.{history_table}"
         result["appliedCount"] = len(applied)
         result["migrationCount"] = len(migrations)
         if not plan:
             result["reason"] = "no verifiable drifted migration prefix found"
+            log.warning(
+                "[EF] history reconciliation found no verifiable drifted prefix "
+                "(%s); leaving failure unchanged",
+                result["reason"],
+            )
             return result
-        _ensure_history_table(conn, dialect)
+        _ensure_history_table(conn, dialect, history_schema, history_table)
         for mig in plan:
-            _insert_history_row(conn, dialect, mig["id"], mig["version"] or "10.0.0")
+            _insert_history_row(
+                conn,
+                dialect,
+                mig["id"],
+                mig["version"] or "10.0.0",
+                history_schema,
+                history_table,
+            )
             result["reconciled"].append(mig["id"])
         conn.commit()
         log.warning(
-            "[EF] reconciled %d drifted migration(s) into __EFMigrationsHistory: %s",
+            "[EF] reconciled %d drifted migration(s) into %s: %s",
             len(plan),
+            result["historyTable"],
             ", ".join(result["reconciled"]),
         )
     except Exception as exc:
@@ -1467,16 +1766,23 @@ def execute_ef_migrations(
             # project fails with NETSDK1004.
             restore = subprocess.run(
                 ["dotnet", "restore", proj_path, "--nologo"],
-                capture_output=True, text=True, timeout=900, env=env,
+                capture_output=True,
+                text=True,
+                timeout=900,
+                env=env,
             )
             if restore.returncode != 0:
                 routput = ((restore.stdout or "") + (restore.stderr or "")).strip()
-                proj_result["error"] = f"dotnet restore failed (exit {restore.returncode})"
+                proj_result["error"] = (
+                    f"dotnet restore failed (exit {restore.returncode})"
+                )
                 proj_result["output"] = routput[-3000:] if routput else ""
                 logger.error(
                     f"[EF] FAIL {context} (restore exit {restore.returncode}): {routput[-500:]}"
                 )
-                summary_lines.append(f"  FAIL  {context}: dotnet restore exit {restore.returncode}")
+                summary_lines.append(
+                    f"  FAIL  {context}: dotnet restore exit {restore.returncode}"
+                )
                 failed_contexts.append(context)
                 aggregate["Success"] = False
                 aggregate["Projects"].append(proj_result)
@@ -1517,9 +1823,9 @@ def execute_ef_migrations(
                 script_text = _generate_ef_idempotent_script(proj_path, context, env)
                 if script_text:
                     rec = reconcile_ef_migration_history(conn, script_text, logger)
-                    proj_result["output"] += (
-                        "\n--- history reconciliation ---\n" + json.dumps(rec)
-                    )
+                    proj_result[
+                        "output"
+                    ] += "\n--- history reconciliation ---\n" + json.dumps(rec)
                     if rec["reconciled"]:
                         retry = subprocess.run(
                             cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -1555,20 +1861,28 @@ def execute_ef_migrations(
                 and artifact_container is not None
                 and _has_pending_model_changes(output)
             ):
-                mig_name = (
-                    f"AutoModelSync_{datetime.now(timezone.utc):%Y%m%d%H%M%S}"
-                )
+                mig_name = f"AutoModelSync_{datetime.now(timezone.utc):%Y%m%d%H%M%S}"
                 out_dir = _find_migrations_output_dir(proj_path)
                 logger.warning(
                     "[EF] %s has pending model changes; scaffolding %s in %s",
-                    context, mig_name, out_dir,
+                    context,
+                    mig_name,
+                    out_dir,
                 )
                 add_cmd = [
-                    "dotnet", "ef", "migrations", "add", mig_name,
-                    "--project", proj_path,
-                    "--startup-project", proj_path,
-                    "--context", context,
-                    "--output-dir", out_dir,
+                    "dotnet",
+                    "ef",
+                    "migrations",
+                    "add",
+                    mig_name,
+                    "--project",
+                    proj_path,
+                    "--startup-project",
+                    proj_path,
+                    "--context",
+                    context,
+                    "--output-dir",
+                    out_dir,
                 ]
                 add_proc = subprocess.run(
                     add_cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -1581,7 +1895,9 @@ def execute_ef_migrations(
                     )
                     logger.error(
                         "[EF] FAIL %s (migrations add exit %s): %s",
-                        context, add_proc.returncode, add_output[-400:],
+                        context,
+                        add_proc.returncode,
+                        add_output[-400:],
                     )
                 else:
                     retry = subprocess.run(
@@ -1599,7 +1915,9 @@ def execute_ef_migrations(
                         proj_result["Success"] = True
                         logger.info(
                             "[EF] OK  %s (auto-added %s, uploaded %d artifact file(s))",
-                            context, mig_name, uploaded,
+                            context,
+                            mig_name,
+                            uploaded,
                         )
                         summary_lines.append(
                             f"  OK    {context} (auto-migration {mig_name}, {uploaded} files persisted)"
@@ -1608,7 +1926,9 @@ def execute_ef_migrations(
                         continue
                     logger.error(
                         "[EF] FAIL %s (update retry exit %s after auto-add): %s",
-                        context, retry.returncode, retry_output[-400:],
+                        context,
+                        retry.returncode,
+                        retry_output[-400:],
                     )
 
             if proc.returncode == 0:
