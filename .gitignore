@@ -201,3 +201,12 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 /Infrastructure/blockchain/rendered/tiered-fleet/tier3-only/
 /services/treasury-token-control-plane/data/
 /services/treasury-token-control-plane/symbolic/
+
+# Per-bank release credential packs (JWTs, JWKS, LICK keys, KoreID evidence)
+# - never track. Same class of secret as deliverables/unified-account-view/.
+deliverables/*/releases/*/credentials/
+
+# Local ACR/build context scratch mirrors (regenerable, huge)
+ubctx/
+*_acr-ctx/
+kapi-ctx*/
