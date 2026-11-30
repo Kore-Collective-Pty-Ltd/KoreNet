@@ -28,7 +28,7 @@ settlementAuthority:
 writeGate:
   note: >-
     All ledger/vault/account state writes MUST go through mcp-fabric-proxy
-    (fabric_execute / fabric_postgresExecute) — PNR preflight gated, fail-closed.
+    (fabric_execute / fabric_sqlExecute) — PNR preflight gated, fail-closed.
     Direct psycopg/SQL writes bypass governance and are prohibited.
     PNR_PREFLIGHT_URL fixed 2026-09-28: was https://pnr.korenet.cloud (404),
     now http://korenet-api.korenet.svc.cluster.local:8080 (verified 200).
