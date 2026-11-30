@@ -16,10 +16,11 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: true
   executablePosture: blocked-stub-no-execute-path
 
+  amendedBy: owner-directive-2026-11-22
 intent:
   summary: >-
     Payroll vault prefund — vault-to-vault credits funding corridor vaults

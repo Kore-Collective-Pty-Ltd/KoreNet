@@ -81,6 +81,7 @@
     },
     "korenet.sas.transaction.receipt": {
       "requires": ["UPLOAD_RECEIPT", "SAS_RECEIVED", "TRANSACTION_CORRELATION"],
+      "requiresFunctions": ["korenet.sas.transaction.complete"],
       "onPass": ["ENABLE_PROCESSING_EVALUATION"],
       "onFail": "HOLD"
     },
@@ -109,7 +110,9 @@
     }
   },
   "receiptValidation": {
-    "requiredFields": ["receiptId", "receiptType", "releaseClass", "status", "correlationId", "evidenceDigest", "observedAt", "synthetic"],
+    "requiredFields": ["receiptId", "receiptType", "releaseClass", "status", "correlationId", "evidenceDigest", "evidence", "observedAt", "issuer", "synthetic", "revoked", "runtimeMatch", "conflictFree", "signature"],
+    "maxReceiptAgeSeconds": 3600,
+    "maxFutureSkewSeconds": 30,
     "constraints": {
       "releaseClass": "777",
       "status": "PASS",

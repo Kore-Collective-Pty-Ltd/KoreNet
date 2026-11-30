@@ -4,23 +4,17 @@ using Common.Fabric;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Fabric.Data.Data;
+using Fabric.Data;
 using OpenTelemetry.Trace;
 
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
 builder.Services.AddCommonFabric(builder.Configuration);
 
-// Add FabricDbContext for database persistence - Always use Azure SQL
-var connectionString = builder.Configuration.GetConnectionString("FabricDb")
-    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or KORENET_SQL_CONNECTION_STRING.");
-builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseKoreDb(connectionString));
+// Persistence — all data access via the shared Fabric data layer (SQL Server).
+// AddFabricData fails closed when no FabricDb connection string is configured.
+builder.Services.AddFabricData(builder.Configuration);
 
 // Add gRPC
 builder.Services.AddGrpc();

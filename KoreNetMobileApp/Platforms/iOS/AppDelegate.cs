@@ -1,6 +1,6 @@
 using Foundation;
 
-namespace SentinelMobileApp;
+namespace KoreNetMobileApp;
 
 [Register("AppDelegate")]
 public class AppDelegate : MauiUIApplicationDelegate
