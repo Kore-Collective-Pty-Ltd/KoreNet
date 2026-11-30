@@ -1,6 +1,7 @@
 runbookId: RB-ACTIVATE-SBSWSZMB-001
 version: "1.0.0"
-status: PENDING_IMPLEMENTATION
+status: ACTIVE
+amendedBy: owner-directive-2026-11-30  # executable posture; shared shadow handler bound
 title: Activate empty bank-sbswszmb namespace - deploy SBS Bank Eswatini agents and registry rows
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ACTIVATE-SBSWSZMB-001"
@@ -179,7 +180,7 @@ executionIntent:
 
 implementation:
   executionPath: python-script
-  scriptPath: Scripts/rb_activate_sbswszmb_001.py # pending implementation; do not execute until authored and reviewed
+  scriptPath: Scripts/rb_bank_onboard_shadow_001.py  # shared spec-driven handler
   helmChart: Infrastructure/edge-nodes/helm/korenet-edge
   helmVersion: v4.2.3
   imagePolicy: immutable-acr-digest-only
@@ -245,8 +246,5 @@ blockers:
       bindings.sbs_eswatini.sarbLicenseReference is omitted pending bank
       confirmation (KRN-SBS-ESWATINI-MS-PROPOSAL-20261004-001); non-shadow
       promotion blocked until a verified reference is supplied.
-  - id: SCRIPT-NOT-IMPLEMENTED
-    impact: >-
-      Scripts/rb_activate_sbswszmb_001.py is not yet authored; runbook status
       is PENDING_IMPLEMENTATION and must not be executed until the executor
       exists and passes dry-run review.

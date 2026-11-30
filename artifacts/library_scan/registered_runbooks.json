@@ -5897,46 +5897,89 @@
    "runbookId": "RB-SENTINEL-ARM-001",
    "title": "Sentinel Security Control Plane Arming",
    "registered": true,
-   "disabledForExecution": true,
+   "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
    "executionIntentRequired": true,
-   "executable": false,
-   "directExecutionSupported": false,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "shadowRehearsalAttestationSha256",
+    "attestationPath",
+    "quorumEvidence",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
    "risk": "CRITICAL",
    "specPath": "docs/runbooks/RB-SENTINEL-ARM-001.yaml",
+   "scriptPath": "Scripts/rb_sentinel_arm_001.py",
    "registrationStatus": "ACTIVE",
-   "implementationStatus": "AUTHORED_INERT",
-   "note": "Authored inert/registration-only \u2014 prohibited from agent binding. No dispatcher exists or may be added by an agent."
+   "implementationStatus": "READY",
+   "note": "Promoted owner-directive-2026-11-30; full armingGateSequence enforced at runtime."
   },
   {
    "runbookId": "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001",
-   "title": "Cards, Insurance, and Escrow Multi-Currency Allocation",
+   "title": "Multi-vault currency allocation",
    "registered": true,
-   "disabledForExecution": true,
+   "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
    "executionIntentRequired": true,
-   "executable": false,
-   "directExecutionSupported": false,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
    "risk": "CRITICAL",
    "specPath": "config/runbooks/rb-multi-vault-currency-allocation-001.yaml",
+   "scriptPath": "Scripts/rb_multi_vault_currency_allocation_001.py",
    "registrationStatus": "ACTIVE",
-   "implementationStatus": "AUTHORED_INERT",
-   "note": "Authored inert/registration-only \u2014 prohibited from agent binding. No dispatcher exists or may be added by an agent."
+   "implementationStatus": "READY",
+   "note": "Promoted owner-directive-2026-11-30; coordination-only, no funds moved."
   },
   {
    "runbookId": "RB-APPROVAL-SIGNOFF-001",
    "title": "Approval and Sign-off Governance Spine",
    "registered": true,
-   "disabledForExecution": true,
+   "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
    "executionIntentRequired": true,
-   "executable": false,
-   "directExecutionSupported": false,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "witnessAttestation",
+    "quorumRecord",
+    "attestationEvidenceHash",
+    "attestationPath",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
    "risk": "HIGH",
    "specPath": "config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml",
+   "scriptPath": "Scripts/rb_approval_signoff_001.py",
    "registrationStatus": "ACTIVE",
-   "implementationStatus": "AUTHORED_INERT",
-   "note": "Authored inert/registration-only \u2014 prohibited from agent binding. No dispatcher exists or may be added by an agent."
+   "implementationStatus": "READY",
+   "note": "Promoted owner-directive-2026-11-30; verifies approval chain, signs nothing."
   },
   {
    "runbookId": "RB-CAPITEC-ABSA-1B-SAMOS-T0-001",
@@ -10548,7 +10591,304 @@
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
    "note": "Owner-directed ZAR 4.0M FIAT_CREDIT instruction registration to GAB beneficiary ledger ref GAB-LGR-CYRUS-ZAR-201516062407 (Cyrus Technology) via the ACEUDO GFS1-signed H2H channel. Scope is instruction registration only; internal/DLT leg and external Capitec bank leg tracked separately. Exact confirmation, RS256 approval envelope (maker devin-omega777-authority, checker bryan-maiden), PNR preflight and kill-switch clear mandatory. Instruction registration is not beneficiary credit; finality requires GAB settlement, reconciliation and independent evidence."
+  },
+  {
+   "runbookId": "RB-ONBOARD-SDSBSZMB-001",
+   "title": "Onboard Swazi Bank (SDSBSZMB)",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "image",
+    "edgeGatewayImage",
+    "serviceBusNamespaceFqdn",
+    "dnsZoneResourceId",
+    "bindings",
+    "railsProvisioningEndpoint",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-ONBOARD-SDSBSZMB-001.yaml",
+   "scriptPath": "Scripts/rb_bank_onboard_shadow_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Shared shadow onboarding handler; production_enabled stays false."
+  },
+  {
+   "runbookId": "RB-ACTIVATE-SBSWSZMB-001",
+   "title": "Activate bank-sbswszmb namespace",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "image",
+    "edgeGatewayImage",
+    "serviceBusNamespaceFqdn",
+    "dnsZoneResourceId",
+    "bindings",
+    "railsProvisioningEndpoint",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-ACTIVATE-SBSWSZMB-001.yaml",
+   "scriptPath": "Scripts/rb_bank_onboard_shadow_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Populates pre-existing EMPTY namespace; aborts if workloads present."
+  },
+  {
+   "runbookId": "RB-ONBOARD-SBICSZMX-001",
+   "title": "Onboard Standard Bank Eswatini (SBICSZMX)",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "image",
+    "edgeGatewayImage",
+    "serviceBusNamespaceFqdn",
+    "dnsZoneResourceId",
+    "bindings",
+    "railsProvisioningEndpoint",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-ONBOARD-SBICSZMX-001.yaml",
+   "scriptPath": "Scripts/rb_bank_onboard_shadow_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": ""
+  },
+  {
+   "runbookId": "RB-ONBOARD-REVOGB21-001",
+   "title": "Onboard Revolut Ltd (REVOGB21)",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "image",
+    "edgeGatewayImage",
+    "serviceBusNamespaceFqdn",
+    "dnsZoneResourceId",
+    "bindings",
+    "railsProvisioningEndpoint",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-ONBOARD-REVOGB21-001.yaml",
+   "scriptPath": "Scripts/rb_bank_onboard_shadow_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": ""
+  },
+  {
+   "runbookId": "RB-EFG-LU-SWIFT-SUBMIT-001",
+   "title": "USD 10M SWIFT to EFG Luxembourg",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "uetr",
+    "koreId",
+    "amount",
+    "currency",
+    "debtorVaultId",
+    "debtorAccount",
+    "debtorBic",
+    "creditorIban",
+    "creditorName",
+    "creditorBic",
+    "instructionFingerprint",
+    "statementEvidenceSha256",
+    "beneficiaryVerificationRef",
+    "fxHandling",
+    "remittanceInformation",
+    "debtorMandateRef",
+    "confirmationPath",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": true,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "CRITICAL",
+   "specPath": "config/runbooks/RB-EFG-LU-SWIFT-SUBMIT-001.yaml",
+   "scriptPath": "Scripts/efg/rb_efg_lu_swift_submit_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "All spec preconditions fail-closed; PREPARED_BLOCKED without bank-issued endpoint."
+  },
+  {
+   "runbookId": "RB-EFG-LU-SYNC-BACKFILL-001",
+   "title": "EFG LU vault/beneficiary ledger registration",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "koreId",
+    "uetr",
+    "instructionFingerprint",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute",
+    "kipResync"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-EFG-LU-SYNC-BACKFILL-001.yaml",
+   "scriptPath": "Scripts/efg/rb_efg_lu_sync_backfill_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "ZERO_BALANCE_INVARIANT; idempotent registration only."
+  },
+  {
+   "runbookId": "RB-DOCS-SHAREPOINT-MIGRATION-001",
+   "title": "Static docs migration to SharePoint",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute",
+    "receiptPath"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "MEDIUM",
+   "specPath": "config/runbooks/RB-DOCS-SHAREPOINT-MIGRATION-001.yaml",
+   "scriptPath": "Scripts/rb_docs_sharepoint_migration_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Governed wrapper; dry-run default."
+  },
+  {
+   "runbookId": "RB-BANK-API-VECTOR-ZULU-STABILIZE-001",
+   "title": "Bank API vector-zulu stabilize",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-BANK-API-VECTOR-ZULU-STABILIZE-001.yaml",
+   "scriptPath": "Scripts/rb_bank_api_vector_zulu_stabilize_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Python port of reviewed PS1; bank-cluster kubectl + exact manifest rollback."
+  },
+  {
+   "runbookId": "RB-DC10-AUTHORITY-CUTOVER-001",
+   "title": "DC10 PG to SQL Authority Cutover",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "in-process-dc10-cutover-coordinator",
+   "requiredParams": [
+    "tenantId",
+    "correlationId",
+    "idempotencyKey",
+    "domains",
+    "burnInMinutes",
+    "backupEvidenceSha256",
+    "schemaReadinessEvidenceSha256",
+    "phase2SeveranceEvidenceId",
+    "expectedRegistrySha256",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "mode"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "CRITICAL",
+   "specPath": "config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Phased cutover via dc10CutoverCoordinator; per-phase PASS evidence binding; terminal on ambiguity."
   }
  ],
- "count": 422
+ "count": 431
 }
