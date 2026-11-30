@@ -410,6 +410,8 @@ Sentinel/Mobile/
 !services/korepipeline/
 !services/korepipeline/k8s.yaml
 !services/korepipeline/ingress.yaml
+!services/sentinel-omniview/
+!services/sentinel-omniview/**
 !Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 !Scripts/execute_emergency_payroll_dispatch.py
 !Scripts/execute_korenet_go_live_prod_001.py
