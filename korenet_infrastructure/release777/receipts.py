@@ -8,14 +8,15 @@ superseded or revoked but never silently overwritten or forked.
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
+import time
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Tuple
 
 from korenet_infrastructure.release777.canonical import sha256_of
 from korenet_infrastructure.release777.domain import scan_prohibited
@@ -86,11 +87,26 @@ class Receipt:
             raise ReceiptError(f"malformed receipt: {exc}") from exc
 
 
-def _receipt_id(idempotency_key: str, evidence_sha: str, status: str) -> str:
-    digest = hashlib.sha256(
-        f"{idempotency_key}|{evidence_sha}|{status}".encode("utf-8")
-    ).hexdigest()
-    return "RCPT-K777-" + digest[:24].upper()
+def _receipt_id(fields: Mapping[str, Any]) -> str:
+    """Content address over every receipt field except ``receiptId`` itself.
+
+    Any in-place edit of a stored receipt (status, timestamps, reason, lineage,
+    evidence) changes this value, so the read path detects it.
+    """
+    body = {k: v for k, v in fields.items() if k != "receiptId"}
+    return "RCPT-K777-" + sha256_of(body).split(":", 1)[1][:32].upper()
+
+
+# Fields that define a receipt's meaning; an idempotent replay must match them.
+_REPLAY_FIELDS = (
+    "kind",
+    "scope",
+    "stage",
+    "status",
+    "evidenceSha256",
+    "source",
+    "reason",
+)
 
 
 def build_receipt(
@@ -109,21 +125,21 @@ def build_receipt(
 ) -> Receipt:
     evidence_dict = dict(evidence)
     evidence_sha = sha256_of(evidence_dict)
-    return Receipt(
-        receiptId=_receipt_id(idempotency_key, evidence_sha, status),
-        kind=kind,
-        scope=scope,
-        stage=stage,
-        status=status,
-        correlationId=correlation_id,
-        idempotencyKey=idempotency_key,
-        issuedAtUtc=issued_at_utc or datetime.now(timezone.utc).isoformat(),
-        source=source,
-        evidence=evidence_dict,
-        evidenceSha256=evidence_sha,
-        predecessorReceiptId=predecessor_receipt_id,
-        reason=reason,
-    )
+    fields: Dict[str, Any] = {
+        "kind": kind,
+        "scope": scope,
+        "stage": stage,
+        "status": status,
+        "correlationId": correlation_id,
+        "idempotencyKey": idempotency_key,
+        "issuedAtUtc": issued_at_utc or datetime.now(timezone.utc).isoformat(),
+        "source": source,
+        "evidence": evidence_dict,
+        "evidenceSha256": evidence_sha,
+        "predecessorReceiptId": predecessor_receipt_id,
+        "reason": reason,
+    }
+    return Receipt(receiptId=_receipt_id(fields), **fields)
 
 
 def validate_receipt(receipt: Receipt, manifest: Mapping[str, Any]) -> List[str]:
@@ -159,10 +175,14 @@ def validate_receipt(receipt: Receipt, manifest: Mapping[str, Any]) -> List[str]
         errors.extend(
             f"prohibited data at {hit}" for hit in scan_prohibited(receipt.evidence)
         )
-    if receipt.receiptId != _receipt_id(
-        str(receipt.idempotencyKey), str(receipt.evidenceSha256), str(receipt.status)
-    ):
-        errors.append("receiptId does not match idempotencyKey/evidence/status")
+    free_text = {
+        "reason": receipt.reason,
+        "source": receipt.source,
+        "idempotencyKey": receipt.idempotencyKey,
+    }
+    errors.extend(f"prohibited data at {hit}" for hit in scan_prohibited(free_text))
+    if receipt.receiptId != _receipt_id(receipt.to_dict()):
+        errors.append("receiptId does not match the receipt content")
     if receipt.kind == EXTERNAL_EVIDENCE_KIND:
         if receipt.scope != "BUNDLE":
             errors.append("external-evidence receipts must use scope BUNDLE")
@@ -201,6 +221,7 @@ class ReceiptStore:
                 ) from exc
             if (
                 path.stem != receipt.receiptId
+                or receipt.receiptId != _receipt_id(receipt.to_dict())
                 or sha256_of(receipt.evidence) != receipt.evidenceSha256
             ):
                 raise ReceiptIntegrityError(
@@ -229,15 +250,42 @@ class ReceiptStore:
     def head(self, chain_key: ChainKey) -> Optional[Receipt]:
         return self.heads(self.all()).get(chain_key)
 
+    @contextmanager
+    def _locked(self, timeout_s: float = 30.0) -> Iterator[None]:
+        """Exclusive store lock so concurrent ingests cannot fork a chain."""
+        lock = self.root / ".store.lock"
+        deadline = time.monotonic() + timeout_s
+        while True:
+            try:
+                fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                break
+            except FileExistsError:
+                if time.monotonic() >= deadline:
+                    raise ReceiptError(
+                        f"receipt store {self.root} is locked by another writer ({lock})"
+                    )
+                time.sleep(0.05)
+        try:
+            os.write(fd, f"{os.getpid()}\n".encode("ascii"))
+            yield
+        finally:
+            os.close(fd)
+            os.unlink(lock)
+
     def add(self, receipt: Receipt) -> Tuple[Receipt, bool]:
         """Append ``receipt``. Returns (stored receipt, created). Replays are idempotent."""
+        with self._locked():
+            return self._add_unlocked(receipt)
+
+    def _add_unlocked(self, receipt: Receipt) -> Tuple[Receipt, bool]:
         existing = self.all()
         for prior in existing:
             if prior.idempotencyKey == receipt.idempotencyKey:
-                if (
-                    prior.receiptId == receipt.receiptId
-                    and prior.chain_key == receipt.chain_key
-                ):
+                same = prior.chain_key == receipt.chain_key and all(
+                    getattr(prior, name) == getattr(receipt, name)
+                    for name in _REPLAY_FIELDS
+                )
+                if same:
                     return prior, False
                 raise ReceiptConflictError(
                     f"idempotencyKey {receipt.idempotencyKey!r} already recorded as {prior.receiptId}"
