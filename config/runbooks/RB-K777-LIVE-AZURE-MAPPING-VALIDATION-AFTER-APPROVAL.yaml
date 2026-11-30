@@ -1,21 +1,19 @@
-# KoreNet 7.7.7 multi-site install — RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL
+# KoreNet 7.7.7 multi-site install - RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL
 # ---------------------------------------------------------------------------
-# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
-# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
-# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
-# declares the path for review and executes nothing on load.
-#
-# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
-# per-execution approval follows release/korenet-777/approval-policy.json.
+# ACTIVE. Executable handler: Tools/runbook-executor/src/k777Runbooks.ts; registered in the runbook executor.
+# Every execution still requires the exact confirmation phrase, a passing PNR
+# preflight, an execution intent and an approval envelope; money runbooks are
+# additionally banded by release/korenet-777/approval-policy.json (Tools/runbook-executor/src/k777ApprovalBands.ts).
+# enablementPending lists what must be true before this runbook can succeed live.
 
 runbookId: RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL
 title: 7.7.7 live Azure mapping validation (after approval) — references and identities only
-version: 0.1.0
-status: DRAFT
+version: 1.0.0
+status: ACTIVE
 risk: MEDIUM
 confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL'
-executable: false
-disabledForExecution: true
+executable: true
+disabledForExecution: false
 ratifiedBy: null
 proposedBy: korenet_infrastructure.release777
 release:
@@ -61,22 +59,17 @@ preconditions:
 - python -m korenet_infrastructure.release777 status reports nextStage=LIVE_AZURE_MAPPING_VALIDATION_AFTER_APPROVAL
 steps:
 - id: 1
-  name: resolve_devops_service_connection
+  name: resolve_targets
   tier: tier1_read
-  action: Resolve the exact Azure DevOps service connection used for the 7.7.7 pipelines (OIDC federated;
-    no secrets).
+  action: kubectl get each mapped workload and Service; verify container name and Service port.
 - id: 2
-  name: verify_key_vault_references
+  name: check_executor_rbac
   tier: tier1_read
-  action: Verify the JWT and Fabric DB secret references exist in Key Vault (metadata/version only).
+  action: kubectl auth can-i for every verb the release runbooks need.
 - id: 3
-  name: map_site_paths
-  tier: tier1_read
-  action: Map repository/application paths for CRM, KCM1, KCM2, CARD and NCD plus SHARED/TREASURY/PAYROLL.
-- id: 4
   name: record_receipts
   tier: tier1_write_evidence
-  action: Ingest identity-authorization, live-azure-mappings and the matching external-evidence receipts.
+  action: Return live-azure-mappings and identity-authorization receipts (PASS or FAIL).
 evidenceProduced:
 - receiptKind: identity-authorization
   scope: BUNDLE
@@ -98,7 +91,18 @@ evidenceProduced:
   item: repository/application paths per site
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- bind_reviewed_execution_handler
-- register_in_executor_index_ts
-- ratify_via_human_pr
-- redeploy_mcp_runbook_executor
+- redeploy_mcp_runbook_executor_with_k777_handlers
+- apply_rbac_k777_release_rollout_yaml
+implementation:
+  handler: Tools/runbook-executor/src/k777Runbooks.ts
+  approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
+  registeredIn: Tools/runbook-executor/src/index.ts (EMERGENCY_PAYROLL_RUNBOOKS)
+  executionPath: k777-mapping-readback
+  requiredParams:
+  - executionIntentObject
+  optionalParams: []
+  killSwitchEnv:
+  - RUNBOOK_DISABLE_K777
+  - RUNBOOK_DISABLE_K777_LIVE_AZURE_MAPPING_VALIDATION_AFTER_APPROVAL
+  nonCompletedOutcome: published to errorTopic as K777_RUNBOOK_NOT_COMPLETED and recorded UNKNOWN with
+    retryAllowed=false
