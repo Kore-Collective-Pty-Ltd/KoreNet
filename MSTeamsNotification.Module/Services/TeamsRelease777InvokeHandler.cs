@@ -18,6 +18,33 @@ namespace MSTeamsNotification.Module.Services;
 public sealed class TeamsRelease777InvokeHandler(IConfiguration configuration, IHttpClientFactory clients,
     SentinelCardAuditPublisher audit, ILickSigner lickSigner, ILogger<TeamsRelease777InvokeHandler> logger)
 {
+    private static readonly HashSet<string> SovereignBankCardActions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "SOVEREIGN_PLANE_VALIDATE",
+        "SOVEREIGN_MICROSOFT_PAIR",
+        "MS_PAIRING_VALIDATE",
+        "MS_KEYVAULT_PAIR",
+        "MS_APIM_PAIR",
+        "CERT_PROFILES_VALIDATE",
+        "CERTIFICATE_FACTORY_GENERATE",
+        "CERT_CA_PACKAGE_BUILD",
+        "CERT_CA_SUBMIT",
+        "CERT_SIGNED_IMPORT",
+        "CERT_SIGNED_VALIDATE_ALL",
+        "BANK_URL_VALIDATE",
+        "BANK_GATEWAY_PROVISION",
+        "BANK_APIM_ROUTES_CONFIGURE",
+        "MS_APIM_CERT_BIND",
+        "BANK_TRUST_CONFIGURE",
+        "BANK_ENDPOINT_MTLS_TEST",
+        "USETTLE_VALIDATE",
+        "BANK_UAT_RUN",
+        "SOVEREIGN_E2E_TEST",
+        "SETTLEMENT_VERIFY",
+        "SOVEREIGN_EVIDENCE_VERIFY",
+        "PRODUCTION_CERTIFY"
+    };
+
     private static readonly HashSet<string> SupportedVerbs = new(StringComparer.OrdinalIgnoreCase)
     {
         "korenet.777.full.auto",
@@ -32,6 +59,10 @@ public sealed class TeamsRelease777InvokeHandler(IConfiguration configuration, I
         "korenet.sovereign.bank.go_live"
     };
 
+    private static bool IsSovereignBankVerb(string verb) =>
+        verb is "korenet.sovereign.bank.install" or "korenet.sovereign.bank.go_live"
+        || SovereignBankCardActions.Contains(verb);
+
     public async Task<InvokeResponse?> TryHandleAsync(ITurnContext<IInvokeActivity> turn, CancellationToken cancellationToken)
     {
         if (turn.Activity.Name != "adaptiveCard/action") return null;
@@ -41,28 +72,36 @@ public sealed class TeamsRelease777InvokeHandler(IConfiguration configuration, I
         var verb = Text(action?["verb"]) ?? Text(data["action"]);
         var actionType = Text(action?["type"]);
         if ((actionType != "Action.Execute" && actionType != "Action.Submit") || string.IsNullOrWhiteSpace(verb)
-            || !SupportedVerbs.Contains(verb)) return null;
+            || (!SupportedVerbs.Contains(verb) && !SovereignBankCardActions.Contains(verb))) return null;
         if (actionType == "Action.Submit" && Text(data["action"]) != verb) return null;
 
         var identity = turn.TurnState.Get<ClaimsIdentity>(BotAdapter.BotIdentityKey);
-        var tenantId = configuration["Teams:Release777:TenantId"]
-            ?? configuration["Teams:ApprovalBridge:TenantId"]
-            ?? configuration["MicrosoftAppTenantId"];
+        var sovereignBankVerb = IsSovereignBankVerb(verb);
+        var tenantId = sovereignBankVerb
+            ? configuration["Teams:SovereignBank:TenantId"]
+                ?? configuration["Teams:Release777:TenantId"]
+                ?? configuration["MicrosoftAppTenantId"]
+            : configuration["Teams:Release777:TenantId"]
+                ?? configuration["Teams:ApprovalBridge:TenantId"]
+                ?? configuration["MicrosoftAppTenantId"];
         var actualTenant = turn.Activity.GetChannelData<TeamsChannelData>()?.Tenant?.Id;
         if (identity?.IsAuthenticated != true || !Guid.TryParse(tenantId, out var tenant)
             || !Guid.TryParse(actualTenant, out var activityTenant) || tenant != activityTenant
             || !Guid.TryParse(turn.Activity.From?.AadObjectId, out var actor) || actor == Guid.Empty)
             return Error(403, "Authenticated tenant-bound Teams activity required");
 
-        var connection = configuration["Teams:Release777:OAuthConnectionName"]
-            ?? configuration["Teams:ApprovalBridge:OAuthConnectionName"];
-        var endpoint = verb is "korenet.sovereign.bank.install" or "korenet.sovereign.bank.go_live"
+        var connection = sovereignBankVerb
+            ? configuration["Teams:SovereignBank:OAuthConnectionName"]
+                ?? configuration["Teams:ApprovalBridge:OAuthConnectionName"]
+            : configuration["Teams:Release777:OAuthConnectionName"]
+                ?? configuration["Teams:ApprovalBridge:OAuthConnectionName"];
+        var endpoint = IsSovereignBankVerb(verb)
             ? configuration["Teams:SovereignBank:Endpoint"]
             : configuration["Teams:Release777:Endpoint"];
         if (string.IsNullOrWhiteSpace(connection) || !Uri.TryCreate(endpoint, UriKind.Absolute, out var uri)
             || uri.Scheme != Uri.UriSchemeHttps || !string.IsNullOrEmpty(uri.UserInfo)
             || !string.IsNullOrEmpty(uri.Query) || !string.IsNullOrEmpty(uri.Fragment)
-            || (verb is "korenet.sovereign.bank.install" or "korenet.sovereign.bank.go_live"
+            || (IsSovereignBankVerb(verb)
                 ? uri.AbsolutePath != "/api/korenet/orchestrator/sovereign-bank/invoke"
                 : uri.AbsolutePath != "/api/korenet/orchestrator/release777/invoke"))
             return Error(503, "Orchestrator configuration is incomplete");
@@ -107,25 +146,101 @@ public sealed class TeamsRelease777InvokeHandler(IConfiguration configuration, I
             request.Headers.Add("X-Correlation-ID", correlationId.ToString("D"));
             request.Headers.Add("x-lick-ts", lickTimestamp.ToString());
             request.Headers.Add("x-lick-sig", lickSigner.Sign(bodyText, lickTimestamp));
-            request.Headers.Add("x-lick-variant", "msteams-release777");
+            request.Headers.Add("x-lick-variant", sovereignBankVerb ? "msteams-sovereign-bank" : "msteams-release777");
             request.Content = new StringContent(bodyText, System.Text.Encoding.UTF8, "application/json");
             using var response = await clients.CreateClient("TeamsRelease777").SendAsync(request, cancellationToken);
-            await audit.PublishCardActionAsync("release777.orchestration", correlationId.ToString("D"),
+            var auditAction = sovereignBankVerb ? "sovereign-bank.orchestration" : "release777.orchestration";
+            await audit.PublishCardActionAsync(auditAction, correlationId.ToString("D"),
                 new Dictionary<string, string?> { ["verb"] = verb,
                     ["httpStatus"] = ((int)response.StatusCode).ToString(), ["tenantId"] = tenant.ToString("D") }, cancellationToken);
             if (!response.IsSuccessStatusCode) return Error((int)response.StatusCode, "Release777 orchestration service rejected the request");
             var body = JObject.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
             if (body["statusCode"]?.Type != JTokenType.Integer || body["type"]?.Type != JTokenType.String)
                 return Error(502, "Invalid Release777 orchestration service response");
+            if (await TryRefreshCardAsync(turn, body, cancellationToken))
+            {
+                var decision = body["orchestration"]?["decision"]?.ToString() ?? "EVALUATED";
+                return new InvokeResponse { Status = 200, Body = new
+                {
+                    statusCode = 200,
+                    type = "application/vnd.microsoft.card.adaptive",
+                    value = new
+                    {
+                        type = "AdaptiveCard",
+                        version = "1.5",
+                        body = new object[]
+                        {
+                            new { type = "TextBlock", text = "Sovereign Bank Connectivity — status refreshed", weight = "Bolder", size = "Medium" },
+                            new { type = "FactSet", facts = new object[]
+                            {
+                                new { title = "Decision", value = decision },
+                                new { title = "Correlation", value = correlationId.ToString("D") },
+                                new { title = "Card", value = "Updated in place" }
+                            } }
+                        }
+                    }
+                } };
+            }
             return new InvokeResponse { Status = 200, Body = body };
         }
         catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             logger.LogError("Release777 bridge failed; correlationId={CorrelationId} source=msteams-release777-bridge severity=HIGH timestampUtc={TimestampUtc} errorType={ErrorType}",
                 correlationId, DateTime.UtcNow, exception.GetType().Name);
-            await audit.PublishCardActionAsync("release777.orchestration.failed", correlationId.ToString("D"),
+            await audit.PublishCardActionAsync(sovereignBankVerb ? "sovereign-bank.orchestration.failed" : "release777.orchestration.failed", correlationId.ToString("D"),
                 new Dictionary<string, string?> { ["errorType"] = exception.GetType().Name, ["verb"] = verb }, cancellationToken);
             return Error(502, "Release777 evaluation result is unknown; inspect the audit event before retrying");
+        }
+    }
+
+    /// <summary>
+    /// Best-effort in-place refresh of the card that raised the invoke. Teams
+    /// delivers the source message id as <c>replyToId</c> on channel card
+    /// actions; when present, the returned status card replaces the original
+    /// message via Bot Framework UpdateActivity. Any failure falls back to the
+    /// normal invoke-response card so the evaluation result is never lost.
+    /// </summary>
+    private async Task<bool> TryRefreshCardAsync(
+        ITurnContext<IInvokeActivity> turn, JObject body, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var replyToId = turn.Activity.ReplyToId;
+            var card = body["value"] as JObject;
+            if (string.IsNullOrWhiteSpace(replyToId)
+                || body["type"]?.ToString() != "application/vnd.microsoft.card.adaptive"
+                || card?["type"]?.ToString() != "AdaptiveCard")
+                return false;
+
+            var botAppId = turn.Activity.Recipient?.Id;
+            if (string.IsNullOrWhiteSpace(botAppId)) return false;
+            var conversationReference = turn.Activity.GetConversationReference();
+            conversationReference.ActivityId = replyToId;
+
+            await turn.Adapter.ContinueConversationAsync(
+                botAppId,
+                conversationReference,
+                async (context, innerToken) =>
+                {
+                    var update = new Activity
+                    {
+                        Id = replyToId,
+                        Type = ActivityTypes.Message,
+                        Attachments = new List<Attachment>
+                        {
+                            new() { ContentType = "application/vnd.microsoft.card.adaptive", Content = card }
+                        }
+                    };
+                    await context.UpdateActivityAsync(update, innerToken);
+                },
+                cancellationToken);
+            return true;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(exception,
+                "Card refresh skipped; the invoke response card is still returned");
+            return false;
         }
     }
 
