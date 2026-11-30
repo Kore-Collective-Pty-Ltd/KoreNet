@@ -60,6 +60,11 @@ NO_GO = "NO_GO"
 ROLLBACK = "ROLLBACK"
 DEFAULT_MAX_EVIDENCE_AGE = timedelta(hours=24)
 _CLOCK_SKEW = timedelta(minutes=5)
+# pendingLiveEvidence items that are outputs of ENABLE_ONLY_VERIFIED_TRAFFIC and
+# PUBLISH_MULTI_SITE_GO_LIVE_RECEIPT respectively.
+POST_DECISION_EVIDENCE = frozenset(
+    {"traffic-enable receipts", "signed multi-site GO LIVE receipt"}
+)
 
 
 def _combine(*items: Assessment) -> str:
@@ -148,6 +153,19 @@ def _external_evidence(ctx: _Context) -> Dict[str, Dict[str, Any]]:
     return out
 
 
+def _pre_traffic_requirements(ctx: _Context, site: str) -> Dict[str, str]:
+    """State of every site- and bundle-scoped requirement before the traffic stage."""
+    states: Dict[str, str] = {}
+    for stage_name in ctx.manifest["installSequence"]:
+        if stage_name in (TRAFFIC_STAGE, PUBLISH_STAGE):
+            continue
+        for req in expand(STAGE_SPECS[stage_name].requirements, ctx.manifest):
+            if req.scope in (site, BUNDLE):
+                key = f"{stage_name}:{req.kind}:{req.scope}"
+                states[key] = ctx.assess(req.kind, req.scope, stage_name).state
+    return states
+
+
 def _site_decision(
     ctx: _Context,
     site: str,
@@ -200,15 +218,22 @@ def _site_decision(
         for (kind, scope, stage, _), receipt in ctx.heads.items()
         if scope in (site, BUNDLE) and receipt.status == FAIL
     ]
+    # Every requirement for this site and the bundle up to (not including) the
+    # traffic stage must be verified - out-of-order or skipped stages never count.
+    own = _pre_traffic_requirements(ctx, site)
+    own_missing = sorted(name for name, state in own.items() if state == MISSING)
+    own_failed = sorted(name for name, state in own.items() if state == FAILED)
     dep_states = {unit: units[unit]["state"] for unit in deps}
-    if scoped_failures or FAILED in dep_states.values() or not schema_ok:
-        applicable = _criterion(
-            FAILED, f"failed receipts {scoped_failures}; dependencies {dep_states}"
-        )
-    elif all(state == SATISFIED for state in dep_states.values()):
-        applicable = _criterion(SATISFIED, f"dependencies {dep_states}")
+    detail = (
+        f"failed receipts {scoped_failures}; failed requirements {own_failed}; "
+        f"missing requirements {own_missing}; dependencies {dep_states}"
+    )
+    if scoped_failures or own_failed or FAILED in dep_states.values() or not schema_ok:
+        applicable = _criterion(FAILED, detail)
+    elif not own_missing and all(state == SATISFIED for state in dep_states.values()):
+        applicable = _criterion(SATISFIED, detail)
     else:
-        applicable = _criterion(MISSING, f"dependencies {dep_states}")
+        applicable = _criterion(MISSING, detail)
 
     available = {
         "allApplicableChecksPass": applicable,
@@ -287,7 +312,12 @@ def evaluate_go_no_go(
     schema_ok = not has_errors(list(findings))
     units = {unit: _unit_status(ctx, unit) for unit in NON_SITE_UNITS}
     external = _external_evidence(ctx)
-    ext_states = [v["state"] for v in external.values()]
+    # Items produced by the traffic and publish stages cannot gate the decision
+    # that precedes them; they are required only for publication.
+    pre_decision = {
+        k: v for k, v in external.items() if k not in POST_DECISION_EVIDENCE
+    }
+    ext_states = [v["state"] for v in pre_decision.values()]
     external_state = (
         FAILED
         if FAILED in ext_states
@@ -328,6 +358,11 @@ def evaluate_go_no_go(
     published = (
         bundle == GO
         and ctx.assess("go-live-receipts", BUNDLE, PUBLISH_STAGE).state == SATISFIED
+        and all(
+            external[item]["state"] == SATISFIED
+            for item in POST_DECISION_EVIDENCE
+            if item in external
+        )
     )
 
     return {

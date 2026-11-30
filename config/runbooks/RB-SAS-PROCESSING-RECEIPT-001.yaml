@@ -34,7 +34,7 @@ preconditions:
 
 parameters:
   required: [correlationId, fileName, rawFileSha256]
-  optional: [layoutPath]
+  optional: [layoutPath, format]   # format: raw (default) | json - selects the default layout
 
 guards:
   zeroAutomaticRetries: true
