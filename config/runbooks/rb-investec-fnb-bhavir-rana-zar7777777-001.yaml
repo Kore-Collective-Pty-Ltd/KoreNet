@@ -111,7 +111,8 @@ settlementStack:
 
 implementation:
   executionPath: manual-bank-placement-record-evidence
-  registrationStatus: PENDING_IMPLEMENTATION
+  registrationStatus: ACTIVE
+  amendedBy: owner-directive-2026-11-30
   implementationStatus: PENDING
   disableEnv: RUNBOOK_DISABLE_INVESTEC_FNB_BHAVIR_RANA_ZAR7777777
 
