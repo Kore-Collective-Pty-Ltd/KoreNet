@@ -1,0 +1,38 @@
+{
+  "image": "korenetsacr.azurecr.io/korenet-api:20261130-c7278f90fd",
+  "executedAtUtc": "2026-11-30T04:52:00Z",
+  "gateTimeoutSeconds": 1800,
+  "results": [
+    {
+      "status": "UPDATED",
+      "resource": "akskoreneet/default/deployment/sre-monitoring"
+    },
+    {
+      "status": "UPDATED",
+      "resource": "akskoreneet/default/deployment/module-registry"
+    },
+    {
+      "status": "UPDATED",
+      "resource": "aks-korenet-banks-southafricanorth/korenet/deployment/kore-jpm-regulator-hologram"
+    },
+    {
+      "status": "UPDATED",
+      "resource": "aks-korenet-banks-southafricanorth/korenet/deployment/korenet-umbrella-fiatbridge"
+    },
+    {
+      "status": "UPDATED",
+      "detail": "replicas=0",
+      "resource": "aks-korenet-banks-southafricanorth/korenet/deployment/umbrella-api"
+    },
+    {
+      "status": "ROLLED_BACK",
+      "detail": "30m gate missed: akskoreneet NodeNotReady (12/338 nodes Unknown; dalpool1 iowait 75-98%, ContainerRuntimeIsDown, ConntrackFull); old image healthy 8/10",
+      "resource": "akskoreneet/koreid-deals/deployment/koreid-deals"
+    },
+    {
+      "status": "ROLLED_BACK",
+      "detail": "30m gate missed: CNI not initialized / FailedCreatePodSandBox / NodeNotReady; old image healthy 9/10",
+      "resource": "akskoreneet/default/deployment/rail-maturity-scoring"
+    }
+  ]
+}
