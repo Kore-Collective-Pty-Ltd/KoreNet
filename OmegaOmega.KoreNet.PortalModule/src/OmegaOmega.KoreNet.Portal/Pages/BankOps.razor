@@ -1,14 +1,125 @@
 @page "/bank-ops"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject IUniversalVisibilityClient VisibilityClient
 
 <h1>Bank Ops Queue</h1>
+<p class="subtitle">Operational worklist — posting to customer ledgers, visibility sync, exception escalation</p>
 
-<p>
-    This queue models the worklist for bank operations teams to resolve visibility issues:
-    posting to customer ledgers, syncing mobile app views, and escalating exceptions.
-</p>
+@if (_dashboard is null && _loadError is null)
+{
+    <p>Loading operations queue…</p>
+}
+else
+{
+    @if (_loadError is not null)
+    {
+        <div class="alert-banner status-warning"><strong>Live data unavailable:</strong> @_loadError</div>
+    }
 
-<ul>
-    <li>Pending postings – instructions sent but not yet written to the common account.</li>
-    <li>Posted, not visible – common account updated, customer ledger still stale.</li>
-    <li>Exceptions – routing, mapping, or compliance issues requiring investigation.</li>
-</ul>
+    @if (_dashboard is not null)
+    {
+        <div class="metric-cards">
+            <div class="metric-card @(_dashboard.SettlementMetrics.PendingSettlements > 0 ? "status-warning" : "")">
+                <span class="metric-value">@_dashboard.SettlementMetrics.PendingSettlements</span>
+                <span class="metric-label">Pending Postings</span>
+            </div>
+            <div class="metric-card @(_dashboard.PaymentMetrics.PendingPayments > 0 ? "status-warning" : "")">
+                <span class="metric-value">@_dashboard.PaymentMetrics.PendingPayments</span>
+                <span class="metric-label">Pending Payments</span>
+            </div>
+            <div class="metric-card @(_dashboard.EscrowMetrics.EscrowsAwaitingRelease > 0 ? "status-warning" : "")">
+                <span class="metric-value">@_dashboard.EscrowMetrics.EscrowsAwaitingRelease</span>
+                <span class="metric-label">Escrows Awaiting Release</span>
+            </div>
+            <div class="metric-card @(_dashboard.EscrowMetrics.EscrowsInDispute > 0 ? "status-error" : "")">
+                <span class="metric-value">@_dashboard.EscrowMetrics.EscrowsInDispute</span>
+                <span class="metric-label">Disputed Escrows</span>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <section class="metrics-panel">
+                <h2>Queue: Pending Postings</h2>
+                <p>Instructions sent but not yet written to the common account.</p>
+                @if (_dashboard.SettlementMetrics.SettlementsByPhase.Count == 0)
+                {
+                    <p class="status-ok">No settlements in flight.</p>
+                }
+                else
+                {
+                    <table class="data-table">
+                        <thead><tr><th>Phase</th><th>Count</th></tr></thead>
+                        <tbody>
+                            @foreach (var kv in _dashboard.SettlementMetrics.SettlementsByPhase.OrderByDescending(kv => kv.Value))
+                            {
+                                <tr>
+                                    <td>@kv.Key</td>
+                                    <td class="@(kv.Key.Contains("Pending", StringComparison.OrdinalIgnoreCase) || kv.Key.Contains("Stuck", StringComparison.OrdinalIgnoreCase) ? "status-warning" : "")">@kv.Value</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                <p class="workflow-meta">Average settlement time: @_dashboard.SettlementMetrics.AverageSettlementTime.TotalMinutes.ToString("F1") min · success @(_dashboard.SettlementMetrics.SuccessRate.ToString("P1"))</p>
+            </section>
+
+            <section class="metrics-panel">
+                <h2>Queue: Exceptions Requiring Investigation</h2>
+                @if (_alerts is null || _alerts.Count == 0)
+                {
+                    <p class="status-ok">No active exceptions.</p>
+                }
+                else
+                {
+                    @foreach (var alert in _alerts.Where(a => !a.IsResolved).OrderByDescending(a => a.Severity).Take(10))
+                    {
+                        <div class="workflow-item">
+                            <div class="workflow-header">
+                                <strong>@alert.Title</strong>
+                                <span class="workflow-type">@alert.Severity · @alert.Component</span>
+                            </div>
+                            <p>@alert.Message</p>
+                            <div class="workflow-meta">@alert.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC — escalate to posting/visibility sync owners per runbook</div>
+                        </div>
+                    }
+                }
+            </section>
+        </div>
+
+        <section class="metrics-panel">
+            <h2>Escrow Chain Distribution</h2>
+            @if (_dashboard.EscrowMetrics.EscrowsByChain.Count == 0)
+            {
+                <p>No escrow chain data reported.</p>
+            }
+            else
+            {
+                <ul>
+                    @foreach (var kv in _dashboard.EscrowMetrics.EscrowsByChain.OrderByDescending(kv => kv.Value))
+                    {
+                        <li>@kv.Key — @kv.Value active</li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+}
+
+@code {
+    private SystemDashboardData? _dashboard;
+    private List<AlertData>? _alerts;
+    private string? _loadError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _dashboard = await VisibilityClient.GetSystemDashboardAsync();
+            _alerts = await VisibilityClient.GetActiveAlertsAsync();
+        }
+        catch (Exception ex)
+        {
+            _loadError = ex.Message;
+        }
+    }
+}
