@@ -16,7 +16,6 @@ Scripts/rb_fnb_kore_collective_account_pair_sync_001.py::main#0
 Scripts/rb_pipeline_treasury_init_001.py::run#0
 Scripts/rb_vault_attribute_confirmed_credit_001.py::run#0
 Scripts/rb_vault_canonical_import_001.py::run#0
-Scripts/rb_vault_ownership_backfill_001.py::apply_plan#0
 Scripts/rb_vault_recon_backfill_001.py::run#0
 Scripts/repair_gfo36_uetr.py::_pg_upsert_transaction#0
 Tools/seed_nostro_and_payments.py::seed_historical_payments#0

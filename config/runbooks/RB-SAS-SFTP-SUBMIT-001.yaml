@@ -20,6 +20,7 @@ contract:
   killSwitchClearRequired: true
   observeOnly: false
   executionIntentRequired: true
+  dryRunByDefault: false
   rollbackOnFailure: false
 
 channel:
