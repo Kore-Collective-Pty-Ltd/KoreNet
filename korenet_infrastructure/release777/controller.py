@@ -28,6 +28,7 @@ from korenet_infrastructure.release777.receipts import (
     Receipt,
     ReceiptError,
     ReceiptStore,
+    is_replay,
     validate_receipt,
 )
 
@@ -305,9 +306,25 @@ class EvidenceController:
                 )
         step("NORMALIZE", evidenceSha256=receipt.evidenceSha256 if receipt else None)
 
-        duplicate = receipt is not None and any(
-            r.receiptId == receipt.receiptId for r in existing
-        )
+        # A replay of an already-recorded request (same idempotency key and
+        # meaning, but a new issue time / predecessor) resolves to the stored
+        # receipt - the same rule ReceiptStore.add applies.
+        duplicate = False
+        if receipt is not None:
+            prior = next(
+                (r for r in existing if r.idempotencyKey == receipt.idempotencyKey),
+                None,
+            )
+            if prior is not None:
+                if not is_replay(prior, receipt):
+                    raise self._fail(
+                        correlation_id,
+                        "RECEIPT_CONFLICT",
+                        f"idempotencyKey {receipt.idempotencyKey!r} already recorded "
+                        f"as {prior.receiptId} with different content",
+                        trace,
+                    )
+                receipt, duplicate = prior, True
         if receipt is not None and not duplicate:
             head = heads.get(receipt.chain_key)
             expected = head.receiptId if head else None
@@ -361,7 +378,7 @@ class EvidenceController:
         created = False
         if receipt is not None:
             try:
-                _, created = self.store.add(receipt)
+                receipt, created = self.store.add(receipt)
             except ReceiptError as exc:
                 raise self._fail(correlation_id, "SAFE_APPLY", str(exc), trace) from exc
         step(

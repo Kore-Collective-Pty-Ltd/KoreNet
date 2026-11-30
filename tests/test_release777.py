@@ -771,3 +771,62 @@ def test_reservation_that_requires_its_own_booking_is_rejected():
 def test_probe_path_cannot_leave_the_site_host(path):
     with pytest.raises(ValueError):
         _probe_url("card.korenet.cloud", path)
+
+
+def test_reingesting_the_same_request_is_idempotent(tmp_path):
+    controller = _controller(tmp_path, _Sink())
+
+    def request(issued):
+        return build_receipt(
+            kind="SBOMs",
+            scope="NCD",
+            stage="GENERATE_SBOM_AND_DIGESTS",
+            status="PASS",
+            evidence={"sbom": "ncd.spdx.json"},
+            correlation_id=CID,
+            idempotency_key="ci-77-ncd-sbom",
+            source="ci",
+            issued_at_utc=issued,
+            predecessor_receipt_id=ReceiptStore(tmp_path).head(
+                ("SBOMs", "NCD", "GENERATE_SBOM_AND_DIGESTS", "")
+            )
+            and ReceiptStore(tmp_path)
+            .head(("SBOMs", "NCD", "GENERATE_SBOM_AND_DIGESTS", ""))
+            .receiptId,
+        )
+
+    first = controller.handle(
+        "EVIDENCE_ADDED", correlation_id=CID, receipt=request(ISSUED)
+    )
+    retry = controller.handle(
+        "EVIDENCE_ADDED", correlation_id=CID, receipt=request(NOW.isoformat())
+    )
+    assert first["created"] is True and retry["created"] is False
+    assert retry["receiptId"] == first["receiptId"]
+    assert len(ReceiptStore(tmp_path).all()) == 1
+
+
+def test_stale_lock_from_a_crashed_writer_is_recovered(tmp_path):
+    import os
+    import time
+
+    store = ReceiptStore(tmp_path)
+    lock = tmp_path / ".store.lock"
+    lock.write_text("dead-writer\n")
+    old = time.time() - 3600
+    os.utime(lock, (old, old))
+    with store._locked(timeout_s=1):
+        pass
+    assert not lock.exists()
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"note": "4111.1111.1111.1111"},
+        {"ref": 4111111111111111.0},
+        {"amount": "4111111111111111"},
+    ],
+)
+def test_scanner_catches_dotted_float_and_bare_amount_pans(payload):
+    assert scan_prohibited(payload)
