@@ -221,7 +221,7 @@ components:
     registryNode: null
     registryGap: "Sentinel.LedgerFinality + PCF finality vector; no registry node yet"
     sources:
-      - Sentinel.LedgerFinality/Enums/LedgerFinalityEnums.cs
+      - Fabric.Data/Data/Models/SentinelEntities.cs
       - Sentinel.LedgerFinality/Models/LedgerFinalityModels.cs
       - Sentinel.LedgerFinality/k8s.yaml
       - KoreNet.API/Controllers/LedgerFinalityController.cs

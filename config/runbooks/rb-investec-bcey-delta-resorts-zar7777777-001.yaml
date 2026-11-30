@@ -24,15 +24,20 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-BCEY-DELTA-RESORTS-Z
 
 contract:
   movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
   submitsBankInstructions: true
   mutatesBalances: true
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
+  executionIntentRequired: true
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   failClosed: true
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # 2026-10-07 owner directive: source switched from the FNB nostro at
   # Investec to the Standard Bank nostro account.

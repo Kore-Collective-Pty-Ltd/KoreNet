@@ -19,6 +19,8 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EFG-LU-SWIFT-SUBMIT-001"
 
 contract:
   movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
   submitsBankInstructions: true
   mutatesBalances: true
   setsCustomerVisible: false
@@ -27,12 +29,15 @@ contract:
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
+  executionIntentRequired: true
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   killSwitchClearRequired: true
-  dryRunDefault: true
+  dryRunDefault: false
   failClosed: true
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Debtor side is intentionally NOT populated — the owner has not identified
   # the funding account. It must be a KoreNet-evidenced nostro/vault holding

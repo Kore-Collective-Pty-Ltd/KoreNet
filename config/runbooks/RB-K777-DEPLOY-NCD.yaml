@@ -1,0 +1,96 @@
+# KoreNet 7.7.7 multi-site install — RB-K777-DEPLOY-NCD
+# ---------------------------------------------------------------------------
+# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
+# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
+# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
+# declares the path for review and executes nothing on load.
+#
+# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
+# per-execution approval follows release/korenet-777/approval-policy.json.
+
+runbookId: RB-K777-DEPLOY-NCD
+title: 7.7.7 deploy — NCD instrument identity verification site
+version: 0.1.0
+status: DRAFT
+risk: HIGH
+confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-DEPLOY-NCD'
+executable: false
+disabledForExecution: true
+ratifiedBy: null
+proposedBy: korenet_infrastructure.release777
+release:
+  publicationId: KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3
+  manifest: release/korenet-777/manifest.json
+  manifestDigest: sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f
+  installStage: DEPLOY_NCD
+  scopes:
+  - NCD
+  hosts:
+    NCD: ncd.korenet.cloud
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dualApprovalRequired: false
+  autoRollbackOnFailure: true
+  observeOnly: false
+  dryRunByDefault: false
+approvalPolicy:
+  policy: release/korenet-777/approval-policy.json
+  tier: STANDARD
+  namedApproversRequired: 0
+errorTopic: korenet-infrastructure-errors
+purpose: Roll out the NCD instrument identity verification site for publication KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3
+  using the digests recorded at GENERATE_SBOM_AND_DIGESTS, behind a readiness health gate with automatic
+  rollback, and record the deployment and rollout receipts. Website deployment never enables financial
+  traffic.
+safetyBoundary:
+  invariants:
+  - no_execution_without_exact_confirmation_phrase
+  - pnr_preflight_armed_and_kill_switch_clear
+  - rs256_approval_envelope_from_enrolled_authority
+  - evidence_recorded_as_release777_receipts_never_asserted
+  - secrets_by_key_vault_reference_only_never_read_into_logs
+  - errors_published_to_mapped_eventbus_topic
+  - immutable_image_digests_only
+  - health_gated_rollout_with_auto_rollback
+  - per_site_atomic
+preconditions:
+- python -m korenet_infrastructure.release777 status reports nextStage=DEPLOY_NCD
+- bundleDecision is not NO_GO or ROLLBACK
+- every image is pinned by immutable digest matching its artifact-digests receipt
+- DEPLOY_FOUNDATION_SHARED_CONTRACTS is COMPLETE
+steps:
+- id: 1
+  name: resolve_pinned_digests
+  tier: tier1_read
+  action: Read artifact-digests receipts for NCD; refuse any tag-only reference.
+- id: 2
+  name: apply_release
+  tier: tier2_human_gated
+  action: Apply the release through the GitOps path (Argo); no kubectl exec, no privileged pods.
+- id: 3
+  name: health_gate
+  tier: tier2_human_gated
+  action: Wait for updated/ready/available replicas; auto-rollback on gate failure.
+- id: 4
+  name: record_receipts
+  tier: tier1_write_evidence
+  action: Ingest deployment-receipts and rollout-receipts for NCD (PASS or FAIL — never omitted).
+evidenceProduced:
+- receiptKind: deployment-receipts
+  scope: NCD
+  stage: DEPLOY_NCD
+- receiptKind: rollout-receipts
+  scope: NCD
+  stage: DEPLOY_NCD
+evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
+enablementPending:
+- bind_reviewed_execution_handler
+- register_in_executor_index_ts
+- ratify_via_human_pr
+- redeploy_mcp_runbook_executor
