@@ -190,3 +190,24 @@ persistence had never functioned, failing silently). Final gated rebuilds rollin
 Owner-decision residue: 20 sovereign indexes unbuildable on nvarchar(max) legacy
 columns (performance-only; ALTER COLUMN is non-additive); watchdog legacy id-column
 drift; deployment sprawl canonical-choice (4 watchdog deployments).
+
+## 2026-11-30 — Watchdog persistence chain fully closed (seed-fix + identity-drift correction)
+
+Final link in the module rollout wave. PR #8800 removed the duplicate
+ApplyConfigurationsFromAssembly in FabricDbContext.OnModelCreating (seed entities
+double-applied — EF model validation failure). Post-rollout verification exposed
+the next layer beneath it: watchdog health_check_history/service_metrics/
+system_health_snapshots pre-existed from module-private migrations WITHOUT identity
+columns, so the idempotent EF-exact migration correctly skipped them — every write
+failed SQL 515. All three tables independently verified 0 rows and FK-free before
+recreation (zero-data-loss); dropped and recreated EF-exact via the migration
+runner. Live verification: identity=True on all three, writes landing —
+service_metrics 7 rows, health_check_history 156, system_health_snapshots 22 within
+minutes; metric-write failures 42/min -> ZERO. Image watchdog:20261130-seedfix
+run dfbpd, rolled on korenet/korenet-akskoreneet-watchdog. Also this round:
+creditrecon default-namespace RPC 401 remediated (missing blockchain provider
+config replicated; ETH/BNB scanning). GitHub main verified intact — earlier
+rewrite-damage assessment was a stale-mirror artifact; PR #8779 + all convergence
+content confirmed present at real tip. Residual: USDT monitored-addresses query
+timeout (performance, missing-index class); local mirror 156 commits behind —
+fetch before trusting.
