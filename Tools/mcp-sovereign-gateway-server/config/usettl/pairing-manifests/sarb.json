@@ -1,0 +1,55 @@
+{
+  "pairingId": "BAP-SARBZAJP-KORE-ZA-001",
+  "bankNodeId": "sarb",
+  "edgeNodeId": "agent-sarb",
+  "bankTenantId": "SARBZAJP-TENANT",
+  "koreTenantId": "KORE-COLLECTIVE-PTY-LTD",
+  "trustAnchorId": "TA-BAP-SARBZAJP-KORE-ZA-001",
+  "mandateId": "MANDATE-BAP-SARBZAJP-KORE-ZA-001",
+  "delegationId": "DEL-BAP-SARBZAJP-KORE-ZA-001",
+  "pairingCertificate": "KSSCP-CERT-BAP-SARBZAJP-KORE-ZA-001",
+  "allowedOperations": [
+    "DELIVERY_STATUS",
+    "GPI_TRACK",
+    "INSTRUCTION_INGEST",
+    "LEDGER_SYNC",
+    "PAYMENT_INSTRUCTION",
+    "RECONCILIATION",
+    "SETTLEMENT_CONFIRM",
+    "ledger_observation",
+    "payment_receive"
+  ],
+  "allowedMessageTypes": [
+    "PAYMENT",
+    "SETTLEMENT",
+    "LEDGER",
+    "RECONCILIATION",
+    "TREASURY",
+    "OPS",
+    "TECHNICAL",
+    "SECURITY",
+    "GOVERNANCE",
+    "COMPLIANCE"
+  ],
+  "allowedLedgerScopes": [
+    "settlement",
+    "reconciliation",
+    "nostro",
+    "vostro"
+  ],
+  "allowedSettlementScopes": [
+    "swift-mx",
+    "pacs008",
+    "rtn",
+    "gpi",
+    "sepa",
+    "internal"
+  ],
+  "allowedCommunicationScopes": [
+    "treasury",
+    "ops"
+  ],
+  "jurisdiction": "ZA",
+  "issuedAt": "2026-11-15T00:00:00Z",
+  "expiresAt": "2027-11-15T00:00:00Z"
+}

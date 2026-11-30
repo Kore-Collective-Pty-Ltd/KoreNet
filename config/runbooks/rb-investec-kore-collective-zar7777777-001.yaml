@@ -7,15 +7,20 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-KORE-COLLECTIVE-ZAR7
 
 contract:
   movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
   submitsBankInstructions: true
   mutatesBalances: true
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
+  executionIntentRequired: true
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   failClosed: true
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Source: the KCSA master vault's Investec nostro pairing, committed
   # 2026-09-26 as PAIR-KCSA-INVESTEC-NOSTRO-58486 (vault custodian moved
