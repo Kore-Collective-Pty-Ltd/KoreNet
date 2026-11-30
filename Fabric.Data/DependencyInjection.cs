@@ -33,10 +33,27 @@ namespace Fabric.Data
         /// SQL-format keys win; ConnectionStrings:FabricDb is used
         /// only when it is SqlClient-shaped.
         /// </summary>
-        public static string? ResolveFabricDbConnectionString(IConfiguration cfg, string? provider)
+        public static string? ResolveFabricDbConnectionString(IConfiguration cfg, string? provider = "sqlserver")
         {
+            // SQL Server consumers must prefer the dedicated FabricSqlDb key so that
+            // ConnectionStrings:FabricDb can carry the managed-PostgreSQL string
+            // required by the Sentinel anomaly-repository production check.
+            if (IsSqlServer(provider))
+            {
+                var fabricSqlCs = cfg.GetConnectionString("FabricSqlDb");
+                if (!IsPlaceholder(fabricSqlCs))
+                {
+                    return ApplySqlPoolCap(fabricSqlCs);
+                }
+            }
             var fabricDbCs = cfg.GetConnectionString("FabricDb");
             var fabricDbValid = !IsPlaceholder(fabricDbCs) ? fabricDbCs : null;
+            if (fabricDbValid == null)
+            {
+                fabricDbValid = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+            }
 
             return ApplySqlPoolCap(
                 Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
@@ -69,19 +86,12 @@ namespace Fabric.Data
         {
             var fabricDbCs = ResolveFabricDbConnectionString(cfg, provider: null);
 
-            services.AddDbContext<FabricDbContext>((sp, o) =>
-            {
+            services.AddDbContext<FabricDbContext>(o =>
                 o.UseSqlServer(fabricDbCs ?? throw new InvalidOperationException(
-                    "[DB-CONNECTION] FabricDb SQL Server connection string not found. " +
-                    "Set ConnectionStrings:FabricDb / KORENET_SQL_CONNECTION_STRING."));
-                o.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, FabricModelCacheKeyFactory>();
-                o.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
-                // ISaveChangesInterceptor registrations (e.g. OmegaFinalVaultMirrorInterceptor
-                // Stage C dual-write) attach here without Fabric.Data needing the dependency.
-                var interceptors = sp.GetServices<Microsoft.EntityFrameworkCore.Diagnostics.ISaveChangesInterceptor>();
-                foreach (var icpt in interceptors)
-                    o.AddInterceptors(icpt);
-            });
+                    "[DB-CONNECTION] FabricDb connection string not found. " +
+                    "Set ConnectionStrings:FabricDb in appsettings, or FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING env var. " +
+                    "Format: Server=<server>;Database=<db>;User Id=<user>;Password=<pass>;Encrypt=True"))
+                .ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
 
             // NOTE: Repository, service, and settlement authority registrations are handled by
             // the consuming application (e.g. KoreNet.API DependencyInjection) to avoid

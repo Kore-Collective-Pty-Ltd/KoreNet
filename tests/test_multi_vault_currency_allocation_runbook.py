@@ -140,9 +140,15 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
     assert "directExecutionSupported: false" in catalog_entry
     assert "executionIntentRequired: true" in catalog_entry
     assert "implementationStatus: 'AUTHORED_INERT'" in catalog_entry
+    assert "eligibleOnlyAfterArming: true" in catalog_entry
+    assert "movesMoney: true" in catalog_entry
     assert "executionPath:" not in catalog_entry
     assert "scriptPath:" not in catalog_entry
     assert f"runbookId === '{runbook_id}'" not in index_source
+    registry = EXECUTOR_INDEX_PATH.with_name("scriptRunbookRegistry.ts").read_text(
+        encoding="utf-8"
+    )
+    assert "'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001':" not in registry
 
 
 def test_operator_checklist_is_complete_but_remains_blocked() -> None:
