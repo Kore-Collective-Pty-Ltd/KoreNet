@@ -1,0 +1,106 @@
+# KoreNet 7.7.7 multi-site install — RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC
+# ---------------------------------------------------------------------------
+# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
+# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
+# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
+# declares the path for review and executes nothing on load.
+#
+# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
+# per-execution approval follows release/korenet-777/approval-policy.json.
+
+runbookId: RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC
+title: 7.7.7 enable traffic only for verified sites
+version: 0.1.0
+status: DRAFT
+risk: HIGH
+confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-ENABLE-ONLY-VERIFIED-TRAFFIC'
+executable: false
+disabledForExecution: true
+ratifiedBy: null
+proposedBy: korenet_infrastructure.release777
+release:
+  publicationId: KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3
+  manifest: release/korenet-777/manifest.json
+  manifestDigest: sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f
+  installStage: ENABLE_ONLY_VERIFIED_TRAFFIC
+  scopes:
+  - sites with decision GO or CONDITIONAL_GO at proposal time
+  hosts:
+    CRM: crm.korenet.cloud
+    KCM1: kcm1.korenet.cloud
+    KCM2: kcm2.korenet.cloud
+    CARD: card.korenet.cloud
+    NCD: ncd.korenet.cloud
+contract:
+  movesMoney: false
+  setsCustomerVisible: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dualApprovalRequired: false
+  autoRollbackOnFailure: true
+  observeOnly: false
+  dryRunByDefault: false
+approvalPolicy:
+  policy: release/korenet-777/approval-policy.json
+  tier: STANDARD
+  namedApproversRequired: 0
+errorTopic: korenet-infrastructure-errors
+purpose: Shift production traffic to the newly deployed release only for sites the release777 engine reports
+  as CONDITIONAL_GO (fully verified except traffic). Financial traffic is independent of website traffic
+  and is not enabled by this runbook.
+safetyBoundary:
+  invariants:
+  - no_execution_without_exact_confirmation_phrase
+  - pnr_preflight_armed_and_kill_switch_clear
+  - rs256_approval_envelope_from_enrolled_authority
+  - evidence_recorded_as_release777_receipts_never_asserted
+  - secrets_by_key_vault_reference_only_never_read_into_logs
+  - errors_published_to_mapped_eventbus_topic
+  - financial_traffic_independent_of_website_deployment
+  - never_enable_unverified_site
+preconditions:
+- RECOMPUTE_GO_NO_GO and VERIFY_ROLLBACK are COMPLETE
+- each target site's decision is CONDITIONAL_GO at execution time (re-evaluated, not cached)
+- readback evidence is within the freshness window
+steps:
+- id: 1
+  name: reconfirm_decisions
+  tier: tier1_read
+  action: Re-run python -m korenet_infrastructure.release777 status; drop any site no longer CONDITIONAL_GO.
+- id: 2
+  name: shift_traffic
+  tier: tier2_human_gated
+  action: Enable traffic per eligible site; one site at a time.
+- id: 3
+  name: verify_live_health
+  tier: tier1_read
+  action: Confirm health/readback/drift after shift; drift on a live site triggers RB-K777-ROLLBACK.
+- id: 4
+  name: record_receipts
+  tier: tier1_write_evidence
+  action: Ingest traffic-enable-receipts per site.
+evidenceProduced:
+- receiptKind: traffic-enable-receipts
+  scope: CRM
+  stage: ENABLE_ONLY_VERIFIED_TRAFFIC
+- receiptKind: traffic-enable-receipts
+  scope: KCM1
+  stage: ENABLE_ONLY_VERIFIED_TRAFFIC
+- receiptKind: traffic-enable-receipts
+  scope: KCM2
+  stage: ENABLE_ONLY_VERIFIED_TRAFFIC
+- receiptKind: traffic-enable-receipts
+  scope: CARD
+  stage: ENABLE_ONLY_VERIFIED_TRAFFIC
+- receiptKind: traffic-enable-receipts
+  scope: NCD
+  stage: ENABLE_ONLY_VERIFIED_TRAFFIC
+evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
+enablementPending:
+- bind_reviewed_execution_handler
+- register_in_executor_index_ts
+- ratify_via_human_pr
+- redeploy_mcp_runbook_executor
