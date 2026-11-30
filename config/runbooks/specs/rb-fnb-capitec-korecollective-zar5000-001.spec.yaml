@@ -1,0 +1,53 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# FNB Treasury -> Kore Collective Pty Ltd, Capitec Business 1053597150
+# ZAR 5,000.00 value T+0 via Universal Settlement (KoreNet cheque instrument,
+# USETTLE)
+# Owner instruction 2026-11-05; owner directive 2026-11-06: source bound to the
+# FNB sovereign treasury account (supersedes the unbound Vale Liquidity Bridge
+# draft rb-vale-capitec-korecollective-zar5000-001.spec.yaml — Vale previously
+# held Capitec-originated funds, no ZAR account registered for it now).
+# Destination bound to onboarded beneficiary BEN-KORE-COLLECTIVE-20251222-001
+# (bank-issued welcome letter 2025-11-17).
+# PROMOTED — canonical runbook spec: config/runbooks/rb-fnb-capitec-korecollective-zar5000-001.yaml
+
+runbookId: RB-FNB-CAPITEC-KORECOLLECTIVE-ZAR5000-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-CAPITEC-KORECOLLECTIVE-ZAR5000-001"
+
+payment:
+  amount: "5000.00"
+  currency: ZAR
+  valueDate: T0               # same-day value per owner instruction
+  rail: KORENET_CHEQUE          # KoreNet cheque instrument under Universal
+                                # Settlement; beneficiary deposits at bank.
+                                # Excludes SAMOS_RTGS / PAYSHAP / SWIFT.
+  reference: "FNBTREAS-USETTLE-5000-KC-CAPITEC"
+  sourceVault: FIRNZAJJ_CORRIDOR
+  sourceTreasuryAccountId: SOV-FIRNZAJJ-62890547123
+  sourcePairingId: PAIR-OMG777-FNB-NOSTRO-001
+  sourceBank: "First National Bank Limited"
+  sourceBic: FIRNZAJJ
+  sourceAccount: "62890547123"
+
+beneficiary:
+  beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001   # Kore Collective, Capitec 1053597150
+  accountNumber: "1053597150"
+  branchCode: "470010"
+  bic: CABLZAJJ
+  bank: "Capitec Bank Limited"
+
+settlementStack:
+  universalSettlement:
+    engine: USETTLE
+    postingOn: instruction_recorded
+    finalityOn: credit_evidence
+  rtn:
+    railTerminationNode: bank-capitec-southafricanorth
+    edgeNode: edge-capitec-southafricanorth
+    namespace: bank-cablzajj
+    gateway: capitec.edge.korenet.cloud
+    emits: pacs002_mt910_credit_evidence
+    healthRequiredBeforeDispatch: true
+  ledgerSync:
+    railsyncTable: railsync.canonical_payment
+    recordedState: INSTRUCTION_RECORDED
+    syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
