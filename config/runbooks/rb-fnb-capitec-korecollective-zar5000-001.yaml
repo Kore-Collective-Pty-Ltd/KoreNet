@@ -27,6 +27,9 @@ contract:
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   failClosed: true
+  observeOnly: false
+  dryRunByDefault: false
+  executionIntentRequired: true
 
 scope:
   sourceVaultId: FIRNZAJJ_CORRIDOR

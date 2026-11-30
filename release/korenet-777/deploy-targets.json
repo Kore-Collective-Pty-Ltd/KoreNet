@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "publicationId": "KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3",
+  "discovery": {
+    "method": "read-only kubectl get ingress/service/deployment/statefulset",
+    "cluster": "akskoreneet",
+    "discoveredAtUtc": "2026-11-30T02:20:00Z"
+  },
+  "strategy": "BLUE_GREEN_SERVICE_SELECTOR",
+  "targets": {
+    "CRM": {
+      "host": "crm.korenet.cloud",
+      "namespace": "default",
+      "kind": "Deployment",
+      "workload": "crm-portal",
+      "container": "crm-portal",
+      "service": "crm-portal",
+      "servicePort": 8080,
+      "readinessPath": "/health",
+      "imageRepository": "korenetsacr.azurecr.io/crm-portal"
+    },
+    "KCM1": {
+      "host": "kcm1.korenet.cloud",
+      "namespace": "default",
+      "kind": "Deployment",
+      "workload": "kcm1-frontend",
+      "container": "kcm1-frontend",
+      "service": "kcm1-frontend",
+      "servicePort": 80,
+      "readinessPath": "/health",
+      "imageRepository": "korenetsacr.azurecr.io/korenet/kcm1-frontend"
+    },
+    "CARD": {
+      "host": "card.korenet.cloud",
+      "namespace": "default",
+      "kind": "Deployment",
+      "workload": "cardportal",
+      "container": "cardportal",
+      "service": "cardportal",
+      "servicePort": 8080,
+      "readinessPath": null,
+      "imageRepository": "korenetsacr.azurecr.io/korenet/cardportal",
+      "sharedWith": ["KCM2"],
+      "note": "The cardportal container declares no readinessProbe; a readiness path must be confirmed before this target can deploy."
+    },
+    "KCM2": {
+      "host": "kcm2.korenet.cloud",
+      "namespace": "default",
+      "kind": "Deployment",
+      "workload": "cardportal",
+      "container": "cardportal",
+      "service": "cardportal",
+      "servicePort": 8080,
+      "readinessPath": null,
+      "imageRepository": "korenetsacr.azurecr.io/korenet/cardportal",
+      "sharedWith": ["CARD"],
+      "note": "kcm2.korenet.cloud is served by the same cardportal Service as card.korenet.cloud; the two sites deploy and switch traffic together."
+    },
+    "NCD": {
+      "host": "ncd.korenet.cloud",
+      "namespace": "default",
+      "kind": "StatefulSet",
+      "workload": "ncd-portal",
+      "container": "ncd-portal",
+      "service": "ncd-portal",
+      "servicePort": 8080,
+      "readinessPath": null,
+      "imageRepository": "korenetsacr.azurecr.io/korenet/ncd-portal",
+      "note": "StatefulSet with volume claims: a blue/green candidate would fork its persistent volumes. Requires a separately approved stateful strategy."
+    },
+    "SHARED": null,
+    "TREASURY": null,
+    "PAYROLL": null
+  }
+}
