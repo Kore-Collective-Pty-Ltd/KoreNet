@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
@@ -34,7 +35,7 @@ namespace PaymentFinality.Module.Services
     public class SettlementSentinelService : ISettlementSentinelService
     {
         private readonly PaymentFinalityDbContext _dbContext;
-        private readonly IPaymentFinalityService _paymentFinalityService;
+        private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<SettlementSentinelService> _logger;
         private readonly IEscalationService _escalationService;
         private readonly IFinalityNotificationService _notificationService;
@@ -42,14 +43,14 @@ namespace PaymentFinality.Module.Services
 
         public SettlementSentinelService(
             PaymentFinalityDbContext dbContext,
-            IPaymentFinalityService paymentFinalityService,
+            IServiceProvider serviceProvider,
             ILogger<SettlementSentinelService> logger,
             IEscalationService escalationService,
             IFinalityNotificationService notificationService,
             ISettlementArtifactService settlementArtifactService)
         {
             _dbContext = dbContext;
-            _paymentFinalityService = paymentFinalityService;
+            _serviceProvider = serviceProvider;
             _logger = logger;
             _escalationService = escalationService;
             _notificationService = notificationService;
@@ -177,7 +178,7 @@ namespace PaymentFinality.Module.Services
                 }
             };
 
-            return await _paymentFinalityService.RecordInterbankSettlementAsync(message.KoreId, eventData, cancellationToken);
+            return await _serviceProvider.GetRequiredService<IPaymentFinalityService>().RecordInterbankSettlementAsync(message.KoreId, eventData, cancellationToken);
         }
 
         public async Task<FinalitySentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default)
