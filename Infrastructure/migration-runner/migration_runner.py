@@ -1107,10 +1107,60 @@ _CREATE_TABLE_RE = re.compile(
     r"(?:\[[^\]]+\]|\"[^\"]+\"|[A-Za-z_][\w$]*))?)",
     re.IGNORECASE,
 )
+_IDENTIFIER_PART_RE = re.compile(r"\[([^\]]+)\]|\"([^\"]+)\"|([A-Za-z_][\w$]*)")
+_HISTORY_TABLE_NAMES = {"__efmigrationshistory", "__ef_migrations_history"}
 
 
 def _strip_sql_identifier(part: str) -> str:
     return part.strip().strip("[]").strip('"').lower()
+
+
+def _split_sql_identifier(qualified: str) -> List[str]:
+    """Split a bracketed/quoted possibly schema-qualified SQL identifier."""
+    parts: List[str] = []
+    for match in _IDENTIFIER_PART_RE.finditer(qualified or ""):
+        value = next((group for group in match.groups() if group is not None), "")
+        if value:
+            parts.append(value)
+    return parts
+
+
+def _infer_script_default_schema(sql_text: str) -> str:
+    """Infer the default schema implied by EF script syntax (dbo/public)."""
+    if re.search(r"\[[^\]]+\]|IF\s+OBJECT_ID|\bGO\b", sql_text or "", re.IGNORECASE):
+        return "dbo"
+    return "public"
+
+
+def _canonical_table_name(qualified: str, default_schema: Optional[str] = None) -> str:
+    """Return lowercase schema-qualified table name when the schema is known.
+
+    EF often emits unqualified table names for the default schema. Comparing only
+    leaf names is unsafe in the shared KoreNet database because multiple modules
+    use different schemas and sometimes reuse table names.
+    """
+    parts = _split_sql_identifier(qualified)
+    if not parts:
+        return ""
+    if len(parts) >= 2:
+        return f"{parts[-2].lower()}.{parts[-1].lower()}"
+    if default_schema:
+        return f"{default_schema.lower()}.{parts[-1].lower()}"
+    return parts[-1].lower()
+
+
+def _quote_identifier(dialect: str, identifier: str) -> str:
+    if dialect == "postgres":
+        return '"' + identifier.replace('"', '""') + '"'
+    return "[" + identifier.replace("]", "]]") + "]"
+
+
+def _quote_qualified_table(dialect: str, schema: str, table: str) -> str:
+    if schema:
+        return (
+            f"{_quote_identifier(dialect, schema)}.{_quote_identifier(dialect, table)}"
+        )
+    return _quote_identifier(dialect, table)
 
 
 def _has_object_exists_error(output: str) -> bool:
@@ -1139,10 +1189,14 @@ def _detect_sql_dialect(conn_str: str) -> Optional[str]:
     return None
 
 
-def parse_ef_idempotent_script(sql_text: str) -> List[Dict[str, Any]]:
+def parse_ef_idempotent_script(
+    sql_text: str, default_schema: Optional[str] = None
+) -> List[Dict[str, Any]]:
     """Parse `dotnet ef migrations script --idempotent` output into ordered
-    migration descriptors: id, product version, and the unqualified names of
-    tables the migration creates (excluding __EFMigrationsHistory itself)."""
+    migration descriptors: id, product version, and schema-qualified names of
+    tables the migration creates (excluding the migrations-history table)."""
+    if default_schema is None:
+        default_schema = _infer_script_default_schema(sql_text)
     migrations: List[Dict[str, Any]] = []
     index: Dict[str, Dict[str, Any]] = {}
 
@@ -1162,14 +1216,35 @@ def parse_ef_idempotent_script(sql_text: str) -> List[Dict[str, Any]]:
             index[mig_id] = entry
             migrations.append(entry)
         for create in _CREATE_TABLE_RE.finditer(segment):
-            qualified = create.group(1)
-            leaf = qualified.split(".")[-1]
-            name = _strip_sql_identifier(leaf)
-            if name == "__efmigrationshistory":
+            name = _canonical_table_name(create.group(1), default_schema)
+            leaf = name.split(".")[-1]
+            if leaf in _HISTORY_TABLE_NAMES:
                 continue
-            if name not in entry["tables"]:
+            if name and name not in entry["tables"]:
                 entry["tables"].append(name)
     return migrations
+
+
+def parse_ef_history_table(
+    sql_text: str, default_schema: Optional[str] = None
+) -> tuple:
+    """Return (schema, table) for the migrations-history table in an EF script.
+
+    Several KoreNet contexts use MigrationsHistoryTable(..., schema). The script
+    is the reliable source because it emits the exact qualified history-table
+    CREATE statement used by EF for that context.
+    """
+    if default_schema is None:
+        default_schema = _infer_script_default_schema(sql_text)
+    for create in _CREATE_TABLE_RE.finditer(sql_text or ""):
+        parts = _split_sql_identifier(create.group(1))
+        if not parts:
+            continue
+        table = parts[-1]
+        if table.lower() in _HISTORY_TABLE_NAMES:
+            schema = parts[-2] if len(parts) >= 2 else default_schema.lower()
+            return schema, table
+    return default_schema.lower(), "__EFMigrationsHistory"
 
 
 def plan_history_reconciliation(
@@ -1400,22 +1475,28 @@ def _quote_literal(value: str) -> str:
 def _fetch_existing_tables(conn, dialect: str) -> set:
     cur = conn.cursor()
     if dialect == "sqlserver":
-        cur.execute("SELECT LOWER(name) FROM sys.tables")
+        cur.execute(
+            "SELECT LOWER(s.name + '.' + t.name) FROM sys.tables t "
+            "JOIN sys.schemas s ON t.schema_id = s.schema_id"
+        )
     else:
         cur.execute(
-            "SELECT LOWER(tablename) FROM pg_tables "
+            "SELECT lower(schemaname || '.' || tablename) FROM pg_tables "
             "WHERE schemaname NOT IN ('pg_catalog', 'information_schema')"
         )
     return {row[0] for row in cur.fetchall()}
 
 
-def _fetch_applied_migrations(conn, dialect: str) -> set:
+def _fetch_applied_migrations(
+    conn, dialect: str, history_schema: str, history_table: str
+) -> set:
     cur = conn.cursor()
+    qname = _quote_qualified_table(dialect, history_schema, history_table)
     try:
         if dialect == "sqlserver":
-            cur.execute("SELECT [MigrationId] FROM [__EFMigrationsHistory]")
+            cur.execute(f"SELECT [MigrationId] FROM {qname}")
         else:
-            cur.execute('SELECT "MigrationId" FROM "__EFMigrationsHistory"')
+            cur.execute(f'SELECT "MigrationId" FROM {qname}')
         return {row[0] for row in cur.fetchall()}
     except Exception:
         # History table itself missing - nothing recorded as applied. The
@@ -1427,33 +1508,53 @@ def _fetch_applied_migrations(conn, dialect: str) -> set:
         return set()
 
 
-def _ensure_history_table(conn, dialect: str) -> None:
+def _ensure_history_table(
+    conn, dialect: str, history_schema: str, history_table: str
+) -> None:
     cur = conn.cursor()
+    qname = _quote_qualified_table(dialect, history_schema, history_table)
     if dialect == "sqlserver":
+        if history_schema:
+            cur.execute(
+                f"IF SCHEMA_ID(N{_quote_literal(history_schema)}) IS NULL "
+                f"EXEC(N'CREATE SCHEMA {_quote_identifier(dialect, history_schema)};')"
+            )
         cur.execute(
-            "IF OBJECT_ID(N'[__EFMigrationsHistory]', N'U') IS NULL "
-            "CREATE TABLE [__EFMigrationsHistory] ("
+            f"IF OBJECT_ID(N{_quote_literal(qname)}, N'U') IS NULL "
+            f"CREATE TABLE {qname} ("
             "[MigrationId] nvarchar(150) NOT NULL PRIMARY KEY, "
             "[ProductVersion] nvarchar(32) NOT NULL)"
         )
     else:
+        if history_schema:
+            cur.execute(
+                f"CREATE SCHEMA IF NOT EXISTS {_quote_identifier(dialect, history_schema)}"
+            )
         cur.execute(
-            'CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" ('
+            f"CREATE TABLE IF NOT EXISTS {qname} ("
             '"MigrationId" varchar(150) PRIMARY KEY, '
             '"ProductVersion" varchar(32) NOT NULL)'
         )
 
 
-def _insert_history_row(conn, dialect: str, migration_id: str, version: str) -> None:
+def _insert_history_row(
+    conn,
+    dialect: str,
+    migration_id: str,
+    version: str,
+    history_schema: str,
+    history_table: str,
+) -> None:
     cur = conn.cursor()
+    qname = _quote_qualified_table(dialect, history_schema, history_table)
     if dialect == "sqlserver":
         cur.execute(
-            "INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion]) "
+            f"INSERT INTO {qname} ([MigrationId], [ProductVersion]) "
             f"VALUES (N{_quote_literal(migration_id)}, N{_quote_literal(version)})"
         )
     else:
         cur.execute(
-            'INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion") '
+            f'INSERT INTO {qname} ("MigrationId", "ProductVersion") '
             f"VALUES ({_quote_literal(migration_id)}, {_quote_literal(version)})"
         )
 
@@ -1469,10 +1570,6 @@ def reconcile_ef_migration_history(
         "reconciled": [],
         "reason": None,
     }
-    migrations = parse_ef_idempotent_script(script_text)
-    if not migrations:
-        result["reason"] = "no migrations parsed from idempotent script"
-        return result
     try:
         conn, dialect = _open_reconcile_connection(conn_str)
     except Exception as exc:
@@ -1480,24 +1577,48 @@ def reconcile_ef_migration_history(
         log.warning("[EF] history reconciliation unavailable: %s", exc)
         return result
     try:
+        default_schema = "dbo" if dialect == "sqlserver" else "public"
+        migrations = parse_ef_idempotent_script(script_text, default_schema)
+        if not migrations:
+            result["reason"] = "no migrations parsed from idempotent script"
+            return result
+        history_schema, history_table = parse_ef_history_table(
+            script_text, default_schema
+        )
         existing = _fetch_existing_tables(conn, dialect)
-        applied = _fetch_applied_migrations(conn, dialect)
+        applied = _fetch_applied_migrations(
+            conn, dialect, history_schema, history_table
+        )
         plan = plan_history_reconciliation(migrations, applied, existing)
         result["attempted"] = True
         result["dialect"] = dialect
+        result["historyTable"] = f"{history_schema}.{history_table}"
         result["appliedCount"] = len(applied)
         result["migrationCount"] = len(migrations)
         if not plan:
             result["reason"] = "no verifiable drifted migration prefix found"
+            log.warning(
+                "[EF] history reconciliation found no verifiable drifted prefix "
+                "(%s); leaving failure unchanged",
+                result["reason"],
+            )
             return result
-        _ensure_history_table(conn, dialect)
+        _ensure_history_table(conn, dialect, history_schema, history_table)
         for mig in plan:
-            _insert_history_row(conn, dialect, mig["id"], mig["version"] or "10.0.0")
+            _insert_history_row(
+                conn,
+                dialect,
+                mig["id"],
+                mig["version"] or "10.0.0",
+                history_schema,
+                history_table,
+            )
             result["reconciled"].append(mig["id"])
         conn.commit()
         log.warning(
-            "[EF] reconciled %d drifted migration(s) into __EFMigrationsHistory: %s",
+            "[EF] reconciled %d drifted migration(s) into %s: %s",
             len(plan),
+            result["historyTable"],
             ", ".join(result["reconciled"]),
         )
     except Exception as exc:

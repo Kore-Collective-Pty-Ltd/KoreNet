@@ -100,6 +100,32 @@ BEGIN
 END $EF$;
 """
 
+SCHEMA_SQLSERVER_SCRIPT = """IF OBJECT_ID(N'[ledger].[__EFMigrationsHistory]') IS NULL
+BEGIN
+    CREATE TABLE [ledger].[__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL
+    );
+END;
+GO
+
+IF NOT EXISTS(SELECT * FROM [ledger].[__EFMigrationsHistory] WHERE [MigrationId] = N'20260101000000_InitialLedger')
+BEGIN
+    CREATE TABLE [ledger].[LedgerEntries] (
+        [Id] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_LedgerEntries] PRIMARY KEY ([Id])
+    );
+END;
+GO
+
+IF NOT EXISTS(SELECT * FROM [ledger].[__EFMigrationsHistory] WHERE [MigrationId] = N'20260101000000_InitialLedger')
+BEGIN
+    INSERT INTO [ledger].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20260101000000_InitialLedger', N'10.0.0');
+END;
+GO
+"""
+
 
 def test_parse_sqlserver_script_ordered_with_tables_and_versions():
     migrations = runner.parse_ef_idempotent_script(SQLSERVER_SCRIPT)
@@ -109,7 +135,7 @@ def test_parse_sqlserver_script_ordered_with_tables_and_versions():
     ]
     initial = migrations[0]
     assert initial["version"] == "10.0.0"
-    assert initial["tables"] == ["ledgerentries", "ledgeraudit"]
+    assert initial["tables"] == ["dbo.ledgerentries", "dbo.ledgeraudit"]
     # Index-only migration creates no tables - not verifiable, never reconciled.
     assert migrations[1]["tables"] == []
 
@@ -119,7 +145,7 @@ def test_parse_postgres_script():
     assert len(migrations) == 1
     assert migrations[0]["id"] == "20260101000000_InitialLedger"
     assert migrations[0]["version"] == "10.0.0"
-    assert migrations[0]["tables"] == ["ledgerentries"]
+    assert migrations[0]["tables"] == ["public.ledgerentries"]
 
 
 def test_history_table_create_is_not_counted_as_migration_table():
@@ -128,12 +154,41 @@ def test_history_table_create_is_not_counted_as_migration_table():
         assert "__efmigrationshistory" not in mig["tables"]
 
 
+def test_parse_preserves_schema_and_history_table_location():
+    migrations = runner.parse_ef_idempotent_script(SCHEMA_SQLSERVER_SCRIPT)
+    assert migrations[0]["tables"] == ["ledger.ledgerentries"]
+    assert runner.parse_ef_history_table(SCHEMA_SQLSERVER_SCRIPT) == (
+        "ledger",
+        "__EFMigrationsHistory",
+    )
+
+
+def test_schema_qualified_tables_do_not_match_wrong_schema():
+    migrations = runner.parse_ef_idempotent_script(SCHEMA_SQLSERVER_SCRIPT)
+    assert (
+        runner.plan_history_reconciliation(
+            migrations,
+            applied=set(),
+            existing_tables={"dbo.ledgerentries"},
+        )
+        == []
+    )
+    plan = runner.plan_history_reconciliation(
+        migrations,
+        applied=set(),
+        existing_tables={"ledger.ledgerentries"},
+    )
+    assert [m["id"] for m in plan] == ["20260101000000_InitialLedger"]
+
+
 def test_plan_reconciles_contiguous_drifted_prefix_only():
     migrations = runner.parse_ef_idempotent_script(SQLSERVER_SCRIPT)
     # Both initial tables exist -> initial reconciled; index-only migration
     # cannot be verified -> stops the prefix, left for EF to apply for real.
     plan = runner.plan_history_reconciliation(
-        migrations, applied=set(), existing_tables={"ledgerentries", "ledgeraudit"}
+        migrations,
+        applied=set(),
+        existing_tables={"dbo.ledgerentries", "dbo.ledgeraudit"},
     )
     assert [m["id"] for m in plan] == ["20260101000000_InitialLedger"]
 
@@ -142,7 +197,7 @@ def test_plan_stops_at_first_unverifiable_migration():
     migrations = runner.parse_ef_idempotent_script(SQLSERVER_SCRIPT)
     # Only one of the two initial tables exists -> nothing reconciled.
     plan = runner.plan_history_reconciliation(
-        migrations, applied=set(), existing_tables={"ledgerentries"}
+        migrations, applied=set(), existing_tables={"dbo.ledgerentries"}
     )
     assert plan == []
 
@@ -251,7 +306,9 @@ class _FakeConn:
 
 
 def test_reconcile_inserts_rows_for_verified_drift(monkeypatch):
-    conn = _FakeConn(existing_tables={"ledgerentries", "ledgeraudit"}, applied=set())
+    conn = _FakeConn(
+        existing_tables={"dbo.ledgerentries", "dbo.ledgeraudit"}, applied=set()
+    )
     monkeypatch.setattr(
         runner, "_open_reconcile_connection", lambda cs: (conn, "sqlserver")
     )
@@ -266,9 +323,22 @@ def test_reconcile_inserts_rows_for_verified_drift(monkeypatch):
     assert any("10.0.0" in sql for sql in conn.inserted)
 
 
+def test_reconcile_uses_schema_qualified_history_table(monkeypatch):
+    conn = _FakeConn(existing_tables={"ledger.ledgerentries"}, applied=set())
+    monkeypatch.setattr(
+        runner, "_open_reconcile_connection", lambda cs: (conn, "sqlserver")
+    )
+    result = runner.reconcile_ef_migration_history(
+        "Server=tcp:x,1433;Initial Catalog=korenet", SCHEMA_SQLSERVER_SCRIPT
+    )
+    assert result["reconciled"] == ["20260101000000_InitialLedger"]
+    assert result["historyTable"] == "ledger.__EFMigrationsHistory"
+    assert any("[ledger].[__EFMigrationsHistory]" in sql for sql in conn.inserted)
+
+
 def test_reconcile_recreates_missing_history_table(monkeypatch):
     conn = _FakeConn(
-        existing_tables={"ledgerentries", "ledgeraudit"},
+        existing_tables={"dbo.ledgerentries", "dbo.ledgeraudit"},
         applied=set(),
         history_exists=False,
     )
@@ -369,7 +439,9 @@ def test_drifted_update_is_reconciled_and_retried(ef_project_tree, monkeypatch):
     monkeypatch.setattr(
         runner.subprocess, "run", _dotnet_dispatch(state, SQLSERVER_SCRIPT)
     )
-    conn = _FakeConn(existing_tables={"ledgerentries", "ledgeraudit"}, applied=set())
+    conn = _FakeConn(
+        existing_tables={"dbo.ledgerentries", "dbo.ledgeraudit"}, applied=set()
+    )
     monkeypatch.setattr(
         runner, "_open_reconcile_connection", lambda cs: (conn, "sqlserver")
     )
@@ -414,7 +486,9 @@ def test_failed_retry_after_reconcile_is_reported(ef_project_tree, monkeypatch):
         return _Proc(0)
 
     monkeypatch.setattr(runner.subprocess, "run", fake_run)
-    conn = _FakeConn(existing_tables={"ledgerentries", "ledgeraudit"}, applied=set())
+    conn = _FakeConn(
+        existing_tables={"dbo.ledgerentries", "dbo.ledgeraudit"}, applied=set()
+    )
     monkeypatch.setattr(
         runner, "_open_reconcile_connection", lambda cs: (conn, "sqlserver")
     )
