@@ -1,0 +1,44 @@
+runbookId: RB-SOVEREIGN-BANK-APIM-ROUTES-777
+title: Bank APIM Route Configuration 777
+version: "1.0.0"
+status: IMPLEMENTED_PENDING_EXTERNAL_EVIDENCE
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SOVEREIGN-BANK-APIM-ROUTES-777"
+
+contract:
+  movesMoney: false
+  deploys: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  exactConfirmationPhraseRequired: true
+  rollbackRequired: true
+  runtimeReadbackRequired: true
+
+implementation:
+  script: Scripts/rb_sovereign_bank_action_777.py
+  posture: evidence_gate_only
+  mutationSurface: none
+  cardAction: BANK_APIM_ROUTES_CONFIGURE
+  liveExecutor: NOT_REGISTERED_PENDING_BANK_SIGNOFF
+
+requiredEvidence:
+  - validated bank endpoint evidence
+  - APIM resource evidence
+  - USETTLE / ISO 20022 route evidence
+
+gates:
+  pnrArmed: required
+  killSwitchFalse: required
+  executorCredentialsReady: required
+  exactConfirmation: required
+  signedApprovalEnvelope: required
+  rollbackRegistered: required
+  runtimeReadback: required
+
+behavior:
+  missingEvidence: HOLD
+  missingConfirmation: HOLD
+  missingPNR: HOLD
+  syntheticPass: prohibited
+  executionPerformed: false
