@@ -1,6 +1,6 @@
 # KoreNet Migration Runner v7.7.7
 
-Enhanced PostgreSQL migration runner with comprehensive orchestration capabilities.
+Enhanced SQL Server migration runner with comprehensive orchestration capabilities.
 
 ## Features
 
@@ -70,7 +70,7 @@ REDIS_SSL: "true"
 
 ### Secrets (`korenet-secrets`)
 ```yaml
-DATABASE_CONNECTION_STRING: "Host=...;Port=5432;Database=korenet;Username=...;Password=..."
+DATABASE_CONNECTION_STRING: "Server=tcp:<host>,1433;Database=korenet;User Id=...;Password=...;Encrypt=True"
 RABBITMQ_PASSWORD: "..." (optional)
 TEAMS_WEBHOOK_URL: "https://hooks.teams.com/..." (optional)
 ```
@@ -130,7 +130,7 @@ The runner processes migration scripts from `/app/korenet` directory (baked into
 - `deploy_ull_schema.sql`
 
 Supported script types:
-- `.sql` - PostgreSQL scripts executed via `psql`
+- `.sql` - T-SQL scripts executed via pymssql (batches split on GO)
 - `.py` - Python scripts executed via `python3`
 
 ## EF Core Orchestration
@@ -206,7 +206,7 @@ kubectl logs -n korenet-prod $POD
 └─────────────────────────────────────────────┘
          │              │              │
          ▼              ▼              ▼
-   PostgreSQL      RabbitMQ        Redis
+   SQL Server      RabbitMQ        Redis
    (required)      (optional)    (optional)
 ```
 
