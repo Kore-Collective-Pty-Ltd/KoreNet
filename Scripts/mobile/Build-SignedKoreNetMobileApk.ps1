@@ -38,15 +38,26 @@ function Get-VaultSecret([string] $name) {
 }
 
 try {
+    Write-Host "[1/4] Reading release keystore from Key Vault '$KeyVaultName' as $(az account show --query user.name -o tsv 2>$null)..."
     $keystorePath = Join-Path $work 'korenet-release.p12'
     [IO.File]::WriteAllBytes($keystorePath, [Convert]::FromBase64String((Get-VaultSecret 'KORENET-CHAT-ANDROID-KEYSTORE-B64')))
 
+    Write-Host '[2/4] Parsing signing properties...'
+    $rawProps = (Get-VaultSecret 'KORENET-CHAT-ANDROID-KEYSTORE-PROPERTIES') -join "`n"
     $props = @{}
-    foreach ($line in ((Get-VaultSecret 'KORENET-CHAT-ANDROID-KEYSTORE-PROPERTIES') -split "`r?`n")) {
-        if ($line -match '^\s*([^#=]+?)\s*=\s*(.*)$') { $props[$Matches[1]] = $Matches[2].Trim() }
+    if ($rawProps.TrimStart().StartsWith('{')) {
+        ($rawProps | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $props[$_.Name] = [string]$_.Value }
+    }
+    else {
+        # Java .properties: key=value or key: value, '#'/'!' comments.
+        foreach ($line in ($rawProps -split "`r?`n")) {
+            if ($line -match '^\s*(?![#!])([^=:\s]+)\s*[=:]\s*(.*)$') { $props[$Matches[1]] = $Matches[2].Trim() }
+        }
     }
     foreach ($required in 'storePassword', 'keyAlias', 'keyPassword') {
-        if (-not $props[$required]) { throw "Signing properties missing '$required' (fail-closed)." }
+        if (-not $props[$required]) {
+            throw "Signing properties missing '$required' (fail-closed). Keys present: $(($props.Keys | Sort-Object) -join ', ')"
+        }
     }
 
     $env:KORENET_ANDROID_STORE_PASS = $props['storePassword']
@@ -66,6 +77,7 @@ try {
     )
     if ($AppVariant) { $publishArgs += "-p:AppVariant=$AppVariant" }
 
+    Write-Host '[3/4] Building and signing APK (dotnet publish, ~4-5 min)...'
     & dotnet @publishArgs
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)." }
 
@@ -76,6 +88,7 @@ try {
         Sort-Object FullName -Descending | Select-Object -First 1
     if (-not $apksigner) { throw 'apksigner not found in Android SDK build-tools.' }
 
+    Write-Host '[4/4] Verifying signature...'
     & $apksigner.FullName verify --verbose --print-certs $apk.FullName
     if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
 

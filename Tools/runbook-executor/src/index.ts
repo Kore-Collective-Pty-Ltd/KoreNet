@@ -336,10 +336,6 @@ import {
   MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
 } from './microsoftFabricMssqlRolloutRunbook';
 import {
-  dispatchMicrosoftFabricPostgresRolloutRunbook,
-  MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-} from './microsoftFabricPostgresRolloutRunbook';
-import {
   dispatchMcpCatalogSyncRunbook,
   MCP_CATALOG_SYNC_RUNBOOK_ID,
 } from './mcpCatalogSyncRunbook';
@@ -357,6 +353,7 @@ import {
   MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID,
   MCP_GITHUB_ROLLOUT_RUNBOOK_ID,
   MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID,
+  POSTING_ROLLOUT_RUNBOOK_ID,
   MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID,
   MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID,
   WATCHDOG_ROLLOUT_RUNBOOK_ID,
@@ -4862,32 +4859,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default (mode=DRY-RUN); live submission requires explicit execute=true and dryRun=false plus the signed TrueLayer authorization contract (authorizationReference, approvedBy, correlationId) issued by the approval gate. Never infers success from an unparseable 2xx; UNKNOWN outcomes are not retried automatically. PNR, RS256 approval envelope, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
   },
   {
-    runbookId: MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-    title: 'Microsoft Fabric PostgreSQL Ledger Rollout',
-    registered: true,
-    disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_MICROSOFT_FABRIC_POSTGRES_ROLLOUT_001',
-      false
-    ),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'in-process-kubernetes-deployment-rollout',
-    requiredParams: [
-      'namespace', 'deployment', 'container', 'image', 'sourceCommit',
-      'rollbackImage', 'rollbackOnFailure', 'verificationUrls', 'executionIntentObject',
-    ],
-    optionalParams: ['dryRun', 'dry_run'],
-    movesMoney: false,
-    setsCustomerVisible: true,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Restricts mutation to the exact korenet Microsoft Fabric Deployment and an approval-bound immutable PostgreSQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the supplied rollback digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
-  },
-  {
     runbookId: TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID,
     title: 'TygenPay Tenant and Rails Onboarding',
     registered: true,
@@ -6090,6 +6061,32 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Exact target default/korenet-infrastructure-fastapi only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, autonomy READY evidence, and automatic rollback.',
   },
   {
+    runbookId: POSTING_ROLLOUT_RUNBOOK_ID,
+    title: 'KoreNet Posting Immutable Digest Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_POSTING_ROLLOUT',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: [
+      'image', 'rollbackImage', 'sourceCommit', 'rollbackOnFailure',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-POSTING-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Exact target default/korenet-posting container korenet-posting only. Requires immutable target and Ready-pod-attested rollback digests, server-side dry-run, PNR Armed, signed approval, exact confirmation, public root health evidence (service=KoreNet.Posting, status=operational), and automatic rollback.',
+  },
+  {
     runbookId: KORENET_NS_FASTAPI_ROLLOUT_RUNBOOK_ID,
     title: 'KoreNet-Namespace FastAPI Immutable Rollout',
     registered: true,
@@ -6567,6 +6564,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Records the authorised Fedwire disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the CITIUS33_CORRIDOR source pairing. No bank transmission — an authorised operator places the instruction at Citibank (RM Michael Berkowitz). The beneficiary account carries risk flag BENEFICIARY_COLLISION_UNRESOLVED: the stated BofA IOLTA number collides with KoreNet\'s own recorded BofA treasury corridor account, so placement is gated on bank confirmation of who holds 138135116634. Credit is recognised only on IMAD/debit+credit advice evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
+    runbookId: 'RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001',
+    title: 'Citibank book transfer Kore Collective Operational to NEMSL Operational USD 5,000,000,000.00',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CITI_BOOK_KORECOLL_NEMSL_US5B', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-citi-book-korecoll-nemsl-us5b-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised USD 5,000,000,000.00 same-bank Citibank book transfer (Kore Collective Operational 418767302989 -> NEMSL Operational 85225684935, CITIUS33 internal, rail=BOOK_TRANSFER) in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the CITIUS33_CORRIDOR source pairing. No bank transmission — an authorised operator places the book transfer at Citibank (RM Michael Berkowitz). Settlement is claimed only on Citi statement-line / debit+credit advice evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
     runbookId: 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001',
@@ -15568,33 +15585,6 @@ function createMcpServer(): McpServer {
             `Review immutable Fabric image, Azure PostgreSQL reconciliation, anti-reversion, and rollback diagnostics.`
         );
       }
-    } else if (runbookId === MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID) {
-      const dispatched = dispatchMicrosoftFabricPostgresRolloutRunbook(
-        corrId,
-        runbookId,
-        parameters,
-      );
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED',
-          runbookId,
-          severity,
-          status: dispatched.status,
-          script: dispatched,
-        });
-        throw new Error(
-          `[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). ` +
-            `Review immutable Fabric image, Azure PostgreSQL reconciliation, anti-reversion, and rollback diagnostics.`
-        );
-      }
     } else if (runbookId === MCP_CATALOG_SYNC_RUNBOOK_ID) {
       const dispatched = dispatchMcpCatalogSyncRunbook(corrId, runbookId, parameters);
       result = {
@@ -15712,6 +15702,7 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001'
       || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
+      || runbookId === 'RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001'
       || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
       || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001'
       || runbookId === 'RB-ETERNAL-SEAL-001'
@@ -15740,6 +15731,7 @@ function createMcpServer(): McpServer {
         'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001': 'Scripts/rb_fnb_nostro_landhouse_agric_zar50000_001.py',
         'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
         'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
+      'RB-CITI-BOOK-KORECOLL-NEMSL-US5B-001': 'Scripts/rb_citi_book_korecoll_nemsl_us5b_001.py',
         'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
         'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
         'sovereign-liquidity-production-deploy-v1': 'Scripts/execute_sovereign_liquidity_production_deploy_v1.py',
@@ -15878,6 +15870,7 @@ function createMcpServer(): McpServer {
       || runbookId === MCP_GOLIVE_SCOPE_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_BOB_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_GITHUB_ROLLOUT_RUNBOOK_ID
+      || runbookId === POSTING_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_SETTLEMENT_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_CONTROL_PLANE_ROLLOUT_RUNBOOK_ID
       || runbookId === MCP_TREASURY_OPS_ROLLOUT_RUNBOOK_ID
@@ -17375,16 +17368,6 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Microsoft Fabric identity, workspace authorization, rollout, and rollback diagnostics.`);
-      }
-    } else if (runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_ledgergraph_mssql_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review LedgerGraph source-contract, migration, verification, and rollback diagnostics.`);
       }
     } else if (runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(

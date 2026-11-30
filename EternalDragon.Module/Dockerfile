@@ -11,6 +11,10 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["EternalDragon.Module/EternalDragon.Module.csproj", "EternalDragon.Module/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
 RUN dotnet restore "EternalDragon.Module/EternalDragon.Module.csproj"
 COPY . .
 WORKDIR "/src/EternalDragon.Module"

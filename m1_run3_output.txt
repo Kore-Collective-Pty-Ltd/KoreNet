@@ -1,0 +1,80 @@
+>> Pulling JWT_SECRET (jwt-secret-key) and LICK_HMAC_KEY (KORE_LICK_HMAC_KEY) from korenet-secrets/korenet ...
+2026-11-09 13:33:19,099 - INFO - ================================================================================
+2026-11-09 13:33:19,099 - INFO - M1 SETTLEMENT FINALIZATION AND BROADCAST
+2026-11-09 13:33:19,099 - INFO - HSBC HK Ledger Dissolution to Mahkota Vault
+2026-11-09 13:33:19,099 - INFO - ================================================================================
+2026-11-09 13:33:19,099 - INFO - \U0001f511 GENERATING SUPERADMIN JWT TOKEN
+2026-11-09 13:33:19,103 - INFO - \u2705 Superadmin JWT generated (expires in 24h)
+2026-11-09 13:33:19,104 - INFO - \U0001f512 LOCKING IN SETTLEMENT
+2026-11-09 13:33:19,104 - INFO - \U0001f4cb Settlement Lock Details:
+2026-11-09 13:33:19,104 - INFO -    Vault: MAHKOTA-VAULT-20251018225553
+2026-11-09 13:33:19,104 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 13:33:19,104 - INFO -    Fund Type: M1
+2026-11-09 13:33:19,104 - INFO -    Lock Type: FINAL
+2026-11-09 13:33:19,522 - ERROR - \u274c Settlement lock returned 401: LICK authentication failed: invalid signature
+2026-11-09 13:33:19,523 - INFO - \U0001f5c4\ufe0f Persisting settlement lock to Azure SQL (KoreNetProd)
+2026-11-09 13:33:19,523 - WARNING - Amount cents overflow legacy bigint column; exact value persisted in amount_decimal + settlement_transactions.amount
+2026-11-09 13:33:30,517 - INFO -    \u2705 SQL settlement row id=876c865b-c746-5e99-bdf7-e6861d7a988a lock=SQL-LOCK-876C865B
+2026-11-09 13:33:30,518 - INFO - \U0001f4b5 FINALIZING M1 FUNDS CLASSIFICATION
+2026-11-09 13:33:30,518 - INFO - \U0001f4cb M1 Classification Details:
+2026-11-09 13:33:30,519 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 13:33:30,519 - INFO -    Classification: M1
+2026-11-09 13:33:30,519 - INFO -    Liquidity Level: HIGHEST
+2026-11-09 13:33:30,871 - ERROR - \u274c Classification returned 401: LICK authentication failed: invalid signature
+2026-11-09 13:33:30,871 - INFO - \U0001f5c4\ufe0f Persisting M1 classification to Azure SQL (KoreNetProd)
+2026-11-09 13:33:40,445 - INFO -    \u2705 SQL classification id=SQL-CLASS-876C865B
+2026-11-09 13:33:40,447 - INFO - \U0001f4e1 BROADCASTING TO UNIVERSAL LEDGER LAYER (ULL)
+2026-11-09 13:33:40,447 - INFO - \U0001f4cb ULL Broadcast Details:
+2026-11-09 13:33:40,447 - INFO -    Targets: ULL Smart Contract, Blockchain Anchor
+2026-11-09 13:33:40,447 - INFO -    Amount: 99,000,000,000,000,000.00 USD
+2026-11-09 13:33:40,795 - ERROR - \u274c ULL broadcast returned 401: LICK authentication failed: invalid signature
+2026-11-09 13:33:40,796 - INFO - \U0001f5c4\ufe0f Persisting ULL broadcast to Azure SQL (KoreNetProd)
+2026-11-09 13:33:50,796 - INFO -    \u2705 SQL ULL broadcast id=SQL-ULL-876C865B
+2026-11-09 13:33:50,798 - INFO - \U0001f310 BROADCASTING TO KORENET SYSTEMS
+2026-11-09 13:33:50,798 - INFO - \U0001f4cb KoreNet Broadcast Details:
+2026-11-09 13:33:50,798 - INFO -    Systems: 12 targets
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreNetwork
+2026-11-09 13:33:50,798 - INFO -    \u2713 KorePulse
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreGuard
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreRouter
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreSettlement
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreHQ
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreNation
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreVault
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreBridge
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreChain
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreOracle
+2026-11-09 13:33:50,798 - INFO -    \u2713 KoreDoctor
+2026-11-09 13:33:51,153 - ERROR -    \u274c KoreNetwork: HTTP 401
+2026-11-09 13:33:51,165 - ERROR -    \u274c KorePulse: HTTP 401
+2026-11-09 13:33:51,179 - ERROR -    \u274c KoreGuard: HTTP 401
+2026-11-09 13:33:51,190 - ERROR -    \u274c KoreRouter: HTTP 401
+2026-11-09 13:33:51,203 - ERROR -    \u274c KoreSettlement: HTTP 401
+2026-11-09 13:33:51,215 - ERROR -    \u274c KoreHQ: HTTP 401
+2026-11-09 13:33:51,227 - ERROR -    \u274c KoreNation: HTTP 401
+2026-11-09 13:33:51,239 - ERROR -    \u274c KoreVault: HTTP 401
+2026-11-09 13:33:51,252 - ERROR -    \u274c KoreBridge: HTTP 401
+2026-11-09 13:33:51,266 - ERROR -    \u274c KoreChain: HTTP 401
+2026-11-09 13:33:51,276 - ERROR -    \u274c KoreOracle: HTTP 401
+2026-11-09 13:33:51,286 - ERROR -    \u274c KoreDoctor: HTTP 401
+2026-11-09 13:33:51,286 - INFO - \U0001f5c4\ufe0f Persisting KoreNet broadcast to Azure SQL (KoreNetProd)
+2026-11-09 13:34:00,465 - INFO -    \u2705 SQL KoreNet broadcast id=SQL-KNET-876C865B (0/12 systems)
+2026-11-09 13:34:00,465 - INFO - \u2705 KORENET BROADCAST COMPLETE
+2026-11-09 13:34:00,465 - INFO -    Total Systems: 12
+2026-11-09 13:34:00,465 - INFO -    Successful: 0
+2026-11-09 13:34:00,465 - INFO -    Failed: 12
+2026-11-09 13:34:00,467 - INFO - \U0001f4dc GENERATING COMPREHENSIVE M1 FUNDS AUDIT PACK
+2026-11-09 13:34:02,100 - INFO - \u2705 Audit pack generated: M1_Funds_Audit_Pack_20261109_133400.json
+2026-11-09 13:34:02,101 - ERROR - \u274c Operation failed: 'charmap' codec can't encode character '\u2713' in position 0: character maps to <undefined>
+Traceback (most recent call last):
+  File "C:\Users\BryanMaiden\KoreNet-main\finalize_m1_settlement_and_broadcast.py", line 1206, in main
+    audit_data = generate_comprehensive_audit_pack(
+        lock_data, classification_data, ull_data, korenet_data
+    )
+  File "C:\Users\BryanMaiden\KoreNet-main\finalize_m1_settlement_and_broadcast.py", line 1145, in generate_comprehensive_audit_pack
+    f.write(f"\u2713 {system}\n")
+    ~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position 0: character maps to <undefined>

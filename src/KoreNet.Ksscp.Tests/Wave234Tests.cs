@@ -334,7 +334,46 @@ public class Wave234Tests : IClassFixture<KsscpFixture>
         (await svc.CorrelateAsync("unknown")).Should().BeNull();
     }
 
+    [Fact]
+    public async Task Canonical_identifiers_cannot_be_reassigned_or_changed()
+    {
+        var svc = _f.Get<ICanonicalTransactionIdentityService>();
+        var corr = KsscpFixture.Correlation();
+        var a = Guid.NewGuid().ToString();
+        var b = Guid.NewGuid().ToString();
+        var first = new CanonicalTransactionIdentity { KoreId = "KORE-" + a, Uetr = a };
+        var second = new CanonicalTransactionIdentity { KoreId = "KORE-" + b, Uetr = b };
+        await svc.RegisterAsync(first, corr);
+        await svc.RegisterAsync(second, corr);
+
+        Func<Task> duplicate = async () => { await svc.RegisterAsync(second with { Uetr = a }, corr); };
+        await duplicate.Should().ThrowAsync<InvalidOperationException>();
+        Func<Task> collision = async () => { await svc.AmendAsync(second.KoreId,
+            x => x with { ExternalReference = a }, corr); };
+        await collision.Should().ThrowAsync<InvalidOperationException>();
+        Func<Task> changed = async () => { await svc.AmendAsync(first.KoreId,
+            x => x with { Uetr = Guid.NewGuid().ToString() }, corr); };
+        await changed.Should().ThrowAsync<InvalidOperationException>();
+
+        (await svc.CorrelateAsync(a))!.Should().Be(first);
+        (await svc.CorrelateAsync(b))!.Should().Be(second);
+    }
+
     // --- §43 Suspense + §46 contradiction + §47 certificate -----------------------------
+
+    [Fact]
+    public async Task Unverified_adapter_cannot_assert_institutional_credit()
+    {
+        var adapter = _f.Get<BeneficiaryCreditProofService>();
+        var graph = _f.Get<IFinalityEvidenceGraph>();
+        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var corr = KsscpFixture.Correlation();
+        Func<Task> act = async () => { await adapter.SubmitAsync(Obs(koreId, EvidenceClass.B), corr); };
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await graph.GetChainAsync(koreId)).Should().BeEmpty();
+        KsscpFixture.Evidence(koreId, TruthDimension.BeneficiaryCredit, (EvidenceClass)999)
+            .IsExternal.Should().BeFalse();
+    }
 
     [Fact]
     public async Task Suspense_item_blocks_finality_and_emits_alert()
@@ -344,7 +383,7 @@ public class Wave234Tests : IClassFixture<KsscpFixture>
         var corr = KsscpFixture.Correlation();
         var koreId = $"KORE-{Guid.NewGuid():N}";
 
-        await suspense.RecordSuspenseItemAsync(Obs(koreId, EvidenceClass.B), "sanctions-hold", corr);
+        await suspense.RecordSuspenseItemAsync(Obs(koreId, EvidenceClass.H), "sanctions-hold", corr);
 
         var verdict = await _f.Get<IFinalityConsensusEngine>().EvaluateAsync(koreId);
         verdict.EligibleState.Should().NotBe(OmegaFinalityState.IrrevocablyFinal);
@@ -382,6 +421,54 @@ public class Wave234Tests : IClassFixture<KsscpFixture>
         await graph.AppendAsync(KsscpFixture.Evidence(koreId2, TruthDimension.Debit, EvidenceClass.B), corr);
         var act = () => certSvc.IssueAsync(koreId2, "1.00", "ZAR", "ZA", "RTGS");
         await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [Fact]
+    public async Task Certificate_proof_references_external_not_internal_evidence()
+    {
+        var graph = _f.Get<IFinalityEvidenceGraph>();
+        var corr = KsscpFixture.Correlation();
+        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var internalCredit = await graph.AppendAsync(KsscpFixture.Evidence(koreId,
+            TruthDimension.BeneficiaryCredit, EvidenceClass.H), corr);
+        foreach (var (dim, cls) in new[]
+        {
+            (TruthDimension.SourceFunds, EvidenceClass.B), (TruthDimension.Debit, EvidenceClass.B),
+            (TruthDimension.RailTransport, EvidenceClass.E), (TruthDimension.DestinationReception, EvidenceClass.F),
+            (TruthDimension.BankAcceptance, EvidenceClass.F), (TruthDimension.DestinationLedger, EvidenceClass.B),
+            (TruthDimension.CorePosting, EvidenceClass.B), (TruthDimension.BeneficiaryCredit, EvidenceClass.C),
+            (TruthDimension.SettlementAssetMovement, EvidenceClass.A), (TruthDimension.Nostro, EvidenceClass.D),
+            (TruthDimension.SuspenseClear, EvidenceClass.B), (TruthDimension.Reconciliation, EvidenceClass.C)
+        })
+            await graph.AppendAsync(KsscpFixture.Evidence(koreId, dim, cls), corr);
+        var chain = await graph.GetChainAsync(koreId);
+        var externalCredit = chain.Single(e => e.Dimension == TruthDimension.BeneficiaryCredit && e.IsExternal);
+        var certificate = await _f.Get<IFinalityCertificateService>()
+            .IssueAsync(koreId, "1.00", "ZAR", "ZA", "RTGS");
+        certificate.BeneficiaryCreditProof.Should().Be(externalCredit.EvidenceHash);
+        certificate.BeneficiaryCreditProof.Should().NotBe(internalCredit.EvidenceHash);
+    }
+
+    [Fact]
+    public async Task Ledger_observation_and_late_reconciliation_do_not_prove_account_delivery()
+    {
+        var graph = _f.Get<IFinalityEvidenceGraph>();
+        var corr = KsscpFixture.Correlation();
+        var koreId = $"KORE-{Guid.NewGuid():N}";
+        foreach (var (dim, cls) in new[]
+        {
+            (TruthDimension.RailTransport, EvidenceClass.E),
+            (TruthDimension.DestinationLedger, EvidenceClass.B),
+            (TruthDimension.SettlementAssetMovement, EvidenceClass.A),
+            (TruthDimension.Reconciliation, EvidenceClass.C)
+        })
+            await graph.AppendAsync(KsscpFixture.Evidence(koreId, dim, cls), corr);
+
+        var verdict = await _f.Get<IFinalityConsensusEngine>().EvaluateAsync(koreId);
+        verdict.DeliveryWithoutPosting.Should().BeTrue();
+        verdict.EligibleState.Should().Be(OmegaFinalityState.DestinationLedgerObserved);
+        verdict.MissingDimensions.Should().Contain(TruthDimension.CorePosting);
+        verdict.MissingDimensions.Should().Contain(TruthDimension.BeneficiaryCredit);
     }
 
     // --- §44 Multi-path reconciliation ------------------------------------------------

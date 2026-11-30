@@ -81,8 +81,7 @@ public sealed class FinalityConsensusEngine : IFinalityConsensusEngine
         var missingExternal = RequiredForFinality.Where(d => !ConfirmedExternal(d)).ToArray();
         var deliveryWithoutPosting =
             ConfirmedAny(TruthDimension.RailTransport) &&
-            !ConfirmedAny(TruthDimension.CorePosting) &&
-            !ConfirmedAny(TruthDimension.DestinationLedger);
+            !ConfirmedExternal(TruthDimension.CorePosting);
 
         var eligible = ComputeEligibleState(chain, ConfirmedExternal, contradictions.Count > 0);
 
@@ -160,11 +159,14 @@ public sealed class FinalityConsensusEngine : IFinalityConsensusEngine
     private static OmegaFinalityState HighestConfirmed(
         IReadOnlyList<FinalityEvidence> chain, Func<TruthDimension, bool> confirmedExternal)
     {
-        if (confirmedExternal(TruthDimension.Reconciliation)) return OmegaFinalityState.Reconciled;
-        if (confirmedExternal(TruthDimension.SuspenseClear)) return OmegaFinalityState.SuspenseAndExceptionChecked;
-        if (confirmedExternal(TruthDimension.Nostro)) return OmegaFinalityState.NostroTruthConfirmed;
-        if (confirmedExternal(TruthDimension.SettlementAssetMovement)) return OmegaFinalityState.SettlementAssetMovementObserved;
-        if (confirmedExternal(TruthDimension.BeneficiaryCredit)) return OmegaFinalityState.BeneficiaryCreditObserved;
+        // Later-stage evidence cannot hide missing account posting/credit.
+        var accountDelivery = confirmedExternal(TruthDimension.CorePosting) &&
+            confirmedExternal(TruthDimension.BeneficiaryCredit);
+        if (accountDelivery && confirmedExternal(TruthDimension.Reconciliation)) return OmegaFinalityState.Reconciled;
+        if (accountDelivery && confirmedExternal(TruthDimension.SuspenseClear)) return OmegaFinalityState.SuspenseAndExceptionChecked;
+        if (accountDelivery && confirmedExternal(TruthDimension.Nostro)) return OmegaFinalityState.NostroTruthConfirmed;
+        if (accountDelivery && confirmedExternal(TruthDimension.SettlementAssetMovement)) return OmegaFinalityState.SettlementAssetMovementObserved;
+        if (accountDelivery) return OmegaFinalityState.BeneficiaryCreditObserved;
         if (confirmedExternal(TruthDimension.CorePosting)) return OmegaFinalityState.CorePostingObserved;
         if (confirmedExternal(TruthDimension.DestinationLedger)) return OmegaFinalityState.DestinationLedgerObserved;
         if (confirmedExternal(TruthDimension.BankAcceptance)) return OmegaFinalityState.BankAccepted;
