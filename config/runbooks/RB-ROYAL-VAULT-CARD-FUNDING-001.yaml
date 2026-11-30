@@ -7,6 +7,7 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ROYAL-VAULT-CARD-FUNDING-001"
 
 contract:
   movesMoney: true
+  observeOnly: false
   createsNonZeroBalance: true
   unlocksVault: false
   raisesLimits: false
@@ -14,11 +15,13 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
   rollbackOnFailure: true
   humanCrossRequired: true
   directDatabaseWrites: prohibited-ledger-postings-via-api-only
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 context: >-
   All 13 ROYAL-DRAGON-VAULT-* show balance 0, zero operations (verified
   2026-11-15 via vault-manager). koreid-vault-provisioning.proposal.yaml

@@ -1,18 +1,13 @@
 using Common.Fabric.Auth;
+using Fabric.Data;
 using Fabric.Data.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString =
-    builder.Configuration.GetConnectionString("FabricDb")
-    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? throw new InvalidOperationException(
-        "ConnectionStrings:FabricDb or KORENET_SQL_CONNECTION_STRING is required.");
-
-builder.Services.AddDbContext<FabricDbContext>(options => options.UseKoreDb(connectionString));
+// Persistence — shared Fabric data layer (SQL Server). AddFabricData fails
+// closed when no FabricDb connection string is configured.
+builder.Services.AddFabricData(builder.Configuration);
 builder.Services.Configure<JwtValidationOptions>(
     builder.Configuration.GetSection("JwtValidation"));
 builder.Services

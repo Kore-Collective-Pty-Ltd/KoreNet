@@ -1,0 +1,69 @@
+runbookId: RB-SAS-STATUS-CHECK-001
+version: 1.0.0
+status: ACTIVE
+risk: LOW
+title: SAS payment status lookup over verified TLS (read-only)
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: false
+  approvalEnvelopeRequired: false
+  confirmationPhraseRequired: false
+  killSwitchClearRequired: false
+  observeOnly: true
+  executionIntentRequired: false
+  rollbackOnFailure: false
+
+channel:
+  provider: SAS
+  transport: HTTPS GET {SAS_STATUS_BASE_URL}/payment/{transactionId}
+  providerDocumentedEndpoint: https://172.237.38.157/payment/<SAS-transaction-id>
+  tls: >-
+    The provider's instructions use `curl -sk` (certificate checks disabled). This
+    runbook never disables verification: set SAS_STATUS_TLS_CERT_SHA256 to the leaf
+    certificate SHA-256 obtained from SAS out-of-band (pinned mode, for the bare-IP
+    endpoint), or SAS_STATUS_CA_BUNDLE / the system store with hostname checks.
+
+configuration:
+  env:
+    SAS_STATUS_BASE_URL: required, https only, no credentials/query
+    SAS_STATUS_TLS_CERT_SHA256: optional leaf certificate pin (hex SHA-256)
+    SAS_STATUS_CA_BUNDLE: optional CA bundle path for CA-verified mode
+
+parameters:
+  required: [correlationId, transactionId]
+  optional: []
+
+guards:
+  zeroAutomaticRetries: true
+  readOnly: true
+  providerStatusIsNotSettlementEvidence: true
+  responseSizeCapBytes: 1048576
+
+verdicts:
+  OBSERVED: 2xx response recorded with body SHA-256 and certificate digest (PROVIDER_SELF_REPORTED).
+  HTTP_ERROR: Non-2xx response recorded; no inference drawn.
+  REFUSED: Invalid configuration, invalid transaction id, or TLS pin/verification failure.
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sas_status_check_001.py
+  library: korenet_infrastructure/services/sas_runbooks.py
+  function: fetch_sas_status
+  writeGate: none
+  executable: true
+  directExecutionSupported: true
+  exitCodes: {0: OBSERVED, 2: REFUSED, 3: HTTP_ERROR_OR_UNAVAILABLE}
+
+errorRouting:
+  tlsPin: korenet-vault-errors
+  configuration: korenet-infrastructure-errors
+  transport: korenet-infrastructure-errors
+
+evidence:
+  emits: [sas.status.observed, sas.status.http_error, sas.status.refused, sas.status.unavailable]
+  output: deployments/sovereign_evidence/sas_status_check/
