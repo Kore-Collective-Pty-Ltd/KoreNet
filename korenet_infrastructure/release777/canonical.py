@@ -32,7 +32,7 @@ def compute_manifest_digest(manifest: Mapping[str, Any]) -> str:
 
 def parse_decimal_string(value: Any) -> Decimal:
     """Parse an exact decimal string. Floats, ints, exponents and blanks are rejected."""
-    if not isinstance(value, str) or not _DECIMAL_STRING.match(value):
+    if not isinstance(value, str) or not _DECIMAL_STRING.fullmatch(value):
         raise MoneyFormatError(
             f"monetary value must be a DECIMAL_STRING, got {value!r}"
         )

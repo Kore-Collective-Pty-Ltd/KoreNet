@@ -18,7 +18,7 @@ python -m korenet_infrastructure.release777 validate
 python -m korenet_infrastructure.release777 status  --store <dir> [--require-go] [--publish]
 python -m korenet_infrastructure.release777 ingest  --store <dir> --request receipt-request.json
 python -m korenet_infrastructure.release777 revoke  --store <dir> --receipt-id <id> --reason "<why>"
-python -m korenet_infrastructure.release777 probe   --store <dir> --site NCD [--path /health] [--record]
+python -m korenet_infrastructure.release777 probe   --store <dir> --site NCD --path /ready [--record]
 python -m korenet_infrastructure.release777 advance --workflow treasury --from MAPPED --to RESERVED --evidence ev.json
 python -m korenet_infrastructure.release777 finality --route ISO20022 --evidence ev.json
 ```
@@ -66,7 +66,9 @@ Evidence is re-validated, not trusted, for these kinds:
 | `payroll-readiness-readback` | `controls` with every KCM1 control `true` |
 | `cross-system-sync` | `sites[]` covering every target |
 
-Monetary values are `DECIMAL_STRING`s; floats are rejected. Readback evidence older
+Monetary values are `DECIMAL_STRING`s; floats are rejected. A store is bound to one
+manifest digest; a resealed manifest needs a new store. `probe --path` must be the
+site's readiness path; redirects are not followed. Readback evidence older
 than `--max-age-hours` (default 24) holds the decision.
 
 ## Approval bands (`approval-policy.json`)
