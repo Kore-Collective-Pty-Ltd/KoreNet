@@ -174,7 +174,7 @@ public class SystemValidationService : ISystemValidationService
             validationResult.AllHealthy,
             ComponentCount = components.Count,
             InfraCount = infrastructure.Count,
-            PostgreSQL = infrastructure["PostgreSQL"],
+            SqlServer = infrastructure["SqlServer"],
             HaltReason = haltReason
         });
 
