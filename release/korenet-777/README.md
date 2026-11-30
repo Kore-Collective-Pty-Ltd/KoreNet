@@ -1,0 +1,90 @@
+# KoreNet 7.7.7 multi-site production install
+
+`manifest.json` is the sealed `KORENET_777_MULTI_SITE_FULL_PRODUCTION_INSTALL_GO_LIVE`
+manifest (CRM, KCM1, KCM2, CARD, NCD). `artifacts/` holds the Treasury and Payroll
+workflow definitions it references. The engine is
+[`korenet_infrastructure/release777`](../../korenet_infrastructure/release777).
+
+The engine never deploys, enables traffic, moves money or publishes the go-live
+receipt. Every gated stage and gated workflow transition is returned as a proposal
+to be executed through `runbooks_execute` with `CONFIRM RUNBOOK EXECUTION: <runbookId>`
+and a passing PNR preflight. Those `RB-K777-*` runbooks must be registered in the
+runbook-executor before use.
+
+## Commands
+
+```powershell
+python -m korenet_infrastructure.release777 validate
+python -m korenet_infrastructure.release777 status  --store <dir> [--require-go] [--publish]
+python -m korenet_infrastructure.release777 ingest  --store <dir> --request receipt-request.json
+python -m korenet_infrastructure.release777 revoke  --store <dir> --receipt-id <id> --reason "<why>"
+python -m korenet_infrastructure.release777 probe   --store <dir> --site NCD --path /ready [--record]
+python -m korenet_infrastructure.release777 advance --workflow treasury --from MAPPED --to RESERVED --evidence ev.json
+python -m korenet_infrastructure.release777 finality --route ISO20022 --evidence ev.json
+```
+
+`--publish` sends controller events through the EventBus singleton; without it events
+are logged and reported as `LOG_ONLY` (not delivered).
+
+## Manifest digest
+
+`manifestDigest` = SHA-256 of the manifest without `manifestDigest`, serialised as
+sorted-key compact JSON. Any edit must be re-sealed; `deploymentExecuted` and
+`productionVerified` must stay `false` (completion is computed, never declared).
+
+## Receipt request
+
+```json
+{
+  "kind": "drift-reports",
+  "scope": "NCD",
+  "stage": "READBACK_EACH_SITE",
+  "status": "PASS",
+  "idempotencyKey": "ci-4711-ncd-drift",
+  "source": "azure-devops",
+  "evidence": {"sourceRuntimeDrift": 0, "runtimeDigest": "sha256:<64 hex>"}
+}
+```
+
+- `kind`: a `requiredReceipts` entry, or `external-evidence` (scope `BUNDLE`,
+  `evidence.item` exactly matching a `pendingLiveEvidence` entry).
+- `scope`: a site, `SHARED`, `TREASURY`, `PAYROLL` or `BUNDLE`.
+- `status`: `PASS` or `FAIL`. Revocation is done with `revoke`.
+- Receipts are append-only; a new receipt for the same chain must extend the current
+  head (the CLI fills `predecessorReceiptId`). Card data (PAN/CVV/PIN/track/chip),
+  private keys and seed phrases are rejected at ingress.
+
+Evidence is re-validated, not trusted, for these kinds:
+
+| Kind | Required evidence |
+|---|---|
+| `runtime-health` | `ready: true` |
+| `drift-reports` | `sourceRuntimeDrift: 0` (integer), `runtimeDigest` |
+| `artifact-digests` | `artifactDigest` (must equal the site's `runtimeDigest`) |
+| `treasury-zero-double-count-check` | `positions[]` - mirror rule is recomputed |
+| `treasury-workflow-readback` | `artifactId: KORENET-TREASURY-777-WORKFLOW` |
+| `payroll-readiness-readback` | `controls` with every KCM1 control `true` |
+| `cross-system-sync` | `sites[]` covering every target |
+
+Monetary values are `DECIMAL_STRING`s; floats are rejected. A store is bound to one
+manifest digest; a resealed manifest needs a new store. `probe --path` must be the
+site's readiness path; redirects are not followed. Readback evidence older
+than `--max-age-hours` (default 24) holds the decision.
+
+## Approval bands (`approval-policy.json`)
+
+Owner policy, 2026-11-29. Applied to every gated proposal, on the instruction total
+in the instruction's currency. Every band still needs the confirmation phrase, PNR
+preflight and approval envelope.
+
+| Amount | Tier | Additional approval |
+|---|---|---|
+| ≤ 5,000,000.00 | `STANDARD` | none |
+| > 5,000,000.00 | `APPROVER` | one named human approver |
+| > 500,000,000.00 | `OWNER` | the owner must be the approver |
+| > 5,000,000,000.00 | `QUORUM` | two distinct human approvers, one of them the owner |
+
+A missing or malformed amount is evaluated at `QUORUM`. Automated authorities never
+count as approvers. Install-stage runbooks move no money and need no named approver.
+`python -m korenet_infrastructure.release777 approval --amount <x> [--approvals file]`
+shows the requirement and checks supplied approvals.
