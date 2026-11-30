@@ -28,19 +28,6 @@ resource "azurerm_subnet" "db" {
   }
 }
 
-resource "azurerm_private_dns_zone" "postgres" {
-  name                = "privatelink.postgres.database.azure.com"
-  resource_group_name = var.resource_group_name
-  tags                = var.tags
-}
-
-resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
-  name                  = "postgres-vnet-link"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.postgres.name
-  virtual_network_id    = azurerm_virtual_network.main.id
-}
-
 variable "vnet_name" { type = string }
 variable "resource_group_name" { type = string }
 variable "location" { type = string }
@@ -50,4 +37,3 @@ variable "tags" { type = map(string) }
 output "vnet_id" { value = azurerm_virtual_network.main.id }
 output "aks_subnet_id" { value = azurerm_subnet.aks.id }
 output "db_subnet_id" { value = azurerm_subnet.db.id }
-output "postgres_private_dns_zone_id" { value = azurerm_private_dns_zone.postgres.id }
