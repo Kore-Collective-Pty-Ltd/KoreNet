@@ -205,12 +205,14 @@ def _validate_treasury(
         not all(t.get("gated") for t in reserve + instruct)
         or instruct[0]["from"] != reserve[0]["to"]
         or not all(RESERVATION_BOOKED_TOKEN in t["requires"] for t in instruct)
+        or any(RESERVATION_BOOKED_TOKEN in t["requires"] for t in reserve)
     ):
         findings.append(
             error(
                 "TREASURY_RESERVE_FIRST",
                 path,
-                "instruction must follow a gated reservation and require its booking",
+                "instruction must follow a gated reservation and require its booking; "
+                "the reservation itself may not require its own booking",
             )
         )
 
@@ -294,6 +296,7 @@ def _validate_payroll(
         or not reserve
         or not all(t.get("gated") for t in release + reserve)
         or not all(RESERVATION_BOOKED_TOKEN in t["requires"] for t in release)
+        or any(RESERVATION_BOOKED_TOKEN in t["requires"] for t in reserve)
     ):
         findings.append(
             error(

@@ -63,7 +63,7 @@ def parse_policy(doc: Mapping[str, Any]) -> ApprovalPolicy:
     if doc.get("schemaVersion") != "1.0.0":
         problems.append("schemaVersion must be 1.0.0")
     owner = (doc.get("owner") or {}).get("approverId")
-    if not isinstance(owner, str) or not owner:
+    if not isinstance(owner, str) or not owner.strip():
         problems.append("owner.approverId is required")
     if doc.get("comparison") != "STRICTLY_GREATER_THAN":
         problems.append("comparison must be STRICTLY_GREATER_THAN")
@@ -85,11 +85,11 @@ def parse_policy(doc: Mapping[str, Any]) -> ApprovalPolicy:
         ):
             problems.append(f"bands[{index}].approvers must be a non-negative integer")
             continue
-        bands.append(
-            Band(
-                str(raw.get("tier")), above, approvers, raw.get("ownerRequired") is True
-            )
-        )
+        owner_required = raw.get("ownerRequired")
+        if not isinstance(owner_required, bool):
+            problems.append(f"bands[{index}].ownerRequired must be a JSON boolean")
+            continue
+        bands.append(Band(str(raw.get("tier")), above, approvers, owner_required))
 
     if not bands:
         problems.append("at least one band is required")
@@ -187,23 +187,30 @@ def verify_approvals(
 ) -> List[str]:
     """Problems preventing ``approvals`` from satisfying ``requirement`` (empty = satisfied).
 
-    Each approval must declare ``automated: false`` explicitly to count.
+    Each approval must be an object declaring ``automated: false`` explicitly to
+    count. Approver IDs are compared trimmed and case-insensitively, so one person
+    cannot count twice by varying spacing or capitalisation.
     """
     humans = {
-        str(a.get("approverId"))
+        normalise_approver_id(a.get("approverId"))
         for a in approvals
-        if a.get("automated") is False
-        and isinstance(a.get("approverId"), str)
-        and a.get("approverId")
+        if isinstance(a, Mapping)
+        and a.get("automated") is False
+        and normalise_approver_id(a.get("approverId"))
     }
+    owner = normalise_approver_id(requirement.get("ownerId"))
     problems: List[str] = []
     needed = int(requirement["approversRequired"])
     if len(humans) < needed:
         problems.append(
             f"{requirement['tier']} needs {needed} distinct human approver(s), got {len(humans)}"
         )
-    if requirement.get("ownerRequired") and requirement.get("ownerId") not in humans:
+    if requirement.get("ownerRequired") and (not owner or owner not in humans):
         problems.append(
             f"{requirement['tier']} requires approval by the owner ({requirement.get('ownerId')})"
         )
     return problems
+
+
+def normalise_approver_id(value: Any) -> str:
+    return value.strip().casefold() if isinstance(value, str) else ""

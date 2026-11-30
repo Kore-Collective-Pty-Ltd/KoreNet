@@ -124,6 +124,36 @@ class EvidenceController:
         self._policy = approval_policy or load_policy()
         self._state_path = store.root / "gate-state.json"
         self._deliveries: List[Dict[str, Any]] = []
+        self._bind_store_to_manifest()
+
+    def _bind_store_to_manifest(self) -> None:
+        """A store holds evidence for exactly one sealed manifest.
+
+        A resealed manifest (e.g. a changed host) must start a new store, so
+        evidence gathered for the old targets can never verify the new ones.
+        """
+        binding = self.store.root / "manifest-binding.json"
+        digest = self.manifest.get("manifestDigest")
+        publication = self.manifest["package"]["publicationId"]
+        if binding.exists():
+            try:
+                bound = json.loads(binding.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ControllerError(f"store binding unreadable: {exc}") from exc
+            if bound.get("manifestDigest") != digest:
+                raise ControllerError(
+                    f"store {self.store.root} is bound to manifest "
+                    f"{bound.get('manifestDigest')}, not {digest}; use a new store"
+                )
+            return
+        tmp = binding.with_suffix(".json.tmp")
+        tmp.write_text(
+            json.dumps(
+                {"manifestDigest": digest, "publicationId": publication}, indent=2
+            ),
+            encoding="utf-8",
+        )
+        os.replace(tmp, binding)
 
     # ------------------------------------------------------------------ events
     def _emit(

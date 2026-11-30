@@ -15,6 +15,7 @@ from korenet_infrastructure.release777 import (
     ControllerError,
     EvidenceController,
     ReceiptConflictError,
+    ReceiptError,
     ReceiptIntegrityError,
     ReceiptLineageError,
     ReceiptStore,
@@ -23,6 +24,7 @@ from korenet_infrastructure.release777 import (
     load_manifest,
     validate_manifest,
 )
+from korenet_infrastructure.release777.__main__ import _probe_url
 from korenet_infrastructure.release777.approvals import (
     ApprovalPolicyError,
     load_policy,
@@ -39,8 +41,10 @@ from korenet_infrastructure.release777.domain import (
     processor_outcome_disposition,
     scan_prohibited,
 )
+from korenet_infrastructure.release777.gonogo import POST_DECISION_EVIDENCE
+from korenet_infrastructure.release777.receipts import validate_receipt
 from korenet_infrastructure.release777.stages import STAGE_SPECS, expand
-from korenet_infrastructure.release777.workflows import advance
+from korenet_infrastructure.release777.workflows import advance, validate_workflow
 
 NOW = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
 ISSUED = (NOW - timedelta(hours=1)).isoformat()
@@ -124,7 +128,7 @@ def _add(
     return store.add(receipt)[0]
 
 
-def _seed(store, skip_stages=()):
+def _seed(store, skip_stages=(), skip_items=()):
     for stage in MANIFEST["installSequence"]:
         if stage in skip_stages:
             continue
@@ -137,6 +141,8 @@ def _seed(store, skip_stages=()):
                 evidence=_evidence(req.kind, req.scope),
             )
     for item in MANIFEST["pendingLiveEvidence"]:
+        if item in skip_items:
+            continue
         _add(
             store,
             kind="external-evidence",
@@ -236,6 +242,8 @@ def test_without_traffic_receipts_sites_are_conditional_go(tmp_path):
             "ENABLE_ONLY_VERIFIED_TRAFFIC",
             "PUBLISH_MULTI_SITE_GO_LIVE_RECEIPT",
         },
+        # Outputs of the traffic and publish stages must not gate the decision.
+        skip_items=POST_DECISION_EVIDENCE,
     )
     report = _report(tmp_path)
     assert {s["decision"] for s in report["goNoGo"]["sites"].values()} == {
@@ -326,6 +334,7 @@ def test_drift_on_live_site_reopens_gate_and_rolls_back(tmp_path):
     result = controller.handle("incident_detected", correlation_id=CID, receipt=drift)
 
     assert result["report"]["goNoGo"]["sites"]["NCD"]["decision"] == "ROLLBACK"
+    assert result["report"]["plan"]["rollback"]["units"] == ["NCD"]
     assert "site:NCD:sourceRuntimeDriftEquals0" in result["gatesReopened"]
     assert [s["step"] for s in result["trace"]] == MANIFEST["evidenceController"][
         "flow"
@@ -628,3 +637,137 @@ def test_policy_that_relaxes_a_higher_band_is_rejected():
     doc["bands"][3]["ownerRequired"] = False
     with pytest.raises(ApprovalPolicyError, match="may not relax"):
         parse_policy(doc)
+
+
+# ----------------------------------------------------------------- review regressions
+def test_editing_a_stored_receipt_is_detected(tmp_path):
+    store = ReceiptStore(tmp_path)
+    failed = _add(
+        store,
+        kind="runtime-health",
+        scope="NCD",
+        stage="READBACK_EACH_SITE",
+        evidence={"ready": False},
+        status="FAIL",
+        reason="HTTP 503",
+    )
+    path = tmp_path / "receipts" / f"{failed.receiptId}.json"
+    data = json.loads(path.read_text())
+    data.update(status="PASS", reason=None)
+    path.write_text(json.dumps(data))
+    with pytest.raises(ReceiptIntegrityError):
+        store.all()
+
+
+def test_go_requires_every_pre_traffic_requirement_for_the_site(tmp_path):
+    store = ReceiptStore(tmp_path)
+    _seed(
+        store,
+        skip_stages={
+            "ENABLE_ONLY_VERIFIED_TRAFFIC",
+            "PUBLISH_MULTI_SITE_GO_LIVE_RECEIPT",
+        },
+    )
+    rollback = store.head(("rollback-verification", "NCD", "VERIFY_ROLLBACK", ""))
+    store.add(
+        store.build_revocation(
+            rollback.receiptId,
+            reason="rollback rehearsal invalidated",
+            correlation_id=CID,
+            source="test",
+        )
+    )
+    report = _report(tmp_path)
+    sites = report["goNoGo"]["sites"]
+    assert sites["NCD"]["decision"] == "HOLD"
+    assert sites["NCD"]["criteria"]["allApplicableChecksPass"]["state"] == "MISSING"
+    (proposal,) = report["plan"]["proposals"]
+    assert proposal["stage"] == "ENABLE_ONLY_VERIFIED_TRAFFIC"
+    assert proposal["scopes"] == sorted(s for s in MANIFEST["targets"] if s != "NCD")
+
+
+def test_store_is_bound_to_one_manifest(tmp_path):
+    _controller(tmp_path)
+    resealed = copy.deepcopy(MANIFEST)
+    resealed["targets"]["NCD"]["host"] = "ncd2.korenet.cloud"
+    resealed["manifestDigest"] = compute_manifest_digest(resealed)
+    with pytest.raises(ControllerError, match="bound to manifest"):
+        EvidenceController(
+            resealed, ReceiptStore(tmp_path), findings=[], clock=lambda: NOW
+        )
+
+
+def test_concurrent_writer_is_locked_out(tmp_path):
+    store = ReceiptStore(tmp_path)
+    with store._locked():
+        with pytest.raises(ReceiptError, match="locked"):
+            with store._locked(timeout_s=0.1):
+                pass
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"note": "4111 1111 1111 1111 123"},
+        {"note": "4111111111111111 123"},
+        {"ref": 4111111111111111},
+        {"cvvCode": "123"},
+        {"signingPrivateKeyPem": "x"},
+        {"blob": "-----BEGIN PRIVATE KEY-----"},
+    ],
+)
+def test_scanner_catches_reviewed_card_and_key_forms(payload):
+    assert scan_prohibited(payload)
+
+
+def test_scanner_allows_large_amounts_and_scans_receipt_free_text():
+    assert scan_prohibited({"amount": "4111111111111111.00"}) == []
+    receipt = build_receipt(
+        kind="runtime-health",
+        scope="NCD",
+        stage="READBACK_EACH_SITE",
+        status="FAIL",
+        evidence={"ready": False},
+        correlation_id=CID,
+        idempotency_key="k",
+        source="test",
+        issued_at_utc=ISSUED,
+        reason="card 4111111111111111 declined",
+    )
+    assert any("reason" in e for e in validate_receipt(receipt, MANIFEST))
+
+
+def test_policy_rejects_quoted_booleans_and_counts_people_once():
+    doc = json.loads((RELEASE_DIR / "approval-policy.json").read_text())
+    doc["bands"][2]["ownerRequired"] = "true"
+    with pytest.raises(ApprovalPolicyError, match="boolean"):
+        parse_policy(doc)
+    quorum = required_approval(POLICY, "6000000000.00", moves_money=True)
+    one_person = [
+        {"approverId": OWNER, "automated": False},
+        {"approverId": f" {OWNER.upper()} ", "automated": False},
+        {"approverId": "   ", "automated": False},
+    ]
+    assert verify_approvals(quorum, one_person)
+
+
+def test_amount_with_trailing_newline_is_undetermined():
+    assert (
+        required_approval(POLICY, "5000000.00\n", moves_money=True)["tier"] == "QUORUM"
+    )
+
+
+def test_reservation_that_requires_its_own_booking_is_rejected():
+    ref = MANIFEST["treasuryWorkflowArtifact"]
+    doc = json.loads((RELEASE_DIR / ref["file"]).read_text())
+    for transition in doc["stateMachine"]["transitions"]:
+        if "reservationAmountApproved" in transition["requires"]:
+            transition["requires"].append("sourceVaultReservationBooked")
+    codes = {f.code for f in validate_workflow(doc, MANIFEST, ref, "treasury")}
+    assert "TREASURY_RESERVE_FIRST" in codes
+
+
+@pytest.mark.parametrize("path", ["@evil.example/health", "//evil.example/", "health"])
+def test_probe_path_cannot_leave_the_site_host(path):
+    with pytest.raises(ValueError):
+        _probe_url("card.korenet.cloud", path)
