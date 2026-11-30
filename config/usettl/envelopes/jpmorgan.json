@@ -69,7 +69,7 @@
     },
     {
       "ref": "config/desired-state/cluster-eastus.banks.json",
-      "sha256": "2a1bbcb6b305902d0c537ebba2aa72103625b9e105d3f8fd11d7fe247d0eafba",
+      "sha256": "a0dec60ff97a8e455b4fc47a1238d8037caedb3fc237f3cf469c2deff4d94f32",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=jpmorgan-agent-node]"
     }
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "04f59ac7-bb17-5f30-81e4-cfa9dfbe9939",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "882f6cd83339c0ffdb67ec9c511d4f2f4731c37e5dbd59ba5890cc96095c3479"
+  "eventId": "c9ccd9b2-8780-50b5-a3de-ad8d2aa2f1ed",
+  "eventTimeUtc": "2026-11-30T06:10:20Z",
+  "correlationId": "8b4183f9-e429-54fb-9c3d-1035923eb118",
+  "runId": "949fe244-a304-56c4-866c-1693e20fb770",
+  "idempotencyKey": "73391e6f43e1643e05ca31c379e7f80ad78aecd40e550b27ea85140d7ab20719"
 }
