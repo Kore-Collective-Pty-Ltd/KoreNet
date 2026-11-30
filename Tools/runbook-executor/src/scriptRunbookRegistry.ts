@@ -3,6 +3,17 @@
 // Regenerate: python artifacts/gen_script_runbook_registry.py
 
 export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
+  'RB-ONBOARD-SDSBSZMB-001': 'Scripts/rb_bank_onboard_shadow_001.py',
+  'RB-ACTIVATE-SBSWSZMB-001': 'Scripts/rb_bank_onboard_shadow_001.py',
+  'RB-ONBOARD-SBICSZMX-001': 'Scripts/rb_bank_onboard_shadow_001.py',
+  'RB-ONBOARD-REVOGB21-001': 'Scripts/rb_bank_onboard_shadow_001.py',
+  'RB-EFG-LU-SWIFT-SUBMIT-001': 'Scripts/efg/rb_efg_lu_swift_submit_001.py',
+  'RB-EFG-LU-SYNC-BACKFILL-001': 'Scripts/efg/rb_efg_lu_sync_backfill_001.py',
+  'RB-DOCS-SHAREPOINT-MIGRATION-001': 'Scripts/rb_docs_sharepoint_migration_001.py',
+  'RB-BANK-API-VECTOR-ZULU-STABILIZE-001': 'Scripts/rb_bank_api_vector_zulu_stabilize_001.py',
+  'RB-SENTINEL-ARM-001': 'Scripts/rb_sentinel_arm_001.py',
+  'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001': 'Scripts/rb_multi_vault_currency_allocation_001.py',
+  'RB-APPROVAL-SIGNOFF-001': 'Scripts/rb_approval_signoff_001.py',
   'RB-SOVEREIGN-BANK-GO-LIVE-777': 'Scripts/rb_sovereign_bank_go_live_777.py',
   'RB-SOVEREIGN-BANK-INSTALL-777': 'Scripts/rb_sovereign_bank_install_777.py',
   'RB-SOVEREIGN-MS-PAIR-777': 'Scripts/rb_sovereign_bank_action_777.py',
