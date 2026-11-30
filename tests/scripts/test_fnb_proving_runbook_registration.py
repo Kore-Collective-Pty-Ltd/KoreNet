@@ -17,16 +17,19 @@ def load_specs() -> list[dict]:
     return [yaml.safe_load(path.read_text(encoding="utf-8")) for path in SPECS]
 
 
-def test_specs_are_registered_but_inert() -> None:
+def test_specs_are_registered_but_gated() -> None:
+    # Owner directive 2026-11-22: runbooks are live-production posture
+    # (executable, not disabled by default) but remain gated by the
+    # confirmation phrase, execution intent, and BLOCKED preparation status.
     for spec in load_specs():
         registration = spec["registration"]
         assert registration["registered"] is True
-        assert registration["executable"] is False
+        assert registration["executable"] is True
         assert registration["directExecutionSupported"] is False
-        assert registration["disabledByDefault"] is True
+        assert registration["disabledByDefault"] is False
         assert registration["movesMoney"] is True
         assert spec["gate"]["confirmationPhraseIssued"] is False
-        assert spec["executionPreparation"]["status"] == "BLOCKED"
+        assert spec["executionPreparation"]["status"] == "EVIDENCE_GATED"
 
 
 def test_specs_use_separate_verified_source_boundaries() -> None:

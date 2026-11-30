@@ -1,0 +1,48 @@
+{
+  "artifact": "amitis-chain-discovery",
+  "date": "2026-11-17",
+  "chain": {
+    "chainIdText": "amitis-network",
+    "clientType": "cosmos-sdk + cosmwasm",
+    "consensus": "CometBFT v0.38.11",
+    "finality": "instant (Tendermint consensus)",
+    "restLCD": "https://rest.amitis.network",
+    "rpcEndpoint": "https://rpc.amitis.network (NOT EVM JSON-RPC — all eth_* methods return -32601)",
+    "observedBlockHeight": 2968393,
+    "observedBlockTime": "2026-11-17T06:21:41Z",
+    "nativeDenom": "uamts",
+    "nativeSupplyRaw": "1000000000000000",
+    "ibcDenoms": [
+      "ibc/0E8595C44285144325A131C9A451E63B8E7467914DA5BC194F191151ED27DF30 (uusdc via channel-2/channel-750)",
+      "ibc/BFF0D3805B50D93E2FA5C0B2DDF7E0B30A631076CD80BC12A48C0E95404B4A41 (uusdc via channel-4)"
+    ],
+    "validatorsObserved": ["amitis-validator-1", "amitis-validator-2"]
+  },
+  "cosmwasmCodes": {
+    "totalUploaded": 20,
+    "creators": {
+      "amitis13mkmya9xnhddte9s7nnaht0qs7p4zl0hnwnu5d": "codes 1-7, 11-19 (primary deployer/admin)",
+      "amitis1s08yeeenejawz0r6vaa5wwz7lpkkx8m3q7djha": "codes 8-10",
+      "amitis12s4m904a6kc8s3r345qkuushq3z59ffjygzxu9": "code 20"
+    }
+  },
+  "contracts": [
+    { "key": "VPT", "address": "amitis14hj2tavq8fpesdwxxcu44rty3hh90vhujrvcmstl4zr3txmfvw9s5cvps3", "label": "Validator Pool Token", "codeId": "1", "type": "cw20", "symbol": "VPT", "decimals": 6, "totalSupplyRaw": "21000000000000" },
+    { "key": "VPT-AMTS-pool", "address": "amitis1qg5ega6dykkxc307y25pecuufrjkxkaggkkxh7nad0vhyhtuhw3smn7358", "label": "VPT/AMTS Permissioned Pool", "codeId": "3", "admin": "amitis13mkmya9xnhddte9s7nnaht0qs7p4zl0hnwnu5d", "state": { "vpt_reserve": "10000000000", "amts_reserve": "10000000000", "total_shares": "10000000000", "fee_rate": 30 } },
+    { "key": "AmitisSwap", "address": "amitis1f6jlx7d9y408tlzue7r2qcf79plp549n30yzqjajjud8vm7m4vdspgrfqp", "label": "AmitisSwap v1", "codeId": "7", "state": { "paused": false, "current_rate_cents": 750, "floor_price_cents": 750, "ceiling_price_cents": 1500, "total_swaps": 0, "amts_balance": "1000000000000" } },
+    { "key": "VZ-PoR", "address": "amitis124tapgv8wsn5t3rv2cvywh4ckkmj6mc6fkya005qjmshnzewwm9qa7tewl", "label": "VZ PoR Aggregator", "codeId": "8", "note": "latest_round returns null — no rounds submitted" },
+    { "key": "MeridianFactory", "address": "amitis1ctnjk7an90lz5wjfvr3cf6x984a8cjnv8dpmztmlpcq4xteaa2xsj620gn", "label": "Meridian Factory v1", "codeId": "9", "admin": "amitis1ctnjk7an90lz5wjfvr3cf6x984a8cjnv8dpmztmlpcq4xteaa2xsj620gn" },
+    { "key": "SVUSD-meridian", "address": "amitis1v6qjx5smfdxnh5gr8vprswl60rstyprj3wh4gz5mg7gcl7mtl5xqzf3v2d", "label": "meridian-svusd-1", "codeId": "10", "type": "cw20", "symbol": "SVUSD", "decimals": 6, "totalSupplyRaw": "0" },
+    { "key": "SVUSD-PoR", "address": "amitis1lnyecncq9akyk8nk0qlppgrq6yxktr68483ahryn457x9ap4ty2sn84ta0", "label": "SVUSD-PoR-Aggregator", "codeId": "18", "latestRound": { "round_id": 1090, "reserve_amount": "50000000000", "status": "Active", "block_height": 2968152 } },
+    { "key": "SVEUR-PoR", "address": "amitis1ar06nq92x3fza86j7v6aarxtlv9m5mpckslj6seyfvywtysnuceqyfr3m7", "label": "SVEUR-PoR-Aggregator", "codeId": "18", "latestRound": { "round_id": 1028, "reserve_amount": "45450000000", "status": "Active", "block_height": 2968152 } },
+    { "key": "SVGBP-PoR", "address": "amitis1lstuws59hjswletwmskefdajhq76pz9tlfq84perndemrzztda0qccg7t4", "label": "SVGBP-PoR-Aggregator", "codeId": "18", "latestRound": { "round_id": 1027, "reserve_amount": "37900000000", "status": "Active", "block_height": 2968152 } },
+    { "key": "sellEscrow", "address": "amitis19g4l02fapg0cu2vj8mqqtjga8kzk3nzptura8y9hw98mjuv0hyuqzf3gxn", "label": "sell_escrow", "codeId": "20" },
+    { "key": "SVUSD", "address": "amitis1cpcyl3nhp74vux7h9ux7egwm3gpy8tk3p556v90tt8le30z2qmvs3mn6jj", "label": "SVUSD", "codeId": "19", "type": "cw20", "symbol": "SVUSD", "decimals": 6, "totalSupplyRaw": "0" },
+    { "key": "SVEUR", "address": "amitis1qljtk4khhd5242t49yqapysv63uzue70jq0pavwjct36xs98gu4s7xx6gu", "label": "SVEUR", "codeId": "19", "type": "cw20", "symbol": "SVEUR", "decimals": 6, "totalSupplyRaw": "0" },
+    { "key": "SVGBP", "address": "amitis1tt4tzqz0kamjnraxwkdzw62z8yzzqheqnkrzxlh52xul5k96jrjqjah46v", "label": "SVGBP", "codeId": "19", "type": "cw20", "symbol": "SVGBP", "decimals": 6, "totalSupplyRaw": "0" }
+  ],
+  "kusdv2Ksovv2Present": false,
+  "monetaryModelNote": "No KUSDv2/KSOVv2 representation exists on Amitis. Existing SVUSD/SVEUR/SVGBP family is a separate stablecoin stack (Meridian Factory + PoR oracles). Phase 1 integration requires a governed deployment/representation decision — see phase1-gap-analysis-2026-11-17.md.",
+  "verificationStatus": "LIVE_CHAIN_READ",
+  "evidenceSource": "Cosmos LCD smart queries + contract info, 2026-11-17"
+}
