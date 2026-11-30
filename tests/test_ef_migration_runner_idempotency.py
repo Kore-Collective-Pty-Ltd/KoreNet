@@ -458,3 +458,14 @@ def test_auto_model_sync_scaffolding_is_opt_in():
     # Model-drift scaffolding can generate large destructive migrations. It must
     # require an explicit MIGRATION_AUTO_ADD=true rather than firing by default.
     assert runner.MIGRATION_AUTO_ADD is False
+
+
+def test_aad_sqlserver_reconcile_uses_sqlclient_adapter(monkeypatch):
+    marker = object()
+    monkeypatch.setattr(runner, "_SqlClientReconcileConnection", lambda cs: marker)
+    conn, dialect = runner._open_reconcile_connection(
+        "Server=tcp:example.database.windows.net,1433;Database=KoreNet;"
+        "Authentication=Active Directory Service Principal;User Id=client;Password=secret"
+    )
+    assert conn is marker
+    assert dialect == "sqlserver"

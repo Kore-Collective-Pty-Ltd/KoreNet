@@ -12,6 +12,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1188,6 +1189,158 @@ def plan_history_reconciliation(
     return plan
 
 
+_SQLSERVER_RECONCILE_HELPER_CS = r"""
+using System;
+using Microsoft.Data.SqlClient;
+
+var connStr = Environment.GetEnvironmentVariable("SQLRECONCILE_CONNECTION");
+if (string.IsNullOrWhiteSpace(connStr))
+{
+    Console.Error.WriteLine("SQLRECONCILE_CONNECTION is not set");
+    return 2;
+}
+
+var mode = args.Length > 0 ? args[0] : "query";
+var sql = Console.In.ReadToEnd();
+try
+{
+    await using var conn = new SqlConnection(connStr);
+    await conn.OpenAsync();
+
+    if (mode == "exec")
+    {
+        await using var tx = (SqlTransaction)await conn.BeginTransactionAsync();
+        await using var execCmd = new SqlCommand(sql, conn, tx) { CommandTimeout = 300 };
+        await execCmd.ExecuteNonQueryAsync();
+        await tx.CommitAsync();
+        Console.WriteLine("OK");
+        return 0;
+    }
+
+    await using var queryCmd = new SqlCommand(sql, conn) { CommandTimeout = 300 };
+    await using var reader = await queryCmd.ExecuteReaderAsync();
+    while (await reader.ReadAsync())
+    {
+        var value = await reader.IsDBNullAsync(0) ? "" : reader.GetValue(0)?.ToString() ?? "";
+        Console.WriteLine(value);
+    }
+    return 0;
+}
+catch (Exception ex)
+{
+    Console.Error.WriteLine(ex.GetType().Name + ": " + ex.Message);
+    return 1;
+}
+"""
+
+
+class _SqlClientReconcileConnection:
+    """Small DB-API-shaped adapter over Microsoft.Data.SqlClient.
+
+    Azure SQL in this estate uses Active Directory Service Principal auth.
+    pymssql/freeTDS cannot complete that login, while Microsoft.Data.SqlClient
+    (already used by EF) can. Mutating statements are buffered and executed in
+    one transaction on commit so this adapter preserves the reconciliation
+    semantics expected by the caller.
+    """
+
+    def __init__(self, conn_str: str):
+        self.conn_str = conn_str
+        self._pending: List[str] = []
+        self._tmpdir = tempfile.mkdtemp(prefix="sqlreconcile-")
+        self._outdir = os.path.join(self._tmpdir, "out")
+        csproj = os.path.join(self._tmpdir, "SqlReconcile.csproj")
+        program = os.path.join(self._tmpdir, "Program.cs")
+        with open(csproj, "w", encoding="utf-8") as fh:
+            fh.write(
+                "<Project Sdk=\"Microsoft.NET.Sdk\">\n"
+                "  <PropertyGroup>\n"
+                "    <OutputType>Exe</OutputType>\n"
+                "    <TargetFramework>net10.0</TargetFramework>\n"
+                "    <ImplicitUsings>enable</ImplicitUsings>\n"
+                "    <Nullable>enable</Nullable>\n"
+                "  </PropertyGroup>\n"
+                "  <ItemGroup>\n"
+                "    <PackageReference Include=\"Microsoft.Data.SqlClient\" Version=\"6.1.1\" />\n"
+                "  </ItemGroup>\n"
+                "</Project>\n"
+            )
+        with open(program, "w", encoding="utf-8") as fh:
+            fh.write(_SQLSERVER_RECONCILE_HELPER_CS)
+        build = subprocess.run(
+            ["dotnet", "build", csproj, "-c", "Release", "-o", self._outdir, "--nologo"],
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        if build.returncode != 0:
+            detail = ((build.stdout or "") + (build.stderr or "")).strip()[-1200:]
+            self.close()
+            raise RuntimeError(f"SQL reconciliation helper build failed: {detail}")
+        self._dll = os.path.join(self._outdir, "SqlReconcile.dll")
+        if not os.path.isfile(self._dll):
+            self.close()
+            raise RuntimeError("SQL reconciliation helper build produced no assembly")
+
+    def cursor(self):
+        return _SqlClientReconcileCursor(self)
+
+    def _run_helper(self, mode: str, sql: str) -> List[str]:
+        env = os.environ.copy()
+        env["SQLRECONCILE_CONNECTION"] = self.conn_str
+        proc = subprocess.run(
+            ["dotnet", self._dll, mode],
+            input=sql,
+            capture_output=True,
+            text=True,
+            timeout=360,
+            env=env,
+        )
+        if proc.returncode != 0:
+            detail = ((proc.stderr or "") + (proc.stdout or "")).strip()
+            raise RuntimeError(f"SQL reconciliation query failed: {detail[-800:]}")
+        return [line for line in (proc.stdout or "").splitlines() if line]
+
+    def execute_query(self, sql: str) -> List[tuple]:
+        return [(line,) for line in self._run_helper("query", sql)]
+
+    def execute_mutation(self, sql: str) -> None:
+        self._pending.append(sql)
+
+    def commit(self) -> None:
+        if not self._pending:
+            return
+        batch = "\n".join(stmt.rstrip().rstrip(";") + ";" for stmt in self._pending)
+        try:
+            self._run_helper("exec", batch)
+        finally:
+            self._pending.clear()
+
+    def rollback(self) -> None:
+        self._pending.clear()
+
+    def close(self) -> None:
+        shutil.rmtree(self._tmpdir, ignore_errors=True)
+
+
+class _SqlClientReconcileCursor:
+    def __init__(self, conn: _SqlClientReconcileConnection):
+        self.conn = conn
+        self.rows: List[tuple] = []
+
+    def execute(self, sql: str, params=None) -> None:
+        if params:
+            raise RuntimeError("parameterised reconcile cursor calls are unsupported")
+        if sql.lstrip().upper().startswith("SELECT"):
+            self.rows = self.conn.execute_query(sql)
+        else:
+            self.rows = []
+            self.conn.execute_mutation(sql)
+
+    def fetchall(self) -> List[tuple]:
+        return self.rows
+
+
 def _open_reconcile_connection(conn_str: str):
     """Open a DB connection for reconciliation. Returns (connection, dialect).
 
@@ -1196,9 +1349,13 @@ def _open_reconcile_connection(conn_str: str):
     update failure is reported as before."""
     dialect = _detect_sql_dialect(conn_str)
     if dialect == "sqlserver":
+        parts = parse_connection_string(conn_str)
+        authentication = (parts.get("authentication") or "").lower()
+        if "active directory" in authentication:
+            return _SqlClientReconcileConnection(conn_str), "sqlserver"
+
         import pymssql  # noqa: F401 - lazy, installed in the runner image
 
-        parts = parse_connection_string(conn_str)
         server = (parts.get("server") or parts.get("data source") or "").strip()
         server = re.sub(r"^tcp:", "", server, flags=re.IGNORECASE)
         host, _, port = server.partition(",")
