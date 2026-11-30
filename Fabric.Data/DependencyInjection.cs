@@ -38,10 +38,31 @@ namespace Fabric.Data
             var fabricDbCs = cfg.GetConnectionString("FabricDb");
             var fabricDbValid = !IsPlaceholder(fabricDbCs) ? fabricDbCs : null;
 
-            return Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-                   ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
-                   ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
-                   ?? (IsNonSqlShaped(fabricDbValid) ? null : fabricDbValid);
+            return ApplySqlPoolCap(
+                Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
+                ?? (IsNonSqlShaped(fabricDbValid) ? null : fabricDbValid));
+        }
+
+        // Mirrors KoreNet.Common.Persistence.KoreDb.ApplySqlPoolCap — Fabric.Data
+        // does not reference KoreNet.Common. Fleet-wide SqlClient pool ceiling;
+        // override via KORENET_SQL_MAX_POOL_SIZE (0 or >=100 disables).
+        private static string? ApplySqlPoolCap(string? connectionString)
+        {
+            if (string.IsNullOrWhiteSpace(connectionString)) return connectionString;
+            if (connectionString.IndexOf("Max Pool Size", StringComparison.OrdinalIgnoreCase) >= 0
+                || connectionString.IndexOf("Pooling=", StringComparison.OrdinalIgnoreCase) >= 0
+                || connectionString.IndexOf("Driver=", StringComparison.OrdinalIgnoreCase) >= 0
+                || (connectionString.IndexOf("Host=", StringComparison.OrdinalIgnoreCase) >= 0
+                    && connectionString.IndexOf("Server=", StringComparison.OrdinalIgnoreCase) < 0))
+            {
+                return connectionString;
+            }
+
+            var raw = Environment.GetEnvironmentVariable("KORENET_SQL_MAX_POOL_SIZE") ?? "50";
+            if (!int.TryParse(raw, out var cap) || cap <= 0 || cap >= 100) return connectionString;
+            return connectionString.TrimEnd(';') + $";Max Pool Size={cap}";
         }
 
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
