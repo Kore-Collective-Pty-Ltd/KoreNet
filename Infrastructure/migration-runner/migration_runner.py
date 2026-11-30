@@ -266,6 +266,16 @@ EF_PROJECTS = [
         "rel_path": "src/modules/KoreNet.VisibilityEngine.SA/KoreNet.VisibilityEngine.SA.Infrastructure/KoreNet.VisibilityEngine.SA.Infrastructure.csproj",
         "context": "VisibilityEngineDbContext",
     },
+    {
+        "id": "efcore-postingdbcontext",
+        "rel_path": "src/KoreNet.Posting/KoreNet.Posting.csproj",
+        "context": "PostingDbContext",
+    },
+    {
+        "id": "efcore-genesisactivationdbcontext",
+        "rel_path": "Common.Fabric/Common.Fabric.csproj",
+        "context": "GenesisActivationDbContext",
+    },
 ]
 
 # Directories holding EF migrations that intentionally have no entry above.
