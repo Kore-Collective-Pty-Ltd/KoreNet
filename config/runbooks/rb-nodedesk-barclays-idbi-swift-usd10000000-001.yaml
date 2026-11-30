@@ -34,6 +34,9 @@ contract:
   dualApprovalRequired: true   # USD 10M band — recommend maker/checker
   approverAuthorityId: bryan-maiden
   failClosed: true
+  observeOnly: false
+  dryRunByDefault: false
+  executionIntentRequired: true
 
 ledgerSyncBinding:
   crossingId: XNG-MWGBT4MV-5891F803
