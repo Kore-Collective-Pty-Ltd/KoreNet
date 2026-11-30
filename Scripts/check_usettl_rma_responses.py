@@ -41,6 +41,67 @@ SKIP_SENDERS = (
 SKIP_SUBJECT_PREFIXES = ("undeliverable:", "automatic reply:", "out of office")
 
 
+def graph_token_cert():
+    """Acquire a Graph token via certificate client-assertion (no client secret).
+
+    Uses secrets/graph-watcher-cert.pfx (thumbprint must be registered as a
+    keyCredential on the MicrosoftGraph app registration). Returns None when
+    the cert or plumbing is unavailable so callers can fall back to the
+    client-secret path.
+    """
+    try:
+        import base64 as _b64
+        import uuid as _uuid
+        import hashlib as _hash
+        import urllib.parse as _up
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding
+        from cryptography.hazmat.primitives.serialization import pkcs12
+    except ImportError:
+        return None
+
+    pfx_path = REPO / "secrets" / "graph-watcher-cert.pfx"
+    pw_path = REPO / "secrets" / "graph-watcher-cert.pw"
+    if not pfx_path.exists() or not pw_path.exists():
+        return None
+    try:
+        from dispatch_usettl_rma_requests import _secret as _ksec
+        tid = _ksec("MicrosoftGraph__TenantId")
+        cid = _ksec("MicrosoftGraph__ClientId")
+        key, cert, _ = pkcs12.load_key_and_certificates(
+            pfx_path.read_bytes(), pw_path.read_text(encoding="utf-8").strip().encode())
+        der = cert.public_bytes(serialization.Encoding.DER)
+        x5t = _b64.urlsafe_b64encode(_hash.sha1(der).digest()).rstrip(b"=").decode()
+
+        now = int(time.time())
+        hdr = {"alg": "RS256", "typ": "JWT", "x5t": x5t}
+        claims = {
+            "aud": f"https://login.microsoftonline.com/{tid}/oauth2/v2.0/token",
+            "iss": cid, "sub": cid, "jti": str(_uuid.uuid4()),
+            "nbf": now - 60, "exp": now + 600,
+        }
+        def b64u(obj):
+            return _b64.urlsafe_b64encode(
+                json.dumps(obj, separators=(",", ":")).encode()).rstrip(b"=").decode()
+        signing_input = f"{b64u(hdr)}.{b64u(claims)}".encode()
+        sig = key.sign(signing_input, padding.PKCS1v15(), hashes.SHA256())
+        assertion = signing_input.decode() + "." + _b64.urlsafe_b64encode(sig).rstrip(b"=").decode()
+
+        body = _up.urlencode({
+            "client_id": cid,
+            "client_assertion_type": "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+            "client_assertion": assertion,
+            "scope": "https://graph.microsoft.com/.default",
+            "grant_type": "client_credentials",
+        }).encode()
+        resp = urllib.request.urlopen(urllib.request.Request(
+            f"https://login.microsoftonline.com/{tid}/oauth2/v2.0/token",
+            data=body), timeout=30)
+        return json.loads(resp.read())["access_token"]
+    except Exception:
+        return None
+
+
 def load_state() -> dict:
     if STATE.exists():
         return json.loads(STATE.read_text(encoding="utf-8"))
@@ -128,7 +189,7 @@ def main() -> int:
     tok = None
     for attempt in range(8):
         try:
-            tok = graph_token()
+            tok = graph_token_cert() or graph_token()
             break
         except Exception as e:
             wait = min(30 * (attempt + 1), 120)
