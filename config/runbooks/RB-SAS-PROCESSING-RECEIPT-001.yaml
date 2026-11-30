@@ -1,0 +1,67 @@
+runbookId: RB-SAS-PROCESSING-RECEIPT-001
+version: 1.0.0
+status: ACTIVE
+risk: LOW
+title: SAS processing receipt (read-only remote + acknowledgement evidence)
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: false
+  approvalEnvelopeRequired: false
+  confirmationPhraseRequired: false
+  killSwitchClearRequired: false
+  observeOnly: true
+  executionIntentRequired: false
+  rollbackOnFailure: false
+
+channel:
+  provider: SAS
+  transport: SFTP (read-only)
+  hostKeyPinning: SHA256 (SAS_SFTP_HOST_KEY_SHA256)
+  acknowledgementDir: SAS_SFTP_ACK_DIR (defaults to SAS_SFTP_INBOUND_DIR)
+
+preconditions:
+  - id: SAS_ENDPOINT_HOST_KEY_PINNED
+    description: Pinned, authenticated SFTP session.
+  - id: ACK_CONVENTION_CONFIRMED
+    description: >-
+      Required only to map acknowledgements to SAS_RECEIVED/VALIDATED/PROCESSED.
+      Otherwise acknowledgements are hashed and reported UNINTERPRETED.
+
+parameters:
+  required: [correlationId, fileName, rawFileSha256]
+  optional: [layoutPath, format]   # format: raw (default) | json - selects the default layout
+
+guards:
+  zeroAutomaticRetries: true
+  readOnly: true
+
+failureHandling:
+  onRemoteAbsent: REPORT_ABSENT
+  onRemoteShaMismatch: ALERT_SETTLEMENT_ERRORS
+  onHostKeyMismatch: ABORT_AND_ALERT_SUSPECTED_INTERCEPTION
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sas_processing_receipt_001.py
+  library: korenet_infrastructure/services/sas_runbooks.py
+  writeGate: none
+  executable: true
+  directExecutionSupported: true
+  exitCodes: {0: OBSERVED, 2: REFUSED}
+
+errorRouting:
+  integrity: korenet-settlement-errors
+  transport: korenet-vault-errors
+  configuration: korenet-infrastructure-errors
+
+evidence:
+  emits: [sas.receipt.observed, sas.receipt.remote_mismatch, sas.receipt.refused]
+  receiptCandidates: [REMOTE_EXISTS, REMOTE_SIZE_INTEGRITY, SAS_RECEIVED, SAS_VALIDATED, SAS_PROCESSED]
+  note: >-
+    Receipt candidates are unsigned and synthetic while the layout is
+    unconfirmed; the evaluator holds on them.
