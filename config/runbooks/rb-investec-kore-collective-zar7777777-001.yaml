@@ -61,7 +61,8 @@ implementation:
   # transmits nothing; an authorised human places the SAMOS instruction at
   # Investec and evidence is recorded back through the pacs.002 surface.
   executionPath: manual-bank-placement-record-evidence
-  registrationStatus: PENDING_IMPLEMENTATION
+  registrationStatus: ACTIVE
+  amendedBy: owner-directive-2026-11-30
   implementationStatus: PENDING
   disableEnv: RUNBOOK_DISABLE_INVESTEC_KORE_COLLECTIVE_ZAR7777777
 
