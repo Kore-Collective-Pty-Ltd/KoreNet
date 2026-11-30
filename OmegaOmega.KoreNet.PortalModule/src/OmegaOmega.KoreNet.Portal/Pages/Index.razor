@@ -1,15 +1,145 @@
 @page "/"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject IUniversalVisibilityClient VisibilityClient
 
 <h1>Omega Omega Prime Infinity++ Portal</h1>
+<p class="subtitle">Consolidated sovereign visibility — did the funds actually land as visible, spendable balance?</p>
 
-<p>
-    This portal provides consolidated visibility across vaults, rails, and institutions,
-    emphasising whether funds are actually visible and spendable on the customer ledger.
-</p>
+@if (_dashboard is null)
+{
+    <p>Loading system dashboard…</p>
+}
+else if (_loadError is not null)
+{
+    <div class="alert-banner status-warning">
+        <strong>Live data unavailable:</strong> @_loadError — showing last known structure.
+    </div>
+}
+else
+{
+    <div class="metric-cards">
+        <div class="metric-card">
+            <span class="metric-value">@_dashboard.EscrowMetrics.TotalActiveEscrows</span>
+            <span class="metric-label">Active Escrows</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-value">@_dashboard.SettlementMetrics.TotalSettlementsToday</span>
+            <span class="metric-label">Settlements Today</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-value">@_dashboard.SettlementMetrics.PendingSettlements</span>
+            <span class="metric-label">Pending Settlements</span>
+        </div>
+        <div class="metric-card">
+            <span class="metric-value">@_dashboard.PaymentMetrics.TotalPaymentsToday</span>
+            <span class="metric-label">Payments Today</span>
+        </div>
+        <div class="metric-card @HealthClass">
+            <span class="metric-value">@_dashboard.SystemHealth.OverallHealth</span>
+            <span class="metric-label">System Health</span>
+        </div>
+        <div class="metric-card @(_dashboard.ActiveAlerts.Count > 0 ? "status-warning" : "")">
+            <span class="metric-value">@_dashboard.ActiveAlerts.Count</span>
+            <span class="metric-label">Active Alerts</span>
+        </div>
+    </div>
 
-<ul>
-    <li><strong>Visibility Matrix</strong> – inspect transaction states across rails and banks.</li>
-    <li><strong>Infinity Dashboard</strong> – Sovereign and infinity vault KPIs with drilldowns.</li>
-    <li><strong>Regulator Compendium</strong> – oversight-oriented view of exceptions and jurisdictions.</li>
-    <li><strong>Bank Ops Queue</strong> – operational queues for posting and visibility sync.</li>
-</ul>
+    <div class="dashboard-grid">
+        <section class="metrics-panel">
+            <h2>Payment Flow</h2>
+            <p>Success rate: <strong>@(_dashboard.PaymentMetrics.SuccessRate.ToString("P1"))</strong></p>
+            <p>Average payment time: <strong>@_dashboard.PaymentMetrics.AveragePaymentTime.TotalSeconds.ToString("F1")s</strong></p>
+            <p>Pending: <strong>@_dashboard.PaymentMetrics.PendingPayments</strong></p>
+            @if (_dashboard.PaymentMetrics.PaymentsByCurrency.Count > 0)
+            {
+                <h3>By currency</h3>
+                <ul>
+                    @foreach (var kv in _dashboard.PaymentMetrics.PaymentsByCurrency.OrderByDescending(kv => kv.Value).Take(6))
+                    {
+                        <li>@kv.Key — @kv.Value.ToString("N0")</li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="metrics-panel">
+            <h2>Component Health</h2>
+            @if (_dashboard.SystemHealth.ComponentHealth.Count == 0)
+            {
+                <p>No component data reported.</p>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead><tr><th>Component</th><th>Status</th><th>Uptime</th></tr></thead>
+                    <tbody>
+                        @foreach (var kv in _dashboard.SystemHealth.ComponentHealth.OrderBy(kv => kv.Key))
+                        {
+                            <tr>
+                                <td>@kv.Key</td>
+                                <td class="@(kv.Value.Status == "Healthy" ? "status-ok" : "status-warning")">@kv.Value.Status</td>
+                                <td>@kv.Value.Uptime.ToString("P1")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </section>
+    </div>
+
+    @if (_dashboard.ActiveAlerts.Count > 0)
+    {
+        <section class="metrics-panel">
+            <h2>Active Alerts</h2>
+            @foreach (var alert in _dashboard.ActiveAlerts.Take(5))
+            {
+                <div class="workflow-item">
+                    <div class="workflow-header">
+                        <strong>@alert.Title</strong>
+                        <span class="workflow-type">@alert.Severity · @alert.Component</span>
+                    </div>
+                    <p>@alert.Message</p>
+                    <div class="workflow-meta">@alert.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC</div>
+                </div>
+            }
+        </section>
+    }
+}
+
+<section class="metrics-panel">
+    <h2>Portal Sections</h2>
+    <ul>
+        <li><strong>Visibility Matrix</strong> – transaction states across rails and banks.</li>
+        <li><strong>End-State Command</strong> – convergence evidence and remediation queue.</li>
+        <li><strong>MQSGA Audit</strong> – sealed audit execution and verification.</li>
+        <li><strong>Infinity Dashboard</strong> – sovereign vault KPIs with drilldowns.</li>
+        <li><strong>Regulator Compendium</strong> – oversight view of exceptions and jurisdictions.</li>
+        <li><strong>Bank Ops Queue</strong> – operational worklist for posting and visibility sync.</li>
+    </ul>
+    <p class="workflow-meta">Last refreshed: @(_dashboard?.RefreshedAt.ToString("yyyy-MM-dd HH:mm:ss") ?? "never") UTC</p>
+</section>
+
+@code {
+    private SystemDashboardData? _dashboard;
+    private string? _loadError;
+
+    private string HealthClass => _dashboard?.SystemHealth.OverallHealth switch
+    {
+        "Healthy" => "status-ok",
+        "Degraded" => "status-warning",
+        "Unhealthy" => "status-error",
+        _ => ""
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _dashboard = await VisibilityClient.GetSystemDashboardAsync();
+        }
+        catch (Exception ex)
+        {
+            _loadError = ex.Message;
+        }
+    }
+}

@@ -1,17 +1,95 @@
 @page "/triggers"
+@using OmegaOmega.KoreNet.Infrastructure.Services.Integration
+@inject IUniversalVisibilityClient VisibilityClient
 
 <h1>KRPT / Triggers Panel</h1>
+<p class="subtitle">Module health surface — trigger readiness across Sentinel, LICK and the settlement fleet</p>
 
-<p>
-    This panel is reserved for KRPT-style triggers that will be wired into Sentinel and LICK.
-    It is implemented as a real page with no broken dependencies, ready to accept integration.
-</p>
+@if (_modules is null && _loadError is null)
+{
+    <p>Loading module health…</p>
+}
+else
+{
+    @if (_loadError is not null)
+    {
+        <div class="alert-banner status-warning"><strong>Live data unavailable:</strong> @_loadError</div>
+    }
 
-<p>
-    Future extensions include:
-</p>
-<ul>
-    <li>Triggering visibility sync jobs across all vaults.</li>
-    <li>Running Devin automation pipelines from within the portal.</li>
-    <li>Surface-level controls for universal settlement and open-banking sync.</li>
-</ul>
+    @if (_modules is not null)
+    {
+        <div class="metric-cards">
+            <div class="metric-card status-ok">
+                <span class="metric-value">@_modules.Count(m => m.Status == "Healthy")</span>
+                <span class="metric-label">Healthy Modules</span>
+            </div>
+            <div class="metric-card @(_modules.Any(m => m.Status != "Healthy") ? "status-warning" : "")">
+                <span class="metric-value">@_modules.Count(m => m.Status != "Healthy")</span>
+                <span class="metric-label">Degraded / Down</span>
+            </div>
+            <div class="metric-card">
+                <span class="metric-value">@_modules.Sum(m => m.ActiveInstances)</span>
+                <span class="metric-label">Total Instances</span>
+            </div>
+        </div>
+
+        <section class="metrics-panel">
+            <h2>Module Trigger Surface</h2>
+            <table class="data-table">
+                <thead>
+                    <tr><th>Module</th><th>Status</th><th>Version</th><th>Instances</th><th>Uptime</th><th>Last Checked</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in _modules.OrderBy(m => m.ModuleName))
+                    {
+                        <tr>
+                            <td><strong>@m.ModuleName</strong></td>
+                            <td class="@(m.Status == "Healthy" ? "status-ok" : "status-warning")">@m.Status</td>
+                            <td>@m.Version</td>
+                            <td>@m.ActiveInstances</td>
+                            <td>@m.Uptime.ToString("P1")</td>
+                            <td>@m.LastChecked.ToString("HH:mm:ss")</td>
+                        </tr>
+                        @if (m.Endpoints.Count > 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="workflow-meta">
+                                    @string.Join(" · ", m.Endpoints.Take(4).Select(kv => $"{kv.Key}: {kv.Value}"))
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+
+    @if (_health is not null)
+    {
+        <section class="metrics-panel">
+            <h2>Signal Path</h2>
+            <p>Overall health: <strong>@_health.OverallHealth</strong> · active connections <strong>@_health.ActiveConnections</strong> · throughput <strong>@_health.ThroughputPerSecond.ToString("F1")/s</strong> · latency <strong>@_health.AverageLatencyMs.ToString("F0")ms</strong></p>
+            <p class="workflow-meta">Trigger execution (Sentinel arming, visibility sync jobs, settlement broadcasts) is performed through the governed runbook-executor with PNR preflight — this panel is the readiness surface those triggers depend on.</p>
+        </section>
+    }
+}
+
+@code {
+    private List<ModuleHealthStatus>? _modules;
+    private SystemHealthData? _health;
+    private string? _loadError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _modules = await VisibilityClient.GetAllModulesHealthAsync();
+            _health = await VisibilityClient.GetSystemHealthAsync();
+        }
+        catch (Exception ex)
+        {
+            _loadError = ex.Message;
+        }
+    }
+}
