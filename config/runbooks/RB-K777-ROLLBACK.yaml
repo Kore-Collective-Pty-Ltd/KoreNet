@@ -1,0 +1,99 @@
+# KoreNet 7.7.7 multi-site install — RB-K777-ROLLBACK
+# ---------------------------------------------------------------------------
+# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
+# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
+# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
+# declares the path for review and executes nothing on load.
+#
+# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
+# per-execution approval follows release/korenet-777/approval-policy.json.
+
+runbookId: RB-K777-ROLLBACK
+title: 7.7.7 rollback — failed unit or whole bundle
+version: 0.1.0
+status: DRAFT
+risk: HIGH
+confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-ROLLBACK'
+executable: false
+disabledForExecution: true
+ratifiedBy: null
+proposedBy: korenet_infrastructure.release777
+release:
+  publicationId: KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3
+  manifest: release/korenet-777/manifest.json
+  manifestDigest: sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f
+  installStage: VERIFY_ROLLBACK
+  scopes:
+  - units listed in plan.rollback.units (whole bundle when SHARED failed)
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dualApprovalRequired: false
+  autoRollbackOnFailure: false
+  observeOnly: false
+  dryRunByDefault: false
+approvalPolicy:
+  policy: release/korenet-777/approval-policy.json
+  tier: STANDARD
+  namedApproversRequired: 0
+errorTopic: korenet-infrastructure-errors
+purpose: Restore the last verified release for every unit the release777 engine marks ROLLBACK. A shared
+  contract failure rolls back the whole bundle. Rollback never moves money and never alters ledger state.
+safetyBoundary:
+  invariants:
+  - no_execution_without_exact_confirmation_phrase
+  - pnr_preflight_armed_and_kill_switch_clear
+  - rs256_approval_envelope_from_enrolled_authority
+  - evidence_recorded_as_release777_receipts_never_asserted
+  - secrets_by_key_vault_reference_only_never_read_into_logs
+  - errors_published_to_mapped_eventbus_topic
+  - whole_bundle_rollback_on_shared_contract_failure
+  - no_money_or_ledger_change
+preconditions:
+- python -m korenet_infrastructure.release777 status reports plan.rollback.units non-empty or a site decision
+  of ROLLBACK
+- last verified image digests are known from prior runtime-health/drift receipts
+steps:
+- id: 1
+  name: resolve_last_verified
+  tier: tier1_read
+  action: Resolve last verified digests per affected unit.
+- id: 2
+  name: revert
+  tier: tier2_human_gated
+  action: Revert affected units via the GitOps path; disable traffic for affected sites first.
+- id: 3
+  name: verify
+  tier: tier1_read
+  action: Confirm health, readback and drift == 0 against the restored digests.
+- id: 4
+  name: record_receipts
+  tier: tier1_write_evidence
+  action: Ingest rollback-verification, runtime-health and drift-reports receipts.
+evidenceProduced:
+- receiptKind: rollback-verification
+  scope: CRM
+  stage: VERIFY_ROLLBACK
+- receiptKind: rollback-verification
+  scope: KCM1
+  stage: VERIFY_ROLLBACK
+- receiptKind: rollback-verification
+  scope: KCM2
+  stage: VERIFY_ROLLBACK
+- receiptKind: rollback-verification
+  scope: CARD
+  stage: VERIFY_ROLLBACK
+- receiptKind: rollback-verification
+  scope: NCD
+  stage: VERIFY_ROLLBACK
+evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
+enablementPending:
+- bind_reviewed_execution_handler
+- register_in_executor_index_ts
+- ratify_via_human_pr
+- redeploy_mcp_runbook_executor
