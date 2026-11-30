@@ -10626,6 +10626,33 @@
    "note": "Shared shadow onboarding handler; production_enabled stays false."
   },
   {
+   "runbookId": "RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001",
+   "title": "Fund SBUKOACRES vault at Standard Bank Eswatini (SBICSZMX) via settled interbank payment",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": true,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "CRITICAL",
+   "specPath": "config/runbooks/RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001.yaml",
+   "scriptPath": "Scripts/rb_sbukoacres_sbicszmx_vault_funding_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Dedicated dispatch plus script-registry entry; fail-closed on bank-side credit evidence per funding leg."
+  },
+  {
    "runbookId": "RB-ACTIVATE-SBSWSZMB-001",
    "title": "Activate bank-sbswszmb namespace",
    "registered": true,
