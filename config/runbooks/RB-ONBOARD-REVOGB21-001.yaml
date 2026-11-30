@@ -1,6 +1,7 @@
 runbookId: RB-ONBOARD-REVOGB21-001
 version: "1.1.0"
-status: PENDING_IMPLEMENTATION
+status: ACTIVE
+amendedBy: owner-directive-2026-11-30  # executable posture; shared shadow handler bound
 title: Onboard Revolut Ltd (REVOGB21) - namespace, bank-agent node, edge mTLS gateway, registry rows
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ONBOARD-REVOGB21-001"
@@ -206,7 +207,7 @@ executionIntent:
 
 implementation:
   executionPath: python-script
-  scriptPath: Scripts/rb_onboard_revogb21_001.py # pending implementation; do not execute until authored and reviewed
+  scriptPath: Scripts/rb_bank_onboard_shadow_001.py  # shared spec-driven handler
   helmChart: Infrastructure/edge-nodes/helm/korenet-edge
   helmVersion: v4.2.3
   imagePolicy: immutable-acr-digest-only
@@ -273,8 +274,3 @@ blockers:
       No bank-confirmed endpoints, credentials or allowlist for Revolut Ltd.
       endpoint_host and credential/certificate references stay NULL; the edge
       reports degraded/unverified until issued.
-  - id: SCRIPT-NOT-IMPLEMENTED
-    impact: >-
-      Scripts/rb_onboard_revogb21_001.py is not yet authored; runbook status is
-      PENDING_IMPLEMENTATION and must not be executed until the executor exists
-      and passes dry-run review.

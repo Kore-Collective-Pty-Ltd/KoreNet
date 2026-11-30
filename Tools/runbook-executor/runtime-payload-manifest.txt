@@ -3094,6 +3094,13 @@ Scripts/edge-health-sweep.ps1|Scripts/edge-health-sweep.ps1
 Scripts/edge_gateway_rollout.py|Scripts/edge_gateway_rollout.py
 Scripts/efg/prepare_efg_lu_10m_usd_shadow.py|Scripts/efg/prepare_efg_lu_10m_usd_shadow.py
 Scripts/efg/rb_efg_lu_sync_backfill_001.py|Scripts/efg/rb_efg_lu_sync_backfill_001.py
+Scripts/efg/rb_efg_lu_swift_submit_001.py|Scripts/efg/rb_efg_lu_swift_submit_001.py
+Scripts/rb_multi_vault_currency_allocation_001.py|Scripts/rb_multi_vault_currency_allocation_001.py
+Scripts/rb_approval_signoff_001.py|Scripts/rb_approval_signoff_001.py
+Scripts/rb_sentinel_arm_001.py|Scripts/rb_sentinel_arm_001.py
+Scripts/rb_bank_api_vector_zulu_stabilize_001.py|Scripts/rb_bank_api_vector_zulu_stabilize_001.py
+Scripts/rb_docs_sharepoint_migration_001.py|Scripts/rb_docs_sharepoint_migration_001.py
+Scripts/rb_bank_onboard_shadow_001.py|Scripts/rb_bank_onboard_shadow_001.py
 Scripts/emergency_payroll_dry_run.py|Scripts/emergency_payroll_dry_run.py
 Scripts/emergency_payroll_run.py|Scripts/emergency_payroll_run.py
 Scripts/emit_teams_botagents_patch.py|Scripts/emit_teams_botagents_patch.py
@@ -4884,3 +4891,5 @@ services/shared/omegafinal_product_fabric.v1.json|services/shared/omegafinal_pro
 services/swift-gpi-oracle/k8s.yaml|services/swift-gpi-oracle/k8s.yaml
 symbolic/core/koreid_display_service.py|symbolic/core/koreid_display_service.py
 config/portal/visibility_settlements.json|config/portal/visibility_settlements.json
+config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml|config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml
+docs/runbooks/RB-SENTINEL-ARM-001.yaml|docs/runbooks/RB-SENTINEL-ARM-001.yaml
