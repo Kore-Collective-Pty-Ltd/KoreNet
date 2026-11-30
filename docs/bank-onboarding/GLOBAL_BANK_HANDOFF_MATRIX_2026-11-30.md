@@ -5,7 +5,8 @@
 
 **2026-11-30 implementation delta (owner-instructed, "all in-scope banks granted", full-attach approved):**
 - **8 additional SA banks promoted to dedicated egress**: `rg-korenet-edge-{african-bank,tymebank,discovery,eml-mutual,grindrod,ithala,mercantile,postbank}-production` created in southafricanorth with `pip-gw-edge-*` Standard/Static PIPs; `korenet-edge-gateway` flipped `ClusterIP→LoadBalancer` via `helm upgrade --reuse-values --set gateway.serviceType=LoadBalancer` + Azure PIP annotations; Network Contributor granted to cluster identity `56412df3-…` on all 14 new RGs (matching the absa pattern). **All 8 LB bindings completed and verified 2026-11-30** after RBAC propagation (postbank required a reconcile annotation to force re-sync).
-- **6 SA banks blocked by quota**: `IPv4StandardSkuPublicIpAddresses` in southafricanorth is 30/30 — `sarb`, `sasfin`, `standardchartered`, `stanlib`, `ubank`, `zerobank` have Network Contributor grants but no PIP yet. RGs created; PIPs pending quota increase or reclaim of idle non-bank PIPs (Corne*/superrmm/AVD-quickstart hold ~9).
+- **6 remaining SA banks unblocked via quota increase**: `IPv4StandardSkuPublicIpAddresses` in southafricanorth raised 30→60 (quota request `915f4bf9-7d23-405e-b6a0-b2f796699fa7`, approved same-day). PIPs created and gateways bound for `sarb` `4.168.225.16`, `sasfin` `4.168.233.172`, `standardchartered` `102.37.103.163`, `stanlib` `4.168.233.178`, `ubank` `102.37.121.205`, `zerobank` `20.87.208.241`. Helm releases needed `--server-side=true --force-conflicts` (kubectl-set field-manager conflicts on bank-agent). **All 21 SA banks now have bound dedicated edge IPs.**
+- **BBVA Service Bus gap closed**: created `bbva-ledger-sync` subscription on `rail-events` (korenet-servicebus) with `bank-scope-transitional` SqlFilter `bankId IN ('BBVA') OR bankId IS NULL`, matching the deployed `bbva-agent-node` env. BBVA is now at full parity with every other westeurope bank namespace (agent-node + edge-gateway-secrets + ledger-sync subscription). `config/banks/boj.yaml` added.
 - **BBVA S.A. onboarded (shadow)**: `bank-bbvaesmm` namespace created on `aks-korenet-banks-westeurope` with full institution metadata; `edge-gateway-secrets` hydrated; `bbva-agent-node` (`bank-agent-node:1.2.0-bankidfilter`) deployed 1/1 Running. Remaining governed steps authored as `RB-ONBOARD-BBVAESMM-001` (PENDING_IMPLEMENTATION — needs executor script + owner approval envelope). Bank profiles added: `config/banks/bbva.yaml`, `config/banks/smbc.yaml`.
 - **Japan**: all four banks (BOJ, MUFG, Mizuho, SMBC) already carry agent-nodes — matches the global non-SA pattern (agent-node only; `korenet-edge` chart remains an SA-program). No edge rollout needed unless the SA observer model is extended to JP.
 - **FNB "duplicate" resolved**: `korenet`-ns `fnb-agent-node` is the bespoke FNB integration service (`fnb-agent-node@sha256:…`, layer=integrations), NOT a duplicate of `bank-firnzajj`'s generic `bank-agent-node:1.1.7`. Intentional per `bank_agent_node_rollout.py` NAME_OVERRIDES.
@@ -39,13 +40,13 @@
 | 12 | Mercantile Bank | `bank-lisazajj` | mercantile-agent-node | 4/4 @2/2 | `4.221.80.155` (rg-korenet-edge-mercantile-production) — **new 2026-11-30** |
 | 13 | Nedbank | `bank-nedszajj` | nedbank-agent-node | 4/4 @2/2 | `102.133.161.247` (rg-korenet-edge-nedbank-production) |
 | 14 | Postbank | `bank-poskzajj` | postbank-agent-node | 4/4 @2/2 | `4.221.135.137` (rg-korenet-edge-postbank-production) — **new 2026-11-30**; namespace+edge new (2d) |
-| 15 | South African Reserve Bank | `bank-sarbzajp` | sarb-agent-node | 4/4 @2/2 | none provisioned (central bank — see §4 caveat) |
-| 16 | Sasfin Bank | `bank-sasfzajj` | sasfin-agent-node | 4/4 @2/2 | none provisioned |
+| 15 | South African Reserve Bank | `bank-sarbzajp` | sarb-agent-node | 4/4 @2/2 | `4.168.225.16` (rg-korenet-edge-sarb-production) — **new 2026-11-30** (central bank — see §4 caveat) |
+| 16 | Sasfin Bank | `bank-sasfzajj` | sasfin-agent-node | 4/4 @2/2 | `4.168.233.172` (rg-korenet-edge-sasfin-production) — **new 2026-11-30** |
 | 17 | Standard Bank | `bank-sbzazajj` | standardbank-agent-node | 4/4 @2/2 | `20.164.209.200` (pip-gw-edge-standard-bank) **+ `4.221.90.15` (pip-edge-standardbank-vm — new)** (rg-korenet-edge-standard-bank-production) |
-| 18 | Standard Chartered SA | `bank-scblzajj` | standardchartered-agent-node | 4/4 @2/2 | none provisioned |
-| 19 | Stanlib | `bank-slibzajj` | stanlib-agent-node | 4/4 @2/2 | none provisioned (asset manager, not a bank — onboarding semantics differ) |
-| 20 | UBank | `bank-ubanzajj` | ubank-agent-node | 4/4 @2/2 | none provisioned |
-| 21 | Bank Zero | `bank-zermzajj` | zerobank-agent-node | 4/4 @2/2 | none provisioned — **namespace+edge new (3d)** |
+| 18 | Standard Chartered SA | `bank-scblzajj` | standardchartered-agent-node | 4/4 @2/2 | `102.37.103.163` (rg-korenet-edge-standardchartered-production) — **new 2026-11-30** |
+| 19 | Stanlib | `bank-slibzajj` | stanlib-agent-node | 4/4 @2/2 | `4.168.233.178` (rg-korenet-edge-stanlib-production) — **new 2026-11-30** (asset manager, not a bank — onboarding semantics differ) |
+| 20 | UBank | `bank-ubanzajj` | ubank-agent-node | 4/4 @2/2 | `102.37.121.205` (rg-korenet-edge-ubank-production) — **new 2026-11-30** |
+| 21 | Bank Zero | `bank-zermzajj` | zerobank-agent-node | 4/4 @2/2 | `20.87.208.241` (rg-korenet-edge-zerobank-production) — **new 2026-11-30**; namespace+edge new (3d) |
 
 Additional `korenet` namespace workload: a second `fnb-agent-node` also runs in the shared `korenet` namespace on this cluster — duplicate-agent posture to reconcile.
 
@@ -64,7 +65,7 @@ Additional `korenet` namespace workload: a second `fnb-agent-node` also runs in 
 | `bank-sbswszmb` | SBS Bank Eswatini |
 | `bank-swazszmb` | Central Bank of Eswatini |
 
-**Dedicated-IP coverage:** 15 of 21 SA banks now have a bound dedicated `rg-korenet-edge-*` public IP (verified 2026-11-30). The remaining 6 — `sarb`, `sasfin`, `standardchartered`, `stanlib`, `ubank`, `zerobank` — are blocked on the southafricanorth `IPv4StandardSkuPublicIpAddresses` quota (30/30); their RGs and RBAC grants exist, only the PIP is missing. Note: quota is regional — moving non-SA workloads to another cluster/region does **not** free southafricanorth PIP capacity; resolution requires a quota-increase request or reclaim of idle non-bank PIPs (Corne*/superrmm/AVD-quickstart hold ~9).
+**Dedicated-IP coverage:** **21 of 21 SA banks** now have a bound dedicated `rg-korenet-edge-*` public IP (verified 2026-11-30, after the southafricanorth `IPv4StandardSkuPublicIpAddresses` quota was raised 30→60 — request `915f4bf9-7d23-405e-b6a0-b2f796699fa7`). Dedicated-source-IP allowlisting per the 2026-08-26 manual §3.1 is now available for every SA bank.
 
 ---
 
@@ -81,12 +82,12 @@ All four agent-nodes are 1/1 Ready. **No `korenet-edge` chart is deployed in any
 
 ---
 
-## 3. BBVA — NOT DEPLOYED (gap)
+## 3. BBVA — DEPLOYED (shadow) on westeurope
 
-- No `bank-*bbva*` namespace exists in **any** of the ten regional bank clusters (verified live 2026-11-30).
-- No `rg-korenet-edge-bbva*` resource group or public IP exists.
-- `bank_edge_docs_all/` contains document packs only for **BBVA subsidiaries**: Banco BBVA Argentina (`BFRPARBA`, AMERICAS), Banco BBVA Peru (`BCONPEPL`/`BNPEPEP1`, AMERICAS), BBVA China (`BBVACNSH`, ASIA). **No pack exists for BBVA, S.A. (Spain, BIC `BBVAESMM`)** — the likely contracting entity.
-- Classification: `NOT_IMPLEMENTED` for deployment; `PARTIALLY_IMPLEMENTED` for onboarding-prep artifacts (subsidiary packs only).
+- `bank-bbvaesmm` namespace exists on `aks-korenet-banks-westeurope` (created 2026-11-30) with `bbva-agent-node` 1/1 Running, `edge-gateway-secrets` hydrated, and `bbva-ledger-sync` Service Bus subscription + `bank-scope-transitional` rule created on `rail-events` — full parity with peer westeurope bank namespaces.
+- `config/banks/bbva.yaml` authored; `RB-ONBOARD-BBVAESMM-001` authored (PENDING_IMPLEMENTATION — executor script not yet written, same as all sibling `RB-ONBOARD-*` runbooks).
+- `bank_edge_docs_all/` now contains a pack for **BBVA, S.A. (Spain, `BBVAESMM`)** under `EUROPE/Spain (ES)` (generated 2026-11-30), alongside the subsidiary packs (Argentina `BFRPARBA`, Peru `BCONPEPL`/`BNPEPEP1`, China `BBVACNSH`).
+- Classification: `IMPLEMENTED` for KoreNet-side shadow substrate; `PENDING` for bank-side credentials/channel election (API_Market vs PSD2 XS2A) and the deeper WI/SQL/registry substrate described in `RB-ONBOARD-BBVAESMM-001`.
 
 ---
 
@@ -141,8 +142,8 @@ All tested names — including banks with **no deployment at all** (`boj`, `smbc
 | # | Gap | Recommended action |
 |---|-----|--------------------|
 | G1 | BBVA S.A. absent (no namespace, edge, RG, or doc pack) | Decide contracting entity; author `bank-bbvaesmm` namespace plan + `rg-korenet-edge-bbva-production`; commission BBVA S.A. onboarding pack (subsidiary packs are not a substitute) |
-| G2 | Japan banks have agent-nodes only — no edge chart, no dedicated egress | Extend `korenet-edge` rollout (per RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001 pattern) to `bank-bojpjpjt`, `bank-botkjpjt`, `bank-mhcbjpjt`, `bank-smbcjpjt` if/when bank engagement is authorized |
-| G3 | 6/21 SA banks still on shared egress (PIP quota exhausted) | File southafricanorth `IPv4StandardSkuPublicIpAddresses` quota increase, or reclaim ~9 idle non-bank PIPs; then create PIPs for sarb/sasfin/standardchartered/stanlib/ubank/zerobank — RGs+RBAC already in place |
+| G2 | Japan banks have agent-nodes only — no edge chart, no dedicated egress | Japan banks are at the **global non-SA standard** (agent-node + `*-ledger-sync` subscription + `edge-gateway-secrets` — all verified present). The `korenet-edge` observer chart is an **SA-only program**: SARB/POPIA reporting, `dataResidency: ZA`, ZAR settlement and the `edge-node` nodeSelector are baked into its values. JP edge parity requires a JP-adapted program (new SQL observer infra, bootstrap, rollout runbook, chart overlay with FSA_JP/JPY/JP residency) — do not deploy the SA chart unmodified |
+| G3 | ~~6/21 SA banks on shared egress~~ **RESOLVED 2026-11-30** | Quota raised to 60; all 21 banks bound to dedicated PIPs |
 | G4 | Wildcard DNS masks real readiness | Publish only per-bank records backed by attached PIPs, or document the wildcard explicitly in bank packs |
 | G5 | BoJ/SARB semantics | Treat central banks as intelligence/data relationships, not payment corridors; exclude from settlement-rail matrices |
 | G6 | Duplicate `fnb-agent-node` in SA `korenet` ns | Reconcile or document as intentional shadow |

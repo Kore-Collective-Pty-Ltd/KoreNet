@@ -1,0 +1,156 @@
+# Bank of Japan - Bank Profile
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+# NOTE: BoJ is the central bank of Japan. It does not operate commercial
+# correspondent accounts or issue OAuth/mTLS client credentials in the
+# commercial-bank sense. The only public programmatic interface is the
+# BOJ Time-Series Data Search API (statistics). Settlement access runs
+# through BOJ-NET participants, not a direct account relationship.
+# This profile therefore describes an intelligence/data relationship,
+# not a payment corridor.
+
+bankCode: BOJ
+bankName: "Bank of Japan"
+swiftCode: "BOJPJPJT"
+
+jurisdiction:
+  country: "JP"
+  regulator: "BOJ"
+  region: "APAC"
+  timezone: "Asia/Tokyo"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "BOJ Operational Framework"
+
+ledgerModel:
+  type: "CORRESPONDENT"
+  accountingStandard: "IFRS"
+  baseCurrency: "JPY"
+  supportedCurrencies:
+    - "JPY"
+  reconciliationMode: "EOD"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "CORRESPONDENT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 0
+  overdraftAllowed: false
+  overdraftLimit: 0
+
+creditGLGuidance:
+  defaultCreditGL: "GL-BOJ-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-BOJ-CR-SWIFT"
+    EFT_INCOMING: "GL-BOJ-CR-EFT"
+    RTGS_INCOMING: "GL-BOJ-CR-RTGS"
+    INTERNAL_TRANSFER: "GL-BOJ-CR-INT"
+  postingRules:
+    - transactionType: "RTGS_INCOMING"
+      glCode: "GL-BOJ-CR-RTGS"
+      requiresApproval: true
+      approvalThreshold: 1000000
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "PT2H"
+    expressSLA: "PT30M"
+    cutoffTime: "15:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "14:00"
+  settlementWindows:
+    - name: "BOJ_NET_FTS"
+      startTime: "09:00"
+      endTime: "18:00"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "BOJ_NET_JGB"
+      startTime: "09:00"
+      endTime: "17:00"
+      daysOfWeek: [1, 2, 3, 4, 5]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 0
+    dailyAggregate: 0
+    weeklyAggregate: 0
+    monthlyAggregate: 0
+  alertThresholds:
+    tier1: 1000000
+    tier2: 10000000
+    tier3: 50000000
+    tier4: 150000000
+  velocityLimits:
+    maxTransactionsPerHour: 0
+    maxTransactionsPerDay: 0
+    maxUniqueRecipients: 0
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/boj_letterhead.html"
+  legalDisclaimer: "Bank of Japan is the central bank of Japan. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/boj_payment_confirmation.html"
+  mt103Template: "/templates/swift/boj_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/boj_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#1A3C6E"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/boj_logo.svg"
+    fontFamily: "Arial, sans-serif"
+
+paymentRails:
+  - type: "API"
+    enabled: true
+    priority: 1
+    maxAmount: 0
+    fees:
+      fixed: 0
+      percentage: 0
+    notes: "BOJ Time-Series Data Search API only (statistics; no auth, credit notice required, no excessive access). No commercial payments API exists. BOJ-NET settlement is participant-only."
+  - type: "SWIFT"
+    enabled: false
+    priority: 9
+    maxAmount: 0
+    fees:
+      fixed: 0
+      percentage: 0
+    notes: "Not applicable - central bank does not operate a commercial SWIFT corridor for KoreNet purposes"
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "sovereign"
