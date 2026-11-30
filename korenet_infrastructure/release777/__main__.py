@@ -7,6 +7,7 @@
   python -m korenet_infrastructure.release777 probe   --store DIR --site NCD [--path /health] [--record]
   python -m korenet_infrastructure.release777 advance --workflow treasury|payroll --from S --to S --evidence FILE
   python -m korenet_infrastructure.release777 finality --route ISO20022 --evidence FILE
+  python -m korenet_infrastructure.release777 approval --amount 6000000.00 [--approvals FILE]
 
 Exit codes: 0 success, 1 validation/controller failure, 3 --require-go not satisfied.
 Nothing here deploys, enables traffic or moves money; gated steps print proposals.
@@ -25,6 +26,12 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from korenet_infrastructure.release777.approvals import (
+    ApprovalPolicyError,
+    load_policy,
+    required_approval,
+    verify_approvals,
+)
 from korenet_infrastructure.release777.controller import (
     ControllerError,
     EvidenceController,
@@ -76,7 +83,12 @@ def _controller(
         base_dir=str(Path(args.manifest).parent),
         publisher=_eventbus_publisher if args.publish else None,
         max_evidence_age=timedelta(hours=args.max_age_hours),
+        approval_policy=_policy(args),
     )
+
+
+def _policy(args: argparse.Namespace):
+    return load_policy(Path(args.manifest).parent / "approval-policy.json")
 
 
 def _head_id(
@@ -93,14 +105,52 @@ def _head_id(
 
 def cmd_validate(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
     findings = validate_manifest(manifest, Path(args.manifest).parent)
+    try:
+        policy = _policy(args)
+        policy_summary: Dict[str, Any] = {
+            "policyId": policy.policy_id,
+            "valid": True,
+            "bands": [
+                {
+                    "tier": b.tier,
+                    "above": f"{b.above:.2f}",
+                    "approvers": b.approvers,
+                    "ownerRequired": b.owner_required,
+                }
+                for b in policy.bands
+            ],
+        }
+    except ApprovalPolicyError as exc:
+        policy_summary = {"valid": False, "error": str(exc)}
+    valid = not has_errors(findings) and policy_summary["valid"]
     _print(
         {
             "manifest": str(args.manifest),
-            "valid": not has_errors(findings),
+            "valid": valid,
             "findings": [f.to_dict() for f in findings],
+            "approvalPolicy": policy_summary,
         }
     )
-    return 1 if has_errors(findings) else 0
+    return 0 if valid else 1
+
+
+def cmd_approval(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
+    policy = _policy(args)
+    requirement = required_approval(
+        policy, args.amount, moves_money=not args.non_money, currency=args.currency
+    )
+    result: Dict[str, Any] = {
+        "correlationId": args.correlation_id,
+        "requirement": requirement,
+    }
+    if args.approvals:
+        approvals = json.loads(Path(args.approvals).read_text(encoding="utf-8"))
+        if not isinstance(approvals, list):
+            raise ValueError("--approvals must contain a JSON array")
+        problems = verify_approvals(requirement, approvals)
+        result.update(satisfied=not problems, problems=problems)
+    _print(result)
+    return 1 if result.get("satisfied") is False else 0
 
 
 def cmd_status(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
@@ -227,6 +277,7 @@ def cmd_advance(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
             args.to_state,
             _read_json(args.evidence),
             args.correlation_id,
+            _policy(args),
         )
     )
     return 0
@@ -281,6 +332,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--route", choices=("DLT_TO_WALLET", "DLT_TO_BANK", "ISO20022"), required=True
     )
     fin.add_argument("--evidence", required=True)
+    appr = sub.add_parser("approval")
+    appr.add_argument(
+        "--amount", help="instruction total as a DECIMAL_STRING, e.g. 6000000.00"
+    )
+    appr.add_argument("--currency")
+    appr.add_argument("--non-money", action="store_true")
+    appr.add_argument(
+        "--approvals", help='JSON array of {"approverId": "...", "automated": false}'
+    )
     return parser
 
 
@@ -292,6 +352,7 @@ COMMANDS = {
     "probe": cmd_probe,
     "advance": cmd_advance,
     "finality": cmd_finality,
+    "approval": cmd_approval,
 }
 
 

@@ -6,6 +6,11 @@ import re
 from collections import deque
 from typing import Any, Dict, List, Mapping, Optional, Set
 
+from korenet_infrastructure.release777.approvals import (
+    ApprovalPolicy,
+    load_policy,
+    required_approval,
+)
 from korenet_infrastructure.release777.domain import (
     ZERO_VARIANCE_TOKEN,
     missing_requirements,
@@ -417,8 +422,13 @@ def advance(
     target: str,
     evidence: Mapping[str, Any],
     correlation_id: str,
+    approval_policy: Optional[ApprovalPolicy] = None,
 ) -> Dict[str, Any]:
-    """Step a workflow instance. Gated transitions are proposed, never taken."""
+    """Step a workflow instance. Gated transitions are proposed, never taken.
+
+    Every gated workflow transition moves money, so its proposal carries the
+    approval band for ``evidence['amount']`` (the instruction total).
+    """
     transition: Optional[Mapping[str, Any]] = next(
         (
             t
@@ -454,10 +464,18 @@ def advance(
             "confirmationPhrase": confirmation_phrase(runbook_id),
             "requiresPnrPreflight": True,
             "errorTopic": doc["errorTopic"],
+            "approval": required_approval(
+                approval_policy or load_policy(),
+                evidence.get("amount"),
+                moves_money=True,
+                currency=evidence.get("currency"),
+            ),
             "parameters": {
                 "artifactId": doc["artifactId"],
                 "from": current,
                 "to": target,
+                "amount": evidence.get("amount"),
+                "currency": evidence.get("currency"),
             },
         }
         return result
