@@ -1,25 +1,27 @@
+# Raw 32-byte key literals in manifests OUTSIDE the four scanned roots, one path:line each.
+# Each is a live credential until rotated. This file is a ratchet: it may only shrink.
 k8s-ledger-watcher-simple.yaml:38
-kore_usdt_vault_creation_20251227_055108.json:107
 kore_usdt_vault_creation_20251227_055108.json:25
+kore_usdt_vault_creation_20251227_055108.json:41
+kore_usdt_vault_creation_20251227_055108.json:74
+kore_usdt_vault_creation_20251227_055108.json:107
 kore_usdt_vault_creation_20251227_055108.json:342
 kore_usdt_vault_creation_20251227_055108.json:375
 kore_usdt_vault_creation_20251227_055108.json:408
-kore_usdt_vault_creation_20251227_055108.json:41
 kore_usdt_vault_creation_20251227_055108.json:475
-kore_usdt_vault_creation_20251227_055108.json:74
-kore_usdt_vault_creation_20251227_055513.json:107
 kore_usdt_vault_creation_20251227_055513.json:25
+kore_usdt_vault_creation_20251227_055513.json:41
+kore_usdt_vault_creation_20251227_055513.json:74
+kore_usdt_vault_creation_20251227_055513.json:107
 kore_usdt_vault_creation_20251227_055513.json:342
 kore_usdt_vault_creation_20251227_055513.json:375
 kore_usdt_vault_creation_20251227_055513.json:408
-kore_usdt_vault_creation_20251227_055513.json:41
 kore_usdt_vault_creation_20251227_055513.json:475
-kore_usdt_vault_creation_20251227_055513.json:74
-kore_usdt_vault_creation_20251227_160517.json:107
 kore_usdt_vault_creation_20251227_160517.json:25
+kore_usdt_vault_creation_20251227_160517.json:41
+kore_usdt_vault_creation_20251227_160517.json:74
+kore_usdt_vault_creation_20251227_160517.json:107
 kore_usdt_vault_creation_20251227_160517.json:342
 kore_usdt_vault_creation_20251227_160517.json:375
 kore_usdt_vault_creation_20251227_160517.json:408
-kore_usdt_vault_creation_20251227_160517.json:41
 kore_usdt_vault_creation_20251227_160517.json:475
-kore_usdt_vault_creation_20251227_160517.json:74
