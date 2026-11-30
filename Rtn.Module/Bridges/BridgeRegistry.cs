@@ -103,8 +103,8 @@ namespace Rtn.Module.Bridges
                 ["BANK_RMBSZAJJ"] = "SN-RMBSZAJJ",
                 ["BANK_SARBZAJP"] = "SN-SARBZAJP",
                 ["BANK_SBZAZAJJ"] = "SN-SBZAZAJJ",
-                ["BANK_CBZAZAJJ"] = "SN-CBZAZAJJ",
-                ["BANK_ZERMZAJJ"] = "SN-ZERMZAJJ",
+                ["BANK_TYMEZAJJ"] = "SN-TYMEZAJJ",
+                ["BANK_ZERBZAJJ"] = "SN-ZERBZAJJ",
             };
 
         private static decimal P(string s) =>
@@ -126,6 +126,27 @@ namespace Rtn.Module.Bridges
         private static readonly string[] FiatMesh =
             { "USD", "EUR", "ZAR", "GBP", "AUD", "CAD", "CNY", "UGX", "JPY",
               "USDT", "USDC" };
+
+        /// <summary>Every railsync.bank_agent_node BIC — a Vale liquidity
+        /// corridor per registered bank supernode. Registry-sourced; adding a
+        /// BIC to the fleet registry also requires adding it here.</summary>
+        private static readonly string[] ValeBankSupernodes =
+        {
+            "BANK_ABSAZAJJ", "BANK_AFRCZAJJ", "BANK_BIDBZAJJ", "BANK_CABLZAJJ",
+            "BANK_CITIUS33", "BANK_FIRNZAJJ", "BANK_GSLTUS33", "BANK_IVESZAJJ",
+            "BANK_ITHLZAJJ", "BANK_NEDSZAJJ", "BANK_RMBSZAJJ", "BANK_SARBZAJP",
+            "BANK_SBZAZAJJ", "BANK_TYMEZAJJ", "BANK_ZERBZAJJ",
+        };
+
+        /// <summary>Continental edge terminals shared by the continental hub
+        /// and the Vale liquidity mesh.</summary>
+        private static readonly string[] ContinentalEdges =
+        {
+            "EDGE_AFRIBANK_ZA", "EDGE_NEDBANK_ZA", "EDGE_STANDARDBANK_ZA",
+            "EDGE_TYMEBANK_ZA", "EDGE_UBANK_ZA", "EDGE_BOU_UG", "EDGE_CITI_UG",
+            "EDGE_CITI_US", "EDGE_BOA_US", "EDGE_TD_CA", "EDGE_DEUTSCHE_EU",
+            "EDGE_RABOBANK_EU", "EDGE_CBA_AU", "EDGE_BOC_CN", "EDGE_METRO_SEA",
+        };
 
         public static readonly IReadOnlyDictionary<string, BridgeSpec> All =
             new BridgeSpec[]
@@ -214,27 +235,6 @@ namespace Rtn.Module.Bridges
                         new[] { "USDT", "USDC", "USD", "ZAR", "BTC", "ETH" },
                         "0.05", "1", "2000000", "0", "rest:koresafe");
         }
-
-        /// <summary>Every railsync.bank_agent_node BIC — a Vale liquidity
-        /// corridor per registered bank supernode. Registry-sourced; adding a
-        /// BIC to the fleet registry also requires adding it here.</summary>
-        private static readonly string[] ValeBankSupernodes =
-        {
-            "BANK_ABSAZAJJ", "BANK_AFRCZAJJ", "BANK_BIDBZAJJ", "BANK_CABLZAJJ",
-            "BANK_CITIUS33", "BANK_FIRNZAJJ", "BANK_GSLTUS33", "BANK_IVESZAJJ",
-            "BANK_ITHLZAJJ", "BANK_NEDSZAJJ", "BANK_RMBSZAJJ", "BANK_SARBZAJP",
-            "BANK_SBZAZAJJ", "BANK_CBZAZAJJ", "BANK_ZERMZAJJ",
-        };
-
-        /// <summary>Continental edge terminals shared by the continental hub
-        /// and the Vale liquidity mesh.</summary>
-        private static readonly string[] ContinentalEdges =
-        {
-            "EDGE_AFRIBANK_ZA", "EDGE_NEDBANK_ZA", "EDGE_STANDARDBANK_ZA",
-            "EDGE_TYMEBANK_ZA", "EDGE_UBANK_ZA", "EDGE_BOU_UG", "EDGE_CITI_UG",
-            "EDGE_CITI_US", "EDGE_BOA_US", "EDGE_TD_CA", "EDGE_DEUTSCHE_EU",
-            "EDGE_RABOBANK_EU", "EDGE_CBA_AU", "EDGE_BOC_CN", "EDGE_METRO_SEA",
-        };
 
         /// <summary>Vale banking bridge: Citibank, Capitec, JPMorgan,
         /// Bank of China over SWIFT/SEPA/Fedwire (global_mesh.json), plus a
