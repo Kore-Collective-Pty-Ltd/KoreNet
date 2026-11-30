@@ -55,6 +55,26 @@ These are **inferences**, not findings of fraud. Other explanations are possible
 6. Evidence of settlement finality other than the provider's self-reported status, such as a bank statement credit or a confirmation from an independent node or explorer.
 7. KYC and UBO for the signatories. This must go through the KYC process, not the repo.
 
+### Rail-readiness scope
+
+The SAS rail remains **HOLD** pending evidence specific to the provider, rail,
+scheme, currency, corridor, production environment and release. Evaluate:
+
+- Provider entitlement and the authenticated channel, including independently
+  supplied host-key and TLS trust material.
+- Provider acceptance and a rail-provisioning desk event with traceable
+  provenance and validation receipts. Configuration alone is not readiness.
+- Independently readable external finality, ledger posting and zero unexplained
+  reconciliation variance before claiming settlement; a provider status or
+  acknowledgement alone is not finality.
+- Signed runtime receipts, authoritative readback and retest. Missing,
+  conflicting, revoked or invalid evidence keeps the affected rail on hold.
+
+An unknown submission outcome must be queried and reconciled before any retry;
+blind retries are prohibited. These are readiness requirements, not evidence
+that SAS has met them. The bank-rail provisioning process is described in the
+[rails provisioning runbook](../../site/usettl/resources/21_RUNBOOK_RAILS_PROVISIONING.md).
+
 ## 6. Controls already enforced in KoreNet tooling
 
 | Control | Where |
