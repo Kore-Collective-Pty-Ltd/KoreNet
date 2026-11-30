@@ -38,7 +38,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_REL = "config/usettl/ecosystem-envelope.777.1.1.schema.json"
@@ -57,20 +57,28 @@ EVENT_TYPE = "usettl.member.node.state"
 EVENT_VERSION = 1
 PROJECT_ID = "usettl-member-registry"
 SOURCE = "build_usettl_member_envelopes"
-ENVELOPE_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "https://korenet.cloud/usettl/envelopes/777.1.1")
+ENVELOPE_NAMESPACE = uuid.uuid5(
+    uuid.NAMESPACE_URL, "https://korenet.cloud/usettl/envelopes/777.1.1"
+)
 SIGNATURE_FIELDS = ("bankSignature", "signature", "signatures", "signedBy")
-LIVE_INVENTORY_PATTERN = re.compile(r"verified 1/1 live|live-inventory|live kubectl", re.IGNORECASE)
+LIVE_INVENTORY_PATTERN = re.compile(
+    r"verified 1/1 live|live-inventory|live kubectl", re.IGNORECASE
+)
 
 
 class EnvelopeBuildError(RuntimeError):
     """Raised when a source is missing, malformed or ambiguous. Never swallowed."""
 
 
-def log(severity: str, message: str, correlation_id: str | None = None, **context: Any) -> None:
+def log(
+    severity: str, message: str, correlation_id: str | None = None, **context: Any
+) -> None:
     print(
         json.dumps(
             {
-                "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                "timestamp": datetime.now(timezone.utc)
+                .isoformat()
+                .replace("+00:00", "Z"),
                 "severity": severity,
                 "source": SOURCE,
                 "correlationId": correlation_id,
@@ -106,12 +114,32 @@ def load_json(path: Path) -> tuple[Any, str]:
         raise EnvelopeBuildError(f"malformed JSON in {path}: {exc}") from exc
 
 
+def _is_rfc3339_datetime(instance: object) -> bool:
+    if not isinstance(instance, str):
+        return True
+    text = instance.strip()
+    if not text:
+        return False
+    if text.endswith(("Z", "z")):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None
+
+
 def build_validator(schema: dict[str, Any]) -> Draft202012Validator:
     Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema, format_checker=Draft202012Validator.FORMAT_CHECKER)
+    checker = FormatChecker()
+    checker.checkers = dict(Draft202012Validator.FORMAT_CHECKER.checkers)
+    checker.checkers["date-time"] = (_is_rfc3339_datetime, ())
+    return Draft202012Validator(schema, format_checker=checker)
 
 
-def validation_errors(validator: Draft202012Validator, envelope: dict[str, Any]) -> list[str]:
+def validation_errors(
+    validator: Draft202012Validator, envelope: dict[str, Any]
+) -> list[str]:
     return sorted(
         f"{'/'.join(str(p) for p in err.absolute_path) or '<root>'}: {err.message}"
         for err in validator.iter_errors(envelope)
@@ -176,8 +204,12 @@ def load_sources(root: Path) -> Sources:
     if dsm_dir.is_dir():
         for path in sorted(dsm_dir.glob(DSM_GLOB)):
             data, digest = load_json(path)
-            if not isinstance(data, dict) or not isinstance(data.get("Components"), list):
-                raise EnvelopeBuildError(f"desired-state manifest {path} has no Components list")
+            if not isinstance(data, dict) or not isinstance(
+                data.get("Components"), list
+            ):
+                raise EnvelopeBuildError(
+                    f"desired-state manifest {path} has no Components list"
+                )
             sources.dsms.append(SourceFile(rel_path(root, path), digest, data))
     return sources
 
@@ -193,8 +225,14 @@ def find_desk(member: dict[str, Any], dsms: list[SourceFile]) -> Desk | None:
             if name != by_name and namespace != by_namespace:
                 continue
             baseline = str((comp.get("Baseline") or {}).get("baselineSource", ""))
-            evidence = "LIVE_INVENTORY_RECORDED" if LIVE_INVENTORY_PATTERN.search(baseline) else "DECLARED_ONLY"
-            desk = Desk(name, namespace, str(dsm.data.get("ScopeKey", "")), dsm, evidence)
+            evidence = (
+                "LIVE_INVENTORY_RECORDED"
+                if LIVE_INVENTORY_PATTERN.search(baseline)
+                else "DECLARED_ONLY"
+            )
+            desk = Desk(
+                name, namespace, str(dsm.data.get("ScopeKey", "")), dsm, evidence
+            )
             if name == by_name:
                 return desk
             namespace_hit = namespace_hit or desk
@@ -216,7 +254,10 @@ def signature_present(manifest: dict[str, Any]) -> bool:
 
 
 def assess(
-    member: dict[str, Any], manifest: SourceFile | None, desk: Desk | None, as_of: datetime
+    member: dict[str, Any],
+    manifest: SourceFile | None,
+    desk: Desk | None,
+    as_of: datetime,
 ) -> tuple[str, str, list[str], list[str], dict[str, Any]]:
     """Return (evidenceState, memberNodeState, signoffRefs, blockedReasons, manifestSummary)."""
     reasons: list[str] = []
@@ -236,7 +277,9 @@ def assess(
                 "issuedAt": data.get("issuedAt"),
                 "expiresAt": data.get("expiresAt"),
                 "bankSignaturePresent": signed,
-                "bankSignatureVerification": "PRESENT_UNVERIFIED" if signed else "ABSENT",
+                "bankSignatureVerification": (
+                    "PRESENT_UNVERIFIED" if signed else "ABSENT"
+                ),
             }
         )
         if data.get("pairingId") != member["pairingId"]:
@@ -254,23 +297,37 @@ def assess(
         reasons.append("AGENT_NODE_DESK_DECLARED_NOT_OBSERVED")
 
     if manifest is not None and signed and not reasons:
-        return "MEMBER_NODE_SIGNED_OFF", "MEMBER_NODE_SIGNED_OFF", [manifest.rel], [], manifest_summary
+        return (
+            "MEMBER_NODE_SIGNED_OFF",
+            "MEMBER_NODE_SIGNED_OFF",
+            [manifest.rel],
+            [],
+            manifest_summary,
+        )
 
     reasons.append("BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED")
     return "WAITING_FOR_SOURCE", "BLOCKED", [], reasons, manifest_summary
 
 
 def member_body(
-    member: dict[str, Any], index: int, sources: Sources, as_of: datetime, environment: str
+    member: dict[str, Any],
+    index: int,
+    sources: Sources,
+    as_of: datetime,
+    environment: str,
 ) -> dict[str, Any]:
     """Envelope content that defines the member's state; excludes per-run identifiers."""
     for key in ("bankNodeId", "bic", "pairingId", "membership"):
         if not member.get(key):
-            raise EnvelopeBuildError(f"member at {REGISTRY_REL}/members/{index} is missing '{key}'")
+            raise EnvelopeBuildError(
+                f"member at {REGISTRY_REL}/members/{index} is missing '{key}'"
+            )
 
     manifest = sources.manifests.get(member["bankNodeId"])
     desk = find_desk(member, sources.dsms)
-    evidence_state, node_state, signoff_refs, reasons, manifest_summary = assess(member, manifest, desk, as_of)
+    evidence_state, node_state, signoff_refs, reasons, manifest_summary = assess(
+        member, manifest, desk, as_of
+    )
 
     evidence_refs = [
         {
@@ -281,7 +338,13 @@ def member_body(
         }
     ]
     if manifest is not None:
-        evidence_refs.append({"ref": manifest.rel, "sha256": manifest.sha256, "kind": "ksscp-pairing-manifest"})
+        evidence_refs.append(
+            {
+                "ref": manifest.rel,
+                "sha256": manifest.sha256,
+                "kind": "ksscp-pairing-manifest",
+            }
+        )
     if desk is not None:
         evidence_refs.append(
             {
@@ -387,7 +450,9 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
             {
                 "schema": sources.schema.sha256,
                 "registry": sources.registry.sha256,
-                "manifests": {k: v.sha256 for k, v in sorted(sources.manifests.items())},
+                "manifests": {
+                    k: v.sha256 for k, v in sorted(sources.manifests.items())
+                },
                 "dsms": {d.rel: d.sha256 for d in sources.dsms},
                 "environment": environment,
             }
@@ -395,7 +460,12 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
     )
     correlation_id = str(uuid.uuid5(ENVELOPE_NAMESPACE, f"correlation:{batch_hash}"))
     run_id = str(uuid.uuid5(ENVELOPE_NAMESPACE, f"run:{batch_hash}"))
-    event_time = as_of.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    event_time = (
+        as_of.astimezone(timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
 
     seen: set[str] = set()
     envelopes: dict[str, str] = {}
@@ -415,13 +485,18 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
 
         if existing_path.is_file():
             existing, _ = load_json(existing_path)
-            if isinstance(existing, dict) and existing.get("idempotencyKey") == idempotency_key:
+            if (
+                isinstance(existing, dict)
+                and existing.get("idempotencyKey") == idempotency_key
+            ):
                 envelope = existing
 
         if envelope is None:
             envelope = {
                 **body,
-                "eventId": str(uuid.uuid5(ENVELOPE_NAMESPACE, f"event:{idempotency_key}")),
+                "eventId": str(
+                    uuid.uuid5(ENVELOPE_NAMESPACE, f"event:{idempotency_key}")
+                ),
                 "eventTimeUtc": event_time,
                 "correlationId": correlation_id,
                 "runId": run_id,
@@ -444,7 +519,9 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
                 "evidenceState": envelope["evidenceState"],
                 "memberNodeState": node["state"],
                 "agentNode": node.get("agentNode"),
-                "deskDeploymentEvidence": envelope["payload"]["agentNodeDesk"]["deploymentEvidence"],
+                "deskDeploymentEvidence": envelope["payload"]["agentNodeDesk"][
+                    "deploymentEvidence"
+                ],
                 "blockedReasons": node.get("blockedReasons", []),
             }
         )
@@ -459,7 +536,10 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
         {
             "schemaVersion": SCHEMA_VERSION,
             "schemaRef": {"ref": sources.schema.rel, "sha256": sources.schema.sha256},
-            "registryRef": {"ref": sources.registry.rel, "sha256": sources.registry.sha256},
+            "registryRef": {
+                "ref": sources.registry.rel,
+                "sha256": sources.registry.sha256,
+            },
             "environment": environment,
             "memberCount": len(index_rows),
             "byMembership": count("membership"),
@@ -471,7 +551,9 @@ def plan(root: Path, as_of: datetime, environment: str) -> BuildResult:
 
     stale: list[str] = []
     if out_dir.is_dir():
-        stale = sorted(p.name for p in out_dir.glob("*.json") if p.name not in envelopes)
+        stale = sorted(
+            p.name for p in out_dir.glob("*.json") if p.name not in envelopes
+        )
     return BuildResult(envelopes, stale, correlation_id)
 
 
@@ -529,7 +611,10 @@ def servicebus_sender_factory():  # pragma: no cover - exercised against live Se
 
     def send(messages: list[dict[str, Any]]) -> None:
         credential = DefaultAzureCredential(exclude_interactive_browser_credential=True)
-        with ServiceBusClient(SB_FQDN, credential) as client, client.get_topic_sender(MEMBER_TOPIC) as sender:
+        with (
+            ServiceBusClient(SB_FQDN, credential) as client,
+            client.get_topic_sender(MEMBER_TOPIC) as sender,
+        ):
             for m in messages:
                 msg = ServiceBusMessage(
                     m["body"],
@@ -548,16 +633,28 @@ def publish(root: Path, result: BuildResult, send) -> dict[str, Any]:
     """Publish committed envelopes. Refuses when they are out of sync with sources."""
     problems = check(root, result)
     if problems:
-        raise EnvelopeBuildError(f"refusing to publish out-of-sync envelopes: {problems}")
+        raise EnvelopeBuildError(
+            f"refusing to publish out-of-sync envelopes: {problems}"
+        )
     out_dir = root / OUT_DIR_REL
     index = json.loads((out_dir / "index.json").read_text(encoding="utf-8"))
-    envelopes = [json.loads((out_dir / row["file"]).read_text(encoding="utf-8")) for row in index["members"]]
+    envelopes = [
+        json.loads((out_dir / row["file"]).read_text(encoding="utf-8"))
+        for row in index["members"]
+    ]
     messages = [envelope_message(e) for e in envelopes]
     try:
         send(messages)
     except Exception as exc:
-        raise EnvelopeBuildError(f"publish to {MEMBER_TOPIC} failed: {type(exc).__name__}: {exc}") from exc
-    sent_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        raise EnvelopeBuildError(
+            f"publish to {MEMBER_TOPIC} failed: {type(exc).__name__}: {exc}"
+        ) from exc
+    sent_at = (
+        datetime.now(timezone.utc)
+        .replace(microsecond=0)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
     receipt = {
         "namespace": SB_NAMESPACE,
         "topic": MEMBER_TOPIC,
@@ -566,10 +663,18 @@ def publish(root: Path, result: BuildResult, send) -> dict[str, Any]:
         "messageCount": len(messages),
         "deduplication": "messageId=eventId; topic requiresDuplicateDetection (PT10M window)",
         "messages": [
-            {"messageId": m["message_id"], "bankNodeId": m["application_properties"]["bankNodeId"]} for m in messages
+            {
+                "messageId": m["message_id"],
+                "bankNodeId": m["application_properties"]["bankNodeId"],
+            }
+            for m in messages
         ],
     }
-    path = root / PUBLISH_RECEIPTS_DIR_REL / f"{result.correlation_id}-{sent_at.replace(':', '')}.json"
+    path = (
+        root
+        / PUBLISH_RECEIPTS_DIR_REL
+        / f"{result.correlation_id}-{sent_at.replace(':', '')}.json"
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(render(receipt), encoding="utf-8", newline="\n")
     receipt["receiptRef"] = path.relative_to(root).as_posix()
@@ -577,15 +682,28 @@ def publish(root: Path, result: BuildResult, send) -> dict[str, Any]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--check", action="store_true", help="verify committed envelopes; exit 1 on drift")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="verify committed envelopes; exit 1 on drift",
+    )
     parser.add_argument(
         "--publish",
         action="store_true",
         help=f"publish in-sync envelopes to {SB_NAMESPACE}/{MEMBER_TOPIC} via DefaultAzureCredential",
     )
-    parser.add_argument("--environment", default="production", choices=["production", "staging", "development"])
-    parser.add_argument("--as-of", help="ISO-8601 UTC instant for expiry checks and new eventTimeUtc (default: now)")
+    parser.add_argument(
+        "--environment",
+        default="production",
+        choices=["production", "staging", "development"],
+    )
+    parser.add_argument(
+        "--as-of",
+        help="ISO-8601 UTC instant for expiry checks and new eventTimeUtc (default: now)",
+    )
     parser.add_argument("--root", default=str(ROOT), help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
@@ -598,7 +716,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         result = plan(root, as_of, args.environment)
     except EnvelopeBuildError as exc:
-        log("HIGH", "USETTL envelope build failed", error={"code": "USETTL_ENVELOPE_BUILD", "message": str(exc)})
+        log(
+            "HIGH",
+            "USETTL envelope build failed",
+            error={"code": "USETTL_ENVELOPE_BUILD", "message": str(exc)},
+        )
         return 1
 
     if args.publish:
@@ -625,13 +747,29 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         problems = check(root, result)
         if problems:
-            log("MEDIUM", "USETTL envelopes out of sync", result.correlation_id, problems=problems)
+            log(
+                "MEDIUM",
+                "USETTL envelopes out of sync",
+                result.correlation_id,
+                problems=problems,
+            )
             return 1
-        log("INFO", "USETTL envelopes in sync", result.correlation_id, members=len(result.envelopes) - 1)
+        log(
+            "INFO",
+            "USETTL envelopes in sync",
+            result.correlation_id,
+            members=len(result.envelopes) - 1,
+        )
         return 0
 
     changed = write(root, result)
-    log("INFO", "USETTL envelopes built", result.correlation_id, members=len(result.envelopes) - 1, changed=changed)
+    log(
+        "INFO",
+        "USETTL envelopes built",
+        result.correlation_id,
+        members=len(result.envelopes) - 1,
+        changed=changed,
+    )
     return 0
 
 
