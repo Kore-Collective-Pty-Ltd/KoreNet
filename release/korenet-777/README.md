@@ -68,3 +68,21 @@ Evidence is re-validated, not trusted, for these kinds:
 
 Monetary values are `DECIMAL_STRING`s; floats are rejected. Readback evidence older
 than `--max-age-hours` (default 24) holds the decision.
+
+## Approval bands (`approval-policy.json`)
+
+Owner policy, 2026-11-29. Applied to every gated proposal, on the instruction total
+in the instruction's currency. Every band still needs the confirmation phrase, PNR
+preflight and approval envelope.
+
+| Amount | Tier | Additional approval |
+|---|---|---|
+| ≤ 5,000,000.00 | `STANDARD` | none |
+| > 5,000,000.00 | `APPROVER` | one named human approver |
+| > 500,000,000.00 | `OWNER` | the owner must be the approver |
+| > 5,000,000,000.00 | `QUORUM` | two distinct human approvers, one of them the owner |
+
+A missing or malformed amount is evaluated at `QUORUM`. Automated authorities never
+count as approvers. Install-stage runbooks move no money and need no named approver.
+`python -m korenet_infrastructure.release777 approval --amount <x> [--approvals file]`
+shows the requirement and checks supplied approvals.
