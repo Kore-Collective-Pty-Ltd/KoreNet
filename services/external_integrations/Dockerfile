@@ -24,6 +24,10 @@ COPY --chown=appuser:korenet services/database/ services/database/
 COPY --chown=appuser:korenet database_service_pb2.py database_service_pb2_grpc.py ./
 COPY --chown=appuser:korenet chaincode/ chaincode/
 
+# Service-specific deps (pika, motor, prometheus-client, grpcio-reflection)
+# required by services.database.fabric_first_database_service.
+RUN pip install --no-cache-dir -r services/external_integrations/requirements.txt
+
 # Create necessary directories with correct ownership
 RUN mkdir -p /app/fabric /app/credentials /app/logs \
     && chown -R appuser:korenet /app/fabric /app/credentials /app/logs
