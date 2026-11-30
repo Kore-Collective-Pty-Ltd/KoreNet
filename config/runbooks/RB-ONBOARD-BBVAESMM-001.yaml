@@ -1,0 +1,277 @@
+runbookId: RB-ONBOARD-BBVAESMM-001
+version: "1.0.0"
+status: PENDING_IMPLEMENTATION
+title: Onboard BBVA, S.A. (BBVAESMM) - namespace completion, edge mTLS gateway, registry rows
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ONBOARD-BBVAESMM-001"
+
+# First-time onboarding of BBVAESMM (Banco Bilbao Vizcaya Argentaria, S.A.,
+# Madrid) onto the bank-rail substrate. No rail, edge gateway or channel
+# existed for this bank anywhere in the estate. Partial bootstrap applied
+# 2026-11-30 under owner instruction: namespace bank-bbvaesmm created on
+# aks-korenet-banks-westeurope with institution metadata, shared
+# edge-gateway-secrets hydrated, and bbva-agent-node deployed (bank-agent-node
+# 1.2.0-bankidfilter, 1/1 Ready). This runbook completes the governed
+# substrate: Workload Identity, per-bank secrets, Azure SQL Entra principal,
+# Service Bus subscription and rails-provisioning registry rows. It does NOT
+# move money, does NOT submit bank instructions, and does NOT flip
+# production_enabled.
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  setsCustomerVisible: false
+  shadowModeOnly: true
+  idempotent: true
+  additiveOnly: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  failClosed: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunFirstRequired: true
+  zeroReplicasAccepted: false
+  zeroEndpointsAccepted: false
+  immutableEdgeImageRequired: true
+  immutableBankAgentImageRequired: true
+  passwordAuthenticationAllowed: false
+  # Owner doctrine (drift report fleet flag): production_enabled stays 0 on
+  # every registry row until per-bank shadow verification completes and the
+  # owner approves the flip. This runbook inserts rows with
+  # production_enabled=false and contains no step that can set it true.
+  productionEnabledFlipForbidden: true
+  exactSingleBankMappingRequired: true
+
+governance:
+  pnrPreflightRequired: true
+  rs256ApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  executionIntentRequired: true
+  dryRunFirstRequired: true
+  productionEnabledInvariant: >-
+    railsync.bank_agent_node.production_enabled remains 0 fleet-wide until
+    per-bank shadow verification plus owner approval; arm != launch.
+
+target:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  resourceGroup: rg-korenet-banks-westeurope
+  cluster: aks-korenet-banks-westeurope
+  oidcIssuer: https://westeurope.oic.prod-aks.azure.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/67b6333b-d0f3-4a9e-aaa4-9d21c63735bd/
+  bank:
+    slug: bbvaesmm
+    bic: BBVAESMM
+    bankCode: BBV
+    legalName: "Banco Bilbao Vizcaya Argentaria, S.A."
+    profile: config/banks/bbva.yaml
+    baseCurrency: EUR
+  namespaces:
+    - bank-bbvaesmm
+  workloads:
+    # bank-agent-node: already deployed 2026-11-30 (1/1 Ready). Verified by
+    # this runbook's readiness evidence; redeploy only on digest change.
+    - name: bank-bbvaesmm
+      kind: Deployment
+      service: bank-bbvaesmm
+      image: korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8080
+      role: rail-termination-node
+      envIdentity:
+        KORENET_BANK_SLUG: bbvaesmm
+        KORENET_BANK_KEY: BBVA
+        KORENET_BANK_BIC: BBVAESMM
+        KORENET_EDGE_REGION: emea
+        BANK_SERVICE_BUS_TOPIC: rail-events
+        BANK_SERVICE_BUS_SUBSCRIPTION: bbvaesmm-ledger-sync
+    # edge-gateway image: mTLS termination node presenting the bank-facing
+    # listener; requires TLS cert + client-CA secrets before any external host
+    # is published.
+    - name: edge-bbvaesmm
+      kind: Deployment
+      service: edge-bbvaesmm
+      image: korenetsacr.azurecr.io/korenet-edge-gateway:1.1.1-cff79de095
+      imagePolicy: immutable-acr-digest-only
+      replicas: 1
+      port: 8443
+      role: mtls-gateway
+  canonicalServices:
+    - edge-bbvaesmm-westeurope
+    - bank-bbvaesmm-westeurope
+  gatewayHosts:
+    - bbvaesmm.edge.korenet.cloud
+
+prerequisites:
+  namespace:
+    - "namespace bank-bbvaesmm exists on aks-korenet-banks-westeurope with institution metadata (DONE 2026-11-30; verify labels/annotations match manifest)"
+  workloadIdentity:
+    - "BBVAESMM-scoped Workload Identity (Entra app + federated credential bound to namespace service account bank-bbvaesmm)"
+    - "least-privilege RBAC scoped to namespace bank-bbvaesmm only"
+  secrets:
+    # All credential material is Key Vault / korenet-secrets CSI references -
+    # never inline values (AGENTS.md uniform identity posture).
+    - "korenet-secrets CSI SecretProviderClass for bank-bbvaesmm hydrating signing-key bank-bbvaesmm-signing-key"
+    - "edge-gateway-secrets keys iciWebhookSecret and serviceBusConnection available to the bank-agent workload (DONE 2026-11-30 - shared secret copied from bank-abnanl2a; verify keys)"
+    - "korenet-sql-connection keys ConnectionStrings__FabricSqlDb and KORENET_SQL_CONNECTION_STRING available to the bank-agent workload"
+    - "BBVAESMM-scoped API token Secret for the read-only bank surface (keys: api-token)"
+    - "BBVAESMM-scoped TLS certificate Secret (keys: tls.crt, tls.key) and client-CA Secret (keys: ca.crt) for the edge mTLS gateway"
+  dataPlane:
+    - "Azure SQL Entra principal bank_bbvaesmm / r_bank_bbvaesmm provisioned via the MSSQL bootstrap pattern (see RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001) - Entra-only, password auth forbidden, observer schema append-only"
+    - "Service Bus subscription bbvaesmm-ledger-sync on topic rail-events"
+    - "optional: rg-korenet-edge-bbva-production + pip-gw-edge-bbva in westeurope when the bank requires dedicated-source-IP allowlisting (southafricanorth PIP quota is exhausted - 30/30; westeurope has headroom)"
+  bankSide:
+    - "bank-confirmed endpoints, credentials and allowlist returned under a KoreNation proposal for BBVAESMM - PENDING; endpoint_host stays NULL until supplied, never invented"
+    - "BBVA contracting channel decision pending: BBVA API_Market corporate APIs (Business Payments/Reconciliation/FX) vs PSD2 XS2A (psd2.redsys.es) - record bank election before credential request"
+
+registryProvisioning:
+  # Governed step: rows are inserted through the rails-provisioning service
+  # (Infrastructure/helm/KoreNet-umbrella/charts/rails-provisioning) as part of
+  # this runbook's approval envelope - NEVER by direct SQL writes
+  # (drift report remediation item 1; FindBankAgentAsync resolves delivery
+  # scope from railsync.bank_agent_node by BIC).
+  channel: rails-provisioning
+  directSqlForbidden: true
+  table: railsync.bank_agent_node
+  environment: production
+  region: westeurope
+  rows:
+    - node_id: edge.bbvaesmm.production.westeurope
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+    - node_id: bankface.bbvaesmm.production.westeurope
+      node_side: BANK_FACING
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+      endpoint_host: null # NULL until BBVA issues production coordinates
+    - node_id: korenet.bank-rail.bbvaesmm.production.westeurope
+      node_side: KORENET
+      protocol: korenet.bank-rail
+      api_version: v1
+      enabled: true
+      production_enabled: false
+  nodeDefaults:
+    bank_id: BBV
+    bank_name: "Banco Bilbao Vizcaya Argentaria, S.A."
+    bank_swift: BBVAESMM
+    tenant_id: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    cluster: aks-korenet-banks-westeurope
+    namespace: bank-bbvaesmm
+    capabilities:
+      - OBSERVE_TRANSACTION
+      - RETRIEVE_STATEMENT
+      - RETRIEVE_BALANCE
+      - ACKNOWLEDGE_EVENT
+      - RECONCILE
+    schema_versions:
+      - "1.0.0"
+    credential_reference: null # Key Vault NAME only when issued; NULL until then
+    certificate_reference: null
+  vaultBinding:
+    # Least privilege: observe/reconcile only. REQUEST_POSTING and
+    # REQUEST_SETTLEMENT are deliberately NOT granted (register_fnb_agent_nodes.py
+    # doctrine) - money movement stays behind the gated runbook executor.
+    deferred: true
+    reason: "No BBVAESMM vault exists yet; bind only after vault creation runbook completes, and even then never grant REQUEST_POSTING/REQUEST_SETTLEMENT."
+
+requiredParameters:
+  - image
+  - edgeGatewayImage
+  - serviceBusNamespaceFqdn
+  - dnsZoneResourceId
+  - bindings
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ONBOARD_BBVAESMM_SHADOW
+  movesMoney: false
+  financialExecution: false
+  enablesPaymentRails: false
+  linksVaults: false
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_onboard_bbvaesmm_001.py # pending implementation; do not execute until authored and reviewed
+  helmChart: Infrastructure/edge-nodes/helm/korenet-edge
+  helmVersion: v4.2.3
+  imagePolicy: immutable-acr-digest-only
+  manifestConventions:
+    - deploy/k8s/efg-agent-node.yaml
+    - Scripts/bank_agent_node_rollout.py
+  readinessEvidence:
+    - bank-bbvaesmm agent-node desired and Ready replicas (DONE - verify)
+    - edge-bbvaesmm desired and Ready replicas once deployed
+    - EndpointSlice ready addresses for both services
+    - bank-agent /health and /readyz green via service proxy
+    - mTLS gateway desired and Ready replicas plus EndpointSlice addresses
+    - registry rows present with enabled=true and production_enabled=false
+
+verification:
+  - manifestSha256Binding
+  - immutableImageDigestBinding
+  - serverSideDryRun
+  - namespaceAndNameScopeBinding
+  - rolloutCompletesWithinTimeout
+  - podRunningWithZeroRestarts
+  - livenessHealthyInCluster
+  - readinessReportsShadowOrDegradedWithUnmetRequirements
+  - registryRowsInsertedViaRailsProvisioningOnly
+  - registryProductionEnabledAllFalse
+  - noIngressCreated
+  - noDirectSqlWrite
+  - exactRollbackOnFailure
+
+# The node becomes a live money route only when bank credentials exist, an
+# ingress publishes it, rails are switched on, AND production_enabled is
+# flipped under a separate approval. All are deliberately outside this runbook.
+forbiddenMutations:
+  - ingress
+  - dnsOutsideDeclaredARecord
+  - credentialValues
+  - vault
+  - paymentRail
+  - financialState
+  - productionEnabled
+  - requestPostingPermission
+  - requestSettlementPermission
+  - directSqlWrite
+
+outOfScope:
+  - moneyMovement
+  - bankInstructionSubmission
+  - productionEnablement
+  - vaultCreationOrBinding
+  - certificateIssuanceValues
+  - corridorActivation
+  - fundingLegs # any funding requires bank-side evidence; replaying internal events is forbidden
+
+blockers:
+  - id: BBVAESMM-CHANNEL-ABSENT
+    impact: >-
+      No BBVA bank-agent channel contract, edge gateway or host-to-host rail
+      contract exists; this runbook creates the shadow-mode substrate only.
+      Any bank-origin evidence still requires a bank agreement - cannot be
+      self-remediated.
+  - id: BANK-CREDENTIALS-PENDING
+    impact: >-
+      No bank-confirmed endpoints, credentials or allowlist for BBVA S.A.
+      endpoint_host and credential/certificate references stay NULL; the edge
+      reports degraded/unverified until issued. BBVA contracting channel
+      (API_Market vs PSD2 XS2A) must be elected by the bank first.
+  - id: SCRIPT-NOT-IMPLEMENTED
+    impact: >-
+      Scripts/rb_onboard_bbvaesmm_001.py is not yet authored; runbook status is
+      PENDING_IMPLEMENTATION and must not be executed until the executor exists
+      and passes dry-run review.
