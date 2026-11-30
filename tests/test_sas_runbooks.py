@@ -28,6 +28,7 @@ idem = _load("payment_idempotency", "services/shared/payment_idempotency.py")
 produce_script = _load("rb_sas_raw_file_produce_001", "Scripts/rb_sas_raw_file_produce_001.py")
 submit_script = _load("rb_sas_sftp_submit_001", "Scripts/rb_sas_sftp_submit_001.py")
 reconcile_script = _load("rb_sas_sftp_reconcile_001", "Scripts/rb_sas_sftp_reconcile_001.py")
+status_script = _load("rb_sas_status_check_001", "Scripts/rb_sas_status_check_001.py")
 
 CID = "3f2b8a52-1c7e-4c1a-9a55-6b8e3a1d2c40"
 HOST_KEY = b"fake-ed25519-host-key-bytes"
@@ -494,3 +495,254 @@ def test_submit_script_refuses_by_default_and_delivers_when_fully_gated(tmp_path
         )
         == sas.EXIT_OK
     )
+
+
+# --------------------------------------------------------------------------- #
+# JSON transaction-file format (SSH/SFTP channel unchanged)
+# --------------------------------------------------------------------------- #
+
+ONCHAIN = {
+    "network": "ethereum-mainnet",
+    "contractAddress": "0x" + "ab" * 20,
+    "txHash": "0x" + "cd" * 32,
+}
+
+
+@pytest.fixture
+def json_layout():
+    return sas.load_layout(sas.default_layout_path("json"))
+
+
+@pytest.fixture
+def confirmed_json_layout(json_layout):
+    value = copy.deepcopy(json_layout)
+    value.update(status="CONFIRMED", providerConfirmed=True, providerConfirmationRef="SAS-JSON-TEST")
+    return value
+
+
+def test_json_file_is_deterministic_with_exact_decimal_amounts(json_layout):
+    items = [instruction(onchain=ONCHAIN), instruction(txid="TX-0002", amount="0.5", onchain=ONCHAIN)]
+    first = sas.produce_transfer_file(
+        header=HEADER, instructions=items, layout=json_layout, correlation_id=CID, live=False
+    )
+    second = sas.produce_json_file(
+        header=HEADER, instructions=items, layout=json_layout, correlation_id=CID, live=False
+    )
+
+    assert first.content == second.content and first.content.endswith(b"\n")
+    document = json.loads(first.content)
+    assert [t["amount"] for t in document["transactions"]] == ["10001.00", "0.50"]
+    assert [t["amountMinor"] for t in document["transactions"]] == [1000100, 50]
+    assert document["batch"]["controlSumMinor"] == 1000150
+    assert first.file_name == "KORENET_SAS_BATCH0001_20261120.json"
+    assert first.manifest["format"] == "json" and first.manifest["synthetic"] is True
+    assert first.manifest["onchainIndependentlyVerified"] is False
+    assert "1234567890" not in json.dumps(first.manifest)
+
+
+@pytest.mark.parametrize(
+    "onchain, match",
+    [
+        (None, "requires onchain"),
+        (dict(ONCHAIN, contractAddress="0x1234"), "contractAddress"),
+        (dict(ONCHAIN, txHash="0x" + "zz" * 32), "txHash"),
+        (dict(ONCHAIN, network="bad network!"), "network"),
+    ],
+)
+def test_json_onchain_evidence_validated(json_layout, onchain, match):
+    with pytest.raises(sas.SasInstructionError, match=match):
+        sas.produce_json_file(
+            header=HEADER,
+            instructions=[instruction(onchain=onchain)],
+            layout=json_layout,
+            correlation_id=CID,
+            live=False,
+        )
+
+
+def test_json_layout_validation_and_live_refusal(json_layout):
+    broken = copy.deepcopy(json_layout)
+    broken["fileNamePattern"] = "KORENET_{batchReference}.txt"
+    with pytest.raises(sas.SasLayoutError):
+        sas.validate_layout(broken)
+    with pytest.raises(sas.SasLayoutError, match="LAYOUT_NOT_PROVIDER_CONFIRMED"):
+        sas.produce_json_file(
+            header=HEADER,
+            instructions=[instruction(onchain=ONCHAIN)],
+            layout=json_layout,
+            correlation_id=CID,
+            live=True,
+        )
+    with pytest.raises(sas.SasLayoutError):
+        sas.default_layout_path("xml")
+
+
+def _json_gate_inputs(tmp_path, confirmed_json_layout, confirmed_layout):
+    _, env, params = _approved(tmp_path, confirmed_layout)
+    produced = sas.produce_json_file(
+        header=HEADER,
+        instructions=[instruction(onchain=ONCHAIN)],
+        layout=confirmed_json_layout,
+        correlation_id=CID,
+        live=True,
+    )
+    fingerprint = produced.manifest["instructionFingerprint"]
+    params.update(rawFileSha256=produced.sha256, instructionFingerprint=fingerprint)
+    params["executionIntentObject"]["instructionFingerprint"] = fingerprint
+    verification = tmp_path / "onchain.json"
+    verification.write_bytes(b'{"verified": true}')
+    env["SAS_ONCHAIN_VERIFICATION_PATH"] = str(verification)
+    params["onchainVerificationSha256"] = hashlib.sha256(b'{"verified": true}').hexdigest()
+    return produced, env, params
+
+
+def _gates(produced, layout, env, params):
+    return sas.evaluate_submit_gates(
+        params=params,
+        raw_content=produced.content,
+        manifest=produced.manifest,
+        layout=layout,
+        confirmation_phrase=sas.SUBMIT_CONFIRMATION_PHRASE,
+        pnr_result=ARMED,
+        env=env,
+    )
+
+
+def test_json_submit_gates_require_onchain_verification_and_layout_match(
+    tmp_path, confirmed_json_layout, confirmed_layout
+):
+    produced, env, params = _json_gate_inputs(tmp_path, confirmed_json_layout, confirmed_layout)
+    assert _gates(produced, confirmed_json_layout, env, params).passed
+
+    tampered = dict(params, onchainVerificationSha256="0" * 64)
+    assert [f["gate"] for f in _gates(produced, confirmed_json_layout, env, tampered).failures] == [
+        "ONCHAIN_EVIDENCE_VERIFIED"
+    ]
+    missing = {k: v for k, v in env.items() if k != "SAS_ONCHAIN_VERIFICATION_PATH"}
+    assert [f["gate"] for f in _gates(produced, confirmed_json_layout, missing, params).failures] == [
+        "ONCHAIN_EVIDENCE_VERIFIED"
+    ]
+    assert "LAYOUT_MANIFEST_MATCH" in [f["gate"] for f in _gates(produced, confirmed_layout, env, params).failures]
+
+
+def test_produce_script_json_format(tmp_path, monkeypatch):
+    monkeypatch.delenv("KORENET_RUNBOOK_PARAMETERS", raising=False)
+    params = {"correlationId": CID, "header": HEADER, "instructions": [instruction(onchain=ONCHAIN)]}
+    argv = ["--params-json", json.dumps(params), "--evidence-dir", str(tmp_path / "raw"), "--format", "json"]
+    assert produce_script.main(argv) == sas.EXIT_OK
+    manifest = json.loads((tmp_path / "raw" / "BATCH0001" / "manifest.json").read_text())
+    assert manifest["format"] == "json" and manifest["fileName"].endswith(".json")
+
+
+# --------------------------------------------------------------------------- #
+# Read-only HTTPS status check (never `curl -sk`)
+# --------------------------------------------------------------------------- #
+
+CERT_DER = b"fake-der-certificate"
+CERT_PIN = hashlib.sha256(CERT_DER).hexdigest()
+
+
+class FakeResponse:
+    def __init__(self, status, body):
+        self.status, self._body = status, body
+
+    def read(self, limit):
+        return self._body[:limit]
+
+
+class FakeConnection:
+    def __init__(self, status=200, body=b'{"status": "PENDING"}', der=CERT_DER):
+        self.requests, self.closed = [], False
+        self._status, self._body, self._der = status, body, der
+        self.sock = None
+
+    def connect(self):
+        self.sock = type("Sock", (), {"getpeercert": lambda _s, binary_form=False: self._der})()
+
+    def request(self, method, path, headers=None):
+        self.requests.append((method, path))
+
+    def getresponse(self):
+        return FakeResponse(self._status, self._body)
+
+    def close(self):
+        self.closed = True
+
+
+def _factory(conn, seen=None):
+    def factory(host, port, context, timeout):
+        if seen is not None:
+            seen.update(host=host, port=port, context=context)
+        return conn
+
+    return factory
+
+
+@pytest.mark.parametrize(
+    "base_url, txid",
+    [
+        ("http://172.237.38.157", "SAS-7DD8714F4D"),
+        ("https://user:pw@172.237.38.157", "SAS-7DD8714F4D"),
+        ("https://172.237.38.157?x=1", "SAS-7DD8714F4D"),
+        ("https://172.237.38.157", "../etc/passwd"),
+    ],
+)
+def test_status_check_refuses_unsafe_inputs(base_url, txid):
+    conn = FakeConnection()
+    with pytest.raises(sas.SasConfigurationError):
+        sas.fetch_sas_status(txid, base_url=base_url, cert_sha256=CERT_PIN, connection_factory=_factory(conn))
+    assert conn.requests == []
+
+
+def test_status_check_pin_mismatch_aborts_before_request():
+    conn = FakeConnection(der=b"attacker-cert")
+    with pytest.raises(sas.SasTlsPinMismatch):
+        sas.fetch_sas_status(
+            "SAS-7DD8714F4D", base_url="https://172.237.38.157", cert_sha256=CERT_PIN, connection_factory=_factory(conn)
+        )
+    assert conn.requests == [] and conn.closed
+
+
+def test_status_check_pinned_read_is_self_reported_only():
+    import ssl
+
+    seen = {}
+    conn = FakeConnection()
+    result = sas.fetch_sas_status(
+        "SAS-7DD8714F4D",
+        base_url="https://172.237.38.157",
+        cert_sha256=CERT_PIN.upper(),
+        connection_factory=_factory(conn, seen),
+    )
+    assert conn.requests == [("GET", "/payment/SAS-7DD8714F4D")]
+    assert seen["context"].minimum_version == ssl.TLSVersion.TLSv1_2
+    assert result["tlsMode"] == "PINNED" and result["peerCertSha256"] == CERT_PIN
+    assert result["body"] == {"status": "PENDING"} and result["httpStatus"] == 200
+    assert result["attestation"] == "PROVIDER_SELF_REPORTED" and result["settlementEvidence"] is False
+
+
+def test_status_check_ca_mode_verifies_hostname():
+    import ssl
+
+    seen = {}
+    result = sas.fetch_sas_status(
+        "SAS-7DD8714F4D", base_url="https://sasapi.online", connection_factory=_factory(FakeConnection(), seen)
+    )
+    assert result["tlsMode"] == "CA_VERIFIED"
+    assert seen["context"].check_hostname is True and seen["context"].verify_mode == ssl.CERT_REQUIRED
+
+
+def test_status_script_records_evidence_and_refuses_without_config(tmp_path, monkeypatch):
+    monkeypatch.delenv("KORENET_RUNBOOK_PARAMETERS", raising=False)
+    argv = ["--correlation-id", CID, "--transaction-id", "SAS-7DD8714F4D", "--evidence-dir", str(tmp_path)]
+    monkeypatch.delenv("SAS_STATUS_BASE_URL", raising=False)
+    assert status_script.main(argv, connection_factory=_factory(FakeConnection())) == sas.EXIT_GATE_REFUSED
+
+    monkeypatch.setenv("SAS_STATUS_BASE_URL", "https://172.237.38.157")
+    monkeypatch.setenv("SAS_STATUS_TLS_CERT_SHA256", CERT_PIN)
+    assert status_script.main(argv, connection_factory=_factory(FakeConnection())) == sas.EXIT_OK
+    records = list((tmp_path / "SAS-7DD8714F4D").glob("status-*.json"))
+    assert len(records) == 1 and json.loads(records[0].read_text())["attestation"] == "PROVIDER_SELF_REPORTED"
+
+    assert status_script.main(argv, connection_factory=_factory(FakeConnection(der=b"x"))) == sas.EXIT_GATE_REFUSED
+    assert status_script.main(argv, connection_factory=_factory(FakeConnection(status=404))) == sas.EXIT_UNKNOWN

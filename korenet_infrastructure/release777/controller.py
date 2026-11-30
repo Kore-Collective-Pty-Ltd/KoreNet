@@ -28,6 +28,7 @@ from korenet_infrastructure.release777.receipts import (
     Receipt,
     ReceiptError,
     ReceiptStore,
+    is_replay,
     validate_receipt,
 )
 
@@ -124,6 +125,36 @@ class EvidenceController:
         self._policy = approval_policy or load_policy()
         self._state_path = store.root / "gate-state.json"
         self._deliveries: List[Dict[str, Any]] = []
+        self._bind_store_to_manifest()
+
+    def _bind_store_to_manifest(self) -> None:
+        """A store holds evidence for exactly one sealed manifest.
+
+        A resealed manifest (e.g. a changed host) must start a new store, so
+        evidence gathered for the old targets can never verify the new ones.
+        """
+        binding = self.store.root / "manifest-binding.json"
+        digest = self.manifest.get("manifestDigest")
+        publication = self.manifest["package"]["publicationId"]
+        if binding.exists():
+            try:
+                bound = json.loads(binding.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise ControllerError(f"store binding unreadable: {exc}") from exc
+            if bound.get("manifestDigest") != digest:
+                raise ControllerError(
+                    f"store {self.store.root} is bound to manifest "
+                    f"{bound.get('manifestDigest')}, not {digest}; use a new store"
+                )
+            return
+        tmp = binding.with_suffix(".json.tmp")
+        tmp.write_text(
+            json.dumps(
+                {"manifestDigest": digest, "publicationId": publication}, indent=2
+            ),
+            encoding="utf-8",
+        )
+        os.replace(tmp, binding)
 
     # ------------------------------------------------------------------ events
     def _emit(
@@ -275,9 +306,25 @@ class EvidenceController:
                 )
         step("NORMALIZE", evidenceSha256=receipt.evidenceSha256 if receipt else None)
 
-        duplicate = receipt is not None and any(
-            r.receiptId == receipt.receiptId for r in existing
-        )
+        # A replay of an already-recorded request (same idempotency key and
+        # meaning, but a new issue time / predecessor) resolves to the stored
+        # receipt - the same rule ReceiptStore.add applies.
+        duplicate = False
+        if receipt is not None:
+            prior = next(
+                (r for r in existing if r.idempotencyKey == receipt.idempotencyKey),
+                None,
+            )
+            if prior is not None:
+                if not is_replay(prior, receipt):
+                    raise self._fail(
+                        correlation_id,
+                        "RECEIPT_CONFLICT",
+                        f"idempotencyKey {receipt.idempotencyKey!r} already recorded "
+                        f"as {prior.receiptId} with different content",
+                        trace,
+                    )
+                receipt, duplicate = prior, True
         if receipt is not None and not duplicate:
             head = heads.get(receipt.chain_key)
             expected = head.receiptId if head else None
@@ -331,7 +378,7 @@ class EvidenceController:
         created = False
         if receipt is not None:
             try:
-                _, created = self.store.add(receipt)
+                receipt, created = self.store.add(receipt)
             except ReceiptError as exc:
                 raise self._fail(correlation_id, "SAFE_APPLY", str(exc), trace) from exc
         step(

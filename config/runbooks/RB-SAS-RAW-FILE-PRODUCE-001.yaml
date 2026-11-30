@@ -1,8 +1,8 @@
 runbookId: RB-SAS-RAW-FILE-PRODUCE-001
-version: 1.0.0
+version: 1.1.0
 status: ACTIVE
 risk: HIGH
-title: SAS RAW file production (deterministic, no transmission)
+title: SAS transfer file production - RAW or JSON (deterministic, no transmission)
 
 contract:
   movesMoney: false
@@ -20,9 +20,17 @@ contract:
 
 channel:
   provider: SAS
-  artifact: RAW
-  layout: config/sas/raw-file-layout.v1.json
-  layoutStatus: UNCONFIRMED
+  formats:
+    raw:
+      artifact: fixed-width ASCII .RAW
+      layout: config/sas/raw-file-layout.v1.json
+      layoutStatus: UNCONFIRMED
+    json:
+      artifact: transaction.json style UTF-8 JSON
+      layout: config/sas/transaction-json-layout.v1.json
+      layoutStatus: UNCONFIRMED
+      onchainEvidence: required per transaction {network, contractAddress, txHash}
+  formatSelection: --format raw|json, params.format, or the layout's own "format" (default raw)
   output: deployments/sovereign_evidence/sas_raw_file/<batchReference>/
 
 preconditions:
@@ -33,7 +41,9 @@ preconditions:
       Required only for --live. Without it the file and receipts are marked
       synthetic=true and the Release 777 evaluator returns HOLD.
   - id: INSTRUCTIONS_COMPLETE
-    description: Every instruction carries txid, accounts, branch code, name, amount, reference.
+    description: >-
+      RAW - txid, accounts, branch code, name, amount, reference. JSON - the
+      layout's detailRequired fields plus onchain evidence when requireOnchainEvidence.
 
 parameters:
   required:
@@ -42,6 +52,7 @@ parameters:
     - instructions      # [{txid, debtorAccount, beneficiaryAccount, beneficiaryBranchCode, beneficiaryName, amount, reference}]
   optional:
     - live              # true => refuse unless the layout is provider-confirmed
+    - format            # raw (default) | json
     - layoutPath
 
 guards:
