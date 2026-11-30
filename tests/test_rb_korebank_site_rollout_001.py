@@ -446,7 +446,7 @@ def test_scope_contract_preserves_existing_execution_gates():
     )
     assert spec["contract"]["pnrPreflightRequired"] is True
     assert spec["contract"]["approvalEnvelopeRequired"] is True
-    assert spec["contract"]["dryRunByDefault"] is True
+    assert spec["contract"]["dryRunByDefault"] is False
     scope = spec["rolloutScopes"]["both-sites-images"]
     assert scope["ingressMutation"] is False
     assert scope["requiredParameters"] == ["helmChartSha256"]

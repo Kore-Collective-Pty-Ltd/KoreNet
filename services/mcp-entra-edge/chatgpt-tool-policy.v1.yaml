@@ -147,3 +147,26 @@ tools:
   fabric.query: READ
   fabric.health: READ
   fabric.repair: READ
+  # --- Microsoft 365 read surface (Work IQ fleet servers via gateway) ---
+  # Structural lists are READ; anything returning message/file/search content
+  # is READ_SENSITIVE (opened to ChatGPT by owner decision 2026-11-29).
+  m365.teams_list: READ
+  m365.teams_get: READ
+  m365.teams_channels: READ
+  m365.teams_members: READ
+  m365.teams_channel_messages: READ_SENSITIVE
+  m365.teams_search: READ_SENSITIVE
+  m365.onedrive_drive: READ
+  m365.onedrive_children: READ_SENSITIVE
+  m365.onedrive_item: READ_SENSITIVE
+  m365.onedrive_search: READ_SENSITIVE
+  m365.onedrive_recent: READ_SENSITIVE
+  m365.sharepoint_sites: READ
+  m365.sharepoint_site: READ
+  m365.sharepoint_drives: READ
+  m365.sharepoint_lists: READ
+  m365.sharepoint_search: READ_SENSITIVE
+  m365.copilot_search: READ_SENSITIVE
+  m365.copilot_used: READ_SENSITIVE
+  m365.copilot_trending: READ_SENSITIVE
+  m365.copilot_shared: READ_SENSITIVE

@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using Common.Fabric.Services;
 
 namespace Common.Fabric.Payments.Adapters.AkoPay
 {
@@ -24,7 +25,9 @@ namespace Common.Fabric.Payments.Adapters.AkoPay
             }
 
             var payout = new AkoPayPayoutRequest(
-                Reference: request.Trn ?? $"KORE-AKO-{request.Uetr ?? System.Guid.NewGuid().ToString("N")[..12]}",
+                // Canonical KoreID via the spec-compliant generator — never a
+                // hand-built 'KORE-<PREFIX>-' id (off-spec minter ratchet).
+                Reference: request.Trn ?? KoreIdService.OperationalKoreId("AKO", request.Currency),
                 Amount: request.Amount,
                 Currency: request.Currency,
                 Destination: new AkoPayDestination(
