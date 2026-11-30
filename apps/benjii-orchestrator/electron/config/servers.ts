@@ -185,7 +185,7 @@ export const KORENET_MCP_SERVERS: McpServerSpec[] = [
     label: 'Fabric Proxy (write path)',
     entry: 'Tools/mcp-fabric-proxy-server/dist/index.js',
     readOnly: false,
-    gatedTools: ['fabric.execute', 'fabric.postgresExecute', 'fabric.confirmRoute'],
+    gatedTools: ['fabric.execute', 'fabric.sqlExecute', 'fabric.confirmRoute'],
     description: 'Microsoft Fabric write-back proxy — all mesh mutations routed here, gated.',
   },
   {
