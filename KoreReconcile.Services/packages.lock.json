@@ -508,21 +508,6 @@
         "resolved": "13.0.3",
         "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
       },
-      "Npgsql": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "xZAYhPOU2rUIFpV48xsqhCx9vXs6Y+0jX2LCoSEfDFYMw9jtAOUk3iQsCnDLrFIv9NT3JGMihn7nnuZsPKqJmA=="
-      },
-      "Npgsql.EntityFrameworkCore.PostgreSQL": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "E2+uSWxSB8LdsUVwPaqRWOcGOP92biry2JEwc0KJMdLJF+aZdczeIdEXVwEyv4nSVMQJH0o8tLhyAMiR6VF0lw==",
-        "dependencies": {
-          "Microsoft.EntityFrameworkCore": "[10.0.0, 11.0.0)",
-          "Microsoft.EntityFrameworkCore.Relational": "[10.0.0, 11.0.0)",
-          "Npgsql": "10.0.0"
-        }
-      },
       "OpenTelemetry": {
         "type": "Transitive",
         "resolved": "1.15.3",
@@ -695,7 +680,7 @@
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "BouncyCastle.Cryptography": "[2.7.0, )",
           "Fabric.Data": "[1.0.0, )",
-          "Google.Protobuf": "[3.28.3, )",
+          "Google.Protobuf": "[3.36.2, )",
           "Grpc.Core": "[2.46.6, )",
           "Grpc.Core.Api": "[2.71.0, )",
           "Grpc.Net.Client": "[2.71.0, )",
@@ -711,7 +696,6 @@
           "Microsoft.Graph": "[5.78.0, )",
           "Microsoft.Kiota.Abstractions": "[1.22.2, )",
           "Newtonsoft.Json": "[13.0.3, )",
-          "Npgsql": "[10.0.0, )",
           "OpenTelemetry": "[1.15.3, )",
           "OpenTelemetry.Api": "[1.15.3, )",
           "OpenTelemetry.Extensions.Hosting": "[1.15.3, )",
@@ -731,7 +715,7 @@
         "dependencies": {
           "Azure.Identity": "[1.14.2, )",
           "Azure.Security.KeyVault.Keys": "[4.8.0, )",
-          "Google.Protobuf": "[3.28.3, )",
+          "Google.Protobuf": "[3.36.2, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
           "KoreNet.Sentinel.Contracts": "[7.7.7, )",
@@ -768,8 +752,7 @@
           "KoreReconcile.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "railsync.contracts": {
