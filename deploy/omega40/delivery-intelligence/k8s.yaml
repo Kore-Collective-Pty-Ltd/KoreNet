@@ -1,0 +1,322 @@
+# KoreNet Omega 40 — Delivery Intelligence
+#
+#   kubectl apply -f deploy/omega40/delivery-intelligence/k8s.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: omega40-delivery
+  namespace: default
+  labels:
+    app: omega40-delivery-intelligence
+  annotations:
+    azure.workload.identity/client-id: "6a997046-6907-4547-8297-2bf85fa08c2a"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: omega40-delivery-config
+  namespace: default
+  labels:
+    app: omega40-delivery-intelligence
+data:
+  DELIVERY_METRICS_API_BASE_URL: "https://api.korenet.cloud"
+  KORENET_JWT_ISSUER: "korenet.cloud"
+  KORENET_JWT_AUDIENCE: "api.korenet.cloud"
+  KORENET_JWT_SUBJECT: "omega40-delivery-intelligence"
+  DELIVERY_AUTH_ENFORCE: "true"
+  DELIVERY_AUTH_AUDIENCE: "korenet-fleet"
+  DELIVERY_AUTH_ISSUER: "https://auth.korenet.cloud"
+  DELIVERY_EVENT_TOPIC: "sentinel-events"
+  DELIVERY_ERROR_TOPIC: "korenet-infrastructure-errors"
+  DELIVERY_UPSTREAM_TIMEOUT_SECONDS: "15"
+  DELIVERY_MAX_TRANSIT_HOURS: "72"
+  DELIVERY_TRANSIT_WARN_RATIO: "0.80"
+  DELIVERY_MAX_SNAPSHOT_AGE_MINUTES: "60"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  HEALTH_PORT: "8080"
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: omega40-delivery-secrets
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "false"
+    clientID: "6a997046-6907-4547-8297-2bf85fa08c2a"
+    keyvaultName: "koreconfigsa"
+    tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+    objects: |
+      array:
+        - |
+          objectName: korenet-jwt-secret
+          objectType: secret
+        - |
+          objectName: korenet-jwt-public-key
+          objectType: secret
+        - |
+          objectName: delivery-lick-key
+          objectType: secret
+  secretObjects:
+    - secretName: omega40-delivery-secrets
+      type: Opaque
+      data:
+        - objectName: korenet-jwt-secret
+          key: KORENET_JWT_SECRET
+        - objectName: korenet-jwt-public-key
+          key: KORENET_JWT_PUBLIC_KEY
+        - objectName: delivery-lick-key
+          key: DELIVERY_LICK_KEY
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+  name: omega40-delivery-intelligence
+  namespace: default
+  labels:
+    app: omega40-delivery-intelligence
+    version: "1.0.0"
+    tier: intelligence
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: omega40-delivery-intelligence
+  template:
+    metadata:
+      labels:
+        app: omega40-delivery-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: omega40-delivery
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: omega40-delivery-intelligence
+      containers:
+        - name: delivery
+          image: korenetsacr.azurecr.io/omega40-delivery-intelligence@sha256:3321a38c7e9af76321e1979d3ab271037f2b0d4fe9fe030fa3b29854c57ab120
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: omega40-delivery-config
+            - secretRef:
+                name: omega40-delivery-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "768Mi"
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega40-delivery-secrets
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omega40-delivery-intelligence
+  namespace: default
+  labels:
+    app: omega40-delivery-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: omega40-delivery-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+  name: mcp-delivery-intelligence
+  namespace: default
+  labels:
+    app: mcp-delivery-intelligence
+    version: "1.0.0"
+    tier: mcp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: mcp-delivery-intelligence
+  template:
+    metadata:
+      labels:
+        app: mcp-delivery-intelligence
+        version: "1.0.0"
+        azure.workload.identity/use: "true"
+      annotations:
+        autoheal.korenet.cloud/enabled: "true"
+    spec:
+      restartPolicy: Always
+      serviceAccountName: omega40-delivery
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: korenetsacr.azurecr.io/mcp-delivery-intelligence-server@sha256:85d405519d38161c6fba3f3f6ed72b3feb4f1946a062ea774e9b4f93c7177e6d
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: DELIVERY_API_BASE_URL
+              value: "http://omega40-delivery-intelligence.default.svc.cluster.local"
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: "korenet-servicebus.servicebus.windows.net"
+            - name: HEALTH_PORT
+              value: "8080"
+          envFrom:
+            - secretRef:
+                name: omega40-delivery-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mcp-delivery-intelligence
+  namespace: default
+  labels:
+    app: mcp-delivery-intelligence
+spec:
+  type: ClusterIP
+  selector:
+    app: mcp-delivery-intelligence
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: omega40-delivery-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: omega40-delivery-intelligence
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: omega40-delivery-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: omega40-delivery-intelligence
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-delivery-intelligence-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-delivery-intelligence

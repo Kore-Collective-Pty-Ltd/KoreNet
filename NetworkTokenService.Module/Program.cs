@@ -1,11 +1,11 @@
 using Common.Fabric;
 using Common.Fabric.Auth;
+using Fabric.Data;
 using Fabric.Data.Data;
 using KoreNet.API.Services.AssetLifecycle;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
 
-using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
@@ -23,13 +23,7 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var connectionString = builder.Configuration.GetConnectionString("FabricDb")
-    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? throw new InvalidOperationException(
-        "FAIL-CLOSED: no database connection string configured (DATABASE_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING).");
-
-builder.Services.AddDbContext<FabricDbContext>(options => options.UseKoreDb(connectionString));
+builder.Services.AddFabricData(builder.Configuration);
 
 // The real implementations, source-linked from KoreNet.API — same code the API runs.
 builder.Services.AddScoped<IAssetPermissionsService, AssetPermissionsService>();
