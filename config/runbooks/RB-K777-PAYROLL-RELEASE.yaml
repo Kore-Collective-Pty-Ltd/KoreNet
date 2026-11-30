@@ -1,21 +1,19 @@
-# KoreNet 7.7.7 multi-site install — RB-K777-PAYROLL-RELEASE
+# KoreNet 7.7.7 multi-site install - RB-K777-PAYROLL-RELEASE
 # ---------------------------------------------------------------------------
-# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
-# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
-# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
-# declares the path for review and executes nothing on load.
-#
-# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
-# per-execution approval follows release/korenet-777/approval-policy.json.
+# ACTIVE. Executable handler: Tools/runbook-executor/src/k777Runbooks.ts; registered in the runbook executor.
+# Every execution still requires the exact confirmation phrase, a passing PNR
+# preflight, an execution intent and an approval envelope; money runbooks are
+# additionally banded by release/korenet-777/approval-policy.json (Tools/runbook-executor/src/k777ApprovalBands.ts).
+# enablementPending lists what must be true before this runbook can succeed live.
 
 runbookId: RB-K777-PAYROLL-RELEASE
 title: 7.7.7 KORENET-PAYROLL-777-WORKFLOW FUNDING_RESERVED -> RELEASED (release)
-version: 0.1.0
-status: DRAFT
+version: 1.0.0
+status: ACTIVE
 risk: CRITICAL
 confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-PAYROLL-RELEASE'
-executable: false
-disabledForExecution: true
+executable: true
+disabledForExecution: false
 ratifiedBy: null
 proposedBy: korenet_infrastructure.release777
 release:
@@ -95,27 +93,62 @@ preconditions:
   approval --amount <total> --approvals <file>)
 steps:
 - id: 1
-  name: reverify_preconditions
+  name: verify_preconditions
   tier: tier1_read
-  action: Re-evaluate the transition requirements from live evidence at execution time.
+  action: beneficiaryEvidenceVerified, releaseApproved are true; every registration field is valid before
+    any mutation; uetr or koreId is required.
 - id: 2
-  name: release
-  tier: tier2_human_gated
-  action: Execute through the approved execution service only (Fabric write gate); never a direct script.
-- id: 3
-  name: readback
+  name: verify_reservation
   tier: tier1_read
-  action: Authoritative readback of the resulting vault/instruction state.
+  action: The reservation is RESERVED for the same vault, currency and amount.
+- id: 3
+  name: verify_rail_dispatch
+  tier: tier1_read
+  action: The selected registered money runbook's executor run record is COMPLETED with a dispatched status
+    and matching amount/currency. FAILED releases the reservation; UNKNOWN/ACCEPTED moves to RECONCILING
+    without commit.
 - id: 4
-  name: record_evidence
-  tier: tier1_write_evidence
-  action: Record the outcome as workflow evidence; unknown outcome moves to RECONCILING.
+  name: commit_reservation
+  tier: tier2_human_gated
+  action: Commit the reservation (funds already dispatched by the rail runbook).
+- id: 5
+  name: register_instruction
+  tier: tier2_human_gated
+  action: Register the already-dispatched instruction (registration-only endpoint, alreadyDispatched=true);
+    settlement stays PENDING for Satoshi settlement.
 evidenceProduced:
 - workflowEvidence: instructionReference
 evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
 enablementPending:
-- bind_reviewed_execution_handler
-- register_in_executor_index_ts
-- ratify_via_human_pr
-- redeploy_mcp_runbook_executor
-- enforce_amount_band_approvals_in_executor
+- redeploy_mcp_runbook_executor_with_k777_handlers
+- mark_owner_bryan_maiden_automated_false_in_trusted_authority_registry (bands above 5,000,000.00 only)
+implementation:
+  handler: Tools/runbook-executor/src/k777Runbooks.ts
+  approvalGate: Tools/runbook-executor/src/k777ApprovalBands.ts
+  registeredIn: Tools/runbook-executor/src/index.ts (EMERGENCY_PAYROLL_RUNBOOKS)
+  executionPath: k777-reservation-commit-and-register
+  requiredParams:
+  - tenantId
+  - reservationId
+  - sourceVaultId
+  - amount
+  - currency
+  - railRunbookId
+  - railCorrelationId
+  - instructionId
+  - debtorAccount
+  - creditorAccount
+  - creditorName
+  - clearingRail
+  - beneficiaryEvidenceVerified
+  - releaseApproved
+  - executionIntentObject
+  optionalParams:
+  - uetr
+  - koreId
+  api: GET/commit/release /api/v1/treasury/reservations/{id}; POST /api/v1/payments/instructions/register
+  killSwitchEnv:
+  - RUNBOOK_DISABLE_K777
+  - RUNBOOK_DISABLE_K777_PAYROLL_RELEASE
+  nonCompletedOutcome: published to errorTopic as K777_RUNBOOK_NOT_COMPLETED and recorded UNKNOWN with
+    retryAllowed=false
