@@ -1,3 +1,4 @@
+enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/superadmin-dashboard
