@@ -436,14 +436,17 @@ def test_azure_sql_secondary_tsql_precision_idempotency_and_rollback(azure_sql_d
         )
         await require_secondary_schema(connection, "crypto")
         await connection.execute(
-            "INSERT INTO [fabric].crypto_transactions (transaction_id,status,created_at) VALUES (?, ?, SYSUTCDATETIME())",
+            "INSERT INTO [fabric].fabric_ledger_transactions (transaction_id,transaction_hash,status,currency,created_at) VALUES (?, ?, ?, ?, SYSUTCDATETIME())",
             "fixture-payment",
+            "fixture-hash",
             "CONFIRMED",
+            "BTC",
         )
         reader = Connection(raw, frozenset({CRYPTO_OUTCOME_SQL}))
         rows = await reader.fetch(CRYPTO_OUTCOME_SQL, '["CONFIRMED", "FAILED"]')
         assert rows[0]["transaction_id"] == "fixture-payment"
+        assert rows[0]["tx_hash"] == "fixture-hash"
         with pytest.raises(ValueError, match="read-only"):
-            await reader.execute("DELETE FROM fabric.crypto_transactions")
+            await reader.execute("DELETE FROM fabric.fabric_ledger_transactions")
 
     asyncio.run(exercise())
