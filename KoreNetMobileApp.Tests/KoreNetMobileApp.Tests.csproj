@@ -32,6 +32,7 @@
     <Compile Include="..\KoreNetMobileApp\Services\Api\RetryPolicy.cs" />
     <Compile Include="..\KoreNetMobileApp\Services\Api\LickSigner.cs" />
     <Compile Include="..\KoreNetMobileApp\Services\Api\IdempotencyKeyProvider.cs" />
+    <Compile Include="..\KoreNetMobileApp\Services\Api\EntraPkce.cs" />
   </ItemGroup>
 
   <ItemGroup>
