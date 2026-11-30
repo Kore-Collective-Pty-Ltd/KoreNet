@@ -3725,7 +3725,6 @@ namespace Fabric.Data.Data
             // file set per module, discovered automatically so the shared context
             // file is never edited for a fold-in. Must run before the SQL Server
             // post-pass below so those entities' store types are rewritten too.
-            model.ApplyConfigurationsFromAssembly(typeof(FabricDbContext).Assembly);
 
             // KORE-TRANSFER-HOLD-MANAGEMENT-V2 — transfer holds live in the
             // settlement schema so revalidation reads one consistent domain.
