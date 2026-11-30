@@ -1,0 +1,51 @@
+{
+  "correlationId": "d8b0bd86-86f0-48e5-83db-dda44dae62b4",
+  "startedAtUtc": "2026-11-29T18:23:52Z",
+  "phase": "transitional",
+  "execute": true,
+  "memberTopic": [],
+  "subscriptions": [
+    {
+      "subscription": "tdomcatt-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('TD_CANADA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-staging",
+          "executed": true
+        },
+        {
+          "step": "delete rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule bank-scope-staging",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('TD_BANK') OR bankId IS NULL"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('TD_CANADA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    }
+  ],
+  "finishedAtUtc": "2026-11-29T18:24:29Z",
+  "byStatus": {
+    "APPLIED": 1
+  }
+}
