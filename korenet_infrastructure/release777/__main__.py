@@ -20,6 +20,7 @@ import json
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import timedelta
@@ -179,7 +180,9 @@ def _run_controller(
 def cmd_ingest(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
     req = _read_json(args.request)
     store = ReceiptStore(args.store)
-    evidence = req.get("evidence") or {}
+    evidence = req.get("evidence")
+    if not isinstance(evidence, dict):
+        raise ValueError("request.evidence must be a JSON object")
     predecessor = req.get("predecessorReceiptId") or _head_id(
         store,
         req.get("kind", ""),
@@ -214,13 +217,35 @@ def cmd_revoke(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
     return _run_controller(args, manifest, "SOURCE_UPDATED", receipt)
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A probe measures the target itself; a redirect is reported, never followed."""
+
+    def redirect_request(self, *args: Any, **kwargs: Any) -> None:
+        return None
+
+
+def _probe_url(host: str, path: str) -> str:
+    if (
+        not path.startswith("/")
+        or path.startswith("//")
+        or any(c in path for c in ("@", "\\", "#", " "))
+    ):
+        raise ValueError("--path must be an absolute path such as /ready")
+    url = f"https://{host}{path}"
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.hostname != host or parsed.username or parsed.port:
+        raise ValueError(f"--path would leave the target host {host}")
+    return url
+
+
 def cmd_probe(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
     target = manifest["targets"].get(args.site)
     if target is None:
         raise ValueError(
             f"unknown site {args.site!r}; expected one of {list(manifest['targets'])}"
         )
-    url = f"https://{target['host']}{args.path}"
+    url = _probe_url(target["host"], args.path)
+    opener = urllib.request.build_opener(_NoRedirect)
     started = time.monotonic()
     status_code: Optional[int] = None
     error: Optional[str] = None
@@ -228,9 +253,7 @@ def cmd_probe(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
         request = urllib.request.Request(
             url, method="GET", headers={"X-Correlation-Id": args.correlation_id}
         )
-        with urllib.request.urlopen(
-            request, timeout=args.timeout
-        ) as response:  # noqa: S310 - https only
+        with opener.open(request, timeout=args.timeout) as response:
             status_code = response.status
     except urllib.error.HTTPError as exc:
         status_code = exc.code
@@ -240,6 +263,8 @@ def cmd_probe(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
     ready = status_code is not None and 200 <= status_code < 300
     evidence = {
         "url": url,
+        "host": target["host"],
+        "path": args.path,
         "httpStatus": status_code,
         "latencyMs": latency_ms,
         "ready": ready,
@@ -268,6 +293,12 @@ def cmd_probe(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
 
 
 def cmd_advance(args: argparse.Namespace, manifest: Dict[str, Any]) -> int:
+    findings = validate_manifest(manifest, Path(args.manifest).parent)
+    if has_errors(findings):
+        raise ValueError(
+            "package failed validation; refusing to step workflows: "
+            + "; ".join(f"{f.code} {f.path}" for f in findings)
+        )
     ref = manifest[f"{args.workflow}WorkflowArtifact"]
     doc = _read_json(str(Path(args.manifest).parent / ref["file"]))
     _print(
@@ -319,7 +350,9 @@ def build_parser() -> argparse.ArgumentParser:
     revoke.add_argument("--source", default="release777-cli")
     probe = with_store(sub.add_parser("probe"))
     probe.add_argument("--site", required=True)
-    probe.add_argument("--path", default="/health")
+    probe.add_argument(
+        "--path", required=True, help="readiness path on the site host, e.g. /ready"
+    )
     probe.add_argument("--timeout", type=float, default=15.0)
     probe.add_argument("--record", action="store_true")
     adv = sub.add_parser("advance")
@@ -368,6 +401,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         ControllerError,
         WorkflowError,
         ValueError,
+        TypeError,
+        AttributeError,
         KeyError,
         OSError,
     ) as exc:

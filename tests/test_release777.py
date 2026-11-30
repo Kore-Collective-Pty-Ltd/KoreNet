@@ -9,12 +9,14 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import pytest
+import yaml
 
 from korenet_infrastructure.release777 import (
     DEFAULT_MANIFEST_PATH,
     ControllerError,
     EvidenceController,
     ReceiptConflictError,
+    ReceiptError,
     ReceiptIntegrityError,
     ReceiptLineageError,
     ReceiptStore,
@@ -23,6 +25,7 @@ from korenet_infrastructure.release777 import (
     load_manifest,
     validate_manifest,
 )
+from korenet_infrastructure.release777.__main__ import _probe_url
 from korenet_infrastructure.release777.approvals import (
     ApprovalPolicyError,
     load_policy,
@@ -39,8 +42,11 @@ from korenet_infrastructure.release777.domain import (
     processor_outcome_disposition,
     scan_prohibited,
 )
+from korenet_infrastructure.release777.gonogo import POST_DECISION_EVIDENCE
+from korenet_infrastructure.release777.plan import ROLLBACK_RUNBOOK_ID
+from korenet_infrastructure.release777.receipts import validate_receipt
 from korenet_infrastructure.release777.stages import STAGE_SPECS, expand
-from korenet_infrastructure.release777.workflows import advance
+from korenet_infrastructure.release777.workflows import advance, validate_workflow
 
 NOW = datetime(2026, 11, 29, 12, 0, tzinfo=timezone.utc)
 ISSUED = (NOW - timedelta(hours=1)).isoformat()
@@ -124,7 +130,7 @@ def _add(
     return store.add(receipt)[0]
 
 
-def _seed(store, skip_stages=()):
+def _seed(store, skip_stages=(), skip_items=()):
     for stage in MANIFEST["installSequence"]:
         if stage in skip_stages:
             continue
@@ -137,6 +143,8 @@ def _seed(store, skip_stages=()):
                 evidence=_evidence(req.kind, req.scope),
             )
     for item in MANIFEST["pendingLiveEvidence"]:
+        if item in skip_items:
+            continue
         _add(
             store,
             kind="external-evidence",
@@ -236,6 +244,8 @@ def test_without_traffic_receipts_sites_are_conditional_go(tmp_path):
             "ENABLE_ONLY_VERIFIED_TRAFFIC",
             "PUBLISH_MULTI_SITE_GO_LIVE_RECEIPT",
         },
+        # Outputs of the traffic and publish stages must not gate the decision.
+        skip_items=POST_DECISION_EVIDENCE,
     )
     report = _report(tmp_path)
     assert {s["decision"] for s in report["goNoGo"]["sites"].values()} == {
@@ -326,6 +336,7 @@ def test_drift_on_live_site_reopens_gate_and_rolls_back(tmp_path):
     result = controller.handle("incident_detected", correlation_id=CID, receipt=drift)
 
     assert result["report"]["goNoGo"]["sites"]["NCD"]["decision"] == "ROLLBACK"
+    assert result["report"]["plan"]["rollback"]["units"] == ["NCD"]
     assert "site:NCD:sourceRuntimeDriftEquals0" in result["gatesReopened"]
     assert [s["step"] for s in result["trace"]] == MANIFEST["evidenceController"][
         "flow"
@@ -628,3 +639,246 @@ def test_policy_that_relaxes_a_higher_band_is_rejected():
     doc["bands"][3]["ownerRequired"] = False
     with pytest.raises(ApprovalPolicyError, match="may not relax"):
         parse_policy(doc)
+
+
+# ----------------------------------------------------------------- review regressions
+def test_editing_a_stored_receipt_is_detected(tmp_path):
+    store = ReceiptStore(tmp_path)
+    failed = _add(
+        store,
+        kind="runtime-health",
+        scope="NCD",
+        stage="READBACK_EACH_SITE",
+        evidence={"ready": False},
+        status="FAIL",
+        reason="HTTP 503",
+    )
+    path = tmp_path / "receipts" / f"{failed.receiptId}.json"
+    data = json.loads(path.read_text())
+    data.update(status="PASS", reason=None)
+    path.write_text(json.dumps(data))
+    with pytest.raises(ReceiptIntegrityError):
+        store.all()
+
+
+def test_go_requires_every_pre_traffic_requirement_for_the_site(tmp_path):
+    store = ReceiptStore(tmp_path)
+    _seed(
+        store,
+        skip_stages={
+            "ENABLE_ONLY_VERIFIED_TRAFFIC",
+            "PUBLISH_MULTI_SITE_GO_LIVE_RECEIPT",
+        },
+    )
+    rollback = store.head(("rollback-verification", "NCD", "VERIFY_ROLLBACK", ""))
+    store.add(
+        store.build_revocation(
+            rollback.receiptId,
+            reason="rollback rehearsal invalidated",
+            correlation_id=CID,
+            source="test",
+        )
+    )
+    report = _report(tmp_path)
+    sites = report["goNoGo"]["sites"]
+    assert sites["NCD"]["decision"] == "HOLD"
+    assert sites["NCD"]["criteria"]["allApplicableChecksPass"]["state"] == "MISSING"
+    (proposal,) = report["plan"]["proposals"]
+    assert proposal["stage"] == "ENABLE_ONLY_VERIFIED_TRAFFIC"
+    assert proposal["scopes"] == sorted(s for s in MANIFEST["targets"] if s != "NCD")
+
+
+def test_store_is_bound_to_one_manifest(tmp_path):
+    _controller(tmp_path)
+    resealed = copy.deepcopy(MANIFEST)
+    resealed["targets"]["NCD"]["host"] = "ncd2.korenet.cloud"
+    resealed["manifestDigest"] = compute_manifest_digest(resealed)
+    with pytest.raises(ControllerError, match="bound to manifest"):
+        EvidenceController(
+            resealed, ReceiptStore(tmp_path), findings=[], clock=lambda: NOW
+        )
+
+
+def test_concurrent_writer_is_locked_out(tmp_path):
+    store = ReceiptStore(tmp_path)
+    with store._locked():
+        with pytest.raises(ReceiptError, match="locked"):
+            with store._locked(timeout_s=0.1):
+                pass
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"note": "4111 1111 1111 1111 123"},
+        {"note": "4111111111111111 123"},
+        {"ref": 4111111111111111},
+        {"cvvCode": "123"},
+        {"signingPrivateKeyPem": "x"},
+        {"blob": "-----BEGIN PRIVATE KEY-----"},
+    ],
+)
+def test_scanner_catches_reviewed_card_and_key_forms(payload):
+    assert scan_prohibited(payload)
+
+
+def test_scanner_allows_large_amounts_and_scans_receipt_free_text():
+    assert scan_prohibited({"amount": "4111111111111111.00"}) == []
+    receipt = build_receipt(
+        kind="runtime-health",
+        scope="NCD",
+        stage="READBACK_EACH_SITE",
+        status="FAIL",
+        evidence={"ready": False},
+        correlation_id=CID,
+        idempotency_key="k",
+        source="test",
+        issued_at_utc=ISSUED,
+        reason="card 4111111111111111 declined",
+    )
+    assert any("reason" in e for e in validate_receipt(receipt, MANIFEST))
+
+
+def test_policy_rejects_quoted_booleans_and_counts_people_once():
+    doc = json.loads((RELEASE_DIR / "approval-policy.json").read_text())
+    doc["bands"][2]["ownerRequired"] = "true"
+    with pytest.raises(ApprovalPolicyError, match="boolean"):
+        parse_policy(doc)
+    quorum = required_approval(POLICY, "6000000000.00", moves_money=True)
+    one_person = [
+        {"approverId": OWNER, "automated": False},
+        {"approverId": f" {OWNER.upper()} ", "automated": False},
+        {"approverId": "   ", "automated": False},
+    ]
+    assert verify_approvals(quorum, one_person)
+
+
+def test_amount_with_trailing_newline_is_undetermined():
+    assert (
+        required_approval(POLICY, "5000000.00\n", moves_money=True)["tier"] == "QUORUM"
+    )
+
+
+def test_reservation_that_requires_its_own_booking_is_rejected():
+    ref = MANIFEST["treasuryWorkflowArtifact"]
+    doc = json.loads((RELEASE_DIR / ref["file"]).read_text())
+    for transition in doc["stateMachine"]["transitions"]:
+        if "reservationAmountApproved" in transition["requires"]:
+            transition["requires"].append("sourceVaultReservationBooked")
+    codes = {f.code for f in validate_workflow(doc, MANIFEST, ref, "treasury")}
+    assert "TREASURY_RESERVE_FIRST" in codes
+
+
+@pytest.mark.parametrize("path", ["@evil.example/health", "//evil.example/", "health"])
+def test_probe_path_cannot_leave_the_site_host(path):
+    with pytest.raises(ValueError):
+        _probe_url("card.korenet.cloud", path)
+
+
+def test_reingesting_the_same_request_is_idempotent(tmp_path):
+    controller = _controller(tmp_path, _Sink())
+
+    def request(issued):
+        return build_receipt(
+            kind="SBOMs",
+            scope="NCD",
+            stage="GENERATE_SBOM_AND_DIGESTS",
+            status="PASS",
+            evidence={"sbom": "ncd.spdx.json"},
+            correlation_id=CID,
+            idempotency_key="ci-77-ncd-sbom",
+            source="ci",
+            issued_at_utc=issued,
+            predecessor_receipt_id=ReceiptStore(tmp_path).head(
+                ("SBOMs", "NCD", "GENERATE_SBOM_AND_DIGESTS", "")
+            )
+            and ReceiptStore(tmp_path)
+            .head(("SBOMs", "NCD", "GENERATE_SBOM_AND_DIGESTS", ""))
+            .receiptId,
+        )
+
+    first = controller.handle(
+        "EVIDENCE_ADDED", correlation_id=CID, receipt=request(ISSUED)
+    )
+    retry = controller.handle(
+        "EVIDENCE_ADDED", correlation_id=CID, receipt=request(NOW.isoformat())
+    )
+    assert first["created"] is True and retry["created"] is False
+    assert retry["receiptId"] == first["receiptId"]
+    assert len(ReceiptStore(tmp_path).all()) == 1
+
+
+def test_stale_lock_from_a_crashed_writer_is_recovered(tmp_path):
+    import os
+    import time
+
+    store = ReceiptStore(tmp_path)
+    lock = tmp_path / ".store.lock"
+    lock.write_text("dead-writer\n")
+    old = time.time() - 3600
+    os.utime(lock, (old, old))
+    with store._locked(timeout_s=1):
+        pass
+    assert not lock.exists()
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"note": "4111.1111.1111.1111"},
+        {"ref": 4111111111111111.0},
+        {"amount": "4111111111111111"},
+    ],
+)
+def test_scanner_catches_dotted_float_and_bare_amount_pans(payload):
+    assert scan_prohibited(payload)
+
+
+# ----------------------------------------------------------------- runbook drafts
+def _proposable_runbooks() -> dict:
+    """Every runbook id the engine can propose, mapped to whether it moves money."""
+    ids = {
+        spec.runbook_id: False
+        for spec in STAGE_SPECS.values()
+        if spec.gated and spec.name in MANIFEST["installSequence"]
+    }
+    ids[ROLLBACK_RUNBOOK_ID] = False
+    for key in ("treasuryWorkflowArtifact", "payrollWorkflowArtifact"):
+        doc = json.loads((RELEASE_DIR / MANIFEST[key]["file"]).read_text())
+        for transition in doc["stateMachine"]["transitions"]:
+            if transition.get("gated"):
+                ids[transition["runbookId"]] = True
+    return ids
+
+
+def test_every_proposable_runbook_has_a_draft_spec_bound_to_the_approval_policy():
+    repo = DEFAULT_MANIFEST_PATH.parents[2]
+    policy_bands = [
+        {
+            "tier": b.tier,
+            "above": f"{b.above:.2f}",
+            "namedApprovers": b.approvers,
+            "ownerRequired": b.owner_required,
+        }
+        for b in POLICY.bands
+    ]
+    for runbook_id, moves_money in _proposable_runbooks().items():
+        spec_path = repo / "config" / "runbooks" / f"{runbook_id}.yaml"
+        spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+        assert spec["runbookId"] == runbook_id
+        assert spec["confirmationPhrase"] == f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
+        assert (spec["status"], spec["executable"], spec["disabledForExecution"]) == (
+            "DRAFT",
+            False,
+            True,
+        )
+        assert spec["release"]["manifestDigest"] == MANIFEST["manifestDigest"]
+        assert spec["contract"]["movesMoney"] is moves_money
+        assert spec["contract"]["pnrPreflightRequired"] is True
+        assert spec["contract"]["dualApprovalRequired"] is False
+        approval = spec["approvalPolicy"]
+        if moves_money:
+            assert approval["bands"] == policy_bands
+            assert approval["undeterminedAmountTier"] == POLICY.undetermined_tier
+        else:
+            assert approval["tier"] == POLICY.non_money_tier
