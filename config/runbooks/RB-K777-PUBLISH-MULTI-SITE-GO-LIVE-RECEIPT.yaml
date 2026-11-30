@@ -1,0 +1,90 @@
+# KoreNet 7.7.7 multi-site install — RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT
+# ---------------------------------------------------------------------------
+# DRAFT / UNRATIFIED. Registration-only: no executable handler is bound and the
+# runbook is NOT listed in Tools/runbook-executor/src/index.ts, so the executor
+# cannot dispatch it. Proposed by korenet_infrastructure.release777; this file
+# declares the path for review and executes nothing on load.
+#
+# Ratification: owner PR. No registration quorum (owner directive 2026-11-29);
+# per-execution approval follows release/korenet-777/approval-policy.json.
+
+runbookId: RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT
+title: 7.7.7 publish signed multi-site GO LIVE receipt
+version: 0.1.0
+status: DRAFT
+risk: HIGH
+confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT'
+executable: false
+disabledForExecution: true
+ratifiedBy: null
+proposedBy: korenet_infrastructure.release777
+release:
+  publicationId: KORENET777-429c9bcd-a566-4f42-a4bb-d84c947f0ac3
+  manifest: release/korenet-777/manifest.json
+  manifestDigest: sha256:8d1f0baafffabec736641752ccc7adbce5dd57f5a4948732754ecca1e87d4e5f
+  installStage: PUBLISH_MULTI_SITE_GO_LIVE_RECEIPT
+  scopes:
+  - BUNDLE
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dualApprovalRequired: false
+  autoRollbackOnFailure: false
+  observeOnly: false
+  dryRunByDefault: false
+approvalPolicy:
+  policy: release/korenet-777/approval-policy.json
+  tier: STANDARD
+  namedApproversRequired: 0
+errorTopic: korenet-infrastructure-errors
+purpose: Publish the signed multi-site GO LIVE receipt once — and only once — the release777 engine reports
+  bundleDecision=GO. The receipt binds the manifest digest, every stage receipt and the per-site decisions.
+  Signing is performed by a human sovereign signer; the agent holds no keys.
+safetyBoundary:
+  invariants:
+  - no_execution_without_exact_confirmation_phrase
+  - pnr_preflight_armed_and_kill_switch_clear
+  - rs256_approval_envelope_from_enrolled_authority
+  - evidence_recorded_as_release777_receipts_never_asserted
+  - secrets_by_key_vault_reference_only_never_read_into_logs
+  - errors_published_to_mapped_eventbus_topic
+  - publish_only_when_bundle_go
+  - agent_may_not_sign
+preconditions:
+- python -m korenet_infrastructure.release777 status --require-go exits 0 (bundleDecision=GO)
+- all 17 pendingLiveEvidence items are PASS
+steps:
+- id: 1
+  name: assemble_receipt
+  tier: tier1_read
+  action: Assemble manifest digest, receipt chain heads and site decisions.
+- id: 2
+  name: human_sign
+  tier: tier2_human_gated
+  action: Sovereign signer signs the canonical receipt (hybrid LICK + Ed25519).
+- id: 3
+  name: publish
+  tier: tier2_human_gated
+  action: Publish the receipt and anchor it; emit release777 go-live event.
+- id: 4
+  name: record_receipts
+  tier: tier1_write_evidence
+  action: Ingest go-live-receipts and external-evidence 'signed multi-site GO LIVE receipt'.
+evidenceProduced:
+- receiptKind: go-live-receipts
+  scope: BUNDLE
+  stage: PUBLISH_MULTI_SITE_GO_LIVE_RECEIPT
+- receiptKind: external-evidence
+  scope: BUNDLE
+  item: signed multi-site GO LIVE receipt
+evidenceIngest: python -m korenet_infrastructure.release777 ingest --store <store> --request <receipt-request.json>
+enablementPending:
+- bind_reviewed_execution_handler
+- register_in_executor_index_ts
+- ratify_via_human_pr
+- redeploy_mcp_runbook_executor

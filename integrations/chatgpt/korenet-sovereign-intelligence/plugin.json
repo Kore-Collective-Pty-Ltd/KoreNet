@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "korenet-sovereign-intelligence",
-  "version": "0.6.0",
-  "description": "KoreNet sovereign fleet intelligence, USettle Node Desk crossings and payroll planning \u2014 read-mostly, Entra-authenticated per user.",
+  "version": "0.7.1",
+  "description": "KoreNet sovereign fleet intelligence, USettle Node Desk crossings, payroll planning and Microsoft 365 read surface \u2014 read-mostly, Entra-authenticated per user.",
   "author": {
     "name": "Kore Collective Pty Ltd",
     "url": "https://korenet.cloud"
@@ -19,14 +19,19 @@
     "oauth",
     "payroll",
     "hr",
-    "statutory"
+    "statutory",
+    "microsoft-365",
+    "teams",
+    "onedrive",
+    "sharepoint",
+    "copilot"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "KoreNet Sovereign Intelligence",
         "shortDescription": "KoreNet sovereign fleet, Node Desk & payroll intelligence",
-        "longDescription": "KoreNet sovereign intelligence through the Entra-authenticated, policy-filtered MCP edge: fleet discovery and health, treasury and bank observability, Fabric transaction store, knowledge graph, agent memory, GitHub development state, USettle Node Desk USETTL membership and crossings, payroll planning, and two-way messaging with fleet agents and the General Benjii Command Center (ask/inbox/command status, Teams notifications). Each member signs in with their Microsoft Entra account on first use; every call is enforced against the fail-closed ChatGPT tool policy. It cannot move money, settle, write ledgers or vaults, or send bank instructions.",
+        "longDescription": "KoreNet sovereign intelligence through the Entra-authenticated, policy-filtered MCP edge: fleet discovery and health, treasury and bank observability, Fabric transaction store, knowledge graph, agent memory, GitHub development state, Microsoft 365 (Teams, OneDrive, SharePoint, Copilot read-only), USettle Node Desk USETTL membership and crossings, payroll planning, and two-way messaging with fleet agents and the General Benjii Command Center (ask/inbox/command status, Teams notifications). Each member signs in with their Microsoft Entra account on first use; every call is enforced against the fail-closed ChatGPT tool policy. It cannot move money, settle, write ledgers or vaults, or send bank instructions.",
         "developerName": "Kore Collective Pty Ltd",
         "category": "Productivity",
         "capabilities": [
@@ -44,6 +49,27 @@
         "brandColor": "#d4af37",
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/logo.png"
+      },
+      "mcpServers": {
+        "korenet-sovereign": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "provided",
+              "clientId": "40509499-c09d-481f-ba4b-8e514efcad0f",
+              "tokenEndpointAuthMethod": "client_secret_post"
+            },
+            "authorizationUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/authorize",
+            "tokenUrl": "https://login.microsoftonline.com/c44685be-fd01-4433-a3b6-c46d3e11b82c/oauth2/v2.0/token",
+            "baseScopes": [
+              "openid",
+              "profile",
+              "email",
+              "offline_access",
+              "https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation"
+            ]
+          }
+        }
       }
     }
   }
