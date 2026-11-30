@@ -834,7 +834,7 @@ def test_scanner_catches_dotted_float_and_bare_amount_pans(payload):
     assert scan_prohibited(payload)
 
 
-# ----------------------------------------------------------------- runbook drafts
+# ----------------------------------------------------------------- runbook specs
 def _proposable_runbooks() -> dict:
     """Every runbook id the engine can propose, mapped to whether it moves money."""
     ids = {
@@ -851,7 +851,7 @@ def _proposable_runbooks() -> dict:
     return ids
 
 
-def test_every_proposable_runbook_has_a_draft_spec_bound_to_the_approval_policy():
+def test_every_proposable_runbook_has_an_active_spec_bound_to_the_approval_policy():
     repo = DEFAULT_MANIFEST_PATH.parents[2]
     policy_bands = [
         {
@@ -868,17 +868,23 @@ def test_every_proposable_runbook_has_a_draft_spec_bound_to_the_approval_policy(
         assert spec["runbookId"] == runbook_id
         assert spec["confirmationPhrase"] == f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
         assert (spec["status"], spec["executable"], spec["disabledForExecution"]) == (
-            "DRAFT",
-            False,
+            "ACTIVE",
             True,
+            False,
         )
+        assert spec["implementation"]["handler"] == "Tools/runbook-executor/src/k777Runbooks.ts"
+        assert spec["enablementPending"], "remaining live prerequisites must be listed"
         assert spec["release"]["manifestDigest"] == MANIFEST["manifestDigest"]
         assert spec["contract"]["movesMoney"] is moves_money
         assert spec["contract"]["pnrPreflightRequired"] is True
+        assert spec["contract"]["approvalEnvelopeRequired"] is True
+        assert spec["contract"]["executionIntentRequired"] is True
         assert spec["contract"]["dualApprovalRequired"] is False
         approval = spec["approvalPolicy"]
         if moves_money:
             assert approval["bands"] == policy_bands
             assert approval["undeterminedAmountTier"] == POLICY.undetermined_tier
+        elif runbook_id == "RB-K777-PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT":
+            assert (approval["tier"], approval["ownerRequired"]) == ("OWNER_SIGNED", True)
         else:
             assert approval["tier"] == POLICY.non_money_tier

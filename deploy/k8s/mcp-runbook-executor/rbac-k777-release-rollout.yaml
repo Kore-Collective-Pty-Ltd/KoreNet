@@ -1,0 +1,84 @@
+# RBAC for the RB-K777-* blue/green release runbooks (Tools/runbook-executor/src/k777Runbooks.ts).
+# Scoped to the workloads mapped in release/korenet-777/deploy-targets.json:
+#   CRM       deployment/service crm-portal
+#   KCM1      deployment/service kcm1-frontend
+#   CARD/KCM2 deployment/service cardportal (one shared Service)
+#   NCD       statefulset/service ncd-portal - read-only (blue/green is refused for StatefulSets)
+# Each live Deployment gets a "-k777" slot twin and a "-k777-candidate" Service.
+# Applying this Role is an RBAC change for the owner; the executor never applies it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: k777-release-rollout-executor
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames:
+      - "crm-portal"
+      - "crm-portal-k777"
+      - "kcm1-frontend"
+      - "kcm1-frontend-k777"
+      - "cardportal"
+      - "cardportal-k777"
+    verbs: ["get", "update", "patch", "delete"]
+  # RBAC cannot restrict create by resourceNames; the handler only ever creates
+  # the "-k777" slot of a mapped Deployment.
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["create"]
+  # `kubectl rollout status` watches the deployment collection; resourceNames do
+  # not apply to list/watch. Read-only.
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["list", "watch"]
+  # `kubectl rollout undo` reads the deployment's ReplicaSet history.
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    resourceNames: ["ncd-portal"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["services"]
+    resourceNames:
+      - "crm-portal"
+      - "crm-portal-k777-candidate"
+      - "kcm1-frontend"
+      - "kcm1-frontend-k777-candidate"
+      - "cardportal"
+      - "cardportal-k777-candidate"
+    verbs: ["get", "update", "patch", "delete"]
+  - apiGroups: [""]
+    resources: ["services"]
+    resourceNames: ["ncd-portal"]
+    verbs: ["get"]
+  # Creates only the "-k777-candidate" Service of a mapped target.
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["create"]
+  # Digest verification reads the candidate slot's pods.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: k777-release-rollout-executor
+  namespace: default
+  labels:
+    app.kubernetes.io/name: mcp-runbook-executor
+    app.kubernetes.io/part-of: korenet-mcp
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: k777-release-rollout-executor
