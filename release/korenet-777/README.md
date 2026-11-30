@@ -8,8 +8,8 @@ workflow definitions it references. The engine is
 The engine never deploys, enables traffic, moves money or publishes the go-live
 receipt. Every gated stage and gated workflow transition is returned as a proposal
 to be executed through `runbooks_execute` with `CONFIRM RUNBOOK EXECUTION: <runbookId>`
-and a passing PNR preflight. Those `RB-K777-*` runbooks must be registered in the
-runbook-executor before use.
+and a passing PNR preflight. The `RB-K777-*` runbooks are registered in the
+runbook-executor; see [Executor runbooks](#executor-runbooks).
 
 ## Commands
 
@@ -81,10 +81,47 @@ preflight and approval envelope.
 |---|---|---|
 | ≤ 5,000,000.00 | `STANDARD` | none |
 | > 5,000,000.00 | `APPROVER` | one named human approver |
-| > 500,000,000.00 | `OWNER` | the owner must be the approver |
+| > 500,000,000.00 | `OWNER` | a human checker, and the owner must be the maker or the checker |
 | > 5,000,000,000.00 | `QUORUM` | two distinct human approvers, one of them the owner |
 
 A missing or malformed amount is evaluated at `QUORUM`. Automated authorities never
 count as approvers. Install-stage runbooks move no money and need no named approver.
 `python -m korenet_infrastructure.release777 approval --amount <x> [--approvals file]`
 shows the requirement and checks supplied approvals.
+
+## Executor runbooks
+
+The 16 `RB-K777-*` runbooks are executable in the runbook-executor
+([`k777Runbooks.ts`](../../Tools/runbook-executor/src/k777Runbooks.ts)). Each runs only
+after the executor's approval, change-freeze, PNR, confirmation-phrase and
+execution-intent gates. Money runbooks are additionally banded in the approval gate
+([`k777ApprovalBands.ts`](../../Tools/runbook-executor/src/k777ApprovalBands.ts)): the band
+is checked against the declared approvers before any envelope nonce is consumed. The
+publication runbook needs an envelope signed by the owner. Every outcome other than
+`COMPLETED` is published to the runbook's error topic as `K777_RUNBOOK_NOT_COMPLETED`
+and recorded `UNKNOWN` with no automatic retry.
+
+| Runbook | Handler behaviour |
+|---|---|
+| `LIVE-AZURE-MAPPING-VALIDATION-AFTER-APPROVAL` | Read-only: checks every mapped workload/Service and the executor's RBAC. |
+| `DEPLOY-*` | Blue/green: deploys the digest-pinned image to the slot the Service does not select (`<workload>` or `<workload>-k777`) with a `<service>-k777-candidate` Service; rollout, digest and readiness gates with automatic rollback. Receives no traffic. |
+| `ENABLE-ONLY-VERIFIED-TRAFFIC` | Switches each `CONDITIONAL_GO` site's Service to its ready candidate, recording the previous selector; restores it if the live probe fails. Sites sharing a Service switch together. |
+| `ROLLBACK` | Restores the recorded selector, or removes a non-serving candidate. |
+| `PUBLISH-MULTI-SITE-GO-LIVE-RECEIPT` | Recomputes the manifest digest, requires `GO` everywhere, stores the canonical receipt as a run artifact. |
+| `TREASURY-RESERVE` / `PAYROLL-RESERVE` | Prepares a two-phase reservation (`/api/v1/treasury/reservations/prepare`) with the exact decimal amount. Sends nothing. |
+| `TREASURY-INSTRUCT` / `PAYROLL-RELEASE` | Verifies the `RESERVED` hold and the selected rail runbook's `COMPLETED` run record, then commits and registers the already-dispatched instruction. A failed rail releases the hold; an unknown one goes to `RECONCILING`. Settlement stays `PENDING`. |
+
+Deploy targets come from [`deploy-targets.json`](deploy-targets.json) (read-only discovery).
+These targets fail closed until resolved:
+
+- CARD/KCM2: `cardportal` has no readiness probe (`READINESS_PATH_NOT_MAPPED`).
+- NCD: StatefulSet (`STRATEGY_UNSUPPORTED`).
+- SHARED/TREASURY/PAYROLL: no workload (`TARGET_NOT_MAPPED`).
+
+Before live use:
+
+- Apply [`rbac-k777-release-rollout.yaml`](../../deploy/k8s/mcp-runbook-executor/rbac-k777-release-rollout.yaml).
+- Redeploy the executor.
+- Mark `bryan-maiden` `automated: false` in the trusted authority registry. Bands above 5,000,000.00 and the publication runbook fail closed until then.
+
+Set `RUNBOOK_DISABLE_K777` (or the per-runbook flag) to disable these runbooks.
