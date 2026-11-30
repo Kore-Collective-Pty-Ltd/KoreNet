@@ -1,0 +1,43 @@
+runbookId: RB-SOVEREIGN-KEYVAULT-PAIR-777
+title: Key Vault / Managed HSM Pairing 777
+version: "1.0.0"
+status: IMPLEMENTED_PENDING_EXTERNAL_EVIDENCE
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SOVEREIGN-KEYVAULT-PAIR-777"
+
+contract:
+  movesMoney: false
+  deploys: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  exactConfirmationPhraseRequired: true
+  rollbackRequired: true
+  runtimeReadbackRequired: true
+
+implementation:
+  script: Scripts/rb_sovereign_bank_action_777.py
+  posture: evidence_gate_only
+  mutationSurface: none
+  cardAction: MS_KEYVAULT_PAIR
+  liveExecutor: NOT_REGISTERED_PENDING_BANK_SIGNOFF
+
+requiredEvidence:
+  - Azure Key Vault or Managed HSM resource evidence
+  - managed identity and non-exportable key policy evidence
+
+gates:
+  pnrArmed: required
+  killSwitchFalse: required
+  executorCredentialsReady: required
+  exactConfirmation: required
+  signedApprovalEnvelope: required
+  rollbackRegistered: required
+  runtimeReadback: required
+
+behavior:
+  missingEvidence: HOLD
+  missingConfirmation: HOLD
+  missingPNR: HOLD
+  syntheticPass: prohibited
+  executionPerformed: false
