@@ -31,9 +31,11 @@ RUN wget https://dot.net/v1/dotnet-install.sh -O /tmp/dotnet-install.sh \
     && rm /tmp/dotnet-install.sh
 
 # Pre-install the EF Core tool at build time so 'dotnet ef database update' does
-# not depend on a runtime tool install. Version tracks Microsoft.EntityFrameworkCore 10.x.
+# not depend on a runtime tool install. Pin the tool to the EF Core 10 line used
+# by the fleet; leaving it unpinned picks up dotnet-ef 11, which is incompatible
+# with the net10.0 projects this image migrates.
 ENV PATH="/root/.dotnet/tools:${PATH}"
-RUN dotnet tool install --global dotnet-ef
+RUN dotnet tool install --global dotnet-ef --version 10.0.0
 
 # pymssql connects to the SQL Server estate for __EFMigrationsHistory drift
 # reconciliation (SQL 2714 repair); psycopg2 covers the PostgreSQL contexts.
