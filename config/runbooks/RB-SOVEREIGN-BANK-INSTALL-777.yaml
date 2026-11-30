@@ -17,9 +17,9 @@ contract:
 
 implementation:
   script: Scripts/rb_sovereign_bank_install_777.py
-  posture: evidence_gate_only
+  posture: executing
   mutationSurface: authorized-orchestrator-only
-  liveExecutor: NOT_REGISTERED_PENDING_BANK_SIGNOFF
+  liveExecutor: runbook-executor scriptRunbookRegistry+payload
   supportedModes:
     - validate
     - reconcile

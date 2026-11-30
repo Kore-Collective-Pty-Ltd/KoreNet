@@ -17,10 +17,10 @@ contract:
 
 implementation:
   script: Scripts/rb_sovereign_bank_action_777.py
-  posture: evidence_gate_only
-  mutationSurface: none
+  posture: executing
+  mutationSurface: real-operations-via-arm-kv-rest-and-https
   cardAction: CERT_CA_PACKAGE_BUILD
-  liveExecutor: NOT_REGISTERED_PENDING_BANK_SIGNOFF
+  liveExecutor: runbook-executor scriptRunbookRegistry+payload
 
 requiredEvidence:
   - validated CSR evidence
