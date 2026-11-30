@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Enhanced Migration Runner for PostgreSQL - Containerized Version with Orchestration
+Enhanced Migration Runner for SQL Server - Containerized Version with Orchestration
 Runs KoreNet migration scripts with monitoring, validation, and cross-module integration
 
 Version: 7.7.7
@@ -67,8 +67,11 @@ except ImportError:
     TEAMS_AVAILABLE = False
     logging.warning("requests not available, Teams notifications disabled")
 
-POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING") or os.getenv(
-    "POSTGRES_CONNECTION_STRING"
+SQL_CONNECTION_STRING = (
+    os.getenv("DATABASE_CONNECTION_STRING")
+    or os.getenv("KORENET_SQL_CONNECTION_STRING")
+    or os.getenv("AZURE_SQL_CONNECTION_STRING")
+    or os.getenv("SQL_CONNECTION_STRING")
 )
 SCRIPTS_DIR = os.getenv("SCRIPTS_DIR", "/app/korenet")
 TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
@@ -92,7 +95,7 @@ ENABLE_ROLLBACK = os.getenv("ENABLE_ROLLBACK", "true").lower() == "true"
 DRY_RUN = os.getenv("DRY_RUN", "false").lower() == "true"
 ENABLE_EF_MIGRATIONS = os.getenv("ENABLE_EF_MIGRATIONS", "true").lower() == "true"
 # When 'dotnet ef database update' fails with object-already-exists errors
-# (SQL Server 2714 / PostgreSQL 42P07), the schema is ahead of
+# (SQL Server 2714), the schema is ahead of
 # __EFMigrationsHistory: objects were applied out-of-band but the history rows
 # are missing, so EF non-idempotently replays initial CREATE TABLE migrations.
 # Reconciliation verifies each unapplied migration's created tables against the
@@ -284,9 +287,8 @@ EF_PROJECTS_EXEMPT = {
     # No DbContext, no design-time factory and no .csproj - an orphaned Migrations
     # folder rather than a migratable project.
     "src/Integrations/Currencycloud.KoreNet/Currencycloud.KoreNet.Persistence",
-    # SQL Server EF Core projects (Microsoft.EntityFrameworkCore.SqlServer /
-    # Elsa.Persistence.EFCore.SqlServer). 'dotnet ef database update' here targets
-    # SQL Server, not the PostgreSQL estate this runner migrates.
+    # SQL Server EF Core projects whose migrations are applied by their own
+    # service deployment pipelines, not the bulk runner.
     "KoreWorkflow.Fabric.Module",
     "src/KoreNet.AzureSql",
     # GenesisActivationDbContext lives inside Common.Fabric, but its posting_core
@@ -316,15 +318,14 @@ SQL_MIGRATION_SOURCES = [
 # sit outside both lists: assert_sql_source_coverage() fails when a directory holding
 # migration SQL is in neither, so a new source cannot be silently ignored.
 SQL_SOURCES_DEFERRED: Dict[str, str] = {
-    # T-SQL, not PostgreSQL: NVARCHAR / UNIQUEIDENTIFIER / DATETIME2 / RAISERROR / GO /
-    # CREATE OR ALTER / sys.*. These cannot execute against the PostgreSQL estate at all -
-    # they are SQL Server legacy and need porting or retiring, not scheduling.
-    "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - cannot run on PostgreSQL",
+    # T-SQL service-schema scripts deferred from bulk execution pending review -
+    # they may be owned by individual service deployments.
+    "Scripts/migrations": "T-SQL dialect (NVARCHAR, UNIQUEIDENTIFIER, DATETIME2, RAISERROR, GO, CREATE OR ALTER, sys.*) - deferred pending ownership review",
     "src/KoreNet.Data/Migrations/Scripts": "PostgreSQL append-only enforcement owned by the dedicated Kustomize migration job after KoreNet.Data EF migrations; 002 is a rollback-only validation probe, not a schema migration. Keep out of unordered bulk execution.",
     "migrations-sql": "17 'dotnet ef migrations script --idempotent' outputs, one per DbContext, whose only DML is __EFMigrationsHistory bookkeeping; the same migrations are applied through EF_PROJECTS via 'dotnet ef database update', so scanning these would apply them a second time outside EF's own ordering",
     # T-SQL service migrations (NVARCHAR / uniqueidentifier / SCHEMA_ID /
     # Latin1_General_100_BIN2 collation / ISJSON / SYSUTCDATETIME) owned by the
-    # individual service deployments - cannot execute against PostgreSQL.
+    # individual service deployments - excluded from bulk runner execution.
     "services/crm-portal/migrations": "T-SQL dialect (NVARCHAR, SCHEMA_ID, uniqueidentifier, ISJSON) - SQL Server service schema owned by crm-portal deployment",
     "services/crm-portal/migrations/grants": "T-SQL grants for the crm-portal SQL Server schema",
     "services/crm-portal/migrations/rollback": "T-SQL rollback scripts for the crm-portal SQL Server schema",
@@ -455,7 +456,7 @@ if PROMETHEUS_AVAILABLE:
 
 
 def parse_connection_string(conn_str: str) -> Dict[str, str]:
-    """Parse PostgreSQL connection string into components"""
+    """Parse a semicolon-delimited connection string into components"""
     parts = {}
     for part in conn_str.split(";"):
         if "=" in part:
@@ -531,29 +532,14 @@ class MigrationValidator:
     def _verify_schema_integrity(self) -> bool:
         """Verify database schema integrity after migration"""
         try:
-            env = os.environ.copy()
-            env["PGPASSWORD"] = self.conn_parts.get("password", "")
-
-            result = subprocess.run(
-                [
-                    "psql",
-                    "-h",
-                    self.conn_parts.get("host", "localhost"),
-                    "-p",
-                    self.conn_parts.get("port", "5432"),
-                    "-U",
-                    self.conn_parts.get("username", "korenetuser"),
-                    "-d",
-                    self.conn_parts.get("database", "korenet"),
-                    "-c",
-                    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public'",
-                ],
-                env=env,
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-            return result.returncode == 0
+            conn = _pymssql_connect_from_parts(self.conn_parts)
+            try:
+                cur = conn.cursor()
+                cur.execute("SELECT COUNT(*) FROM sys.tables")
+                cur.fetchone()
+                return True
+            finally:
+                conn.close()
         except Exception as e:
             self.logger.error(f"Schema integrity check failed: {e}")
             return False
@@ -820,49 +806,97 @@ class TeamsNotifier:
             self.logger.error(f"Failed to send Teams notification: {e}")
 
 
+def _pymssql_connect_from_parts(parts: Dict[str, str]):
+    """Open a pymssql connection from parsed connection-string parts.
+
+    Accepts both SQL Server keys (Server/Data Source, User Id, Initial Catalog)
+    and legacy host/port/username keys so callers parsing either format work.
+    """
+    import pymssql  # noqa: F401 - lazy, installed in the runner image
+
+    server = (parts.get("server") or parts.get("data source") or "").strip()
+    server = re.sub(r"^tcp:", "", server, flags=re.IGNORECASE)
+    host, _, port = server.partition(",")
+    host = host or parts.get("host", "localhost")
+    port = port or parts.get("port") or "1433"
+    database = (
+        parts.get("database")
+        or parts.get("initial catalog")
+        or parts.get("dbname", "korenet")
+    )
+    user = (
+        parts.get("user id")
+        or parts.get("user")
+        or parts.get("uid")
+        or parts.get("username", "")
+    )
+    password = parts.get("password") or parts.get("pwd") or ""
+    return pymssql.connect(
+        server=host,
+        port=port,
+        user=user,
+        password=password,
+        database=database,
+        login_timeout=30,
+        timeout=300,
+    )
+
+
+def _split_tsql_batches(sql_text: str) -> List[str]:
+    """Split a T-SQL script on GO batch separators (line-anchored, optional count)."""
+    batches: List[str] = []
+    current: List[str] = []
+    for line in sql_text.splitlines():
+        if re.match(r"^\s*GO\b", line, re.IGNORECASE):
+            batch = "\n".join(current).strip()
+            if batch:
+                batches.append(batch)
+            current = []
+        else:
+            current.append(line)
+    tail = "\n".join(current).strip()
+    if tail:
+        batches.append(tail)
+    return batches
+
+
 def execute_sql_script(
     sql_file: str, conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
-    """Execute SQL script using psql command-line tool"""
+    """Execute a T-SQL script against SQL Server via pymssql.
+
+    Batches are split on GO separators and run in order; the first failing
+    batch aborts the script and its error is reported.
+    """
     result = {"Success": False, "Execution": "", "Errors": None}
 
     try:
         if dry_run:
             result["Success"] = True
-            result["Execution"] = f"DRY RUN: Would execute SQL script"
+            result["Execution"] = "DRY RUN: Would execute SQL script"
             return result
 
-        env = os.environ.copy()
-        env["PGPASSWORD"] = conn_parts.get("password", "")
-
-        cmd_result = subprocess.run(
-            [
-                "psql",
-                "-h",
-                conn_parts.get("host", "localhost"),
-                "-p",
-                conn_parts.get("port", "5432"),
-                "-U",
-                conn_parts.get("username", "korenetuser"),
-                "-d",
-                conn_parts.get("database", "korenet"),
-                "-f",
-                sql_file,
-            ],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=600,
-        )
-
-        if cmd_result.returncode == 0:
+        with open(sql_file, "r", encoding="utf-8-sig", errors="replace") as fh:
+            sql_text = fh.read()
+        batches = _split_tsql_batches(sql_text)
+        if not batches:
             result["Success"] = True
-            result["Execution"] = "SQL executed successfully"
-        else:
-            result["Errors"] = f"SQL ERROR: {cmd_result.stderr}"
+            result["Execution"] = "SQL executed successfully (empty script)"
+            return result
 
-    except subprocess.TimeoutExpired:
-        result["Errors"] = "SQL execution timed out (600s)"
+        conn = _pymssql_connect_from_parts(conn_parts)
+        try:
+            cur = conn.cursor()
+            for idx, batch in enumerate(batches, start=1):
+                cur.execute(batch)
+                while cur.nextset():
+                    pass
+        finally:
+            conn.close()
+
+        result["Success"] = True
+        result["Execution"] = f"SQL executed successfully ({len(batches)} batch(es))"
+
     except Exception as e:
         result["Errors"] = f"SQL ERROR: {str(e)}"
 
@@ -870,13 +904,29 @@ def execute_sql_script(
 
 
 def _build_ef_conn(conn_parts: Dict[str, str]) -> str:
-    """Build a Npgsql connection string from parsed parts."""
+    """Build a Microsoft.Data.SqlClient connection string from parsed parts."""
+    server = conn_parts.get("server") or conn_parts.get("data source") or ""
+    server = re.sub(r"^tcp:", "", server, flags=re.IGNORECASE)
+    if not server:
+        host = conn_parts.get("host", "localhost")
+        port = conn_parts.get("port", "1433")
+        server = f"{host},{port}" if port else host
+    database = (
+        conn_parts.get("database")
+        or conn_parts.get("initial catalog")
+        or "korenet"
+    )
+    user = (
+        conn_parts.get("user id")
+        or conn_parts.get("user")
+        or conn_parts.get("uid")
+        or conn_parts.get("username", "")
+    )
+    password = conn_parts.get("password") or conn_parts.get("pwd") or ""
     return (
-        f"Host={conn_parts.get('host', 'localhost')};"
-        f"Port={conn_parts.get('port', '5432')};"
-        f"Database={conn_parts.get('database', 'korenet')};"
-        f"Username={conn_parts.get('username', 'korenetuser')};"
-        f"Password={conn_parts.get('password', '')}"
+        f"Server={server};Database={database};"
+        f"User Id={user};Password={password};"
+        "TrustServerCertificate=True;Encrypt=True;"
     )
 
 
@@ -886,9 +936,8 @@ def _resolve_ef_connection_string(conn_parts: Dict[str, str]) -> str:
     The estate's system of record is SQL Server (KoreDb rejects non-SqlClient
     providers), and every design-time factory resolves its own connection
     string from KORENET_SQL_CONNECTION_STRING / *_DB_CONNECTION env vars.
-    Passing an Npgsql-format --connection override makes SqlClient fail with
-    "Keyword not supported: 'host'", so prefer the SQL Server env vars and
-    only fall back to the Npgsql string for legacy/PG-only contexts.
+    Prefer those env vars; only fall back to a built SqlClient string when
+    none are set.
     """
     for var in (
         "KORENET_SQL_CONNECTION_STRING",
@@ -1057,13 +1106,13 @@ def _has_pending_model_changes(output: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Migration-history drift reconciliation (SQL 2714 / 42P07 repair)
+# Migration-history drift reconciliation (SQL 2714 repair)
 #
 # When schema objects were applied out-of-band (manual scripts, partial earlier
 # runs) the rows in __EFMigrationsHistory are missing even though the objects
 # exist. 'dotnet ef database update' then replays initial CREATE TABLE
 # migrations and fails with "already an object named X" (SQL Server 2714) or
-# 'relation "X" already exists' (PostgreSQL 42P07). The idempotent-script guard
+# The idempotent-script guard
 # alone cannot fix this because it also keys off the history rows. The honest
 # repair is to verify each unapplied migration's created tables against the
 # live database and insert the missing history rows for the contiguous drifted
@@ -1073,14 +1122,13 @@ def _has_pending_model_changes(output: str) -> bool:
 
 # Migration-id guards appear once per batch in EF --idempotent output:
 #   SQL Server:  WHERE [MigrationId] = N'20260101000000_Initial'
-#   PostgreSQL:  WHERE "MigrationId" = '20260101000000_Initial'
 _MIGRATION_GUARD_RE = re.compile(r"MigrationId[\"\]]?\s*=\s*N?'([^']+)'")
 # History inserts embedded in the same script carry the product version:
 #   VALUES (N'<id>', N'10.0.0')   /   VALUES ('<id>', '10.0.0')
 _HISTORY_VALUES_RE = re.compile(
     r"VALUES\s*\(\s*N?'([^']+)'\s*,\s*N?'([^']+)'\s*\)", re.IGNORECASE
 )
-# CREATE TABLE [dbo].[X] / CREATE TABLE "public"."X" / CREATE TABLE IF NOT EXISTS "X"
+# CREATE TABLE [dbo].[X] / CREATE TABLE [schema].[X] / CREATE TABLE IF NOT EXISTS [X]
 _CREATE_TABLE_RE = re.compile(
     r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?"
     r"((?:\[[^\]]+\]|\"[^\"]+\"|[A-Za-z_][\w$]*)(?:\s*\.\s*"
@@ -1106,10 +1154,8 @@ def _split_sql_identifier(qualified: str) -> List[str]:
 
 
 def _infer_script_default_schema(sql_text: str) -> str:
-    """Infer the default schema implied by EF script syntax (dbo/public)."""
-    if re.search(r"\[[^\]]+\]|IF\s+OBJECT_ID|\bGO\b", sql_text or "", re.IGNORECASE):
-        return "dbo"
-    return "public"
+    """Default schema for EF script parsing - SQL Server only (dbo)."""
+    return "dbo"
 
 
 def _canonical_table_name(qualified: str, default_schema: Optional[str] = None) -> str:
@@ -1130,8 +1176,6 @@ def _canonical_table_name(qualified: str, default_schema: Optional[str] = None) 
 
 
 def _quote_identifier(dialect: str, identifier: str) -> str:
-    if dialect == "postgres":
-        return '"' + identifier.replace('"', '""') + '"'
     return "[" + identifier.replace("]", "]]") + "]"
 
 
@@ -1156,7 +1200,7 @@ def _has_object_exists_error(output: str) -> bool:
 
 
 def _detect_sql_dialect(conn_str: str) -> Optional[str]:
-    """Classify a connection string as sqlserver / postgres for reconciliation."""
+    """Classify a connection string as sqlserver for reconciliation."""
     lowered = (conn_str or "").lower()
     if (
         "server=" in lowered
@@ -1164,8 +1208,6 @@ def _detect_sql_dialect(conn_str: str) -> Optional[str]:
         or "initial catalog" in lowered
     ):
         return "sqlserver"
-    if "host=" in lowered:
-        return "postgres"
     return None
 
 
@@ -1412,9 +1454,9 @@ class _SqlClientReconcileCursor:
 def _open_reconcile_connection(conn_str: str):
     """Open a DB connection for reconciliation. Returns (connection, dialect).
 
-    pymssql / psycopg2 are imported lazily so the runner still starts when a
-    driver is absent - reconciliation then degrades to 'not attempted' and the
-    update failure is reported as before."""
+    pymssql is imported lazily so the runner still starts when the driver is
+    absent - reconciliation then degrades to 'not attempted' and the update
+    failure is reported as before."""
     dialect = _detect_sql_dialect(conn_str)
     if dialect == "sqlserver":
         parts = parse_connection_string(conn_str)
@@ -1422,29 +1464,8 @@ def _open_reconcile_connection(conn_str: str):
         if "active directory" in authentication:
             return _SqlClientReconcileConnection(conn_str), "sqlserver"
 
-        import pymssql  # noqa: F401 - lazy, installed in the runner image
-
-        server = (parts.get("server") or parts.get("data source") or "").strip()
-        server = re.sub(r"^tcp:", "", server, flags=re.IGNORECASE)
-        host, _, port = server.partition(",")
-        database = parts.get("database") or parts.get("initial catalog") or ""
-        user = parts.get("user id") or parts.get("user") or parts.get("uid") or ""
-        password = parts.get("password") or parts.get("pwd") or ""
-        conn = pymssql.connect(
-            server=host,
-            port=port or "1433",
-            user=user,
-            password=password,
-            database=database,
-            login_timeout=30,
-            timeout=300,
-        )
+        conn = _pymssql_connect_from_parts(parts)
         return conn, "sqlserver"
-    if dialect == "postgres":
-        import psycopg2  # noqa: F401 - already a runner dependency
-
-        conn = psycopg2.connect(conn_str)
-        return conn, "postgres"
     raise RuntimeError(f"unrecognised connection string dialect: {conn_str[:24]}...")
 
 
@@ -1454,16 +1475,10 @@ def _quote_literal(value: str) -> str:
 
 def _fetch_existing_tables(conn, dialect: str) -> set:
     cur = conn.cursor()
-    if dialect == "sqlserver":
-        cur.execute(
-            "SELECT LOWER(s.name + '.' + t.name) FROM sys.tables t "
-            "JOIN sys.schemas s ON t.schema_id = s.schema_id"
-        )
-    else:
-        cur.execute(
-            "SELECT lower(schemaname || '.' || tablename) FROM pg_tables "
-            "WHERE schemaname NOT IN ('pg_catalog', 'information_schema')"
-        )
+    cur.execute(
+        "SELECT LOWER(s.name + '.' + t.name) FROM sys.tables t "
+        "JOIN sys.schemas s ON t.schema_id = s.schema_id"
+    )
     return {row[0] for row in cur.fetchall()}
 
 
@@ -1473,10 +1488,7 @@ def _fetch_applied_migrations(
     cur = conn.cursor()
     qname = _quote_qualified_table(dialect, history_schema, history_table)
     try:
-        if dialect == "sqlserver":
-            cur.execute(f"SELECT [MigrationId] FROM {qname}")
-        else:
-            cur.execute(f'SELECT "MigrationId" FROM {qname}')
+        cur.execute(f"SELECT [MigrationId] FROM {qname}")
         return {row[0] for row in cur.fetchall()}
     except Exception:
         # History table itself missing - nothing recorded as applied. The
@@ -1493,28 +1505,17 @@ def _ensure_history_table(
 ) -> None:
     cur = conn.cursor()
     qname = _quote_qualified_table(dialect, history_schema, history_table)
-    if dialect == "sqlserver":
-        if history_schema:
-            cur.execute(
-                f"IF SCHEMA_ID(N{_quote_literal(history_schema)}) IS NULL "
-                f"EXEC(N'CREATE SCHEMA {_quote_identifier(dialect, history_schema)};')"
-            )
+    if history_schema:
         cur.execute(
-            f"IF OBJECT_ID(N{_quote_literal(qname)}, N'U') IS NULL "
-            f"CREATE TABLE {qname} ("
-            "[MigrationId] nvarchar(150) NOT NULL PRIMARY KEY, "
-            "[ProductVersion] nvarchar(32) NOT NULL)"
+            f"IF SCHEMA_ID(N{_quote_literal(history_schema)}) IS NULL "
+            f"EXEC(N'CREATE SCHEMA {_quote_identifier(dialect, history_schema)};')"
         )
-    else:
-        if history_schema:
-            cur.execute(
-                f"CREATE SCHEMA IF NOT EXISTS {_quote_identifier(dialect, history_schema)}"
-            )
-        cur.execute(
-            f"CREATE TABLE IF NOT EXISTS {qname} ("
-            '"MigrationId" varchar(150) PRIMARY KEY, '
-            '"ProductVersion" varchar(32) NOT NULL)'
-        )
+    cur.execute(
+        f"IF OBJECT_ID(N{_quote_literal(qname)}, N'U') IS NULL "
+        f"CREATE TABLE {qname} ("
+        "[MigrationId] nvarchar(150) NOT NULL PRIMARY KEY, "
+        "[ProductVersion] nvarchar(32) NOT NULL)"
+    )
 
 
 def _insert_history_row(
@@ -1527,16 +1528,10 @@ def _insert_history_row(
 ) -> None:
     cur = conn.cursor()
     qname = _quote_qualified_table(dialect, history_schema, history_table)
-    if dialect == "sqlserver":
-        cur.execute(
-            f"INSERT INTO {qname} ([MigrationId], [ProductVersion]) "
-            f"VALUES (N{_quote_literal(migration_id)}, N{_quote_literal(version)})"
-        )
-    else:
-        cur.execute(
-            f'INSERT INTO {qname} ("MigrationId", "ProductVersion") '
-            f"VALUES ({_quote_literal(migration_id)}, {_quote_literal(version)})"
-        )
+    cur.execute(
+        f"INSERT INTO {qname} ([MigrationId], [ProductVersion]) "
+        f"VALUES (N{_quote_literal(migration_id)}, N{_quote_literal(version)})"
+    )
 
 
 def reconcile_ef_migration_history(
@@ -1557,7 +1552,7 @@ def reconcile_ef_migration_history(
         log.warning("[EF] history reconciliation unavailable: %s", exc)
         return result
     try:
-        default_schema = "dbo" if dialect == "sqlserver" else "public"
+        default_schema = "dbo"
         migrations = parse_ef_idempotent_script(script_text, default_schema)
         if not migrations:
             result["reason"] = "no migrations parsed from idempotent script"
@@ -1688,10 +1683,11 @@ def execute_ef_migrations(
         return aggregate
 
     conn = _resolve_ef_connection_string(conn_parts)
-    pg_conn = POSTGRES_CONNECTION_STRING or conn
+    sql_conn = SQL_CONNECTION_STRING or conn
     env = os.environ.copy()
-    env["KORENET_POSTGRESQL_CONNECTION"] = pg_conn
-    env["POSTGRES_CONNECTION_STRING"] = pg_conn
+    env["KORENET_SQL_CONNECTION_STRING"] = sql_conn
+    env["AZURE_SQL_CONNECTION_STRING"] = sql_conn
+    env["SQL_CONNECTION_STRING"] = sql_conn
     env["PATH"] = (
         env.get("PATH", "") + os.pathsep + os.path.expanduser("~/.dotnet/tools")
     )
@@ -1789,7 +1785,7 @@ def execute_ef_migrations(
             proj_result["output"] = output[-3000:] if output else ""
             proj_result["Success"] = proc.returncode == 0
 
-            # History drift (SQL 2714 / 42P07): the schema is ahead of
+            # History drift (SQL 2714): the schema is ahead of
             # __EFMigrationsHistory, so EF replayed initial CREATE TABLE
             # migrations. Reconcile the verifiable drifted prefix into the
             # history table, then retry the update once so EF applies only
@@ -2013,7 +2009,7 @@ def main():
     logger = logging.getLogger("MigrationRunner")
 
     print("=" * 80)
-    print("Enhanced PostgreSQL Migration Runner v7.7.7")
+    print("Enhanced SQL Server Migration Runner v7.7.7")
     print("Features: Monitoring, Validation, Cross-Module Integration, Rollback")
     print("=" * 80)
     print()
@@ -2040,9 +2036,9 @@ def main():
         logger.error("%s", exc)
         sys.exit(1)
 
-    if not POSTGRES_CONNECTION_STRING:
+    if not SQL_CONNECTION_STRING:
         logger.error(
-            "DATABASE_CONNECTION_STRING/POSTGRES_CONNECTION_STRING is not configured; "
+            "DATABASE_CONNECTION_STRING/SQL_CONNECTION_STRING is not configured; "
             "migration execution is disabled and the runner will remain in degraded idle mode"
         )
         monitoring.mark_ready()
@@ -2052,10 +2048,12 @@ def main():
     message_bus = MessageBusIntegration()
     teams = TeamsNotifier(TEAMS_WEBHOOK_URL)
 
-    conn_parts = parse_connection_string(POSTGRES_CONNECTION_STRING)
+    conn_parts = parse_connection_string(SQL_CONNECTION_STRING)
 
     logger.info(
-        f"Database: {conn_parts.get('host', 'localhost')}:{conn_parts.get('port', '5432')}/{conn_parts.get('database', 'korenet')}"
+        "Database: %s/%s",
+        conn_parts.get("server") or conn_parts.get("data source") or "localhost",
+        conn_parts.get("database") or conn_parts.get("initial catalog") or "korenet",
     )
     monitoring.mark_ready()
 
