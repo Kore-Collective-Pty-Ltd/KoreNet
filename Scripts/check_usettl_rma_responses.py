@@ -122,15 +122,20 @@ def status_card(n_new: int, total_msgs: int) -> dict:
 
 def main() -> int:
     state = load_state()
+    # The AAD token endpoint throttles this app registration under burst load
+    # (HTTP 429). Unattended runs must ride out the cooldown: exponential-ish
+    # backoff up to ~10 minutes total.
     tok = None
-    for _ in range(4):
+    for attempt in range(8):
         try:
             tok = graph_token()
             break
-        except Exception:
-            time.sleep(15)
+        except Exception as e:
+            wait = min(30 * (attempt + 1), 120)
+            print(f"token attempt {attempt + 1} failed ({type(e).__name__}), retry in {wait}s")
+            time.sleep(wait)
     if not tok:
-        print("no graph token")
+        print("no graph token after retries")
         return 1
 
     msgs = scan(tok)
