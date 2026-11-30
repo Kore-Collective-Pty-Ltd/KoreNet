@@ -11,7 +11,7 @@ title: Cards, Insurance, and Escrow Multi-Currency Allocation
 version: "0.2.0"
 status: EXECUTABLE
 risk: CRITICAL
-mode: REGISTRATION_ONLY
+mode: COORDINATION_ONLY
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MULTI-VAULT-CURRENCY-ALLOCATION-001"
 contract:
   movesMoney: true
@@ -25,8 +25,8 @@ contract:
   executablePosture: live-production
 
 defaultDryRun: false
-executable: false
-disabledForExecution: true
+executable: true
+disabledForExecution: false
 handler: null
 ratifiedBy: null
 movesMoney: true

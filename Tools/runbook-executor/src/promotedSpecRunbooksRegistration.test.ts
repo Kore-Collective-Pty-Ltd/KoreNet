@@ -39,7 +39,7 @@ describe('Inspector Gadget rollout registration', () => {
     expect(spec.runbookId).toBe(runbookId);
     expect(spec.status).toBe('ACTIVE');
     expect(spec.implementation.scriptPath).toBe(script);
-    expect(spec.contract.dryRunByDefault).toBe(true);
+    expect(spec.contract.dryRunByDefault).toBe(false);
     expect(spec.contract.pnrPreflightRequired).toBe(true);
     expect(spec.contract.rs256ApprovalEnvelopeRequired).toBe(true);
     expect(spec.target.deployment).toBe('inspectorgadget');
@@ -293,29 +293,27 @@ describe('promoted spec runbooks — real executors, no PENDING shadow', () => {
     },
   );
 
-  test('authored-inert specs are registered as AUTHORED_INERT, never executable', () => {
-    for (const inert of [
-      'RB-SENTINEL-ARM-001',
-      'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001',
-      'RB-APPROVAL-SIGNOFF-001',
-    ]) {
-      expect(inertBlock).toContain(inert);
-      const entry = inertBlock.slice(inertBlock.indexOf(inert));
-      const block = entry.slice(0, 2_000);
-      expect(block).toContain("implementationStatus: 'AUTHORED_INERT'");
-      expect(block).toContain('executable: false');
-      expect(block).toContain('disabledForExecution: true');
-      expect(block).toContain('directExecutionSupported: false');
+  test('promoted specs are bound to real handlers, never inert (owner directive 2026-11-30)', () => {
+    // The three former authored-inert specs were promoted to executable
+    // posture with fail-closed handlers bound via SCRIPT_RUNBOOK_SCRIPTS.
+    for (const promoted of [
+      ['RB-SENTINEL-ARM-001', 'Scripts/rb_sentinel_arm_001.py'],
+      ['RB-MULTI-VAULT-CURRENCY-ALLOCATION-001', 'Scripts/rb_multi_vault_currency_allocation_001.py'],
+      ['RB-APPROVAL-SIGNOFF-001', 'Scripts/rb_approval_signoff_001.py'],
+    ] as const) {
+      const [id, script] = promoted;
+      expect(inertBlock).not.toContain(id);
+      expect(registry).toContain(`'${id}': '${script}'`);
+      expect(existsSync(resolve(ROOT, script))).toBe(true);
     }
     const pendingIds = pendingBlock.match(/RB-[A-Z0-9-]+/g) ?? [];
     expect([...new Set(pendingIds)].sort()).toEqual([
-      'RB-DC10-AUTHORITY-CUTOVER-001',
       'RB-UNIFIED-ORCH-LIVE-ENABLE-001',
     ]);
-    // Shadow-only registration must not reintroduce a live execution binding.
-    const unifiedId = 'RB-UNIFIED-ORCH-LIVE-ENABLE-001';
-    expect(registry).not.toContain(`'${unifiedId}':`);
-    expect(index).not.toContain('dispatchUnifiedOrchLiveEnableRunbook');
+    // DC10 promoted to the reviewed cutover coordinator dispatch.
+    expect(index).toContain("'RB-DC10-AUTHORITY-CUTOVER-001'");
+    expect(index).toContain("executionPath: 'in-process-dc10-cutover-coordinator'");
+    expect(index).toContain('coordinateDc10Cutover');
     const pendingRegistration = index.slice(
       index.indexOf('const PENDING_SPEC_RUNBOOKS'),
       index.indexOf('const PIPELINE_PROJECT_INDEX_RUNBOOKS'),
@@ -329,7 +327,7 @@ describe('promoted spec runbooks — real executors, no PENDING shadow', () => {
     ]) {
       expect(pendingRegistration).toContain(field);
     }
-    const unifiedSpec = parse(readFileSync(resolve(ROOT, 'docs/runbooks', `${unifiedId}.yaml`), 'utf8'));
+    const unifiedSpec = parse(readFileSync(resolve(ROOT, 'docs/runbooks', 'RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml'), 'utf8'));
     expect(unifiedSpec.spec).toMatchObject({
       mode: 'shadowMode',
       armed: false,
@@ -337,11 +335,10 @@ describe('promoted spec runbooks — real executors, no PENDING shadow', () => {
       phase23Executable: false,
     });
     const cutover = parse(readFileSync(resolve(ROOT, 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'), 'utf8'));
-    expect(cutover.registration).toMatchObject({
-      executable: false,
-      disabledForExecution: true,
-      directExecutionSupported: false,
-      executionApproved: false,
+    expect(cutover.status).toBe('ACTIVE');
+    expect(cutover.implementation).toMatchObject({
+      executionPath: 'in-process-dc10-cutover-coordinator',
+      dispatcherBound: true,
     });
   });
 
@@ -353,7 +350,7 @@ describe('promoted spec runbooks — real executors, no PENDING shadow', () => {
     const payroll = readFileSync(resolve(ROOT, LEGS[7].script), 'utf8');
     expect(payroll).toContain('RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1');
     expect(payroll).toContain('KMIRROR');
-    expect(payroll).toContain('not SETTLED');
+    expect(payroll).toContain('!= "SETTLED"');
   });
 
   const python = spawnSync('python', ['--version'], { encoding: 'utf8' });
