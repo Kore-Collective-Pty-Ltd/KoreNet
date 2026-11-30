@@ -64,8 +64,10 @@ Blocked on the items below; do these in order once they are unblocked.
    uses `https://chatgpt.com/connector_platform_oauth` and per-install
    `/connector/oauth/<id>` callbacks), and grant
    `api://40509499-c09d-481f-ba4b-8e514efcad0f/user_impersonation` admin consent.
-   The `mcp.json` auth block already declares this client (`mode: "provided"`),
-   the Entra authorize/token endpoints and the `user_impersonation` scope, so
+   The `plugin.json` `extensions.com.openai.mcpServers` block declares this
+   client (`mode: "provided"`), the Entra authorize/token endpoints and the
+   `user_impersonation` scope (`mcp.json` itself stays minimal — only
+   `type`/`url` are schema-legal per server), so
    the workspace connector prompts each member for the Entra login on first
    use. Enter the client secret in the ChatGPT connection form when prompted —
    it is never stored in the package.
