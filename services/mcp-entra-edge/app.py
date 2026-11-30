@@ -96,7 +96,10 @@ def readyz():
 @app.get("/.well-known/oauth-protected-resource")
 def protected_resource():
     return {
-        "resource": "https://mcp-sovereign-entra.korenet.cloud/mcp",
+        # Entra resource indicator: must equal the API identifier URI that the
+        # advertised scopes target, otherwise authorize fails with
+        # AADSTS9010010 (resource parameter doesn't match requested scopes).
+        "resource": f"api://{CLIENT_ID}",
         "authorization_servers": [ISSUER],
         "scopes_supported": [
             "openid",
