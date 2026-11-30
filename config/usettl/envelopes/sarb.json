@@ -29,7 +29,7 @@
     "runtimeConnectivityVerified": false,
     "live": false,
     "blockedReasons": [
-      "NO_PAIRING_MANIFEST_ON_DISK",
+      "PAIRING_MANIFEST_HAS_NO_BANK_SIGNATURE",
       "BANK_RUNTIME_CONNECTIVITY_NOT_VERIFIED"
     ],
     "agentNode": "sarb-agent-node"
@@ -49,7 +49,13 @@
       "registryEvidenceLabel": "signed-manifest"
     },
     "pairingManifest": {
-      "present": false
+      "present": true,
+      "ref": "config/usettl/pairing-manifests/sarb.json",
+      "pairingId": "BAP-SARBZAJP-KORE-ZA-001",
+      "issuedAt": "2026-11-15T00:00:00Z",
+      "expiresAt": "2027-11-15T00:00:00Z",
+      "bankSignaturePresent": false,
+      "bankSignatureVerification": "ABSENT"
     },
     "agentNodeDesk": {
       "declared": true,
@@ -66,6 +72,11 @@
       "sha256": "e94af6deda749c6e533f11c182fea6c8cfb683e927e7e427d31450e12dadbb8e",
       "kind": "usettl-member-registry",
       "pointer": "/members/59"
+    },
+    {
+      "ref": "config/usettl/pairing-manifests/sarb.json",
+      "sha256": "558d5dd610335525b9c1c684a947ccc712c0467634f9ccac79b215f228497207",
+      "kind": "ksscp-pairing-manifest"
     },
     {
       "ref": "config/desired-state/cluster-sa-southafricanorth.banks.json",
@@ -90,9 +101,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "4b79f23e-b8b9-5fe2-ba9a-8a880f465149",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "164109bdb76fd35c525d5b2423a90e6983d3549a62561416ea22ed93ea48fec4"
+  "eventId": "bead72eb-78d1-579b-af24-0bb3ad5cb426",
+  "eventTimeUtc": "2026-11-30T07:44:55Z",
+  "correlationId": "5852dceb-f9c8-5de0-b984-b260cb153ce3",
+  "runId": "6b57d956-dab9-5a0a-913b-c067275e9bac",
+  "idempotencyKey": "53aa6084144300950dc087b6d434f2a36bcf0b76e3c5a475b2f77c6d1cde70c0"
 }
