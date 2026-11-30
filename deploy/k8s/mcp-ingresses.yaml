@@ -98,6 +98,44 @@ spec:
                   number: 8080
 
 ---
+# Dedicated webhook ingress for Microsoft Graph change notifications.
+# Graph's validation + notification POSTs carry no client certificate, so this
+# host intentionally has NO auth-tls-* annotations — mTLS stays enforced on
+# mcp-graph.korenet.cloud for all other traffic. Same backend service/TLS cert.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-graph-notify
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-graph
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    korenet.cloud/integration-boundary: "microsoft-graph-webhook"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "60"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "60"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [graph-notify.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: graph-notify.korenet.cloud
+      http:
+        paths:
+          - path: /api/graph/notifications
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-graph
+                port:
+                  number: 8080
+
+---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
