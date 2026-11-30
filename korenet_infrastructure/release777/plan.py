@@ -17,7 +17,7 @@ from korenet_infrastructure.release777.approvals import (
 )
 from korenet_infrastructure.release777.assessment import FAILED, SATISFIED, assess
 from korenet_infrastructure.release777.findings import Finding
-from korenet_infrastructure.release777.gonogo import CONDITIONAL_GO, GO
+from korenet_infrastructure.release777.gonogo import CONDITIONAL_GO, GO, ROLLBACK
 from korenet_infrastructure.release777.manifest import has_errors
 from korenet_infrastructure.release777.receipts import Receipt, ReceiptStore
 from korenet_infrastructure.release777.stages import (
@@ -140,6 +140,29 @@ def evaluate_plan(
             }
         )
 
+    # Per-site atomicity: a site the go/no-go engine has fully verified (it already
+    # requires that site's and the bundle's pre-traffic evidence) may be proposed
+    # for traffic even while another site is still blocked earlier in the plan.
+    if go_no_go is not None and not any(p["stage"] == TRAFFIC_STAGE for p in proposals):
+        traffic = next((s for s in stages if s["stage"] == TRAFFIC_STAGE), None)
+        if traffic is not None and traffic["status"] != COMPLETE:
+            pending = sorted(
+                {r["scope"] for r in traffic["requirements"] if r["state"] != SATISFIED}
+                or set(go_no_go["sites"])
+            )
+            proposal = _gated_proposal(
+                TRAFFIC_STAGE, pending, correlation_id, go_no_go, stage_approval
+            )
+            if proposal is not None:
+                proposals.append(proposal)
+
+    # Live drift/health loss on a site carrying traffic is a rollback even though
+    # its deployment stage succeeded.
+    if go_no_go is not None:
+        for site, data in go_no_go["sites"].items():
+            if data.get("decision") == ROLLBACK and site not in rollback_units:
+                rollback_units.append(site)
+
     bundle_rollback = SHARED in rollback_units and bool(
         manifest["atomicity"].get("wholeBundleRollbackOnSharedContractFailure")
     )
@@ -180,7 +203,7 @@ def _gated_proposal(
         eligible = [
             s
             for s in scopes
-            if go_no_go["sites"].get(s, {}).get("decision") in (GO, CONDITIONAL_GO)
+            if go_no_go["sites"].get(s, {}).get("decision") == CONDITIONAL_GO
         ]
         if not eligible:
             return None

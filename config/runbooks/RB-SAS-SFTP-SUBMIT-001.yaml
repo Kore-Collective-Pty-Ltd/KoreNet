@@ -1,11 +1,11 @@
 runbookId: RB-SAS-SFTP-SUBMIT-001
-version: 1.0.0
+version: 1.1.0
 status: BLOCKED
 blockedReason: >-
   RAW layout, SAS endpoint/host-key pin, registered public key and
   acknowledgement convention are not provider-confirmed.
 risk: CRITICAL
-title: SAS RAW file submission over pinned SFTP
+title: SAS RAW or JSON file submission over pinned SFTP/SSH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SAS-SFTP-SUBMIT-001"
 
 contract:
@@ -24,9 +24,12 @@ contract:
 
 channel:
   provider: SAS
-  transport: SFTP
-  hostKeyPinning: SHA256 (SAS_SFTP_HOST_KEY_SHA256)
-  authentication: public key (SAS_SFTP_PRIVATE_KEY via Key Vault CSI) or password
+  transport: SFTP over SSH (never plain FTP)
+  providerDocumentedEndpoint: sasclient@172.237.38.157:22 (supplied via SAS_SFTP_HOST / PORT / USERNAME env, not hardcoded)
+  remoteDirectory: SFTP home directory unless SAS names another (SAS_SFTP_OUTBOUND_DIR=.)
+  formats: [raw, json]   # file produced by RB-SAS-RAW-FILE-PRODUCE-001; layout chosen from manifest.format
+  hostKeyPinning: SHA256 (SAS_SFTP_HOST_KEY_SHA256) - PENDING; fingerprint must be obtained from SAS out-of-band
+  authentication: public key (SAS_SFTP_PRIVATE_KEY via Key Vault CSI); the private key is never sent to SAS
   writeMode: exclusive-create (no overwrite)
   idempotencyChannel: SAS_SFTP
   killSwitchEnv: RUNBOOK_DISABLE_SAS_SFTP_SUBMIT
@@ -37,6 +40,13 @@ preconditions:
     description: Layout status CONFIRMED with providerConfirmed=true and providerConfirmationRef.
   - id: RAW_FILE_PRODUCED_LIVE
     description: Manifest from RB-SAS-RAW-FILE-PRODUCE-001 with synthetic=false.
+  - id: LAYOUT_MANIFEST_MATCH
+    description: Manifest format, layoutId and layoutVersion equal the loaded layout.
+  - id: ONCHAIN_EVIDENCE_VERIFIED
+    description: >-
+      JSON layouts with requireOnchainEvidence only - SAS_ONCHAIN_VERIFICATION_PATH
+      (independent explorer/node verification of each txHash) SHA-256 equals
+      onchainVerificationSha256 in the approval.
   - id: SAS_ENDPOINT_HOST_KEY_PINNED
     description: SAS_SFTP_HOST, USERNAME, OUTBOUND_DIR and HOST_KEY_SHA256 set from Key Vault.
   - id: SAS_PUBKEY_REGISTERED
@@ -70,6 +80,7 @@ parameters:
     - executionIntentObject   # {runbookId, instructionFingerprint, approvedBy, ...}
   optional:
     - layoutPath
+    - onchainVerificationSha256   # required for JSON layouts with requireOnchainEvidence
 
 guards:
   zeroAutomaticRetries: true
@@ -112,4 +123,5 @@ evidence:
   note: >-
     DELIVERED proves only that the file was written and read back intact. It
     does not prove SAS processing or beneficiary credit; run
-    RB-SAS-PROCESSING-RECEIPT-001 and RB-SAS-SFTP-RECONCILE-001.
+    RB-SAS-PROCESSING-RECEIPT-001 and RB-SAS-SFTP-RECONCILE-001. The SAS
+    HTTPS status (RB-SAS-STATUS-CHECK-001) is provider self-reported only.

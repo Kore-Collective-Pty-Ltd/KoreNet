@@ -1,11 +1,15 @@
-"""SAS RAW-file and SFTP submission runbook core.
+"""SAS RAW/JSON-file and SFTP (SSH) submission runbook core.
 
-Backs four runbooks:
+Backs five runbooks:
 
-- ``RB-SAS-RAW-FILE-PRODUCE-001``   build a deterministic fixed-width RAW file
-- ``RB-SAS-SFTP-SUBMIT-001``        deliver that file to the SAS outbound dir
+- ``RB-SAS-RAW-FILE-PRODUCE-001``   build a deterministic transfer file, either
+                                    fixed-width RAW or ``transaction.json`` style
+                                    JSON, selected by the layout's ``format``
+- ``RB-SAS-SFTP-SUBMIT-001``        deliver that file over pinned SSH/SFTP
 - ``RB-SAS-PROCESSING-RECEIPT-001`` read-only remote + acknowledgement check
 - ``RB-SAS-SFTP-RECONCILE-001``     read-only register vs. remote reconciliation
+- ``RB-SAS-STATUS-CHECK-001``       read-only HTTPS status read with verified or
+                                    pinned TLS (never ``curl -k``)
 
 Money-moving controls are deliberately not parameterisable: the confirmation
 phrase, PNR preflight, kill switch, approval-bound fingerprint, durable
@@ -30,11 +34,15 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LAYOUT_PATH = REPO_ROOT / "config" / "sas" / "raw-file-layout.v1.json"
+DEFAULT_JSON_LAYOUT_PATH = REPO_ROOT / "config" / "sas" / "transaction-json-layout.v1.json"
 
 RUNBOOK_PRODUCE = "RB-SAS-RAW-FILE-PRODUCE-001"
 RUNBOOK_SUBMIT = "RB-SAS-SFTP-SUBMIT-001"
 RUNBOOK_RECEIPT = "RB-SAS-PROCESSING-RECEIPT-001"
 RUNBOOK_RECONCILE = "RB-SAS-SFTP-RECONCILE-001"
+RUNBOOK_STATUS = "RB-SAS-STATUS-CHECK-001"
+LAYOUT_FORMATS = ("raw", "json")
+MAX_STATUS_BODY_BYTES = 1024 * 1024
 SUBMIT_CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_SUBMIT}"
 SUBMIT_KILL_SWITCH_ENV = "RUNBOOK_DISABLE_SAS_SFTP_SUBMIT"
 IDEMPOTENCY_CHANNEL = "SAS_SFTP"
@@ -44,6 +52,10 @@ TRUTHY = {"1", "true", "yes", "on", "enabled"}
 _SAFE_FILE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,200}$")
 _PRINTABLE_ASCII = re.compile(r"^[\x20-\x7E]*$")
 _HEX64 = re.compile(r"^[0-9a-fA-F]{64}$")
+_EVM_ADDRESS = re.compile(r"^0x[0-9a-fA-F]{40}$")
+_EVM_TX_HASH = re.compile(r"^0x[0-9a-fA-F]{64}$")
+_NETWORK_ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
+_STATUS_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{2,63}$")
 
 DETAIL_REQUIRED = (
     "txid",
@@ -81,6 +93,10 @@ class SasTransportError(SasRunbookError):
     """Transport failed before any byte was written to the remote."""
 
 
+class SasTlsPinMismatch(SasHostKeyMismatch):
+    """The HTTPS endpoint presented a certificate that is not the pinned one."""
+
+
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
@@ -113,7 +129,47 @@ def mask_account(value: Any) -> str:
 # --------------------------------------------------------------------------- #
 
 
+def layout_format(layout: Mapping[str, Any]) -> str:
+    fmt = layout.get("format", "raw")
+    if fmt not in LAYOUT_FORMATS:
+        raise SasLayoutError(f"layout format must be one of {LAYOUT_FORMATS}, got {fmt!r}")
+    return fmt
+
+
+def _validate_common(layout: Mapping[str, Any]) -> None:
+    currency = layout.get("currency") or {}
+    if not isinstance(currency.get("code"), str) or len(currency["code"]) != 3:
+        raise SasLayoutError("currency.code must be an ISO 4217 code")
+    exponent = currency.get("minorUnitExponent")
+    if not isinstance(exponent, int) or not 0 <= exponent <= 4:
+        raise SasLayoutError("currency.minorUnitExponent must be an int 0..4")
+    if "{batchReference}" not in str(layout.get("fileNamePattern", "")):
+        raise SasLayoutError("fileNamePattern must include {batchReference}")
+
+
+def _validate_json_layout(layout: Mapping[str, Any]) -> None:
+    for key in ("layoutId", "version", "status", "encoding", "fileNamePattern", "detailRequired"):
+        if key not in layout:
+            raise SasLayoutError(f"layout missing '{key}'")
+    if layout["encoding"] != "utf-8":
+        raise SasLayoutError("json layouts must use utf-8 encoding")
+    required = layout["detailRequired"]
+    if not isinstance(required, list) or not required or not all(isinstance(k, str) for k in required):
+        raise SasLayoutError("detailRequired must be a non-empty list of field names")
+    for key in ("txid", "amount"):
+        if key not in required:
+            raise SasLayoutError(f"detailRequired must include '{key}'")
+    if not isinstance(layout.get("requireOnchainEvidence", False), bool):
+        raise SasLayoutError("requireOnchainEvidence must be a bool")
+    if not str(layout["fileNamePattern"]).endswith(".json"):
+        raise SasLayoutError("json fileNamePattern must end with .json")
+    _validate_common(layout)
+
+
 def validate_layout(layout: Mapping[str, Any]) -> None:
+    if layout_format(layout) == "json":
+        _validate_json_layout(layout)
+        return
     for key in ("layoutId", "version", "status", "encoding", "recordLength", "records"):
         if key not in layout:
             raise SasLayoutError(f"layout missing '{key}'")
@@ -328,6 +384,7 @@ def produce_raw_file(
         "runbookId": RUNBOOK_PRODUCE,
         "correlationId": correlation_id,
         "producedAtUtc": utc_now(),
+        "format": "raw",
         "layoutId": layout["layoutId"],
         "layoutVersion": layout["version"],
         "layoutStatus": layout.get("status"),
@@ -355,6 +412,192 @@ def produce_raw_file(
         "txidFileCorrelation": {d["txid"]: digest for d in details},
     }
     return RawFile(file_name, content, digest, len(content), manifest)
+
+
+def default_layout_path(fmt: str) -> Path:
+    if fmt not in LAYOUT_FORMATS:
+        raise SasLayoutError(f"format must be one of {LAYOUT_FORMATS}")
+    return DEFAULT_JSON_LAYOUT_PATH if fmt == "json" else DEFAULT_LAYOUT_PATH
+
+
+def _onchain_evidence(instruction: Mapping[str, Any], index: int, required: bool) -> Optional[Dict[str, str]]:
+    onchain = instruction.get("onchain")
+    if onchain in (None, {}):
+        if required:
+            raise SasInstructionError(
+                f"instruction {index} requires onchain {{network, contractAddress, txHash}} evidence"
+            )
+        return None
+    if not isinstance(onchain, Mapping):
+        raise SasInstructionError(f"instruction {index} onchain must be an object")
+    network = str(onchain.get("network") or "").strip()
+    contract = str(onchain.get("contractAddress") or "").strip()
+    tx_hash = str(onchain.get("txHash") or "").strip()
+    if not _NETWORK_ID.match(network):
+        raise SasInstructionError(f"instruction {index} onchain.network {network!r} is not a valid network id")
+    if not _EVM_ADDRESS.match(contract):
+        raise SasInstructionError(f"instruction {index} onchain.contractAddress is not a 0x-prefixed 20-byte address")
+    if not _EVM_TX_HASH.match(tx_hash):
+        raise SasInstructionError(f"instruction {index} onchain.txHash is not a 0x-prefixed 32-byte hash")
+    evidence = {"network": network, "contractAddress": contract, "txHash": tx_hash}
+    token = str(onchain.get("tokenContract") or "").strip()
+    if token:
+        if not _EVM_ADDRESS.match(token):
+            raise SasInstructionError(f"instruction {index} onchain.tokenContract is not a 20-byte address")
+        evidence["tokenContract"] = token
+    return evidence
+
+
+def produce_json_file(
+    *,
+    header: Mapping[str, Any],
+    instructions: Sequence[Mapping[str, Any]],
+    layout: Mapping[str, Any],
+    correlation_id: str,
+    live: bool,
+) -> RawFile:
+    """Render a byte-deterministic JSON transaction file plus its evidence manifest."""
+    validate_layout(layout)
+    if layout_format(layout) != "json":
+        raise SasLayoutError("produce_json_file requires a json layout")
+    confirmed = layout_is_confirmed(layout)
+    if live and not confirmed:
+        raise SasLayoutError(
+            "LAYOUT_NOT_PROVIDER_CONFIRMED: live JSON output requires a provider-confirmed "
+            "layout (status=CONFIRMED, providerConfirmed=true, providerConfirmationRef)"
+        )
+    missing = [key for key in HEADER_REQUIRED if header.get(key) in (None, "")]
+    if missing:
+        raise SasInstructionError(f"header missing: {', '.join(missing)}")
+    if not instructions:
+        raise SasInstructionError("at least one instruction is required")
+
+    currency = layout["currency"]["code"]
+    exponent = layout["currency"]["minorUnitExponent"]
+    if header.get("currency") not in (None, "", currency):
+        raise SasInstructionError(f"header currency must be {currency}")
+    value_date = _normalise_value_date(header["valueDate"])
+    header_ctx = {
+        "senderId": str(header["senderId"]).strip(),
+        "batchReference": str(header["batchReference"]).strip(),
+        "valueDate": value_date,
+        "currency": currency,
+    }
+    required = tuple(layout["detailRequired"])
+    require_onchain = layout.get("requireOnchainEvidence") is True
+    optional_text = ("debtorAccount", "beneficiaryAccount", "beneficiaryBranchCode", "beneficiaryName", "reference")
+
+    seen: set[str] = set()
+    transactions: List[Dict[str, Any]] = []
+    for index, instruction in enumerate(instructions, start=1):
+        absent = [key for key in required if instruction.get(key) in (None, "")]
+        if absent:
+            raise SasInstructionError(f"instruction {index} missing: {', '.join(absent)}")
+        if instruction.get("currency") not in (None, "", currency):
+            raise SasInstructionError(f"instruction {index} currency must be {currency}")
+        txid = str(instruction["txid"]).strip()
+        if txid in seen:
+            raise SasInstructionError(f"duplicate txid {txid!r} in batch")
+        seen.add(txid)
+        minor = to_minor_units(instruction["amount"], exponent)
+        entry: Dict[str, Any] = {
+            "sequence": index,
+            "txid": txid,
+            "amount": str(Decimal(minor).scaleb(-exponent).quantize(Decimal(1).scaleb(-exponent))),
+            "amountMinor": minor,
+            "currency": currency,
+        }
+        for key in optional_text:
+            value = instruction.get(key)
+            if value not in (None, ""):
+                text = str(value).strip()
+                if any(ord(ch) < 0x20 for ch in text):
+                    raise SasInstructionError(f"instruction {index} {key} contains control characters")
+                entry[key] = text
+        onchain = _onchain_evidence(instruction, index, require_onchain)
+        if onchain:
+            entry["onchain"] = onchain
+        transactions.append(entry)
+
+    control_sum = sum(t["amountMinor"] for t in transactions)
+    document = {
+        "schema": layout["layoutId"],
+        "schemaVersion": layout["version"],
+        "batch": {
+            "senderId": header_ctx["senderId"],
+            "batchReference": header_ctx["batchReference"],
+            "valueDate": f"{value_date[:4]}-{value_date[4:6]}-{value_date[6:]}",
+            "currency": currency,
+            "recordCount": len(transactions),
+            "controlSumMinor": control_sum,
+        },
+        "transactions": transactions,
+    }
+    content = (json.dumps(document, sort_keys=True, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode(
+        "utf-8"
+    )
+
+    file_name = str(layout["fileNamePattern"]).format(**header_ctx)
+    if not _SAFE_FILE_NAME.match(file_name):
+        raise SasInstructionError(f"file name {file_name!r} contains unsafe characters")
+
+    digest = sha256_bytes(content)
+    fingerprint = sha256_json(
+        {
+            "layoutId": layout["layoutId"],
+            "layoutVersion": layout["version"],
+            "header": header_ctx,
+            "transactions": transactions,
+        }
+    )
+    manifest = {
+        "runbookId": RUNBOOK_PRODUCE,
+        "correlationId": correlation_id,
+        "producedAtUtc": utc_now(),
+        "format": "json",
+        "layoutId": layout["layoutId"],
+        "layoutVersion": layout["version"],
+        "layoutStatus": layout.get("status"),
+        "providerConfirmationRef": layout.get("providerConfirmationRef"),
+        "synthetic": not (live and confirmed),
+        "fileName": file_name,
+        "sha256": digest,
+        "size": len(content),
+        "currency": currency,
+        "valueDate": value_date,
+        "batchReference": header_ctx["batchReference"],
+        "recordCount": len(transactions),
+        "controlSumMinor": control_sum,
+        "instructionFingerprint": fingerprint,
+        "onchainEvidenceRequired": require_onchain,
+        "onchainIndependentlyVerified": False,
+        "transactions": [
+            {
+                "sequence": t["sequence"],
+                "txid": t["txid"],
+                "amountMinor": t["amountMinor"],
+                "debtorAccountMasked": mask_account(t.get("debtorAccount")),
+                "beneficiaryAccountMasked": mask_account(t.get("beneficiaryAccount")),
+                "onchain": t.get("onchain"),
+            }
+            for t in transactions
+        ],
+        "txidFileCorrelation": {t["txid"]: digest for t in transactions},
+    }
+    return RawFile(file_name, content, digest, len(content), manifest)
+
+
+def produce_transfer_file(
+    *,
+    header: Mapping[str, Any],
+    instructions: Sequence[Mapping[str, Any]],
+    layout: Mapping[str, Any],
+    correlation_id: str,
+    live: bool,
+) -> RawFile:
+    """Dispatch to the RAW or JSON producer by the layout's ``format``."""
+    producer = produce_json_file if layout_format(layout) == "json" else produce_raw_file
+    return producer(header=header, instructions=instructions, layout=layout, correlation_id=correlation_id, live=live)
 
 
 # --------------------------------------------------------------------------- #
@@ -556,6 +799,34 @@ def evaluate_submit_gates(
         report.fail("MANIFEST_NOT_SYNTHETIC", "RAW manifest is synthetic/draft output")
     else:
         report.ok("MANIFEST_NOT_SYNTHETIC")
+
+    try:
+        fmt = layout_format(layout)
+    except SasLayoutError as exc:
+        fmt = None
+        report.fail("LAYOUT_MANIFEST_MATCH", str(exc))
+    if fmt is not None:
+        if (
+            manifest.get("format", "raw") != fmt
+            or manifest.get("layoutId") != layout.get("layoutId")
+            or manifest.get("layoutVersion") != layout.get("version")
+        ):
+            report.fail("LAYOUT_MANIFEST_MATCH", "manifest format/layoutId/version differs from the layout")
+        else:
+            report.ok("LAYOUT_MANIFEST_MATCH", {"format": fmt, "layoutId": layout.get("layoutId")})
+
+    if fmt == "json" and layout.get("requireOnchainEvidence") is True:
+        onchain = _evidence_file(source, "SAS_ONCHAIN_VERIFICATION_PATH")
+        bound_onchain = str(params.get("onchainVerificationSha256") or "").lower()
+        if onchain is None:
+            report.fail(
+                "ONCHAIN_EVIDENCE_VERIFIED",
+                "SAS_ONCHAIN_VERIFICATION_PATH file (independent explorer/node verification) required",
+            )
+        elif onchain["sha256"] != bound_onchain:
+            report.fail("ONCHAIN_EVIDENCE_VERIFIED", "on-chain verification SHA-256 differs from approval")
+        else:
+            report.ok("ONCHAIN_EVIDENCE_VERIFIED", onchain)
 
     actual_sha = sha256_bytes(raw_content)
     bound_sha = str(params.get("rawFileSha256") or "").lower()
@@ -894,6 +1165,98 @@ def default_pnr_preflight() -> Dict[str, Any]:
 
 
 PnrPreflight = Callable[[], Mapping[str, Any]]
+
+
+# --------------------------------------------------------------------------- #
+# Read-only HTTPS status check (replaces the provider's `curl -sk`)
+# --------------------------------------------------------------------------- #
+
+
+def _default_status_connection(host: str, port: int, context: Any, timeout: float) -> Any:
+    import http.client
+
+    return http.client.HTTPSConnection(host, port, context=context, timeout=timeout)
+
+
+def fetch_sas_status(
+    transaction_id: str,
+    *,
+    base_url: str,
+    ca_bundle: Optional[str] = None,
+    cert_sha256: Optional[str] = None,
+    timeout: float = 15.0,
+    connection_factory: Optional[Callable[..., Any]] = None,
+) -> Dict[str, Any]:
+    """GET ``{base_url}/payment/{id}`` with verified or pinned TLS. Never ``-k``.
+
+    TLS modes: ``PINNED`` compares the peer leaf certificate SHA-256 before the
+    request is sent (for bare-IP endpoints with self-signed certs);
+    ``CA_VERIFIED`` uses the system store or ``ca_bundle`` with hostname checks.
+    The body is the provider's own claim — it is not settlement evidence.
+    """
+    import ssl
+    from urllib.parse import quote, urlsplit
+
+    if not _STATUS_ID.match(str(transaction_id or "")):
+        raise SasConfigurationError("transaction id must match [A-Za-z0-9_-]{3,64}")
+    parts = urlsplit(str(base_url or "").strip())
+    if parts.scheme != "https":
+        raise SasConfigurationError("status base URL must be https")
+    if parts.username or parts.password or not parts.hostname:
+        raise SasConfigurationError("status base URL must have a host and no credentials")
+    if parts.query or parts.fragment:
+        raise SasConfigurationError("status base URL must not carry a query or fragment")
+    pin = (cert_sha256 or "").strip().lower().replace(":", "")
+    if pin and not _HEX64.match(pin):
+        raise SasConfigurationError("TLS certificate pin must be a SHA-256 hex digest")
+
+    if pin:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        tls_mode = "PINNED"
+    else:
+        context = ssl.create_default_context(cafile=ca_bundle or None)
+        tls_mode = "CA_VERIFIED"
+    context.minimum_version = ssl.TLSVersion.TLSv1_2
+
+    port = parts.port or 443
+    path = f"{parts.path.rstrip('/')}/payment/{quote(transaction_id, safe='')}"
+    factory = connection_factory or _default_status_connection
+    conn = factory(parts.hostname, port, context, timeout)
+    try:
+        conn.connect()
+        der = conn.sock.getpeercert(binary_form=True) if conn.sock is not None else None
+        peer_sha = sha256_bytes(der) if der else None
+        if pin and not (peer_sha and hmac.compare_digest(peer_sha, pin)):
+            raise SasTlsPinMismatch("status endpoint certificate does not match the pinned SHA-256")
+        conn.request("GET", path, headers={"Accept": "application/json", "User-Agent": "korenet-sas-status/1"})
+        response = conn.getresponse()
+        body = response.read(MAX_STATUS_BODY_BYTES + 1)
+        status = int(response.status)
+    finally:
+        conn.close()
+    if len(body) > MAX_STATUS_BODY_BYTES:
+        raise SasTransportError(f"status response exceeds {MAX_STATUS_BODY_BYTES} bytes")
+    try:
+        parsed: Any = json.loads(body.decode("utf-8")) if body else None
+        parse_error = None
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        parsed, parse_error = None, type(exc).__name__
+    return {
+        "transactionId": transaction_id,
+        "url": f"https://{parts.hostname}:{port}{path}",
+        "httpStatus": status,
+        "body": parsed,
+        "bodyParseError": parse_error,
+        "bodySha256": sha256_bytes(body),
+        "bodySize": len(body),
+        "tlsMode": tls_mode,
+        "peerCertSha256": peer_sha,
+        "observedAtUtc": utc_now(),
+        "attestation": "PROVIDER_SELF_REPORTED",
+        "settlementEvidence": False,
+    }
 
 
 # --------------------------------------------------------------------------- #
