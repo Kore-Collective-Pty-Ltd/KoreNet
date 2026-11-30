@@ -70,7 +70,7 @@
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=idbi-agent-node]"
     }
@@ -91,9 +91,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "97f57428-0b9b-5739-87ee-632180523e73",
-  "eventTimeUtc": "2026-11-29T13:07:38Z",
-  "correlationId": "19515f35-59be-5d33-aa7c-3fd7dedcc56d",
-  "runId": "feaaaa15-ef37-5aaf-84ee-6c146e53671a",
-  "idempotencyKey": "ea3c7e0912d5f68919d64499451270bf37bcc854cabf8cc01f9285555caa4c01"
+  "eventId": "11f1041c-0e0a-5b10-a383-6659bb68c2c3",
+  "eventTimeUtc": "2026-11-30T06:10:20Z",
+  "correlationId": "8b4183f9-e429-54fb-9c3d-1035923eb118",
+  "runId": "949fe244-a304-56c4-866c-1693e20fb770",
+  "idempotencyKey": "529e3e7072d874a50e1a6f77321227d1249774f33e5dbc4e01b3e3d6e24e9395"
 }
