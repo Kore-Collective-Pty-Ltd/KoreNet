@@ -29,10 +29,17 @@ log = logging.getLogger("mcp-entra-edge")
 
 TENANT_ID = os.environ["ENTRA_TENANT_ID"]
 CLIENT_ID = os.environ["ENTRA_CLIENT_ID"]  # app registration (client) id
+# ChatGPT always sends resource=<connector URL> (RFC 8707); that URL is
+# registered as an Application ID URI on the app reg, so the access-token
+# audience is the connector URL itself. api:// audiences retained for
+# non-ChatGPT callers.
+CONNECTOR_RESOURCE = "https://mcp-sovereign-entra.korenet.cloud/mcp"
+CONNECTOR_SCOPE = f"{CONNECTOR_RESOURCE}/user_impersonation"
 ACCEPTED_AUDIENCES = {
     CLIENT_ID,
     f"api://{CLIENT_ID}",
     "api://korenet-production",
+    CONNECTOR_RESOURCE,
 }
 UPSTREAM = os.environ.get("MCP_UPSTREAM", "https://mcp-sovereign.korenet.cloud/mcp")
 UPSTREAM_TOKEN = os.environ["MCP_UPSTREAM_TOKEN"]
@@ -96,17 +103,14 @@ def readyz():
 @app.get("/.well-known/oauth-protected-resource")
 def protected_resource():
     return {
-        # Entra resource indicator: must equal the API identifier URI that the
-        # advertised scopes target, otherwise authorize fails with
-        # AADSTS9010010 (resource parameter doesn't match requested scopes).
-        "resource": f"api://{CLIENT_ID}",
+        "resource": CONNECTOR_RESOURCE,
         "authorization_servers": [ISSUER],
         "scopes_supported": [
             "openid",
             "profile",
             "email",
             "offline_access",
-            f"api://{CLIENT_ID}/user_impersonation",
+            CONNECTOR_SCOPE,
         ],
         "bearer_methods_supported": ["header"],
     }
@@ -128,7 +132,7 @@ def auth_server():
             "profile",
             "email",
             "offline_access",
-            f"api://{CLIENT_ID}/user_impersonation",
+            CONNECTOR_SCOPE,
         ],
     }
 
@@ -165,7 +169,7 @@ def ai_plugin_manifest():
             "client_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
             "scope": (
                 "openid profile email offline_access "
-                f"api://{CLIENT_ID}/user_impersonation"
+                f"{CONNECTOR_SCOPE}"
             ),
             "authorization_url": f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/authorize",
             "authorization_content_type": "application/json",

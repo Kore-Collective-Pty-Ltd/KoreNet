@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "korenet-sovereign-intelligence",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "KoreNet sovereign fleet intelligence, USettle Node Desk crossings, payroll planning and Microsoft 365 read surface \u2014 read-mostly, Entra-authenticated per user.",
   "author": {
     "name": "Kore Collective Pty Ltd",
@@ -66,7 +66,7 @@
               "profile",
               "email",
               "offline_access",
-              "api://40509499-c09d-481f-ba4b-8e514efcad0f/user_impersonation"
+              "https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation"
             ]
           }
         }

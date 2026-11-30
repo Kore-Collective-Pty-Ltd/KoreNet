@@ -63,7 +63,7 @@ Blocked on the items below; do these in order once they are unblocked.
    ChatGPT shows when the connector is created (the workspace connector flow
    uses `https://chatgpt.com/connector_platform_oauth` and per-install
    `/connector/oauth/<id>` callbacks), and grant
-   `api://40509499-c09d-481f-ba4b-8e514efcad0f/user_impersonation` admin consent.
+   `https://mcp-sovereign-entra.korenet.cloud/mcp/user_impersonation` admin consent (the connector URL is the registered resource indicator — ChatGPT sends it as the Entra `resource` parameter; AADSTS9010010 results if scope and resource disagree).
    The `plugin.json` `extensions.com.openai.mcpServers` block declares this
    client (`mode: "provided"`), the Entra authorize/token endpoints and the
    `user_impersonation` scope (`mcp.json` itself stays minimal — only
