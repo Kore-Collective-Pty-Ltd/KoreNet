@@ -548,7 +548,7 @@ def op_cert_import(parameters: dict[str, Any], work_dir: Path) -> dict[str, Any]
         content = base64.b64encode(raw).decode("ascii")
     path = f"/certificates/{cert_name}/import?api-version=7.4"
     body = {
-        "base64EncodedCertificate": content,
+        "value": content,
         "tags": {
             "source": "sovereign-bank-connectivity-factory",
             "environment": str(parameters.get("certificateEnvironment") or ""),
