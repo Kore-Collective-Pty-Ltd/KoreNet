@@ -12858,6 +12858,7 @@ function createMcpServer(): McpServer {
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_action_777.py',
               note: 'Runs the live certification probe suite (TLS reachability, certificate expiry, ARM resource checks, declared gate flags) and writes a production-certification record; gates report VERIFIED only on supplied flags — never synthesized. Requires exact phrase + PNR preflight + signed approval envelope.',
+            },
           ];
 
           // Annotate each listed runbook with the maker/checker requirement
