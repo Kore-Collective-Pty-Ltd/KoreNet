@@ -109,9 +109,7 @@ EF_MIGRATION_SCRIPT_NAME = "efcore-all-contexts"
 # next run hydrates them back into the baked (read-only) source tree. Without
 # persistence the generated migration would be lost with the container and the
 # DB history row would reference code that no longer exists.
-GENERATED_MIGRATIONS_CONTAINER = os.getenv(
-    "MIGRATION_ARTIFACT_CONTAINER", ""
-).strip()
+GENERATED_MIGRATIONS_CONTAINER = os.getenv("MIGRATION_ARTIFACT_CONTAINER", "").strip()
 # Auto-scaffolding is opt-in, not default: model drift can scaffold very large
 # destructive migrations (drops/rebuilds) that require explicit human review.
 MIGRATION_AUTO_ADD = os.getenv("MIGRATION_AUTO_ADD", "false").lower() == "true"
@@ -980,8 +978,10 @@ def _blob_container():
         try:
             subprocess.run(
                 [sys.executable, "-m", "pip", "install", "-q", "azure-storage-blob"],
-                check=True, timeout=300,
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                check=True,
+                timeout=300,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
             )
             from azure.storage.blob import BlobServiceClient
         except Exception:
@@ -1030,7 +1030,7 @@ def hydrate_generated_migrations(logger) -> int:
             continue
         mdir = _project_migrations_dir(proj_path)
         for blob in blobs:
-            rel = blob.name[len(prefix):]
+            rel = blob.name[len(prefix) :]
             if not rel or rel.startswith(".."):
                 continue
             dest = os.path.join(mdir, rel.replace("/", os.sep))
@@ -1128,7 +1128,11 @@ def _has_object_exists_error(output: str) -> bool:
 def _detect_sql_dialect(conn_str: str) -> Optional[str]:
     """Classify a connection string as sqlserver / postgres for reconciliation."""
     lowered = (conn_str or "").lower()
-    if "server=" in lowered or "data source=" in lowered or "initial catalog" in lowered:
+    if (
+        "server=" in lowered
+        or "data source=" in lowered
+        or "initial catalog" in lowered
+    ):
         return "sqlserver"
     if "host=" in lowered:
         return "postgres"
@@ -1151,7 +1155,7 @@ def parse_ef_idempotent_script(sql_text: str) -> List[Dict[str, Any]]:
     for pos, guard in enumerate(guards):
         mig_id = guard.group(1)
         end = guards[pos + 1].start() if pos + 1 < len(guards) else len(sql_text)
-        segment = sql_text[guard.end():end]
+        segment = sql_text[guard.end() : end]
         entry = index.get(mig_id)
         if entry is None:
             entry = {"id": mig_id, "version": versions.get(mig_id, ""), "tables": []}
@@ -1253,7 +1257,7 @@ class _SqlClientReconcileConnection:
         program = os.path.join(self._tmpdir, "Program.cs")
         with open(csproj, "w", encoding="utf-8") as fh:
             fh.write(
-                "<Project Sdk=\"Microsoft.NET.Sdk\">\n"
+                '<Project Sdk="Microsoft.NET.Sdk">\n'
                 "  <PropertyGroup>\n"
                 "    <OutputType>Exe</OutputType>\n"
                 "    <TargetFramework>net10.0</TargetFramework>\n"
@@ -1261,14 +1265,23 @@ class _SqlClientReconcileConnection:
                 "    <Nullable>enable</Nullable>\n"
                 "  </PropertyGroup>\n"
                 "  <ItemGroup>\n"
-                "    <PackageReference Include=\"Microsoft.Data.SqlClient\" Version=\"6.1.1\" />\n"
+                '    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />\n'
                 "  </ItemGroup>\n"
                 "</Project>\n"
             )
         with open(program, "w", encoding="utf-8") as fh:
             fh.write(_SQLSERVER_RECONCILE_HELPER_CS)
         build = subprocess.run(
-            ["dotnet", "build", csproj, "-c", "Release", "-o", self._outdir, "--nologo"],
+            [
+                "dotnet",
+                "build",
+                csproj,
+                "-c",
+                "Release",
+                "-o",
+                self._outdir,
+                "--nologo",
+            ],
             capture_output=True,
             text=True,
             timeout=600,
@@ -1632,16 +1645,23 @@ def execute_ef_migrations(
             # project fails with NETSDK1004.
             restore = subprocess.run(
                 ["dotnet", "restore", proj_path, "--nologo"],
-                capture_output=True, text=True, timeout=900, env=env,
+                capture_output=True,
+                text=True,
+                timeout=900,
+                env=env,
             )
             if restore.returncode != 0:
                 routput = ((restore.stdout or "") + (restore.stderr or "")).strip()
-                proj_result["error"] = f"dotnet restore failed (exit {restore.returncode})"
+                proj_result["error"] = (
+                    f"dotnet restore failed (exit {restore.returncode})"
+                )
                 proj_result["output"] = routput[-3000:] if routput else ""
                 logger.error(
                     f"[EF] FAIL {context} (restore exit {restore.returncode}): {routput[-500:]}"
                 )
-                summary_lines.append(f"  FAIL  {context}: dotnet restore exit {restore.returncode}")
+                summary_lines.append(
+                    f"  FAIL  {context}: dotnet restore exit {restore.returncode}"
+                )
                 failed_contexts.append(context)
                 aggregate["Success"] = False
                 aggregate["Projects"].append(proj_result)
@@ -1682,9 +1702,9 @@ def execute_ef_migrations(
                 script_text = _generate_ef_idempotent_script(proj_path, context, env)
                 if script_text:
                     rec = reconcile_ef_migration_history(conn, script_text, logger)
-                    proj_result["output"] += (
-                        "\n--- history reconciliation ---\n" + json.dumps(rec)
-                    )
+                    proj_result[
+                        "output"
+                    ] += "\n--- history reconciliation ---\n" + json.dumps(rec)
                     if rec["reconciled"]:
                         retry = subprocess.run(
                             cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -1720,20 +1740,28 @@ def execute_ef_migrations(
                 and artifact_container is not None
                 and _has_pending_model_changes(output)
             ):
-                mig_name = (
-                    f"AutoModelSync_{datetime.now(timezone.utc):%Y%m%d%H%M%S}"
-                )
+                mig_name = f"AutoModelSync_{datetime.now(timezone.utc):%Y%m%d%H%M%S}"
                 out_dir = _find_migrations_output_dir(proj_path)
                 logger.warning(
                     "[EF] %s has pending model changes; scaffolding %s in %s",
-                    context, mig_name, out_dir,
+                    context,
+                    mig_name,
+                    out_dir,
                 )
                 add_cmd = [
-                    "dotnet", "ef", "migrations", "add", mig_name,
-                    "--project", proj_path,
-                    "--startup-project", proj_path,
-                    "--context", context,
-                    "--output-dir", out_dir,
+                    "dotnet",
+                    "ef",
+                    "migrations",
+                    "add",
+                    mig_name,
+                    "--project",
+                    proj_path,
+                    "--startup-project",
+                    proj_path,
+                    "--context",
+                    context,
+                    "--output-dir",
+                    out_dir,
                 ]
                 add_proc = subprocess.run(
                     add_cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -1746,7 +1774,9 @@ def execute_ef_migrations(
                     )
                     logger.error(
                         "[EF] FAIL %s (migrations add exit %s): %s",
-                        context, add_proc.returncode, add_output[-400:],
+                        context,
+                        add_proc.returncode,
+                        add_output[-400:],
                     )
                 else:
                     retry = subprocess.run(
@@ -1764,7 +1794,9 @@ def execute_ef_migrations(
                         proj_result["Success"] = True
                         logger.info(
                             "[EF] OK  %s (auto-added %s, uploaded %d artifact file(s))",
-                            context, mig_name, uploaded,
+                            context,
+                            mig_name,
+                            uploaded,
                         )
                         summary_lines.append(
                             f"  OK    {context} (auto-migration {mig_name}, {uploaded} files persisted)"
@@ -1773,7 +1805,9 @@ def execute_ef_migrations(
                         continue
                     logger.error(
                         "[EF] FAIL %s (update retry exit %s after auto-add): %s",
-                        context, retry.returncode, retry_output[-400:],
+                        context,
+                        retry.returncode,
+                        retry_output[-400:],
                     )
 
             if proc.returncode == 0:

@@ -251,9 +251,7 @@ class _FakeConn:
 
 
 def test_reconcile_inserts_rows_for_verified_drift(monkeypatch):
-    conn = _FakeConn(
-        existing_tables={"ledgerentries", "ledgeraudit"}, applied=set()
-    )
+    conn = _FakeConn(existing_tables={"ledgerentries", "ledgeraudit"}, applied=set())
     monkeypatch.setattr(
         runner, "_open_reconcile_connection", lambda cs: (conn, "sqlserver")
     )
@@ -371,9 +369,7 @@ def test_drifted_update_is_reconciled_and_retried(ef_project_tree, monkeypatch):
     monkeypatch.setattr(
         runner.subprocess, "run", _dotnet_dispatch(state, SQLSERVER_SCRIPT)
     )
-    conn = _FakeConn(
-        existing_tables={"ledgerentries", "ledgeraudit"}, applied=set()
-    )
+    conn = _FakeConn(existing_tables={"ledgerentries", "ledgeraudit"}, applied=set())
     monkeypatch.setattr(
         runner, "_open_reconcile_connection", lambda cs: (conn, "sqlserver")
     )
@@ -389,9 +385,7 @@ def test_drifted_update_is_reconciled_and_retried(ef_project_tree, monkeypatch):
     assert "InitialLedger" in project["output"]
 
 
-def test_update_failure_without_drift_marker_not_retried(
-    ef_project_tree, monkeypatch
-):
+def test_update_failure_without_drift_marker_not_retried(ef_project_tree, monkeypatch):
     def fake_run(cmd, **kwargs):
         if "restore" in cmd:
             return _Proc(0)
@@ -416,15 +410,11 @@ def test_failed_retry_after_reconcile_is_reported(ef_project_tree, monkeypatch):
             Path(out_path).write_text(SQLSERVER_SCRIPT)
             return _Proc(0)
         if cmd[:3] == ["dotnet", "ef", "database"]:
-            return _Proc(
-                1, stderr="There is already an object named 'LedgerEntries'"
-            )
+            return _Proc(1, stderr="There is already an object named 'LedgerEntries'")
         return _Proc(0)
 
     monkeypatch.setattr(runner.subprocess, "run", fake_run)
-    conn = _FakeConn(
-        existing_tables={"ledgerentries", "ledgeraudit"}, applied=set()
-    )
+    conn = _FakeConn(existing_tables={"ledgerentries", "ledgeraudit"}, applied=set())
     monkeypatch.setattr(
         runner, "_open_reconcile_connection", lambda cs: (conn, "sqlserver")
     )
