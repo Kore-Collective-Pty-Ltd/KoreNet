@@ -122,7 +122,7 @@ def fabric_execute(api_base: str, token: str, correlation_id: str,
             "x-correlation-id": correlation_id,
         },
         json={
-            "operation": "postgres.execute",
+            "operation": "sql.execute",
             "entityId": entity_id,
             "payload": {"sql": sql, "parameters": parameters},
             "correlationId": correlation_id,
@@ -195,7 +195,11 @@ def main() -> int:
         (
             "beneficiaries",
             BENEFICIARY_ID,
-            """INSERT INTO public.beneficiaries (id, beneficiary_id, beneficiary_name, beneficiary_type, account_number, account_name, bank_name, bank_code, swift_code, branch_code, country_code, kyc_status, aml_status, sanctions_status, is_verified, verified_at, verified_by, is_active, metadata, created_at, updated_at) VALUES (gen_random_uuid(), $1, $2, 'CORPORATE', $3, $2, $4, $5, $5, $6, $7, 'PENDING', 'UNDER_REVIEW', 'UNDER_REVIEW', TRUE, NOW(), 'BANK-CONFIRMATION', TRUE, $8, NOW(), NOW()) ON CONFLICT (beneficiary_id) DO UPDATE SET beneficiary_name=EXCLUDED.beneficiary_name, account_number=EXCLUDED.account_number, bank_name=EXCLUDED.bank_name, bank_code=EXCLUDED.bank_code, swift_code=EXCLUDED.swift_code, branch_code=EXCLUDED.branch_code, country_code=EXCLUDED.country_code, is_verified=EXCLUDED.is_verified, verified_at=EXCLUDED.verified_at, verified_by=EXCLUDED.verified_by, is_active=EXCLUDED.is_active, metadata=EXCLUDED.metadata, updated_at=NOW()""",
+            """MERGE fabric.beneficiaries WITH (HOLDLOCK) AS target
+USING (SELECT $1 AS beneficiary_id, $2 AS beneficiary_name, $3 AS account_number, $4 AS bank_name, $5 AS swift_code, $6 AS branch_code, $7 AS country_code, $8 AS metadata) AS source
+ON target.beneficiary_id = source.beneficiary_id
+WHEN MATCHED THEN UPDATE SET beneficiary_name=source.beneficiary_name, beneficiary_type='CORPORATE', account_number=source.account_number, account_name=source.beneficiary_name, bank_name=source.bank_name, bank_code=source.swift_code, swift_code=source.swift_code, branch_code=source.branch_code, country_code=source.country_code, is_verified=1, verified_at=SYSUTCDATETIME(), verified_by='BANK-CONFIRMATION', is_active=1, metadata=source.metadata, updated_at=SYSUTCDATETIME()
+WHEN NOT MATCHED THEN INSERT (id, beneficiary_id, beneficiary_name, beneficiary_type, account_number, account_name, bank_name, bank_code, swift_code, branch_code, country_code, kyc_status, aml_status, sanctions_status, is_verified, verified_at, verified_by, is_active, metadata, created_at, updated_at) VALUES (NEWID(), source.beneficiary_id, source.beneficiary_name, 'CORPORATE', source.account_number, source.beneficiary_name, source.bank_name, source.swift_code, source.swift_code, source.branch_code, source.country_code, 'PENDING', 'UNDER_REVIEW', 'UNDER_REVIEW', 1, SYSUTCDATETIME(), 'BANK-CONFIRMATION', 1, source.metadata, SYSUTCDATETIME(), SYSUTCDATETIME());""",
             [
                 BENEFICIARY_ID,
                 LEGAL_NAME,
@@ -210,19 +214,19 @@ def main() -> int:
         (
             "vaults",
             VAULT_ID,
-            """INSERT INTO public."Vaults" ("Id", "Balance", "EncryptedOwnerId", "VaultType", "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners", "WeeklyLimit", "DailyLimit", "PerTxLimit", "CallableInsuranceBondId", "Jurisdiction", "RegulatoryComplianceLevel", "Currency", "VaultName", "PairedWallets", "IssuedCards", "KoreId") VALUES ($1, 0, $2, 0, FALSE, 3, '{}', $3, $3, $3, '', NULL, 'PENDING_VERIFICATION', $4, $5, '{}', '{}', $6)""",
+            """INSERT INTO fabric.Vaults (Id, OwnerId, Balance, EncryptedOwnerId, VaultType, OrganizationType, IsPayLockXVault, MultiSigThreshold, AuthorizedSigners, WeeklyLimit, DailyLimit, PerTxLimit, CallableInsuranceBondId, Jurisdiction, RegulatoryComplianceLevel, EnableInfinityFeatures, EnableDrawdownManagement, EnableImmediateSettlement, Custodian, SecondaryCustodians, JointOwners, OwnershipTier, OwnershipEvidenceRef, IntegrationTags, CreatedAt, LastModified, IsLocked, Currency, VaultName, PairedWallets, IssuedCards) VALUES ($1, $2, 0, $2, 0, 0, 0, 3, '[]', $3, $3, $3, '', NULL, 'PENDING_VERIFICATION', 0, 0, 0, '', '[]', '[]', 0, '', '[]', SYSUTCDATETIME(), SYSUTCDATETIME(), 0, $4, $5, '[]', '[]')""",
             [VAULT_ID, OWNER_ID, MIN_LIMIT, CURRENCY, VAULT_NAME, KORE_ID],
         ),
         (
             "pairings",
             PAIRING_ID,
-            """INSERT INTO public."BankAccountPairings" ("Id", "VaultId", "BankName", "AccountNumber", "AuthorizedSigners", "EscrowEnabled", "LedgerSyncEnabled", "STPEnabled", "KoreId", "VaultKoreId") VALUES ($1, $2, $3, $4, '{}', FALSE, FALSE, FALSE, $5, $6)""",
+            """INSERT INTO fabric.BankAccountPairings (Id, VaultId, BankName, SwiftCode, RoutingNumber, IBAN, AccountNumber, AuthorizedSigners, Jurisdiction, IsActive, CreatedAt, LastModified, IsGlobalCollateralAccount, IsNostroAccount, IsInfinityAccount, IsClientFacing, CollateralAccountType, NostroAccountReference, EscrowEnabled, LedgerSyncEnabled, STPEnabled, MoneyCreationEnabled, GoldCertificatesEnabled) VALUES ($1, $2, $3, 'MODHBDDH', '', '', $4, '[]', 'BD', 1, SYSUTCDATETIME(), SYSUTCDATETIME(), 0, 0, 0, 0, '', '', 0, 0, 0, 0, 0)""",
             [PAIRING_ID, VAULT_ID, BANK_NAME, ACCOUNT_NUMBER, KORE_ID, KORE_ID],
         ),
         (
             "linked",
             LINK_ID,
-            """INSERT INTO public.linked_bank_accounts (id, vault_id, kore_id, role, account_name, bank_name, swift_code, account_number, currency, jurisdiction, available_balance, pending_balance, is_reconciled, linked_at, linked_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 0, 0, FALSE, NOW(), $11)""",
+            """INSERT INTO fabric.linked_bank_accounts (id, vault_id, kore_id, role, account_name, bank_name, swift_code, account_number, currency, jurisdiction, available_balance, pending_balance, is_reconciled, linked_at, linked_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 0, 0, 0, SYSUTCDATETIME(), $11)""",
             [
                 LINK_ID,
                 VAULT_ID,
