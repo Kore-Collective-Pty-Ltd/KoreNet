@@ -4,11 +4,15 @@ import os
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List
 
+# validate_tx lives in mt199_sender; resolve it as a package member, from the
+# repo root (Scripts/ is case-sensitive on Linux), or when run as a script.
 try:
-    from . import validate_tx
-except Exception:
-    # allow direct import when running tests from repo root
-    from scripts import validate_tx  # type: ignore
+    from .mt199_sender import validate_tx
+except ImportError:
+    try:
+        from Scripts.mt199_sender import validate_tx  # type: ignore
+    except ImportError:
+        from mt199_sender import validate_tx  # type: ignore
 
 
 def find_ledger_files(path: str = ".", pattern: str = "**/*.json") -> List[str]:
