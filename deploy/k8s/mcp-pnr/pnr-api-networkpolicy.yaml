@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-mcp-pnr-to-pnr
+  namespace: korenet
+spec:
+  podSelector:
+    matchLabels:
+      app: koreops-pnr
+  policyTypes:
+    - Ingress
+  ingress:
+    # Read-only PNR status/kill-switch tools; korenet is default-deny.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: korenet-copilot
+          podSelector:
+            matchLabels:
+              app: mcp-pnr
+              app.kubernetes.io/name: mcp-pnr
+      ports:
+        - protocol: TCP
+          port: 8080

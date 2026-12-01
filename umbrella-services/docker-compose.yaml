@@ -243,7 +243,7 @@ services:
     restart: unless-stopped
 
   # === Infrastructure (Azure Managed Services) ===
-  # PostgreSQL: korenetprog.postgres.database.azure.com — set AZURE_POSTGRESQL_CONNECTION in .env
+  # Azure SQL: korenet-sql-san-prod.database.windows.net — set SQL_CONNECTION_STRING in .env
   # Redis:      korenet-redis.redis.cache.windows.net:6380 (SSL) — set AZURE_REDIS_CONNECTION in .env
   # ServiceBus: korenet-servicebus.servicebus.windows.net — set AZURE_SERVICEBUS_CONNECTION in .env
 

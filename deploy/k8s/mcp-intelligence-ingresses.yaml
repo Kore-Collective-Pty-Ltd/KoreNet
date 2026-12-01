@@ -1417,7 +1417,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: mcp-vectormesh
-  namespace: default
+  namespace: korenet-copilot
   labels:
     app.kubernetes.io/name: mcp-vectormesh
     app.kubernetes.io/part-of: korenet-mcp

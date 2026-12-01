@@ -7,6 +7,7 @@ Deploy KoreNet API pod for server-side execution
 """
 
 
+import os
 import subprocess
 
 import time
@@ -113,7 +114,7 @@ def deploy_korenet_api():
 
 #         - name: JWT__SecretKey
 
-#           value: "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+#           value: os.environ["KORENET_JWT_SECRET"]
 
 #         - name: JWT__Issuer
 

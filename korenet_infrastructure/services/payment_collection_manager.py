@@ -1,6 +1,6 @@
 """Payment Collection Manager - Round 31 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class CollectionRequest:
 class PaymentCollectionManager:
     """Manages payment collection manager."""
     def __init__(self) -> None:
-        self._store: Dict[str, CollectionRequest] = {}
+        self._store = ScaffoldSharedDict("payment-collection-manager", CollectionRequest)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, debtor_account: str = "", creditor_account: str = "", amount_zar: float = 0.0, mandate_ref: str = "", status: str = "", tenant_id: str = "") -> CollectionRequest:
         item = CollectionRequest(debtor_account=debtor_account, creditor_account=creditor_account, amount_zar=amount_zar, mandate_ref=mandate_ref, status=status, tenant_id=tenant_id)

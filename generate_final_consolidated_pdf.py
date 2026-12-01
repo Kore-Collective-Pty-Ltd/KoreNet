@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Consolidated PDF for 10K ZAR FNB Transfer
 Combines all documentation: MT103, PACS008, payment slip, compliance, blockchain, traces, KIP resync workflow, and release notes
@@ -83,7 +86,7 @@ def generate_consolidated_pdf(data):
         ["Account:", data["transfer"]["transfer"]["beneficiary"]["accountNumber"]],
         ["Bank:", data["transfer"]["transfer"]["beneficiary"]["bankName"]],
         ["Settlement:", "T+0 IMMEDIATE"],
-        ["Status:", "COMPLETED & RELEASED"],
+        ["Status:", "NOT_EVIDENCED & RELEASE_UNCONFIRMED"],
         ["Generated:", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")]
     ]
     
@@ -141,9 +144,9 @@ def generate_consolidated_pdf(data):
         ["Transfer Type:", transfer["transferType"]],
         ["Settlement Mode:", "T+0 IMMEDIATE"],
         ["Flash Settle:", "YES"],
-        ["Real-Time Settlement:", "YES"],
+        ["Real-Time Settlement:", "UNVERIFIED"],
         ["Production Mode:", "YES"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Timestamp:", transfer["timestamp"]]
     ]
     summary_table = Table(summary_data, colWidths=[2*inch, 4*inch])
@@ -288,12 +291,12 @@ def generate_consolidated_pdf(data):
     
     workflow_steps = [
         ["Step", "Operation", "ID", "Status"],
-        ["1", "Fund Release", workflow["step1_fundRelease"]["releaseId"], "COMPLETED"],
-        ["2", "Dissolve Pairings", workflow["step2_dissolvePairings"]["dissolveId"], "COMPLETED"],
-        ["3", "Master Vault Sync", workflow["step3_masterVaultSync"]["syncId"], "COMPLETED"],
-        ["4", "ULL Broadcast", workflow["step4_ullBroadcast"]["broadcastId"], "COMPLETED"],
-        ["5", "Reinstate Pairings", workflow["step5_reinstatePairings"]["reinstateId"], "COMPLETED"],
-        ["6", "Release Notes", workflow["step6_releaseNotes"]["releaseNotesId"], "COMPLETED"]
+        ["1", "Fund Release", workflow["step1_fundRelease"]["releaseId"], "NOT_EVIDENCED"],
+        ["2", "Dissolve Pairings", workflow["step2_dissolvePairings"]["dissolveId"], "NOT_EVIDENCED"],
+        ["3", "Master Vault Sync", workflow["step3_masterVaultSync"]["syncId"], "NOT_EVIDENCED"],
+        ["4", "ULL Broadcast", workflow["step4_ullBroadcast"]["broadcastId"], "NOT_EVIDENCED"],
+        ["5", "Reinstate Pairings", workflow["step5_reinstatePairings"]["reinstateId"], "NOT_EVIDENCED"],
+        ["6", "Release Notes", workflow["step6_releaseNotes"]["releaseNotesId"], "NOT_EVIDENCED"]
     ]
     
     workflow_table = Table(workflow_steps, colWidths=[0.5*inch, 2*inch, 2.5*inch, 1*inch])
@@ -352,9 +355,9 @@ def generate_consolidated_pdf(data):
         ["Beneficiary Name:", funds_status["beneficiaryName"]],
         ["Beneficiary Account:", funds_status["beneficiaryAccount"]],
         ["Amount:", f"{funds_status['currency']} {funds_status['amount']:,.2f}"],
-        ["Funds Released:", "YES" if funds_status["released"] else "NO"],
-        ["Funds Visible:", "YES" if funds_status["visible"] else "NO"],
-        ["Funds Spendable:", "YES" if funds_status["spendable"] else "NO"]
+        ["Funds Released:", "UNVERIFIED" if funds_status["released"] else "NO"],
+        ["Funds Visible:", "UNVERIFIED" if funds_status["visible"] else "NO"],
+        ["Funds Spendable:", "UNVERIFIED" if funds_status["spendable"] else "NO"]
     ]
     
     status_table = Table(status_data, colWidths=[2.2*inch, 3.8*inch])

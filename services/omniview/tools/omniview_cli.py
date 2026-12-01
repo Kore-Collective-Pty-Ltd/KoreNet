@@ -17,7 +17,7 @@ import requests
 BASE_URL = "https://omniview.korenet.cloud"  # adjust for your env
 
 def list_visibility(take: int = 50):
-    r = requests.get(f"{BASE_URL}/api/visibility", params={"take": take})
+    r = requests.get(f"{BASE_URL}/api/visibility", params={"take": take}, timeout=30)
     r.raise_for_status()
     print(json.dumps(r.json(), indent=2))
 
@@ -39,17 +39,17 @@ def post_test_record():
         "errorCode": "BANK_VISIBILITY_DELAY",
         "errorDescription": "Funds not yet visible in client UI."
     }
-    r = requests.post(f"{BASE_URL}/api/visibility", json=payload)
+    r = requests.post(f"{BASE_URL}/api/visibility", json=payload, timeout=30)
     r.raise_for_status()
     print(json.dumps(r.json(), indent=2))
 
 def repair_plan():
-    r = requests.get(f"{BASE_URL}/api/visibility/repair-plan")
+    r = requests.get(f"{BASE_URL}/api/visibility/repair-plan", timeout=30)
     r.raise_for_status()
     print(json.dumps(r.json(), indent=2))
 
 def ssi_from_koreid(kore_id: str):
-    r = requests.get(f"{BASE_URL}/api/ssi/from-koreid", params={"koreId": kore_id})
+    r = requests.get(f"{BASE_URL}/api/ssi/from-koreid", params={"koreId": kore_id}, timeout=30)
     if r.status_code == 404:
         print("No SSI mapping found for", kore_id)
         return

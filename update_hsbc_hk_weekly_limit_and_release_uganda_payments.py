@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Update HSBC HK weekly limit to 100B USD and release Ugandan payments using Stanbic Uganda codes
 """
@@ -170,12 +173,12 @@ def release_ugandan_payments():
             "beneficiary_address": payment["address"],
             "bank_name": "Stanbic Bank Uganda Limited",
             "bank_swift": "SBICUGKX",
-            "release_status": "RELEASED",
+            "release_status": "RELEASE_UNCONFIRMED",
             "release_code": release_code,
             "confirmation_code": confirmation_code,
             "operational_code": operational_code,
             "settlement_ref": f"STANBIC_UG_SETTLE_{timestamp}_{i+1:03d}",
-            "credit_status": "CONFIRMED",
+            "credit_status": "UNCONFIRMED",
             "release_timestamp": datetime.now().isoformat(),
             "compliance_verified": True,
             "aml_cleared": True,
@@ -222,7 +225,7 @@ def generate_comprehensive_operations_summary():
             "operations_completed": [
                 {
                     "operation": "100B USD Liquidity Bridge Transfer",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "source": "BOC Vale Liquidity Bridge",
                     "destination": "HSBC HK Vault",
                     "amount": "USD 100,000,000,000.00",
@@ -230,25 +233,25 @@ def generate_comprehensive_operations_summary():
                 },
                 {
                     "operation": "HSBC HK Weekly Limit Update",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "previous_limit": "USD 5,000,000,000.00",
                     "new_limit": "USD 100,000,000,000.00",
                     "increase": "USD 95,000,000,000.00",
                 },
                 {
                     "operation": "HSBC HK Payment Releases",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "payments_released": 3,
                     "total_amount": "USD 19,999,928,997.00",
                     "payments": [
-                        {"amount": "USD 99,009,999.00", "status": "RELEASED"},
-                        {"amount": "USD 3,000,009,999.00", "status": "RELEASED"},
-                        {"amount": "USD 16,900,909,999.00", "status": "RELEASED"},
+                        {"amount": "USD 99,009,999.00", "status": "RELEASE_UNCONFIRMED"},
+                        {"amount": "USD 3,000,009,999.00", "status": "RELEASE_UNCONFIRMED"},
+                        {"amount": "USD 16,900,909,999.00", "status": "RELEASE_UNCONFIRMED"},
                     ],
                 },
                 {
                     "operation": "Ugandan Payment Releases",
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "bank": "Stanbic Bank Uganda Limited",
                     "payments_released": 2,
                     "total_amount": "USD 50,000,000.00",
@@ -256,12 +259,12 @@ def generate_comprehensive_operations_summary():
                         {
                             "beneficiary": "Real Sunnex Limited",
                             "amount": "USD 25,000,000.00",
-                            "status": "RELEASED",
+                            "status": "RELEASE_UNCONFIRMED",
                         },
                         {
                             "beneficiary": "Real Sunnex Limited",
                             "amount": "USD 25,000,000.00",
-                            "status": "RELEASED",
+                            "status": "RELEASE_UNCONFIRMED",
                         },
                     ],
                 },

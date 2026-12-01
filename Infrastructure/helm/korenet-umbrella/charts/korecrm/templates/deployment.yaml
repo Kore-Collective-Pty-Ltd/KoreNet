@@ -38,7 +38,12 @@ spec:
           containerPort: 50051
           protocol: TCP
         env:
-          {{- toYaml .Values.env | nindent 10 }}
+{{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "ConnectionStrings__DefaultConnection" true "ConnectionStrings__ServiceBus" true "SERVICEBUS_CONNECTION_STRING" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            {{- toYaml (list $item) | nindent 10 }}
+            {{- end }}
+            {{- end }}
           - name: SERVICEBUS_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
@@ -73,7 +78,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: azure-postgresql-connection-string
+                key: database-connection-string
                 optional: true
         livenessProbe:
           httpGet:

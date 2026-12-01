@@ -41,7 +41,7 @@ export const dashboards: Dashboard[] = [
   { id: 'keys', label: 'Key Management', category: 'Security & Compliance', path: '/dash/keys', url: 'https://keys.korenet.cloud', icon: React.createElement(Key, { size: 18 }) },
   { id: 'verify', label: 'Verify', category: 'Security & Compliance', path: '/dash/verify', url: 'https://verify.korenet.cloud', icon: React.createElement(CheckCircle, { size: 18 }) },
   { id: 'lick', label: 'LICK', category: 'Security & Compliance', path: '/dash/lick', url: 'https://lick.korenet.cloud', icon: React.createElement(Zap, { size: 18 }) },
-  { id: 'certification', label: 'Certification', category: 'Security & Compliance', path: '/dash/certification', url: 'https://certification.korenet.cloud', icon: React.createElement(Award, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['m365-certification', 'security', 'verify', 'koreid'] },
+  { id: 'certification', label: 'Certification', category: 'Security & Compliance', path: '/dash/certification', url: 'https://certification.korenet.cloud', icon: React.createElement(Award, { size: 18 }), useHub: true, healthCheck: true, requiresAuth: true, orchestrationLinks: ['m365-certification', 'security', 'verify', 'koreid'] },
   { id: 'm365-certification', label: 'M365 Certification', category: 'Security & Compliance', path: '/dash/m365-certification', url: 'https://certification.korenet.cloud/m365', icon: React.createElement(Award, { size: 18 }), healthCheck: true, requiresAuth: true, orchestrationLinks: ['certification', 'security', 'korehq', 'sentinel'] },
 
   { id: 'orchestration', label: 'Orchestration', category: 'Operations', path: '/dash/orchestration', url: 'https://orchestration.korenet.cloud', icon: React.createElement(Layers, { size: 18 }) },

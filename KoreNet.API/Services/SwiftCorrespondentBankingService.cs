@@ -19,11 +19,11 @@ namespace KoreNet.API.Services
         Task<SwiftCorrespondentTransferResult> ExecuteCorrespondentTransferAsync(
             SwiftCorrespondentTransferRequest request,
             CancellationToken ct = default);
-        
+
         Task<SwiftGpiTrackingResult> TrackPaymentAsync(string uetr, CancellationToken ct = default);
-        
+
         Task<SwiftAllianceStatus> GetAllianceStatusAsync(CancellationToken ct = default);
-        
+
         Task<AllLickAuthResult> AuthenticateWithAllLickVariantsAsync(
             string payload,
             decimal amount,
@@ -39,7 +39,7 @@ namespace KoreNet.API.Services
         private readonly ILogger<SwiftCorrespondentBankingService> _logger;
         private readonly IKoreIdService _koreIdService;
         private readonly ISwiftGpiTrackerService _gpiTrackerService;
-        
+
         private readonly string _swiftAllianceEndpoint;
         private readonly string _swiftGpiEndpoint;
         private readonly string _lickHmacKey;
@@ -55,7 +55,7 @@ namespace KoreNet.API.Services
 
         private static readonly string[] AllLickVariants = new[]
         {
-            "any", "uv", "omni-view", "omega-celestial", 
+            "any", "uv", "omni-view", "omega-celestial",
             "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
             "omega-ultra-prime-infinity+++", "primeval-grandmaster",
             "totality-imax-global-audit-korenation-koreiso", "novision",
@@ -77,12 +77,12 @@ namespace KoreNet.API.Services
             _koreIdService = koreIdService;
             _gpiTrackerService = gpiTrackerService;
 
-            _swiftAllianceEndpoint = _configuration["SwiftAlliance:Endpoint"] 
+            _swiftAllianceEndpoint = _configuration["SwiftAlliance:Endpoint"]
                 ?? "https://swift.korenet.cloud/alliance/v1";
-            _swiftGpiEndpoint = _configuration["SwiftAlliance:GpiEndpoint"] 
+            _swiftGpiEndpoint = _configuration["SwiftAlliance:GpiEndpoint"]
                 ?? "https://swift.korenet.cloud/gpi/v4";
-            _lickHmacKey = _configuration["Lick:HmacKey"] 
-                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") 
+            _lickHmacKey = _configuration["Lick:HmacKey"]
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
                 ?? "";
         }
 
@@ -90,7 +90,7 @@ namespace KoreNet.API.Services
             SwiftCorrespondentTransferRequest request,
             CancellationToken ct = default)
         {
-            var uetr = _koreIdService.GenerateSpecialKoreId("INT-UETR", $"{DateTime.UtcNow:yyyyMMddHHmmssffff}");
+            var uetr = Guid.NewGuid().ToString("D");
             var result = new SwiftCorrespondentTransferResult
             {
                 RequestId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
@@ -253,7 +253,7 @@ namespace KoreNet.API.Services
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var message = $"{(int)level}|{variant}|{timestamp}|{payload}";
-                
+
                 var key = DeriveKeyForVariant(variant, level);
                 using var hmac = new HMACSHA256(key);
                 var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
@@ -297,7 +297,7 @@ namespace KoreNet.API.Services
 
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var message = JsonSerializer.Serialize(uvPayload) + timestamp;
-                
+
                 var key = DeriveKeyForVariant("uv", LickLevel.Universal);
                 using var hmac = new HMACSHA256(key);
                 var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
@@ -327,7 +327,7 @@ namespace KoreNet.API.Services
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var message = $"OMNIVIEW|{timestamp}|{payload}";
-                
+
                 var key = DeriveKeyForVariant("omni-view", LickLevel.OmniView);
                 using var hmac = new HMACSHA256(key);
                 var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
@@ -357,7 +357,7 @@ namespace KoreNet.API.Services
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var message = $"PRIMEVAL-GRANDMASTER|{timestamp}|{payload}";
-                
+
                 var key = DeriveKeyForVariant("primeval-grandmaster", LickLevel.OmegaPrimeInfinityPlusPlus);
                 using var hmac = new HMACSHA256(key);
                 var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
@@ -387,7 +387,7 @@ namespace KoreNet.API.Services
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var message = $"CELESTIAL-SOVEREIGN-QUANTUM|{timestamp}|{payload}";
-                
+
                 var key = DeriveKeyForVariant("celestial-sovereign-quantum", LickLevel.OmegaUltra);
                 using var hmac = new HMACSHA256(key);
                 var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
@@ -417,7 +417,7 @@ namespace KoreNet.API.Services
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var message = $"TOTALITY-IMAX-GLOBAL-AUDIT-KORENATION-KOREISO|{timestamp}|{payload}";
-                
+
                 var key = DeriveKeyForVariant("totality-imax-global-audit", LickLevel.OmegaPrimeInfinityPlusPlus);
                 using var hmac = new HMACSHA256(key);
                 var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(message));
@@ -444,7 +444,7 @@ namespace KoreNet.API.Services
 
             var levelBytes = BitConverter.GetBytes((int)level);
             var variantBytes = Encoding.UTF8.GetBytes(variant);
-            
+
             var combined = new byte[baseKey.Length + levelBytes.Length + variantBytes.Length];
             Buffer.BlockCopy(baseKey, 0, combined, 0, baseKey.Length);
             Buffer.BlockCopy(levelBytes, 0, combined, baseKey.Length, levelBytes.Length);
@@ -552,7 +552,7 @@ namespace KoreNet.API.Services
         {
             if (CorrespondentBanks.TryGetValue(beneficiaryBic, out var correspondent))
                 return correspondent;
-            
+
             return "DEUTDEFF";
         }
 

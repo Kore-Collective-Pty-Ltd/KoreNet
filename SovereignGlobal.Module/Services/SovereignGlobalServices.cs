@@ -140,8 +140,9 @@ public sealed class CentralBankInteropService : ICentralBankInteropService
     {
         if (!_requests.TryGetValue(interopId, out var existing))
             throw new KeyNotFoundException($"SOVGLOBAL-CB-001: Interop {interopId} not found.");
-        var settled = existing with { Status = "SETTLED", SettledAt = DateTimeOffset.UtcNow };
-        _requests[interopId] = settled;
-        return Task.FromResult(settled);
+        // No external central-bank rail is integrated — flipping to SETTLED here
+        // would fabricate settlement evidence for a cross-border interop.
+        throw new InvalidOperationException(
+            $"SOVGLOBAL-CB-002: Interop {interopId} cannot be settled — no external rail evidence is available. Settlement requires a confirmed central-bank acknowledgment.");
     }
 }

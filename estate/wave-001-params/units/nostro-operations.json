@@ -1,0 +1,16 @@
+{
+  "name": "nostro-operations",
+  "kind": "module",
+  "registerPath": "nostro-operations",
+  "manifestPath": "nostro-operations/k8s",
+  "hasK8s": true,
+  "manifestSha256": "c28463e36a807815d6e26f1b4e72596a8dec20bb0fdc83683e92825094cc9298",
+  "imageRef": [
+    "korenetsacr.azurecr.io/kore-ops/fx-monitor:1.0.0",
+    "korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.0",
+    "korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.0"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "3 authored CronJobs (fx-auto-release-za, nostro-reconcile-za, nostro-stuck-retry) matching service dirs under nostro-services/; ACR lookup found no kore-ops/* repositories, digests unresolved. | all 3 kore-ops/*:1.0.0 images absent from korenetsacr (2026-10-05). Manifest evidence retained; image must be built+pushed before wave."
+}

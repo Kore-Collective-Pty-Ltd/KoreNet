@@ -1,0 +1,146 @@
+# Helm Values Overlay - Central Bank of Eswatini
+# KoreNet Bank Expansion Layer
+# Usage: helm upgrade --install korenet ./korenet-umbrella -f overlays/values-cbe-eswatini.yaml
+# Status: ONBOARDING - prefunded, shadow-mode posture pending bank-confirmed endpoints
+
+global:
+  bankProfile:
+    enabled: true
+    configPath: "/config/banks/cbe-eswatini.yaml"
+    bankCode: "CBE_SZ"
+    bankName: "Central Bank of Eswatini"
+    swiftCode: "SWAZSZMB"
+
+  jurisdiction:
+    country: "SZ"
+    regulator: "CBE"
+    region: "AFRICA"
+    timezone: "Africa/Mbabane"
+
+  ledger:
+    baseCurrency: "SZL"
+    reconciliationMode: "EOD"
+    syncTargets:
+      - "ULL"
+      - "UBL"
+      - "CoreLedger"
+      - "KoreLedger"
+      - "SettlementLedger"
+
+  sentinel:
+    thresholds:
+      singleTransaction: 250000000
+      dailyAggregate: 1000000000
+      weeklyAggregate: 5000000000
+      monthlyAggregate: 20000000000
+    alerts:
+      tier1: 1000000
+      tier2: 12500000
+      tier3: 50000000
+      tier4: 250000000
+    velocity:
+      maxTransactionsPerHour: 200
+      maxTransactionsPerDay: 1000
+      maxUniqueRecipients: 100
+
+  posting:
+    domesticSLA: "P1D"
+    internationalSLA: "P2D"
+    cutoffTime: "15:00"
+
+  compliance:
+    sanctionsLists:
+      - "OFAC_SDN"
+      - "UN_CONSOLIDATED"
+      - "EU_SANCTIONS"
+      - "CBE_SANCTIONS"
+    blockedCountries:
+      - "KP"
+      - "IR"
+      - "SY"
+      - "CU"
+      - "VE"
+
+korenet-api:
+  env:
+    - name: BANK_PROFILE
+      value: "CBE_SZ"
+    - name: BANK_SWIFT_CODE
+      value: "SWAZSZMB"
+    - name: BASE_CURRENCY
+      value: "SZL"
+    - name: JURISDICTION
+      value: "CBE"
+
+fabric-data:
+  env:
+    - name: BANK_PROFILE
+      value: "CBE_SZ"
+    - name: LEDGER_SYNC_MODE
+      value: "EOD"
+
+sentinel:
+  env:
+    - name: BANK_PROFILE
+      value: "CBE_SZ"
+    - name: TIER4_THRESHOLD
+      value: "250000000"
+    - name: VELOCITY_LIMIT_HOURLY
+      value: "200"
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "SETTLEMENT_WINDOW_BREACH"
+
+treasury:
+  env:
+    - name: BANK_PROFILE
+      value: "CBE_SZ"
+    - name: DEBIT_SOURCE
+      value: "VAULT"
+    - name: FALLBACK_SOURCE
+      value: "NOSTRO"
+    - name: PREFUNDING_REQUIRED
+      value: "true"
+    - name: OVERDRAFT_ALLOWED
+      value: "false"
+    - name: OVERDRAFT_LIMIT
+      value: "0"
+
+compliance:
+  env:
+    - name: BANK_PROFILE
+      value: "CBE_SZ"
+    - name: COMPLIANCE_FRAMEWORKS
+      value: "FATF,Basel III,ESAAMLG,CBE,FSRA"
+
+koresettlement:
+  env:
+    - name: BANK_PROFILE
+      value: "CBE_SZ"
+    - name: SETTLEMENT_WINDOWS
+      value: "CBE_DOMESTIC_CLEARING,CBE_RTGS_SETTLEMENT,REAL_TIME_CLEARING"
+    - name: DOMESTIC_CUTOFF
+      value: "15:00"
+    - name: INTERNATIONAL_CUTOFF
+      value: "14:00"
+
+paymentRails:
+  rtgs:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 0
+  eft:
+    enabled: true
+    maxAmount: 25000000
+    fee: 0
+  swift:
+    enabled: true
+    maxAmount: 999999999999
+    fee: 0
+  realTime:
+    enabled: false
+    maxAmount: 0

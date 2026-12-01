@@ -19,6 +19,8 @@ dependencies = [
     "bcrypt==4.2.0",
     "cryptography==43.0.1",
     "requests==2.31.0",
+    # Microsoft 365 (Entra) sign-in — same pinned version as crm-portal.
+    "msal==1.30.0",
 ]
 
 [project.optional-dependencies]

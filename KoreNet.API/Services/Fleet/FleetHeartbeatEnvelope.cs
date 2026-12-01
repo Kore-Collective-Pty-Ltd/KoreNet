@@ -20,7 +20,11 @@ namespace KoreNet.API.Services.Fleet
         float CurrentLoad,
         int? EventsProcessed,
         DateTime? ReportedAt,
-        string? CorrelationId);
+        string? CorrelationId,
+        /// <summary>Non-empty when the producer declares the heartbeat synthetic
+        /// (e.g. <c>roster-sweep</c>) — emitted on the agent's behalf, never
+        /// self-reported liveness.</summary>
+        string? Synthetic);
 
     /// <summary>
     /// Pure parser for heartbeat envelopes.  No I/O, no DI — safe to unit-test
@@ -65,6 +69,7 @@ namespace KoreNet.API.Services.Fleet
             var currentLoad   = ReadFloat(root, 0f, "currentLoad", "CurrentLoad", "load", "Load");
             var eventsProcessed = ReadNullableInt(root, "eventsProcessed", "EventsProcessed");
             var reportedAt    = ReadDateTime(root, "reportedAt", "ReportedAt", "timestamp", "Timestamp", "lastHeartbeat");
+            var synthetic     = ReadString(root, "synthetic", "Synthetic", "heartbeatMode");
 
             return new FleetHeartbeatEnvelope(
                 AgentId: agentId!,
@@ -73,7 +78,8 @@ namespace KoreNet.API.Services.Fleet
                 CurrentLoad: currentLoad,
                 EventsProcessed: eventsProcessed,
                 ReportedAt: reportedAt,
-                CorrelationId: string.IsNullOrWhiteSpace(correlationId) ? null : correlationId);
+                CorrelationId: string.IsNullOrWhiteSpace(correlationId) ? null : correlationId,
+                Synthetic: string.IsNullOrWhiteSpace(synthetic) ? null : synthetic);
         }
 
         private static string? ReadString(JsonElement root, params string[] names)

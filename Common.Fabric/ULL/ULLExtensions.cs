@@ -14,13 +14,13 @@ namespace Common.Fabric.ULL
         {
             services.AddScoped<IUniversalLiquidityLedgerService, UniversalLiquidityLedgerService>();
             services.AddHostedService<PerpetualAccountSyncWorker>();
-            services.AddScoped<IGlobalBankingIntegrationService, GlobalBankingIntegrationService>();
+            services.AddSingleton<IGlobalBankingIntegrationService, GlobalBankingIntegrationService>();
             services.AddScoped<IRegulatoryComplianceEngine, RegulatoryComplianceEngine>();
             services.AddScoped<IBaselCalculationService, BaselCalculationService>();
             services.AddScoped<IFatfValidationService, FatfValidationService>();
             services.AddScoped<IOfacScreeningService, OfacScreeningService>();
-            services.AddScoped<IAzureGlobalValidatorNetwork, AzureGlobalValidatorNetwork>();
-            services.AddScoped<ICBDCIntegrationService, CBDCIntegrationService>();
+            services.AddSingleton<IAzureGlobalValidatorNetwork, AzureGlobalValidatorNetwork>();
+            services.AddSingleton<ICBDCIntegrationService, CBDCIntegrationService>();
 
             return services;
         }

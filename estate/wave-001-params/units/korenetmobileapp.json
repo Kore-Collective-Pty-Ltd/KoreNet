@@ -1,0 +1,12 @@
+{
+  "name": "KoreNetMobileApp",
+  "kind": "module",
+  "registerPath": "KoreNetMobileApp",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": ".NET MAUI Android/iOS app (ApplicationId cloud.korenet.mobile) - app-store artifact, not an AKS workload; no k8s manifests anywhere; only CI workflow build-korenet-mobile-app.yml."
+}

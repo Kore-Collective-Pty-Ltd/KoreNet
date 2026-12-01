@@ -1,6 +1,6 @@
 """Payment Archive Policy - Round 27 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -21,7 +21,7 @@ class ArchivePolicy:
 class PaymentArchivePolicy:
     """Manages payment archive policy."""
     def __init__(self) -> None:
-        self._store: Dict[str, ArchivePolicy] = {}
+        self._store = ScaffoldSharedDict("payment-archive-policy", ArchivePolicy)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, name: str = "", retention_days: int = 0, archive_target: str = "", auto_archive: bool = True, tenant_id: str = "") -> ArchivePolicy:
         item = ArchivePolicy(name=name, retention_days=retention_days, archive_target=archive_target, auto_archive=auto_archive, tenant_id=tenant_id)

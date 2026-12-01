@@ -27,6 +27,12 @@ router = APIRouter(prefix="/api/v1/fleet", tags=["Business Suite - Fleet"])
 # allow the in-cluster sovereign-gate probe (header injected by the ingress
 # auth-snippet) or trusted-CIDR forwarded IPs; deny otherwise. A non-2xx here
 # makes nginx auth_request return 500 to the caller, so the gate must answer.
+#
+# The gate MUST stay on its own router mounted WITHOUT the platform auth
+# dependency: it is the auth check itself, so requiring auth to reach it
+# deadlocks every gated host (nginx auth_request gets 401 -> client 500).
+zero_trust_router = APIRouter(tags=["Zero-Trust Gate"])
+
 _ZT_TRUSTED_CIDRS = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8")
 
 
@@ -40,7 +46,7 @@ def _zt_ip_trusted(ip: Optional[str]) -> bool:
     return any(addr in _ipaddress.ip_network(cidr) for cidr in _ZT_TRUSTED_CIDRS)
 
 
-@router.get("/zero-trust/validate", include_in_schema=False)
+@zero_trust_router.get("/api/v1/fleet/zero-trust/validate", include_in_schema=False)
 async def zero_trust_validate(request: Request, response: Response) -> Dict[str, Any]:
     probe = (request.headers.get("X-Zero-Trust-Probe") or "").lower()
     correlation = request.headers.get("X-Correlation-Id") or str(_uuid.uuid4())

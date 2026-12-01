@@ -1,0 +1,12 @@
+{
+  "name": "SentinelWebApp",
+  "kind": "module",
+  "registerPath": "SentinelWebApp",
+  "manifestPath": "SentinelWebApp/k8s.yaml",
+  "hasK8s": true,
+  "manifestSha256": "323fc729ec2688edb9684ece9c39563fc399efb9ef78d1b87d6737ecbb22a795",
+  "imageRef": ["korenetsacr.azurecr.io/sentinel-web-app:latest"],
+  "imageDigest": "sha256:04f76532e616ce1d0e51d33afe2a713369c8235b1010ae16222d1763ee991835",
+  "verdict": "WAVE-READY",
+  "notes": "Single-file manifest set SentinelWebApp/k8s.yaml (SA+Deployment+Service, Deployment name sentinel-web-app); digest resolved via az acr show-manifests (tag latest) and matches estate/wave-001-parameters.json."
+}

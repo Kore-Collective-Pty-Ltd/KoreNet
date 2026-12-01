@@ -3,6 +3,13 @@
 PostgreSQL Cluster Manager
 Global Secure Settlement Network - Layer 2
 
+RETIRED (PostgreSQL retirement): the KoreNet PostgreSQL clusters this module
+provisioned (master/replica/standby via pg_ctl, psycopg2/asyncpg pools) are
+decommissioned. The platform data plane is now Azure SQL / SQL Server
+(KORENET_SQL_CONNECTION_STRING / ConnectionStrings__*). This file is retained
+for historical reference only — do not use it to provision new clusters, and
+do not port it to SQL provisioning; Azure SQL HA is platform-managed.
+
 Enterprise-grade PostgreSQL cluster management system providing high-availability
 database services with automatic failover, read replicas, connection pooling,
 and comprehensive monitoring for the settlement network.

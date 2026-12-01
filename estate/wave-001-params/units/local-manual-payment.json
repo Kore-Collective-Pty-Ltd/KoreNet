@@ -1,0 +1,12 @@
+{
+  "name": "local-manual-payment",
+  "kind": "module",
+  "registerPath": "local-manual-payment",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Static manual-record hold-card UI (app.js/index.html); only a generated stub Dockerfile (CMD node index.js, file absent); no k8s manifests, no charts/local-manual-payment, no deploy_packages match."
+}

@@ -1,0 +1,59 @@
+{
+  "register": "Bank evidence for the two SZL legs — authenticated external evidence vs internal claims",
+  "correlationId": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+  "legs": [
+    {
+      "paymentRef": "PAY-20261002-113D8D247FA6",
+      "uetr": "de97ae67-8fd8-55a3-9344-978fbb8e0776",
+      "trn": "STTL-202610021633581610",
+      "koreId": "DLAMINI-NF",
+      "amount": "2500000", "currency": "SZL",
+      "beneficiary": "Mrs. Ndafudha F. Dlamini", "account": "77402433728", "bankBic": "SDSBSZMB",
+      "evidence": {
+        "paymentInstruction": { "status": "RECORDED", "authority": "INTERNAL", "source": "deliverables + fabric.kore_id_anchors PAYMENT (created 2026-10-08T20:35Z)" },
+        "internalPosting": { "status": "RECORDED", "authority": "INTERNAL", "source": "fabric.settlement_transactions POSTED/gl_posted/SPENDABLE" },
+        "ackPostingAccepted": { "status": "RECORDED", "authority": "INTERNAL", "source": "fabric.kore_id_anchors ACK_POSTING_ACCEPTED / UNIVERSAL_SETTLEMENT_INTERNAL / EARLY_AUTHORITY" },
+        "bankSubmission": { "status": "MISSING", "authority": "EXTERNAL", "note": "no SDSBSZMB rail/agent/edge deployed" },
+        "bankReceipt": { "status": "MISSING", "authority": "EXTERNAL" },
+        "bankPostingAccepted": { "status": "MISSING", "authority": "EXTERNAL" },
+        "mt910_cam054_pacs002": { "status": "MISSING", "authority": "EXTERNAL" },
+        "ackBeneficiaryCredited": { "status": "MISSING", "authority": "EXTERNAL" },
+        "nostroCorrespondentConfirmation": { "status": "MISSING", "authority": "EXTERNAL" },
+        "gpiTrackerEvents": { "status": "MISSING", "authority": "EXTERNAL", "note": "korenet-swift-gpi oracle returns zero events" }
+      },
+      "requiredFromBank": ["authenticated statement or MT910/camt.054 for UETR", "core-ledger posting reference for acct 77402433728", "value-date confirmation 2026-10-02/09"]
+    },
+    {
+      "paymentRef": "PAY-20261002-797A94675BF9",
+      "uetr": "1ec87c6e-bb98-55ff-a71d-e79dca389fa3",
+      "trn": "STTL-202610021634210692",
+      "koreId": "SIBUKO-ACRES",
+      "amount": "4500000", "currency": "SZL",
+      "beneficiary": "SIBUKO ACRES (PTY) LTD", "account": "77402012822", "bankBic": "SDSBSZMB", "correspondentBic": "ABSAZAJJ",
+      "evidence": {
+        "paymentInstruction": { "status": "RECORDED", "authority": "INTERNAL", "source": "deliverables + fabric.kore_id_anchors PAYMENT (created 2026-10-08T20:35Z)" },
+        "internalPosting": { "status": "RECORDED", "authority": "INTERNAL", "source": "fabric.settlement_transactions POSTED/gl_posted/SPENDABLE" },
+        "ackPostingAccepted": { "status": "RECORDED", "authority": "INTERNAL", "source": "fabric.kore_id_anchors ACK_POSTING_ACCEPTED / UNIVERSAL_SETTLEMENT_INTERNAL / EARLY_AUTHORITY" },
+        "bankSubmission": { "status": "MISSING", "authority": "EXTERNAL", "note": "no SDSBSZMB rail/agent/edge; ABSAZAJJ correspondent reference is instruction-only, no movement evidence" },
+        "bankReceipt": { "status": "MISSING", "authority": "EXTERNAL" },
+        "bankPostingAccepted": { "status": "MISSING", "authority": "EXTERNAL" },
+        "mt910_cam054_pacs002": { "status": "MISSING", "authority": "EXTERNAL" },
+        "ackBeneficiaryCredited": { "status": "MISSING", "authority": "EXTERNAL" },
+        "nostroCorrespondentConfirmation": { "status": "MISSING", "authority": "EXTERNAL" },
+        "gpiTrackerEvents": { "status": "MISSING", "authority": "EXTERNAL" }
+      },
+      "requiredFromBank": ["authenticated statement or MT910/camt.054 for UETR", "core-ledger posting reference for acct 77402012822", "correspondent (ABSAZAJJ) movement confirmation if routed via correspondent"]
+    }
+  ],
+  "incident": {
+    "event": "BANK_ACK_MISSING",
+    "topic": "korenet-settlement-errors",
+    "emittedAt": "2026-10-09T16:39:39.827Z",
+    "teamsAlertAt": "2026-10-09T16:41:17.562Z",
+    "severity": "CRITICAL",
+    "classification": "AUTHORITY_INTEGRATION_GAP",
+    "failClosed": true,
+    "actionableOwner": "bank-integration/ops — Swazi Bank & Eswatini Bank ops investigation; deploy or contract SDSBSZMB evidence channel",
+    "policy": "no replacement payment, no re-transmission, no fabricated ACK, no unsupported spendability claim"
+  }
+}

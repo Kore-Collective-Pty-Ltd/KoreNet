@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using Sentinel.Inbound.Module.Models;
 
@@ -43,12 +43,12 @@ public class ProcessingResult
 public class InboundSignalProcessor : IInboundSignalProcessor
 {
     private readonly ILogger<InboundSignalProcessor> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ISlaEngine _slaEngine;
 
     public InboundSignalProcessor(
         ILogger<InboundSignalProcessor> logger,
-        SentinelInboundDbContext dbContext,
+        FabricDbContext dbContext,
         ISlaEngine slaEngine)
     {
         _logger = logger;
@@ -64,7 +64,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
 
         try
         {
-            var existingSignal = await _dbContext.Signals
+            var existingSignal = await _dbContext.SentinelInboundSignals
                 .FirstOrDefaultAsync(s => s.EventId == signal.EventId);
 
             if (existingSignal != null)
@@ -78,7 +78,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
             }
 
             var signalEntity = CreateSignalEntity(signal);
-            _dbContext.Signals.Add(signalEntity);
+            _dbContext.SentinelInboundSignals.Add(signalEntity);
 
             var bankBrand = BankBrand.ResolveBankBrand(signal.Beneficiary.Bank, signal.Beneficiary.Bic);
             var incident = await GetOrCreateIncidentAsync(signal, bankBrand);
@@ -95,7 +95,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
             signalEntity.Processed = true;
 
             var transition = CreateTransition(incident, "SIGNAL_PROCESSED", $"Processed signal {signal.EventId}");
-            _dbContext.Transitions.Add(transition);
+            _dbContext.SentinelInboundTransitions.Add(transition);
 
             await _dbContext.SaveChangesAsync();
 
@@ -140,7 +140,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
 
     public async Task<SentinelInboundIncidentEntity?> GetIncidentByKoreIdAsync(string koreId)
     {
-        return await _dbContext.Incidents
+        return await _dbContext.SentinelInboundIncidents
             .Include(i => i.Transitions)
             .Include(i => i.Evidence)
             .Include(i => i.Narratives)
@@ -152,7 +152,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
 
     public async Task<SentinelInboundIncidentEntity?> GetIncidentByIdAsync(long incidentId)
     {
-        return await _dbContext.Incidents
+        return await _dbContext.SentinelInboundIncidents
             .Include(i => i.Transitions)
             .Include(i => i.Evidence)
             .Include(i => i.Narratives)
@@ -164,7 +164,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
 
     public async Task<SentinelInboundIncidentEntity?> GetIncidentByUetrAsync(string uetr)
     {
-        return await _dbContext.Incidents
+        return await _dbContext.SentinelInboundIncidents
             .Include(i => i.Transitions)
             .Include(i => i.Evidence)
             .Include(i => i.Narratives)
@@ -176,7 +176,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
 
     private async Task<SentinelInboundIncidentEntity> GetOrCreateIncidentAsync(InboundSignalEvent signal, string bankBrand)
     {
-        var existing = await _dbContext.Incidents
+        var existing = await _dbContext.SentinelInboundIncidents
             .FirstOrDefaultAsync(i => i.KoreId == signal.KoreId);
 
         if (existing != null)
@@ -211,7 +211,7 @@ public class InboundSignalProcessor : IInboundSignalProcessor
             UpdatedAtUtc = DateTime.UtcNow
         };
 
-        _dbContext.Incidents.Add(incident);
+        _dbContext.SentinelInboundIncidents.Add(incident);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(

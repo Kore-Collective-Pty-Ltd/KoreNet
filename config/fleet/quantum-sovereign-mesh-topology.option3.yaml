@@ -122,7 +122,7 @@ commsFabric:
       description: Microsoft Fabric read/write proxy <-> mesh
       direction: two-way
       inbound: fabric query results
-      outbound: fabric.execute / fabric.postgresExecute (write path via Fabric proxy)
+      outbound: fabric.execute / fabric.sqlExecute (write path via Fabric proxy)
       mcp: fabric-proxy-mcp
       module: MicrosoftFabric.Integration.Module
       transports: [mcp, https]
@@ -421,7 +421,7 @@ orchestrationGovernance:
 # ---------------------------------------------------------------------------
 fleet:
   root: .github/agents
-  count: 53
+  count: 56
   inheritance:
     primaryPolicyFile: AGENTS.md
     repoDoctrineFile: .github/copilot-instructions.md
@@ -536,7 +536,7 @@ fleet:
         compulsory: true
         uniform: true
         entityClasses:
-          - fleet-agents               # all 53 agents (FLEET_AGENT)
+          - fleet-agents               # all 56 agents (FLEET_AGENT)
           - platform-apps              # copilot, korenet, teams (PLATFORM_APP)
           - control-planes             # control-plane-mcp, KoreOps.PNR, GBCC, KORS
           - master-control-planes      # benjii-prime single-authority control plane
@@ -587,7 +587,7 @@ liveIntegrations:
     services:
       - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
       - graph-mcp        # Teams alerting + subscription inspection fleet-wide; mail/subscription mutations remain gated
-      - sql-mcp          # sql.query/listSchemas/listTables/describeTable (read-only, KoreNetProd)
+      - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
       - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
       - workiq-teams-mcp   # Work IQ Teams MCP Server - Microsoft Teams integration (korenet.tools/workiq_teams)
@@ -632,7 +632,7 @@ liveIntegrations:
       - bob-mcp                              # bob_runVerification / bob_listVerificationTools / bob_validateEvidence
       - control-plane-mcp                    # controlPlane_* service + system health; restart proposals stay gated
       - eventbus-mcp                         # eventbus_peek/receive read; publish/complete/abandon/deadletter stay gated
-      - fabric-proxy-mcp                     # fabric_query read; execute/postgresExecute/confirmRoute stay gated
+      - fabric-proxy-mcp                     # fabric_query read; execute/sqlExecute/confirmRoute stay gated
       - runbook-mcp                          # runbooks_listRegistered/getAuthorityProvenance read; runbooks_execute stays gated
     transport: mcp
     # Visibility is DISCOVERY + READ only. Listing a server here NEVER grants
@@ -818,11 +818,11 @@ liveIntegrations:
     mcp: [github-mcp, io.github.github/github-mcp-server]
     eventsTopic: korenet-github-events
     credentialSource: github-app-installation-token
-  sql:
+  postgres:
     role: persistence (read-only over MCP)
-    mcp: sql-mcp
-    tools: [sql.query, sql.listSchemas, sql.listTables, sql.describeTable]
-    credentialSource: key-vault   # KORENET_SQL_CONNECTION_STRING, never inline
+    mcp: postgres-mcp
+    tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
+    credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
   dataFabric:
     # Unified data-virtualization + governance plane, wired mesh-wide. Backed by
     # the real Fabric.Data project; the single governed logical view over the
@@ -867,7 +867,7 @@ liveIntegrations:
     # driven over (read/observe everywhere; irreversible action stays gated):
     boundAlongside:
       - github            # source + CI + PRs (github-mcp)
-      - sql               # persistence (read-only via sql-mcp)
+      - postgres          # persistence (read-only via postgres-mcp)
       - entra             # identity + RBAC (workload identity)
       - m365              # Microsoft 365 / Graph (Teams + ops mailbox)
       - copilot           # Copilot / Foundry hosted agents

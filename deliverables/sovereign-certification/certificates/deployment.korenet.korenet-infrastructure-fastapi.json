@@ -1,0 +1,33 @@
+{
+  "certificateId": "SC-813FE057BC308837",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korenet-infrastructure-fastapi",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7a025c8c9bc5"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 0,
+    "replicasReady": 0,
+    "labels": {
+      "app.kubernetes.io/component": "fastapi-gateway",
+      "app.kubernetes.io/part-of": "korenet-api"
+    }
+  },
+  "verdict": "PARKED",
+  "findings": [
+    "replicas=0 (scaled down)"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

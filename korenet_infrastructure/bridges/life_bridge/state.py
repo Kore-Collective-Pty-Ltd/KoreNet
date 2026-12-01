@@ -194,6 +194,10 @@ class BridgeStateStore:
             settlement_status=BridgeTransferStatus.RECEIVED,
             source_vault_id=request.source_vault_id,
             destination_contract_or_wallet=request.to_address,
+            creditor_name=request.creditor_name,
+            creditor_account=request.creditor_account,
+            creditor_bic=request.creditor_bic,
+            ultimate_creditor=request.ultimate_creditor,
             timestamps={"received": now},
         )
         self._records[request.transfer_id] = record

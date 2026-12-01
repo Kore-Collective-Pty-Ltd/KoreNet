@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korenet.cloud/schemas/ksscp/pairing-manifest.schema.json",
+  "title": "KSSCP Node Pairing Manifest",
+  "description": "Deployable artifact of a trusted NodePairingIdentity (spec §21/§32). Emitted by BankNodeBootstrap, mounted into bank-agent-node / edge-gateway as KORENET_PAIRING_MANIFEST. Identity and scope only — never credentials.",
+  "type": "object",
+  "required": [
+    "manifestVersion", "pairingId", "bankNodeId", "edgeNodeId",
+    "bankTenantId", "koreTenantId", "trustAnchorId", "mandateId",
+    "delegationId", "pairingCertificate", "allowedOperations",
+    "allowedMessageTypes", "allowedLedgerScopes", "allowedSettlementScopes",
+    "allowedCommunicationScopes", "jurisdiction", "issuedAt", "expiresAt"
+  ],
+  "properties": {
+    "manifestVersion": { "type": "string" },
+    "pairingId": { "type": "string", "minLength": 1 },
+    "bankNodeId": { "type": "string", "minLength": 1 },
+    "edgeNodeId": { "type": "string", "minLength": 1 },
+    "bankTenantId": { "type": "string", "minLength": 1 },
+    "koreTenantId": { "type": "string", "minLength": 1 },
+    "trustAnchorId": { "type": "string", "minLength": 1 },
+    "mandateId": { "type": "string", "minLength": 1 },
+    "delegationId": { "type": "string", "minLength": 1 },
+    "pairingCertificate": { "type": "string", "minLength": 1 },
+    "allowedOperations": { "type": "array", "items": { "type": "string" } },
+    "allowedMessageTypes": { "type": "array", "items": { "type": "string" } },
+    "allowedLedgerScopes": { "type": "array", "items": { "type": "string" } },
+    "allowedSettlementScopes": { "type": "array", "items": { "type": "string" } },
+    "allowedCommunicationScopes": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["ops", "treasury", "send", "receive", "settlement"] }
+    },
+    "jurisdiction": { "type": "string", "minLength": 1 },
+    "issuedAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

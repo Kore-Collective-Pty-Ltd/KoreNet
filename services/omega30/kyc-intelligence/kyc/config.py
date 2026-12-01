@@ -108,15 +108,15 @@ class Settings:
         )
     )
 
-    # ---- Persistence (PostgreSQL) ----------------------------------------
-    pg_connection_string: Optional[str] = field(
+    # ---- Persistence (SQL Server) ----------------------------------------
+    sql_connection_string: Optional[str] = field(
         default_factory=lambda: (
-            os.getenv("KORENET_PG_CONNECTION_STRING") or ""
+            os.getenv("KORENET_SQL_CONNECTION_STRING") or ""
         ).strip()
         or None
     )
-    pg_min_pool: int = field(default_factory=lambda: _get_int("KYC_PG_MIN_POOL", 1))
-    pg_max_pool: int = field(default_factory=lambda: _get_int("KYC_PG_MAX_POOL", 8))
+    sql_min_pool: int = field(default_factory=lambda: _get_int("KYC_SQL_MIN_POOL", 1))
+    sql_max_pool: int = field(default_factory=lambda: _get_int("KYC_SQL_MAX_POOL", 8))
 
     # ---- Lifecycle scoring tuning ----------------------------------------
     # Re-KYC review cycle (days) by risk rating.
@@ -154,7 +154,7 @@ class Settings:
 
     @property
     def persistence_enabled(self) -> bool:
-        return self.pg_connection_string is not None
+        return self.sql_connection_string is not None
 
     def review_cycle_days(self, risk_rating: str) -> int:
         mapping = {

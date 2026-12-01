@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using KoreTradeX.Module.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Common.Fabric.Messaging;
-using KoreNet.Messaging.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,10 +47,6 @@ builder.Services.AddSimulationGuard();
 // injected as nullable params — absent when this Host runs standalone, which
 // is the sovereign-grade per-module deployment topology.
 builder.Services.AddScoped<IKoreTradeXUetrSearchService, KoreTradeXUetrSearchService>();
-
-// Remote KoreOrchestrator UETR search — resolves the optional
-// IKoreOrchestratorUetrSearchService cross-search dependency (KOREORCHESTRATOR_ENDPOINT).
-builder.Services.AddKoreOrchestratorUetrSearchClient(builder.Configuration);
 builder.Services.AddSingleton<IPreTradeRiskEvaluator, PreTradeRiskEvaluator>();
 builder.Services.AddSingleton<IMarketSurveillanceEvaluator, MarketSurveillanceEvaluator>();
 builder.Services.AddSingleton<ITradeReconstructionService, TradeReconstructionService>();

@@ -245,7 +245,7 @@ namespace Common.Fabric.DLT
                 {
                     BankId = "TYMEBANK",
                     BankName = "TymeBank",
-                    SwiftCode = "TYMEZAJJ",
+                    SwiftCode = "CBZAZAJJ",
                     BranchCode = "678910",
                     BranchName = "TymeBank Digital",
                     BranchAddress = "Johannesburg, South Africa",
@@ -328,7 +328,7 @@ namespace Common.Fabric.DLT
         {
             if (string.IsNullOrWhiteSpace(swiftCode))
                 return null;
-            
+
             _banksBySwiftCode.TryGetValue(swiftCode.ToUpperInvariant(), out var bank);
             return bank;
         }
@@ -337,7 +337,7 @@ namespace Common.Fabric.DLT
         {
             if (string.IsNullOrWhiteSpace(bankId))
                 return null;
-            
+
             _banksById.TryGetValue(bankId.ToUpperInvariant(), out var bank);
             return bank;
         }
@@ -346,8 +346,8 @@ namespace Common.Fabric.DLT
         {
             if (string.IsNullOrWhiteSpace(bankName))
                 return null;
-            
-            return _banksBySwiftCode.Values.FirstOrDefault(b => 
+
+            return _banksBySwiftCode.Values.FirstOrDefault(b =>
                 b.BankName.Contains(bankName, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -375,7 +375,7 @@ namespace Common.Fabric.DLT
 
         public bool IsBankSupported(string swiftCode)
         {
-            return !string.IsNullOrWhiteSpace(swiftCode) && 
+            return !string.IsNullOrWhiteSpace(swiftCode) &&
                    _banksBySwiftCode.ContainsKey(swiftCode.ToUpperInvariant());
         }
 
@@ -383,7 +383,7 @@ namespace Common.Fabric.DLT
         {
             if (string.IsNullOrWhiteSpace(swiftCode))
                 return false;
-            
+
             var upperSwift = swiftCode.ToUpperInvariant();
             return upperSwift.Contains("ZA") || _banksBySwiftCode.ContainsKey(upperSwift);
         }

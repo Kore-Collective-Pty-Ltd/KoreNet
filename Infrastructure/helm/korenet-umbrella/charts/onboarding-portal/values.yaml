@@ -1,7 +1,8 @@
+enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.53-vaultpair"
+  tag: "77.7.7"
   pullPolicy: Always
 service:
   type: ClusterIP
@@ -16,6 +17,10 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-body-size: 50m
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
+  - host: banks.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   - host: partners-portal.korenet.cloud
     paths:
     - path: /
@@ -39,6 +44,7 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
+    - banks.korenet.cloud
     - partners-portal.korenet.cloud
     - assets-portal.korenet.cloud
     - entities-portal.korenet.cloud

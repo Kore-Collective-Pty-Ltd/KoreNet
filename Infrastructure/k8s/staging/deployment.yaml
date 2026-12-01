@@ -8,6 +8,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: korenet-staging-fastapi
   namespace: korenet-staging
   labels:
@@ -16,7 +19,7 @@ metadata:
     app.kubernetes.io/part-of: korenet-api
     korenet.cloud/environment: staging
 spec:
-  replicas: 1
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -120,3 +123,17 @@ spec:
       # readOnlyRootFilesystem=true needs a writable /tmp for uvicorn/python.
       - name: tmp
         emptyDir: {}
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-staging-fastapi-pdb
+  namespace: korenet-staging
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: korenet-staging-fastapi

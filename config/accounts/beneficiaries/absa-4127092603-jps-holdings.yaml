@@ -1,0 +1,53 @@
+# Beneficiary Linked Account - Absa 4127092603
+# JPS HOLDINGS (PTY) LTD (reg 202648078207) - paired vault, PENDING
+#
+# Source: Absa "Confirmation of Banking Details (Non-individual)" letter dated
+# 2026-10-28 (account held since 2026-07-17). That letter confirms account
+# details only; it does not confirm funds or account conduct.
+#
+# Zero balance. The vault is credited only from settled payments, each entry
+# keyed to the bank-issued reference of that payment. Not on any payroll run:
+# payroll needs employee details and an owner-approved roster entry.
+
+beneficiaryId: BEN-ABSAZAJJ-4127092603
+beneficiaryRef: ABSAZAJJ-4127092603-JPS-HOLDINGS
+status: PENDING_VERIFICATION
+
+accountHolder:
+  fullName: "JPS HOLDINGS (PTY) LTD"
+  registrationNumber: "202648078207"
+  entityType: COMPANY
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
+
+account:
+  accountNumber: "4127092603"
+  accountName: "JPS HOLDINGS (PTY) LTD"
+  accountType: CURRENT
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Absa Bank Limited"
+  swiftCode: ABSAZAJJ
+  bic: ABSAZAJJ
+  branchCode: "632005"          # Absa universal branch code
+  country: ZA
+  accountOpenedAt: "2026-07-17"
+
+vault:
+  vaultId: JPSHOLDINGS_ABSAZAJJ_VAULT
+  vaultName: "JPS HOLDINGS (PTY) LTD - Absa"
+  currency: ZAR
+  status: PENDING
+  openingBalance: 0
+  pairedAccountNumber: "4127092603"
+  fundingPolicy: BANK_REFERENCED_SETTLEMENT_ONLY
+  entries: []
+
+trustProfile:
+  trusted: false
+  approvedPayout: false
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: UNVERIFIED

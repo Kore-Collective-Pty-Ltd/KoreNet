@@ -1,0 +1,38 @@
+{
+  "certificateId": "SC-7EACD702E8DC4FE3",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "treasury-dashboard",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/treasury-dashboard:77.7.7-lick@sha256:1365ff118a30f67d879ed8134a4065384e8845f1e14fd69ff5d32acd9f98347e",
+      "korenetsacr.azurecr.io/treasury-dashboard:77.7.7-lick@sha256:1365ff118a30f67d879ed8134a4065384e8845f1e14fd69ff5d32acd9f98347e"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:1365ff118a30f67d879ed8134a4065384e8845f1e14fd69ff5d32acd9f98347e",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": true,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

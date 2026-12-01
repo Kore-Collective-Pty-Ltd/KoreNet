@@ -43,6 +43,10 @@ jobs:
           test "${{ github.actor == 'korenet-mcp-github[bot]' }}" = 'true'
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
       - name: Validate exact source and governed request
         shell: bash

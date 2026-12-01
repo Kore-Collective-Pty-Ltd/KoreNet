@@ -41,7 +41,7 @@ builder.Services.AddHttpClient("pasa").ConfigureHttpClient(c =>
     c.Timeout = TimeSpan.FromSeconds(45));
 
 builder.Services.AddSingleton<ILickSigner, LickSigner>();
-builder.Services.AddSingleton<IRtgsLedger, PostgresRtgsLedger>();
+builder.Services.AddSingleton<IRtgsLedger, SqlRtgsLedger>();
 builder.Services.AddSingleton<IEventPublisher, ServiceBusEventPublisher>();
 builder.Services.AddSingleton<ISarbRtgsClient, SarbRtgsClient>();
 builder.Services.AddSingleton<IPasaSettlementClient, PasaSettlementClient>();

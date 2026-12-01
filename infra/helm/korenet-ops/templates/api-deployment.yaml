@@ -8,8 +8,11 @@ metadata:
     app.kubernetes.io/name: korenet-ops-api
     app.kubernetes.io/instance: {{ .Release.Name }}
     app.kubernetes.io/version: {{ .Chart.AppVersion }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.api.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
 spec:
-  replicas: {{ .Values.api.replicaCount }}
+  replicas: {{ max 2 (.Values.api.replicaCount | default 2) }}
   selector:
     matchLabels:
       app.kubernetes.io/name: korenet-ops-api
@@ -42,21 +45,21 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.serviceBus.connectionStringSecretName }}
                   key: {{ .Values.serviceBus.connectionStringSecretKey }}
-            - name: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: Data__PostgresConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: TELEMETRY_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
           livenessProbe:
             tcpSocket:
               port: http

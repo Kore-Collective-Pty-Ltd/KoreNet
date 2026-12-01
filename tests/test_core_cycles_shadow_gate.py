@@ -12,9 +12,14 @@ import types
 
 import pytest
 
+import korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator as orchestrator_module
 from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
     SovereignStackUnifiedOrchestrator,
 )
+
+# Placeholder ADO string: never dialled, every cycle connects via the patched
+# ``asyncpg_connect`` (the pyodbc-backed SQL Server shim).
+FAKE_SQL_DSN = "Server=tcp:fake.invalid,1433;Database=KoreNetTest"
 
 # Cycles that issue UPDATE/INSERT statements against the canonical stores.
 MUTATING_CYCLES = (
@@ -28,7 +33,7 @@ MUTATING_CYCLES = (
 
 
 class RecordingConnection:
-    """asyncpg-like connection that records every statement it is given."""
+    """SQL-shim-like connection that records every statement it is given."""
 
     def __init__(self, count: int = 7) -> None:
         self.statements: list[str] = []
@@ -62,21 +67,25 @@ class RecordingConnection:
         return out
 
 
-@pytest.fixture
-def fake_asyncpg(monkeypatch: pytest.MonkeyPatch) -> RecordingConnection:
-    conn = RecordingConnection()
+def _patch_connect(
+    monkeypatch: pytest.MonkeyPatch, conn: RecordingConnection
+) -> RecordingConnection:
+    """Route the orchestrator's SQL shim to ``conn`` so no driver is dialled."""
 
     async def _connect(*_args: object, **_kwargs: object) -> RecordingConnection:
         return conn
 
-    module = types.ModuleType("asyncpg")
-    module.connect = _connect  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "asyncpg", module)
+    monkeypatch.setattr(orchestrator_module, "asyncpg_connect", _connect)
     return conn
 
 
+@pytest.fixture
+def fake_asyncpg(monkeypatch: pytest.MonkeyPatch) -> RecordingConnection:
+    return _patch_connect(monkeypatch, RecordingConnection())
+
+
 def _orchestrator(live: bool, monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgres://fake/db")
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", FAKE_SQL_DSN)
     monkeypatch.setenv("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "true" if live else "")
     return SovereignStackUnifiedOrchestrator()
 
@@ -151,7 +160,15 @@ def test_shadow_mode_skips_cleanly_without_a_dsn(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """No database configured must SKIP, never silently claim success."""
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "")
+    for key in (
+        "KORENET_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
+        "ConnectionStrings__SqlConnection",
+        "ConnectionStrings__FabricSqlDb",
+        "ConnectionStrings__KoreNetDb",
+        "SQL_SERVER",
+    ):
+        monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("SOVEREIGN_ORCHESTRATOR_LIVE_EFFECT", "")
     orchestrator = SovereignStackUnifiedOrchestrator()
 
@@ -170,9 +187,9 @@ def test_uetr_cycle_uses_verified_lowercase_transactions_contract(
 
     sql = "\n".join(fake_asyncpg.statements)
     assert result.status == "SHADOW"
-    assert "public.transactions" in sql
+    assert "dbo.transactions" in sql
     assert "WHERE uetr IS NULL OR uetr = ''" in sql
-    assert 'public."Transactions"' not in sql
+    assert '"Transactions"' not in sql
     assert '"Uetr"' not in sql
 
 
@@ -182,22 +199,15 @@ def test_account_unification_uses_canonical_ledger_uniqueness(
     class CanonicalLedgerConnection(RecordingConnection):
         async def fetchval(self, sql: str, *args: object) -> int | bool:
             self.statements.append(sql)
-            if 'public."Accounts"' in sql:
+            if "OBJECT_ID(N'dbo.Accounts') IS NOT NULL" in sql:
                 return False
-            if "ledger.ledger_accounts') IS NOT NULL" in sql:
+            if "OBJECT_ID(N'ledger.ledger_accounts') IS NOT NULL" in sql:
                 return True
             if "GROUP BY account_id" in sql:
                 return 0
             raise AssertionError(f"unexpected SQL: {sql}")
 
-    connection = CanonicalLedgerConnection()
-
-    async def _connect(*_args: object, **_kwargs: object) -> CanonicalLedgerConnection:
-        return connection
-
-    module = types.ModuleType("asyncpg")
-    module.connect = _connect  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "asyncpg", module)
+    connection = _patch_connect(monkeypatch, CanonicalLedgerConnection())
     orchestrator = _orchestrator(live=False, monkeypatch=monkeypatch)
 
     result = asyncio.run(orchestrator._cycle_account_unification())

@@ -28,7 +28,9 @@ Supported banks (International):
 - ABN AMRO (ABNANL2AXXX) - NL
 """
 
+import asyncio
 import copy
+import hashlib
 import json
 import logging
 import os
@@ -57,10 +59,14 @@ from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
+from .agent_node_connector import AgentNodeConnector, agent_node_url_for
+from .barclays_connector import BarclaysConnector
+from .deutsche_bank_connector import DeutscheBankConnector
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
 from .hsbc_canada_connector import HSBCCanadaConnector
+from .abn_amro_connector import ABNAmroConnector
 from .international_connector import INTERNATIONAL_BANK_REGISTRY, InternationalConnector
 from .investec_connector import InvestecConnector
 from .jpmorgan_connector import JPMorganConnector
@@ -113,57 +119,194 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "name": "Standard Bank of South Africa",
         "branch": "051001",
         "connector": "StandardBankConnector",
-        "status": "SOVEREIGN_CONNECTED",
+        # Static registry label only — live status comes from
+        # connector.connectivity_status after connect(). Must never claim
+        # SOVEREIGN_CONNECTED here: that status is only truthful after auth
+        # and health actually verified.
+        "status": "INTEGRATION_READY",
+        "agent_node_slug": "standardbank",
+        "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
+        # Matches StandardBankApi__H2H__AuthUrl on korenet-korenet-api.
+        "auth_url": "https://api.standardbank.co.za/oauth2/token",
     },
     "CABLZAJJ": {
         "name": "Capitec Bank",
         "branch": "470010",
         "connector": "CapitecConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "capitec",
+        "api_base_url": "https://api.capitecbank.co.za/open-banking/v1",
+        "auth_url": "https://api.capitecbank.co.za/oauth2/token",
     },
     "FIRNZAJJ": {
         "name": "FirstRand Bank / FNB",
         "branch": "250655",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "fnb-bank",
+        "api_base_url": "https://api.p.fnb.co.za/apigateway",
+        "auth_url": "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
+        # FNB's token endpoint rejects unknown scope claims (invalid_scope) —
+        # omit the scope field for this bank.
+        "oauth_scope": "",
     },
     "ABSAZAJJ": {
         "name": "Absa Bank",
         "branch": "632005",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "absa",
+        "api_base_url": "https://api.absa.africa/payments/v1",
+        "auth_url": "https://api.absa.africa/oauth2/token",
     },
     "NEDSZAJJ": {
         "name": "Nedbank",
         "branch": "198765",
         "connector": "NedbankConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "nedbank",
+        "api_base_url": "https://api.nedbank.co.za/apimarket/v3",
+        "auth_url": "https://api.nedbank.co.za/oauth2/token",
     },
     "IVESZAJJ": {
         "name": "Investec Bank",
         "branch": "580105",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "investec",
+        "api_base_url": "https://openapi.investec.com/za/pb/v1",
+        "auth_url": "https://openapi.investec.com/identity/v2/oauth2/token",
     },
     "CBZAZAJJ": {
         "name": "TymeBank",
         "branch": "678910",
         "connector": "TymeBankConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "tymebank",
+        "api_base_url": "https://api.tymebank.co.za/v1",
+        "auth_url": "https://api.tymebank.co.za/oauth2/token",
     },
     "ZERMZAJJ": {
         "name": "Bank Zero",
         "branch": "888000",
         "connector": "BankZeroConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "zerobank",
+        "api_base_url": "https://api.bankzero.co.za/v1",
+        "auth_url": "https://api.bankzero.co.za/oauth2/token",
     },
     "SANLZAJJ": {
         "name": "Stanlib Asset Management",
         "branch": "051001",
         "connector": "StanlibConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "stanlib",
+        "api_base_url": "https://api.stanlib.com/open-banking/v1",
     },
 }
+
+# Per-bank environment-variable prefix for connector credentials. Dedicated
+# connector classes already read these envs directly; this map lets the
+# dispatcher inject the same per-bank credentials into the generic
+# SARailConnector (and any connector that takes creds via connect()) instead
+# of forcing every bank onto a single shared KORENET_CLIENT_* pair.
+SA_BANK_ENV_PREFIX: Dict[str, str] = {
+    "SBZAZAJJ": "STANDARD_BANK",
+    "CABLZAJJ": "CAPITEC",
+    "FIRNZAJJ": "FNB",
+    "ABSAZAJJ": "ABSA",
+    "NEDSZAJJ": "NEDBANK",
+    "IVESZAJJ": "INVESTEC",
+    "CBZAZAJJ": "TYME_BANK",
+    "ZERMZAJJ": "BANK_ZERO",
+    "SANLZAJJ": "STANLIB",
+}
+
+
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
+def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Merge generic dispatcher credentials with per-bank env credentials.
+
+    Per-bank env vars ({PREFIX}_CLIENT_ID / _CLIENT_SECRET / _AUTH_URL /
+    _TOKEN_URL / _API_BASE / _API_BASE_URL / _CERT_PATH) override the generic
+    KORENET_CLIENT_* pair for that BIC only. Where env is absent, per-bank
+    endpoint defaults from SA_BANK_REGISTRY apply so connectors never fall
+    back to the shared (dead) KoreNet auth host. Credentials still fall back
+    to the generic pair when no per-bank secret is present — fail-closed
+    behaviour is unchanged.
+    """
+    env = os.environ
+    creds = dict(base)
+    prefix = SA_BANK_ENV_PREFIX.get(bic)
+    registry = SA_BANK_REGISTRY.get(bic, {})
+    overrides = {
+        "client_id": env.get(f"{prefix}_CLIENT_ID") if prefix else None,
+        "client_secret": env.get(f"{prefix}_CLIENT_SECRET") if prefix else None,
+        "api_base_url": (
+            (env.get(f"{prefix}_API_BASE") or env.get(f"{prefix}_API_BASE_URL"))
+            if prefix
+            else None
+        )
+        or registry.get("api_base_url"),
+        "token_url": (
+            (env.get(f"{prefix}_AUTH_URL") or env.get(f"{prefix}_TOKEN_URL"))
+            if prefix
+            else None
+        )
+        or registry.get("auth_url"),
+        # Dedicated connectors (e.g. StandardBankConnector) read "auth_url"
+        # while the generic SARailConnector reads "token_url" — emit both.
+        "auth_url": (
+            (env.get(f"{prefix}_AUTH_URL") or env.get(f"{prefix}_TOKEN_URL"))
+            if prefix
+            else None
+        )
+        or registry.get("auth_url"),
+        "agent_node_url": (
+            env.get(f"{prefix}_AGENT_NODE_URL") if prefix else None
+        )
+        or (
+            agent_node_url_for(registry["agent_node_slug"])
+            if registry.get("agent_node_slug")
+            else None
+        ),
+        "cert_path": env.get(f"{prefix}_CERT_PATH") if prefix else None,
+    }
+    for key, value in overrides.items():
+        if value:
+            creds[key] = value
+    # OAuth scope: {PREFIX}_OAUTH_SCOPE env wins; otherwise the registry
+    # default applies. An explicit empty string means "omit scope" (banks
+    # like FNB return invalid_scope for unknown scope claims); omitted from
+    # creds entirely means "keep the connector default".
+    scope = (
+        env[f"{prefix}_OAUTH_SCOPE"]
+        if prefix and f"{prefix}_OAUTH_SCOPE" in env
+        else registry.get("oauth_scope")
+    )
+    if scope is not None:
+        creds["oauth_scope"] = scope
+    return creds
 
 
 class RailDispatcher:
@@ -283,19 +426,62 @@ class RailDispatcher:
                 **extra,
             }
 
+        # Rail transport selection:
+        #   direct     — bank HTTPS connectors only (default; unchanged)
+        #   agent-node — SA rails terminate at each bank's in-cluster agent
+        #                node (RTN): instruction -> ICI -> RTN evidence ->
+        #                universal-settlement -> ledger-sync workers/mesh/QGM
+        #   hybrid     — direct first; if the bank API is unreachable the
+        #                agent node is tried and only replaces the connector
+        #                when it actually connects
+        transport = os.environ.get("KORENET_RAIL_TRANSPORT", "direct").strip().lower()
+
+        def _agent_node_connect(
+            bic: str, info: Dict[str, Any], creds: Dict[str, Any], bank_label: str
+        ) -> tuple:
+            if not info.get("agent_node_slug"):
+                return None, False
+            conn = _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name=info["name"],
+                    bic=bic,
+                    rail_type=BankingRailType.SAMOS_RTGS,
+                    agent_node_url=creds.get("agent_node_url", ""),
+                ),
+                bank_label,
+            )
+            if conn is None:
+                return None, False
+            return conn, _safe_connect(conn, creds, bank_label)
+
+        def _connect_sa_rail(
+            bic: str, direct_factory: Any, bank_label: str, creds: Dict[str, Any]
+        ) -> tuple:
+            info = SA_BANK_REGISTRY.get(bic, {})
+            if transport == "agent-node":
+                return _agent_node_connect(bic, info, creds, bank_label)
+            connector = _safe_construct(direct_factory, bank_label)
+            connected = (
+                _safe_connect(connector, creds, bank_label)
+                if connector is not None
+                else False
+            )
+            if transport == "hybrid" and not connected:
+                an_conn, an_ok = _agent_node_connect(bic, info, creds, bank_label)
+                if an_ok:
+                    connector, connected = an_conn, an_ok
+            return connector, connected
+
         # Initialize Standard Bank (sovereign treasury)
-        sb_connector = _safe_construct(
-            lambda: StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS),
-            "Standard Bank of South Africa",
-        )
-        sb_creds = {**credentials}
+        sb_creds = _resolve_bank_credentials("SBZAZAJJ", credentials)
         sb_creds["lick_variants"] = lick_variants
         sb_creds["uv_variants"] = uv_variants
         sb_creds["channel"] = credentials.get("channel", "API_GATEWAY")
-        sb_connected = (
-            _safe_connect(sb_connector, sb_creds, "Standard Bank of South Africa")
-            if sb_connector is not None
-            else False
+        sb_connector, sb_connected = _connect_sa_rail(
+            "SBZAZAJJ",
+            lambda: StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS),
+            "Standard Bank of South Africa",
+            sb_creds,
         )
         _register(
             "SBZAZAJJ",
@@ -306,14 +492,11 @@ class RailDispatcher:
         )
 
         # Initialize Capitec
-        capitec_connector = _safe_construct(
+        capitec_connector, capitec_connected = _connect_sa_rail(
+            "CABLZAJJ",
             lambda: CapitecConnector(rail_type=BankingRailType.SAMOS_RTGS),
             "Capitec Bank",
-        )
-        capitec_connected = (
-            _safe_connect(capitec_connector, credentials, "Capitec Bank")
-            if capitec_connector is not None
-            else False
+            _resolve_bank_credentials("CABLZAJJ", credentials),
         )
         _register("CABLZAJJ", capitec_connector, capitec_connected, "Capitec Bank")
 
@@ -339,11 +522,11 @@ class RailDispatcher:
                     bic=bic,
                     rail_type=BankingRailType.SAMOS_RTGS,
                 )
-            connector = _safe_construct(factory, info["name"])
-            connected = (
-                _safe_connect(connector, credentials, info["name"])
-                if connector is not None
-                else False
+            connector, connected = _connect_sa_rail(
+                bic,
+                factory,
+                info["name"],
+                _resolve_bank_credentials(bic, credentials),
             )
             _register(bic, connector, connected, info["name"])
 
@@ -353,7 +536,11 @@ class RailDispatcher:
             "Stanlib Asset Management",
         )
         stanlib_connected = (
-            _safe_connect(stanlib_connector, credentials, "Stanlib Asset Management")
+            _safe_connect(
+                stanlib_connector,
+                _resolve_bank_credentials("SANLZAJJ", credentials),
+                "Stanlib Asset Management",
+            )
             if stanlib_connector is not None
             else False
         )
@@ -364,6 +551,180 @@ class RailDispatcher:
             "Stanlib Asset Management",
         )
 
+        # Initialize Barclays (GB). The direct API-key rail is primary under
+        # direct/hybrid transport; the in-cluster barclays-agent-node remains
+        # the explicit agent-node transport and hybrid fallback. The escrow
+        # debtor BIC BUKBGB22 aliases to the selected connector.
+        barclays_creds = _resolve_bank_credentials("BARCGB22", credentials)
+        barclays_creds.setdefault("agent_node_url", agent_node_url_for("barclays"))
+
+        def _barclays_agent_node():
+            return _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name="Barclays Bank",
+                    bic="BARCGB22",
+                    rail_type=BankingRailType.SWIFT_PACS008,
+                    agent_node_url=barclays_creds["agent_node_url"],
+                ),
+                "Barclays Bank",
+            )
+
+        if transport == "agent-node":
+            barclays_connector = _barclays_agent_node()
+        else:
+            barclays_connector = _safe_construct(
+                lambda: BarclaysConnector(rail_type=BankingRailType.CHAPS),
+                "Barclays Bank",
+            )
+        barclays_connected = (
+            _safe_connect(barclays_connector, barclays_creds, "Barclays Bank")
+            if barclays_connector is not None
+            else False
+        )
+        if transport == "hybrid" and not barclays_connected:
+            _barclays_node = _barclays_agent_node()
+            _barclays_node_connected = (
+                _safe_connect(_barclays_node, barclays_creds, "Barclays Bank")
+                if _barclays_node is not None
+                else False
+            )
+            if _barclays_node_connected:
+                barclays_connector = _barclays_node
+                barclays_connected = True
+        _register("BARCGB22", barclays_connector, barclays_connected, "Barclays Bank")
+        if barclays_connector is not None:
+            self._connectors["BUKBGB22"] = barclays_connector
+
+        # Initialize Deutsche Bank (DE). The API-key rail is primary for the
+        # held API credential; deutsche-bank-agent-node remains the explicit
+        # agent-node transport and hybrid fallback.
+        deutsche_creds = dict(credentials)
+        deutsche_creds.setdefault("agent_node_url", agent_node_url_for("deutsche-bank"))
+
+        def _deutsche_agent_node():
+            return _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name="Deutsche Bank",
+                    bic="DEUTDEFF",
+                    rail_type=BankingRailType.SWIFT_PACS008,
+                    agent_node_url=deutsche_creds["agent_node_url"],
+                    validation_profile="obu",
+                ),
+                "Deutsche Bank",
+            )
+
+        if transport == "agent-node":
+            deutsche_connector = _deutsche_agent_node()
+        else:
+            deutsche_connector = _safe_construct(
+                lambda: DeutscheBankConnector(rail_type=BankingRailType.SEPA_SCT),
+                "Deutsche Bank",
+            )
+        deutsche_connected = (
+            _safe_connect(deutsche_connector, deutsche_creds, "Deutsche Bank")
+            if deutsche_connector is not None
+            else False
+        )
+        if transport == "hybrid" and not deutsche_connected:
+            _deutsche_node = _deutsche_agent_node()
+            _deutsche_node_connected = (
+                _safe_connect(_deutsche_node, deutsche_creds, "Deutsche Bank")
+                if _deutsche_node is not None
+                else False
+            )
+            if _deutsche_node_connected:
+                deutsche_connector = _deutsche_node
+                deutsche_connected = True
+        _register(
+            "DEUTDEFF",
+            deutsche_connector,
+            deutsche_connected,
+            "Deutsche Bank",
+            country="DE",
+        )
+
+        # Initialize Modhumoti (BD, OBU) — staged transactions terminate at
+        # the in-cluster modhumoti-agent-node (RTN). Registered as destination
+        # connector for beneficiary validation on the Barclays corridor.
+        modhumoti_creds = _resolve_bank_credentials("MODHBDDH", credentials)
+        modhumoti_creds.setdefault("agent_node_url", agent_node_url_for("modhumoti"))
+        modhumoti_connector = _safe_construct(
+            lambda: AgentNodeConnector(
+                bank_name="Modhumoti Bank PLC",
+                bic="MODHBDDH",
+                rail_type=BankingRailType.SWIFT_PACS008,
+                agent_node_url=modhumoti_creds["agent_node_url"],
+                validation_profile="obu",
+            ),
+            "Modhumoti Bank PLC",
+        )
+        modhumoti_connected = (
+            _safe_connect(modhumoti_connector, modhumoti_creds, "Modhumoti Bank PLC")
+            if modhumoti_connector is not None
+            else False
+        )
+        _register("MODHBDDH", modhumoti_connector, modhumoti_connected, "Modhumoti Bank PLC")
+
+        # Across-the-board agent-node connectors — every deployed bank-agent
+        # node (RTN) gets a staged-transaction connector keyed by its BIC.
+        # Non-SA BICs use the OBU validation profile; SA BICs already
+        # registered above are skipped.
+        _AGENT_NODE_BIC_SLUG = {
+            # Major SA banks — these BICs are also SA_BANK_REGISTRY keys; the
+            # mesh-forward creditor lookup only consults this map, so without
+            # them the beneficiary-side agent node never sees the inbound leg
+            # and no CREDIT_EVIDENCE can be classified.
+            "SBZAZAJJ": "standardbank", "CABLZAJJ": "capitec",
+            "FIRNZAJJ": "fnb-bank", "ABSAZAJJ": "absa",
+            "NEDSZAJJ": "nedbank", "IVESZAJJ": "investec",
+            "CBZAZAJJ": "tymebank", "ZERMZAJJ": "zerobank",
+            "SANLZAJJ": "stanlib",
+            # Southern Africa (ZA + neighbours)
+            "AFRCZAJJ": "african-bank", "BIDVZAJJ": "bidvest", "DISCZAJJ": "discovery",
+            "LOYDZA2X": "discovery",
+            "EMLMZAJJ": "eml-mutual", "GRIDZAJJ": "grindrod", "ITHLZAJJ": "ithala",
+            "LISAZAJJ": "mercantile", "POSKZAJJ": "postbank", "SARBZAJP": "sarb",
+            "SASFZAJJ": "sasfin", "UBANZAJJ": "ubank",
+            # Uganda
+            "BARCUGKX": "absa-uganda", "UGBAUGKA": "bank-of-uganda",
+            "CITIUGKA": "citibank-uganda", "DFCUUGKA": "dfcu-uganda",
+            "EQBLUGKA": "equity-uganda", "SBICUGKX": "stanbic-uganda",
+            # UK / Europe / Nordics
+            "HBUKGB4B": "hsbc-uk", "LOYDGB2L": "lloyds", "INGBNL2A": "ing",
+            "RABONL2U": "rabobank", "DEUTDEFF": "deutsche-bank",
+            "EFGBLULL": "efg", "CEKOSKBX": "csob-sk",
+            # North America
+            "BOFAUS3N": "bank-of-america", "IRVTUS3N": "bny-mellon",
+            "CSCHUS6S": "charles-schwab-ny", "CITIUS33": "citibank-ny",
+            "TRUSUS33": "truist", "TDOMCATT": "td-bank",
+            # Middle East / Asia-Pacific
+            "EBILAEAD": "emirates-nbd", "SGBDBHB2": "sgbd",
+            "BNORPHMM": "bdo", "BKCHCNBJ": "bank-of-china",
+            "HSBCHKHH": "hsbc-hong-kong", "MHCBJPJT": "mizuho",
+            "BOTKJPJT": "mufg", "SMBCJPJT": "smbc",
+            "ANZBAU3M": "anz", "CTBAAU2S": "commonwealth-bank",
+            "WPACAU2S": "westpac",
+            # Switzerland
+            "UBSWCHZH": "ubs", "ZKBKCHZZ": "zurich-kantonalbank",
+            # Asset management (live BIC differs from SA registry SANLZAJJ)
+            "SLIBZAJJ": "stanlib",
+            # Global rollout — new RTNs deployed for held-account banks and
+            # regional anchors (BW/NA/ZM/MZ/AO/MU/MV/ZW/TG + securities CSDs).
+            "FMBZBWGA": "fnb-botswana", "MEBLAEAD": "emirates-islamic",
+            "BNDCCAMM": "national-bank-canada", "CIBCCATT": "cibc",
+            "RBZWZWHAXXX": "rbz", "MGTCBEBEECL": "euroclear",
+            "DAKVDEFFXXX": "clearstream", "ECOCTGTG": "ecobank-togo",
+            "SBICZMLX": "stanbic-zambia", "FIRNNANX": "fnb-namibia",
+            "BIMOMZMX": "bim-mozambique", "BAODAOLU": "bai-angola",
+            "MCBLMUMU": "mcb-mauritius", "BMLBMVMV": "bml-maldives",
+            "WFBIUS6S": "wells-fargo",
+            # Correspondent network
+            "BOMLAEAD": "mashreq",
+        }
+        # Publish to module scope so connectors can resolve creditor-node
+        # slugs for mesh-forward delivery after initialize() has run.
+        globals()["_AGENT_NODE_BIC_SLUG"] = _AGENT_NODE_BIC_SLUG
+        _SA_BICS = {bic for bic in SA_BANK_REGISTRY}
         # Initialize Wells Fargo (US)
         wf_connector = _safe_construct(
             lambda: WellsFargoConnector(rail_type=BankingRailType.FEDWIRE),
@@ -451,7 +812,19 @@ class RailDispatcher:
                 continue
             dedicated_cls = us_dedicated.get(intl_bic)
             ca_cls = ca_dedicated.get(intl_bic)
-            if dedicated_cls is not None:
+            if intl_bic == "ABNANL2AXXX":
+                # ABN AMRO: EBICS (H005) channel + Business Account API
+                # fallback; inherits SWIFT gpi dispatch otherwise.
+                intl_factory = lambda: ABNAmroConnector()
+            elif intl_bic == "BARCGB2LXXX":
+                intl_factory = lambda: BarclaysConnector(
+                    rail_type=BankingRailType.SWIFT_PACS008
+                )
+            elif intl_bic == "DEUTDEFFXXX":
+                intl_factory = lambda: DeutscheBankConnector(
+                    rail_type=BankingRailType.SWIFT_PACS008
+                )
+            elif dedicated_cls is not None:
                 intl_factory = lambda cls=dedicated_cls: cls(
                     rail_type=BankingRailType.FEDWIRE
                 )
@@ -577,6 +950,63 @@ class RailDispatcher:
         if self._swift_connector is not None:
             _safe_connect(self._swift_connector, credentials or {}, "SWIFT")
 
+        # Register agent-node connectors AFTER all direct registrations so a
+        # live node replaces a failed direct connector (never the reverse).
+        for bic, slug in _AGENT_NODE_BIC_SLUG.items():
+            if bic in _SA_BICS:
+                continue
+            _existing = self._connectors.get(bic)
+            if _existing is not None and getattr(_existing, "connected", False):
+                continue
+            creds = _resolve_bank_credentials(bic, credentials)
+            node_url = (
+                f"http://{slug}-agent-node.korenet.svc.cluster.local"
+                if slug == "csob-sk"
+                else agent_node_url_for(slug)
+            )
+            creds.setdefault("agent_node_url", node_url)
+            profile = "sa" if bic.endswith("AJJ") else "obu"
+            conn, ok = _agent_node_connect(
+                bic,
+                {"name": f"{slug}-agent-node", "agent_node_slug": slug},
+                creds,
+                f"{slug} (agent-node)",
+            )
+            if _existing is not None and not ok:
+                continue
+            if conn is not None and hasattr(conn, "_validation_profile"):
+                conn._validation_profile = profile
+            _register(bic, conn, ok, f"{slug} (agent-node)")
+
+        # Alias stale/11-char BIC keys to their live agent-node connectors —
+        # must run AFTER all direct registrations so live connectors win
+        # (same remediation as the BUKBGB22 -> BARCGB22 alias above).
+        for _alias, _target in {
+            "SANLZAJJ": "SLIBZAJJ",
+            "WFBIUS6SXXX": "WFBIUS6S",
+            "CITIUS33XXX": "CITIUS33",
+            "BOFAUS3NXXX": "BOFAUS3N",
+            "ABSAZAJJXXX": "ABSAZAJJ",
+            "FIRNZAJJXXX": "FIRNZAJJ",
+            "CABLZAJJXXX": "CABLZAJJ",
+            "NEDSZAJJXXX": "NEDSZAJJ",
+            "SBZAZAJJXXX": "SBZAZAJJ",
+            "IVESZAJJXXX": "IVESZAJJ",
+        }.items():
+            _t = self._connectors.get(_target)
+            _existing = self._connectors.get(_alias)
+            if _existing is not None and getattr(_existing, "connected", False):
+                continue
+            if _t is not None and getattr(_t, "connected", False):
+                self._connectors[_alias] = _t
+                if _alias in results and not results[_alias].get("connected"):
+                    results[_alias] = {
+                        "bank": results[_alias].get("bank", _target),
+                        "connected": True,
+                        "status": getattr(_t, "connectivity_status", "CONNECTED"),
+                        "aliasedTo": _target,
+                    }
+
         self._initialized = True
         logger.info(
             "Rail dispatcher initialized: %d connectors (%d connected)",
@@ -667,10 +1097,72 @@ class RailDispatcher:
             request = copy.copy(request)
             request.rail_type = rail_override
 
+        # --- Durable payment-idempotency claim (W10-INFRA-ORCH) -------------
+        # Claim BEFORE transport. payment_id = stable economic identity only
+        # (UETR / kore_id / economic-field hash) — never timestamps or run ids.
+        # The full instruction (amount included) is claimed so any mutation
+        # raises PaymentConflict (fail-closed). Guard unavailability also
+        # fails closed: an unguarded money dispatch is never sent.
+        idem = _payment_idempotency()
+        if idem is None:
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status="IDEMPOTENCY_GUARD_UNAVAILABLE",
+                status_message="Durable payment idempotency guard unavailable; refusing dispatch",
+                error_code="IDEMPOTENCY_UNAVAILABLE",
+                error_message="payment_idempotency module could not be loaded (Scripts/ absent or opted out)",
+            )
+        pid_source = request.uetr or request.kore_id
+        if pid_source:
+            leg_payment_id = f"RDP:{pid_source}"
+        else:
+            eco = "|".join([
+                sender_bic, beneficiary_bic, request.beneficiary_account,
+                f"{request.amount:.2f}", request.currency,
+                request.payment_reference, request.rail_type.value,
+            ])
+            leg_payment_id = "RDP-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+        leg_instruction = {
+            "rail": "banking_rails.dispatch_payment",
+            "rail_type": request.rail_type.value,
+            "sender_bic": sender_bic,
+            "sender_account": request.sender_account,
+            "sender_name": request.sender_name,
+            "beneficiary_bic": beneficiary_bic,
+            "beneficiary_account": request.beneficiary_account,
+            "beneficiary_name": request.beneficiary_name,
+            "amount": f"{request.amount:.2f}",
+            "currency": request.currency,
+            "payment_reference": request.payment_reference,
+            "remittance_info": request.remittance_info,
+            "urgency": request.urgency,
+        }
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_payment_id, leg_instruction, channel="rail_dispatcher")
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+            return PaymentResponse(
+                kore_id=request.kore_id,
+                uetr=request.uetr,
+                status=PaymentStatus.FAILED,
+                rail_status=f"IDEMPOTENT_{str(cstatus).upper()}",
+                status_message=(
+                    f"Payment leg {leg_payment_id} not dispatched: "
+                    f"{getattr(claim, 'detail', '') or claim_err}"
+                ),
+                error_code="IDEMPOTENT_BLOCKED",
+                error_message=f"claim status={cstatus} {getattr(claim, 'detail', '')}",
+            )
+
         # Initiate payment
         try:
             response = sender_connector.initiate_payment(request)
         except ValueError as exc:
+            idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                            idem.STATUS_REJECTED, detail=str(exc))
             return PaymentResponse(
                 kore_id=request.kore_id,
                 uetr=request.uetr,
@@ -680,6 +1172,31 @@ class RailDispatcher:
                 error_code="RAIL_NOT_ALLOWED",
                 error_message=str(exc),
             )
+        except Exception as exc:  # noqa: BLE001 - post-claim failure is indeterminate
+            idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                            idem.STATUS_INDETERMINATE,
+                            detail=f"initiate_payment raised {type(exc).__name__}: {exc}")
+            raise
+
+        # Record leg outcome: accepted-by-bank statuses are acknowledged;
+        # REJECTED is a definitive refusal; FAILED/TIMEOUT/CANCELLED are
+        # ambiguous post-submit -> indeterminate (never auto-resubmit).
+        _accepted = {
+            PaymentStatus.CREATED, PaymentStatus.VALIDATING,
+            PaymentStatus.AUTHORIZED, PaymentStatus.SUBMITTED,
+            PaymentStatus.DISPATCHED, PaymentStatus.ACKNOWLEDGED,
+            PaymentStatus.PROCESSING, PaymentStatus.SETTLING,
+            PaymentStatus.SETTLED, PaymentStatus.CONFIRMED,
+            PaymentStatus.COMPLETED,
+        }
+        if response.status == PaymentStatus.REJECTED:
+            _outcome = idem.STATUS_REJECTED
+        elif response.status in _accepted:
+            _outcome = idem.STATUS_ACKNOWLEDGED
+        else:
+            _outcome = idem.STATUS_INDETERMINATE
+        idem.finish_leg(guard, leg_payment_id, leg_instruction, _outcome,
+                        detail=f"status={response.status.value} rail_status={response.rail_status}")
 
         # Record dispatch
         dispatch_record = {
@@ -743,6 +1260,10 @@ class RailDispatcher:
             (CsobSkConnector, "CEKOSKBX"),
             (StandardBankConnector, "SBZAZAJJ"),
             (InvestecConnector, "IVESZAJJXXX"),
+            (ABSAConnector, "ABSAZAJJXXX"),
+            (NedbankConnector, "NEDSZAJJ"),
+            (TymeBankConnector, "CBZAZAJJ"),
+            (BankZeroConnector, "ZERMZAJJ"),
         ):
             if self.get_connector(bic) is None:
                 try:
@@ -782,7 +1303,11 @@ class RailDispatcher:
         correlation_id=None,
     ):
         """Fetch configured statements, distinguishing unavailable readers from errors."""
-        from .bank_ledger_ingestion import BankStatement, _default_publish
+        from .bank_ledger_ingestion import (
+            BankStatement,
+            _default_publish,
+            _resolve_bank_id,
+        )
 
         correlation_id = correlation_id or str(uuid.uuid4())
         statements, skipped, errors = {}, [], {}
@@ -815,6 +1340,7 @@ class RailDispatcher:
                     "severity": "HIGH",
                     "source": "banking-rail-dispatcher",
                     "bic": bic,
+                    "bankId": _resolve_bank_id(bic),
                     "exceptionType": type(exc).__name__,
                 }
                 logger.error(json.dumps(failure))
@@ -832,7 +1358,19 @@ class RailDispatcher:
                     state["last_emit"] = now
                     failure["suppressedCount"] = state["suppressed"]
                     state["suppressed"] = 0
-                    _default_publish("korenet-infrastructure-errors", failure)
+                    try:
+                        _default_publish("korenet-infrastructure-errors", failure)
+                    except Exception as pub_exc:  # noqa: BLE001
+                        # Error routing must not kill the pull it observes:
+                        # the failure is already recorded via logger.error
+                        # and errors[bic]; a Service Bus outage is reported,
+                        # not fatal.
+                        logger.error(
+                            "error-routing publish failed topic=%s bic=%s: %s",
+                            "korenet-infrastructure-errors",
+                            bic,
+                            pub_exc,
+                        )
                 else:
                     state["suppressed"] += 1
         results = self.ingest_all_ledgers(
@@ -941,10 +1479,18 @@ class RailDispatcher:
         """
         repaired = 0
         failed = []
+        # connect() is synchronous blocking I/O (mTLS handshake to bank
+        # endpoints). Called inline it starves the event loop — health probes
+        # time out and liveness restarts the pod. Run it off-loop in a thread
+        # with a hard per-connector budget instead.
+        timeout_s = float(os.getenv("RAIL_RECONNECT_TIMEOUT_S", "10"))
         for bic, connector in self._connectors.items():
             if not connector.connected:
                 try:
-                    reconnected = connector.connect(self._default_credentials)
+                    reconnected = await asyncio.wait_for(
+                        asyncio.to_thread(connector.connect, self._default_credentials),
+                        timeout=timeout_s,
+                    )
                     if reconnected:
                         repaired += 1
                         logger.info("Repaired connector %s", bic)

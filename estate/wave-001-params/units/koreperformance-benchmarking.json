@@ -1,0 +1,12 @@
+{
+  "name": "KorePerformance.Benchmarking",
+  "kind": "module",
+  "registerPath": "KorePerformance.Benchmarking",
+  "manifestPath": "KorePerformance.Benchmarking",
+  "hasK8s": true,
+  "manifestSha256": "880bb6663fd25ee3fea8174036c3c9f2b89d2ac1cbc8dda0ec544abfff554a00",
+  "imageRef": ["korenetsacr.azurecr.io/koreperformance-benchmarking:latest"],
+  "imageDigest": "sha256:4bbac0447a3b18e6301fee5526da34ee371fe4624a15199020b5487b25e35539",
+  "verdict": "WAVE-READY",
+  "notes": "Single k8s.yaml with CronJob+ServiceAccount (no Deployment); ACR tag 'latest' (77.7.38) resolves to recorded digest."
+}

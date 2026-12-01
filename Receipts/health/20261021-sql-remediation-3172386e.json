@@ -1,0 +1,106 @@
+{
+  "schema": "korenet.sql-remediation-candidate/v1",
+  "date": "2026-10-21",
+  "correlationId": "3172386e-5b29-48c8-86fb-397e59d9cc3f",
+  "status": "SOURCE_REMEDIATED_CANDIDATE_VERIFIED_NOT_DEPLOYED",
+  "productionModified": false,
+  "productionReady": false,
+  "remediations": [
+    {
+      "component": "korenet_infrastructure/persistence/sync_ledger_schema.py",
+      "change": "Normalize supported SQL connection strings before stripping embedded credentials under projected Workload Identity",
+      "before": "Two URL-form connection regressions failed because UID/PWD remained in the ODBC call",
+      "after": "URL, ADO and ODBC identity tests pass; explicit credentials remain supported without projected identity; token acquisition failure does not fall back to credentials",
+      "liveTimeoutRootCauseEstablished": false,
+      "liveSecretInspected": false,
+      "sqlWritesExecutedByValidation": false
+    },
+    {
+      "component": "tests/test_sql_database_translation.py",
+      "change": "Replace the stale bare-OUTPUT assertion with the existing trigger-safe post-MERGE lookup contract",
+      "baselineFailureReproduced": true,
+      "baselineSourceSha": "ea98a2c676d34f34b66d66a746ae1a60ed5c4e77",
+      "productionTranslationBehaviorChanged": false,
+      "executionTests": "Bound lookup parameters, DO UPDATE lookup, DO NOTHING conflict empty result, and DO NOTHING inserted result"
+    }
+  ],
+  "validation": {
+    "expandedJUnit": "C:/Temp/sql-remediation-expanded-20261021.xml",
+    "passed": 89,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 1,
+    "skipReason": "evidence builder is present; unavailability path not reachable",
+    "focusedJUnit": "C:/Temp/sql-remediation-focused-20261021.xml",
+    "focusedPassed": 21,
+    "baselineJUnit": "C:/Temp/sql-translation-head-baseline-20261021.xml"
+  },
+  "candidate": {
+    "image": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b12a9f81244ca0c8c7de5990eff57b5b345e8aaa8cddb2aa06d862a1b3cc02e5",
+    "baseImage": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b886b363ffde2acda30fafed154d7b8f3d3435393cbcf68fa5278d3fed520e5b",
+    "sourceKind": "Hash-recorded single-file overlay; no Git commit created",
+    "sourceSnapshot": "snapshot-sha256-0c74eeea607c7646ae71fe2b630de73cc9b27a9fd8c2ae6036848374f45ccd23",
+    "helperSha256": "6af604c87b81785f4ae06743651fec5b1c60c9a61ed351054e86d7801b56028a",
+    "recipeSha256": "3dff24397c2a4fff870930f99efd59c73fcfbcefd66707452d81c07c035c08cc",
+    "changedRuntimeFiles": ["/app/korenet_infrastructure/persistence/sync_ledger_schema.py"],
+    "inheritedRuntimeContractUnchanged": true,
+    "configuredUser": "1000:1000",
+    "postgresqlDriverAbsence": "PASS",
+    "odbc18": "PASS",
+    "helperHash": "PASS",
+    "projectedIdentityRegressionInActualImage": "PASS",
+    "applicationImports": "PASS",
+    "pipCheck": "PASS",
+    "offlineNetwork": "none",
+    "readOnlyInspection": true,
+    "deployed": false
+  },
+  "deploymentHandoff": {
+    "runbookId": "RB-GLOBALPIPELINES-ROLLOUT-001",
+    "currentGeneration": 97,
+    "currentImage": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:b886b363ffde2acda30fafed154d7b8f3d3435393cbcf68fa5278d3fed520e5b",
+    "executorImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:42a277357d36dbbced07bb41050315e5d3df9336390075fc1352405470677cd8",
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPIPELINES-ROLLOUT-001",
+    "newCandidateConfirmed": false,
+    "approvalEnvelopeMinted": false,
+    "executionAttempted": false,
+    "note": "The prior confirmation and consumed approval applied to the completed b886b363 deployment; they are not reused for this new digest"
+  },
+  "pcf": {
+    "candidateImage": "korenetsacr.azurecr.io/payment-confirmation-fabric@sha256:4c219d667d9c13d93cf94ba63662f79135157097e826b5f94ed45d3af3e81876",
+    "schemaRegistrationProposal": {
+      "runbookId": "RB-PCF-STATE-SCHEMA-PREPARE-001",
+      "status": "PROPOSED",
+      "registered": false,
+      "executed": false,
+      "handlerSourceCommit": "17ab1f3e6e",
+      "scriptPath": "Scripts/rb_pcf_state_schema_prepare_001.py",
+      "scope": "Hash-bound additive PCF schema only; no writer grants, tenant selection, record import, financial mutation or rollout"
+    },
+    "deployed": false,
+    "remainingPrerequisites": [
+      "Reviewed handler publication and governed registration",
+      "Approved schema preparation and readiness evidence",
+      "Actual existing operational tenant identifier",
+      "Dedicated approved operational SQL writer identity/reference",
+      "Export and reconciliation of existing replica-local state before cutover",
+      "Separate governed PCF rollout confirmation and signed approval"
+    ]
+  },
+  "limitations": [
+    "A supported-input authentication defect is proven and corrected; the live core SQL timeout root cause and recovery are not proven",
+    "No financial cycles, SQL data corrections, credentials, role grants or secret reads were used for validation",
+    "No claim is made that the wider estate is healthy or PostgreSQL-free"
+  ],
+  "sourceReceiptRoot": "C:/Users/BryanMaiden/AppData/Local/Temp/pcf-sql-timeout-repair-0df3f21c2f2d4cd5901de6d06f1d708e",
+  "sourceReceipts": [
+    "sql-helper-source-comparison.json",
+    "translation-baseline-comparison.json",
+    "sql-repair-build-plan.json",
+    "sql-repair-candidate-inputs.json",
+    "sql-repair-acr-build.json",
+    "sql-repair-acr-image.json",
+    "candidate-runtime-check.json",
+    "candidate-pip-check.txt"
+  ]
+}

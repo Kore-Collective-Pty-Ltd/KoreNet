@@ -1,6 +1,6 @@
 """Payment Corridor Optimizer - Round 24 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class CorridorOptimization:
 class PaymentCorridorOptimizer:
     """Manages payment corridor optimizer."""
     def __init__(self) -> None:
-        self._store: Dict[str, CorridorOptimization] = {}
+        self._store = ScaffoldSharedDict("payment-corridor-optimizer", CorridorOptimization)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, source_corridor: str = "", target_corridor: str = "", recommended_rail: str = "", estimated_cost_zar: float = 0.0, estimated_time_minutes: int = 0, score: float = 0.0, tenant_id: str = "") -> CorridorOptimization:
         item = CorridorOptimization(source_corridor=source_corridor, target_corridor=target_corridor, recommended_rail=recommended_rail, estimated_cost_zar=estimated_cost_zar, estimated_time_minutes=estimated_time_minutes, score=score, tenant_id=tenant_id)

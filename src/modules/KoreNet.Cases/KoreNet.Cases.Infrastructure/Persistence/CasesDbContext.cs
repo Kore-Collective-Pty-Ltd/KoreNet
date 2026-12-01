@@ -1,5 +1,5 @@
 using KoreNet.Cases.Core.Entities;
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.Cases.Infrastructure.Persistence;
@@ -14,6 +14,8 @@ public sealed class CasesDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonColumnType = "nvarchar(max)";
+
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Case>(e =>
@@ -25,7 +27,7 @@ public sealed class CasesDbContext : DbContext
             e.Property(x => x.Severity).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(50);
             e.Property(x => x.Owner).HasMaxLength(256);
-            e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
+            e.Property(x => x.EvidenceJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TransactionId });
             e.HasIndex(x => new { x.TenantId, x.CaseType, x.Status });
@@ -38,7 +40,7 @@ public sealed class CasesDbContext : DbContext
             e.ToTable("case_events");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
-            e.Property(x => x.PayloadJson).HasColumnType("jsonb");
+            e.Property(x => x.PayloadJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CorrelationId).HasMaxLength(128);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.CaseId });

@@ -1,0 +1,34 @@
+{
+  "country": "BR",
+  "total_in_index": 228,
+  "generated": 5,
+  "banks": {
+    "BCBRBRDF": {
+      "bank_name": "Banco Central Do Brasil",
+      "swift": "BCBRBRDF",
+      "accounts": 3
+    },
+    "ACSTBRS1": {
+      "bank_name": "Accesstage Tecnologia Ltda",
+      "swift": "ACSTBRS1",
+      "accounts": 3
+    },
+    "ADDRBRS2": {
+      "bank_name": "Advanced Corretora De Cambio Ltda",
+      "swift": "ADDRBRS2",
+      "accounts": 3
+    },
+    "AGKCBRS1": {
+      "bank_name": "Agk Corretora De Cambio S.A.",
+      "swift": "AGKCBRS1",
+      "accounts": 3
+    },
+    "ACUVBRS2": {
+      "bank_name": "Agora Corretora De Titulos E Valores Mobiliarios Sa",
+      "swift": "ACUVBRS2",
+      "accounts": 3
+    }
+  },
+  "zip": "BR_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 45
+}

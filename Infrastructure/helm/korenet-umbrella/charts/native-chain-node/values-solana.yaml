@@ -1,0 +1,29 @@
+# Solana (Agave) RPC node — Tier 1
+chain: solana
+tier: tier1
+replicaCount: 1
+image:
+  repository: anzaxyz/agave
+  tag: "v2.3.13"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:bec89d46ae26a373e4a54664d14709f2ff53bf9a231608f21fadcc400d636435"
+command: ["solana-validator"]
+args:
+  - --identity=/data/validator-keypair.json
+  - --ledger=/data/ledger
+  - --rpc-port=8899 --rpc-bind-address=0.0.0.0
+  - --full-rpc-api
+  - --no-voting
+  - --entrypoint=entrypoint.mainnet-beta.solana.com:8001
+  - --limit-ledger-size=50000000
+  - --accounts=/data/accounts
+service:
+  ports:
+    - { name: rpc, port: 8899 }
+    - { name: ws, port: 8900 }
+    - { name: gossip, port: 8001 }
+    - { name: tvu, port: 8003, protocol: UDP }
+persistence: { size: 2Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "8", memory: 64Gi }
+  limits:   { cpu: "16", memory: 128Gi }
+probes: { mode: http, port: rpc, httpPath: /health }

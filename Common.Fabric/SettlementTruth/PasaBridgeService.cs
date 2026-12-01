@@ -124,7 +124,8 @@ namespace Common.Fabric.SettlementTruth
                 Operator = "BankservAfrica",
                 IsRealTime = true,
                 SubmitPath = "/api/v1/rapid",
-                StatusPath = "/api/v1/rapid/status"
+                StatusPath = "/api/v1/rapid/status",
+                IsEnabled = true
             },
             ["SASWITCH"] = new PasaBridgeRailConfig
             {
@@ -176,6 +177,30 @@ namespace Common.Fabric.SettlementTruth
                     Success = false,
                     SubmissionId = submissionId,
                     ErrorMessage = $"Unknown rail: {request.Rail}"
+                };
+            }
+
+            if (!railConfig.IsEnabled)
+            {
+                _logger.LogWarning(
+                    "[PasaBridge] Submission {SubmissionId} rejected — rail {Rail} is disabled KoreId={KoreId}",
+                    submissionId, request.Rail, request.KoreId);
+                await _auditTrail.LogAsync("PasaBridgeRailDisabled", new
+                {
+                    submissionId,
+                    request.Rail,
+                    request.KoreId,
+                    request.Uetr,
+                    request.Amount,
+                    request.Currency
+                });
+                return new PasaBridgeSubmissionResult
+                {
+                    Success = false,
+                    SubmissionId = submissionId,
+                    Rail = request.Rail,
+                    GatewayName = railConfig.GatewayName,
+                    ErrorMessage = $"Rail disabled: {request.Rail}"
                 };
             }
 
@@ -421,6 +446,14 @@ namespace Common.Fabric.SettlementTruth
                     IsRealTime = config.IsRealTime
                 };
 
+                if (!config.IsEnabled)
+                {
+                    health.Status = "DISABLED";
+                    health.ErrorDetail = "Rail administratively disabled";
+                    result.RailHealth[rail] = health;
+                    continue;
+                }
+
                 try
                 {
                     using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -430,7 +463,13 @@ namespace Common.Fabric.SettlementTruth
                     var response = await _httpClient.SendAsync(httpRequest, timeoutCts.Token);
                     health.IsReachable = true;
                     health.HttpStatusCode = (int)response.StatusCode;
-                    health.Status = "HEALTHY";
+                    health.Status = response.IsSuccessStatusCode ? "HEALTHY"
+                        : (int)response.StatusCode is 401 or 403 ? "BLOCKED"
+                        : "UNHEALTHY";
+                    if (health.Status != "HEALTHY")
+                    {
+                        health.ErrorDetail = $"Gateway returned HTTP {(int)response.StatusCode} {response.StatusCode}";
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -442,7 +481,7 @@ namespace Common.Fabric.SettlementTruth
                 result.RailHealth[rail] = health;
             }
 
-            result.HealthyRails = result.RailHealth.Values.Count(r => r.IsReachable);
+            result.HealthyRails = result.RailHealth.Values.Count(r => r.Status == "HEALTHY");
             result.TotalRails = result.RailHealth.Count;
             result.OverallStatus = result.HealthyRails == result.TotalRails ? "HEALTHY"
                 : result.HealthyRails > 0 ? "DEGRADED" : "CRITICAL";
@@ -646,6 +685,8 @@ namespace Common.Fabric.SettlementTruth
                     Content = new StringContent(jsonContent, Encoding.UTF8, "application/json")
                 };
 
+                httpRequest.Headers.Add("User-Agent", "PasaBridge/7.7.7");
+                httpRequest.Headers.Add("Accept", "application/json");
                 httpRequest.Headers.Add("X-LICK-Timestamp", timestamp);
                 httpRequest.Headers.Add("X-LICK-Signature", signature);
                 httpRequest.Headers.Add("X-LICK-Algorithm", "HMAC-SHA256");
@@ -667,7 +708,8 @@ namespace Common.Fabric.SettlementTruth
                 httpRequest.Headers.TryAddWithoutValidation("X-LICK-Variants",
                     string.Join(",", AllLickVariants));
 
-                var bsaApiKey = Environment.GetEnvironmentVariable("BSA_PAYSHAP_API_KEY");
+                var bsaApiKey = Environment.GetEnvironmentVariable("BSA_PAYSHAP_API_KEY")
+                    ?? Environment.GetEnvironmentVariable("PAYSHAP_API_KEY");
                 if (!string.IsNullOrEmpty(bsaApiKey))
                     httpRequest.Headers.TryAddWithoutValidation("Authorization", $"Bearer {bsaApiKey}");
 
@@ -870,6 +912,7 @@ namespace Common.Fabric.SettlementTruth
         public bool IsRealTime { get; set; }
         public string SubmitPath { get; set; } = string.Empty;
         public string StatusPath { get; set; } = string.Empty;
+        public bool IsEnabled { get; set; } = true;
     }
 
     public class PasaBridgeRequest

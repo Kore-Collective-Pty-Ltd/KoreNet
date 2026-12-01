@@ -151,7 +151,7 @@ class AzureInfrastructureManager:
         self._health_checks: List[Dict[str, Any]] = []
         self._total_secret_fetches = 0
         self._total_deployments = 0
-        self._pg_connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING")
+        self._pg_connection_string = os.environ.get("KORENET_SQL_CONNECTION_STRING")
         self._kv_client_initialized = False
 
         self._register_default_resources()
@@ -265,11 +265,15 @@ class AzureInfrastructureManager:
         return None
 
     def get_pg_connection_string(self) -> str:
-        """Get PostgreSQL connection string from Key Vault or environment."""
+        """Get the SQL connection string from Key Vault or environment.
+
+        Name kept for caller compatibility; PostgreSQL is retired — this
+        resolves the Azure SQL (KoreNetProd) connection string.
+        """
         if self._pg_connection_string:
             return self._pg_connection_string
 
-        secret = self.get_secret("KORENET_PG_CONNECTION_STRING")
+        secret = self.get_secret("KORENET_SQL_CONNECTION_STRING")
         if secret:
             self._pg_connection_string = secret.value
             return self._pg_connection_string
@@ -366,7 +370,7 @@ class AzureInfrastructureManager:
                         "resources": {"cpu": 0.5 if env == "dev" else 2.0, "memory": "1Gi" if env == "dev" else "4Gi"},
                         "env": [
                             {"name": "KORENET_ENVIRONMENT", "value": env},
-                            {"name": "KORENET_PG_CONNECTION_STRING", "secretRef": "pg-connection-string"},
+                            {"name": "KORENET_SQL_CONNECTION_STRING", "secretRef": "sql-connection-string"},
                             {"name": "KORENET_REDIS_URL", "secretRef": "redis-connection-string"},
                         ],
                         "probes": [
@@ -400,7 +404,7 @@ class AzureInfrastructureManager:
                         "resources": {"cpu": 0.25 if env == "dev" else 1.0, "memory": "0.5Gi" if env == "dev" else "2Gi"},
                         "env": [
                             {"name": "KORENET_ENVIRONMENT", "value": env},
-                            {"name": "KORENET_PG_CONNECTION_STRING", "secretRef": "pg-connection-string"},
+                            {"name": "KORENET_SQL_CONNECTION_STRING", "secretRef": "sql-connection-string"},
                             {"name": "KORENET_REDIS_URL", "secretRef": "redis-connection-string"},
                         ],
                     }],

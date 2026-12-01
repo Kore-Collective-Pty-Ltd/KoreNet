@@ -4,19 +4,6 @@ using System.Text.Json.Serialization;
 
 namespace Sentinel.Core.Models;
 
-public class VaultAccount
-{
-    public Guid Id { get; set; } = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_VAULT_ID"), out var vaultId) ? vaultId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_VAULT_ID"), out var fallbackVaultId) ? fallbackVaultId : new Guid("11111111-2222-3333-4444-555555555555");
-    public string Name { get; set; } = string.Empty;
-    public string Type { get; set; } = string.Empty;
-    public string Address { get; set; } = string.Empty;
-    public decimal Balance { get; set; }
-    public string Owner { get; set; } = string.Empty;
-    public List<string> WhitelistedRoutes { get; set; } = new();
-    public bool IsRingfenced { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-}
-
 public class PaymentLimit
 {
     public Guid Id { get; set; } = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_PAYMENT_LIMIT_ID"), out var limitId) ? limitId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_PAYMENT_LIMIT_ID"), out var fallbackLimitId) ? fallbackLimitId : new Guid("22222222-3333-4444-5555-666666666666");
@@ -24,32 +11,6 @@ public class PaymentLimit
     public decimal CurrentWeeklyUsage { get; set; }
     public DateTime WeekStartDate { get; set; }
     public bool IsActive { get; set; } = true;
-}
-
-public class MultisigApproval
-{
-    public Guid Id { get; set; } = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_MULTISIG_ID"), out var multisigId) ? multisigId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_MULTISIG_ID"), out var fallbackMultisigId) ? fallbackMultisigId : new Guid("33333333-4444-5555-6666-777777777777");
-    public Guid TransactionId { get; set; }
-    public List<string> RequiredApprovers { get; set; } = new() { "Bryan", "GeneralBenjii", "Lara", "Luke" };
-    public List<string> ReceivedApprovals { get; set; } = new();
-    public int RequiredApprovalCount { get; set; } = 2;
-    public string TransactionType { get; set; } = string.Empty;
-    public decimal Amount { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public bool IsApproved => ReceivedApprovals.Count >= RequiredApprovalCount;
-    public string Field52Reference { get; set; } = string.Empty;
-    public string Field50Reference { get; set; } = string.Empty;
-}
-
-public class FamilyDirectorEntity
-{
-    public Guid Id { get; set; } = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_ENTITY_ID"), out var entityId) ? entityId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_ENTITY_ID"), out var fallbackEntityId) ? fallbackEntityId : new Guid("44444444-5555-6666-7777-888888888888");
-    public string Name { get; set; } = string.Empty;
-    public string Relationship { get; set; } = string.Empty;
-    public List<string> MonitoredAccounts { get; set; } = new();
-    public List<string> AlertTriggers { get; set; } = new();
-    public bool IsSuspicious { get; set; }
-    public DateTime LastActivity { get; set; }
 }
 
 public class CallableVault : VaultAccount
@@ -60,7 +21,7 @@ public class CallableVault : VaultAccount
     public string BondId { get; set; } = string.Empty;
     public CallableInsuranceBond? InsuranceBond { get; set; }
     public List<string> AuthorizedCallers { get; set; } = new();
-    
+
     public new string Owner { get; set; } = string.Empty;
     public string Currency { get; set; } = "USD";
     public string Status { get; set; } = "active";
@@ -128,19 +89,8 @@ public class VaultPairingRequest
     public Guid VaultId { get; set; }
     public string BarclaysAccountId { get; set; } = string.Empty;
     public string WalletAddress { get; set; } = string.Empty;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_VAULT_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     public List<string> WhitelistedRoutes { get; set; } = new();
-}
-
-public class VaultPairing
-{
-    public Guid Id { get; set; }
-    public string VaultId { get; set; } = string.Empty;
-    public string ExternalAccountId { get; set; } = string.Empty;
-    public string WalletAddress { get; set; } = string.Empty;
-    public string Provider { get; set; } = string.Empty;
-    public bool IsActive { get; set; }
-    public DateTime CreatedAt { get; set; }
 }
 
 public class SecureTransferRequest
@@ -223,22 +173,11 @@ public class BondCallRequest
 {
     public Guid BondId { get; set; }
     public string BondType { get; set; } = string.Empty;
-    public byte[] BeneficiarySignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_BENEFICIARY_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] BeneficiarySignature { get; set; } = Array.Empty<byte>();
     public Guid BeneficiaryId { get; set; }
-    public byte[] GuarantorSignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_GUARANTOR_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] GuarantorSignature { get; set; } = Array.Empty<byte>();
     public Guid GuarantorId { get; set; }
     public string CallReason { get; set; } = string.Empty;
-}
-
-public class Bond
-{
-    public Guid Id { get; set; }
-    public string Type { get; set; } = string.Empty;
-    public decimal Value { get; set; }
-    public DateTime MaturityDate { get; set; }
-    public bool IsActive { get; set; }
-    public string Beneficiary { get; set; } = string.Empty;
-    public string Guarantor { get; set; } = string.Empty;
 }
 
 public class UnsynchronizedVault
@@ -254,33 +193,33 @@ public class PaymentResponse
 {
     [JsonPropertyName("payment_id")]
     public long PaymentIdNumber { get; set; }
-    
+
     public string PaymentId => PaymentIdNumber.ToString();
-    
+
     [JsonPropertyName("pay_address")]
     public string PayAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("pay_amount")]
     public decimal PayAmount { get; set; }
-    
+
     [JsonPropertyName("pay_currency")]
     public string PayCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("order_id")]
     public string OrderId { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("payment_status")]
     public string PaymentStatus { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("price_amount")]
     public decimal PriceAmount { get; set; }
-    
+
     [JsonPropertyName("price_currency")]
     public string PriceCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("created_at")]
     public DateTime CreatedAt { get; set; }
-    
+
     [JsonPropertyName("updated_at")]
     public DateTime UpdatedAt { get; set; }
 }
@@ -289,18 +228,18 @@ public class PaymentStatusResponse
 {
     [JsonPropertyName("payment_id")]
     public long PaymentIdNumber { get; set; }
-    
+
     public string PaymentId => PaymentIdNumber.ToString();
-    
+
     [JsonPropertyName("payment_status")]
     public string PaymentStatus { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("pay_amount")]
     public decimal PayAmount { get; set; }
-    
+
     [JsonPropertyName("pay_currency")]
     public string PayCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("created_at")]
     public DateTime CreatedAt { get; set; }
 }
@@ -351,6 +290,18 @@ public class BlockchainTransactionStatus
     public bool IsSimulated { get; set; } = false;
     public decimal NetworkFee { get; set; } = 0m;
     public long Timestamp { get; set; }
+}
+
+public class BlockchainTransferOutcome
+{
+    public string TransactionHash { get; set; } = string.Empty;
+    public string Status { get; set; } = "simulated";
+    public bool IsSimulated { get; set; } = true;
+    public string Currency { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string ToAddress { get; set; } = string.Empty;
+    public string Network { get; set; } = string.Empty;
+    public long BlockNumber { get; set; }
 }
 
 public class TRC20TransferRequest
@@ -639,19 +590,19 @@ public class PaymentWebhookData
 {
     [JsonPropertyName("payment_id")]
     public long PaymentId { get; set; }
-    
+
     [JsonPropertyName("payment_status")]
     public string PaymentStatus { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("pay_amount")]
     public decimal PayAmount { get; set; }
-    
+
     [JsonPropertyName("pay_currency")]
     public string PayCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("outcome_amount")]
     public decimal OutcomeAmount { get; set; }
-    
+
     [JsonPropertyName("outcome_currency")]
     public string OutcomeCurrency { get; set; } = string.Empty;
 }
@@ -667,31 +618,31 @@ public class OvexTransferResponse
 {
     [JsonPropertyName("transfer_id")]
     public string TransferId { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("vault_id")]
     public string VaultId { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("wallet_address")]
     public string WalletAddress { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("amount")]
     public decimal Amount { get; set; }
-    
+
     [JsonPropertyName("currency")]
     public string Currency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("network_fee")]
     public decimal NetworkFee { get; set; }
-    
+
     [JsonPropertyName("processing_fee")]
     public decimal ProcessingFee { get; set; }
-    
+
     [JsonPropertyName("estimated_arrival")]
     public string EstimatedArrival { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("created_at")]
     public long CreatedAt { get; set; }
 }
@@ -700,13 +651,13 @@ public class OvexExchangeRatesResponse
 {
     [JsonPropertyName("timestamp")]
     public long Timestamp { get; set; }
-    
+
     [JsonPropertyName("rates")]
     public Dictionary<string, decimal> Rates { get; set; } = new();
-    
+
     [JsonPropertyName("source")]
     public string Source { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("last_updated")]
     public string LastUpdated { get; set; } = string.Empty;
 }
@@ -715,22 +666,22 @@ public class OvexConversionResponse
 {
     [JsonPropertyName("conversion_id")]
     public string ConversionId { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("status")]
     public string Status { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("input_amount")]
     public decimal InputAmount { get; set; }
-    
+
     [JsonPropertyName("input_currency")]
     public string InputCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("output_amount")]
     public decimal OutputAmount { get; set; }
-    
+
     [JsonPropertyName("output_currency")]
     public string OutputCurrency { get; set; } = string.Empty;
-    
+
     [JsonPropertyName("exchange_rate")]
     public decimal ExchangeRate { get; set; }
 }
@@ -764,7 +715,7 @@ public class SepaVaultPairingRequest
     public string Currency { get; set; } = "GBP";
     public string PaymentFormat { get; set; } = "sepa";
     public bool ApprovedExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_SEPA_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     public string KoreID { get; set; } = string.Empty;
 }
 
@@ -789,7 +740,7 @@ public class VaultToBankWithdrawalRequest
     public string Currency { get; set; } = "ZAR";
     public string PaymentFormat { get; set; } = "eft";
     public bool ApprovedExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
 }
 
 public class CallableBondRequest
@@ -821,7 +772,7 @@ public class SouthAfricanBankTransferRequest
     public string Currency { get; set; } = "ZAR";
     public string PaymentFormat { get; set; } = "eft";
     public bool ForceExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
 }
 
 public class FNBTransferRequest : SouthAfricanBankTransferRequest
@@ -869,7 +820,7 @@ public class ABNAMROTransferRequest
     public string PaymentFormat { get; set; } = "sepa";
     public string Purpose { get; set; } = "approved maintenance";
     public bool ForceExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     public string KoreID { get; set; } = string.Empty;
 }
 
@@ -915,7 +866,7 @@ public class PaymentApprovalRequest
     public string ApproverSignature { get; set; } = string.Empty;
     public bool Approved { get; set; }
     public string KoreID { get; set; } = string.Empty;
-    public byte[] LICKSignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_LICK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] LICKSignature { get; set; } = Array.Empty<byte>();
     public string SignerId { get; set; } = string.Empty;
     public string ApprovalNotes { get; set; } = string.Empty;
     public decimal Amount { get; set; }
@@ -923,35 +874,6 @@ public class PaymentApprovalRequest
     public List<PaymentSignature> Signatures { get; set; } = new();
     public byte[] Hash { get; set; } = Array.Empty<byte>();
 
-}
-
-public class UserIdentity
-{
-    public Guid Id { get; set; }
-    public string Username { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public List<string> Roles { get; set; } = new();
-    public Dictionary<string, object> Claims { get; set; } = new();
-    public bool IsActive { get; set; } = true;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-}
-
-public class AccessPermission
-{
-    public Guid Id { get; set; }
-    public string Resource { get; set; } = string.Empty;
-    public string Action { get; set; } = string.Empty;
-    public string Role { get; set; } = string.Empty;
-    public bool IsGranted { get; set; } = true;
-}
-
-public class KCSASasginIntegration
-{
-    public Guid Id { get; set; }
-    public string FilePath { get; set; } = string.Empty;
-    public decimal AvailableBalance { get; set; }
-    public DateTime LastSync { get; set; }
-    public bool IsLegitimized { get; set; } = true;
 }
 
 public class BankOfAmericaPaymentRequest
@@ -1016,26 +938,6 @@ public class BridgeNodeRequest
     public string NodeType { get; set; } = string.Empty;
 }
 
-public class EmergencyPaymentRequest
-{
-    public Guid Id { get; set; }
-    public decimal Amount { get; set; }
-    public string Currency { get; set; } = "USD";
-    public string Destination { get; set; } = string.Empty;
-    public string DestinationAccount { get; set; } = string.Empty;
-    public string EmergencyReason { get; set; } = string.Empty;
-    public string EmergencyCode { get; set; } = string.Empty;
-    public string RequestedBy { get; set; } = string.Empty;
-    public List<string> EmergencyApprovers { get; set; } = new() { "Bryan", "GeneralBenjii" };
-    public List<string> ReceivedApprovals { get; set; } = new();
-    public int RequiredEmergencyApprovals { get; set; } = 2;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime ExpiresAt { get; set; } = DateTime.UtcNow.AddHours(2);
-    public bool IsApproved => ReceivedApprovals.Count >= RequiredEmergencyApprovals;
-    public bool IsExpired => DateTime.UtcNow > ExpiresAt;
-    public string Status { get; set; } = "pending";
-}
-
 public class MT103TraceResult
 {
     public string TraceId { get; set; } = string.Empty;
@@ -1057,20 +959,6 @@ public class TraceStep
     public string Action { get; set; } = string.Empty;
     public DateTime Timestamp { get; set; }
     public string Details { get; set; } = string.Empty;
-}
-
-public class ProductionTraceRecord
-{
-    public Guid Id { get; set; }
-    public string TraceId { get; set; } = string.Empty;
-    public string MT103Reference { get; set; } = string.Empty;
-    public string TransactionId { get; set; } = string.Empty;
-    public decimal Amount { get; set; }
-    public string TraceResult { get; set; } = string.Empty;
-    public string Status { get; set; } = string.Empty;
-    public DateTime TracedAt { get; set; } = DateTime.UtcNow;
-    public string RequestedBy { get; set; } = string.Empty;
-    public bool IsProduction { get; set; } = true;
 }
 
 public class EmergencyPaymentBypassRequest
@@ -1126,81 +1014,6 @@ public class KrptApprovalResponse
     public DateTime ApprovedAt { get; set; } = DateTime.UtcNow;
 }
 
-public enum SentinelOperatorStatus
-{
-    Active,
-    Disabled,
-    PendingApproval,
-    Revoked
-}
-
-public enum SentinelOperatorType
-{
-    Human,
-    ServicePrincipal,
-    AppRegistration,
-    SystemAccount
-}
-
-public class SentinelOperator
-{
-    public Guid Id { get; set; }
-    public string KoreId { get; set; } = string.Empty;
-    public string OperatorName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public SentinelOperatorType OperatorType { get; set; } = SentinelOperatorType.Human;
-    public SentinelOperatorStatus Status { get; set; } = SentinelOperatorStatus.PendingApproval;
-    public List<string> Roles { get; set; } = new();
-    public List<string> AssociatedKoreIdentities { get; set; } = new();
-    public string ServicePrincipalId { get; set; } = string.Empty;
-    public string AppRegistrationId { get; set; } = string.Empty;
-    public bool IsAllowedOperator { get; set; } = false;
-    public bool RequiresCeoApproval { get; set; } = true;
-    public string ApprovedBy { get; set; } = string.Empty;
-    public DateTime? ApprovedAt { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime? LastActiveAt { get; set; }
-    public DateTime? DisabledAt { get; set; }
-    public string DisabledBy { get; set; } = string.Empty;
-    public string DisabledReason { get; set; } = string.Empty;
-}
-
-public enum AuditSentinelOperatorAction
-{
-    Created,
-    Approved,
-    Disabled,
-    RoleRevoked,
-    ApiKeyRevoked,
-    AccessTokenRevoked,
-    KrptActionReviewed,
-    Reactivated
-}
-
-public class AuditSentinelOperator
-{
-    public Guid Id { get; set; }
-    public string KoreId { get; set; } = string.Empty;
-    public Guid OperatorId { get; set; }
-    public string OperatorName { get; set; } = string.Empty;
-    public AuditSentinelOperatorAction Action { get; set; }
-    public string ActionDetails { get; set; } = string.Empty;
-    public string PerformedBy { get; set; } = string.Empty;
-    public string PerformedByKoreId { get; set; } = string.Empty;
-    public DateTime PerformedAt { get; set; } = DateTime.UtcNow;
-    public string PreviousStatus { get; set; } = string.Empty;
-    public string NewStatus { get; set; } = string.Empty;
-    public List<string> RevokedRoles { get; set; } = new();
-    public List<string> RevokedApiKeys { get; set; } = new();
-    public List<string> RevokedAccessTokens { get; set; } = new();
-    public string KrptActionId { get; set; } = string.Empty;
-    public string KrptActionSummary { get; set; } = string.Empty;
-    public bool AnomalyDetected { get; set; } = false;
-    public string AnomalyDetails { get; set; } = string.Empty;
-    public string IpAddress { get; set; } = string.Empty;
-    public string UserAgent { get; set; } = string.Empty;
-}
-
 public class SentinelOperatorPruneRequest
 {
     public List<string> AllowedOperatorKoreIds { get; set; } = new();
@@ -1238,13 +1051,3 @@ public class SentinelOperatorApprovalRequest
     public byte[] CeoSignature { get; set; } = Array.Empty<byte>();
 }
 
-public class SuspiciousActivity
-{
-    public Guid Id { get; set; }
-    public Guid EntityId { get; set; }
-    public string ActivityType { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public string RiskLevel { get; set; } = string.Empty;
-    public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
-    public string Status { get; set; } = string.Empty;
-}

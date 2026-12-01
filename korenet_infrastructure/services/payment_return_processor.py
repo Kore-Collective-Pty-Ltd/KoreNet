@@ -1,6 +1,6 @@
 """Payment Return Processor - Round 33 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class PaymentReturn:
 class PaymentReturnProcessor:
     """Manages payment return processor."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentReturn] = {}
+        self._store = ScaffoldSharedDict("payment-return-processor", PaymentReturn)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", return_reason: str = "", amount_zar: float = 0.0, return_code: str = "", status: str = "", tenant_id: str = "") -> PaymentReturn:
         item = PaymentReturn(kore_id=kore_id, return_reason=return_reason, amount_zar=amount_zar, return_code=return_code, status=status, tenant_id=tenant_id)

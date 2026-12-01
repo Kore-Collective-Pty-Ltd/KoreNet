@@ -680,7 +680,14 @@ if __name__ == "__main__":  # pragma: no cover - manual smoke
     import os
 
     os.environ.setdefault("KORENET_DEV_VOLATILE", "1")
-    os.environ.setdefault("LICK_HMAC_KEY", "dev-lick-key-0123456789abcdef")
+    # W26 credential scrub: no literal LICK key — require env / Key Vault.
+    _lick = os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("LICK_HMAC_SECRET")
+    if not _lick:
+        raise RuntimeError(
+            "KORE_LICK_HMAC_KEY (or LICK_HMAC_SECRET) env var is required — "
+            "no hardcoded LICK key fallback permitted (W26)."
+        )
+    os.environ.setdefault("LICK_HMAC_KEY", _lick)
     svc = KoreSSIService()
     ident = svc._identity.issue_identity("KoreNet SSI Demo Entity")
     did_doc = svc.register_did(ident.identity_id)

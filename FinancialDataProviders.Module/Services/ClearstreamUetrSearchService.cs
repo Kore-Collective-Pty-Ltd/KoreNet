@@ -3,10 +3,8 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
-using System.Net.Http.Json;
-using System.Data.Common;
 using KoreNet.Common.Persistence;
+using System.Net.Http.Json;
 
 namespace FinancialDataProviders.Module.Services;
 
@@ -54,8 +52,7 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
         // Query transaction store via Fabric (Azure PostgreSQL)
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -68,13 +65,13 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
+            cmd.CommandText = @"SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
                                        beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                                FROM transactions
+                                FROM fabric.transactions
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
                                   AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1", null, "korenet_persistence");
+                                ";
             cmd.AddParam("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
@@ -169,6 +166,11 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
             Timestamp = DateTime.UtcNow
         });
 
+        // W6 settlement-truth reporting: annotate with the canonical evidence-class
+        // projection (internal/transport status is never beneficiary credit).
+        var truthReport = await PaymentTruthReporting.ForPaymentsAsync(new[] { uetr, koreId }, cancellationToken);
+        PaymentTruthReporting.Annotate(providerData, truthReport);
+
         return new ClearstreamUetrSearchResult(
             success, uetr, koreId, coreStatus, koreStatus, amount, currency,
             beneficiaryName, beneficiaryAccount, senderBic, beneficiaryBic,
@@ -178,15 +180,14 @@ public class ClearstreamUetrSearchService : IClearstreamUetrSearchService
 
     public async Task<ClearstreamUetrSearchResult> SearchByKoreIdAsync(string koreId, CancellationToken cancellationToken = default)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
             await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_persistence");
+            cmd.CommandText = @"SELECT TOP 1 uetr FROM fabric.transactions WHERE kore_id = @koreId ";
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))

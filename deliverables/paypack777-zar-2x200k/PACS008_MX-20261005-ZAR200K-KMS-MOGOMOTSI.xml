@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MX-20261005-ZAR200K-KMS-MOGOMOTSI</MsgId>
+      <CreDtTm>2026-10-05T11:16:56Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-INVESTEC-KMS-MOGOMOTSI-20261005</InstrId>
+        <EndToEndId>KORE-TXN-31D9775A-9DC0</EndToEndId>
+        <UETR>882b07d7-41eb-46b8-ad12-20a5e42c929d</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">200000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-10-05</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <InstgAgt>
+        <FinInstnId><BICFI>IVESZAJJ</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>TYMEZAJJ</BICFI></FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>50023258486</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>IVESZAJJ</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>TYMEZAJJ</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>KMS MOGOMOTSI</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>51025694830</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>SETTLEMENT MX-20261005-MOGOMOTSI200K</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

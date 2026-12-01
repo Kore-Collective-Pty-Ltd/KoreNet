@@ -27,6 +27,7 @@ class BankProfile:
     country_iso2: str
     currency: str
     vault_id: str
+    bank_id: str = ""
     account_identifier: str = ""
 
     def __post_init__(self) -> None:
@@ -38,6 +39,10 @@ class BankProfile:
             raise ValueError("profile requires a BIC")
         if not self.vault_id:
             raise ValueError(f"profile for {self.bic} requires a vault_id")
+        # bankId defaults to the BIC when unset — the BIC is always a unique,
+        # bank-issued identity, so a profile never emits an anonymous event.
+        if not self.bank_id:
+            object.__setattr__(self, "bank_id", self.bic.upper())
 
 
 #: ČSOB Slovakia — MultiCash channel.
@@ -47,6 +52,7 @@ CSOB_SK_PROFILE = BankProfile(
     country_iso2="SK",
     currency="EUR",
     vault_id="VAULT-CEKOSKBX",
+    bank_id="CSOB_SK",
 )
 
 #: FNB common account. Statement collection is not yet provisioned.
@@ -56,6 +62,7 @@ FNB_PROFILE = BankProfile(
     country_iso2="ZA",
     currency="ZAR",
     vault_id="FNB-ZAR-VAULT-TREASURY-627921",
+    bank_id="FNB",
 )
 
 #: Standard Bank treasury (BW Maiden). Vault id matches linked_bank_accounts.
@@ -65,6 +72,7 @@ STANDARD_BANK_PROFILE = BankProfile(
     country_iso2="ZA",
     currency="ZAR",
     vault_id="STANDARD-BANK-SOVEREIGN-PERPETUAL-20251203",
+    bank_id="SBSA",
 )
 
 #: Citibank N.A. — nostro-master ("supernode"). The KoreNet-facing ZAR nostro
@@ -79,6 +87,7 @@ CITIBANK_PROFILE = BankProfile(
     country_iso2="US",
     currency="ZAR",
     vault_id="kcsa_vault",
+    bank_id="CITIBANK",
 )
 
 #: Sohar International Bank, Oman. No account exists yet - the bank has not
@@ -96,6 +105,7 @@ SOHAR_OM_PROFILE = BankProfile(
     country_iso2="OM",
     currency="OMR",
     vault_id="VAULT-BSHROMRU",
+    bank_id="SOHAR_OM",
 )
 
 _PROFILES: Dict[str, BankProfile] = {
@@ -133,5 +143,6 @@ def with_account(profile: BankProfile, account_identifier: str) -> BankProfile:
         country_iso2=profile.country_iso2,
         currency=profile.currency,
         vault_id=profile.vault_id,
+        bank_id=profile.bank_id,
         account_identifier=account_identifier,
     )

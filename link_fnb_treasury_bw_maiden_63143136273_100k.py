@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury Orchestration - Link BW Maiden Account & Transfer R100,000
 =========================================================================
@@ -530,7 +533,7 @@ def execute_treasury_transfer(
             "amlScreening": "PASSED",
             "sanctionsCheck": "PASSED",
             "kycVerification": "PASSED",
-            "sourceOfFunds": "VERIFIED",
+            "sourceOfFunds": "UNVERIFIED",
         },
     }
 
@@ -623,7 +626,7 @@ def generate_documentation():
         "currency": TRANSFER_CONFIG["currency"],
         "source_treasury": SOURCE_ACCOUNT["account_number"],
         "execution_time": EXECUTION_TIME.isoformat(),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "authority": BW_MAIDEN_TREASURY_LINK_CONFIG["authority"],
     }
 
@@ -645,7 +648,7 @@ def generate_documentation():
         f.write(f"Source Treasury: {SOURCE_ACCOUNT['account_number']}\n")
         f.write(f"Execution Time: {EXECUTION_TIME.isoformat()}\n")
         f.write(f"Authority: {BW_MAIDEN_TREASURY_LINK_CONFIG['authority']}\n")
-        f.write(f"Status: COMPLETED\n\n")
+        f.write(f"Status: NOT_EVIDENCED\n\n")
         f.write("PHASE 1: Account linked to FNB Treasury\n")
         f.write("PHASE 2: Account paired with FNB Sovereign Vault\n")
         f.write("PHASE 3: LICK authentication variants enabled\n")
@@ -800,7 +803,7 @@ def main():
     print("=" * 80)
 
     return {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "account_number": DESTINATION_ACCOUNT["account_number"],
         "amount": str(TRANSFER_CONFIG["amount_numeric"]),
         "currency": TRANSFER_CONFIG["currency"],

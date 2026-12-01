@@ -71,7 +71,7 @@ spec:
           objectName: obs-lick-key
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega20-obs-secrets
@@ -83,12 +83,15 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: obs-lick-key
           key: OBS_LICK_KEY
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: omega20-obs-coverage-intelligence
   namespace: default
   labels:
@@ -197,6 +200,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: mcp-obs-coverage-intelligence
   namespace: default
   labels:
@@ -204,7 +210,7 @@ metadata:
     version: "1.0.0"
     tier: mcp
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-obs-coverage-intelligence
@@ -224,7 +230,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: "${MCP_IMAGE_REF}"
+          image: "korenetsacr.azurecr.io/mcp-obs-coverage-intelligence-server@sha256:c0a4208adceda4c0f84f4d13e07edbd8d4856c1b9ccadf633a47e1d20f06c5a3"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -312,3 +318,17 @@ spec:
         target:
           type: Utilization
           averageUtilization: 70
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-obs-coverage-intelligence-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-obs-coverage-intelligence

@@ -1,4 +1,5 @@
 ﻿using System;
+using Fabric.Data.Data;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
@@ -26,11 +27,11 @@ namespace PaymentFinality.Module.Services.External
     public class SettlementArtifactService : ISettlementArtifactService
     {
         private readonly ILogger<SettlementArtifactService> _logger;
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
 
         public SettlementArtifactService(
             ILogger<SettlementArtifactService> logger,
-            PaymentFinalityDbContext dbContext)
+            FabricDbContext dbContext)
         {
             _logger = logger;
             _dbContext = dbContext;

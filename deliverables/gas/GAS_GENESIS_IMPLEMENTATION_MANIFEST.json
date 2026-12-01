@@ -1,0 +1,248 @@
+{
+  "activationState": "GENESIS_ACTIVATED \u2014 verified via live service state",
+  "artifact": "GAS_GENESIS_IMPLEMENTATION_MANIFEST",
+  "block07": {
+    "anchorDoc": "docs/Genesis_Block_07_LIFE_Sovereign_Monetary_Layer_Top100.md",
+    "chainProbe": {
+      "block7": {
+        "hash": "0x3b482c39bce5dbdd4be92ee041fa9c7bd31e434844fa94d4f9a34ce999e0fd11",
+        "timestamp": "0x6ab7019b",
+        "transactionCount": 1
+      },
+      "chainId": "0x1e61 (7777)",
+      "rpc": "https://rpc.korenet.cloud",
+      "verifiedInCluster": true
+    },
+    "probe": "services/golden-age-system/goldenage/korechain.py",
+    "verificationState": "VERIFIED"
+  },
+  "commit": "0f132cc648de7fdaba7655a608b2eb9ebe2cbd27",
+  "generatedAtUtc": "2026-10-14T08:13:41.326704+00:00",
+  "lifecycle": {
+    "currentState": "GENESIS_ACTIVATED",
+    "implementation": "services/golden-age-system/goldenage/genesis.py",
+    "liveEvidence": {
+      "current_state": "GENESIS_ACTIVATED",
+      "entered_at_utc": "2026-10-14T05:28:58.568692+00:00",
+      "evidence": {
+        "activatedAtUtc": "2026-10-14T05:28:57.128096+00:00",
+        "certificationManifest": "df2e0d9a5a741dbcf0bc5fbec23438d00af785706de8641690285855ca704846",
+        "signature": {
+          "algorithm": "HMAC-SHA256",
+          "canonicalSha256": "df2e0d9a5a741dbcf0bc5fbec23438d00af785706de8641690285855ca704846",
+          "lickSignatureHex": "433370030e7b4f7f927522dab6e9aee30121e31502ab080fce12c077b11386ba",
+          "status": "SIGNED"
+        }
+      },
+      "history": [
+        {
+          "attempted_at_utc": "2026-10-14T05:28:57.239745+00:00",
+          "evidence": {
+            "activatedAtUtc": "2026-10-14T05:28:57.128096+00:00",
+            "certificationManifest": "df2e0d9a5a741dbcf0bc5fbec23438d00af785706de8641690285855ca704846",
+            "signature": {
+              "algorithm": "HMAC-SHA256",
+              "canonicalSha256": "df2e0d9a5a741dbcf0bc5fbec23438d00af785706de8641690285855ca704846",
+              "lickSignatureHex": "433370030e7b4f7f927522dab6e9aee30121e31502ab080fce12c077b11386ba",
+              "status": "SIGNED"
+            }
+          },
+          "from_state": "GENESIS_SEAL_VERIFICATION",
+          "result": "PASS",
+          "to_state": "GENESIS_ACTIVATED",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:28:44.289837+00:00",
+          "evidence": {
+            "checkedAtUtc": "2026-10-14T05:28:44.178272+00:00",
+            "manifestSha256": "5fc097eaad7b739c4048becf3d29c5c973fe10972119925d6e6232f3eeef700f",
+            "signatureStatus": "SIGNED"
+          },
+          "from_state": "GENESIS_FINAL_AUDIT",
+          "result": "PASS",
+          "to_state": "GENESIS_SEAL_VERIFICATION",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:28:31.287258+00:00",
+          "evidence": {
+            "checkedAtUtc": "2026-10-14T05:28:31.173911+00:00",
+            "gatesEvaluated": 10,
+            "gatesFailed": []
+          },
+          "from_state": "GENESIS_PRODUCTION_READINESS",
+          "result": "PASS",
+          "to_state": "GENESIS_FINAL_AUDIT",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:22:37.763147+00:00",
+          "evidence": {
+            "checkedAtUtc": "2026-10-14T05:22:37.652737+00:00",
+            "gatesEvaluated": 10,
+            "gatesFailed": [
+              "GATE-02-ZERO-PRODUCTION-STUBS",
+              "GATE-10-MASTER-AUDIT-PASSED"
+            ]
+          },
+          "from_state": "GENESIS_PRODUCTION_READINESS",
+          "result": "BLOCKED",
+          "to_state": "GENESIS_FINAL_AUDIT",
+          "unmet": [
+            "gate GATE-02-ZERO-PRODUCTION-STUBS not passing",
+            "gate GATE-10-MASTER-AUDIT-PASSED not passing"
+          ]
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:22:25.440772+00:00",
+          "evidence": {
+            "checkedAtUtc": "2026-10-14T05:22:25.323326+00:00",
+            "configSurface": {
+              "authEnforced": true,
+              "certificateSigningKeyProvisioned": true,
+              "environment": "production",
+              "jwtKeyProvisioned": true,
+              "korechainRpcConfigured": true,
+              "receiptSigningKeyProvisioned": true,
+              "serviceBusConfigured": true,
+              "sqlConfigured": true
+            },
+            "storeDurable": true
+          },
+          "from_state": "GENESIS_GAS_INTEGRATION",
+          "result": "PASS",
+          "to_state": "GENESIS_PRODUCTION_READINESS",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:22:22.539315+00:00",
+          "evidence": {
+            "checkedAtUtc": "2026-10-14T05:22:22.428764+00:00",
+            "evaluationsObserved": 2,
+            "evaluationsPassed": 2
+          },
+          "from_state": "GENESIS_TRUST_ANCHOR_VALIDATION",
+          "result": "PASS",
+          "to_state": "GENESIS_GAS_INTEGRATION",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:22:19.248473+00:00",
+          "evidence": {
+            "algorithm": "HMAC-SHA256",
+            "checkedAtUtc": "2026-10-14T05:22:19.137337+00:00",
+            "keyProvisioned": true,
+            "roundtrip": true
+          },
+          "from_state": "GENESIS_MONETARY_LAYER_VALIDATION",
+          "result": "PASS",
+          "to_state": "GENESIS_TRUST_ANCHOR_VALIDATION",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:22:16.396090+00:00",
+          "evidence": {
+            "checkedAtUtc": "2026-10-14T05:22:16.285598+00:00",
+            "evaluationsObserved": 2,
+            "monetaryEvidencePacks": []
+          },
+          "from_state": "GENESIS_BLOCK07_VERIFICATION",
+          "result": "PASS",
+          "to_state": "GENESIS_MONETARY_LAYER_VALIDATION",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:22:13.104224+00:00",
+          "evidence": {
+            "anchorBlock": 7,
+            "checkedAtUtc": "2026-10-14T05:22:12.993613+00:00",
+            "probe": {
+              "blockFound": true,
+              "blockHash": "0x3b482c39bce5dbdd4be92ee041fa9c7bd31e434844fa94d4f9a34ce999e0fd11",
+              "blockNumber": 7,
+              "reachable": true,
+              "timestamp": 1790378395,
+              "transactionCount": 1
+            }
+          },
+          "from_state": "GENESIS_IMPLEMENTATION",
+          "result": "PASS",
+          "to_state": "GENESIS_BLOCK07_VERIFICATION",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:22:10.032660+00:00",
+          "evidence": {
+            "canonicalSha256": null,
+            "checkedAtUtc": "2026-10-14T05:22:09.916169+00:00",
+            "driftGuard": "unverified",
+            "engine": "goldenage.blueprint",
+            "engineSha256": "c7d18f15c56bd4db3b1bb6b7c489521c7d535c3d29049bdab02b632df0522fef"
+          },
+          "from_state": "GENESIS_PRE_ACTIVATION_AUDIT",
+          "result": "PASS",
+          "to_state": "GENESIS_IMPLEMENTATION",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:08:00.295595+00:00",
+          "evidence": {
+            "auditSink": "ok",
+            "checkedAtUtc": "2026-10-14T05:08:00.181754+00:00",
+            "evidenceDirWritable": true
+          },
+          "from_state": "GENESIS_DEPENDENCY_VALIDATION",
+          "result": "PASS",
+          "to_state": "GENESIS_PRE_ACTIVATION_AUDIT",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:07:56.292105+00:00",
+          "evidence": {
+            "checkedAtUtc": "2026-10-14T05:07:56.177650+00:00",
+            "engineLoaded": true,
+            "receiptSigningKey": true,
+            "storeBackend": "mssql",
+            "storeDurable": true,
+            "storeProbe": true
+          },
+          "from_state": "GENESIS_RECONCILIATION",
+          "result": "PASS",
+          "to_state": "GENESIS_DEPENDENCY_VALIDATION",
+          "unmet": []
+        },
+        {
+          "attempted_at_utc": "2026-10-14T05:07:52.967919+00:00",
+          "evidence": {
+            "allStatesValid": true,
+            "capabilitiesClassified": 14,
+            "checkedAtUtc": "2026-10-14T05:07:52.856536+00:00"
+          },
+          "from_state": "GENESIS_DISCOVERY",
+          "result": "PASS",
+          "to_state": "GENESIS_RECONCILIATION",
+          "unmet": []
+        }
+      ],
+      "stateIndex": 12,
+      "totalStates": 13
+    },
+    "states": [
+      "GENESIS_DISCOVERY",
+      "GENESIS_RECONCILIATION",
+      "GENESIS_DEPENDENCY_VALIDATION",
+      "GENESIS_PRE_ACTIVATION_AUDIT",
+      "GENESIS_IMPLEMENTATION",
+      "GENESIS_BLOCK07_VERIFICATION",
+      "GENESIS_MONETARY_LAYER_VALIDATION",
+      "GENESIS_TRUST_ANCHOR_VALIDATION",
+      "GENESIS_GAS_INTEGRATION",
+      "GENESIS_PRODUCTION_READINESS",
+      "GENESIS_FINAL_AUDIT",
+      "GENESIS_SEAL_VERIFICATION",
+      "GENESIS_ACTIVATED"
+    ],
+    "transitionModel": "evidence-gated; BLOCKED transitions carry unmet criteria; no self-remediation on gated surfaces"
+  }
+}

@@ -46,11 +46,14 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: bitcoin-core
   namespace: bitcoin-core
 spec:
   serviceName: bitcoin-core
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: bitcoin-core
@@ -143,3 +146,17 @@ spec:
       resources:
         requests:
           storage: 1Ti
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: bitcoin-core-pdb
+  namespace: bitcoin-core
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: bitcoin-core

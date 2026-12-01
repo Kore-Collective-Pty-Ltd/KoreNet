@@ -1,0 +1,17 @@
+apiVersion: v2
+name: omega777
+description: KoreNet OMEGA777 sovereign monetary orchestration - API and trading bots
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+keywords:
+  - korenet
+  - omega777
+  - sovereign-monetary
+  - orchestration
+home: https://korenet.cloud
+sources:
+  - https://github.com/Kore-Collective-Pty-Ltd/KoreNet
+maintainers:
+  - name: KoreNet Team
+    email: bryan@korenet.cloud

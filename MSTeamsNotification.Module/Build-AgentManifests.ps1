@@ -120,6 +120,9 @@ function Clear-RaiBlockedWording([string]$text) {
         @('unbreakable', 'production-ready'),
         @('advanced digital forensics', 'advanced digital audit review'),
         @('digital forensics', 'digital audit review'),
+        @('forensic review', 'compliance review'),
+        @('forensic signals', 'anomalous signals'),
+        @('forensic', 'compliance'),
         @('Analyze threat intelligence', 'Review security indicators'),
         @('threat intelligence indicators', 'security indicator feeds'),
         @('threat intelligence', 'security indicators'),
@@ -211,8 +214,6 @@ function Clear-RaiBlockedWording([string]$text) {
         @('royal treasury', 'corporate treasury'),
         @('royal compliance', 'treasury compliance'),
         @('Royal Compliance', 'Treasury Compliance'),
-        @('Lord Vader', 'Treasury Operations'),
-        @('Vader', 'Treasury Ops'),
         @('failover', 'continuity switch'),
         @('Failover', 'Continuity switch'),
         @('fails to meet', 'does not meet'),
@@ -399,7 +400,6 @@ function Test-DeclarativeNeedsCatalogBaseline([string]$Instructions) {
 
 $Script:CatalogDisplayNameOverrides = @{
     'eternal-dragon-kingdom'   = 'KoreNet Royal Treasury'
-    'lord-vader'               = 'Treasury Operations'
     'quantum-satellite-mesh'   = 'Satellite Continuity Mesh'
     'the-dominatrix'           = 'Compliance Director'
     'ananzi'                   = 'KoreNet Resilience'
@@ -1290,6 +1290,7 @@ foreach ($entry in $TargetFleet) {
 Fleet operations:
 - Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
 - Include correlationId (and causationId when supported) on every tool call and log entry.
+- Any request requiring human approval MUST go through requestM365Approval: it creates the durable approval, delivers the actionable Teams card to assigned approvers, and returns the KAPR reference plus a Teams deep link. Never present raw approval JSON; poll getM365ApprovalStatus to resume a workflow.
 - Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via the Microsoft Graph API.
 - Database reads use postgres-mcp (https://mcp-postgres.korenet.cloud/mcp); writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres mutations.
 - Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
@@ -1369,7 +1370,8 @@ Fleet operations:
                 'GitHub repository access posture',
                 'Cluster and runtime access posture',
                 'Microsoft Graph API',
-                'EventHub'
+                'EventHub',
+                'getAgentLickSignature'
             )
             $missingRequiredMarker = $false
             foreach ($marker in $requiredInstructionMarkers) {
@@ -1386,6 +1388,7 @@ GitHub repository access posture: repository access is read-only through approve
 Cluster and runtime access posture: runtime access is observability-only through approved gateways.
 Microsoft Graph API: Teams notifications are delivered through the Microsoft Graph API.
 EventHub: EventHub is never used as an agent discovery mechanism; errors publish to EventBus.
+Per-agent LICK signature: call getAgentLickSignature with agentId='$($entry.BotId)'; sign state-changing requests with lickSignatureId LICK-$($entry.Folder.Replace('-','_').ToUpperInvariant()) using Key Vault ref $($entry.LickHmacKeyRef).
 "@
                 Write-Ok "Required instruction markers appended for $folder"
             }

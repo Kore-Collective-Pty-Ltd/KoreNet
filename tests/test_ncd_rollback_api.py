@@ -40,11 +40,20 @@ def test_creation_pack_policy_preserves_euroclear_selection(euroclear_requested)
         and node.name == "_apply_locked_pack_policy"
     )
     namespace = {"STANDARD_PACK_VERSION": "test-pack"}
-    exec(compile(ast.Module(body=[policy], type_ignores=[]), "creation-pack-policy", "exec"), namespace)
+    exec(
+        compile(
+            ast.Module(body=[policy], type_ignores=[]), "creation-pack-policy", "exec"
+        ),
+        namespace,
+    )
     original = {
-        "ncd_id": "TEST-CREATION", "instrument_kore_id": "TEST-KORE-ID",
-        "isin": "US5949181045", "cusip": "594918104", "cins": "",
-        "amount": "1.00", "currency": "USD",
+        "ncd_id": "TEST-CREATION",
+        "instrument_kore_id": "TEST-KORE-ID",
+        "isin": "US5949181045",
+        "cusip": "594918104",
+        "cins": "",
+        "amount": "1.00",
+        "currency": "USD",
     }
     if euroclear_requested is not None:
         original["include_euroclear"] = euroclear_requested
@@ -53,6 +62,7 @@ def test_creation_pack_policy_preserves_euroclear_selection(euroclear_requested)
     assert original == baseline
     assert candidate["include_euroclear"] is bool(euroclear_requested)
     if not euroclear_requested:
+
         def unexpected_verification(*args):
             pytest.fail("An unclaimed Euroclear registration must not be verified")
 
@@ -171,18 +181,33 @@ def test_creation_boundary_rejection_reports_actionable_error_without_persisting
 
 def test_create_form_does_not_preselect_euroclear():
     source = (PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig")
-    boxes = re.findall(r'<input type="checkbox" name="include_euroclear"[^>]*>', source)
-    assert boxes == ['<input type="checkbox" name="include_euroclear">']
+    assert not re.findall(
+        r'<input type="checkbox" name="include_euroclear"[^>]*>', source
+    )
+    destination = re.search(
+        r'<select name="registration_destination">(.*?)</select>', source, re.S
+    )
+    assert destination is not None
+    selected_options = re.findall(
+        r'<option[^>]*selected[^>]*>', destination.group(1)
+    )
+    selected_values = [
+        re.search(r'value="([^"]+)"', option).group(1) for option in selected_options
+    ]
+    assert selected_values == ["OTHER_CSD"]
 
 
 @pytest.fixture
 def isolated_save_app():
+    import shutil
+
     from flask import Flask, g, jsonify, request
     from services.shared.custody_registration_guard import (
         CustodyRegistrationUnverifiedError,
     )
 
     sys.path.insert(0, str(PORTAL_DIR))
+    import euroclear_governance as ecgov
     from ncd_update_guard import (
         ProtectedAssetBoundaryViolation,
         save_failure_contract,
@@ -226,6 +251,13 @@ def isolated_save_app():
         "logging": logging,
         "_hashlib": hashlib,
         "_registry_lock": threading.RLock(),
+        "ecgov": ecgov,
+        "shutil": shutil,
+        "_governance_engine": lambda: SimpleNamespace(
+            store=SimpleNamespace(find=lambda *args, **kwargs: []),
+            create_registration=lambda **kwargs: {"status": "DRAFT"},
+        ),
+        "_gov_publish_error": lambda *args, **kwargs: None,
         "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation,
         "CustodyRegistrationUnverifiedError": CustodyRegistrationUnverifiedError,
         "save_failure_contract": save_failure_contract,
@@ -1045,8 +1077,13 @@ def test_audit_failure_warns_without_misreporting_committed_save(isolated_save_a
     "fail_write,routing_fails", [(False, False), (True, False), (True, True)]
 )
 def test_audit_writer_reports_persistence_and_sanitizes_failure(
-    tmp_path, caplog, fail_write, routing_fails
+    tmp_path, caplog, monkeypatch, fail_write, routing_fails
 ):
+    from korenet_infrastructure.persistence import ncd_dashboard_store
+
+    # pg_enabled() fails closed without MSSQL config (#7910); pin the
+    # test-only JSONL fallback so this test exercises the file writer.
+    monkeypatch.setattr(ncd_dashboard_store, "pg_enabled", lambda: False)
     tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
     function = next(
         item

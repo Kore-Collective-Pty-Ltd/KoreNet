@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet v7.7.7 — Final & Irrevocable Settlement Certificate
 Marjorie Bingham Attorneys Inc. — ZAR 133,000,000.00
@@ -109,7 +112,7 @@ def build():
 
     # ── AMOUNT HIGHLIGHT ─────────────────────────────────────────────────────
     amt_data = [
-        ["SETTLED AMOUNT", "SETTLEMENT TYPE", "STATUS", "VALUE DATE"],
+        ["UNCONFIRMED AMOUNT", "SETTLEMENT TYPE", "STATUS", "VALUE DATE"],
         ["ZAR 133,000,000.00",
          "T+0 — SARB SAMOS RTGS",
          "FINAL & IRREVOCABLE ✓",
@@ -196,7 +199,7 @@ def build():
         ["Certificate Ref",                 CERT_REF,            "Remittance Info",
          "SETTLEMENT — MARJORIE BINGHAM ATTORNEYS — ZAR 133M — REF KORE-MBA-133M"],
         ["KIP Resync Reference",            "ABSA-032 / Entry-to-Entry KIP Resync 133M",
-         "Compliance Status", "AML CLEARED / OFAC CLEARED / FATF CLEARED"],
+         "Compliance Status", "AML UNVERIFIED / OFAC UNVERIFIED / FATF UNVERIFIED"],
     ]
     id_t = Table(id_data, colWidths=[45*mm, 55*mm, 38*mm, 48*mm])
     id_t.setStyle(TableStyle([
@@ -221,14 +224,14 @@ def build():
     hist_data = [
         ["Ref", "Date", "Sender", "Amount", "Type", "UETR (Short)", "Status"],
         ["ABSA-007", "08 Sep 2025", "FNB Sovereign Vault",
-         "ZAR 133,000,000.00", "SAMOS RTGS (Primary)", "C9D2F1A4...", "SETTLED ✓"],
+         "ZAR 133,000,000.00", "SAMOS RTGS (Primary)", "C9D2F1A4...", "UNCONFIRMED ✓"],
         ["ABSA-008", "05 Sep 2025", "FNB Trust Account",
-         "ZAR 30,000,000.00", "Trust Payment", "S9T2B3C4...", "SETTLED ✓"],
+         "ZAR 30,000,000.00", "Trust Payment", "S9T2B3C4...", "UNCONFIRMED ✓"],
         ["ABSA-031", "06 Sep 2025", "FNB Trust Vault",
-         "ZAR 30,000,000.00", "Trust Payment (Standalone)", "M5N9K1L2...", "SETTLED ✓"],
+         "ZAR 30,000,000.00", "Trust Payment (Standalone)", "M5N9K1L2...", "UNCONFIRMED ✓"],
         ["ABSA-032", "05 Oct 2025", "FNB Sovereign Vault",
-         "ZAR 133,000,000.00", "133M KIP Resync Entry-to-Entry", "O7P4Q5R6...", "SETTLED ✓"],
-        ["", "", "TOTAL ALL TRANCHES →", "ZAR 326,000,000.00", "4 Payments", "", "ALL SETTLED ✓"],
+         "ZAR 133,000,000.00", "133M KIP Resync Entry-to-Entry", "O7P4Q5R6...", "UNCONFIRMED ✓"],
+        ["", "", "TOTAL ALL TRANCHES →", "ZAR 326,000,000.00", "4 Payments", "", "ALL UNCONFIRMED ✓"],
     ]
     hist_t = Table(hist_data, colWidths=[20*mm, 22*mm, 40*mm, 38*mm, 34*mm, 22*mm, 18*mm],
                    repeatRows=1)
@@ -260,7 +263,7 @@ def build():
         f"(ONE HUNDRED AND THIRTY-THREE MILLION SOUTH AFRICAN RAND ONLY)</b> from "
         f"Kore Collective Pty Ltd (FNB Sovereign Vault) to "
         f"<b>Marjorie Bingham Attorneys Inc.</b> (ABSA Bank — N1 City Trust Account) "
-        f"has been <b>FINALLY AND IRREVOCABLY SETTLED</b> via SARB SAMOS RTGS "
+        f"has been <b>FINALLY AND IRREVOCABLY UNCONFIRMED</b> via SARB SAMOS RTGS "
         f"on {ORIGINAL_VALUE_DATE}.<br/><br/>"
         f"This settlement is:<br/>"
         f"• <b>FINAL</b> — Funds irrevocably credited to the attorney trust account. "
@@ -270,9 +273,9 @@ def build():
         f"this transaction cannot be reversed, cancelled, or modified by any party.<br/>"
         f"• <b>T+0 RTGS</b> — Same-day SARB SAMOS settlement. "
         f"Value date: {ORIGINAL_VALUE_DATE}.<br/>"
-        f"• <b>COMPLIANCE CLEARED</b> — Full AML, OFAC, KYC, FATF and SARB FIC "
+        f"• <b>COMPLIANCE UNVERIFIED</b> — Full AML, OFAC, KYC, FATF and SARB FIC "
         f"screening completed.<br/>"
-        f"• <b>KIP VERIFIED</b> — Entry-to-Entry KIP resync executed and verified "
+        f"• <b>KIP UNVERIFIED</b> — Entry-to-Entry KIP resync executed and verified "
         f"(ABSA-032, 05 Oct 2025). Total MBA settlement: ZAR 326,000,000.00 across 4 tranches.<br/><br/>"
         f"UETR: <font name='Courier' size='7.5'>{UETR}</font><br/>"
         f"SAMOS Ref: <font name='Courier' size='7.5'>{SAMOS_REF}</font><br/>"
@@ -301,7 +304,7 @@ def build():
         ["AUTHORISED BY", "FNB TREASURY OFFICER", "SARB SAMOS / ABSA"],
         ["Bryan Wayne Maiden\nCEO — Kore Collective Pty Ltd\nPassport: A10475783\nDate: " + DATE_STR,
          "FNB Sovereign Treasury Operations\nFirst National Bank\nJohannesburg, South Africa\nBIC/SWIFT: FIRNZAJJ",
-         f"SARB SAMOS Ref: {SAMOS_REF}\nUETR: {UETR[:18]}...\npacs.008.001.08\nStatus: FINAL & SETTLED"],
+         f"SARB SAMOS Ref: {SAMOS_REF}\nUETR: {UETR[:18]}...\npacs.008.001.08\nStatus: FINAL & UNCONFIRMED"],
         ["_______________________\n[Signature]",
          "_______________________\n[FNB Stamp]",
          "_______________________\n[SARB Settlement Seal]"],

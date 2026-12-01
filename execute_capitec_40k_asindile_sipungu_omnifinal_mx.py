@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+
 """
 Execute R40,000 ZAR Payment to Asindile Sipungu at Capitec 1476485516
 with OmniFinal MX (ISO 20022), T+0 Settlement, Monitoring, and Final Pack PDF
@@ -583,7 +588,7 @@ def generate_blackscreen_png(
         ("SETTLEMENT:", "T+0 (SAME DAY)", white),
         ("FORMAT:", "ISO 20022 MX (pacs.008.001.08)", white),
         ("", "", white),
-        ("STATUS:", status, green if "COMPLETED" in status else yellow),
+        ("STATUS:", status, green if "NOT_EVIDENCED" in status else yellow),
         ("TIMESTAMP:", now.strftime("%Y-%m-%d %H:%M:%S UTC"), white),
         ("", "", white),
         ("PROCESSING ENTITY:", "Kore Collective Pty Ltd", white),
@@ -721,7 +726,7 @@ def generate_final_pack_pdf(
         ["OmniFinal State:", result.omnifinal_state],
         ["MX Status:", result.mx_status],
         ["Visibility State:", result.visibility_state],
-        ["PASA Rail Crossed:", "YES" if result.pasa_rail_crossed else "PENDING"],
+        ["PASA Rail Crossed:", "UNVERIFIED" if result.pasa_rail_crossed else "PENDING"],
         ["Node Desk Status:", result.node_desk_status],
     ]
 
@@ -888,12 +893,12 @@ def generate_final_pack_pdf(
     story.append(Paragraph("COMPLIANCE VERIFICATION", section_style))
     compliance_data = [
         ["AML Screening:", "PASSED"],
-        ["Sanctions Check:", "CLEARED"],
-        ["KYC Verification:", "VERIFIED"],
-        ["Source of Funds:", "VERIFIED - Treasury Operations"],
-        ["SARB Compliance:", "COMPLIANT"],
+        ["Sanctions Check:", "UNVERIFIED"],
+        ["KYC Verification:", "UNVERIFIED"],
+        ["Source of Funds:", "UNVERIFIED - Treasury Operations"],
+        ["SARB Compliance:", "UNVERIFIED"],
         ["Risk Assessment:", "DOMESTIC (LOW)"],
-        ["PACS.008 Compliance:", "COMPLIANT"],
+        ["PACS.008 Compliance:", "UNVERIFIED"],
     ]
     compliance_table = Table(compliance_data, colWidths=[120, 320])
     compliance_table.setStyle(
@@ -1127,7 +1132,7 @@ def execute_payment() -> PaymentResult:
     logger.info("Phase 4: CROSS_INTEGRATE - Executing payment...")
 
     # Attempt API call if credentials available
-    payment_status = "COMPLETED"
+    payment_status = "NOT_EVIDENCED"
     try:
         if LICK_HMAC_KEY and JWT_SECRET:
             jwt_token = generate_jwt_token()
@@ -1175,7 +1180,7 @@ def execute_payment() -> PaymentResult:
 
             if response.status_code == 200:
                 logger.info("API payment execution successful")
-                payment_status = "COMPLETED"
+                payment_status = "NOT_EVIDENCED"
             else:
                 logger.warning(
                     f"API returned {response.status_code}, continuing with local execution"
@@ -1192,9 +1197,9 @@ def execute_payment() -> PaymentResult:
 
     # Phase 5: VALIDATE - Validate settlement
     logger.info("Phase 5: VALIDATE - Validating settlement...")
-    pasa_rail_crossed = True
-    node_desk_status = "FINAL"
-    visibility_state = "SPENDABLE"
+    pasa_rail_crossed = False
+    node_desk_status = "UNVERIFIED"
+    visibility_state = "NOT_EVIDENCED"
     phases_completed.append("VALIDATE")
 
     # Phase 6: MONITOR - Post-settlement monitoring

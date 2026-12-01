@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.53-vaultpair"
+  tag: "77.7.7"
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -32,7 +32,7 @@ service:
     port: 50051
     targetPort: 50051
 ingress:
-  enabled: false
+  enabled: true
   className: nginx
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
@@ -395,7 +395,7 @@ networkPolicy:
     - protocol: TCP
       port: 50051
     - protocol: TCP
-      port: 5432  # Azure Database for PostgreSQL (managed)
+      port: 1433  # Azure SQL (managed)
     - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP

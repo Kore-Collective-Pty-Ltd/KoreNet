@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Process $55M and $255M USD High-Value International Transfers
 Implements ultra high-value payment processing with comprehensive documentation
@@ -74,7 +77,7 @@ class HighValueUSDProcessor:
                     "success": True,
                     "koreId": kore_id,
                     "transactionId": result.get("transactionId"),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now().isoformat(),
                     "paymentRequest": payment_request,
                     "apiResponse": result,
@@ -197,9 +200,9 @@ KoreID: {payment_result['koreId']}
                     else "⚠️ NOT REQUIRED"
                 ),
             ],
-            ["Enhanced Due Diligence:", "✅ COMPLETED"],
+            ["Enhanced Due Diligence:", "✅ NOT_EVIDENCED"],
             ["Risk Assessment:", payment_result["paymentRequest"]["riskAssessment"]],
-            ["Compliance Status:", "✅ COMPLIANT"],
+            ["Compliance Status:", "✅ UNVERIFIED"],
             ["Settlement Network:", "HAMILTON RESERVE BANK"],
         ]
 

@@ -1,43 +1,57 @@
+using System.Collections.Concurrent;
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using Microsoft.Extensions.Configuration;
-using Npgsql;
 
 namespace KoreNet.Common.Persistence;
 
 /// <summary>
 /// Provider-neutral database entry point for the KoreNet consolidation.
-/// Resolves the configured provider ("postgres" default, "sqlserver"/"mssql"/"azuresql")
+/// Resolves the configured provider ("sqlserver" default, "mssql"/"azuresql" aliases)
 /// and produces the matching <see cref="DbConnection"/>, DbCommand and EF provider
-/// binding. Per-owner directive, Azure SQL is the authoritative end-state; PostgreSQL
-/// is retained read-only/quarantine. Callers that embed provider-specific SQL must
+/// binding. SQL Server / Azure SQL is the only supported application provider.
+/// Legacy parameter signatures remain for source compatibility. Callers that embed provider-specific SQL must
 /// branch on <see cref="IsSqlServer(string?)"/> — the helper intentionally does not
 /// rewrite SQL text automatically.
 /// </summary>
 public static partial class KoreDb
 {
-    public const string Postgres = "postgres";
     public const string SqlServer = "sqlserver";
 
     /// <summary>True when the provider name selects Microsoft SQL Server / Azure SQL.</summary>
     public static bool IsSqlServer(string? provider) =>
-        string.Equals(provider, SqlServer, StringComparison.OrdinalIgnoreCase)
-        || string.Equals(provider, "mssql", StringComparison.OrdinalIgnoreCase)
-        || string.Equals(provider, "azuresql", StringComparison.OrdinalIgnoreCase);
+        NormalizeProvider(provider ?? Provider()) == SqlServer;
+
+    private static string NormalizeProvider(string provider) => provider.Trim().ToLowerInvariant() switch
+    {
+        "sqlserver" or "mssql" or "azuresql" => SqlServer,
+        "postgres" or "postgresql" or "npgsql" => throw new InvalidOperationException(
+            "[KoreDb] PostgreSQL is no longer an application persistence provider. " +
+            "Migrate the schema and SQL dialect, configure sqlserver, mssql or azuresql, " +
+            "and supply a SQL Server connection string."),
+        _ => throw new InvalidOperationException(
+            "[KoreDb] Unsupported database provider. Configure sqlserver, mssql or azuresql.")
+    };
 
     /// <summary>
     /// Reads the active provider from configuration: KoreDb:Provider, FabricDb:Provider,
-    /// then KORE_DB_PROVIDER / FABRIC_DB_PROVIDER env. Defaults to postgres.
+    /// then provider environment variables. Defaults to SQL Server.
+    /// Legacy PostgreSQL selections and invalid configuration fail closed.
     /// </summary>
     public static string Provider(IConfiguration? cfg = null)
     {
         var v = cfg?["KoreDb:Provider"]
                 ?? cfg?["FabricDb:Provider"]
+                ?? cfg?["DbProvider"]
+                ?? Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
-                ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER");
-        return string.IsNullOrWhiteSpace(v) ? Postgres : v.Trim();
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("DB_PROVIDER");
+        return NormalizeProvider(v ?? SqlServer);
     }
 
     /// <summary>
@@ -49,55 +63,90 @@ public static partial class KoreDb
     public static string? ResolveConnectionString(IConfiguration? cfg, string? csName, string? provider = null)
     {
         provider ??= Provider(cfg);
+        _ = IsSqlServer(provider);
+
         if (IsSqlServer(provider))
         {
-            foreach (var cs in new string?[]
+            // SQL Server (Azure SQL) is the system of record: prefer the explicit
+            // SQL env vars and never return a PostgreSQL/Npgsql connection string —
+            // legacy ConnectionStrings:* slots may still point at Postgres.
+            var envCs =
+                Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING");
+            if (!string.IsNullOrWhiteSpace(envCs) && !LooksLikeNpgsql(envCs))
+                return ApplySqlPoolCap(envCs);
+
+            foreach (var candidate in new[]
+                     {
+                         cfg?.GetConnectionString(csName ?? "FabricSqlDb"),
+                         cfg?.GetConnectionString("FabricSqlDb"),
+                         cfg?.GetConnectionString("SqlServer"),
+                         cfg?.GetConnectionString("FabricDbSqlServer"),
+                         cfg?.GetConnectionString(csName ?? "FabricDb"),
+                     })
             {
-                cfg?.GetConnectionString(csName ?? "FabricSqlDb"),
-                cfg?.GetConnectionString("FabricSqlDb"),
-                Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
-                Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING"),
-                cfg?.GetConnectionString(csName ?? "FabricDb"),
-            })
-            {
-                if (!string.IsNullOrWhiteSpace(cs) && !LooksPostgres(cs))
-                    return cs;
+                if (!string.IsNullOrWhiteSpace(candidate) && !LooksLikeNpgsql(candidate))
+                    return ApplySqlPoolCap(candidate);
             }
             return null;
         }
-        foreach (var cs in new string?[]
-        {
-            cfg?.GetConnectionString(csName ?? "FabricDb"),
-            Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
-        })
-        {
-            if (!string.IsNullOrWhiteSpace(cs) && !LooksSqlServer(cs))
-                return cs;
-        }
-        return null;
+
+        return cfg?.GetConnectionString(csName ?? "FabricSqlDb")
+                   ?? cfg?.GetConnectionString("FabricSqlDb")
+                   ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                   ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                   ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                   ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
+                   ?? cfg?.GetConnectionString("SqlServer")
+                   ?? cfg?.GetConnectionString("FabricDbSqlServer")
+                   ?? cfg?.GetConnectionString(csName ?? "FabricDb");
     }
 
-    // Provider-format sniffing used by ResolveConnectionString: a candidate that
-    // parses for the *other* engine must never reach the active provider's driver —
-    // SqlClient throws "Keyword not supported: 'host'" on PG-format strings, and a
-    // SqlServer-format string silently mis-binds under Npgsql.
-    private static bool LooksPostgres(string cs)
-        => cs.IndexOf("Host=", StringComparison.OrdinalIgnoreCase) >= 0
-           || cs.IndexOf("Username=", StringComparison.OrdinalIgnoreCase) >= 0
-           || cs.IndexOf("Port=", StringComparison.OrdinalIgnoreCase) >= 0;
+    /// <summary>
+    /// Appends a fleet-wide SqlClient pool ceiling to SQL Server connection
+    /// strings that do not already declare one. Without a cap every pod can
+    /// grow each pool to the 100-connection default; across hundreds of
+    /// services that multiplies into the thousands of sessions that saturated
+    /// KoreNetProd. Override with KORENET_SQL_MAX_POOL_SIZE; set to 0 or a
+    /// value &gt;= 100 to effectively disable. Strings already carrying
+    /// Max Pool Size / Pooling=, or non-SqlClient shapes (ODBC Driver=,
+    /// Npgsql Host=), are returned unchanged.
+    /// </summary>
+    public static string ApplySqlPoolCap(string? connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString)) return connectionString!;
+        if (connectionString.IndexOf("Max Pool Size", StringComparison.OrdinalIgnoreCase) >= 0
+            || connectionString.IndexOf("Pooling=", StringComparison.OrdinalIgnoreCase) >= 0
+            || connectionString.IndexOf("Driver=", StringComparison.OrdinalIgnoreCase) >= 0
+            || LooksLikeNpgsql(connectionString))
+        {
+            return connectionString;
+        }
 
-    private static bool LooksSqlServer(string cs)
-        => cs.IndexOf("Encrypt=", StringComparison.OrdinalIgnoreCase) >= 0
-           || cs.IndexOf("TrustServerCertificate", StringComparison.OrdinalIgnoreCase) >= 0
-           || cs.IndexOf("Data Source=", StringComparison.OrdinalIgnoreCase) >= 0;
+        var raw = Environment.GetEnvironmentVariable("KORENET_SQL_MAX_POOL_SIZE") ?? "50";
+        if (!int.TryParse(raw, out var cap) || cap <= 0 || cap >= 100) return connectionString;
+        return connectionString.TrimEnd(';') + $";Max Pool Size={cap}";
+    }
+
+    /// <summary>
+    /// Heuristic: an Npgsql connection string carries Host=/Username= and no
+    /// Server= token. Used to keep PostgreSQL strings out of the SQL Server path.
+    /// </summary>
+    private static bool LooksLikeNpgsql(string connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString)) return false;
+        return connectionString.IndexOf("Host=", StringComparison.OrdinalIgnoreCase) >= 0
+               && connectionString.IndexOf("Server=", StringComparison.OrdinalIgnoreCase) < 0;
+    }
 
     /// <summary>Creates a closed <see cref="DbConnection"/> for the active provider.</summary>
     public static DbConnection Create(string connectionString, string? provider = null)
-        => IsSqlServer(provider)
-            ? (DbConnection)new SqlConnection(connectionString)
-            : new NpgsqlConnection(connectionString);
+    {
+        _ = IsSqlServer(provider);
+        return new SqlConnection(ApplySqlPoolCap(connectionString));
+    }
 
     /// <summary>Creates and opens a <see cref="DbConnection"/> for the active provider.</summary>
     public static async Task<DbConnection> OpenAsync(
@@ -125,58 +174,53 @@ public static partial class KoreDb
     /// </summary>
     public static DbContextOptionsBuilder UseProvider(
         this DbContextOptionsBuilder builder, string connectionString, string? provider = null)
-        => IsSqlServer(provider)
-            ? builder.UseSqlServer(connectionString)
-            : builder.UseNpgsql(connectionString);
+    {
+        _ = IsSqlServer(provider);
+        return builder.UseSqlServer(ApplySqlPoolCap(connectionString));
+    }
 
     public static DbContextOptionsBuilder<T> UseProvider<T>(
         this DbContextOptionsBuilder<T> builder, string connectionString, string? provider = null)
         where T : DbContext
-        => (DbContextOptionsBuilder<T>)(IsSqlServer(provider)
-            ? builder.UseSqlServer(connectionString)
-            : builder.UseNpgsql(connectionString));
+    {
+        _ = IsSqlServer(provider);
+        return builder.UseSqlServer(ApplySqlPoolCap(connectionString));
+    }
 
     /// <summary>Provider-aware "current UTC timestamp" SQL function name.</summary>
-    public static string NowFn(string? provider = null) =>
-        IsSqlServer(provider) ? "SYSUTCDATETIME()" : "NOW()";
+    public static string NowFn(string? provider = null)
+    {
+        _ = IsSqlServer(provider);
+        return "SYSUTCDATETIME()";
+    }
 
     /// <summary>Provider-aware "current UTC timestamp" via EF facade.</summary>
     public static string NowFn(this DatabaseFacade db) =>
-        db.IsSqlServer() ? "SYSUTCDATETIME()" : "NOW()";
+        db.IsSqlServer() ? "SYSUTCDATETIME()" : throw new InvalidOperationException("[KoreDb] SQL Server context required.");
 
     /// <summary>
-    /// Drop-in replacement for a per-module <c>UseNpgsql(pgCs)</c> call. When the
-    /// active provider is SqlServer the connection string is resolved through
+    /// Source-compatible replacement for legacy per-module provider calls.
+    /// The SQL Server connection string is resolved through
     /// <see cref="ResolveConnectionString"/> (KORENET_SQL_CONNECTION_STRING /
-    /// ConnectionStrings:FabricSqlDb); the PostgreSQL expression is otherwise
-    /// used unchanged. Optional provider-option delegates let call sites keep
-    /// provider-specific configuration (MigrationsHistoryTable, retry policy).
+    /// ConnectionStrings:FabricSqlDb). Legacy connection strings and Npgsql
+    /// option delegates are ignored; SQL Server options retain history and retry configuration.
     /// </summary>
     public static DbContextOptionsBuilder UseKoreDb(
         this DbContextOptionsBuilder builder,
         string? pgConnectionString,
         IConfiguration? cfg = null,
         string? csName = null,
-        Action<Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.NpgsqlDbContextOptionsBuilder>? npgsql = null,
         Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder>? sqlserver = null)
     {
         var provider = Provider(cfg);
-        if (IsSqlServer(provider))
-        {
-            var cs = ResolveConnectionString(cfg, csName, provider)
+        var cs = ResolveConnectionString(cfg, csName, provider)
                      ?? throw new InvalidOperationException(
                          "[KoreDb] SQL Server provider selected but no connection string found. " +
                          "Set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");
-            return sqlserver is null
-                ? builder.UseSqlServer(cs)
-                : builder.UseSqlServer(cs, sqlserver);
-        }
-        var pgCs = pgConnectionString
-                   ?? throw new InvalidOperationException(
-                       "[KoreDb] PostgreSQL connection string not configured.");
-        return npgsql is null
-            ? builder.UseNpgsql(pgCs)
-            : builder.UseNpgsql(pgCs, npgsql);
+        builder.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCustomizer, PgLegacyTypeMapModelCustomizer>();
+        return sqlserver is null
+            ? builder.UseSqlServer(cs)
+            : builder.UseSqlServer(cs, sqlserver);
     }
 
     /// <summary>Generic overload preserving <see cref="DbContextOptionsBuilder{T}"/> for design-time factories.</summary>
@@ -185,11 +229,10 @@ public static partial class KoreDb
         string? pgConnectionString,
         IConfiguration? cfg = null,
         string? csName = null,
-        Action<Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.NpgsqlDbContextOptionsBuilder>? npgsql = null,
         Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder>? sqlserver = null)
         where T : DbContext
     {
-        ((DbContextOptionsBuilder)builder).UseKoreDb(pgConnectionString, cfg, csName, npgsql, sqlserver);
+        ((DbContextOptionsBuilder)builder).UseKoreDb(pgConnectionString, cfg, csName, sqlserver);
         return builder;
     }
 
@@ -210,14 +253,44 @@ public static partial class KoreDb
         => Create(ResolvedString(pgConnectionString, cfg, csName), Provider(cfg));
 
     /// <summary>
-    /// Provider-neutral <see cref="DbDataSource"/>. Microsoft.Data.SqlClient does
-    /// not ship a DbDataSource type, so the SqlServer arm uses a thin wrapper;
+    /// SQL Server <see cref="DbDataSource"/>. Microsoft.Data.SqlClient does
+    /// not ship a DbDataSource type, so this uses a thin wrapper;
     /// SqlClient's own pool still governs connection reuse.
     /// </summary>
     public static DbDataSource CreateDataSource(string connectionString, string? provider = null)
-        => IsSqlServer(provider ?? Provider())
-            ? new SqlServerDataSource(connectionString)
-            : NpgsqlDataSource.Create(connectionString);
+    {
+        _ = IsSqlServer(provider);
+        return new SqlServerDataSource(ApplySqlPoolCap(connectionString));
+    }
+
+    /// <summary>
+    /// Schema-shape probe cache for information_schema existence checks. Probes ran
+    /// per-call and generated ~350k/day of catalog queries; schema does not change
+    /// at runtime, so positives are cached for process lifetime and negatives for
+    /// <see cref="NegativeSchemaCacheTtl"/> so late migrations still register.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, (bool Exists, DateTimeOffset CachedUtc)> s_schemaCache
+        = new(StringComparer.OrdinalIgnoreCase);
+
+    private static readonly TimeSpan NegativeSchemaCacheTtl = TimeSpan.FromMinutes(5);
+
+    /// <summary>Clears the schema-probe cache (call after in-process migrations).</summary>
+    public static void InvalidateSchemaCache() => s_schemaCache.Clear();
+
+    public static bool TryGetCachedSchemaCheck(string key, out bool exists)
+    {
+        exists = false;
+        if (!s_schemaCache.TryGetValue(key, out var e)) return false;
+        if (e.Exists || DateTimeOffset.UtcNow - e.CachedUtc < NegativeSchemaCacheTtl)
+        {
+            exists = e.Exists;
+            return true;
+        }
+        return false;
+    }
+
+    public static void CacheSchemaCheck(string key, bool exists)
+        => s_schemaCache[key] = (exists, DateTimeOffset.UtcNow);
 
     /// <summary>
     /// Provider-neutral relation-existence check against information_schema.
@@ -225,16 +298,58 @@ public static partial class KoreDb
     /// never created/migrated, rather than surfacing a per-query exception.
     /// </summary>
     public static async Task<bool> RelationExistsAsync(
-        DbConnection conn, string? schema, string table, CancellationToken ct = default)
+        DbConnection conn, string? schema, string table, CancellationToken ct = default,
+        DbTransaction? tx = null)
     {
+        var cacheKey = $"{conn.Database}|rel|{schema ?? "*"}|{table}";
+        if (tx is null && TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         await using var cmd = conn.Command(
             "SELECT COUNT(*) FROM information_schema.tables " +
             "WHERE table_name = @t AND (@s IS NULL OR table_schema = @s) " +
-            "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema')", tx);
         cmd.AddParam("@t", table);
         cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
         var result = await cmd.ExecuteScalarAsync(ct);
-        return result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        var exists = result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        if (tx is null)
+        {
+            CacheSchemaCheck(cacheKey, exists);
+        }
+        return exists;
+    }
+
+    /// <summary>
+    /// Provider-neutral column-existence check against information_schema, cached
+    /// like <see cref="RelationExistsAsync"/>.
+    /// </summary>
+    public static async Task<bool> ColumnExistsAsync(
+        DbConnection conn, string? schema, string table, string column, CancellationToken ct = default,
+        DbTransaction? tx = null)
+    {
+        var cacheKey = $"{conn.Database}|col|{schema ?? "*"}|{table}|{column}";
+        if (tx is null && TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
+        await using var cmd = conn.Command(
+            "SELECT COUNT(*) FROM information_schema.columns " +
+            "WHERE table_name = @t AND column_name = @c AND (@s IS NULL OR table_schema = @s) " +
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema')", tx);
+        cmd.AddParam("@t", table);
+        cmd.AddParam("@c", column);
+        cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
+        var result = await cmd.ExecuteScalarAsync(ct);
+        var exists = result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        if (tx is null)
+        {
+            CacheSchemaCheck(cacheKey, exists);
+        }
+        return exists;
     }
 
     /// <summary>Resolved <see cref="DbDataSource"/> for the active provider.</summary>
@@ -253,14 +368,11 @@ public static partial class KoreDb
     private static string ResolvedString(string? pgConnectionString, IConfiguration? cfg, string? csName)
     {
         var provider = Provider(cfg);
-        if (IsSqlServer(provider))
-            return ResolveConnectionString(cfg, csName, provider)
+        return ResolveConnectionString(cfg, csName, provider)
+                   ?? pgConnectionString
                    ?? throw new InvalidOperationException(
                        "[KoreDb] SQL Server provider selected but no connection string found. " +
                        "Set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");
-        return pgConnectionString
-               ?? throw new InvalidOperationException(
-                   "[KoreDb] PostgreSQL connection string not configured.");
     }
 
     /// <summary>Adds a named parameter to a provider-neutral <see cref="DbCommand"/>.</summary>
@@ -275,51 +387,21 @@ public static partial class KoreDb
         return p;
     }
 
-    /// <summary>
-    /// Typed-parameter overload matching Npgsql's 3-arg AddWithValue shape.
-    /// On Npgsql the NpgsqlDbType is applied verbatim; on SqlCommand it is
-    /// mapped to the closest SqlDbType.
-    /// </summary>
-    public static DbParameter AddParam(this DbCommand cmd, string name,
-        NpgsqlTypes.NpgsqlDbType pgType, object? value)
-    {
-        var p = cmd.AddParam(name, value);
-        switch (p)
-        {
-            case Npgsql.NpgsqlParameter np:
-                np.NpgsqlDbType = pgType;
-                break;
-            case Microsoft.Data.SqlClient.SqlParameter sp:
-                sp.SqlDbType = pgType switch
-                {
-                    NpgsqlTypes.NpgsqlDbType.Jsonb or NpgsqlTypes.NpgsqlDbType.Json
-                        or NpgsqlTypes.NpgsqlDbType.Text or NpgsqlTypes.NpgsqlDbType.Varchar
-                        => System.Data.SqlDbType.NVarChar,
-                    NpgsqlTypes.NpgsqlDbType.Uuid => System.Data.SqlDbType.UniqueIdentifier,
-                    NpgsqlTypes.NpgsqlDbType.TimestampTz or NpgsqlTypes.NpgsqlDbType.Timestamp
-                        => System.Data.SqlDbType.DateTimeOffset,
-                    NpgsqlTypes.NpgsqlDbType.Boolean => System.Data.SqlDbType.Bit,
-                    NpgsqlTypes.NpgsqlDbType.Integer => System.Data.SqlDbType.Int,
-                    NpgsqlTypes.NpgsqlDbType.Bigint => System.Data.SqlDbType.BigInt,
-                    NpgsqlTypes.NpgsqlDbType.Numeric => System.Data.SqlDbType.Decimal,
-                    NpgsqlTypes.NpgsqlDbType.Bytea => System.Data.SqlDbType.VarBinary,
-                    NpgsqlTypes.NpgsqlDbType.Date => System.Data.SqlDbType.Date,
-                    _ => System.Data.SqlDbType.NVarChar
-                };
-                break;
-        }
-        return p;
-    }
-
-    /// <summary>Positional parameter matching Npgsql's AddWithValue(value) shape.
+    /// <summary>Positional parameter matching the legacy AddWithValue(value) shape.
     /// Pairs with the $N -> @pN rewrite in <see cref="Sql"/>.</summary>
     public static DbParameter AddParam(this DbCommand cmd, object? value)
         => cmd.AddParam($"p{cmd.Parameters.Count + 1}", value);
 
-    /// <summary>Positional typed parameter matching Npgsql's AddWithValue(NpgsqlDbType, value).</summary>
+    /// <summary>Provider-neutral positional typed parameter. SQL-only consumers
+    /// (e.g. KoreNet.Persistence.SqlServer SDK) must not take an NpgsqlDbType
+    /// dependency — this overload lets them declare intent with DbType.</summary>
     public static DbParameter AddParam(this DbCommand cmd,
-        NpgsqlTypes.NpgsqlDbType pgType, object? value)
-        => cmd.AddParam($"p{cmd.Parameters.Count + 1}", pgType, value);
+        System.Data.DbType dbType, object? value)
+    {
+        var p = cmd.AddParam($"p{cmd.Parameters.Count + 1}", value);
+        p.DbType = dbType;
+        return p;
+    }
 
     /// <summary>
     /// Resolves the consolidated target schema for a source database's public
@@ -333,6 +415,25 @@ public static partial class KoreDb
             return pub;
         return "dbo";
     }
+
+    /// <summary>
+    /// Quotes a single SQL identifier for the active provider — [name] on
+    /// SqlServer, "name" on PostgreSQL. Fails closed on null/empty input.
+    /// </summary>
+    public static string QuoteIdent(string ident, string? provider = null)
+    {
+        if (string.IsNullOrWhiteSpace(ident))
+            throw new ArgumentException("identifier must be non-empty", nameof(ident));
+        if (ident.IndexOf('\0') >= 0)
+            throw new ArgumentException("identifier contains NUL", nameof(ident));
+        return IsSqlServer(provider ?? Provider())
+            ? $"[{ident.Replace("]", "]]}")}]"
+            : $"\"{ident.Replace("\"", "\"\"")}\"";
+    }
+
+    /// <summary>Quotes a schema-qualified name (a.b.c) part-by-part.</summary>
+    public static string QuoteFqn(string qualified, string? provider = null)
+        => string.Join(".", qualified.Split('.').Select(p => QuoteIdent(p, provider)));
 
     /// <summary>
     /// Translates the PostgreSQL idioms used across the KoreNet services into a
@@ -723,5 +824,63 @@ public static partial class KoreDb
             idx = s.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
         }
         return s;
+    }
+
+    /// <summary>
+    /// Rewrites legacy PostgreSQL store-type annotations on entity properties to
+    /// their SQL Server equivalents after model build. Only registered on the
+    /// SqlServer arm of <see cref="UseKoreDb"/> — PostgreSQL models keep their
+    /// original types unchanged.
+    /// </summary>
+    public sealed class PgLegacyTypeMapModelCustomizer
+        : Microsoft.EntityFrameworkCore.Infrastructure.ModelCustomizer
+    {
+        private static readonly IReadOnlyDictionary<string, string> Map =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["jsonb"] = "nvarchar(max)",
+                ["json"] = "nvarchar(max)",
+                ["uuid"] = "uniqueidentifier",
+                ["text"] = "nvarchar(max)",
+                ["citext"] = "nvarchar(450)",
+                ["timestamptz"] = "datetimeoffset",
+                ["timestamp with time zone"] = "datetimeoffset",
+                ["timestamp"] = "datetime2",
+                ["timestamp without time zone"] = "datetime2",
+                ["bytea"] = "varbinary(max)",
+                ["inet"] = "nvarchar(45)",
+                ["cidr"] = "nvarchar(45)",
+                ["macaddr"] = "nvarchar(17)",
+                ["serial"] = "int",
+                ["bigserial"] = "bigint",
+            };
+
+        public PgLegacyTypeMapModelCustomizer(
+            Microsoft.EntityFrameworkCore.Infrastructure.ModelCustomizerDependencies dependencies)
+            : base(dependencies)
+        {
+        }
+
+        public override void Customize(ModelBuilder modelBuilder, DbContext context)
+        {
+            base.Customize(modelBuilder, context);
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                foreach (var property in entityType.GetDeclaredProperties())
+                {
+                    var columnType = property.GetColumnType();
+                    if (string.IsNullOrWhiteSpace(columnType))
+                    {
+                        continue;
+                    }
+                    var paren = columnType.IndexOf('(');
+                    var baseName = (paren < 0 ? columnType : columnType[..paren]).Trim();
+                    if (Map.TryGetValue(baseName, out var sqlType))
+                    {
+                        property.SetColumnType(sqlType);
+                    }
+                }
+            }
+        }
     }
 }

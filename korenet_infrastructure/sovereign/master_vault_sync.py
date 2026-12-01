@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Master Vault Sync — Sovereign Vault State Synchronisation
 
 Synchronises vault state across all KoreNet sovereign nodes:

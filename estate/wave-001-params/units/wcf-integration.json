@@ -1,0 +1,14 @@
+{
+  "name": "WCF-Integration",
+  "kind": "module",
+  "registerPath": "WCF-Integration",
+  "manifestPath": "WCF-Integration/Modern-WCF/deploy",
+  "hasK8s": true,
+  "manifestSha256": "18e765a030cfdd70844d8c8fd7e54540e322a5779d200e914cacb57a530947ef",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet/wcf-services:7.7.7"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Authored Deployment+Service+Ingress 'wcf-services' (ns korenet-prod, host wcf.korenet.cloud) in Modern-WCF/deploy; sha256 over both files in dir (Dockerfile + kubernetes-deployment.yaml) sorted by relative path; Legacy-IIS/deploy is a PowerShell script, not k8s; ACR digest lookup timed out. | korenet/wcf-services:7.7.7 absent from korenetsacr (2026-10-05). Manifest evidence retained; image must be built+pushed before wave."
+}

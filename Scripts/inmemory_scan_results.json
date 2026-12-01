@@ -1,0 +1,3452 @@
+{
+ "ACB.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "ACB.Module\\Services\\AcbServices.cs"
+  ]
+ },
+ "AFRA.Module": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 1,
+  "mem_files": [
+   "AFRA.Module\\Services\\AfraServices.cs"
+  ]
+ },
+ "ALIE.Module": {
+  "class": "PERSISTED",
+  "persist": 9,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 8,
+  "mem_files": [
+   "ALIE.Module\\Program.cs",
+   "ALIE.Module\\Data\\AlieDbContext.cs",
+   "ALIE.Module\\Services\\DecisionSafetyService.cs",
+   "ALIE.Module\\Services\\InterventionEngineService.cs",
+   "ALIE.Module\\Services\\LiquidityOptimizationService.cs",
+   "ALIE.Module\\Services\\LiquidityReportingService.cs",
+   "ALIE.Module\\Services\\RailIntelligenceService.cs",
+   "ALIE.Module\\Services\\SovereignAwarenessService.cs"
+  ]
+ },
+ "ApiKoreMesh.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "ApiKoreMesh.Module\\Services\\ApiMeshService.cs"
+  ]
+ },
+ "AtomicSettlement.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "AtomicSwap.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "AzureAIFoundry.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "AzureAIFoundry.Module\\Services\\AzureAIService.cs"
+  ]
+ },
+ "AzureEventGrid.Integration.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "AzureEventGrid.Integration.Module\\Services\\AzureEventGridService.cs"
+  ]
+ },
+ "BRYAN.Module": {
+  "class": "PERSISTED",
+  "persist": 4,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "BRYAN.Module\\Services\\BryanServices.cs"
+  ]
+ },
+ "BankOnboarding.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Banking.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Banks.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Banks.Module\\Services\\BanksService.cs"
+  ]
+ },
+ "Binance.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "BitcoinService.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "BitcoinService.Module\\Services\\BitcoinService.cs"
+  ]
+ },
+ "Block07.Module": {
+  "class": "PERSISTED",
+  "persist": 7,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Block07.Module\\Data\\Block07DbContext.cs"
+  ]
+ },
+ "BlockchainMonitor.Module": {
+  "class": "PERSISTED",
+  "persist": 9,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "BlockchainMonitor.Module\\Data\\BlockchainMonitorDbContext.cs",
+   "BlockchainMonitor.Module\\Services\\BlockchainMonitorService.cs"
+  ]
+ },
+ "BridgeDeployment.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "BridgeDeployment.Module\\Services\\BridgeDeploymentService.cs"
+  ]
+ },
+ "CardCorrespondence.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "CardCorrespondence.Module\\Services\\Production\\EnterpriseNotificationService.cs"
+  ]
+ },
+ "CardManagementPortal.Module": {
+  "class": "PERSISTED",
+  "persist": 7,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 5,
+  "mem_files": [
+   "CardManagementPortal.Module\\Controllers\\OrchestrationBFFController.cs",
+   "CardManagementPortal.Module\\Data\\CardManagementPortalDbContext.cs",
+   "CardManagementPortal.Module\\Services\\CardManagementPortalService.cs",
+   "CardManagementPortal.Module\\Services\\CardsKMAOmniversalIntegrationService.cs",
+   "CardManagementPortal.Module\\Services\\MonetaryAggregateCalculator.cs"
+  ]
+ },
+ "CardProcessor.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "CardTokenVault.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "CardTokenVault.Module\\Program.cs"
+  ]
+ },
+ "CelestialQuantumOrchestrator.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "ChainDeployment.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "ChainDeployment.Module\\Services\\ChainDeploymentService.cs"
+  ]
+ },
+ "CoreBanking.Connectors.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "CoreBanking.Connectors.Module\\Services\\ConnectorObApiGatewayService.cs"
+  ]
+ },
+ "CorridorManagement.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "CryptoHostService.Module": {
+  "class": "PERSISTED",
+  "persist": 3,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "CryptoHostService.Module\\src\\routes\\korehostRoutes.js"
+  ]
+ },
+ "DeadManSwitch.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "DeploymentOrchestrator.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "DeploymentOrchestrator.Module\\Services\\DeploymentOrchestratorService.cs"
+  ]
+ },
+ "DevinAI.Integration.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "DevinAI.Integration.Module\\Services\\DevinAI.IntegrationService.cs",
+   "DevinAI.Integration.Module\\Services\\DevinAIService.cs"
+  ]
+ },
+ "Education.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Education.Module\\Services\\EducationServices.cs"
+  ]
+ },
+ "EmiratesIslamicBank.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "EmperorSatoshi.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Enterprise.Orchestration.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Escrow.Module": {
+  "class": "PERSISTED",
+  "persist": 7,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "Escrow.Module\\Data\\EscrowDbContext.cs",
+   "Escrow.Module\\Services\\EscrowService.cs"
+  ]
+ },
+ "EscrowWebhook.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "EternalDragon.Module": {
+  "class": "PERSISTED",
+  "persist": 4,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "EternalGateway.Module": {
+  "class": "PERSISTED",
+  "persist": 6,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "EternalGateway.Module\\Middleware\\TreatyValidationMiddleware.cs"
+  ]
+ },
+ "ExchangeLiquidity.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Extensions.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Extensions.Module\\Services\\ExtensionService.cs"
+  ]
+ },
+ "FX.Module": {
+  "class": "PERSISTED",
+  "persist": 7,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "FX.Module\\Data\\FXDbContext.cs"
+  ]
+ },
+ "FastPass.Module": {
+  "class": "PERSISTED",
+  "persist": 3,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "FastPass.Module\\Services\\SettlementService.cs"
+  ]
+ },
+ "FinancialDataProviders.Module": {
+  "class": "PERSISTED",
+  "persist": 7,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "FlashLoan.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "FlashMint.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "GBA.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "GBCC.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "GBCC.PerBankAutomation.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "GRU.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "GRU.Module\\Services\\GruServices.cs"
+  ]
+ },
+ "GSSC.Module": {
+  "class": "PERSISTED",
+  "persist": 21,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "GSSC.Module\\Services\\DecisionEngineService.cs",
+   "GSSC.Module\\Services\\DirectiveDispatcherService.cs"
+  ]
+ },
+ "GeneralBenjii.Allocation.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "GeneralBenjii.CommandCenter.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "GenesisBlock07.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Genesys.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Genesys.Module\\Services\\GenesysServices.cs"
+  ]
+ },
+ "GlobalMesh.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Healthcare.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Healthcare.Module\\Services\\HealthcareServices.cs"
+  ]
+ },
+ "Hummingbird.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "Hummingbird.Module\\TracingService.cs",
+   "Hummingbird.Module\\Services\\HummingbirdService.cs"
+  ]
+ },
+ "IFICH.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 11,
+  "mem_files": [
+   "IFICH.Module\\Charter\\InstitutionalContracts.cs",
+   "IFICH.Module\\Services\\CapitalImpactService.cs",
+   "IFICH.Module\\Services\\EvidenceRegistryService.cs",
+   "IFICH.Module\\Services\\GuaranteeService.cs",
+   "IFICH.Module\\Services\\LegalReplayService.cs",
+   "IFICH.Module\\Services\\MessageNotarisationService.cs",
+   "IFICH.Module\\Services\\NettingEngineService.cs",
+   "IFICH.Module\\Services\\RecognitionAuthorityService.cs"
+  ]
+ },
+ "InspectorGadget.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "InspectorGadget.Module\\Services\\OrchestrationService.cs"
+  ]
+ },
+ "Integrations.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Integrations.Module\\Services\\IntegrationService.cs"
+  ]
+ },
+ "InternationalReceptors.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "JPM.Module": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 2,
+  "mem_files": [
+   "JPM.Module\\Services\\JpmCallbackService.cs",
+   "JPM.Module\\Services\\JpmComplianceService.cs"
+  ]
+ },
+ "JPMPrimevalSource.Module": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 10,
+  "mem_files": [
+   "JPMPrimevalSource.Module\\Services\\ContinuityHarmonic.cs",
+   "JPMPrimevalSource.Module\\Services\\DirectionLattice.cs",
+   "JPMPrimevalSource.Module\\Services\\DistinctionRenderer.cs",
+   "JPMPrimevalSource.Module\\Services\\ImpulseOrganizer.cs",
+   "JPMPrimevalSource.Module\\Services\\KRPTPrimevalEvents.cs",
+   "JPMPrimevalSource.Module\\Services\\PrimevalFlowEngine.cs",
+   "JPMPrimevalSource.Module\\Services\\PrimevalRegulatorPackService.cs",
+   "JPMPrimevalSource.Module\\Services\\SentinelPrimevalGovernance.cs"
+  ]
+ },
+ "KCSA.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KCSA.Module\\Services\\KCSAService.cs"
+  ]
+ },
+ "KESF.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KMA.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 12,
+  "mem_files": [
+   "KMA.Module\\Services\\CryptoConversionService.cs",
+   "KMA.Module\\Services\\GenesisCelestialOrchestrationService.cs",
+   "KMA.Module\\Services\\KMAAddressRegistryService.cs",
+   "KMA.Module\\Services\\KMACardsOmniversalIntegrationOrchestrator.cs",
+   "KMA.Module\\Services\\KMAService.cs",
+   "KMA.Module\\Services\\KMASwiftUniversalSettlementService.cs",
+   "KMA.Module\\Services\\MoneyVisibilityService.cs",
+   "KMA.Module\\Services\\OmegaCelestialSovereignQuantumOrchestrator.cs"
+  ]
+ },
+ "KORS.GoLive.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 9,
+  "mem_files": [
+   "KORS.GoLive.Module\\Controllers\\AuditAnchorController.cs",
+   "KORS.GoLive.Module\\Controllers\\CorridorManagementController.cs",
+   "KORS.GoLive.Module\\Controllers\\GoLiveSupportController.cs",
+   "KORS.GoLive.Module\\Controllers\\SentinelGoLiveController.cs",
+   "KORS.GoLive.Module\\Services\\BicDirectoryRegistry.cs",
+   "KORS.GoLive.Module\\Services\\GoLiveGraphApiIntegrationService.cs",
+   "KORS.GoLive.Module\\Services\\GoLiveLickIntegrationService.cs",
+   "KORS.GoLive.Module\\Services\\GoLiveServiceBusIntegrationService.cs"
+  ]
+ },
+ "KoreAI.Integration.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 3,
+  "mem_files": [
+   "KoreAI.Integration.Module\\Services\\KoreAI.IntegrationService.cs",
+   "KoreAI.Integration.Module\\Services\\KoreAI.IntegrationService.Helpers.cs",
+   "KoreAI.Integration.Module\\Services\\KoreAiPlatformIntegrationState.cs"
+  ]
+ },
+ "KoreAegis.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreApprovals.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreAudit.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 3,
+  "mem_files": [
+   "KoreAudit.Module\\Controllers\\AuditAnchorController.cs",
+   "KoreAudit.Module\\Services\\AuditService.cs",
+   "KoreAudit.Module\\Services\\KoreAuditService.cs"
+  ]
+ },
+ "KoreBridge.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 6,
+  "mem_files": [
+   "KoreBridge.Module\\bridge_integration\\bridge_relay_monitor.py",
+   "KoreBridge.Module\\bridge_integration\\json_iso_mapper.py",
+   "KoreBridge.Module\\bridge_integration\\txid_uetr_mapper.py",
+   "KoreBridge.Module\\Services\\BitcoinFiatBridgeRelayService.cs",
+   "KoreBridge.Module\\Services\\BlockchainAnchoringService.cs",
+   "KoreBridge.Module\\Services\\CrossChainOrchestrationService.cs"
+  ]
+ },
+ "KoreCRM.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "KoreCRM.Module\\Services\\BusinessSuitePmoOrchestrator.cs",
+   "KoreCRM.Module\\Services\\KoreCRMService.cs"
+  ]
+ },
+ "KoreCard.Module": {
+  "class": "PERSISTED",
+  "persist": 15,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreCardGateway.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "KoreCardGateway.Module\\Services\\AiEnhancedCardGateway.cs",
+   "KoreCardGateway.Module\\Services\\CardNetworkLickAuthenticationService.cs"
+  ]
+ },
+ "KoreCardOrchestrator.Module": {
+  "class": "PERSISTED",
+  "persist": 12,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreChain.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreChain.Orchestration.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreCompliance.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreConsensus.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreDex.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreDiplomat.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreDoctor.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreExchange.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreGlobal.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "KoreGlobal.Module\\Services\\GlobalService.cs",
+   "KoreGlobal.Module\\Services\\KoreGlobalService.cs"
+  ]
+ },
+ "KoreGuard.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreID.Module": {
+  "class": "PERSISTED",
+  "persist": 3,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreISO20022.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KoreISO20022.Module\\Services\\ISO20022OrchestrationService.cs"
+  ]
+ },
+ "KoreIdBankSettlement.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreLedger.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KoreLedger.Module\\Services\\KoreLedgerService.cs"
+  ]
+ },
+ "KoreMesh.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreNation.Genesis.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreNation.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreNet.AccountsOrchestrator.Module": {
+  "class": "PERSISTED",
+  "persist": 11,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "KoreNet.AccountsOrchestrator.Module\\Orchestrator\\ParallelWorkerPool.cs",
+   "KoreNet.AccountsOrchestrator.Module\\Services\\BankCaseRepository.cs"
+  ]
+ },
+ "KoreNet.JPM.Genesis.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreNet.SAPaymentVisibility.Module": {
+  "class": "PERSISTED",
+  "persist": 15,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 6,
+  "mem_files": [
+   "KoreNet.SAPaymentVisibility.Module\\Services\\BankservAfricaReturnReasonParser.cs",
+   "KoreNet.SAPaymentVisibility.Module\\Services\\ChannelSyncValidationService.cs",
+   "KoreNet.SAPaymentVisibility.Module\\Services\\ComplianceHoldDetectionService.cs",
+   "KoreNet.SAPaymentVisibility.Module\\Services\\SAPaymentVisibilityStateService.cs",
+   "KoreNet.SAPaymentVisibility.Module\\Services\\SuspenseAccountDetectionService.cs",
+   "KoreNet.SAPaymentVisibility.Module\\Services\\ValueDateValidationService.cs"
+  ]
+ },
+ "KoreNext.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreNow.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "KoreNow.Module\\Services\\KoreNowGenesisOrchestrationService.cs",
+   "KoreNow.Module\\Services\\KoreNowSwiftUniversalSettlementService.cs"
+  ]
+ },
+ "KoreOps.Module": {
+  "class": "PERSISTED",
+  "persist": 4,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreOps.PNR.Module": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 3,
+  "mem_files": [
+   "KoreOps.PNR.Module\\Services\\EmergencyPayrollStateStore.cs",
+   "KoreOps.PNR.Module\\Services\\PnrEmergencyPayrollOrchestrator.cs",
+   "KoreOps.PNR.Module\\Services\\PnrErrorClassifier.cs"
+  ]
+ },
+ "KoreOracle.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreOrch.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KoreOrch.Module\\Services\\OrchestrationService.cs"
+  ]
+ },
+ "KoreOrchestrator.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 7,
+  "mem_files": [
+   "KoreOrchestrator.Module\\Controllers\\CorridorManagementController.cs",
+   "KoreOrchestrator.Module\\Controllers\\GoLiveSupportController.cs",
+   "KoreOrchestrator.Module\\Services\\Implementations\\GenesisOrchestrationService.cs",
+   "KoreOrchestrator.Module\\Services\\Implementations\\NostroReconSettlementOrchestrator.cs",
+   "KoreOrchestrator.Module\\Services\\Implementations\\OmegaCelestialPortalService.cs",
+   "KoreOrchestrator.Module\\Services\\Implementations\\OmegaOmegaPrimeInfinityOrchestrationService.cs",
+   "KoreOrchestrator.Module\\Services\\Implementations\\TreasuryIntegrationService.cs"
+  ]
+ },
+ "KorePassport.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KorePay.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KorePayX.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KorePaymentMirror.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "KorePaymentMirror.Module\\Events\\PaymentMirrorEventPublisher.cs",
+   "KorePaymentMirror.Module\\Services\\InMemoryTrancheRepository.cs"
+  ]
+ },
+ "KorePraetor.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KorePraetor.Module\\Models\\DuressState.cs"
+  ]
+ },
+ "KorePulse.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreQuantum.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "KoreQuantum.Module\\Services\\KoreQuantumService.cs",
+   "KoreQuantum.Module\\Services\\QuantumService.cs"
+  ]
+ },
+ "KoreRecognition.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreReconcile.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreRouter.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreS2SIBAN.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KoreS2SIBAN.Module\\Services\\IBANValidationService.cs"
+  ]
+ },
+ "KoreSafe.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KoreSafe.Module\\Services\\KoreSafeService.cs"
+  ]
+ },
+ "KoreSentinel.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreSettlement.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreSshDelivery.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KoreSshDelivery.Module\\Services\\SshDeliveryService.cs"
+  ]
+ },
+ "KoreSwiftNet.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 3,
+  "mem_files": [
+   "KoreSwiftNet.Module\\Services\\StablecoinInteractionService.cs",
+   "KoreSwiftNet.Module\\Services\\SwiftConfirmationEscalationWorker.cs",
+   "KoreSwiftNet.Module\\Services\\SwiftNetGatewayService.cs"
+  ]
+ },
+ "KoreTradeX.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KoreTradeX.Module\\Services\\TradeReconstructionService.cs"
+  ]
+ },
+ "KoreTreasury.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreTunnel.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "KoreTunnel.Module\\Services\\KoreTunnelService.cs"
+  ]
+ },
+ "KoreValues.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreVault.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreVaultDAO.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreVeritas.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "KoreVirtualCardManager.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Kraken.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "LAURA.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "LAURA.Module\\Services\\LauraServices.cs"
+  ]
+ },
+ "LICK.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "LICKSovereign.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "LiquidityCard.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "M1TokenDeployment.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "MLG.AnomalyHunt.Module": {
+  "class": "PERSISTED",
+  "persist": 18,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 1,
+  "mem_files": [
+   "MLG.AnomalyHunt.Module\\Ingestion\\ACHAdapter.cs"
+  ]
+ },
+ "MSTeamsNotification.Module": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 4,
+  "mem_files": [
+   "MSTeamsNotification.Module\\build_teams_app_packages.py",
+   "MSTeamsNotification.Module\\Services\\NcdIssuanceCardBuilder.cs",
+   "MSTeamsNotification.Module\\Services\\PersonaRouter.cs",
+   "MSTeamsNotification.Module\\Services\\TeamsNotificationService.cs"
+  ]
+ },
+ "MessagingRail.Adapters.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "MessagingRail.Adapters.Module\\Services\\MessagingRailObApiGatewayService.cs"
+  ]
+ },
+ "MicrosoftFabric.Integration.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "MicrosoftFabric.Integration.Module\\Services\\IntegrationDiagnosticsService.cs",
+   "MicrosoftFabric.Integration.Module\\Services\\MicrosoftFabric.IntegrationService.cs"
+  ]
+ },
+ "MoneySupply.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Monitoring.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "NFT.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "NetworkTokenService.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "NodeManagement.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "NostroManagement.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "NvidiaAIFoundry.Integration.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "OKX.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "OmniView.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 9,
+  "mem_files": [
+   "OmniView.Module\\Services\\OmniViewBankConnectorService.cs",
+   "OmniView.Module\\Services\\OmniViewBeneficiaryIntelligenceService.cs",
+   "OmniView.Module\\Services\\OmniViewKRPTTriggerService.cs",
+   "OmniView.Module\\Services\\OmniViewLedgerEventService.cs",
+   "OmniView.Module\\Services\\OmniViewRepairJobService.cs",
+   "OmniView.Module\\Services\\OmniViewSentinelConsoleService.cs",
+   "OmniView.Module\\Services\\OmniViewVaultBankTraceService.cs",
+   "OmniView.Module\\Services\\OmniViewWebhookMonitorService.cs"
+  ]
+ },
+ "OnOffRamp.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "OnOffRamp.Module\\Services\\OnOffRampService.cs"
+  ]
+ },
+ "One.KoreNet.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "One.KoreNet.Module\\Auth\\M365SsoEndpoints.cs"
+  ]
+ },
+ "PayBlockX.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "PayLocksX.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "PaymentDiagnostics.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "PaymentFinality.Module": {
+  "class": "PERSISTED",
+  "persist": 24,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "PaymentFinality.Module\\Entities\\PaymentFinalityEntity.cs",
+   "PaymentFinality.Module\\Services\\BookingClassificationService.cs"
+  ]
+ },
+ "PaymentReconciliation.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 1,
+  "mem_files": [
+   "PaymentReconciliation.Module\\scripts\\generate_universal_settlement_token.py"
+  ]
+ },
+ "QuantumHandshake.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Quest.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "Quest.Module\\Services\\InMemoryQuestTrainingAttestationStore.cs",
+   "Quest.Module\\Services\\KoreChainQuestTrainingAttestationStore.cs"
+  ]
+ },
+ "RTGSConnector.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "RailSync.Module": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 7,
+  "mem_files": [
+   "RailSync.Module\\Services\\BreakWorkflowService.cs",
+   "RailSync.Module\\Services\\LedgerSyncService.cs",
+   "RailSync.Module\\Services\\LickService.cs",
+   "RailSync.Module\\Services\\RestrictionOverrideService.cs",
+   "RailSync.Module\\Services\\UetrSyncService.cs",
+   "RailSync.Module\\Services\\UniversalVisibilityService.cs",
+   "RailSync.Module\\Services\\UvPersistentStore.cs"
+  ]
+ },
+ "Rails.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "RegulatoryGateway.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "RegulatoryGateway.Module\\Program.cs"
+  ]
+ },
+ "Sahara.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "SatelliteMesh.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Sentinel.Escalation.Module": {
+  "class": "PERSISTED",
+  "persist": 15,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Sentinel.Escalation.Module\\StateMachine\\SentinelStateMachine.cs"
+  ]
+ },
+ "Sentinel.Inbound.Module": {
+  "class": "PERSISTED",
+  "persist": 22,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 3,
+  "mem_files": [
+   "Sentinel.Inbound.Module\\Config\\SentinelInboundConfig.cs",
+   "Sentinel.Inbound.Module\\Services\\NarrativeChangeDetector.cs",
+   "Sentinel.Inbound.Module\\Services\\SlaEngine.cs"
+  ]
+ },
+ "Sentinel.Module": {
+  "class": "PERSISTED",
+  "persist": 20,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "Sentinel.Module\\Controllers\\SentinelGoLiveController.cs",
+   "Sentinel.Module\\Services\\StateTransitionEngine.cs"
+  ]
+ },
+ "Sentinel.Persona.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "SentinelLiveMonitor.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "SettlementClearing.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "SignalR.Integration.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "SignalR.Integration.Module\\Services\\SignalRService.cs"
+  ]
+ },
+ "SmartContractDeployment.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "SmartContractDeployment.Module\\Services\\SmartContractDeploymentService.cs"
+  ]
+ },
+ "SmartContracts.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "SniffSniff.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "SniffSniff.Module\\Services\\SniffSniffService.cs"
+  ]
+ },
+ "SovereignDomains.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "SovereignDomains.Module\\Services\\AssetDomainServices.cs"
+  ]
+ },
+ "SovereignEscrow.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "SovereignGlobal.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "SovereignGlobal.Module\\Services\\SovereignGlobalServices.cs"
+  ]
+ },
+ "Stablecoin.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Supersonic.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Supersonic.Module\\Services\\SupersonicService.cs"
+  ]
+ },
+ "SwiftGateway.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Teams.Integration.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Teams.Integration.Module\\Controllers\\TeamsWebhookController.cs"
+  ]
+ },
+ "ToggleManagement.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "TokenLaunch.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "TokenLaunch.Module\\Services\\TokenLaunchService.cs"
+  ]
+ },
+ "Tokenization.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Tokenization.Module\\Services\\TokenizationService.cs"
+  ]
+ },
+ "Treasury.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Treasury.Module\\Services\\TreasuryCryptoService.cs"
+  ]
+ },
+ "Treaty.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "Treaty.Module\\Services\\TreatyServices.cs"
+  ]
+ },
+ "UAL.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "UBI.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "UBI.Module\\Services\\UbiServices.cs"
+  ]
+ },
+ "UCC.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "UCC.Module\\Services\\UCCDeedService.cs"
+  ]
+ },
+ "UFG.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "UFG.Module\\Services\\UFGService.cs"
+  ]
+ },
+ "ULL.Module": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "ULL.Module\\Services\\ULLGrpcService.cs"
+  ]
+ },
+ "UMA.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "UMA.Module\\Models\\FiatUMAModels.cs"
+  ]
+ },
+ "USA.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "UnifiedAccountView.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "UniversalBridges.Module": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "UniversalBridges.Module\\Services\\UniversalBridgeTopologyService.cs"
+  ]
+ },
+ "Validation.Module": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "Watchdog.Module": {
+  "class": "PERSISTED",
+  "persist": 14,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "Watchdog.Module\\MonitoringService.cs",
+   "Watchdog.Module\\Services\\WatchdogService.cs"
+  ]
+ },
+ "services/admin-portal": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 7,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/africa-dashboard": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/african-ai-engine": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 1,
+  "mem_files": [
+   "services\\african-ai-engine\\app.py"
+  ]
+ },
+ "services/aile-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 7,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/apex-elite-console": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/auth": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/auth-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/bank-agent-node": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/bank-dashboard": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/bank-node": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/banking-portal": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 7,
+  "mem": 3,
+  "mem_files": [
+   "services\\banking-portal\\control_plane.py",
+   "services\\banking-portal\\platform_handoff.py",
+   "services\\banking-portal\\quest_upgrade.py"
+  ]
+ },
+ "services/benjii-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 7,
+  "mem": 1,
+  "mem_files": [
+   "services\\benjii-dashboard\\ai_platform.py"
+  ]
+ },
+ "services/benjii-prime": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/business-suite-api": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/business-suite-portal": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/chat-gateway": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 9,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/command-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 8,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/compliance-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/crm-portal": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 14,
+  "mem": 3,
+  "mem_files": [
+   "services\\crm-portal\\app.py",
+   "services\\crm-portal\\kore_collective_payslip.py",
+   "services\\crm-portal\\payroll_sovereign_policy.py"
+  ]
+ },
+ "services/customer-portal": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 9,
+  "mem": 1,
+  "mem_files": [
+   "services\\customer-portal\\orchestrator.py"
+  ]
+ },
+ "services/database": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 1,
+  "mem_files": [
+   "services\\database\\fabric_first_database_service.py"
+  ]
+ },
+ "services/dex-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/ecostress-lab": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/edge-gateway": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/elite-bank": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/escrow-webhook": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/event-compliance-monitor": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/exchange-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/external_integrations": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 13,
+  "mem": 4,
+  "mem_files": [
+   "services\\external_integrations\\diagnostics\\comprehensive_orchestrator.py",
+   "services\\external_integrations\\diagnostics\\payment_processor_diagnostics.py",
+   "services\\external_integrations\\diagnostics\\stripe_diagnostic.py",
+   "services\\external_integrations\\webhooks\\webhook_handler.py"
+  ]
+ },
+ "services/fnb-agent-node": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 4,
+  "mem": 1,
+  "mem_files": [
+   "services\\fnb-agent-node\\app.py"
+  ]
+ },
+ "services/fnb-bank-node": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/fnb-edge": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/fnb-qa-harness": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/gadget-portal": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/gbcc-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/governance-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 7,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/investec-pb": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/inward-collector": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/inward-confirmation-ingestor": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 4,
+  "mem": 1,
+  "mem_files": [
+   "services\\inward-confirmation-ingestor\\ici\\store.py"
+  ]
+ },
+ "services/irr-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/kip-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/kore_ai_integration": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koreacademy": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 10,
+  "mem": 3,
+  "mem_files": [
+   "services\\koreacademy\\app.py",
+   "services\\koreacademy\\learning_paths.py",
+   "services\\koreacademy\\integrations\\korehq.py"
+  ]
+ },
+ "services/korebank-ledger": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korebilling": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korecard-issuing": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korecert": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korechain-settlement": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korecollateral": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korecollect": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korecustody": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korefees": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korefx-treasury": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koregl": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koreid-platform": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koreinsure": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koreiso": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korekyc-register-sync": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korelend-platform": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korelimit": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koreliquidity-intel": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korenet-prime": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 9,
+  "mem": 1,
+  "mem_files": [
+   "services\\korenet-prime\\forecast.py"
+  ]
+ },
+ "services/koreone-chip": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 2,
+  "mem_files": [
+   "services\\koreone-chip\\chip_domain.py",
+   "services\\koreone-chip\\test_hsm.py"
+  ]
+ },
+ "services/korepay": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korepipeline": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korepricing": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korerecon": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korerecon-ops": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/korereg": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koresettle": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koreshadow": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koretax": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koretradex-platform": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koretreasury": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/koretreasury-foundation": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/ledger-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/lick-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/life-os": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/livinci-orchestrator": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/morrisonbank": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/mt910-force-api": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/ncd-portal": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 11,
+  "mem": 3,
+  "mem_files": [
+   "services\\ncd-portal\\app.py",
+   "services\\ncd-portal\\_portal.js",
+   "services\\ncd-portal\\_portal_runtime.js"
+  ]
+ },
+ "services/omega10": {
+  "class": "PERSISTED",
+  "persist": 9,
+  "sqlite": 0,
+  "file": 32,
+  "mem": 2,
+  "mem_files": [
+   "services\\omega10\\collective-intelligence\\cci\\runbooks.py",
+   "services\\omega10\\settlement-intelligence\\sie\\sla_forecast.py"
+  ]
+ },
+ "services/omega20": {
+  "class": "PERSISTED",
+  "persist": 20,
+  "sqlite": 0,
+  "file": 62,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/omega30": {
+  "class": "PERSISTED",
+  "persist": 10,
+  "sqlite": 0,
+  "file": 30,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/omega40": {
+  "class": "PERSISTED",
+  "persist": 3,
+  "sqlite": 0,
+  "file": 9,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/omniview": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 1,
+  "mem_files": [
+   "services\\omniview\\src\\OmniView.Reports\\TransactionReportGenerator.cs"
+  ]
+ },
+ "services/onboarding-portal": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/one-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 9,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/overdraft-dashboard": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 1,
+  "file": 6,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/payment": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/payment-confirmation-fabric": {
+  "class": "PERSISTED",
+  "persist": 3,
+  "sqlite": 1,
+  "file": 12,
+  "mem": 3,
+  "mem_files": [
+   "services\\payment-confirmation-fabric\\pcf\\app.py",
+   "services\\payment-confirmation-fabric\\pcf\\dataestate.py",
+   "services\\payment-confirmation-fabric\\pcf\\events.py"
+  ]
+ },
+ "services/payment-confirmation-reconciler": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 6,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/search-events": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/sentinel-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 7,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/sentinel-krpt-api": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 3,
+  "mem_files": [
+   "services\\sentinel-krpt-api\\src\\Sentinel.Krpt.Api\\Config\\SentinelConfigLoader.cs",
+   "services\\sentinel-krpt-api\\src\\Sentinel.Krpt.Api\\Services\\EscalationCaseStore.cs",
+   "services\\sentinel-krpt-api\\src\\Sentinel.Krpt.Api\\Services\\EscalationStateMachine.cs"
+  ]
+ },
+ "services/sentinel-omniview": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/settlements-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/shared": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 33,
+  "mem": 7,
+  "mem_files": [
+   "services\\shared\\certification_engine.py",
+   "services\\shared\\ecosystem_control_center.py",
+   "services\\shared\\payment_validator.py",
+   "services\\shared\\quest_diagnostics.py",
+   "services\\shared\\saga_orchestrator.py",
+   "services\\shared\\vectormesh.py",
+   "services\\shared\\vectormesh_ingest.py"
+  ]
+ },
+ "services/sovereignbridge": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/stripe-webhook-injector": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/superadmin-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 8,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/swift-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 3,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/swift-gpi-oracle": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/teams-inbound-responder": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/tenant-platform": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/tier-one-trading": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 6,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/treasury-assert": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/treasury-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/vault-dashboard": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 5,
+  "mem": 0,
+  "mem_files": []
+ },
+ "services/verification-portal": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 8,
+  "mem": 2,
+  "mem_files": [
+   "services\\verification-portal\\app.py",
+   "services\\verification-portal\\orchestrator.py"
+  ]
+ },
+ "services/wise-portal": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Common": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Common.Eventing": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Common.Eventing.Tests": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Explorer.ApiGateway": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\Explorer.ApiGateway\\Program.cs"
+  ]
+ },
+ "src/Integrations": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Kore.ISO20022": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\Kore.ISO20022\\Services\\UetrService.cs"
+  ]
+ },
+ "src/Kore.Shared": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Activation": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.Activation\\Models\\ActivationModels.cs"
+  ]
+ },
+ "src/KoreNet.Api.Client": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.Api.Client\\Whitelist\\InMemoryWhitelistService.cs"
+  ]
+ },
+ "src/KoreNet.Artifacts": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.AzureSql": {
+  "class": "PERSISTED",
+  "persist": 11,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.AzureSql\\Entities\\Krpt\\KrptRun.cs"
+  ]
+ },
+ "src/KoreNet.AzureSql.Host": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.AzureSql.Tests": {
+  "class": "PERSISTED",
+  "persist": 5,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 3,
+  "mem_files": [
+   "src\\KoreNet.AzureSql.Tests\\AuditChainTests.cs",
+   "src\\KoreNet.AzureSql.Tests\\HostServesContractTests.cs",
+   "src\\KoreNet.AzureSql.Tests\\SettlementStatusGuardTests.cs"
+  ]
+ },
+ "src/KoreNet.Banking.FNB": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Canonical.Functions": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 2,
+  "mem_files": [
+   "src\\KoreNet.Canonical.Functions\\Shared\\CanonicalEvents.cs",
+   "src\\KoreNet.Canonical.Functions\\Shared\\CanonicalStore.cs"
+  ]
+ },
+ "src/KoreNet.Config": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "src\\KoreNet.Config\\Services\\BankAccountRegistry.cs",
+   "src\\KoreNet.Config\\Services\\BankProfileRegistry.cs"
+  ]
+ },
+ "src/KoreNet.Correspondent.Api": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.Correspondent.Api\\Program.cs"
+  ]
+ },
+ "src/KoreNet.Correspondent.Domain": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Correspondent.Infrastructure": {
+  "class": "PERSISTED",
+  "persist": 5,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Correspondent.Workers": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Data": {
+  "class": "PERSISTED",
+  "persist": 10,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Fabric": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.ForensicPack": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Forensics": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Genesis": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Ksscp": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 8,
+  "mem_files": [
+   "src\\KoreNet.Ksscp\\Feeds\\DirectoryStatementFeedSource.cs",
+   "src\\KoreNet.Ksscp\\Feeds\\StatementParsers.cs",
+   "src\\KoreNet.Ksscp\\Finality\\CanonicalTransactionIdentityService.cs",
+   "src\\KoreNet.Ksscp\\Finality\\FinalityEvidenceGraph.cs",
+   "src\\KoreNet.Ksscp\\Monetary\\ChannelIsolation.cs",
+   "src\\KoreNet.Ksscp\\Onboarding\\ManifestPairingEvaluator.cs",
+   "src\\KoreNet.Ksscp\\Registry\\KsscpRegistries.cs",
+   "src\\KoreNet.Ksscp\\Trust\\CrossTenantTrustFabric.cs"
+  ]
+ },
+ "src/KoreNet.Ksscp.Functions": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Ksscp.Sidecar": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Ksscp.Tests": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.LedgerTruth": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Messaging": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "src\\KoreNet.Messaging\\Redis\\RedisEventBus.cs",
+   "src\\KoreNet.Messaging\\ServiceBus\\ServiceBusEventBus.cs"
+  ]
+ },
+ "src/KoreNet.Observability": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.Observability\\Metrics\\KoreNetMetrics.cs"
+  ]
+ },
+ "src/KoreNet.Ops.Dashboard": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Ops.Domain": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.Ops.Domain\\Models\\UvVisibilityRecord.cs"
+  ]
+ },
+ "src/KoreNet.Ops.Workers": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.Ops.Workers\\UvReconcilerWorker.cs"
+  ]
+ },
+ "src/KoreNet.Persistence.Postgres": {
+  "class": "PERSISTED",
+  "persist": 6,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Posting": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Qgm": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 11,
+  "mem_files": [
+   "src\\KoreNet.Qgm\\Cognitive\\CognitivePlane.cs",
+   "src\\KoreNet.Qgm\\Cognitive\\KoreCognitiveFeedbackFabric.cs",
+   "src\\KoreNet.Qgm\\Entanglement\\KoreEntanglementFabric.cs",
+   "src\\KoreNet.Qgm\\Genesis\\KoreInformationGenesisFabric.cs",
+   "src\\KoreNet.Qgm\\Identity\\KoreIdFacetRegistry.cs",
+   "src\\KoreNet.Qgm\\Passport\\KorePassportPolicyEngine.cs",
+   "src\\KoreNet.Qgm\\Presence\\KoreObservabilityFabric.cs",
+   "src\\KoreNet.Qgm\\Presence\\KorePresenceFabric.cs"
+  ]
+ },
+ "src/KoreNet.Qgm.Tests": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Recognition": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 2,
+  "mem_files": [
+   "src\\KoreNet.Recognition\\Engines\\LedgerMappingEngine.cs",
+   "src\\KoreNet.Recognition\\Engines\\OpsPostingInstructionGenerator.cs"
+  ]
+ },
+ "src/KoreNet.Sentinel": {
+  "class": "PERSISTED",
+  "persist": 2,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.Sentinel\\Services\\InMemoryAnomalyRepository.cs"
+  ]
+ },
+ "src/KoreNet.SentinelEnforce": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Shared.Contracts": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Sovereign": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 7,
+  "mem_files": [
+   "src\\KoreNet.Sovereign\\Engines\\AmendmentEngine.cs",
+   "src\\KoreNet.Sovereign\\Engines\\ConstitutionalEngine.cs",
+   "src\\KoreNet.Sovereign\\Engines\\GenesisGlobalAuditEngine.cs",
+   "src\\KoreNet.Sovereign\\Engines\\MonetaryGuardrailEngine.cs",
+   "src\\KoreNet.Sovereign\\Engines\\SovereignExemptionEngine.cs",
+   "src\\KoreNet.Sovereign\\Engines\\SovereignMonitoringEngine.cs",
+   "src\\KoreNet.Sovereign\\Engines\\SovereignOrchestrationEngine.cs"
+  ]
+ },
+ "src/KoreNet.Territorial": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 3,
+  "mem_files": [
+   "src\\KoreNet.Territorial\\Engines\\RecognitionEscalationEngine.cs",
+   "src\\KoreNet.Territorial\\Engines\\TerritorialEngine.cs",
+   "src\\KoreNet.Territorial\\Engines\\TreatyTemplateEngine.cs"
+  ]
+ },
+ "src/KoreNet.TestClient": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.Tools.Verify": {
+  "class": "FILE_OR_SQLITE_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 1,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.TreasuryAssert": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/KoreNet.TreasuryGrant": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 3,
+  "mem_files": [
+   "src\\KoreNet.TreasuryGrant\\Engines\\AllocationSegmentationEngine.cs",
+   "src\\KoreNet.TreasuryGrant\\Engines\\CostOfCapitalEngine.cs",
+   "src\\KoreNet.TreasuryGrant\\Engines\\DevelopmentGrantEngine.cs"
+  ]
+ },
+ "src/KoreNet.Verification": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\KoreNet.Verification\\Clients\\SwiftBicClient.cs"
+  ]
+ },
+ "src/Liquidity.Oracle": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\Liquidity.Oracle\\Adapters\\LiquidityAdapters.cs"
+  ]
+ },
+ "src/Liquidity.Oracle.Tests": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Liquidity.Reservations": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Liquidity.Reservations.Tests": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Reconciliation.Engine": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Reconciliation.Engine.Tests": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Settlement.RoutePlanner": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\Settlement.RoutePlanner\\Policies\\BuiltInPolicies.cs"
+  ]
+ },
+ "src/Settlement.RoutePlanner.Tests": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/Settlement.StateMachine": {
+  "class": "PERSISTED",
+  "persist": 1,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\Settlement.StateMachine\\Services\\SettlementStateMachineService.cs"
+  ]
+ },
+ "src/Settlement.StateMachine.Tests": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/applications": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/core": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/infrastructure": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/integration": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/korenow": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/korevault": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/main": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ },
+ "src/modules": {
+  "class": "PERSISTED",
+  "persist": 142,
+  "sqlite": 0,
+  "file": 2,
+  "mem": 11,
+  "mem_files": [
+   "src\\modules\\KoreNet.Approvals\\KoreNet.Approvals.Host\\Services\\InstrumentSearchabilityService.cs",
+   "src\\modules\\KoreNet.Bankserv.SA\\KoreNet.Bankserv.SA.Core\\ValueObjects\\BankservReturnCodeMapping.cs",
+   "src\\modules\\KoreNet.Compliance.SA\\KoreNet.Compliance.SA.Tests\\Integration\\ComplianceSaControllerIntegrationTests.cs",
+   "src\\modules\\KoreNet.Payments.SA\\KoreNet.Payments.SA.Application\\Remediation\\SaSweepExecutor.cs",
+   "src\\modules\\KoreNet.Payments.SA\\KoreNet.Payments.SA.Application\\Remediation\\Models\\RemediationModels.cs",
+   "src\\modules\\KoreNet.Payments.SA\\KoreNet.Payments.SA.Application\\Services\\PostingEscalationService.cs",
+   "src\\modules\\KoreNet.Payments.SA\\KoreNet.Payments.SA.Application\\Validators\\CreateTransactionValidator.cs",
+   "src\\modules\\KoreNet.PreGenesisReadiness\\KoreNet.PreGenesisReadiness.Tests\\LedgerIntegrityValidatorTests.cs"
+  ]
+ },
+ "src/services": {
+  "class": "IN_MEMORY_ONLY",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 1,
+  "mem_files": [
+   "src\\services\\workflow\\orchestrator.py"
+  ]
+ },
+ "src/types": {
+  "class": "NO_STATE_SIGNALS",
+  "persist": 0,
+  "sqlite": 0,
+  "file": 0,
+  "mem": 0,
+  "mem_files": []
+ }
+}

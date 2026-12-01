@@ -1,5 +1,5 @@
 runbookId: RB-BANK-VAULT-SEEDING-001
-title: Bank Vault Seeding (korenet_fabric Vaults)
+title: Bank Vault Seeding (KoreNetProd fabric.Vaults)
 version: "1.0.0"
 status: ACTIVE
 risk: HIGH
@@ -19,7 +19,7 @@ implementation:
   dispatcherChangesApplied: true
   runtimePrerequisites:
     - config/vaults/csrb-currency-vault-pairing.v1.yaml generated and seal-verified
-    - KORENET_PG_* connectivity to korenet_fabric
+    - KORENET_SQL_CONNECTION_STRING connectivity to KoreNetProd (Azure SQL, AAD token auth)
     - Vault definitions upserted idempotently (ON CONFLICT) into Vaults + vaults
 effects:
   imageOnly: false
@@ -53,7 +53,7 @@ parametersSchema:
         movesMoney:
           const: true
 notes: >-
-  Seeds all known vault definitions into the korenet_fabric Vaults (EF Core)
+  Seeds all known vault definitions into the KoreNetProd fabric.Vaults (EF Core)
   and vaults (FastAPI) tables via idempotent upsert. The seeded vault set is
   the receiving side for RB-CSRB-DISBURSEMENT-001 instructions; currency legs
   resolve through csrb-currency-vault-pairing.v1.yaml (ZAR Investec, USD

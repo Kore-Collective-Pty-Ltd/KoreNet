@@ -1,0 +1,188 @@
+runbookId: RB-VENUE-LIQUIDITY-SEED-001
+version: "1.3.0"
+status: EXECUTABLE
+changelog:
+  v1.2.0:
+    - "IDEAL variant EXECUTED 2026-10-18 under owner confirmation.
+      TRADEX: mintM1 +100,000,000 KUSDv2 -> CBESCROW 0x6101..D788
+      (tx e51edd9b..; verified balanceOf 110M via ONCHAIN_READ row);
+      CL-VENUE-TRADEX-001 raised to 1B KUSDV2 limit (used 0).
+      EXCHANGE: liquidity_allocations raised to 10M KUSDV2 +
+      500K KSOVV2 ACTIVE on KUSDV2-KSOVV2; WKUSDV2 asset_definition
+      registered; CUST-ETH-WKUSDV2-LISTING custody row MAPPED at
+      cosign 0xaF3e..cec5 (reserved listing inventory - NOT moved,
+      NOT an external deposit). TIERONE: 14 INTRADAY
+      ledger.LiquidityFacilities rows (FacilityType=4) at recorded
+      tier-1 correspondents - FNB ZAR 500B, BOCHK HKD 200B/CNY 100B,
+      Metrobank PHP 100B, Investec ZAR 250B, HSBC UK GBP 250B,
+      SocGen EUR 140B, Deutsche EUR 200B/USD 10B, StanChart Trust
+      GBP 10B, Lloyds GBP 5B, Standard Bank ZAR 5B, JPMorgan GBP 5B,
+      Citi USD 3B - limits sized to recorded nostro/STAB positions,
+      drawable declared-backing facilities NOT bank-confirmed cash.
+      Audit + ULL ledger written, corr e6da3b44-d23e-46c1-84c2-0c4e6e938b15."
+    - "Still gated outside this execution: funded fiat nostro transfers,
+      wKUSDv2 physical move to external venue custody (cosign sig),
+      live_trading_enabled flip (separate owner decision)."
+    - "Post-execution attestation POL-20261019-004 NONZERO-LIQUIDITY
+      (hash 951b0dcf24abb95d.., anchor korechain-2268b01d611a7480,
+      local hash chain - not externally anchored). Captures KC KUSDv2
+      supply 5,000,021,110,250,000 (incl +110M venue float mints),
+      both pairs 250k/250k, ETH supplies KUSDv2 10,000,750,000 /
+      KSOVv2 750,000."
+  v1.1.0:
+    - "MINIMAL variant EXECUTED 2026-10-18 under owner confirmation.
+      EXCHANGE: exchange.liquidity_allocations 250k KUSDV2 + 250k KSOVV2
+      ACTIVE on market KUSDV2-KSOVV2 (evidence = seeded on-chain pairs),
+      market + pair -> ACTIVE (order gate left closed). TRADEX: mintM1
+      10,000,000 KUSDv2 -> CBESCROW 0x6101..D788 (tx f4c70414..) +
+      CL-VENUE-TRADEX-001 100M KUSDV2 book credit. TIERONE:
+      CL-VENUE-TIERONE-001 R100B ZAR desk line drawn on declared FNB
+      stabilisation rows (encumbrance-linked on STAB-FIRNZAJJ-*). Audit +
+      ULL ledger written, corr 9ec35fb3-8489-4bd6-8b3a-67c87a87e9e0."
+    - "IDEAL variants remain DRAFT - funded nostro floats, MM inventory,
+      external venue custody deposits all require treasury execution."
+title: Seed venue liquidity - TradeX, exchange venues, TierOne desk (monetary-layer bridged)
+authors: Devin x Ailie (ALIE liquidity intelligence)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-VENUE-LIQUIDITY-SEED-001"
+
+contract:
+  movesMoney: true
+  createsNonZeroBalance: true
+  unlocksVault: false
+  raisesLimits: true          # venue credit lines raise effective exposure
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  notes: >-
+    Seeds the three off-pool liquidity venues. Bridging doctrine (owner
+    directive): liquidity is extended via the MONETARY LAYER - M1
+    provisions issued against vaulted M0 reserves - NOT by moving reserve
+    coins cross-chain or out of custody. A venue seed is therefore
+    encumbrance + provision + float, not a reserve transfer.
+
+  observeOnly: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+requiredParameters:
+  - executionIntentObject
+  - variant             # MINIMAL | IDEAL
+  - venue               # TRADEX | EXCHANGE | TIERONE | ALL
+  - seedSpec            # per-venue amounts/instruments (below)
+optionalParameters: [execute, dryRunOnly, mlProvisionRef, venueAccountRef]
+
+executionIntent:
+  runbookId: RB-VENUE-LIQUIDITY-SEED-001
+  requestedAction: SEED_VENUE_LIQUIDITY
+
+venues:
+  TRADEX:
+    surface: KoreTradeX order book + settlement float
+    instruments:
+      - KUSD/ZAR and KUSD/USD book float to TradeX settlement wallet
+      - market-maker inventory allocation (KUSDv2 circulating units)
+      - fiat nostro float for TradeX fiat rails (ZAR/USD/EUR)
+    minimal: >-
+      ML-provisioned book credit against vaulted reserves + a small real
+      KUSDv2 float (e.g. 10M) to the TradeX settlement wallet from
+      economyFloat/cosign. Books show depth; tiny real settlement buffer.
+    ideal: >-
+      Full MM inventory (100M-1B KUSDv2 tranche), funded fiat nostro
+      floats on each rail, auto-rebalancing to liquidity-agent signals,
+      TradeX oracle price feed published.
+  EXCHANGE:
+    surface: external/partner exchange venues (Kraken corridor precedent)
+    instruments:
+      - exchange nostro float at venue accounts
+      - wKUSDv2 listing inventory (Ethereum side, cosign-held supply)
+      - fiat settlement float at venue banking rail
+    minimal: >-
+      Escrowed float allocation + ML credit note recorded on-ledger;
+      wKUSDv2 stays at cosign (already minted) flagged as listing
+      inventory. Venue sees committed liquidity; near-zero movement.
+    ideal: >-
+      Funded exchange nostro accounts, wKUSDv2 deposited to venue
+      custody, public pair liquidity (see RB-DEX-LIQUIDITY-SEED-001
+      IDEAL), 24/7 desk coverage.
+  TIERONE:
+    surface: TierOne trading desk credit lines at tier-1 correspondents
+    instruments:
+      - desk credit lines drawn on declared bank-stabilisation
+        allocations (reserve_assets STAB-* rows, 50-institution network)
+      - intraday liquidity facility limits
+      - nostro float top-ups at priority correspondents
+    minimal: >-
+      ML-issued desk credit lines against the declared stabilisation
+      positions - recorded, encumbered, auditable. Zero cash movement;
+      gives the desk drawable lines that SHOW as available liquidity.
+    ideal: >-
+      Funded nostro floats at tier-1 banks, standing facilities, treasury
+      sweep automation, real-time utilisation telemetry to liquidity-agent.
+
+variants:
+  MINIMAL:
+    expenditure: "ledger provisioning + ~10M KUSDv2 float; no new coin."
+    outcome: >-
+      All three venues show committed/drawable liquidity backed by
+      vaulted reserves. Honest: provisions are visible liquidity, not yet
+      funded positions at external venues.
+  IDEAL:
+    expenditure: >-
+      funded nostro floats + MM inventory + collateral - requires
+      treasury execution and bank confirmations.
+    outcome: >-
+      Funded venue liquidity with real settlement capacity end-to-end.
+
+phases:
+  - id: PREFLIGHT
+    steps:
+      - PNR armed + approval envelope; per-venue sign-off (TradeX ops,
+        exchange counterparty, TierOne desk head).
+      - Verify funding source balances (economyFloat/cosign/nostro rows).
+      - Verify target venue accounts exist and are whitelisted.
+  - id: ML_PROVISION
+    steps:
+      - Issue monetary-layer M1 provision per venue spec; encumber the
+        backing reserve_asset row(s); LICK-signed audit + correlationId.
+  - id: SEED
+    steps:
+      - "MINIMAL - write credit-line/float entries; move only the small
+        real float tranche per venue."
+      - "IDEAL - execute funded transfers via the gated payment rails;
+        confirm receipt evidence per venue."
+  - id: EVIDENCE
+    steps:
+      - Record provision refs, encumbrance rows, float tx refs.
+      - Update reserve_assets encumbrance + POR/POL attestation chain.
+      - liquidity-agent registers the venue books for monitoring.
+
+refuses:
+  - Moving vaulted M0 reserve coins to any venue - provisions only.
+  - Drawing on declared stabilisation rows beyond declared amounts.
+  - Venue credit lines without an identified, whitelisted venue account.
+  - Any seed without funded/authorised signing for the real-float leg.
+  - Representing minimal-variant provisions as externally funded
+    liquidity - they are committed credit, attested as such.
+
+postConditions:
+  - Per-venue liquidity visible on books/settlement surfaces.
+  - Encumbrance + provision audit trail complete and LICK-signed.
+  - Re-attestation (POR/POL) reflects seeded positions honestly
+    (provisioned vs funded distinguished).
+
+notThisRunbook:
+  - On-chain DEX pool seeding (RB-DEX-LIQUIDITY-SEED-001).
+  - Bank stabilisation allocation itself (recorded in POR chain).
+  - Kraken/Dragon Vault corridor execution (RB-DV-BTC-KRAKEN-ETH-001).
+
+implementation:
+  executionPath: monetary-layer provision API + gated payment rails
+  backingRecords: sovereign.reserve_assets encumbrance rows
+  monitoring: liquidity-agent + liquidity-oracle-agent
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors

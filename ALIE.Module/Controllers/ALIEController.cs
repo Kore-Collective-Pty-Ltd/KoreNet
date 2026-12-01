@@ -1,4 +1,5 @@
 using ALIE.Module.Models;
+using Fabric.Data.Data.Models;
 using ALIE.Module.Services;
 using Microsoft.AspNetCore.Mvc;
 

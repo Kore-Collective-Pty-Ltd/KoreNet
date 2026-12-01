@@ -7,8 +7,13 @@ metadata:
   labels:
     app: korenet-prime
     {{- include "aof.labels" . | nindent 4 }}
+  annotations:
+    # HELM-SCALE: approved singleton — Recreate strategy, signing orchestration
+    # brain. Any scale change requires authenticated human instruction.
+    korenet.io/approved-replicas: "{{ max 1 (.Values.korenetPrime.replicas | default 1) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.korenetPrime.replicas }}
+  replicas: {{ max 1 (.Values.korenetPrime.replicas | default 1) }}
   strategy:
     type: Recreate
   selector:

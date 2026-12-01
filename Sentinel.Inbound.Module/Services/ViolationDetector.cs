@@ -4,7 +4,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using Sentinel.Inbound.Module.Models;
 
@@ -50,11 +50,11 @@ public class ViolationResult
 public class ViolationDetector : IViolationDetector
 {
     private readonly ILogger<ViolationDetector> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
 
     public ViolationDetector(
         ILogger<ViolationDetector> logger,
-        SentinelInboundDbContext dbContext)
+        FabricDbContext dbContext)
     {
         _logger = logger;
         _dbContext = dbContext;
@@ -62,7 +62,7 @@ public class ViolationDetector : IViolationDetector
 
     public async Task<ViolationResult> CheckViolationAsync(long incidentId)
     {
-        var incident = await _dbContext.Incidents.FindAsync(incidentId);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
         if (incident == null)
         {
             return new ViolationResult
@@ -77,7 +77,7 @@ public class ViolationDetector : IViolationDetector
 
     public async Task<ViolationResult> CheckViolationByKoreIdAsync(string koreId)
     {
-        var incident = await _dbContext.Incidents
+        var incident = await _dbContext.SentinelInboundIncidents
             .FirstOrDefaultAsync(i => i.KoreId == koreId);
 
         if (incident == null)
@@ -121,7 +121,7 @@ public class ViolationDetector : IViolationDetector
 
     public async Task<ViolationResult> MarkViolationAsync(long incidentId)
     {
-        var incident = await _dbContext.Incidents.FindAsync(incidentId);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
         if (incident == null)
         {
             return new ViolationResult
@@ -166,10 +166,10 @@ public class ViolationDetector : IViolationDetector
             TransitionedAtUtc = now
         };
 
-        _dbContext.Transitions.Add(transition);
+        _dbContext.SentinelInboundTransitions.Add(transition);
 
         var evidence = CreateViolationEvidence(incident);
-        _dbContext.Evidence.Add(evidence);
+        _dbContext.SentinelInboundEvidence.Add(evidence);
 
         await _dbContext.SaveChangesAsync();
 
@@ -192,7 +192,7 @@ public class ViolationDetector : IViolationDetector
 
     public async Task<ViolationResult> ResolveIncidentAsync(long incidentId, string resolutionType, string? notes = null)
     {
-        var incident = await _dbContext.Incidents.FindAsync(incidentId);
+        var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
         if (incident == null)
         {
             return new ViolationResult
@@ -252,10 +252,10 @@ public class ViolationDetector : IViolationDetector
             TransitionedAtUtc = now
         };
 
-        _dbContext.Transitions.Add(transition);
+        _dbContext.SentinelInboundTransitions.Add(transition);
 
         var evidence = CreateResolutionEvidence(incident, resolutionType);
-        _dbContext.Evidence.Add(evidence);
+        _dbContext.SentinelInboundEvidence.Add(evidence);
 
         await _dbContext.SaveChangesAsync();
 
@@ -350,7 +350,7 @@ public class ViolationDetector : IViolationDetector
 
     private string? GetLastEvidenceHash(long incidentId)
     {
-        var lastEvidence = _dbContext.Evidence
+        var lastEvidence = _dbContext.SentinelInboundEvidence
             .Where(e => e.IncidentId == incidentId)
             .OrderByDescending(e => e.ChainPosition)
             .FirstOrDefault();
@@ -360,7 +360,7 @@ public class ViolationDetector : IViolationDetector
 
     private int GetNextChainPosition(long incidentId)
     {
-        var maxPosition = _dbContext.Evidence
+        var maxPosition = _dbContext.SentinelInboundEvidence
             .Where(e => e.IncidentId == incidentId)
             .Max(e => (int?)e.ChainPosition) ?? 0;
 

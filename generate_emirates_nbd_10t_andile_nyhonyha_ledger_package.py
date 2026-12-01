@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate Emirates NBD 10T USD ledger deposit package for Andile Linda Nyhonyha."""
 
 from __future__ import annotations
@@ -535,7 +538,7 @@ def generate_ledger_certificate_pdf(output_dir: Path) -> Path:
         ("Deposit Amount (USD)", _fmt_usd(DEPOSIT_USD)),
         ("Amount in Words", "TEN TRILLION UNITED STATES DOLLARS"),
         ("AED Equivalent", _fmt_aed(DEPOSIT_AED)),
-        ("Reserve Status", "VERIFIED - UNENCUMBERED"),
+        ("Reserve Status", "UNVERIFIED - UNENCUMBERED"),
     ]))
     _pdf_footer(story, _hash(LEDGER_ID + ACCOUNT_HOLDER + str(DEPOSIT_USD)))
     doc.build(story)
@@ -562,7 +565,7 @@ def generate_blackscreen_pdf(output_dir: Path) -> Path:
         ("Available Balance (USD)", f"{_fmt_usd(DEPOSIT_USD)} CR"),
         ("Available Balance (AED)", f"{_fmt_aed(DEPOSIT_AED)} CR"),
         ("Vault ID", VAULT_ID),
-        ("APO State", "SPENDABLE"),
+        ("APO State", "NOT_EVIDENCED"),
         ("Ledger Hash", _hash(LEDGER_ID)[:64]),
     ]))
     doc.build(story)
@@ -762,7 +765,7 @@ def generate_json_package() -> dict:
             "vaultId": VAULT_ID,
             "pairingId": PAIRING_ID,
             "pairingMode": "BIDIRECTIONAL",
-            "apoPipelineState": "SPENDABLE",
+            "apoPipelineState": "NOT_EVIDENCED",
         },
         "documentHash": _hash(LEDGER_ID + ACCOUNT_HOLDER + str(DEPOSIT_USD)),
     }

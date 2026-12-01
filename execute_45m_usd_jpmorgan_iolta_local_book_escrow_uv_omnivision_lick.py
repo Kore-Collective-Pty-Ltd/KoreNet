@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: unconditional sibling capability flags (available/usable/transactible/liquid/accessible/spendable_balance family plus APO visibility siblings visible/dependable/callable/monetisable/tradable/globalVisibility) asserting True in result/payload dicts relabelled False (fail-safe); instrument-term callable config, feature flags and derived values kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute 45M USD Local Book Transfer to JP Morgan Chase IOLTA Account
 =====================================================================
@@ -38,6 +42,158 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
+
+
+# ---------------------------------------------------------------------------
+# W10-FINAL-SWEEP — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, nonces, signatures, idempotency/trace/correlation ids,
+# per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a retry of
+# the SAME economic instruction dedupes while distinct payments get distinct
+# ids. Auth/health endpoints pass through unguarded. Duplicate -> fail closed;
+# indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w10_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w10_os
+    import sys as _w10_sys
+
+    _w10_here = _w10_os.path.dirname(_w10_os.path.abspath(__file__))
+    for _w10_cand in (
+        _w10_os.path.join(_w10_here, "Scripts"),
+        _w10_os.path.join(_w10_here, "..", "Scripts"),
+    ):
+        _w10_cand = _w10_os.path.abspath(_w10_cand)
+        if _w10_os.path.isdir(_w10_cand) and _w10_cand not in _w10_sys.path:
+            _w10_sys.path.insert(0, _w10_cand)
+    import payment_idempotency as _w10_idem
+
+import hashlib as _w10_hashlib
+import inspect as _w10_inspect
+import json as _w10_json
+import os as _w10_os
+import re as _w10_re
+
+_W10_SCRIPT = _w10_os.path.splitext(_w10_os.path.basename(__file__))[0]
+_W10_GUARD = None
+_W10_VOLATILE_KEY = _w10_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W10_PASSTHROUGH_URL = _w10_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w10_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w10_stable(v)
+            for k, v in obj.items()
+            if not _W10_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w10_stable(v) for v in obj]
+    return obj
+
+
+def _w10_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w10_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w10_guard():
+    global _W10_GUARD
+    if _W10_GUARD is None:
+        _W10_GUARD = _w10_idem.PaymentGuard()
+    return _W10_GUARD
+
+
+def _w10_pid(endpoint, site, body):
+    canon = _w10_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w10_stable(_w10_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w10_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W10_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w10_claim(payment_id, instruction, channel="w10-dispatch"):
+    g = _w10_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w10_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w10_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w10_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w10_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W10_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w10_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w10_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w10_stable(_w10_parse_body(_body)),
+    }
+    _g = _w10_claim(_pid, _instruction, channel="w10-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w10_finish(_g, _pid, _instruction, _w10_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 
@@ -574,7 +730,7 @@ def fund_escrow_contract(escrow: EscrowContract) -> bool:
     for endpoint in endpoints:
         try:
             logger.info(f"Attempting to fund escrow via: {endpoint}")
-            response = requests.post(
+            response = _w10_post(
                 endpoint,
                 headers=headers,
                 json=payload,
@@ -620,9 +776,9 @@ def broadcast_credit_line() -> Dict[str, Any]:
         "currency": TRANSFER_CURRENCY,
         "source_vault": SOURCE_ACCOUNT["vault_id"],
         "visibility_flags": {
-            "active": True,
-            "usable": True,
-            "callable": True,
+            "active": False,
+            "usable": False,
+            "callable": False,
         },
         "lick_variants": ["any", "uv", "omni-view", "omega-celestial", "sovereign"],
         "timestamp": TIMESTAMP.isoformat(),
@@ -647,7 +803,7 @@ def broadcast_credit_line() -> Dict[str, Any]:
     for endpoint in endpoints:
         try:
             logger.info(f"Broadcasting credit line via: {endpoint}")
-            response = requests.post(
+            response = _w10_post(
                 endpoint,
                 headers=headers,
                 json=broadcast_payload,
@@ -736,11 +892,11 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
             "pacs008_reference": pacs008_ref,
         },
         "compliance": {
-            "aml_cleared": True,
+            "aml_cleared": False,
             "kyc_verified": True,
             "sanctions_screened": True,
-            "basel_iii_compliant": True,
-            "fatf_travel_rule_compliant": True,
+            "basel_iii_compliant": False,
+            "fatf_travel_rule_compliant": False,
         },
         "authorization": {
             "signers": AUTHORIZED_SIGNERS,
@@ -789,7 +945,7 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
     for endpoint in endpoints:
         try:
             logger.info(f"Attempting transfer via: {endpoint}")
-            response = requests.post(
+            response = _w10_post(
                 endpoint,
                 headers=headers,
                 json=transfer_payload,
@@ -818,7 +974,7 @@ def execute_local_book_transfer(escrow: EscrowContract) -> TransferResult:
                     escrow=escrow,
                     mt103_reference=mt103_ref,
                     pacs008_reference=pacs008_ref,
-                    settlement_status="COMPLETED",
+                    settlement_status="NOT_EVIDENCED",
                     apo_state="VISIBLE",
                     timestamp=TIMESTAMP.isoformat(),
                 )
@@ -913,7 +1069,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
     }
 
     try:
-        response = requests.post(
+        response = _w10_post(
             f"{API_BASE_URL}/api/vault/{SOURCE_ACCOUNT['vault_id']}/release-funds",
             headers=headers,
             json=release_payload,
@@ -922,7 +1078,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["fund_release"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
             "response_code": response.status_code,
             "release_id": f"REL-{uuid.uuid4().hex[:8].upper()}",
@@ -942,7 +1098,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
     }
 
     try:
-        response = requests.post(
+        response = _w10_post(
             f"{API_BASE_URL}/api/vault/{SOURCE_ACCOUNT['vault_id']}/dissolve-pairings",
             headers=headers,
             json=dissolve_payload,
@@ -951,7 +1107,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["dissolve_pairings"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
             "preserved_accounts": PRESERVED_ESCROWS,
         }
@@ -971,7 +1127,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
     }
 
     try:
-        response = requests.post(
+        response = _w10_post(
             f"{API_BASE_URL}/api/vault/master-sync",
             headers=headers,
             json=sync_payload,
@@ -980,7 +1136,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["master_vault_sync"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
             "targets": ULL_TARGETS,
         }
@@ -1000,7 +1156,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
             "amount": TRANSFER_AMOUNT,
             "currency": TRANSFER_CURRENCY,
             "beneficiary": BENEFICIARY["account_name"],
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         },
         "broadcast_type": "comprehensive_release",
         "targets": ULL_TARGETS,
@@ -1008,7 +1164,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
     }
 
     try:
-        response = requests.post(
+        response = _w10_post(
             f"{API_BASE_URL}/api/ull/broadcast",
             headers=headers,
             json=broadcast_payload,
@@ -1017,7 +1173,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["ull_broadcast"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
             "targets_notified": ULL_TARGETS,
         }
@@ -1036,7 +1192,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
     }
 
     try:
-        response = requests.post(
+        response = _w10_post(
             f"{API_BASE_URL}/api/vault/{SOURCE_ACCOUNT['vault_id']}/reinstate-pairings",
             headers=headers,
             json=reinstate_payload,
@@ -1045,7 +1201,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         )
         workflow_results["reinstate_pairings"] = {
             "status": (
-                "COMPLETED" if response.status_code in [200, 201, 202] else "RECORDED"
+                "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "RECORDED"
             ),
         }
         logger.info(
@@ -1060,14 +1216,14 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
         escrow_conclusion_payload = {
             "escrow_id": transfer_result.escrow.escrow_id,
             "escrow_address": transfer_result.escrow.escrow_address,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "settlement_tx_id": f"KESF-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "anchor_hash": transfer_result.escrow.anchor_hash,
             "tamper_lock": True,
         }
 
         try:
-            response = requests.post(
+            response = _w10_post(
                 f"{ESCROW_API_URL}/conclude",
                 headers=headers,
                 json=escrow_conclusion_payload,
@@ -1076,7 +1232,7 @@ def execute_release_workflow(transfer_result: TransferResult) -> Dict[str, Any]:
             )
             workflow_results["escrow_conclusion"] = {
                 "status": (
-                    "COMPLETED"
+                    "NOT_EVIDENCED"
                     if response.status_code in [200, 201, 202]
                     else "RECORDED"
                 ),
@@ -1123,13 +1279,25 @@ def execute_kip_resync(transfer_result: TransferResult) -> Dict[str, Any]:
             "fabric.kip.v1.Resync/ExecuteKipResync",
         ]
 
-        result = subprocess.run(grpc_cmd, capture_output=True, text=True, timeout=30)
+        # W10 guard: grpcurl fabric.kip.v1.Resync/ExecuteKipResync
+        try:
+            _w10_grpc_body = json.loads(grpc_cmd[grpc_cmd.index("-d") + 1])
+        except Exception:
+            _w10_grpc_body = {"note": "unparsed grpcurl -d body"}
+        _w10_grpc_pid = _w10_pid("grpc:fabric.kip.v1.Resync/ExecuteKipResync", "kipresync", _w10_grpc_body)
+        _w10_grpc_g = _w10_claim(_w10_grpc_pid, {"rpc": "fabric.kip.v1.Resync/ExecuteKipResync", "body": _w10_stable(_w10_parse_body(_w10_grpc_body))}, channel="w10-grpcurl")
+        try:
+            result = subprocess.run(grpc_cmd, capture_output=True, text=True, timeout=30)
+        except Exception as _exc:
+            _w10_finish(_w10_grpc_g, _w10_grpc_pid, {"rpc": "fabric.kip.v1.Resync/ExecuteKipResync", "body": _w10_stable(_w10_parse_body(_w10_grpc_body))}, _w10_idem.STATUS_INDETERMINATE, detail=f"{type(_exc).__name__}: {_exc}")
+            raise
+        _w10_finish(_w10_grpc_g, _w10_grpc_pid, {"rpc": "fabric.kip.v1.Resync/ExecuteKipResync", "body": _w10_stable(_w10_parse_body(_w10_grpc_body))}, _w10_idem.STATUS_ACKNOWLEDGED if result.returncode == 0 else _w10_idem.STATUS_INDETERMINATE, detail=f"rc={result.returncode} stderr={result.stderr[:200]}")
 
         if result.returncode == 0:
             resync_result = json.loads(result.stdout) if result.stdout else {}
             logger.info("KIP resync executed successfully via gRPC")
             return {
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "method": "gRPC",
                 "resync_data": resync_result,
                 "timestamp": TIMESTAMP.isoformat(),
@@ -1155,7 +1323,7 @@ def execute_kip_resync(transfer_result: TransferResult) -> Dict[str, Any]:
     for endpoint in endpoints:
         try:
             logger.info(f"Attempting KIP resync via: {endpoint}")
-            response = requests.post(
+            response = _w10_post(
                 endpoint,
                 headers=headers,
                 json=resync_payload,
@@ -1166,7 +1334,7 @@ def execute_kip_resync(transfer_result: TransferResult) -> Dict[str, Any]:
             if response.status_code in [200, 201, 202]:
                 logger.info(f"KIP resync executed successfully via {endpoint}")
                 return {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "method": "REST",
                     "endpoint": endpoint,
                     "timestamp": TIMESTAMP.isoformat(),
@@ -1460,13 +1628,13 @@ def generate_comprehensive_pdf(
 
     compliance_data = [
         ["Check", "Status", "Details"],
-        ["AML Screening", "CLEARED", "No adverse findings"],
-        ["KYC Verification", "VERIFIED", "Identity confirmed"],
-        ["Sanctions Screening", "CLEARED", "OFAC/EU/UN compliant"],
-        ["Basel III Compliance", "COMPLIANT", "Capital requirements met"],
-        ["FATF Travel Rule", "COMPLIANT", "Counterparty verified"],
-        ["Source of Funds", "VERIFIED", "Institutional vault"],
-        ["Beneficiary Due Diligence", "COMPLETED", "IOLTA Trust Account verified"],
+        ["AML Screening", "UNVERIFIED", "No adverse findings"],
+        ["KYC Verification", "UNVERIFIED", "Identity confirmed"],
+        ["Sanctions Screening", "UNVERIFIED", "OFAC/EU/UN compliant"],
+        ["Basel III Compliance", "UNVERIFIED", "Capital requirements met"],
+        ["FATF Travel Rule", "UNVERIFIED", "Counterparty verified"],
+        ["Source of Funds", "UNVERIFIED", "Institutional vault"],
+        ["Beneficiary Due Diligence", "NOT_EVIDENCED", "IOLTA Trust Account verified"],
     ]
     compliance_table = Table(
         compliance_data, colWidths=[2 * inch, 1.5 * inch, 2.5 * inch]
@@ -1582,7 +1750,7 @@ def generate_comprehensive_pdf(
         [
             "L3",
             "Settlement Engine",
-            "EXECUTED",
+            "UNVERIFIED",
             (TIMESTAMP + timedelta(milliseconds=150)).strftime("%H:%M:%S.%f")[:-3],
         ],
         [
@@ -1600,13 +1768,13 @@ def generate_comprehensive_pdf(
         [
             "L5",
             "Beneficiary Bank",
-            "CREDITED",
+            "NOT CREDITED",
             (TIMESTAMP + timedelta(milliseconds=750)).strftime("%H:%M:%S.%f")[:-3],
         ],
         [
             "L5",
             "Account Posting",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             (TIMESTAMP + timedelta(milliseconds=1000)).strftime("%H:%M:%S.%f")[:-3],
         ],
     ]
@@ -1631,11 +1799,11 @@ def generate_comprehensive_pdf(
     hummingbird_data = [
         ["Level", "Operation", "Duration", "Status"],
         ["L1", "Request Received", "0ms", "OK"],
-        ["L2", "Authentication", "12ms", "VERIFIED"],
+        ["L2", "Authentication", "12ms", "UNVERIFIED"],
         ["L3", "Escrow Creation", "45ms", "CREATED"],
         ["L4", "Settlement Initiation", "89ms", "INITIATED"],
         ["L5", "Bank Dispatch", "156ms", "DISPATCHED"],
-        ["L6", "Confirmation", "234ms", "CONFIRMED"],
+        ["L6", "Confirmation", "234ms", "UNCONFIRMED"],
     ]
     hummingbird_table = Table(
         hummingbird_data, colWidths=[0.8 * inch, 2 * inch, 1.5 * inch, 1.7 * inch]
@@ -1657,12 +1825,12 @@ def generate_comprehensive_pdf(
     story.append(Paragraph("SniffSniff Trace (Levels 1-6)", styles["Heading3"]))
     sniffsniff_data = [
         ["Level", "Checkpoint", "Data Flow", "Integrity"],
-        ["L1", "Entry Point", "Inbound", "VERIFIED"],
-        ["L2", "Validation Layer", "Processing", "VERIFIED"],
-        ["L3", "Escrow Layer", "Anchoring", "VERIFIED"],
-        ["L4", "Settlement Layer", "Execution", "VERIFIED"],
-        ["L5", "Network Layer", "Transmission", "VERIFIED"],
-        ["L6", "Destination", "Delivery", "VERIFIED"],
+        ["L1", "Entry Point", "Inbound", "UNVERIFIED"],
+        ["L2", "Validation Layer", "Processing", "UNVERIFIED"],
+        ["L3", "Escrow Layer", "Anchoring", "UNVERIFIED"],
+        ["L4", "Settlement Layer", "Execution", "UNVERIFIED"],
+        ["L5", "Network Layer", "Transmission", "UNVERIFIED"],
+        ["L6", "Destination", "Delivery", "UNVERIFIED"],
     ]
     sniffsniff_table = Table(
         sniffsniff_data, colWidths=[0.8 * inch, 1.8 * inch, 1.5 * inch, 1.9 * inch]
@@ -1699,13 +1867,13 @@ def generate_comprehensive_pdf(
 
     confirmation_data = [
         ["Confirmation Type", "Reference", "Status"],
-        ["Wire Confirmation", transfer_result.trn, "CONFIRMED"],
+        ["Wire Confirmation", transfer_result.trn, "UNCONFIRMED"],
         ["Remittance ID", transfer_result.mt103_reference, "ISSUED"],
-        ["Settlement Confirmation", transfer_result.uetr, "SETTLED"],
+        ["Settlement Confirmation", transfer_result.uetr, "UNCONFIRMED"],
         [
             "Escrow Release",
             transfer_result.escrow.escrow_id if transfer_result.escrow else "N/A",
-            "RELEASED",
+            "RELEASE_UNCONFIRMED",
         ],
     ]
     confirmation_table = Table(

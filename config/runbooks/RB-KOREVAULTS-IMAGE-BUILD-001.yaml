@@ -1,5 +1,5 @@
 runbookId: RB-KOREVAULTS-IMAGE-BUILD-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: KoreVaults MCP Immutable Image Build
 risk: HIGH
@@ -14,7 +14,9 @@ contract:
   approvalEnvelopeRequired: true
   pnrPreflightRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 requiredParameters:
   - sourceSha

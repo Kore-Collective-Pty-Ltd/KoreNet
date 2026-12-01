@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Settlement evidence packs for the two 7,777,777.77 payment legs settled
 2026-10-02 via KoreNet universal settlement + bank-node ledger sync.
@@ -195,7 +198,7 @@ def build(leg, out_path):
         ParagraphStyle("sub", parent=body, alignment=TA_CENTER, textColor=BRONZE)))
     s.append(Spacer(1, 3 * mm))
     s.append(Paragraph(
-        '<font color="#1B6B3A"><b>STATUS: SETTLED — BANK CREDIT CONFIRMED (creditBasis: bank_statement)</b></font>',
+        '<font color="#1B6B3A"><b>STATUS: UNCONFIRMED — BANK CREDIT UNCONFIRMED (creditBasis: bank_statement)</b></font>',
         ParagraphStyle("st", parent=body, alignment=TA_CENTER)))
     s.append(Spacer(1, 4 * mm))
 
@@ -263,10 +266,10 @@ def build(leg, out_path):
         ["Step", "Result"],
         ["Escrow initiation", f"{leg['escrow_id']} created"],
         ["KoreChain anchor", f"{leg['anchor_hash']} (LOCAL_HASH_CHAIN)"],
-        ["Orchestration", "EXECUTED"],
+        ["Orchestration", "UNVERIFIED"],
         ["Bank-node ledger sync", f"{leg['statement_ref']} — 201 ingested"],
         ["GPI credit verification", "credited:true (bank_statement)"],
-        ["Escrow final status", "SETTLED / BankCreditConfirmed=true"],
+        ["Escrow final status", "UNCONFIRMED / BankCreditConfirmed=true"],
     ]))
 
     doc.build(s)

@@ -65,6 +65,9 @@ def build_outcome(
         detail=detail,
         bank_reference=evidence.bank_reference if evidence else None,
         evidence_source=evidence.source if evidence else None,
+        canonical_evidence_class=(
+            evidence.evidence_class if evidence else None
+        ),
         data=data,
     )
     signature = lick_sign(outcome.to_dict(), key=lick_key)
@@ -78,6 +81,7 @@ def build_outcome(
         detail=outcome.detail,
         bank_reference=outcome.bank_reference,
         evidence_source=outcome.evidence_source,
+        canonical_evidence_class=outcome.canonical_evidence_class,
         data=outcome.data,
         lick_signature=signature,
         timestamp=outcome.timestamp,

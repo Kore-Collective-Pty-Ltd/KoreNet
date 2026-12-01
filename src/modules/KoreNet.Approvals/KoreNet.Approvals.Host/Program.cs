@@ -3,7 +3,7 @@ using KoreNet.Approvals.Infrastructure;
 using KoreNet.Approvals.Host.Services;
 using KoreNet.Approvals.Infrastructure.Persistence;
 using KoreNet.Common.Eventing;
-using KoreNet.Persistence.Postgres.Extensions;
+using KoreNet.Persistence.SqlServer.Extensions;
 using Common.Fabric.Auth;
 using Common.Fabric.RetroOps.Idempotency;
 using Common.Fabric.Security;
@@ -17,7 +17,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddApprovalsInfrastructure(builder.Configuration);
 builder.Services.AddApprovalsApplication();
-builder.Services.AddKoreNetPostgresHealthCheck<ApprovalsDbContext>();
+builder.Services.AddKoreNetSqlServerHealthCheck<ApprovalsDbContext>();
 builder.Services.AddSingleton<ApprovalsConsumerHealthState>();
 builder.Services.AddHealthChecks()
     .AddCheck<ApprovalsConsumerHealthCheck>("graph-events-consumer", tags: ["ready"]);
@@ -58,16 +58,14 @@ if (!string.IsNullOrWhiteSpace(approvalsSbConnection))
     builder.Services.AddKoreNetEventing(approvalsSbConnection);
 }
 
-var postgresConnection =
-    builder.Configuration.GetConnectionString("PostgresConnection")
-    ?? builder.Configuration["Persistence:Postgres:PostgresConnection"]
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
-if (!string.IsNullOrWhiteSpace(postgresConnection))
+var sqlConnection =
+    KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(builder.Configuration, "ApprovalsDb");
+if (!string.IsNullOrWhiteSpace(sqlConnection))
 {
     builder.Services.AddSingleton<IIdempotencyStore>(sp =>
     {
         var store = new SqlIdempotencyStore(
-            postgresConnection,
+            sqlConnection,
             sp.GetRequiredService<ILogger<SqlIdempotencyStore>>());
         store.EnsureTablesExistAsync().GetAwaiter().GetResult();
         return store;

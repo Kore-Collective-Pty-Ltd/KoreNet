@@ -34,16 +34,30 @@
           "schema": {
             "type": "object",
             "properties": {
-              "eventType": { "type": "string" },
-              "correlationId": { "type": "string" },
-              "source": { "type": "string" },
-              "severity": { "type": "string" },
-              "timestamp": { "type": "string" },
+              "eventType": {
+                "type": "string"
+              },
+              "correlationId": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              },
+              "timestamp": {
+                "type": "string"
+              },
               "payload": {
                 "type": "object",
                 "properties": {
-                  "actor": { "type": "string" },
-                  "failCount": { "type": "integer" }
+                  "actor": {
+                    "type": "string"
+                  },
+                  "failCount": {
+                    "type": "integer"
+                  }
                 }
               }
             }
@@ -82,23 +96,31 @@
                 "inputs": {
                   "method": "POST",
                   "uri": "@{parameters('praetorBaseUrl')}/praetor/duress/signal",
-                  "headers": { "Content-Type": "application/json" },
-                  "body": {
-                    "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
-                    "actor": "@{body('Parse_Control_Plane_Event')?['payload']?['actor']}",
-                    "reason": "REPEATED_ENVELOPE_FAILURE",
-                    "evidenceRefs": ["@{triggerBody()?['SystemProperties']?['SequenceNumber']}"]
-                  }
+                  "headers": {
+                    "Content-Type": "application/json",
+                    "X-Webhook-Signature": "@{body('Sign_Request_Block_Actor_Via_Praetor')?['detail']?['signature']}"
+                  },
+                  "body": "@{string(outputs('Compose_Body_Block_Actor_Via_Praetor'))}"
+                },
+                "runAfter": {
+                  "Sign_Request_Block_Actor_Via_Praetor": [
+                    "Succeeded"
+                  ]
                 }
               },
               "Request_Praetor_Audit": {
                 "type": "Http",
                 "inputs": {
                   "method": "GET",
-                  "uri": "@{parameters('praetorBaseUrl')}/praetor/status"
+                  "uri": "@{parameters('praetorBaseUrl')}/praetor/status",
+                  "headers": {
+                    "X-Webhook-Signature": "@{body('Sign_Request_Request_Praetor_Audit')?['detail']?['signature']}"
+                  }
                 },
                 "runAfter": {
-                  "Block_Actor_Via_Praetor": ["Succeeded", "Failed"]
+                  "Sign_Request_Request_Praetor_Audit": [
+                    "Succeeded"
+                  ]
                 }
               },
               "Publish_Envelope_Block_Event": {
@@ -118,17 +140,105 @@
                   }
                 },
                 "runAfter": {
-                  "Request_Praetor_Audit": ["Succeeded", "Failed"]
+                  "Request_Praetor_Audit": [
+                    "Succeeded",
+                    "Failed"
+                  ]
+                }
+              },
+              "Compose_Body_Block_Actor_Via_Praetor": {
+                "type": "Compose",
+                "inputs": {
+                  "correlation_id": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+                  "actor": "@{body('Parse_Control_Plane_Event')?['payload']?['actor']}",
+                  "target_state": 2,
+                  "authority_envelope": {
+                    "correlation_id": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+                    "actor": "@{body('Parse_Control_Plane_Event')?['payload']?['actor']}",
+                    "intent": "DURESS_SIGNAL",
+                    "evidence_refs": [
+                      "@{string(triggerBody()?['SystemProperties']?['SequenceNumber'])}"
+                    ],
+                    "lick_variant": "LICK_PRAETOR",
+                    "is_validated": false
+                  },
+                  "reason": "REPEATED_ENVELOPE_FAILURE"
+                },
+                "runAfter": {}
+              },
+              "Sign_Request_Block_Actor_Via_Praetor": {
+                "type": "Http",
+                "inputs": {
+                  "method": "POST",
+                  "uri": "@parameters('webhookSignEndpoint')",
+                  "headers": {
+                    "Content-Type": "application/json",
+                    "x-functions-key": "@parameters('webhookSignFunctionKey')"
+                  },
+                  "body": {
+                    "secretKey": "@parameters('webhookSignSecretName')",
+                    "payload": "@{string(outputs('Compose_Body_Block_Actor_Via_Praetor'))}"
+                  }
+                },
+                "runAfter": {
+                  "Compose_Body_Block_Actor_Via_Praetor": [
+                    "Succeeded"
+                  ]
+                }
+              },
+              "Sign_Request_Request_Praetor_Audit": {
+                "type": "Http",
+                "inputs": {
+                  "method": "POST",
+                  "uri": "@parameters('webhookSignEndpoint')",
+                  "headers": {
+                    "Content-Type": "application/json",
+                    "x-functions-key": "@parameters('webhookSignFunctionKey')"
+                  },
+                  "body": {
+                    "secretKey": "@parameters('webhookSignSecretName')",
+                    "payload": ""
+                  }
+                },
+                "runAfter": {
+                  "Block_Actor_Via_Praetor": [
+                    "Succeeded",
+                    "Failed"
+                  ]
                 }
               }
             },
-            "else": { "actions": {} }
+            "else": {
+              "actions": {}
+            }
           }
         },
-        "else": { "actions": {} },
+        "else": {
+          "actions": {}
+        },
         "runAfter": {
-          "Parse_Control_Plane_Event": ["Succeeded"]
+          "Parse_Control_Plane_Event": [
+            "Succeeded"
+          ]
         }
+      }
+    },
+    "parameters": {
+      "webhookSignEndpoint": {
+        "type": "String",
+        "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign"
+      },
+      "webhookSignFunctionKey": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "webhookSignSecretName": {
+        "type": "String",
+        "defaultValue": "GENESIS_WEBHOOK_SECRET"
+      },
+      "praetorBaseUrl": {
+        "type": "String",
+        "defaultValue": "http://kore-praetor"
       }
     }
   },
@@ -136,6 +246,27 @@
     "praetorBaseUrl": {
       "type": "String",
       "defaultValue": "http://kore-praetor"
+    },
+    "webhookSignEndpoint": {
+      "type": "String",
+      "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
+      "metadata": {
+        "description": "Shared webhook signing oracle endpoint"
+      }
+    },
+    "webhookSignFunctionKey": {
+      "type": "String",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Function key for the signing oracle (wired via app setting)"
+      }
+    },
+    "webhookSignSecretName": {
+      "type": "String",
+      "defaultValue": "GENESIS_WEBHOOK_SECRET",
+      "metadata": {
+        "description": "Environment variable name on the signing function holding the HMAC secret"
+      }
     }
   },
   "kind": "Stateful"

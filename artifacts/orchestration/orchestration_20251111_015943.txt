@@ -67,3 +67,4 @@ Duration: 0.32 seconds
 Errors:
 /home/ubuntu/repos/KoreNet/alphaomega_mirror_sync.py:46: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   self.timestamp = datetime.utcnow()
+

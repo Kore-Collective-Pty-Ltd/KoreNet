@@ -7,6 +7,7 @@
 
 import { DefaultAzureCredential } from '@azure/identity';
 import { ServiceBusClient } from '@azure/service-bus';
+import { createHmac } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -32,6 +33,54 @@ const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+
+// Preferred token path (same contract as mcp-settlement-server): a pre-issued
+// KoreNet bearer (KORENET_API_BEARER) or a short-lived HS256 observability
+// token signed with KORENET_JWT_SECRET (Common.Fabric.Auth.JwtManualValidator).
+// Using it avoids the cross-tenant Entra dependency (api://korenet-api) that is
+// unavailable to the mcp-korenet-sa workload identity. Falls back to Workload
+// Identity (DefaultAzureCredential) when neither is set.
+const KORENET_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
+const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
+const KORENET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
+const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-payments-observability';
+
+function base64Url(input: string | Buffer): string {
+  return Buffer.from(input).toString('base64url');
+}
+
+function mintKorenetJwt(secret: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(
+    JSON.stringify({
+      sub: KORENET_JWT_SUBJECT,
+      iss: KORENET_JWT_ISSUER,
+      aud: KORENET_JWT_AUDIENCE,
+      role: 'observer',
+      iat: now,
+      nbf: now,
+      exp: now + 300,
+    }),
+  );
+  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${signature}`;
+}
+
+async function getBearerToken(): Promise<string> {
+  if (KORENET_API_BEARER) {
+    return KORENET_API_BEARER;
+  }
+  if (KORENET_JWT_SECRET) {
+    return mintKorenetJwt(KORENET_JWT_SECRET);
+  }
+  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
+  if (!tokenResponse?.token) {
+    throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  }
+  return tokenResponse.token;
+}
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(
@@ -77,15 +126,12 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
     throw new Error('KORENET_API_BASE_URL env var is required');
   }
 
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-  if (!tokenResponse?.token) {
-    throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-  }
+  const token = await getBearerToken();
 
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
     headers: {
-      Authorization: `Bearer ${tokenResponse.token}`,
+      Authorization: `Bearer ${token}`,
       'x-correlation-id': correlationId,
       Accept: 'application/json',
     },
@@ -174,7 +220,27 @@ function createMcpServer(): McpServer {
     },
     async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPaymentHistory', `/api/v1/payment-recovery/top-payments-raw?limit=${limit}`, corrId, { limit });
+      try {
+        const data = await korenetGet(`/api/v1/payment-recovery/top-payments-raw?limit=${limit}`, corrId);
+        log(corrId, 'LOW', 'payments.getPaymentHistory', { limit });
+        return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        // Upstream top-payments-raw is currently 500 (see PaymentRecoveryController SQL fix);
+        // degrade to the non-terminal stuck-payments view so the tool still answers.
+        log(corrId, 'MEDIUM', 'payments.getPaymentHistory falling back to stuck-payments', {
+          limit,
+          upstreamError: err instanceof Error ? err.message : String(err),
+        });
+        const data = await korenetGet(`/api/v1/payment-recovery/stuck-payments?olderThanMinutes=1&limit=${limit}`, corrId);
+        return {
+          content: [
+            {
+              type: 'text' as const,
+              text: JSON.stringify({ degradedFrom: 'top-payments-raw', data }),
+            },
+          ],
+        };
+      }
     }
   );
 

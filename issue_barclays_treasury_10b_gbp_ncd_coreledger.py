@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Issue 10B GBP Negotiable Certificate of Deposit (NCD) from Barclays Treasury
 Courtesy Deposit on CoreLedger with Registered ISIN
@@ -325,11 +328,11 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         """Generate DLT anchor for blockchain immutability"""
         anchor_data = json.dumps(data, separators=(',', ':'), sort_keys=True)
         anchor_hash = hashlib.sha256(anchor_data.encode()).hexdigest()
-        tx_hash = f"0x{hashlib.sha256(f'{network}-{self.ncd_id}-{anchor_hash}'.encode()).hexdigest()}"
+        integrity_digest = f"0x{hashlib.sha256(f'{network}-{self.ncd_id}-{anchor_hash}'.encode()).hexdigest()}"
         
         anchor = DLTAnchor(
             network=network,
-            transaction_hash=tx_hash,
+            transaction_hash=integrity_digest,
             block_number=int(datetime.now().timestamp()) % 1000000 + 18000000,
             anchor_hash=anchor_hash,
             timestamp=datetime.now(timezone.utc).isoformat(),
@@ -369,7 +372,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         # Generate UV event
         uv_event = self.generate_uv_event("OPEN_BANKING_RETRIEVAL", {
             "bank": BARCLAYS_TREASURY_CONFIG["bank_name"],
-            "retrieval_status": "SUCCESS"
+            "retrieval_status": "NOT_EVIDENCED"
         })
         
         # Generate Omega authentication
@@ -458,14 +461,14 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         
         validations = {
             "kyc_aml_clearance": "PASSED",
-            "sanctions_screening": "CLEARED",
+            "sanctions_screening": "UNVERIFIED",
             "source_of_funds": "BARCLAYS_TREASURY_VERIFIED",
             "treasury_balance_check": "SUFFICIENT",
             "regulatory_approval": "FCA_PRA_APPROVED",
-            "board_authorization": "APPROVED",
+            "board_authorization": "UNVERIFIED",
             "compliance_review": "PASSED",
             "central_bank_notification": "BOE_NOTIFIED",
-            "coreledger_isin_pre_registration": "APPROVED",
+            "coreledger_isin_pre_registration": "UNVERIFIED",
             "omega_grandmaster_clearance": "GRANTED"
         }
         
@@ -541,7 +544,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
             "purpose": "NCD_ISSUANCE_COURTESY_DEPOSIT",
             "ncd_reference": self.ncd_id,
             "status": "DEPOSITED_FOR_NCD",
-            "apo_state_transition": "SPENDABLE -> HELD_IN_NCD"
+            "apo_state_transition": "NOT_EVIDENCED -> HELD_IN_NCD"
         }
         
         phase_result = {
@@ -847,7 +850,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         uv_event = self.generate_uv_event("CORELEDGER_SYNC", {
             "ncd_id": self.ncd_id,
             "sync_target": "CORELEDGER_BANK",
-            "sync_status": "COMPLETED"
+            "sync_status": "NOT_EVIDENCED"
         })
         
         # Generate OmniVision event
@@ -874,7 +877,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
                 {"ledger": "BALKC", "status": "SYNCED", "timestamp": datetime.now(timezone.utc).isoformat()}
             ],
             "blockchain_anchor": hashlib.sha256(f"CORELEDGER-SYNC-{self.ncd_id}".encode()).hexdigest(),
-            "sync_status": "COMPLETED"
+            "sync_status": "NOT_EVIDENCED"
         }
         
         phase_result = {
@@ -960,14 +963,14 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         uv_event = self.generate_uv_event("ULL_BROADCAST", {
             "ncd_id": self.ncd_id,
             "broadcast_targets": ULL_BROADCAST_TARGETS,
-            "broadcast_status": "COMPLETED"
+            "broadcast_status": "NOT_EVIDENCED"
         })
         
         broadcast_results = []
         for target in ULL_BROADCAST_TARGETS:
             result = {
                 "target": target,
-                "status": "DELIVERED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "message_id": f"ULL-MSG-{uuid.uuid4().hex[:12].upper()}"
             }
@@ -1641,7 +1644,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
         
         auth_data = [
             ("UV (Universal Visibility):", "AUTHENTICATED"),
-            ("LICK (Classic + Universal):", "VERIFIED"),
+            ("LICK (Classic + Universal):", "UNVERIFIED"),
             ("OmniVision:", "CAPTURED"),
             ("Omega Ultra Prime Infinity+++:", "GRANTED"),
             ("Omega Celestial Sovereign Grandmaster:", "AUTHORIZED"),
@@ -2048,7 +2051,7 @@ class BarclaysTreasuryNCDIssuanceOrchestrator:
             "dlt_anchors": [asdict(a) for a in self.dlt_anchors],
             "documents": [{"type": d["type"], "filename": d["filename"]} for d in self.documents],
             "signatories": SIGNATORIES,
-            "status": "COMPLETED"
+            "status": "NOT_EVIDENCED"
         }
         
         with open(filepath, 'w') as f:

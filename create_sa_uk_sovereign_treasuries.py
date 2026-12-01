@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - South Africa & UK Sovereign Treasury Creation
 ------------------------------------------------------------------------
@@ -689,7 +692,7 @@ class SovereignTreasuryOrchestrator:
                 "uv": "ENABLED",
                 "omnivision": "ENABLED",
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "synced_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -714,7 +717,7 @@ class SovereignTreasuryOrchestrator:
             "steps_completed": workflow_steps,
             "credit_line_merged": "500B USD",
             "liquidity_pool": "100B USD",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -743,10 +746,10 @@ class SovereignTreasuryOrchestrator:
         sync_result = {
             "sync_id": str(uuid.uuid4()),
             "broadcast_targets": broadcast_targets,
-            "ull_broadcast_status": "DELIVERED",
-            "master_vault_sync": "COMPLETED",
-            "koreledger_sync": "COMPLETED",
-            "status": "COMPLETED",
+            "ull_broadcast_status": "UNVERIFIED",
+            "master_vault_sync": "NOT_EVIDENCED",
+            "koreledger_sync": "NOT_EVIDENCED",
+            "status": "NOT_EVIDENCED",
             "synced_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -842,7 +845,7 @@ class SovereignTreasuryOrchestrator:
             "primary_contact": PRIMARY_CONTACT["name"],
             "account_opener": ACCOUNT_OPENER["name"],
             "production_mode": PRODUCTION_MODE,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def save_results(self) -> Tuple[str, str]:
@@ -998,7 +1001,7 @@ class SovereignTreasuryOrchestrator:
                         card["card_number"],
                         card["cvv"],
                         card["expiry"],
-                        "YES" if card["luhn_valid"] else "NO",
+                        "UNVERIFIED" if card["luhn_valid"] else "NO",
                     ]
                 )
 

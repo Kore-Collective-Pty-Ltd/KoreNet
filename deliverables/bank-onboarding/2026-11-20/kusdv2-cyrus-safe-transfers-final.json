@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-20T15:30:00Z",
+  "dryRun": false,
+  "destination": {
+    "address": "0xBd74d25BB7ABE7C958c6be0A85efa0E3bC05b76A",
+    "note": "Cyrus Technology beneficiary Safe (Etherscan-verified SafeProxy)"
+  },
+  "multisig": {
+    "address": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5",
+    "owners": [
+      "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+      "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+    ],
+    "required": 2
+  },
+  "legs": [
+    {
+      "leg": "ZAR-4000000-EQUIV",
+      "counterpartRunbook": "RB-GAB-CYRUS-ZAR-4000000-001",
+      "gabInstructionId": "GFS-09406eac-0e50-4397-9832-ce6efb8a6f76",
+      "amountFormatted": "229758.017133",
+      "zarEquivalent": "4000000.00 ZAR @ USD/ZAR 17.409621 (2026-11-20)",
+      "txId": 10,
+      "submitTx": "0xb10176219d04ad035772c77fa4c17ed1f83c8fc4158108489052240f7f0ce880",
+      "executeTx": "0x2340e6ba014f07820222f120461e7305155e78691cd1bb5b4fbfd4650ed6f0e3",
+      "executed": true
+    },
+    {
+      "leg": "USD-9500000-EQUIV",
+      "counterpartRunbook": "RB-GAB-CYRUS-USD-9500000-001",
+      "gabInstructionId": "GFS-13a9df67-3bd4-4387-8950-e90901ef2182",
+      "amountFormatted": "9500000.0",
+      "zarEquivalent": "9,500,000 USD (1:1 KUSDv2)",
+      "txId": 11,
+      "submitTx": "0xe5a3bb2dd28420e4ecdf561f28aa3674047f5639aaddea8905fa313cecf72383",
+      "executeTx": "0xedb33d089a8bd3c9234f1b9a2241df124b363de748993852948ec26eb6784339",
+      "executed": true
+    }
+  ],
+  "balances": {
+    "cyrusSafeKusdv2": "9729758.017133",
+    "multisigKusdv2": "9940034883.965734",
+    "ownerWalletKusdv2": "230358.017133"
+  },
+  "signers": {
+    "submitter": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E (monetary-layer-v2-admin)",
+    "confirmer": "0xfded8728b1FD7518Be6E0945F14beF342C242721 (cosignatory-bryan-maiden)"
+  },
+  "notes": "Leg2 (9.5M) required deployer-funded gas for admin + Bryan EOAs (network gas spiked to ~4.6 gwei mid-run). Earlier 229,758.017133 KUSDv2 transfer to owner_wallet (txId 9) remains outstanding in owner custody and is separate from these two Cyrus-Safe legs."
+}

@@ -34,7 +34,14 @@ const ERROR_TOPIC = 'korenet-settlement-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
 const credential = new DefaultAzureCredential();
-const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+// Prefer the mounted connection string (mcp-bus-secrets) — the workload
+// identity is not guaranteed Service Bus Data Sender on the namespace.
+const SERVICE_BUS_CONNECTION_STRING = process.env['SERVICE_BUS_CONNECTION_STRING'];
+const serviceBusClient = SERVICE_BUS_CONNECTION_STRING
+  ? new ServiceBusClient(SERVICE_BUS_CONNECTION_STRING)
+  : SERVICE_BUS_NAMESPACE_FQDN
+    ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential)
+    : undefined;
 
 // In-cluster JWT auth (preferred): the KoreNet API validates a kid-less HS256
 // token signed with KORENET_JWT_SECRET (Common.Fabric.Auth.JwtManualValidator).

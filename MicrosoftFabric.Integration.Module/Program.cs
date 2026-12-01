@@ -54,7 +54,7 @@ builder.Services.AddOptions<MicrosoftFabricLedgerOptions>()
     .ValidateDataAnnotations()
     .Validate(
         options => MicrosoftFabricLedgerOptions.IsValidConnectionString(options.ConnectionString),
-        "MicrosoftFabricLedger must target Azure PostgreSQL database korenet_fabric")
+        "MicrosoftFabricLedger must target the authoritative ledger store (Azure SQL; legacy Azure SQL database korenet_fabric)")
     .ValidateOnStart();
 builder.Services.AddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
 builder.Services.AddHttpClient("MicrosoftFabric", (services, client) =>
@@ -65,8 +65,8 @@ builder.Services.AddHttpClient("MicrosoftFabric", (services, client) =>
 });
 builder.Services.AddScoped<IMicrosoftFabricApiClient, MicrosoftFabricApiClient>();
 builder.Services.AddScoped<IMicrosoftFabricIntegrationService, MicrosoftFabricIntegrationService>();
-builder.Services.AddScoped<IPostgresLedgerConnectionFactory, PostgresLedgerConnectionFactory>();
-builder.Services.AddScoped<IPostgresLedgerReader, PostgresLedgerReader>();
+builder.Services.AddScoped<IFabricLedgerConnectionFactory, FabricLedgerConnectionFactory>();
+builder.Services.AddScoped<IFabricLedgerReader, FabricLedgerReader>();
 builder.Services.AddScoped<IMicrosoftFabricLedgerService, MicrosoftFabricLedgerService>();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<IFabricNotificationPublisher, FabricNotificationPublisher>();

@@ -112,8 +112,8 @@ helm upgrade --install ${RELEASE_NAME} ${CHART_PATH} \
     --values=${VALUES_FILE} \
     --set controlcenter.enabled=${CONTROLCENTER_ENABLED:-true} \
     --set sentinel-inbound-worker.enabled=true \
-    --set global.postgresql.auth.postgresPassword="${POSTGRES_PASSWORD}" \
-    --set postgresql.auth.postgresPassword="${POSTGRES_PASSWORD}" \
+    --set global.database.connectionString="${DATABASE_CONNECTION_STRING}" \
+    --set global.database.sqlConnectionString="${KORENET_SQL_CONNECTION_STRING:-${DATABASE_CONNECTION_STRING}}" \
     --set rabbitmq.auth.password="${RABBITMQ_PASSWORD}" \
     --timeout=7m \
     --wait

@@ -1,0 +1,1 @@
+SharedAccessSignature sr=https%3A%2F%2Fkorenet-servicebus.servicebus.windows.net%2Fkorenet-infrastructure-errors&sig=U69VnlrRI32SUl7H1VO5OqIGuVeLSLSc4BaNXzIP3TI%3D&se=1791005577&skn=RootManageSharedAccessKey

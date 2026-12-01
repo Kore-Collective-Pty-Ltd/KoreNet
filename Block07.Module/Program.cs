@@ -45,9 +45,9 @@ app.UseSovereignEnvelope();
 // Ensure the block07 schema exists on startup (mirrors the GSSC/Escrow module pattern).
 using (var scope = app.Services.CreateScope())
 {
-    var dbFactory = scope.ServiceProvider.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<Block07.Module.Data.Block07DbContext>>();
+    var dbFactory = scope.ServiceProvider.GetRequiredService<Microsoft.EntityFrameworkCore.IDbContextFactory<Fabric.Data.Data.FabricDbContext>>();
     await using var db = await dbFactory.CreateDbContextAsync();
-    await db.Database.EnsureCreatedAsync();
+    await db.Database.MigrateAsync();
 }
 
 if (app.Environment.IsDevelopment())
@@ -60,8 +60,8 @@ app.UseRouting();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
-// Readiness: truthful — only ready when the durable PostgreSQL store is reachable.
-app.MapGet("/health/ready", async (Microsoft.EntityFrameworkCore.IDbContextFactory<Block07.Module.Data.Block07DbContext> dbFactory) =>
+// Readiness: truthful — only ready when the durable SQL Server store is reachable.
+app.MapGet("/health/ready", async (Microsoft.EntityFrameworkCore.IDbContextFactory<Fabric.Data.Data.FabricDbContext> dbFactory) =>
 {
     await using var db = await dbFactory.CreateDbContextAsync();
     var dbOk = await db.Database.CanConnectAsync();

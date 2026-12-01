@@ -1,4 +1,6 @@
-replicaCount: 1
+# HELM-SCALE: approved floor 2 for this stateless service — scale-down
+# below 2 requires authenticated human instruction. Template clamps to >= 2.
+replicaCount: 2
 
 image:
   repository: korenetsacr.azurecr.io/correspondent-api
@@ -42,12 +44,17 @@ resources:
 
 env:
   Bus__FullyQualifiedNamespace: ""
-  Bus__TopicEvents: "korenet.events"
+  Bus__TopicEvents: "korenet-events"
   KeyVault__VaultUri: ""
   Policy__MinCorridorScore: "70"
   Policy__MinConnectorScore: "80"
   Policy__MinRollingSla: "70"
   Policy__GlobalMinCorridorTrustScore: "70"
+
+# PodDisruptionBudget — keeps minAvailable pods during drains/rollouts.
+pdb:
+  enabled: true
+  minAvailable: 1
 
 secretEnv:
   - name: Data__PostgresConnectionString

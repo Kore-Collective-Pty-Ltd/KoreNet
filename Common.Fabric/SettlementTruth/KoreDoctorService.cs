@@ -447,9 +447,16 @@ namespace Common.Fabric.SettlementTruth
                 var response = await _httpClient.SendAsync(request, timeoutCts.Token);
                 sw.Stop();
                 check.DurationMs = sw.ElapsedMilliseconds;
-                check.Success = true;
-                check.Detail = $"HTTP {(int)response.StatusCode} {response.StatusCode}";
-                check.HttpStatusCode = (int)response.StatusCode;
+                var statusCode = (int)response.StatusCode;
+                check.Success = statusCode is not 401 and not 403;
+                check.Detail = check.Success
+                    ? $"HTTP {statusCode} {response.StatusCode}"
+                    : $"HTTP {statusCode} {response.StatusCode} — blocked at edge/WAF";
+                check.HttpStatusCode = statusCode;
+                if (!check.Success)
+                {
+                    check.ErrorCode = "EDGE_BLOCKED";
+                }
             }
             catch (HttpRequestException ex)
             {

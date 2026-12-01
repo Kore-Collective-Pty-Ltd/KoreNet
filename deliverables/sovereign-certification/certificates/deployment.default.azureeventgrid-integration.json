@@ -1,0 +1,40 @@
+{
+  "certificateId": "SC-021F649015CB4F9C",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "azureeventgrid-integration",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/azureeventgrid-integration:77.7.7@sha256:052ce603f8afb7abc8d96508b5a9e0d3e20b72c44c5b2a1ddabd1b31eb4eaf87"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:052ce603f8afb7abc8d96508b5a9e0d3e20b72c44c5b2a1ddabd1b31eb4eaf87",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "azureeventgrid-integration",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "azureeventgrid-integration",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

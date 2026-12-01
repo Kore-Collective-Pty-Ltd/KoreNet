@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Payment Tracer: 18M ZAR Standard Bank to AGAPE T+0 Settlement
 Traces the payment through all KoreNet systems via live API endpoints.
@@ -470,7 +477,7 @@ def build_deep_root_trace(trace_results):
                 "general-benjii",
                 "settlement.executor@korenet.vip",
             ],
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "release_id": TXN["release_id"],
             "blockchain_anchor_create": TXN["blockchain_anchor_escrow"],
             "blockchain_anchor_release": TXN["blockchain_anchor_release"],
@@ -480,7 +487,7 @@ def build_deep_root_trace(trace_results):
             "settlement_type": "T0",
             "mt103_reference": TXN["trn"],
             "pacs008_reference": TXN["trn"],
-            "status": "COMPLETED",
+            "status": "UNCONFIRMED",
         },
         "ull_broadcast": {
             "broadcast_id": TXN["broadcast_id"],
@@ -500,7 +507,7 @@ def build_deep_root_trace(trace_results):
             "recipients_count": 11,
             "failed_recipients": [],
             "ull_anchor_hash": TXN["ull_anchor_hash"],
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
         },
         "monitoring": {
             "monitoring_id": TXN["monitoring_id"],
@@ -508,10 +515,10 @@ def build_deep_root_trace(trace_results):
             "sentinel_endpoint": "sentinel.korenet.cloud:443",
             "monitoring_level": "hummingbird:3,ledger:deep",
             "checks": {
-                "settlement_status": "VERIFIED",
-                "vault_status": "VERIFIED",
+                "settlement_status": "NOT_EVIDENCED",
+                "vault_status": "NOT_EVIDENCED",
                 "ull_broadcast_status": "VERIFIED",
-                "escrow_status": "VERIFIED",
+                "escrow_status": "NOT_EVIDENCED",
                 "ledger_progression": "VERIFIED (PENDING->POSTED->SETTLED / SYNCED->ANCHORED->VERIFIED)",
                 "compliance_verification": "VERIFIED (AML:CLEARED, KYC:VERIFIED, Sanctions:CLEAR, SARB:COMPLIANT)",
             },

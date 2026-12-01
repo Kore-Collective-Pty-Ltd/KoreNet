@@ -1,3 +1,4 @@
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
 """
 KoreNet v7.7.7 — Batch Finality Certs: CBNA, Centenary, Groth, Leprus, E.Pappas
 All cells use Paragraph() — zero overflow. KoreNation branding.
@@ -51,7 +52,7 @@ CERTS = [
         samos_ref=f"SWIFT-FEDWIRE-20260610-CBNA-2.7M",
         remittance="TRADE SETTLEMENT — CBNA — USD 2,700,000 — KORENET SOVEREIGN STACK v7.7.7",
         extra_ref="CBNA Correspondent Banking Settlement",
-        extra="Settlement via SWIFT FEDWIRE OmniFinal-MX T+0 | Compliance: AML CLEARED | OFAC CLEARED",
+        extra="Settlement via SWIFT FEDWIRE OmniFinal-MX T+0 | Compliance: AML UNVERIFIED | OFAC UNVERIFIED",
     ),
     dict(
         tag="CENTENARY_100M_USD",
@@ -78,7 +79,7 @@ CERTS = [
         samos_ref=f"SWIFT-OMNI-20260610-CENTENARY-100M",
         remittance="SETTLEMENT — CENTENARY BANK UGANDA — USD 100,000,000 — KORENET T+0 OmniFinal-MX",
         extra_ref="Centenary Bank Uganda Sovereign Settlement",
-        extra="T+0 OmniFinal-MX | AML CLEARED | KYC VERIFIED | FATF CLEARED | 16-Op GFO",
+        extra="T+0 OmniFinal-MX | AML UNVERIFIED | KYC UNVERIFIED | FATF UNVERIFIED | 16-Op GFO",
     ),
     dict(
         tag="GROTH_600M_USD",
@@ -105,7 +106,7 @@ CERTS = [
         samos_ref=f"SWIFT-FEDWIRE-20260610-GROTH-600M",
         remittance="SETTLEMENT — GROTH — USD 600,000,000 — KORENET SOVEREIGN STACK OmniFinal-MX",
         extra_ref="Groth Sovereign Settlement — USD 600M",
-        extra="T+0 FEDWIRE OmniFinal-MX | AML CLEARED | OFAC CLEARED | 16-Op GFO PROTOCOL",
+        extra="T+0 FEDWIRE OmniFinal-MX | AML UNVERIFIED | OFAC UNVERIFIED | 16-Op GFO PROTOCOL",
     ),
     dict(
         tag="LEPRUS_MINERALS_600K_ZAR",
@@ -159,7 +160,7 @@ CERTS = [
         samos_ref=f"SWIFT-FEDWIRE-20260531-EPAPPAS-250M",
         remittance="SETTLEMENT — ELAINE PAPPAS — CITIBANK N.A. ACCT 6877035346 — USD 250,000,000 — KORENET v7.7.7",
         extra_ref="Elaine Pappas Citibank 250M Settlement | Op ID: e231728d-7d80-465e-8b54-0669fc796763",
-        extra="SWIFT FEDWIRE OmniFinal-MX | AML CLEARED | OFAC CLEARED | T+0 | GFO-36 Protocol",
+        extra="SWIFT FEDWIRE OmniFinal-MX | AML UNVERIFIED | OFAC UNVERIFIED | T+0 | GFO-36 Protocol",
     ),
     dict(
         tag="E_PAPPAS_1B_USD",
@@ -186,7 +187,7 @@ CERTS = [
         samos_ref=f"SWIFT-FEDWIRE-20260526-EPAPPAS-1B-GFO36",
         remittance="SETTLEMENT — ELAINE PAPPAS — CITIBANK N.A. ACCT 6877035346 — USD 1,000,000,000 — GFO-36 KORENET v7.7.7",
         extra_ref="Elaine Pappas Citibank 1B GFO-36 Settlement | Probe Job: pappas-gfo36",
-        extra="SWIFT FEDWIRE OmniFinal-MX GFO-36 | AML CLEARED | OFAC CLEARED | T+0 | Full GFO 36-Operation Protocol",
+        extra="SWIFT FEDWIRE OmniFinal-MX GFO-36 | AML UNVERIFIED | OFAC UNVERIFIED | T+0 | Full GFO 36-Operation Protocol",
     ),
 ]
 

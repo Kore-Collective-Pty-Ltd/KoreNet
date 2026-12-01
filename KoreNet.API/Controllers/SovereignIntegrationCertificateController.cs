@@ -22,7 +22,7 @@ namespace KoreNet.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/v1/sovereign/integration")]
-[AllowAnonymous]
+[Authorize]
 public class SovereignIntegrationCertificateController : ControllerBase
 {
     private readonly ISovereignSignoffOverrideService _signoffOverride;

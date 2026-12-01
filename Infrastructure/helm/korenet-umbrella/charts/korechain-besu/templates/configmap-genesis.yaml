@@ -42,7 +42,7 @@ data:
       "difficulty": "{{ .Values.chain.difficulty }}",
       "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
       "coinbase": "0x0000000000000000000000000000000000000000",
-{{- if .Values.chain.signerAddresses }}
+{{- if (.Values.chain | default dict).signerAddresses }}
       "extraData": "0x0000000000000000000000000000000000000000000000000000000000000000{{ range .Values.chain.signerAddresses }}{{ . | replace "0x" "" }}{{ end }}0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
 {{- else }}
       "extraData": "BOOTSTRAP_REQUIRED_orchestrator_must_set_signers_before_deploy",

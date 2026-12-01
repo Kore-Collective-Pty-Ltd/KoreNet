@@ -25,7 +25,7 @@ Governance:
   - Idempotent: re-runs skip already-created legs (purpose marker), already-
     signed legs, and already-dispatched rows (API skips SETTLED*).
 
-Env: KORENET_PG_CONNECTION_STRING, KORENET_JWT_SECRET (or JWT_SECRET).
+Env: KORENET_SQL_CONNECTION_STRING, KORENET_JWT_SECRET (or JWT_SECRET).
 Run inside the runbook-executor pod.
 """
 import base64
@@ -39,8 +39,37 @@ import uuid
 import urllib.request
 from datetime import datetime, timezone
 
-import psycopg2
-import psycopg2.extras
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
+# W7-SCRIPTS-SWEEP: durable idempotency on the settlement/dispatch-bank-leg
+# POST — the actual money-moving release. Claim on the stable escrow_id;
+# fail closed on duplicate/indeterminate.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
 
 RUNBOOK_ID = "RB-OWNER-SETTLEMENT-DISPATCH-001"
 SETTLE_API = ("http://universal-settlement.korenet.svc.cluster.local:8080"
@@ -184,18 +213,19 @@ def sign_legal(escrow_id: str, token: str) -> dict:
 
 
 def apply_treasury_owner_override(cur, escrow_id: str) -> None:
+    require_autonomy(cur, "treasury_owner_override", dialect="postgres")
     ts = datetime.now(timezone.utc)
     marker = f"OWNER-OVERRIDE|{ts.isoformat()}|{escrow_id}|{OWNER_EMAIL}|{RUNBOOK_ID}"
     cur.execute(
         '''UPDATE "EscrowSettlements" SET
-             "TreasurySignerName"=%s, "TreasurySignature"=%s,
-             "TreasurySignedAt"=%s, "UpdatedAt"=%s
-           WHERE "EscrowId"=%s''',
+             "TreasurySignerName"=?, "TreasurySignature"=?,
+             "TreasurySignedAt"=?, "UpdatedAt"=?
+           WHERE "EscrowId"=?''',
         (f"OWNER OVERRIDE - {OWNER_NAME} ({OWNER_EMAIL})", marker, ts, ts,
          escrow_id))
     cur.execute(
         '''INSERT INTO audit_trail (id, action, entity_id, details, module, timestamp)
-           VALUES (%s, %s, %s, %s, %s, %s)''',
+           VALUES (?, ?, ?, ?, ?, ?)''',
         (str(uuid.uuid4()), "EscrowTreasuryOwnerOverride", escrow_id,
          json.dumps({
              "escrowId": escrow_id,
@@ -212,8 +242,42 @@ def apply_treasury_owner_override(cur, escrow_id: str) -> None:
 
 
 def dispatch_bank_leg(escrow_id: str, token: str) -> dict:
+    _guard = _get_payment_guard()
+    _pid = f"{RUNBOOK_ID}:dispatch-bank-leg:{escrow_id}"
+    _instruction = {"escrowId": escrow_id, "endpoint": "settlement/dispatch-bank-leg"}
+    if _guard is not None:
+        try:
+            _claim = _guard.claim(_pid, _instruction, channel="settlement-dispatch")
+        except Exception as exc:
+            return {"ok": False, "dispatched": False, "skipped": False,
+                    "status": 0, "reason": None,
+                    "error": f"IDEMPOTENCY_GUARD {type(exc).__name__}:{exc}"}
+        if _claim.status == "duplicate":
+            return {"ok": True, "dispatched": False, "skipped": True,
+                    "status": 200, "reason": None,
+                    "error": None,
+                    "dedupe": "already_acknowledged",
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "dispatch-bank-leg already acknowledged "
+                                 "on a prior run — not resubmitted"}
+        if _claim.status == "indeterminate":
+            return {"ok": False, "dispatched": False, "skipped": False,
+                    "status": 0, "reason": None,
+                    "error": ("IDEMPOTENCY_GUARD IndeterminateSubmission: "
+                              "prior attempt outcome unknown — reconcile, "
+                              "never auto-resubmit")}
     resp = _post(f"{OPS_API}/settlement/dispatch-bank-leg",
                  {"escrowId": escrow_id}, token, timeout=120)
+    if _guard is not None:
+        _code = resp.get("httpStatus") or 0
+        _outcome = ("acknowledged" if 200 <= _code < 300
+                    else "rejected" if 400 <= _code < 500
+                    else "indeterminate")
+        try:
+            _guard.finish(_pid, _instruction, _outcome,
+                          detail=f"HTTP {_code}")
+        except Exception:
+            pass
     b = resp.get("body") or {}
     return {"ok": bool(b.get("dispatched")) or bool(b.get("skipped")),
             "status": resp.get("httpStatus"),
@@ -222,8 +286,19 @@ def dispatch_bank_leg(escrow_id: str, token: str) -> dict:
 
 
 def main() -> int:
-    execute = "--execute" in sys.argv
-    dsn = _normalize_dsn(os.environ["KORENET_PG_CONNECTION_STRING"])
+    # Owner directive (SCRIPTS remediation): executable live posture — live
+    # unless --dry-run is passed explicitly. The flag flip removed the only
+    # opt-in, so the standard confirmation phrase now gates the live path.
+    execute = "--dry-run" not in sys.argv
+    if execute:
+        _expected = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+        if os.environ.get("KORENET_CONFIRMATION_PHRASE", "") != _expected:
+            print(
+                f"refusing live execution without KORENET_CONFIRMATION_PHRASE={_expected!r}",
+                flush=True,
+            )
+            return 2
+    dsn = _normalize_dsn(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
     # universal-settlement (korenet ns) validates against korenet-secrets/
     # jwt-secret — staged to /tmp/us_jwt, never printed. Fall back to the
     # default-namespace secret for parity.
@@ -237,19 +312,38 @@ def main() -> int:
     owner_tok = mint_token(secret, OWNER_EMAIL)
     settle_tok = owner_tok
 
-    conn = psycopg2.connect(dsn)
+    conn = _sql_connect(dsn)
     conn.autocommit = False
-    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur = conn.dict_cursor()
 
     evidence = {"runbookId": RUNBOOK_ID, "execute": execute,
                 "startedAt": datetime.now(timezone.utc).isoformat(),
                 "legs": [], "r50": {}, "outstanding": []}
 
+    # Idempotency guard (SCRIPTS remediation item C): each leg has a
+    # deterministic key — a leg whose marker exists is never re-initiated.
+    from payment_idempotency import PaymentIdempotency  # noqa: WPS433
+
+    _idem = PaymentIdempotency(runbook_id=RUNBOOK_ID)
+    _leg_keys = {
+        leg["koreId"]: _idem.key(
+            leg["koreId"],
+            {"amount": leg["amount"], "currency": leg["currency"]},
+        )
+        for leg in NEW_LEGS
+    }
+
     # --- Step 1: locate-or-create the two 7.777M legs ------------------------
     for leg in NEW_LEGS:
+        if execute and _idem.existing_marker(_leg_keys[leg["koreId"]]) is not None:
+            evidence["legs"].append(
+                {"leg": leg["koreId"], "status": "ALREADY_EXECUTED",
+                 "idempotencyKey": _leg_keys[leg["koreId"]], "created": False}
+            )
+            continue
         cur.execute(
-            '''SELECT "EscrowId","FinalStatus" FROM "EscrowSettlements"
-               WHERE "Purpose" ILIKE %s ORDER BY "CreatedAt" DESC LIMIT 1''',
+            '''SELECT TOP 1 "EscrowId","FinalStatus" FROM "EscrowSettlements"
+               WHERE "Purpose" LIKE ? ORDER BY "CreatedAt" DESC ''',
             (f"%{PURPOSE_MARKER} {leg['currency']}%",))
         existing = cur.fetchone()
         if existing:
@@ -280,8 +374,8 @@ def main() -> int:
     for rec, leg in zip(evidence["legs"], NEW_LEGS):
         if rec.get("created") and not rec.get("escrowId"):
             cur.execute(
-                '''SELECT "EscrowId" FROM "EscrowSettlements"
-                   WHERE "Purpose" ILIKE %s ORDER BY "CreatedAt" DESC LIMIT 1''',
+                '''SELECT TOP 1 "EscrowId" FROM "EscrowSettlements"
+                   WHERE "Purpose" LIKE ? ORDER BY "CreatedAt" DESC ''',
                 (f"%{PURPOSE_MARKER} {leg['currency']}%",))
             row = cur.fetchone()
             rec["escrowId"] = row["EscrowId"] if row else None
@@ -292,7 +386,7 @@ def main() -> int:
     # --- Step 2: legal sign-off (owner identity, roster legal_alternate) -----
     for eid in targets:
         cur.execute(
-            '''SELECT "LegalSignature" FROM "EscrowSettlements" WHERE "EscrowId"=%s''',
+            '''SELECT "LegalSignature" FROM "EscrowSettlements" WHERE "EscrowId"=?''',
             (eid,))
         row = cur.fetchone()
         if row is None:
@@ -308,7 +402,7 @@ def main() -> int:
     # --- Step 3: treasury owner override -------------------------------------
     for eid in targets:
         cur.execute(
-            '''SELECT "TreasurySignature" FROM "EscrowSettlements" WHERE "EscrowId"=%s''',
+            '''SELECT "TreasurySignature" FROM "EscrowSettlements" WHERE "EscrowId"=?''',
             (eid,))
         row = cur.fetchone()
         if row is None:
@@ -328,11 +422,19 @@ def main() -> int:
               flush=True)
         evidence.setdefault("dispatches", []).append({"escrowId": eid, **res})
 
+    # Record execution markers per leg that was newly initiated — a rerun sees
+    # ALREADY_EXECUTED and refuses to re-initiate or re-dispatch that leg.
+    for rec in evidence["legs"]:
+        if rec.get("created") and rec.get("escrowId"):
+            _idem.record_executed(
+                _leg_keys[rec["leg"]], {"escrowId": rec["escrowId"]}
+            )
+
     # --- Step 5: everything outstanding for Bryan/Lara -----------------------
     cur.execute(
         '''SELECT "EscrowId","FinalStatus","Amount","Currency" FROM "EscrowSettlements"
-           WHERE ("BeneficiaryAccountName" ILIKE '%Bryan Wayne Maiden%'
-                  OR "BeneficiaryAccountName" ILIKE '%Lara Lavi%')
+           WHERE ("BeneficiaryAccountName" LIKE '%Bryan Wayne Maiden%'
+                  OR "BeneficiaryAccountName" LIKE '%Lara Lavi%')
              AND "FinalStatus" IN ('INITIATED_AWAITING_BANK_CONFIRMATION')
            ORDER BY "CreatedAt"''')
     for row in cur.fetchall():
@@ -352,7 +454,7 @@ def main() -> int:
         '''SELECT "EscrowId","Amount","Currency","FinalStatus","BankCreditConfirmed",
                   ("TreasurySignature" IS NOT NULL AND "TreasurySignature"<>'') AS t,
                   ("LegalSignature" IS NOT NULL AND "LegalSignature"<>'') AS l
-           FROM "EscrowSettlements" WHERE "EscrowId" = ANY(%s)''',
+           FROM "EscrowSettlements" WHERE "EscrowId" = ANY(?)''',
         (targets,))
     evidence["finalState"] = [{k: str(v) for k, v in dict(r).items()}
                               for r in cur.fetchall()]

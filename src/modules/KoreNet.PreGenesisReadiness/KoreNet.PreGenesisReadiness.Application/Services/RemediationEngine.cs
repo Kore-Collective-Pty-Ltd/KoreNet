@@ -135,7 +135,7 @@ public sealed class RemediationEngine : IRemediationEngine
             ReadinessDomain.PaymentRemediation => "KorePay",
             ReadinessDomain.ApiReadiness => "KoreNet.API",
             ReadinessDomain.BackgroundWorkerReadiness => "KoreOrchestrator",
-            ReadinessDomain.PostgreSqlReadiness => "KoreNet.Infrastructure",
+            ReadinessDomain.AzureSqlReadiness => "KoreNet.Infrastructure",
             ReadinessDomain.AzureInfrastructure => "KoreNet.Infrastructure",
             ReadinessDomain.KeyVaultSecretReadiness => "KoreNet.Infrastructure",
             ReadinessDomain.TelemetryObservability => "KorePulse",

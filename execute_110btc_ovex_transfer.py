@@ -1,6 +1,7 @@
 import os
 
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 110 BTC transfer to OVEX using Spectrocoin integration
 BTC Address: bc1qqaf334wjnmg2lug4ppyzvr9dlzqryvd46m7fya
@@ -266,7 +267,7 @@ def generate_transfer_report(result, request):
             "operation_id": operation_id,
             "kore_id": kore_id,
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "transfer_details": {
                 "amount": f"{request.get('amountBTC', TRANSFER_AMOUNT_BTC)} BTC",
                 "destination_address": request.get(

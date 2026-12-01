@@ -639,20 +639,16 @@ namespace Common.Fabric.Services
             var traceId = GenerateTraceId();
             _logger.LogInformation("Getting UMA payment status {PaymentId}, TraceId: {TraceId}", paymentId, traceId);
 
+            // No payment store is integrated with this service — it cannot know the
+            // real status of an arbitrary paymentId. Reporting COMPLETED/SPENDABLE
+            // or a SETTLED event here would fabricate settlement evidence.
             return new UMAPaymentStatus
             {
                 PaymentId = paymentId,
-                Status = "COMPLETED",
-                APOState = "SPENDABLE",
+                Status = "UNKNOWN",
+                APOState = "UNKNOWN",
                 LastUpdated = DateTime.UtcNow,
-                Events = new List<UMAPaymentStatusEvent>
-                {
-                    new() { EventType = "CREATED", Timestamp = DateTime.UtcNow.AddMinutes(-5), Description = "Payment request created" },
-                    new() { EventType = "VALIDATED", Timestamp = DateTime.UtcNow.AddMinutes(-4), Description = "Compliance validated" },
-                    new() { EventType = "EXECUTED", Timestamp = DateTime.UtcNow.AddMinutes(-3), Description = "Payment executed" },
-                    new() { EventType = "SETTLED", Timestamp = DateTime.UtcNow.AddMinutes(-1), Description = "Settlement completed" },
-                    new() { EventType = "COMPLETED", Timestamp = DateTime.UtcNow, Description = "Funds available" }
-                }
+                Events = new List<UMAPaymentStatusEvent>()
             };
         }
 

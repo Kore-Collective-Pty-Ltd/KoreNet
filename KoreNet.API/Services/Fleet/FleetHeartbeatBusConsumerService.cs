@@ -215,9 +215,15 @@ namespace KoreNet.API.Services.Fleet
                 // is reachable from FleetController.QueryFleet and FleetHeartbeatController.GetHeartbeats,
                 // both of which key their store lookups by registry AgentId.  Heartbeats arriving with
                 // a ShortName as the envelope agentId would otherwise be silently invisible to readers.
+                // A producer-declared synthetic marker forces swept
+                // classification downstream — proxy-emitted heartbeats must
+                // never be readable as agent self-reported liveness.
+                var source = envelope.Synthetic is { Length: > 0 } syn
+                    ? $"roster-sweep:{syn}:{envelope.Source ?? "bus"}"
+                    : envelope.Source ?? "bus";
                 _store.Record(
                     agentId:    canonicalAgentId,
-                    source:     envelope.Source ?? "bus",
+                    source:     source,
                     errorCount: envelope.ErrorCount,
                     load:       envelope.CurrentLoad);
 

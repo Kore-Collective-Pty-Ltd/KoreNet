@@ -9,6 +9,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-life-os-server
   namespace: korenet-copilot
   labels:
@@ -16,7 +19,7 @@ metadata:
     app.kubernetes.io/part-of: korenet-mcp-fleet
     genesis-block: "07"
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-life-os-server
@@ -125,3 +128,17 @@ spec:
                 name: mcp-life-os-server
                 port:
                   number: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-life-os-server-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-life-os-server

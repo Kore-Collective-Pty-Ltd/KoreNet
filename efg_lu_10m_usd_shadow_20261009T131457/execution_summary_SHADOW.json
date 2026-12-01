@@ -1,0 +1,72 @@
+{
+  "shadow": true,
+  "runbookId": "RB-EFG-LU-SWIFT-SUBMIT-001",
+  "correlationId": "KID-EFG-LU-20261009T131457-SHADOW",
+  "causationId": "KID-EFG-LU-20261009T131457-SHADOW",
+  "timestampUtc": "2026-10-09T13:14:57+00:00",
+  "eventType": "shadow.preparation.completed",
+  "uetr": "1b009e6f-f39c-4b15-95a5-666081427709",
+  "koreId": "KID-EFG-LU-20261009T131457-SHADOW",
+  "instructionFingerprint": "sha256:e7d917e5080836eb9019a3608488c13328a3fdf4fbf107307d27dc67462fad04",
+  "amount": {
+    "value": "10000000.00",
+    "currency": "USD"
+  },
+  "beneficiary": {
+    "name": "BHIVARE DIPAK JAYSING",
+    "account": "***2004",
+    "bank": "EFG Bank (Luxembourg) S.A.",
+    "bic": "EFGBLULL",
+    "verified": false
+  },
+  "settlementStack": {
+    "ledgerSync": {
+      "recordedState": "INSTRUCTION_RECORDED",
+      "syncTargets": [
+        "ULL",
+        "UBL",
+        "CoreLedger",
+        "KoreLedger",
+        "BeneficiaryLedger",
+        "ComplianceLedger"
+      ]
+    },
+    "universalSettlement": {
+      "engine": "USETLE",
+      "postingOn": "instruction_recorded",
+      "finalityOn": "credit_evidence"
+    },
+    "rtn": {
+      "railTerminationNode": "efg-agent-node",
+      "edgeNode": "edge-efg",
+      "namespace": "bank-efgblull",
+      "currentState": "AWAITING_BANK_ISSUED_CREDENTIALS"
+    },
+    "qgmAnchor": {
+      "chain": "KoreChain",
+      "sealOn": "INSTRUCTION_RECORDED",
+      "finaliseOn": "CONFIRMED_BANK_CREDIT"
+    }
+  },
+  "dispatched": false,
+  "ledgerEntriesWritten": 0,
+  "signaturesProduced": 0,
+  "submittable": false,
+  "missingInputs": [
+    "debtor_name: debtor account holder name (funding side, owner to specify)",
+    "debtor_account: debtor account / nostro number (funding side)",
+    "debtor_bic: debtor bank BIC (funding side)",
+    "debtor_vault_id: KoreNet funding vault ID",
+    "creditor_iban: beneficiary LU IBAN (from bank-issued confirmation)",
+    "remittance_information: remittance reference",
+    "fx_handling: USD->EUR handling (EFG USD account or agreed conversion)"
+  ],
+  "artifacts": {
+    "pacs008": "efg_lu_10m_usd_shadow_20261009T131457\\pacs008_draft_SHADOW.xml",
+    "mt103": "efg_lu_10m_usd_shadow_20261009T131457\\mt103_draft_SHADOW.txt",
+    "approval_envelope": "efg_lu_10m_usd_shadow_20261009T131457\\approval_envelope_DRAFT_UNSIGNED.json",
+    "reservation_proposal": "efg_lu_10m_usd_shadow_20261009T131457\\vault_reservation_PROPOSAL.json",
+    "missing_inputs": "efg_lu_10m_usd_shadow_20261009T131457\\missing_inputs_report.json"
+  },
+  "beneficiaryConfigRef": "config/accounts/beneficiaries/efg-902441002004-bhivare-dipak-jaysing.yaml"
+}

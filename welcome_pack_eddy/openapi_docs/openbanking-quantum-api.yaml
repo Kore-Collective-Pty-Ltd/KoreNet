@@ -1419,7 +1419,7 @@ components:
         "403":
           description: Forbidden
 
-/events/webhook:
+  /events/webhook:
     post:
       summary: Receive external webhooks2 (e.g., payment network callbacks)
       description: Endpoint for receiving external webhook notifications

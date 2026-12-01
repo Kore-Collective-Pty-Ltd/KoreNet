@@ -6,12 +6,10 @@ using System.Xml.Linq;
 using Dapper;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Npgsql;
+using KoreNet.Common.Persistence;
 using OmniView.Core.Configuration;
 using OmniView.Core.Interfaces;
 using OmniView.Core.Models;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 
 namespace OmniView.Ingestion.Adapters.Messaging
 {
@@ -42,7 +40,7 @@ namespace OmniView.Ingestion.Adapters.Messaging
 
             try
             {
-                await using var connection = KoreDb.CreateResolved(_config.ConnectionString);
+                await using var connection = KoreDb.Create(_config.ConnectionString);
                 await connection.OpenAsync(ct);
                 var result = await connection.ExecuteScalarAsync<int>("SELECT 1", ct);
                 return result == 1;
@@ -140,7 +138,7 @@ namespace OmniView.Ingestion.Adapters.Messaging
 
             try
             {
-                await using var connection = KoreDb.CreateResolved(_config.ConnectionString);
+                await using var connection = KoreDb.Create(_config.ConnectionString);
                 await connection.OpenAsync(ct);
 
                 var messageTypes = messageType != null
@@ -176,7 +174,7 @@ namespace OmniView.Ingestion.Adapters.Messaging
                         raw_xml as RawXml
                     FROM iso20022_messages
                     WHERE received_at >= @DateFrom AND received_at <= @DateTo
-                    AND message_type = ANY(@MessageTypes)
+                    AND message_type IN @MessageTypes
                     ORDER BY received_at ASC";
 
                 var rows = await connection.QueryAsync<Iso20022MessageRow>(

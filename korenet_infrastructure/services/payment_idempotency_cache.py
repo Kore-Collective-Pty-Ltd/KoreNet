@@ -1,6 +1,6 @@
 """Payment Idempotency Cache - Round 23 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class IdempotencyEntry:
 class PaymentIdempotencyCache:
     """Manages payment idempotency cache."""
     def __init__(self) -> None:
-        self._store: Dict[str, IdempotencyEntry] = {}
+        self._store = ScaffoldSharedDict("payment-idempotency-cache", IdempotencyEntry)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, idempotency_key: str = "", request_hash: str = "", response_data: Optional[Dict] = None, ttl_seconds: int = 0, hit_count: int = 0, tenant_id: str = "") -> IdempotencyEntry:
         item = IdempotencyEntry(idempotency_key=idempotency_key, request_hash=request_hash, response_data=response_data or {}, ttl_seconds=ttl_seconds, hit_count=hit_count, tenant_id=tenant_id)

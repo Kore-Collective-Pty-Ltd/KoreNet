@@ -1,6 +1,6 @@
 """Payment Queue Manager - Round 18 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,7 +24,7 @@ class QueueItem:
 class PaymentQueueManager:
     """Manages payment queue manager."""
     def __init__(self) -> None:
-        self._store: Dict[str, QueueItem] = {}
+        self._store = ScaffoldSharedDict("payment-queue-manager", QueueItem)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", priority: str = "", status: str = "", payload: Optional[Dict] = None, retry_count: int = 0, max_retries: int = 0, error_message: str = "", tenant_id: str = "") -> QueueItem:
         item = QueueItem(kore_id=kore_id, priority=priority, status=status, payload=payload or {}, retry_count=retry_count, max_retries=max_retries, error_message=error_message, tenant_id=tenant_id)

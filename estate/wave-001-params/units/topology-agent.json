@@ -1,0 +1,12 @@
+{
+  "name": "topology-agent",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/topology-agent.agent.md",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/topology",
+  "hasK8s": true,
+  "manifestSha256": "4686e1d1990eabb2f19d1b5e18d7e13a15bce9a5f4690c53b1d67f5e06f2cc09",
+  "imageRef": ["korenetsacr.azurecr.io/korenet/topology:77.7.7"],
+  "imageDigest": "sha256:f2ff7e672547784501e914ccf4e97abaec90dcddd06ec7576ed337b23d778e87",
+  "verdict": "WAVE-READY",
+  "notes": "Shared 'topology' service chart (6 files: Chart/values + deployment/service/ingress/_helpers); no agent-named workload exists; digest resolved via az acr for tag 77.7.7."
+}

@@ -24,8 +24,8 @@ def test_runbook_is_bound_to_verified_fabric_resources() -> None:
     assert module.CAPACITY_ID == "b580ed50-b31f-4401-8ab6-a14510f65b4c"
     assert module.LAKEHOUSE_ID == "751692aa-538d-4d4d-83da-84c00e47f016"
     assert module.SQL_ENDPOINT_ID == "a7bccf30-9293-4fd4-a21f-346dbf1a1d97"
-    assert module.LEDGER_POSTGRES_HOST == "korenetprog.postgres.database.azure.com"
-    assert module.LEDGER_POSTGRES_DATABASE == "korenet_fabric"
+    assert module.LEDGER_SQL_HOST == "korenet-sql-san-prod.database.windows.net"
+    assert module.LEDGER_SQL_DATABASE == "KoreNetProd"
 
 
 def test_runbook_accepts_only_immutable_image_and_exact_hash(monkeypatch) -> None:
@@ -66,15 +66,15 @@ def test_runbook_verifies_ledger_after_rollout() -> None:
     assert "verify_application()" in text
 
 
-def test_postgres_ledger_preflight_accepts_approved_secret(monkeypatch) -> None:
+def test_sql_ledger_preflight_accepts_approved_secret(monkeypatch) -> None:
     module = load_module()
     connection = (
-        "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;"
-        "Username=test;Password=test;SSL Mode=Require"
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;"
+        "Database=KoreNetProd;Authentication=Active Directory Managed Identity"
     )
     secret = {
         "data": {
-            "LEDGER_DB_CONNECTION_STRING": base64.b64encode(
+            "database-connection-string": base64.b64encode(
                 connection.encode()
             ).decode()
         }
@@ -85,19 +85,19 @@ def test_postgres_ledger_preflight_accepts_approved_secret(monkeypatch) -> None:
         lambda *args: subprocess.CompletedProcess(args, 0, json.dumps(secret), ""),
     )
 
-    evidence = module.verify_postgres_ledger_secret()
+    evidence = module.verify_sql_ledger_secret()
 
-    assert evidence["provider"] == "AzurePostgreSQL"
-    assert evidence["database"] == "korenet_fabric"
+    assert evidence["provider"] == "AzureSQL"
+    assert evidence["database"] == "KoreNetProd"
     assert "Password" not in json.dumps(evidence)
 
 
-def test_postgres_ledger_preflight_rejects_azure_sql(monkeypatch) -> None:
+def test_sql_ledger_preflight_rejects_postgres(monkeypatch) -> None:
     module = load_module()
-    connection = "Server=koresql0001.database.windows.net;Database=KoreNetFabricLedger"
+    connection = "Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric"
     secret = {
         "data": {
-            "LEDGER_DB_CONNECTION_STRING": base64.b64encode(
+            "database-connection-string": base64.b64encode(
                 connection.encode()
             ).decode()
         }
@@ -109,8 +109,8 @@ def test_postgres_ledger_preflight_rejects_azure_sql(monkeypatch) -> None:
     )
 
     try:
-        module.verify_postgres_ledger_secret()
+        module.verify_sql_ledger_secret()
     except module.RunbookError as error:
-        assert "approved Azure PostgreSQL" in str(error)
+        assert "approved Azure SQL" in str(error)
     else:
         raise AssertionError("Azure SQL ledger secret was accepted")

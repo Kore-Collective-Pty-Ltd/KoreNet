@@ -1,0 +1,43 @@
+{
+  "certificateId": "SC-67D1024A4D5BA448",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "rails-provisioning",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/rails@sha256:46032c15f0dc8977c8ddcbb9bf0eed45fe90ab80f36e817c776fc5c38b638fb3"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:46032c15f0dc8977c8ddcbb9bf0eed45fe90ab80f36e817c776fc5c38b638fb3",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/component": "core-platform",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "rails-provisioning",
+      "app.kubernetes.io/part-of": "korenet",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

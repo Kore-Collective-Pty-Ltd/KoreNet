@@ -1,0 +1,37 @@
+{
+  "certificateId": "SC-D84DA97196BAA109",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "reconciliation-cron",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/reconciliation-cron:77.7.7@sha256:f0e133b11f98aa3365b8f9b636036cf686f23f697a6ef7518e195e2db24b1064"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:f0e133b11f98aa3365b8f9b636036cf686f23f697a6ef7518e195e2db24b1064",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "reconciliation-cron",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "reconciliation-cron",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

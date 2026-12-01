@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Deep Root Trace Generator with Sender/Receiver Ledger Copies
 =============================================================
@@ -388,10 +391,10 @@ def generate_deep_root_trace_1b(output_dir):
         add_subsection_header(doc, f"Sniff Sniff Level {level}")
         add_key_value(doc, "Trace ID", f"SS-L{level}-{payment['tracking']['pid_primary'][-8:]}")
         add_key_value(doc, "Detection Mode", f"DEEP_SCAN_L{level}")
-        add_key_value(doc, "Funds Location", "CONFIRMED")
-        add_key_value(doc, "Settlement Status", "SETTLED")
-        add_key_value(doc, "Counterparty Verification", "VERIFIED")
-        add_key_value(doc, "AML Screening", "CLEARED")
+        add_key_value(doc, "Funds Location", "UNCONFIRMED")
+        add_key_value(doc, "Settlement Status", "UNCONFIRMED")
+        add_key_value(doc, "Counterparty Verification", "UNVERIFIED")
+        add_key_value(doc, "AML Screening", "UNVERIFIED")
         add_key_value(doc, "Sanctions Check", "PASSED")
         doc.add_paragraph()
     
@@ -431,7 +434,7 @@ def generate_deep_root_trace_1b(output_dir):
     add_subsection_header(doc, "Ledger Verification")
     add_key_value(doc, "Ledger Name", "BNY Mellon Treasury Ledger")
     add_key_value(doc, "Server", "BNYM-NY-TREASURY-01")
-    add_key_value(doc, "Entry Status", "POSTED")
+    add_key_value(doc, "Entry Status", "NOT_POSTED")
     add_key_value(doc, "Verification Hash", hashlib.sha256(f"SENDER-{payment['journal_reference']}".encode()).hexdigest()[:32])
     
     doc.add_page_break()
@@ -471,7 +474,7 @@ def generate_deep_root_trace_1b(output_dir):
     add_subsection_header(doc, "Ledger Verification")
     add_key_value(doc, "Ledger Name", "Pershing Settlement Ledger")
     add_key_value(doc, "Server", "PERSHING-NY-SETTLE-01")
-    add_key_value(doc, "Entry Status", "POSTED")
+    add_key_value(doc, "Entry Status", "NOT_POSTED")
     add_key_value(doc, "Verification Hash", hashlib.sha256(f"RECEIVER-{payment['journal_reference']}".encode()).hexdigest()[:32])
     
     doc.add_page_break()
@@ -643,10 +646,10 @@ def generate_deep_root_trace_100b(output_dir):
         add_subsection_header(doc, f"Sniff Sniff Level {level}")
         add_key_value(doc, "Trace ID", f"SS-L{level}-{ncd['tracking']['pid_primary'][-8:]}")
         add_key_value(doc, "Detection Mode", f"DEEP_SCAN_L{level}")
-        add_key_value(doc, "Funds Location", "CONFIRMED - HELD IN NCD")
+        add_key_value(doc, "Funds Location", "UNCONFIRMED - HELD IN NCD")
         add_key_value(doc, "Instrument Status", "ACTIVE")
-        add_key_value(doc, "Counterparty Verification", "VERIFIED")
-        add_key_value(doc, "AML Screening", "CLEARED")
+        add_key_value(doc, "Counterparty Verification", "UNVERIFIED")
+        add_key_value(doc, "AML Screening", "UNVERIFIED")
         add_key_value(doc, "Sanctions Check", "PASSED")
         doc.add_paragraph()
     
@@ -680,14 +683,14 @@ def generate_deep_root_trace_100b(output_dir):
     add_key_value(doc, "Pre-Transaction Balance", "USD 1,000,000,000,000.00")
     add_key_value(doc, "Debit Amount", f"-USD {ncd['amount']}")
     add_key_value(doc, "Post-Transaction Balance", "USD 900,000,000,000.00")
-    add_key_value(doc, "APO State Transition", "SPENDABLE -> HELD_IN_NCD")
+    add_key_value(doc, "APO State Transition", "NOT_EVIDENCED -> HELD_IN_NCD")
     
     doc.add_paragraph()
     
     add_subsection_header(doc, "Ledger Verification")
     add_key_value(doc, "Ledger Name", "BNY Mellon Treasury Ledger")
     add_key_value(doc, "Server", "BNYM-NY-TREASURY-01")
-    add_key_value(doc, "Entry Status", "POSTED")
+    add_key_value(doc, "Entry Status", "NOT_POSTED")
     add_key_value(doc, "Verification Hash", hashlib.sha256(f"SENDER-{ncd['ncd_id']}".encode()).hexdigest()[:32])
     
     doc.add_page_break()
@@ -729,7 +732,7 @@ def generate_deep_root_trace_100b(output_dir):
     add_subsection_header(doc, "Ledger Verification")
     add_key_value(doc, "Ledger Name", "Kore Collective NCD Custody Ledger")
     add_key_value(doc, "Server", "KORE-CUSTODY-01")
-    add_key_value(doc, "Entry Status", "POSTED")
+    add_key_value(doc, "Entry Status", "NOT_POSTED")
     add_key_value(doc, "Verification Hash", hashlib.sha256(f"RECEIVER-{ncd['ncd_id']}".encode()).hexdigest()[:32])
     
     doc.add_page_break()

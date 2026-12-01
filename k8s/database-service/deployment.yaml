@@ -104,26 +104,26 @@ spec:
             configMapKeyRef:
               name: database-config
               key: REDIS_PORT
-        - name: POSTGRES_HOST
+        - name: SQL_HOST
           valueFrom:
             configMapKeyRef:
               name: database-config
-              key: POSTGRES_HOST
-        - name: POSTGRES_PORT
+              key: SQL_HOST
+        - name: SQL_PORT
           valueFrom:
             configMapKeyRef:
               name: database-config
-              key: POSTGRES_PORT
-        - name: POSTGRES_DATABASE
+              key: SQL_PORT
+        - name: SQL_DATABASE
           valueFrom:
             configMapKeyRef:
               name: database-config
-              key: POSTGRES_DATABASE
-        - name: POSTGRES_USER
+              key: SQL_DATABASE
+        - name: SQL_USER
           valueFrom:
             configMapKeyRef:
               name: database-config
-              key: POSTGRES_USER
+              key: SQL_USER
         - name: MONGODB_HOST
           valueFrom:
             configMapKeyRef:
@@ -176,11 +176,11 @@ spec:
               key: PROMETHEUS_PORT
         
         # Secrets
-        - name: POSTGRES_PASSWORD
+        - name: SQL_PASSWORD
           valueFrom:
             secretKeyRef:
               name: database-secrets
-              key: POSTGRES_PASSWORD
+              key: SQL_PASSWORD
         - name: REDIS_PASSWORD
           valueFrom:
             secretKeyRef:

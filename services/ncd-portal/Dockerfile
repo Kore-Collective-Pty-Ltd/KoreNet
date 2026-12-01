@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 
 LABEL org.opencontainers.image.title="KoreNet NCD Portal" \
       org.opencontainers.image.vendor="KoreNet" \
@@ -14,6 +14,13 @@ RUN echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80retries \
         && rm -rf /var/lib/apt/lists/* && break; \
         echo "apt retry $i failed, sleeping 30s..."; sleep 30; rm -rf /var/lib/apt/lists/*; \
     done
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates unixodbc \
+    && curl -fsSLo /tmp/packages-microsoft-prod.deb https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb \
+    && dpkg -i /tmp/packages-microsoft-prod.deb \
+    && apt-get update && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
+    && rm /tmp/packages-microsoft-prod.deb \
+    && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user (UID 1002)
 RUN groupadd -r korenet && useradd -r -g korenet -u 1002 ncd

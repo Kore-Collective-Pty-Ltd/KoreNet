@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Migrate Strategic Five Pty Ltd Sovereign Perpetual Vault to ABSA
 - Dissolve pairings and escrow into vault
@@ -641,7 +644,7 @@ def generate_comprehensive_documentation(
         ["From Bank:", INVESTEC_VAULT_CONFIG["old_bank"]],
         ["To Bank:", config["bank_name"]],
         ["Migration Date:", datetime.now().strftime("%d %B %Y")],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["", ""],
         ["DISSOLVED ITEMS", ""],
         ["Old Pairing ID:", INVESTEC_VAULT_CONFIG["old_pairing_id"]],

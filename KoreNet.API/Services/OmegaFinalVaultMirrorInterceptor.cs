@@ -21,7 +21,7 @@ namespace KoreNet.API.Services
     /// FabricDbContext into omegafinal.vault_pair (Azure SQL) so the OmegaFinal
     /// ledger converges on live state instead of stale migration snapshots.
     ///
-    /// Postgres remains authoritative. A mirror failure is logged loud and
+    /// Azure SQL remains authoritative. A mirror failure is logged loud and
     /// swallowed — the Stage A shadow comparator (GET /api/v1/vaults) surfaces
     /// the divergence rather than breaking vault writes when Azure SQL is down.
     ///

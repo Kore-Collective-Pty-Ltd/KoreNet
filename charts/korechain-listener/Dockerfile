@@ -17,6 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Real relayer (single source of truth) + service host. No stub.
 COPY korenet_infrastructure/bridges/lockmint_relayer.py ./lockmint_relayer.py
 COPY charts/korechain-listener/listener_service.py .
+COPY charts/korechain-listener/security.py .
 
 EXPOSE 80 50051
 

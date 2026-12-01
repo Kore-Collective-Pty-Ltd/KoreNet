@@ -185,9 +185,6 @@
     "KoreNet.API/Controllers/CoreLedgerController.cs": {
       "crcrlf": 537
     },
-    "KoreNet.API/Controllers/CoreLedgerDepositController.cs": {
-      "crcrlf": 431
-    },
     "KoreNet.API/Controllers/CredentialLifecycleController.cs": {
       "crcrlf": 245
     },

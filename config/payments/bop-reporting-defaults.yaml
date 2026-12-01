@@ -1,0 +1,16 @@
+# SARB Balance of Payments (BoP) reporting defaults.
+#
+# Owner standing instruction (2026-10-12): all payments carry BoP code
+# 297 unless a payment specifies an override. Applies to outbound
+# payment orders, runbook preflights and generated payment packs.
+version: "1.0.0"
+updatedAt: 2026-10-12T00:00:00Z
+
+defaultBopCode: "297"
+defaultBopDescription: "Other Business — Sovereign"
+appliesTo: outbound-payments
+overridePolicy: per-payment instruction supersedes this default
+
+# Reference: prior per-payment codes seen in the estate, e.g.
+#   401 — inter-company treasury transfer (domestic)
+#         execute_4one7_fnb_treasury_kore_collective_t0.py

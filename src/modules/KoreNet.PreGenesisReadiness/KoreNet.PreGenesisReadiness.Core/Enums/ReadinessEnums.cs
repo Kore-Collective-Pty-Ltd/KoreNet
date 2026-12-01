@@ -56,7 +56,7 @@ public enum ReadinessDomain
     PaymentRemediation = 14,
     ApiReadiness = 15,
     BackgroundWorkerReadiness = 16,
-    PostgreSqlReadiness = 17,
+    AzureSqlReadiness = 17,
     AzureInfrastructure = 18,
     KeyVaultSecretReadiness = 19,
     TelemetryObservability = 20,
@@ -175,7 +175,7 @@ public enum ReadinessReportType
     TreasuryAndVault = 3,
     CorridorAndCorrespondent = 4,
     LedgerMergePrecondition = 5,
-    PostgreSqlAndAzure = 6,
+    AzureSqlAndAzure = 6,
     RemediationRegister = 7,
     GenesisGoNoGo = 8
 }

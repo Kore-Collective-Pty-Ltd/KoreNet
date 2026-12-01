@@ -120,20 +120,33 @@ def _auth_headers(module) -> dict[str, str]:
 
 def test_card_management_directory_is_scoped_and_backend_independent(portal) -> None:
     module, fake_api = portal
-    response = module.app.test_client().get("/cards/management", headers=_auth_headers(module))
+    response = module.app.test_client().get(
+        "/cards/management", headers=_auth_headers(module)
+    )
     assert response.status_code == 200
     for url in (
-        "https://cards.korenet.cloud/", "https://kcm2.korenet.cloud/",
-        "https://card-issuance.korenet.cloud/", "/cards", "/wallets", "/payments", "/vault", "/profile",
-        "https://cardportal.korenet.cloud/", "https://virtualcards.korenet.cloud/",
-        "https://korevirtualcardmanager.korenet.cloud/", "https://card-pairing.korenet.cloud/",
+        "https://cards.korenet.cloud/",
+        "https://kcm2.korenet.cloud/",
+        "https://card-issuance.korenet.cloud/",
+        "/cards",
+        "/wallets",
+        "/payments",
+        "/vault",
+        "/profile",
+        "https://cardportal.korenet.cloud/",
+        "https://virtualcards.korenet.cloud/",
+        "https://korevirtualcardmanager.korenet.cloud/",
+        "https://card-pairing.korenet.cloud/",
         "https://api.korenet.cloud/cards-dashboard.html",
-        "https://cardgateway.korenet.cloud/", "https://cardprocessor.korenet.cloud/",
+        "https://cardgateway.korenet.cloud/",
+        "https://cardprocessor.korenet.cloud/",
     ):
         assert f'href="{url}"'.encode() in response.data
     assert b'aria-label="Cards navigation"' in response.data
     assert fake_api.gets == []
-    denied = module.app.test_client().get("/cards/management", headers=_role_headers(["Treasury"]))
+    denied = module.app.test_client().get(
+        "/cards/management", headers=_role_headers(["Treasury"])
+    )
     assert denied.status_code == 403
 
 
@@ -146,7 +159,9 @@ def test_malformed_upstream_json_returns_502_and_routes_incident(portal, monkeyp
     monkeypatch.setattr(client._session, "get", lambda *_args, **_kwargs: response)
     monkeypatch.setattr(module, "_api", client)
     incidents = []
-    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+    monkeypatch.setattr(
+        module, "route_incident", lambda **kwargs: incidents.append(kwargs)
+    )
 
     result = module.app.test_client().get("/accounts", headers=_auth_headers(module))
 
@@ -161,12 +176,238 @@ def test_malformed_upstream_json_returns_502_and_routes_incident(portal, monkeyp
     assert "private-upstream-content" not in str(incidents)
 
 
+@pytest.mark.parametrize(
+    "destinations,teams_status",
+    [(("Teams",), 403), (("EventBus",), None), (("EventBus", "Teams"), 410)],
+)
+def test_backend_and_routing_failure_preserves_destination_evidence(
+    portal, monkeypatch, destinations, teams_status
+):
+    module, backend = portal
+
+    def backend_unavailable(*args, **kwargs):
+        raise module.KoreNetAPIError(
+            "Backend returned HTTP 503: GET /api/banking/transactions",
+            upstream_status=503,
+        )
+
+    def routing_unavailable(**kwargs):
+        raise module.IncidentRoutingError(
+            "Incident delivery failed",
+            failed_destinations=destinations,
+            teams_http_status=teams_status,
+        )
+
+    monkeypatch.setattr(backend, "get", backend_unavailable)
+    monkeypatch.setattr(module, "route_incident", routing_unavailable)
+    response = module.app.test_client().get(
+        "/api/v2/accounts/transactions",
+        headers={**_auth_headers(module), "X-Correlation-ID": "corr-routing"},
+    )
+
+    assert response.status_code == 503
+    assert response.get_json() == {
+        "error": "Backend and incident routing unavailable",
+        "correlation_id": "corr-routing",
+        "upstream_status": 503,
+        "incident_routing": {
+            "failed_destinations": list(destinations),
+            "teams_http_status": teams_status,
+        },
+    }
+    assert backend.posts == []
+
+
+def _nostro_headers(roles):
+    token = jwt.encode(
+        {
+            "sub": "bryan@korenet.cloud",
+            "email": "bryan@korenet.cloud",
+            "roles": roles,
+            "tid": "00000000-0000-0000-0000-000000000001",
+            "exp": int(time.time()) + 300,
+        },
+        "test-jwt-secret-key-with-sufficient-length",
+        algorithm="HS256",
+    )
+    return {
+        "Host": "localhost",
+        "Authorization": f"Bearer {token}",
+        "X-Correlation-ID": "corr-nostro",
+    }
+
+
+@pytest.fixture()
+def nostro_reads(portal, monkeypatch):
+    module, _ = portal
+    calls, audits = [], []
+    monkeypatch.setenv("KOREBANK_TRANSACTION_SOURCE", "investec-nostro")
+
+    def read(**kwargs):
+        calls.append(kwargs)
+        customer = kwargs["scope"] == "customer"
+        return {
+            "transactions": [
+                {
+                    "reference": (
+                        "Own allocation" if customer else "Institutional reference"
+                    ),
+                    "amount": "25.00" if customer else "100.00",
+                    "description": (
+                        "Personal allocation"
+                        if customer
+                        else "Institutional bank activity"
+                    ),
+                    "date": "2026-01-02",
+                    "currency": "ZAR",
+                    "status": "allocated" if customer else None,
+                }
+            ],
+            "source": "investec-pb",
+            "scope": kwargs["scope"],
+            "fromDate": "2026-01-01",
+            "toDate": "2026-01-02",
+            "allocationSource": "operator-reviewed-register" if customer else None,
+            "timestamp": "2026-01-02T00:00:00Z",
+            "financialExecution": False,
+            "availableCount": 1,
+            "truncated": False,
+            "historyCoverage": (
+                "reviewed-allocations-only" if customer else "bank-response"
+            ),
+        }
+
+    monkeypatch.setattr(module, "read_activity", read)
+    monkeypatch.setattr(
+        module, "route_incident", lambda **kwargs: audits.append(kwargs)
+    )
+    return module, calls, audits
+
+
+@pytest.mark.parametrize(
+    "path", ["/", "/dashboard", "/transactions", "/api/v2/accounts/transactions"]
+)
+def test_investec_personal_source_is_wired_across_all_history_surfaces(
+    nostro_reads, path
+):
+    module, calls, audits = nostro_reads
+    response = module.app.test_client().get(
+        path, headers=_nostro_headers(["Employee", "Treasury"])
+    )
+    assert response.status_code == 200
+    assert len(calls) == 1
+    assert calls[0]["scope"] == "customer"
+    assert calls[0]["email"] == "bryan@korenet.cloud"
+    assert calls[0]["correlation_id"] == "corr-nostro"
+    assert "Personal allocation" in response.get_data(as_text=True)
+    assert "Institutional bank activity" not in response.get_data(as_text=True)
+    assert "no-store" in response.headers["Cache-Control"]
+    assert audits[0]["event_type"] == "banking.investec.nostro.read"
+    assert audits[0]["context"] == {"scope": "customer", "returnedCount": 1}
+    if path.startswith("/api/"):
+        assert response.get_json()["scope"] == "customer"
+        assert response.get_json()["financialExecution"] is False
+    assert all(path != "/api/banking/transactions" for path, _ in module._api.gets)
+    assert module._api.posts == []
+
+
+@pytest.mark.parametrize("path", ["/nostro", "/api/v2/treasury/nostro/transactions"])
+def test_treasury_view_uses_separate_role_and_institutional_scope(nostro_reads, path):
+    module, calls, _ = nostro_reads
+    denied = module.app.test_client().get(path, headers=_nostro_headers(["Employee"]))
+    assert denied.status_code == 403
+    assert calls == []
+    allowed = module.app.test_client().get(path, headers=_nostro_headers(["Treasury"]))
+    assert allowed.status_code == 200
+    assert calls[0]["scope"] == "institutional"
+    assert "Institutional bank activity" in allowed.get_data(as_text=True)
+    assert "Personal allocation" not in allowed.get_data(as_text=True)
+    assert "no-store" in allowed.headers["Cache-Control"]
+
+
+def test_nostro_read_audit_failure_withholds_all_returned_data(
+    nostro_reads, monkeypatch
+):
+    module, _, _ = nostro_reads
+
+    def unavailable(**kwargs):
+        raise module.IncidentRoutingError(
+            "Teams alert delivery failed", failed_destinations=("Teams",)
+        )
+
+    monkeypatch.setattr(module, "route_incident", unavailable)
+    response = module.app.test_client().get(
+        "/nostro", headers=_nostro_headers(["Treasury"])
+    )
+    assert response.status_code == 503
+    assert b"Institutional bank activity" not in response.data
+
+
+@pytest.mark.parametrize(
+    "parameters",
+    ["accountId=OTHER", "tenantId=OTHER", "scope=customer", "limit=1&limit=2"],
+)
+def test_nostro_account_and_tenant_cannot_be_selected_by_query(
+    nostro_reads, parameters
+):
+    module, calls, _ = nostro_reads
+    response = module.app.test_client().get(
+        "/api/v2/treasury/nostro/transactions?" + parameters,
+        headers=_nostro_headers(["Treasury"]),
+    )
+    assert response.status_code == 400
+    assert calls == []
+
+
+def test_nostro_source_failures_are_audited_without_empty_success(
+    nostro_reads, monkeypatch
+):
+    module, _, audits = nostro_reads
+
+    def unavailable(**kwargs):
+        raise module.NostroReadError("customer_ledger_scope_unavailable")
+
+    monkeypatch.setattr(module, "read_activity", unavailable)
+    response = module.app.test_client().get(
+        "/api/v2/accounts/transactions", headers=_nostro_headers(["Employee"])
+    )
+    assert response.status_code == 503
+    assert "transactions" not in response.get_json()
+    assert audits[0]["event_type"] == "banking.backend.error"
+
+
+def test_unhandled_error_reports_routing_destinations(portal, monkeypatch):
+    module, backend = portal
+
+    def backend_unavailable(*args, **kwargs):
+        raise RuntimeError("private-upstream-content")
+
+    def routing_unavailable(**kwargs):
+        raise module.IncidentRoutingError(
+            "Teams alert delivery failed",
+            failed_destinations=("Teams",),
+            teams_http_status=401,
+        )
+
+    monkeypatch.setattr(backend, "get", backend_unavailable)
+    monkeypatch.setattr(module, "route_incident", routing_unavailable)
+    response = module.app.test_client().get("/accounts", headers=_auth_headers(module))
+
+    assert response.status_code == 503
+    assert response.get_json()["incident_routing"] == {
+        "failed_destinations": ["Teams"],
+        "teams_http_status": 401,
+    }
+    assert b"private-upstream-content" not in response.data
+    assert backend.posts == []
+
+
 @pytest.mark.parametrize("path", ["/cards/management", "/payroll", "/accounts"])
 def test_korenation_shell_preserves_authorized_navigation(portal, path):
     module, fake_api = portal
     response = module.app.test_client().get(path, headers=_auth_headers(module))
     assert response.status_code == 200
-    assert b'<h1>KoreNation</h1>' in response.data
+    assert b"<h1>KoreNation</h1>" in response.data
     assert b'aria-label="KoreNation Sovereign - KoreBank"' in response.data
     assert b'aria-label="Primary navigation"' in response.data
     for destination in ("/cards", "/payroll", "/accounts", "/profile"):
@@ -189,13 +430,20 @@ def test_card_directory_catalog_is_unique_sourced_and_not_a_health_claim(portal)
     assert any(link["category"] == "gRPC endpoint" for link in links)
 
 
-@pytest.mark.parametrize("asset", ["korenation_crest.png", "korenation_seal.png", "korelation_logo.png"])
+@pytest.mark.parametrize(
+    "asset", ["korenation_crest.png", "korenation_seal.png", "korelation_logo.png"]
+)
 def test_brand_assets_are_public_and_match_original_artwork(portal, asset):
     module, backend = portal
-    response = module.app.test_client().get(f"/static/branding/{asset}", headers={"Host": "localhost"})
+    response = module.app.test_client().get(
+        f"/static/branding/{asset}", headers={"Host": "localhost"}
+    )
     assert response.status_code == 200
     assert response.mimetype == "image/png"
-    assert response.data == (SERVICE_ROOT.parents[1] / "assets/branding" / asset).read_bytes()
+    assert (
+        response.data
+        == (SERVICE_ROOT.parents[1] / "assets/branding" / asset).read_bytes()
+    )
     assert backend.gets == []
     assert backend.posts == []
 
@@ -276,7 +524,9 @@ def test_authenticated_dashboard_uses_new_workspace_shell(portal) -> None:
     ],
 )
 @pytest.mark.parametrize("invalid", ["missing", "null", "object", "row", "failed"])
-def test_pages_reject_missing_banking_collections(portal, monkeypatch, page, endpoint, key, invalid):
+def test_pages_reject_missing_banking_collections(
+    portal, monkeypatch, page, endpoint, key, invalid
+):
     module, fake_api = portal
     original_get = fake_api.get
     responses = {
@@ -287,7 +537,9 @@ def test_pages_reject_missing_banking_collections(portal, monkeypatch, page, end
         "failed": {"success": False, key: []},
     }
     incidents = []
-    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+    monkeypatch.setattr(
+        module, "route_incident", lambda **kwargs: incidents.append(kwargs)
+    )
 
     def get(path, **kwargs):
         return responses[invalid] if path == endpoint else original_get(path, **kwargs)
@@ -317,7 +569,11 @@ def test_pages_preserve_explicit_empty_transactions(portal, monkeypatch, page, k
     monkeypatch.setattr(fake_api, "get", get)
     response = module.app.test_client().get(page, headers=_auth_headers(module))
     assert response.status_code == 200
-    expected = b"No recent transactions." if page == "/dashboard" else b"No transactions returned from the backend."
+    expected = (
+        b"No recent transactions."
+        if page == "/dashboard"
+        else b"No transactions returned from the backend."
+    )
     assert expected in response.data
 
 
@@ -326,7 +582,9 @@ def test_pages_preserve_transaction_backend_failure(portal, monkeypatch, page):
     module, fake_api = portal
     original_get = fake_api.get
     incidents = []
-    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+    monkeypatch.setattr(
+        module, "route_incident", lambda **kwargs: incidents.append(kwargs)
+    )
 
     def get(path, **kwargs):
         if path == "/api/banking/transactions":
@@ -369,16 +627,34 @@ def test_employee_header_and_contextual_navigation(portal) -> None:
     assert b'href="/admin"' not in response.data
 
 
-@pytest.mark.parametrize("modifier", [
-    "OMEGA_FULL", "OMEGA_ULTRA", "OMEGAFINAL", "QUANTUM",
-    "PASSPORT", "SYMBOLIC", "SOVEREIGN", "OMEGA_INFINITY",
-])
-@pytest.mark.parametrize("path", [
-    "/accounts", "/cards/management", "/payroll", "/profile",
-    "/api/v2/accounts", "/api/v2/payments/options",
-])
+@pytest.mark.parametrize(
+    "modifier",
+    [
+        "OMEGA_FULL",
+        "OMEGA_ULTRA",
+        "OMEGAFINAL",
+        "QUANTUM",
+        "PASSPORT",
+        "SYMBOLIC",
+        "SOVEREIGN",
+        "OMEGA_INFINITY",
+    ],
+)
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/accounts",
+        "/cards/management",
+        "/payroll",
+        "/profile",
+        "/api/v2/accounts",
+        "/api/v2/payments/options",
+    ],
+)
 @pytest.mark.parametrize("employee", [False, True])
-def test_modifier_labels_do_not_grant_module_authority(portal, modifier, path, employee):
+def test_modifier_labels_do_not_grant_module_authority(
+    portal, modifier, path, employee
+):
     module, backend = portal
     roles = ["Employee", modifier] if employee else [modifier]
     headers = {
@@ -396,9 +672,7 @@ def test_modifier_labels_do_not_grant_module_authority(portal, modifier, path, e
 @pytest.mark.parametrize("roles", [["Treasury"], ["Administrator"], [], ["Unknown"]])
 def test_account_routes_require_employee_module(portal, roles) -> None:
     module, _ = portal
-    response = module.app.test_client().get(
-        "/accounts", headers=_role_headers(roles)
-    )
+    response = module.app.test_client().get("/accounts", headers=_role_headers(roles))
 
     assert response.status_code == 403
 
@@ -476,7 +750,21 @@ def test_transfer_posts_exact_decimal_string_for_checker_review(portal) -> None:
     assert b"review-1" in response.data
 
 
-@pytest.mark.parametrize("path", ["/", "/dashboard", "/accounts", "/transactions", "/wallets", "/transfer", "/payments", "/api/v2/accounts", "/api/v2/accounts/transactions", "/api/v2/payments/options"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/",
+        "/dashboard",
+        "/accounts",
+        "/transactions",
+        "/wallets",
+        "/transfer",
+        "/payments",
+        "/api/v2/accounts",
+        "/api/v2/accounts/transactions",
+        "/api/v2/payments/options",
+    ],
+)
 def test_aliases_and_api_denials_do_not_call_backend(portal, path) -> None:
     module, fake_api = portal
     response = module.app.test_client().get(path, headers=_role_headers(["Treasury"]))
@@ -496,8 +784,25 @@ def test_v2_account_read_binds_identity_and_correlation(portal) -> None:
     assert "no-store" in response.headers["Cache-Control"]
 
 
-@pytest.mark.parametrize("roles", [["Employee"], ["Manager"], ["Employee", "Treasury"], ["Employee", "Administrator"]])
-@pytest.mark.parametrize("path", ["/api/v2/accounts", "/api/v2/accounts/transactions", "/transactions", "/wallets", "/vault"])
+@pytest.mark.parametrize(
+    "roles",
+    [
+        ["Employee"],
+        ["Manager"],
+        ["Employee", "Treasury"],
+        ["Employee", "Administrator"],
+    ],
+)
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v2/accounts",
+        "/api/v2/accounts/transactions",
+        "/transactions",
+        "/wallets",
+        "/vault",
+    ],
+)
 def test_personal_banking_refuses_employer_selected_identity(portal, roles, path):
     module, backend = portal
     response = module.app.test_client().get(
@@ -510,25 +815,42 @@ def test_personal_banking_refuses_employer_selected_identity(portal, roles, path
     assert backend.posts == []
 
 
-@pytest.mark.parametrize("roles", [["Employee"], ["Manager"], ["Employee", "Treasury"], ["Employee", "Administrator"]])
-@pytest.mark.parametrize("path", ["/api/v2/accounts", "/transactions", "/wallets", "/vault"])
+@pytest.mark.parametrize(
+    "roles",
+    [
+        ["Employee"],
+        ["Manager"],
+        ["Employee", "Treasury"],
+        ["Employee", "Administrator"],
+    ],
+)
+@pytest.mark.parametrize(
+    "path", ["/api/v2/accounts", "/transactions", "/wallets", "/vault"]
+)
 def test_personal_banking_always_reads_the_signed_in_employee(portal, roles, path):
     module, backend = portal
     response = module.app.test_client().get(path, headers=_role_headers(roles))
     assert response.status_code == 200
     assert backend.gets
-    assert all(call[1]["params"]["email"] == "bryan@korenet.cloud" for call in backend.gets)
+    assert all(
+        call[1]["params"]["email"] == "bryan@korenet.cloud" for call in backend.gets
+    )
     assert all("tenantId" not in call[1]["params"] for call in backend.gets)
     assert "no-store" in response.headers["Cache-Control"]
     assert backend.posts == []
 
 
-def test_identity_override_is_audited_and_fails_closed_without_audit(portal, monkeypatch):
+def test_identity_override_is_audited_and_fails_closed_without_audit(
+    portal, monkeypatch
+):
     module, backend = portal
     incidents = []
-    monkeypatch.setattr(module, "route_incident", lambda **kwargs: incidents.append(kwargs))
+    monkeypatch.setattr(
+        module, "route_incident", lambda **kwargs: incidents.append(kwargs)
+    )
     denied = module.app.test_client().get(
-        "/api/v2/accounts?onBehalfOf=other@example.test", headers=_role_headers(["Employee", "Treasury"])
+        "/api/v2/accounts?onBehalfOf=other@example.test",
+        headers=_role_headers(["Employee", "Treasury"]),
     )
     assert denied.status_code == 403
     assert len(incidents) == 1
@@ -547,7 +869,16 @@ def test_identity_override_is_audited_and_fails_closed_without_audit(portal, mon
     assert backend.gets == []
 
 
-@pytest.mark.parametrize("roles", [["Payroll"], ["PayrollAdministrator"], ["Treasury"], ["Administrator"], ["Compliance"]])
+@pytest.mark.parametrize(
+    "roles",
+    [
+        ["Payroll"],
+        ["PayrollAdministrator"],
+        ["Treasury"],
+        ["Administrator"],
+        ["Compliance"],
+    ],
+)
 def test_operational_role_alone_cannot_read_employee_spending(portal, roles):
     module, backend = portal
     response = module.app.test_client().get(
@@ -563,7 +894,8 @@ def test_operational_role_alone_cannot_read_employee_spending(portal, roles):
 def test_v2_transactions_reject_invalid_limits(portal, limit) -> None:
     module, fake_api = portal
     response = module.app.test_client().get(
-        f"/api/v2/accounts/transactions?limit={limit}", headers=_role_headers(["Employee"])
+        f"/api/v2/accounts/transactions?limit={limit}",
+        headers=_role_headers(["Employee"]),
     )
     assert response.status_code == 400
     assert fake_api.gets == []
@@ -571,48 +903,80 @@ def test_v2_transactions_reject_invalid_limits(portal, limit) -> None:
 
 def test_v2_navigation_reports_only_role_scoped_implementation(portal) -> None:
     module, _ = portal
-    response = module.app.test_client().get("/api/v2/navigation", headers=_role_headers(["Employee"]))
+    response = module.app.test_client().get(
+        "/api/v2/navigation", headers=_role_headers(["Employee"])
+    )
     data = response.get_json()
     assert data["internalVersion"] == module.INTERNAL_VERSION
     assert data["implementationStatus"] == "PARTIAL"
     assert data["designationsAssertCapability"] is False
-    assert {"omegafinal", "omega777", "infinity-prime", "onekore", "quest", "aiml"}.issubset(data["designations"])
+    assert {
+        "omegafinal",
+        "omega777",
+        "infinity-prime",
+        "onekore",
+        "quest",
+        "aiml",
+    }.issubset(data["designations"])
     assert data["employeePrivacy"]["callerSelectedIdentity"] == "REJECTED"
     assert data["employeePrivacy"]["backendOwnershipEnforcement"] == "NOT_VERIFIED"
     assert data["employeeActivation"]["enforcementEnabled"] is False
     assert data["employeeActivation"]["eligibilitySourceStatus"] == "NOT_WIRED"
     assert data["unimplementedModules"] == []
     assert [item["module"] for item in data["primaryNavigation"]] == [
-        "Dashboard", "Accounts", "Payments", "ETransfer", "Cards", "Payroll",
-        "Vault", "Support", "Profile"
+        "Dashboard",
+        "Accounts",
+        "Payments",
+        "ETransfer",
+        "Cards",
+        "Payroll",
+        "Vault",
+        "Support",
+        "Profile",
     ]
     assert data["financialExecution"] is False
 
 
 def test_authorization_audit_failure_stays_closed(portal, monkeypatch) -> None:
     module, fake_api = portal
+
     def unavailable(**_kwargs):
         raise module.IncidentRoutingError("Unavailable")
+
     monkeypatch.setattr(module, "route_incident", unavailable)
     response = module.app.test_client().get("/accounts", headers=_role_headers([]))
     assert response.status_code == 503
     assert fake_api.gets == []
 
 
-def test_missing_account_collection_is_not_reported_as_empty(portal, monkeypatch) -> None:
+def test_missing_account_collection_is_not_reported_as_empty(
+    portal, monkeypatch
+) -> None:
     module, _ = portal
     monkeypatch.setattr(module._api, "get", lambda *_args, **_kwargs: {})
-    response = module.app.test_client().get("/api/v2/accounts", headers=_role_headers(["Employee"]))
+    response = module.app.test_client().get(
+        "/api/v2/accounts", headers=_role_headers(["Employee"])
+    )
     assert response.status_code == 502
 
 
 @pytest.mark.parametrize("balance", [0, "0.00", None])
-def test_account_balance_preserves_zero_and_unavailable(portal, monkeypatch, balance) -> None:
+def test_account_balance_preserves_zero_and_unavailable(
+    portal, monkeypatch, balance
+) -> None:
     module, _ = portal
-    monkeypatch.setattr(module._api, "get", lambda *_args, **_kwargs: {
-        "accounts": [{"account_name": "Test account", "balance": balance, "currency": "ZAR"}]
-    })
-    response = module.app.test_client().get("/accounts", headers=_role_headers(["Employee"]))
+    monkeypatch.setattr(
+        module._api,
+        "get",
+        lambda *_args, **_kwargs: {
+            "accounts": [
+                {"account_name": "Test account", "balance": balance, "currency": "ZAR"}
+            ]
+        },
+    )
+    response = module.app.test_client().get(
+        "/accounts", headers=_role_headers(["Employee"])
+    )
     expected = "Unavailable" if balance is None else str(balance)
     assert f'<div class="num">{expected}</div>'.encode() in response.data
 
@@ -620,7 +984,9 @@ def test_account_balance_preserves_zero_and_unavailable(portal, monkeypatch, bal
 def test_account_page_rejects_missing_collection(portal, monkeypatch) -> None:
     module, _ = portal
     monkeypatch.setattr(module._api, "get", lambda *_args, **_kwargs: {})
-    response = module.app.test_client().get("/accounts", headers=_role_headers(["Employee"]))
+    response = module.app.test_client().get(
+        "/accounts", headers=_role_headers(["Employee"])
+    )
     assert response.status_code == 502
 
 
@@ -630,7 +996,10 @@ def test_v2_positive_reads_and_registered_navigation(portal) -> None:
     headers = _role_headers(["Employee", "Treasury", "Administrator"])
     transactions = client.get("/api/v2/accounts/transactions?limit=3", headers=headers)
     assert transactions.status_code == 200
-    assert fake_api.gets[-1][1]["params"] == {"email": "bryan@korenet.cloud", "limit": 3}
+    assert fake_api.gets[-1][1]["params"] == {
+        "email": "bryan@korenet.cloud",
+        "limit": 3,
+    }
     assert transactions.get_json()["transactions"][0]["description"] == "Salary"
     options = client.get("/api/v2/payments/options", headers=headers)
     assert options.status_code == 200
@@ -643,10 +1012,14 @@ def test_v2_positive_reads_and_registered_navigation(portal) -> None:
     assert fake_api.posts == []
 
 
-@pytest.mark.parametrize("roles", [[], ["Unknown"], ["banking_user"], ["EmployeeUnknown"], ["employee"]])
+@pytest.mark.parametrize(
+    "roles", [[], ["Unknown"], ["banking_user"], ["EmployeeUnknown"], ["employee"]]
+)
 def test_unknown_roles_do_not_inherit_navigation(portal, roles) -> None:
     module, _ = portal
-    response = module.app.test_client().get("/api/v2/navigation", headers=_role_headers(roles))
+    response = module.app.test_client().get(
+        "/api/v2/navigation", headers=_role_headers(roles)
+    )
     assert response.status_code == 200
     assert response.get_json()["primaryNavigation"] == []
     assert response.get_json()["apiRoutes"] == {}
@@ -654,29 +1027,48 @@ def test_unknown_roles_do_not_inherit_navigation(portal, roles) -> None:
 
 def test_v2_requires_authentication(portal) -> None:
     module, fake_api = portal
-    response = module.app.test_client().get("/api/v2/accounts", headers={"Host": "localhost"})
+    response = module.app.test_client().get(
+        "/api/v2/accounts", headers={"Host": "localhost"}
+    )
     assert response.status_code == 401
     assert fake_api.gets == []
 
 
 def test_employee_cannot_open_administration_routes(portal) -> None:
     module, fake_api = portal
-    for path in ("/platform-readiness", "/api/v1/platform-handoff", "/pipeline-project", "/fx"):
-        response = module.app.test_client().get(path, headers=_role_headers(["Employee"]))
+    for path in (
+        "/platform-readiness",
+        "/api/v1/platform-handoff",
+        "/pipeline-project",
+        "/fx",
+    ):
+        response = module.app.test_client().get(
+            path, headers=_role_headers(["Employee"])
+        )
         assert response.status_code == 403
     assert fake_api.gets == []
 
 
 def test_openapi_matches_versioned_read_routes(portal) -> None:
     module, _ = portal
-    contract = yaml.safe_load((SERVICE_ROOT / "openapi.v2.yaml").read_text(encoding="utf-8"))
-    routes = {rule.rule for rule in module.app.url_map.iter_rules() if rule.rule.startswith("/api/v2/")}
+    contract = yaml.safe_load(
+        (SERVICE_ROOT / "openapi.v2.yaml").read_text(encoding="utf-8")
+    )
+    routes = {
+        rule.rule
+        for rule in module.app.url_map.iter_rules()
+        if rule.rule.startswith("/api/v2/")
+    }
     documented_v1 = {
-        "/api/v1/platform-handoff", "/api/v1/continuity",
-        "/api/v1/kyc", "/api/v1/kyc/status",
+        "/api/v1/platform-handoff",
+        "/api/v1/continuity",
+        "/api/v1/kyc",
+        "/api/v1/kyc/status",
     }
     assert set(contract["paths"]) == routes | documented_v1
-    assert documented_v1.issubset({rule.rule for rule in module.app.url_map.iter_rules()})
+    assert documented_v1.issubset(
+        {rule.rule for rule in module.app.url_map.iter_rules()}
+    )
     operation_ids = []
     for path, methods in contract["paths"].items():
         assert set(methods) == {"get"}
@@ -692,13 +1084,19 @@ def test_readiness_is_correlated_private_and_does_not_claim_employee_acceptance(
     module, backend = portal
     response = module.app.test_client().get(
         "/api/v1/platform-handoff",
-        headers={**_role_headers(["Administrator"]), "X-Correlation-ID": "employee-handoff-test"},
+        headers={
+            **_role_headers(["Administrator"]),
+            "X-Correlation-ID": "employee-handoff-test",
+        },
     )
     assert response.status_code == 200
     result = response.get_json()
     assert result["correlationId"] == "employee-handoff-test"
     assert result["handoff"]["productionReady"] is False
-    assert result["employeeBanking"]["privacyPolicy"]["enforcementStatus"] == "NOT_VERIFIED"
+    assert (
+        result["employeeBanking"]["privacyPolicy"]["enforcementStatus"]
+        == "NOT_VERIFIED"
+    )
     assert "no-store" in response.headers["Cache-Control"]
     assert backend.gets == []
     assert backend.posts == []
@@ -714,7 +1112,9 @@ def test_public_health_identifies_candidate_without_claiming_completion(portal) 
     assert health["financialExecution"] is False
     assert capabilities["navigationContract"] == "/api/v2/navigation"
     assert capabilities["versionedReadApis"] == [
-        "/api/v2/accounts", "/api/v2/accounts/transactions", "/api/v2/payments/options"
+        "/api/v2/accounts",
+        "/api/v2/accounts/transactions",
+        "/api/v2/payments/options",
     ]
 
 
@@ -722,7 +1122,9 @@ def test_profile_uses_only_authenticated_identity(portal) -> None:
     module, backend = portal
     client = module.app.test_client()
     headers = _role_headers(["Employee"])
-    refused = client.get("/api/v2/profile?email=other@example.com&roles=Administrator", headers=headers)
+    refused = client.get(
+        "/api/v2/profile?email=other@example.com&roles=Administrator", headers=headers
+    )
     assert refused.status_code == 403
     response = client.get("/api/v2/profile", headers=headers)
     assert response.status_code == 200
@@ -730,7 +1132,14 @@ def test_profile_uses_only_authenticated_identity(portal) -> None:
     assert profile["email"] == "bryan@korenet.cloud"
     assert profile["roles"] == ["Employee"]
     assert profile["name"] == "bryan@korenet.cloud"
-    assert set(profile) == {"email", "name", "koreId", "roles", "authenticationMethod", "correlationId"}
+    assert set(profile) == {
+        "email",
+        "name",
+        "koreId",
+        "roles",
+        "authenticationMethod",
+        "correlationId",
+    }
     assert "no-store" in response.headers["Cache-Control"]
     page = client.get("/profile", headers=headers)
     assert page.status_code == 200
@@ -742,6 +1151,8 @@ def test_profile_uses_only_authenticated_identity(portal) -> None:
 @pytest.mark.parametrize("path", ["/profile", "/api/v2/profile"])
 def test_profile_denies_roles_without_employee_access(portal, path) -> None:
     module, backend = portal
-    response = module.app.test_client().get(path, headers=_role_headers(["Administrator"]))
+    response = module.app.test_client().get(
+        path, headers=_role_headers(["Administrator"])
+    )
     assert response.status_code == 403
     assert backend.gets == []

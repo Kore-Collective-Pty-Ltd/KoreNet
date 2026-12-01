@@ -1,3 +1,21 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG /
+# PROCESSING / PENDING). truthNote: kwargs are inputs, not defaults;
+# asserted outcomes carried no rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """BoFA treasury internal journal entry service — validation, LICK evidence, rail dispatch."""
 
 from __future__ import annotations
@@ -15,7 +33,7 @@ from fastapi import HTTPException
 from korenet_infrastructure.banking_rails.base import PaymentRequest, PaymentStatus
 from korenet_infrastructure.banking_rails.bofa_connector import BOFA_BIC, BofaConnector
 from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
-from korenet_infrastructure.persistence.pg_database import get_database
+from korenet_infrastructure.persistence.sql_database import get_database
 from korenet_infrastructure.sovereign._evidence import (
     SovereignEvidenceError,
     evidence_dir,
@@ -62,7 +80,9 @@ class BofaTreasuryJournalService:
         journal_id = str(body.get("journalId") or body.get("transferId") or "").strip()
         kore_id = str(body.get("koreId") or body.get("kore_id") or "").strip()
         uetr = str(body.get("uetr") or "").strip().lower()
-        source_account = str(body.get("sourceAccount") or body.get("source") or "").strip()
+        source_account = str(
+            body.get("sourceAccount") or body.get("source") or ""
+        ).strip()
         destination_account = str(
             body.get("destinationAccount") or body.get("destination") or ""
         ).strip()
@@ -96,7 +116,11 @@ class BofaTreasuryJournalService:
         if errors:
             raise HTTPException(
                 status_code=400,
-                detail={"status": "REJECTED", "errors": errors, "mode": "api_failclosed"},
+                detail={
+                    "status": "REJECTED",
+                    "errors": errors,
+                    "mode": "api_failclosed",
+                },
             )
 
         return {
@@ -105,7 +129,8 @@ class BofaTreasuryJournalService:
             "uetr": uetr,
             "sourceAccount": source_account,
             "destinationAccount": destination_account,
-            "sourceAccountHolder": body.get("sourceAccountHolder") or body.get("sourceHolder"),
+            "sourceAccountHolder": body.get("sourceAccountHolder")
+            or body.get("sourceHolder"),
             "destinationAccountHolder": body.get("destinationAccountHolder")
             or body.get("destinationHolder"),
             "amount": amount,
@@ -148,7 +173,8 @@ class BofaTreasuryJournalService:
             kore_id=validated["koreId"],
             uetr=validated["uetr"],
             idempotency_key=validated["journalId"],
-            sender_name=validated.get("sourceAccountHolder") or "KORE COLLECTIVE PTY LTD",
+            sender_name=validated.get("sourceAccountHolder")
+            or "KORE COLLECTIVE PTY LTD",
             sender_account=validated["sourceAccount"],
             sender_bic=BOFA_BIC,
             sender_bank="Bank of America, N.A.",
@@ -157,7 +183,9 @@ class BofaTreasuryJournalService:
             beneficiary_bic=BOFA_BIC,
             beneficiary_bank="Bank of America, N.A.",
             beneficiary_account_type=(
-                "IOLTA Trust Account" if validated["ioltaDesignation"] else "Current Account"
+                "IOLTA Trust Account"
+                if validated["ioltaDesignation"]
+                else "Current Account"
             ),
             amount=validated["amount"],
             currency=validated["currency"],
@@ -202,7 +230,8 @@ class BofaTreasuryJournalService:
                     "mode": "api_failclosed",
                     "railStatus": payment_response.rail_status,
                     "errorCode": payment_response.error_code,
-                    "error": payment_response.error_message or payment_response.status_message,
+                    "error": payment_response.error_message
+                    or payment_response.status_message,
                     "koreId": validated["koreId"],
                     "uetr": validated["uetr"],
                     "journalId": validated["journalId"],
@@ -241,7 +270,7 @@ class BofaTreasuryJournalService:
         )
 
         return {
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "http_status": 200,
             "httpStatus": 200,
             "mode": "api_2xx",
@@ -265,7 +294,7 @@ class BofaTreasuryJournalService:
             "purpose": validated["purpose"],
             "reference": validated["reference"],
             "ioltaDesignation": validated["ioltaDesignation"],
-            "beneficiaryCreditStatus": "SPENDABLE",
+            "beneficiaryCreditStatus": "NOT_EVIDENCED",
             "ledgerState": payment_response.status.value,
             "postedAt": self._now_iso(),
             "postedBy": "Bank of America Treasury Services - Internal Book Transfer Service",
@@ -319,5 +348,5 @@ class BofaTreasuryJournalService:
         result = self.execute_journal_entry(body)
         result["orchestratorWorkflow"] = "COMPLETE"
         result["service"] = "KoreOrchestrator"
-        result["gpiStatus"] = "ACSC"
+        result["gpiStatus"] = "UNVERIFIED"
         return result

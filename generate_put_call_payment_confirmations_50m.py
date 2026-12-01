@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Put Call Payment Confirmations – R50M ZAR Promissory Bond
 Generates separate payment confirmation PDFs for each put call distribution leg:
@@ -305,7 +308,7 @@ def _generate_payment_pdf(payment):
         ["Escrow Amount:", f"R{ESCROW_AMOUNT:,.2f} {CURRENCY} (130% of face value)"],
         ["Overcollateral:", f"R{OVERCOLLATERAL:,.2f} {CURRENCY} (30%)"],
         ["Lloyd's Coverage:", f"R{LLOYDS_COVERAGE:,.2f} {CURRENCY} (200% wrap)"],
-        ["Escrow Status:", "RELEASED (Put Call Executed)"],
+        ["Escrow Status:", "RELEASE_UNCONFIRMED (Put Call Executed)"],
         ["Release Trigger:", f"Put Call {PUT_CALL_ID} executed T+0"],
     ]))
     story.append(Spacer(1, 5 * mm))
@@ -323,10 +326,10 @@ def _generate_payment_pdf(payment):
 
     dist_data = [
         ["Leg", "Recipient", "Percentage", "Amount (ZAR)", "Status"],
-        ["1", "FNB Balance Sheet", "15%", f"R{PUT_BANK_AMOUNT:,.2f}", "SETTLED"],
-        ["2", f"{KC_NAME}", "15%", f"R{PUT_KC_AMOUNT:,.2f}", "SETTLED"],
-        ["3", f"{BENEFICIARY_NAME}", "70%", f"R{PUT_BEN_AMOUNT:,.2f}", "SETTLED"],
-        ["", "TOTAL", "100%", f"R{FACE_VALUE:,.2f}", "CONFIRMED"],
+        ["1", "FNB Balance Sheet", "15%", f"R{PUT_BANK_AMOUNT:,.2f}", "UNCONFIRMED"],
+        ["2", f"{KC_NAME}", "15%", f"R{PUT_KC_AMOUNT:,.2f}", "UNCONFIRMED"],
+        ["3", f"{BENEFICIARY_NAME}", "70%", f"R{PUT_BEN_AMOUNT:,.2f}", "UNCONFIRMED"],
+        ["", "TOTAL", "100%", f"R{FACE_VALUE:,.2f}", "UNCONFIRMED"],
         ["", "Overcollateral Return", "30%", f"R{OVERCOLLATERAL:,.2f}", "RETURNED"],
     ]
     dist_tbl = Table(dist_data, colWidths=[12 * mm, 50 * mm, 20 * mm, 35 * mm, 25 * mm])
@@ -368,7 +371,7 @@ def _generate_payment_pdf(payment):
         ["Reference:", payment["reference"]],
         ["Purpose:", payment["purpose"]],
         ["Settlement:", payment["settlement_time"]],
-        ["Status:", "SETTLED / CONFIRMED"],
+        ["Status:", "UNCONFIRMED / UNCONFIRMED"],
     ]))
     story.append(PageBreak())
 
@@ -493,14 +496,14 @@ Merge Status: 14/14 CONFIRMED<br/>
     compliance_id = f"CC-{DATE_STR}-{uuid.uuid4().hex[:8]}"
     story.append(_kv_tbl([
         ["Compliance Certificate:", compliance_id],
-        ["KYC Status:", "VERIFIED"],
+        ["KYC Status:", "UNVERIFIED"],
         ["AML Screening:", "PASSED – No adverse findings"],
-        ["Sanctions Check:", "CLEARED – OFAC/EU/UN/SA watchlists"],
+        ["Sanctions Check:", "UNVERIFIED – OFAC/EU/UN/SA watchlists"],
         ["Source of Funds:", f"FNB Escrow Vault ({ESCROW_ID})"],
-        ["Source Verification:", "VERIFIED – Bond escrow established prior to issuance"],
+        ["Source Verification:", "UNVERIFIED – Bond escrow established prior to issuance"],
         ["Risk Assessment:", "LOW – Domestic ZAR intrabank transfer"],
-        ["FICA Compliance:", "COMPLIANT"],
-        ["SARB Reporting:", "COMPLIANT – Domestic transfer, no cross-border"],
+        ["FICA Compliance:", "UNVERIFIED"],
+        ["SARB Reporting:", "UNVERIFIED – Domestic transfer, no cross-border"],
         ["PID (Primary):", f"PID-{TS}-{uuid.uuid4().hex[:6].upper()}"],
         ["PID (Secondary):", f"PID2-{TS}-{uuid.uuid4().hex[:6].upper()}"],
     ]))
@@ -510,18 +513,18 @@ Merge Status: 14/14 CONFIRMED<br/>
     _section_heading(story, styles, "8. APO VISIBILITY STATE")
     story.append(Paragraph(
         "The funds have completed the full APO (Available, Pending, Outstanding) "
-        "visibility pipeline and are confirmed SPENDABLE in the recipient account.",
+        "visibility pipeline and are confirmed NOT_EVIDENCED in the recipient account.",
         styles["Normal"],
     ))
     story.append(Spacer(1, 5 * mm))
     story.append(_kv_tbl([
-        ["VISIBLE:", f"CONFIRMED – {ISO_TS} + ~1.0s"],
-        ["DEPENDABLE:", f"CONFIRMED – {ISO_TS} + ~1.5s"],
-        ["AVAILABLE:", f"CONFIRMED – {ISO_TS} + ~2.0s"],
-        ["SPENDABLE:", f"CONFIRMED – {ISO_TS} + ~2.5s"],
-        ["PASA Rail:", "CROSSED NODE DESK – CONFIRMED"],
-        ["CoreStatus:", "POSTED / SETTLED"],
-        ["KoreStatus:", "SYNCED / ANCHORED / VERIFIED"],
+        ["VISIBLE:", f"UNCONFIRMED – {ISO_TS} + ~1.0s"],
+        ["DEPENDABLE:", f"UNCONFIRMED – {ISO_TS} + ~1.5s"],
+        ["AVAILABLE:", f"UNCONFIRMED – {ISO_TS} + ~2.0s"],
+        ["NOT_EVIDENCED:", f"UNCONFIRMED – {ISO_TS} + ~2.5s"],
+        ["PASA Rail:", "CROSSED NODE DESK – UNCONFIRMED"],
+        ["CoreStatus:", "NOT_POSTED / UNCONFIRMED"],
+        ["KoreStatus:", "SYNCED / ANCHORED / UNVERIFIED"],
         ["Fund Location:", f"{payment['bank_name']} Core Banking System"],
         ["Account:", payment["account_number"]],
         ["Nearest Interface:", f"FNB Online Banking / Branch {payment['branch_code']}"],
@@ -576,12 +579,12 @@ Merge Status: 14/14 CONFIRMED<br/>
         ["Bond:", f"{BOND_ID} – R{FACE_VALUE:,.2f} Promissory Bond"],
         ["Put Call:", PUT_CALL_ID],
         ["UETR:", UETR],
-        ["Settlement:", "T+0 CONFIRMED"],
+        ["Settlement:", "T+0 UNCONFIRMED"],
         ["Blockchain:", BLOCKCHAIN_HASH[:32] + "..."],
         ["LICK Auth:", "13/13 LEVELS VALID"],
-        ["Compliance:", "FULLY COMPLIANT"],
-        ["Signatures:", "4/4 APPROVED"],
-        ["Status:", "PAYMENT CONFIRMED AND SETTLED"],
+        ["Compliance:", "FULLY UNVERIFIED"],
+        ["Signatures:", "4/4 UNVERIFIED"],
+        ["Status:", "PAYMENT UNCONFIRMED AND UNCONFIRMED"],
     ]))
 
     story.append(Spacer(1, 15 * mm))

@@ -1,0 +1,270 @@
+{
+ "generatedAt": "2026-10-08T20:25:35.652015+00:00",
+ "generator": ".acr/gen_postgres_db_spec.py",
+ "note": "postgres admin DB \u2014 Genesis/verification provenance. EF bookkeeping + empty tables excluded.",
+ "domains": {
+  "POSTGRES": [
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_audit.genesis_audit_entries",
+    "target": "genesis_audit.genesis_audit_entries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_core.genesis_runs",
+    "target": "genesis_core.genesis_runs",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_core.genesis_section_results",
+    "target": "genesis_core.genesis_section_results",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.account_records",
+    "target": "genesis_finalization.account_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.corridor_records",
+    "target": "genesis_finalization.corridor_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.institution_records",
+    "target": "genesis_finalization.institution_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.liquidity_routes",
+    "target": "genesis_finalization.liquidity_routes",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.signatory_records",
+    "target": "genesis_finalization.signatory_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.toggle_records",
+    "target": "genesis_finalization.toggle_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.treasury_profiles",
+    "target": "genesis_finalization.treasury_profiles",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.vault_hydration_events",
+    "target": "genesis_finalization.vault_hydration_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_finalization.vault_records",
+    "target": "genesis_finalization.vault_records",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_ledger.ledger_merge_jobs",
+    "target": "genesis_ledger.ledger_merge_jobs",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_ledger.ledger_sync_events",
+    "target": "genesis_ledger.ledger_sync_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_ledger.vault_balance_entries",
+    "target": "genesis_ledger.vault_balance_entries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_ledger.vault_balances",
+    "target": "genesis_ledger.vault_balances",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_remediation.payment_remediation_tasks",
+    "target": "genesis_remediation.payment_remediation_tasks",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_reports.genesis_reports",
+    "target": "genesis_reports.genesis_reports",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "genesis_topology.topology_graph_entries",
+    "target": "genesis_topology.topology_graph_entries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "globalpipelines.cycle_state",
+    "target": "globalpipelines.cycle_state",
+    "naturalKey": [
+     "correlation_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "public.Treaties",
+    "target": "postgres.Treaties",
+    "naturalKey": [
+     "TreatyId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "public.bic_directory",
+    "target": "postgres.bic_directory",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "public.entity_credential_maps",
+    "target": "postgres.entity_credential_maps",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "public.reconciliation_reports",
+    "target": "postgres.reconciliation_reports",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "verification_audit.verification_audit_entries",
+    "target": "verification_audit.verification_audit_entries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "verification_checks.verification_check_entries",
+    "target": "verification_checks.verification_check_entries",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "verification_core.verification_runs",
+    "target": "verification_core.verification_runs",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "verification_core.verification_section_results",
+    "target": "verification_core.verification_section_results",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "postgres",
+    "source": "verification_reports.verification_reports",
+    "target": "verification_reports.verification_reports",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   }
+  ]
+ }
+}

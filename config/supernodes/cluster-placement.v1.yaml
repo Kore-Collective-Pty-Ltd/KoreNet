@@ -1,0 +1,51 @@
+# SuperNode cluster integration (OMEGA777 Workstream C).
+#
+# Where each registry node actually runs. `status` is observed state only:
+#   OBSERVED  - seen read-only in the running cluster; `observed` records when,
+#               how and where the evidence is written down
+#   DECLARED  - named in a repo file (workflow, chart comment, README) but not
+#               observed by this workstream; never counts as provisioning
+# Clusters declared in Infrastructure/helm/cluster-topology.yaml that appear in
+# neither list are reported NOT_OBSERVED by Scripts/supernode_infrastructure.py.
+#
+# Live discovery for this workstream was not possible: the stored Azure
+# credentials are rejected and AKS needs an interactive sign-in by the owner.
+# The observations below are the read-only AKS read of 2026-11-03.
+schema: korenet.supernode-cluster-placement/v1
+version: "1.0.0"
+declaredTopology: Infrastructure/helm/cluster-topology.yaml
+discoveryRef: &aks "docs/omegafinal/SUPERNODE-DISCOVERY-2026-11-03.md section 9 (az aks command invoke, kubectl get, read-only)"
+
+clusters:
+  - id: akskoreneet
+    resourceGroup: korenetprod
+    status: OBSERVED
+    observed: { at: "2026-11-03", ref: *aks, summary: "51 namespaces, 2195 deployments/statefulsets, 807 ingresses" }
+    drift: "cluster-topology.yaml tier1 declares resourceGroup korenet-rg; the cluster was read in korenetprod"
+  - id: aks-korenet-banks-southafricanorth
+    resourceGroup: rg-korenet-banks-southafricanorth
+    status: DECLARED
+    declaredIn: .github/workflows/fnb-agent-node-cicd.yml
+    drift: "cluster-topology.yaml tier2 names this cluster akskoreneet-SouithAfricaNorth"
+  - id: akskoreneet-westus2
+    status: DECLARED
+    declaredIn: Infrastructure/k8s/regional-spine/westus2/README.md
+    drift: "README says the spine was applied live 2026-10-03; not observed by this workstream"
+
+placements:
+  - { node: SN-AI-BENJII-PRIME, cluster: akskoreneet, namespace: default, workload: deployment/benjii-prime, ready: "1/1", status: OBSERVED, observedAt: "2026-11-03", ref: *aks }
+  - { node: SN-AI-INSPECTOR-GADGET, cluster: akskoreneet, namespace: default, workload: deployment/inspectorgadget, ready: "10/10", status: OBSERVED, observedAt: "2026-11-03", ref: *aks }
+  - { node: SN-CORE-KOREID, cluster: akskoreneet, namespace: default, workload: deployment/koreid, ready: "1/1", status: OBSERVED, observedAt: "2026-11-03", ref: *aks }
+  - { node: SN-CORE-OMNIVIEW, cluster: akskoreneet, namespace: default, workload: deployment/omniview, ready: "10/10", status: OBSERVED, observedAt: "2026-11-03", ref: *aks }
+  - { node: SN-CORE-KOREORACLE, cluster: akskoreneet, namespace: koresafe-wallets, workload: deployment/koreoracle, ready: "1/1", status: OBSERVED, observedAt: "2026-11-03", ref: *aks }
+  - { node: SN-CHAIN-KORECHAIN, cluster: akskoreneet, namespace: default, workload: deployment/korechain-rpc, ready: "1/1", status: OBSERVED, observedAt: "2026-11-03", ref: *aks }
+  - { node: SN-SETTLE-PCF, cluster: akskoreneet, namespace: default, workload: deployment/payment-confirmation-fabric, ready: "2/2", status: OBSERVED, observedAt: "2026-11-03", ref: *aks }
+  - { node: SN-CORE-SENTINEL, cluster: akskoreneet, namespace: default, workload: deployment/sentinel, ready: "1/1", status: OBSERVED, observedAt: "2026-11-03", ref: *aks }
+  - { node: SN-TREASURY-KOREVAULTS, cluster: akskoreneet, namespace: default, workload: ingress/korenet-vaults, status: DECLARED, ref: "ingress seen 2026-11-03; backing deployment readiness not recorded" }
+  - { node: SN-AI-VECTORMESH, cluster: akskoreneet, namespace: korenet-copilot, workload: ingress/mcp-vectormesh, status: DECLARED, ref: "ingress seen 2026-11-03; backing deployment readiness not recorded" }
+  - { node: SN-CORE-KOREMESH, cluster: akskoreneet, namespace: default, workload: helm/koremesh, status: DECLARED, ref: "Infrastructure/helm/korenet-umbrella/charts/koremesh/values.yaml comment (helm release koremesh rev 1)" }
+  - { node: SN-BANK-ZA-FNB, cluster: aks-korenet-banks-southafricanorth, namespace: korenet, workload: "FNB agent node (deploy target of the workflow)", status: DECLARED, ref: .github/workflows/fnb-agent-node-cicd.yml }
+
+# Controlled retirement decisions (Part IV). Empty: no retirement has been
+# approved. An entry needs { node, decidedBy, ref } from the owner.
+retirements: []

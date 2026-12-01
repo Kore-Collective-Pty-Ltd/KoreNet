@@ -1,0 +1,34 @@
+# Triple Seven Capital LLC — Bank of America, N.A. (US domestic)
+#
+# Details taken from operator-supplied CIS document "Terhune CIS Triple
+# Seven Banking.docx" received 2026-10-07. AS-STATED — not independently
+# verified against a bank record. The CIS is self-issued and cites
+# non-existent instruments ("Federal Banking Commission Circular 1998",
+# "Due Diligence Convention"), which is a known fantasy-finance template
+# pattern. Run an ACH pre-note / micro-deposit or banker call-back
+# (Isaiah Morales, Relationship Banker, per CIS) before first use.
+beneficiaryId: TRIPLE-SEVEN-CAPITAL-BOFA-001
+legalName: Triple Seven Capital LLC
+
+provenance:
+  source: operator-supplied CIS document (chat)
+  sourceDocument: Terhune CIS Triple Seven Banking.docx
+  receivedUtc: "2026-10-07"
+  verificationStatus: AS-STATED-BY-OPERATOR
+  independentlyVerified: false
+
+entity:
+  formation: Wyoming Formation ID 2026-002000235
+  taxId: "42-3047815"
+  signatory: Robert C. Terhune III (Managing Member)
+  registeredAddress: 18306 Driftwood Drive E, Lake Tapps WA 98391
+
+accounts:
+  - key: bank-of-america
+    bank: Bank of America, N.A.
+    accountNumber: "325219189099"
+    wireRouting: "026009593"
+    swift: BOFAUS3N
+    currency: USD
+    bankAddress: 22004 Sherman Way, Canoga Park, CA 91303
+    bankOfficer: Isaiah Morales, Relationship Banker

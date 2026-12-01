@@ -1,0 +1,31 @@
+[
+ {
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtXTlAtWsbF52ijZ4LkYC\nWiG5U4WntCX3nSHB9PxxpdR9gAsHDKG/zbgNRgfb7xRoAueOigP9eWnwexAjyz+i\nDPl736m7Zeml9SdQdUkfYuteff9gHJ56B87+4iPOZ7/u2TY8nJM2CdYLicTZLVAa\np+pL/hKmyLmjnnVwwLbifRCFC/mSZ0iUuz7m78d4O+PyOoU+rVKG4n40+hLfDsfa\nXWF9rel1BZV/v/ZlwMFC6BL+2aqlkRDAa+QKbI5L8kKVXytccuz2vx+sJHJLyNq8\n6aBCEOfap9CEL7p4jpyIFkmcZ+ovUBh4z578jgriIrTJ/jaxyjSGaI6AgUXV9FXZ\nFNwr0p8ZxkNOqcSW/EfD+Wc039QTGWYU1OI1mi5TRaAJUh/r1XldgxbfEuesWyFC\nLUd654vHygcSC4r8SnEAeJ0XENElA8Wl8/rOe891fJ8T1GdmEY1yhkUBodangzex\noZQH8UtP4GtCWPJ1r5UyOaBD5RHUOVZ1rlKNb7z6+VxtAgMBAAE=\n-----END PUBLIC KEY-----",
+  "authorityId": "bryan-maiden",
+  "sourceChannels": [
+   "sovereign-quorum-approvals"
+  ],
+  "roles": [
+   "sovereign-signer"
+  ],
+  "algorithms": [
+   "RS256"
+  ],
+  "enabled": true
+ },
+ {
+  "authorityId": "bryan-maiden-genesis",
+  "sourceChannels": [
+   "sovereign-quorum-approvals"
+  ],
+  "roles": [
+   "sovereign-signer"
+  ],
+  "algorithms": [
+   "RS256"
+  ],
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAt0/RaGt1TGI6AXbLZzSF\nwCVl3RqzxZ+4U9Ypenad/rk8BstCh7o2Tp9jGCw0okqwbRfDwdd2LXyNPbZCZWrk\n9urPCkMGJnp30v0tNjF8XDpHT3zBg6+WR9KF7lVtBJo/YCeZoy8MPqpU93dmHQJT\n1a/A3xqWxKT98TZjfo8fbucjeFracxyMBlNQVH1bynBbhKoS6kei+jpsUhDDyWMO\nIDnALu7tPyuXoFvIVngglsuOrHZrG08v/4T4b6H7HtnabOyoaXloM0DsyqUB/uhC\nUf7HbvRxrWsHpfwhEPFFzHhIXzOA3BVkN3Z/gcUlm4tGKYgEpZSFhWw+UXVIJruS\nrrB0+e01jY2jZedbTnoA6nY0kufOjBrqa0iJqvTLwqHI8hLfwb27ZuP0MTVfvPqB\nxBYFfsN/7lxod6uPPZTz1vuDdtUtyvgePpy+o06wNG1cmsfSlpzXjx50MSIYDFgu\nnh6totzkBoVmE50BoAq3eh3/ZwlTtqjQ5NQcl9jy6BnJAgMBAAE=\n-----END PUBLIC KEY-----\n",
+  "enabled": true,
+  "note": "korenet-genesis-hsm/korechain-ceremony-owner - RSA-HSM non-exportable, genesis authority"
+ }
+]

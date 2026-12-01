@@ -20,7 +20,7 @@ builder.Services.AddHttpClient();
 
 builder.Services.AddSingleton<SovereignDb>();
 
-// Domain services — each persists to its own schema in the sovereign Postgres
+// Domain services — each persists to its own schema in the sovereign Azure SQL
 // store, initialized at startup by SovereignDb.EnsureSchema().
 builder.Services.AddSingleton<TenantRegistryService>();
 builder.Services.AddSingleton<FleetUnifyService>();

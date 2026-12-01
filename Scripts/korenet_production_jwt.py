@@ -93,7 +93,7 @@ def resolve_production_jwt_secret() -> Tuple[str, str]:
         if val:
             return val, f"kv:{kv_name}"
 
-    return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade", "default-fallback"
+    return os.environ["KORENET_JWT_SECRET"], "default-fallback"
 
 
 def generate_production_jwt(

@@ -1,0 +1,109 @@
+runbookId: RB-GBCC-MCP-UPSTREAM-REPAIR-001
+version: "0.1.0"
+status: PROPOSED
+title: Fixed-Target GBCC MCP Upstream Repair
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GBCC-MCP-UPSTREAM-REPAIR-001"
+
+contract:
+  executable: false
+  dryRunByDefault: true
+  movesMoney: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  killSwitchHonored: true
+  correlationIdRequired: true
+  causationIdRequired: true
+  tenantBoundaryRequired: true
+  lickSignedAuditRequired: true
+  directExecutionSupported: false
+
+fixedTarget:
+  namespace: korenet-copilot
+  deployment: mcp-gbcc
+  container: mcp-gbcc
+  environmentVariable: GBCC_API_URL
+  previousUrl: http://gbcc-transactionflow.default.svc.cluster.local:8080
+  desiredUrl: http://korenet-akskoreneet-gbcc-transactionflow.korenet.svc.cluster.local:80
+  backendNamespace: korenet
+  backendService: korenet-akskoreneet-gbcc-transactionflow
+  backendHttpPort: 80
+  dashboardPath: /api/v1/gbcc/dashboard
+
+requiredParameters:
+  - expectedDeploymentUid
+  - expectedGeneration
+  - expectedResourceVersion
+  - expectedCurrentImage
+  - sourceSha
+  - verificationReceiptSha256
+  - executionIntentObject
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-GBCC-MCP-UPSTREAM-REPAIR-001
+  requestedAction: REPAIR_GBCC_MCP_UPSTREAM
+  movesMoney: false
+  setsCustomerVisible: true
+
+preflight:
+  - requireExecutorValidatedApprovalAndPnrBeforeAnyMutation
+  - bindApprovalToExactParametersAndSourceAndVerificationReceipt
+  - requireDeploymentUidGenerationResourceVersionAndImageMatch
+  - refuseGitOpsManagedTargetAndUseOwningDeliveryPipelineInstead
+  - requireUniqueNamedContainerAndUniqueInlineGbccUrl
+  - requireCurrentUrlEqualsPreviousOrDesiredUrl
+  - requireBackendServiceSelectorPortAndReadyEndpoints
+  - requireAuthenticatedDashboardReadThroughDesiredBackendBeforePatch
+  - requireAllDeploymentReplicasHealthyAndObservedGenerationCurrent
+  - requireWritableApprovedAuditSinkBeforeMutation
+
+dryRun:
+  writesPermitted: false
+  outputContainsSecrets: false
+  result: validated-url-only-change-plan
+
+mutation:
+  strategy: atomic-json-patch-with-uid-resourceVersion-generation-image-and-url-tests
+  allowedChange: named-container-GBCC_API_URL-value-only
+  alreadyDesired: verify-without-restart-or-patch
+  onUnknownPatchOutcome: reread-and-reconcile-before-any-retry
+verification:
+  - expectedDeploymentUidAndImageUnchanged
+  - onlyApprovedEnvironmentValueChanged
+  - observedGenerationEqualsGeneration
+  - readyUpdatedAvailableEqualDesiredReplicas
+  - authenticatedGbccDashboardReadThroughMcpSucceeds
+  - noDashboardOrCredentialPayloadsInLogs
+  - signedCompletionReceiptRetained
+rollback:
+  strategy: restore-previous-url-only-with-identity-and-postpatch-version-tests
+  concurrentChangePolicy: refuse-and-reconcile
+  onUnknownOutcome: reconcile-before-retry
+  requireRolloutAndConfigurationVerification: true
+  restoredServiceHealthMayRemainFailed: true
+
+audit:
+  errorTopic: korenet-infrastructure-errors
+  bootstrapAuditTopic: quest-decision-log
+  bootstrapRequiresExplicitExecutorSupport: true
+  teamsAlertRequired: true
+  missingDurableAuditSink: refuse-mutation
+prohibitions:
+  - no image, replica, service, DNS, RBAC, secret or policy changes
+  - no direct kubectl execution outside the approved executor
+  - no PNR, kill-switch, mTLS, JWT or LICK bypass
+  - no payment, settlement, ledger, wallet or bank mutation
+  - no Secure Enclave or bank credential extraction
+
+activationRequirements:
+  - reviewedFixedTargetHandlerWithFailureAndRollbackTests
+  - separatelyApprovedExecutorRegistrationAndArtifactPublication
+  - freshLiveBaselineAndAuthenticatedBackendVerification
+  - explicitOperatorConfirmationAndParameterBoundSignedApproval
+deploymentStatus:
+  handlerImplemented: false
+  registered: false
+  handlerPublished: false
+  productionExecuted: false

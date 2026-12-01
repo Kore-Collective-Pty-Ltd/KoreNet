@@ -2,7 +2,6 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[2]
 CHARTS = ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts"
 
@@ -24,23 +23,25 @@ def test_payment_reconciliation_is_receipt_digest_bound_and_fail_closed() -> Non
 
 def test_teams_approvals_uses_dedicated_digest_and_fail_closed_dependencies() -> None:
     values = load_values("teams-approval-integration")
-    deployment = (CHARTS / "teams-approval-integration" / "templates" / "deployment.yaml").read_text(
-        encoding="utf-8"
-    )
+    deployment = (
+        CHARTS / "teams-approval-integration" / "templates" / "deployment.yaml"
+    ).read_text(encoding="utf-8")
     secret_provider = (
         CHARTS / "teams-approval-integration" / "templates" / "secret-provider.yaml"
     ).read_text(encoding="utf-8")
 
-    assert values["image"]["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
+    assert (
+        values["image"]["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
+    )
     assert values["image"]["digest"].startswith("sha256:")
     assert (
         values["image"]["digest"]
-        == "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+        == "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
     )
     assert values["probes"]["readiness"]["path"] == "/health/ready"
     assert values["secretProvider"]["enabled"] is True
     assert "ApprovalsConsumer__RequireLickSignature" in str(values["env"])
     assert "mountPath: /mnt/secrets-store" in deployment
-    assert "POSTGRES_CONNECTION_STRING" in secret_provider
+    assert "KORENET_SQL_CONNECTION_STRING" in secret_provider
     assert "APPROVALS_SERVICEBUS_CONNECTION_STRING" in secret_provider
     assert "KORE_LICK_HMAC_KEY" in secret_provider

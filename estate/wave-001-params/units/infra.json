@@ -1,0 +1,30 @@
+{
+  "name": "infra",
+  "kind": "module",
+  "registerPath": "infra",
+  "manifestPath": "infra/helm",
+  "hasK8s": true,
+  "manifestSha256": "70c520ca42660ea8bf044ea7fb42f79292590b455333ca647b5e06d671bcb893",
+  "imageRef": [
+    "korenetsaacr.azurecr.io/kore-aegis:7.7.7",
+    "korenetsaacr.azurecr.io/kore-diplomat:7.7.7",
+    "korenetsaacr.azurecr.io/kore-orchestrator:7.7.7",
+    "korenetsaacr.azurecr.io/kore-praetor:7.7.7",
+    "korenetsaacr.azurecr.io/kore-veritas:7.7.7",
+    "korenetsaacr.azurecr.io/korenet-sentinel:7.7.7",
+    "korenetsacr.azurecr.io/fabric-data:7.7.7",
+    "korenetsacr.azurecr.io/korenet-api:7.7.7",
+    "korenetsacr.azurecr.io/korenet-ops-dashboard:7.7.7",
+    "korenetsacr.azurecr.io/korenet-ops-workers:7.7.7",
+    "korenetsacr.azurecr.io/korenet/kors-golive:7.7.7",
+    "korenetsacr.azurecr.io/korenet/mcp-auditor:1.0.0",
+    "korenetsacr.azurecr.io/kores2siban:7.7.7",
+    "korenetsacr.azurecr.io/rtgs-connector:7.7.7",
+    "korenetsacr.azurecr.io/sentinel:7.7.7",
+    "korenetsacr.azurecr.io/swift-gateway:7.7.7",
+    "korenetsacr.azurecr.io/treasury:7.7.7"
+  ],
+  "imageDigest": null,
+  "verdict": "WAVE-READY",
+  "notes": "IaC collection (bicep/terraform/scripts); deployable evidence is the 12 authored Helm charts under infra/helm incl. korenet-umbrella aggregator; sha256 over all 89 *.yaml files sorted by relative path; imageRefs resolved from chart values (kore-* charts target korenetsaacr); no single 'infra' workload."
+}

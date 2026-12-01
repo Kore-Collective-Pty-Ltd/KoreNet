@@ -1,0 +1,30 @@
+# settlement-card-rails/architect
+
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> Replace with authored documentation when available; registry evidence below
+> is verified, not placeholder.
+
+| Field | Value |
+|---|---|
+| Module ID | KORE-MOD-00033 |
+| Kind | academy-course |
+| Category | settlement |
+| Family | Kore Academy |
+| Path | `docs/whitepapers/courses/kore-academy/settlement-card-rails/architect` |
+| Files / size | 6 / 29865 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED |
+| Dependencies | none detected |
+| Academy families | settlement-card-rails |
+| OmegaFinal mechanism | indexed-only (knowledge/evidence surface; never executed) |
+| Completion | 100.0% |
+
+## Purpose
+
+Academy Course in the **settlement** domain of the
+KoreNet estate, part of the **Kore Academy** family.
+Implementation lives at `docs/whitepapers/courses/kore-academy/settlement-card-rails/architect`.
+
+## Evidence
+
+See `estate/korenet_module_registry.json` → `KORE-MOD-00033` for the full
+evidence map backing every truth state above.

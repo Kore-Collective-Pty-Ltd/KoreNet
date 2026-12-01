@@ -9,7 +9,7 @@ services:
       - "5001:80"
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
+      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
     depends_on:
       - postgresql
     networks:
@@ -18,7 +18,7 @@ services:
   postgresql:
     image: postgres:16-alpine
     environment:
-      - POSTGRES_USER=bryanadmin
+      - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
       - POSTGRES_DB=korenet_fabric
     ports:

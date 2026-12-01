@@ -87,6 +87,13 @@ domains:
     feed: OneLake sync from azure_sql.KoreNetProd post-cutover
     status: provisioning exists (MicrosoftFabric.Integration.Module, bicep); wiring pending
 
+  settlement_finality:
+    authoritative: genesis (KoreChain 7777 anchor) + universalSettlement finalisation events
+    ref: config/settlement/settlement-authority.v1.yaml
+    bankLegacySystemAuthority: REVOKED for all banks — bank confirmations/statements are corroborating evidence only
+    canFinalise: true — through the gated ceremony only (PNR + kill-switch + runbook + LICK)
+    onMismatch: fail_closed
+
   interbank_rail:
     authoritative: none yet — Hyperledger Fabric layer-3 settlement network is a post-genesis estate track
     status: dormant code in layer-3-blockchain/enhanced/

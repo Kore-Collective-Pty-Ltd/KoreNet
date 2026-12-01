@@ -103,16 +103,16 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         public int? SlaBreachMinutes { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? OriginalMessageJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? SyntheticMt910Json { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? SyntheticCamtJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? PostingDemandJson { get; set; }
 
         [MaxLength(128)]
@@ -203,10 +203,10 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         public bool TriggersDeterministicPosting { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? RawAckPayload { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? ParsedAckData { get; set; }
 
         [MaxLength(128)]
@@ -294,10 +294,10 @@ namespace Fabric.Data.Entities.SettlementAuthority
         [MaxLength(500)]
         public string? ResolutionNotes { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? EvidenceJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? TimelineJson { get; set; }
 
         [MaxLength(128)]
@@ -381,13 +381,13 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         public DateTime? SlaBreachedAt { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? PostingDemandJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? SyntheticMt910Json { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? TreasuryBookingInstructionJson { get; set; }
 
         [MaxLength(128)]
@@ -479,19 +479,19 @@ namespace Fabric.Data.Entities.SettlementAuthority
         [MaxLength(500)]
         public string? ZipPath { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? TimelineJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? AckProofsJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? PostingFailuresJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? ExposureMapJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? LegalAssertionsJson { get; set; }
 
         [MaxLength(128)]
@@ -591,10 +591,10 @@ namespace Fabric.Data.Entities.SettlementAuthority
         [MaxLength(1000)]
         public string? ResolutionNotes { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? SubmissionPayloadJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? ResponsePayloadJson { get; set; }
 
         [MaxLength(128)]
@@ -705,10 +705,10 @@ namespace Fabric.Data.Entities.SettlementAuthority
         [MaxLength(1000)]
         public string? ResolutionNotes { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? TierHistoryJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? EvidenceJson { get; set; }
 
         [MaxLength(128)]
@@ -808,10 +808,10 @@ namespace Fabric.Data.Entities.SettlementAuthority
         [MaxLength(500)]
         public string? JsonPath { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? NoticeContentJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? BankContactsJson { get; set; }
 
         [MaxLength(128)]
@@ -884,22 +884,22 @@ namespace Fabric.Data.Entities.SettlementAuthority
 
         public DateTime? ExecutionCompletedAt { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? BankTargetsJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? ExecutionSequenceJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? ExecutionLogsJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? AdaptationsJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? AssertionLinksJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? EvidenceLinksJson { get; set; }
 
         [MaxLength(500)]
@@ -988,7 +988,7 @@ namespace Fabric.Data.Entities.SettlementAuthority
         [MaxLength(36)]
         public string? EvidencePackId { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? ExecutionDetailsJson { get; set; }
 
         [MaxLength(128)]

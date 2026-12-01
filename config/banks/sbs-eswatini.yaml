@@ -1,0 +1,186 @@
+# SBS Bank Eswatini (formerly Swaziland Building Society) - Kingdom of Eswatini
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+# Status: ONBOARDING - investment-partner proposal issued 2026-10-04; bank-confirmed
+# accounts, credentials and endpoints are pending. Prefunded, shadow-mode posture.
+
+bankCode: SBS_SZ
+bankName: "SBS Bank Eswatini (formerly Swaziland Building Society)"
+swiftCode: "SBSWSZMB"
+
+jurisdiction:
+  country: "SZ"
+  regulator: "CBE"
+  region: "AFRICA"
+  timezone: "Africa/Mbabane"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "ESAAMLG"
+    - "CBE"
+    - "FSRA"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "IFRS"
+  baseCurrency: "SZL"
+  supportedCurrencies:
+    - "SZL"
+    - "ZAR"
+    - "USD"
+    - "EUR"
+    - "GBP"
+  reconciliationMode: "EOD"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: true
+  minimumBalance: 100000
+  overdraftAllowed: false
+  overdraftLimit: 0
+
+creditGLGuidance:
+  defaultCreditGL: "GL-SBS-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-SBS-CR-SWIFT"
+    EFT_INCOMING: "GL-SBS-CR-EFT"
+    RTGS_INCOMING: "GL-SBS-CR-RTGS"
+    INTERNAL_TRANSFER: "GL-SBS-CR-INT"
+    BOND_CALL_HOLD: "GL-SBS-CR-BONDHOLD"
+    BOND_CALL_RELEASE: "GL-SBS-CR-BONDREL"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-SBS-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 5000000
+    - transactionType: "EFT_INCOMING"
+      glCode: "GL-SBS-CR-EFT"
+      requiresApproval: false
+      approvalThreshold: 0
+    - transactionType: "RTGS_INCOMING"
+      glCode: "GL-SBS-CR-RTGS"
+      requiresApproval: true
+      approvalThreshold: 2500000
+    - transactionType: "BOND_CALL_RELEASE"
+      glCode: "GL-SBS-CR-BONDREL"
+      requiresApproval: true
+      approvalThreshold: 0
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+    - "VE"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+    - "CBE_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "15:00"
+  internationalPayments:
+    standardSLA: "P2D"
+    expressSLA: "P1D"
+    cutoffTime: "14:00"
+  settlementWindows:
+    - name: "CBE_DOMESTIC_CLEARING"
+      startTime: "08:00"
+      endTime: "15:30"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "REAL_TIME_CLEARING"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5, 6, 7]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 50000000
+    dailyAggregate: 250000000
+    weeklyAggregate: 1000000000
+    monthlyAggregate: 4000000000
+  alertThresholds:
+    tier1: 250000
+    tier2: 2500000
+    tier3: 12500000
+    tier4: 50000000
+  velocityLimits:
+    maxTransactionsPerHour: 50
+    maxTransactionsPerDay: 250
+    maxUniqueRecipients: 25
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "BOND_CALL_RELEASE"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/sbs_letterhead.html"
+  legalDisclaimer: "SBS Bank Eswatini is a provisionally licensed commercial bank in the Kingdom of Eswatini, regulated by the Central Bank of Eswatini. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/sbs_payment_confirmation.html"
+  mt103Template: "/templates/swift/sbs_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/sbs_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#0033A0"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/sbs_logo.svg"
+    fontFamily: "Arial, sans-serif"
+
+paymentRails:
+  - type: "EFT"
+    enabled: true
+    priority: 1
+    maxAmount: 25000000
+    fees:
+      fixed: 20
+      percentage: 0
+  - type: "RTGS"
+    enabled: true
+    priority: 2
+    maxAmount: 999999999999
+    fees:
+      fixed: 600
+      percentage: 0.001
+  - type: "SWIFT"
+    enabled: true
+    priority: 3
+    maxAmount: 999999999999
+    fees:
+      fixed: 450
+      percentage: 0.0015
+  - type: "REAL_TIME"
+    enabled: false
+    priority: 4
+    maxAmount: 0
+    fees:
+      fixed: 0
+      percentage: 0
+
+integration:
+  apiEndpoint: "https://api.korenet.cloud"
+  vaultType: "INSTITUTIONAL"
+  complianceLevel: "TIER_1_INSTITUTIONAL"
+  multiSigThreshold: 2
+  lickVariant: "sovereign"
