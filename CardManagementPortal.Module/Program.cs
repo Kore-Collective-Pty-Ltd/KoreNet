@@ -490,16 +490,33 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
-// Ensure the cardmgmt schema exists on startup (mirrors the GSSC/Escrow module pattern).
-try
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
-    await db.Database.MigrateAsync();
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        await db.Database.MigrateAsync();
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+    }
+    catch (Exception migrationEx)
+    {
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+    }
 }
-catch (Exception ex)
+else
 {
-    app.Logger.LogWarning(ex, "CardManagementPortal database initialization deferred — will retry on first request");
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 // Swagger enabled in all environments for API documentation

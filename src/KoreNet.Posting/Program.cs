@@ -81,7 +81,18 @@ builder.Services.AddScoped<IVaultPostingRepository, KoreNet.Posting.Services.Pos
 // the posting context so every activated repository gets a working store.
 builder.Services.AddScoped<Microsoft.EntityFrameworkCore.DbContext>(sp =>
     sp.GetRequiredService<KoreNet.Posting.Data.PostingDbContext>());
-builder.Services.AddHostedService<KoreNet.Persistence.SqlServer.DbMigratorHostedService<KoreNet.Posting.Data.PostingDbContext>>();
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
+{
+    builder.Services.AddHostedService<KoreNet.Persistence.SqlServer.DbMigratorHostedService<KoreNet.Posting.Data.PostingDbContext>>();
+}
 
 // Pre-Genesis Readiness Assessment
 builder.Services.AddPreGenesisReadiness(builder.Configuration);
@@ -124,16 +135,24 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
-// Reconcile Genesis activation persistence: the posting_core schema may already
-// exist; otherwise the baseline migration provisions it on first run.
-try
+if (startupMigrationsEnabled)
 {
-    await Common.Fabric.Genesis.Persistence.GenesisSchemaBootstrapper
-        .EnsureSchemaAsync(app.Services, app.Logger);
+    try
+    {
+        await Common.Fabric.Genesis.Persistence.GenesisSchemaBootstrapper
+            .EnsureSchemaAsync(app.Services, app.Logger);
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
+    }
+    catch (Exception migrationEx)
+    {
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
+    }
 }
-catch (Exception ex)
+else
 {
-    app.Logger.LogError(ex, "GENESIS-PERSISTENCE: failed to apply GenesisActivationDbContext migrations");
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 if (app.Environment.IsDevelopment())
