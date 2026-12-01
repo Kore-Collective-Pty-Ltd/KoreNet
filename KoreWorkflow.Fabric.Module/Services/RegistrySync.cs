@@ -5,16 +5,22 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KoreWorkflow.Fabric.Services;
 
-/// <summary>Applies fabric migrations and upserts code-registered action descriptors into kwf.Actions.</summary>
+/// <summary>Provides the gated fabric migration step and upserts code-registered action descriptors into kwf.Actions.</summary>
 public static class RegistrySync
 {
+    public static async Task MigrateAsync(IServiceProvider services, CancellationToken ct)
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        await db.Database.MigrateAsync(ct);
+    }
+
     public static async Task InitialiseAsync(IServiceProvider services, CancellationToken ct)
     {
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var registry = scope.ServiceProvider.GetRequiredService<FabricActionRegistry>();
         var clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
-        await db.Database.MigrateAsync(ct);
 
         var now = clock.GetUtcNow();
         foreach (var action in registry.All)
