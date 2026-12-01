@@ -23,6 +23,12 @@ with client:
                 "replayRunId": e["replayRunId"],
                 "originalEventId": e["eventId"],
             }
+            # Broker-side per-bank SQL filters on <bank>-ledger-sync match this
+            # property; same normalisation the bank-agent node applies to the
+            # body's bankId before comparing it with its own key.
+            bank_id = str(e.get("bankId") or "").strip().upper()
+            if bank_id:
+                msg.application_properties["bankId"] = bank_id
             sender.send_messages(msg)
             print("sent", e["replayId"][:8], e["eventType"], e["qgmAnchorId"][:20])
 print("PUBLISHED", len(events))

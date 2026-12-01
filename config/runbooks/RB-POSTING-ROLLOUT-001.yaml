@@ -1,0 +1,54 @@
+runbookId: RB-POSTING-ROLLOUT-001
+title: KoreNet Posting Immutable Digest Rollout
+version: "1.0.0"
+status: ACTIVE
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-POSTING-ROLLOUT-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  immutableImageRequired: true
+  rollbackOnFailure: true
+
+target:
+  namespace: default
+  deployment: korenet-posting
+  container: korenet-posting
+  imageRepository: korenetsacr.azurecr.io/korenet-posting
+
+requiredParameters:
+  - image
+  - rollbackImage
+  - sourceCommit
+  - rollbackOnFailure
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+executionIntent:
+  requestedAction: ROLLOUT_KORENET_POSTING
+  verificationOnly: false
+  movesMoney: false
+
+verification:
+  - rollbackDigestAttestedByReadyPod
+  - serverSideImageDryRun
+  - rolloutStatus
+  - exactTargetDigest
+  - http://korenet-posting.default.svc.cluster.local:8080/
+  - serviceEqualsKoreNetPosting
+  - statusEqualsOperational
+
+rollback:
+  restoreImage: rollbackImage
+  verifyRollout: true
+
+implementation:
+  executionPath: in-process-exact-target-rollout
+  module: Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts
