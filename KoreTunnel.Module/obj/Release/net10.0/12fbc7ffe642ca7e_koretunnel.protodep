@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Koretunnel.cs \
-obj\Release\net10.0\Protos/KoretunnelGrpc.cs: Protos/koretunnel.proto

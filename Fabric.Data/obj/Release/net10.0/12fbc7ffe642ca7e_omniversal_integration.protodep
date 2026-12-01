@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/OmniversalIntegration.cs \
-obj\Release\net10.0\Protos/OmniversalIntegrationGrpc.cs: Protos/omniversal_integration.proto
