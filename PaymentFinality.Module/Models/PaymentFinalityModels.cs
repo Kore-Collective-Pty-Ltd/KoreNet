@@ -212,6 +212,70 @@ namespace PaymentFinality.Module.Models
         public Dictionary<string, object>? Evidence { get; set; }
     }
 
+    /// <summary>
+    /// Terminal outcomes for payments that can never settle.
+    /// Termination is only the honest recording of non-settlement —
+    /// it never fabricates settlement.
+    /// </summary>
+    public static class TerminalOutcomes
+    {
+        /// <summary>Test traffic — never represented a real payment</summary>
+        public const string CANCELLED_TEST = "CANCELLED_TEST";
+
+        /// <summary>The instruction expired and can never be delivered</summary>
+        public const string EXPIRED_NEVER_DELIVERABLE = "EXPIRED_NEVER_DELIVERABLE";
+
+        /// <summary>Failed before dispatch — the instruction never reached the bank</summary>
+        public const string FAILED_NOT_DISPATCHED = "FAILED_NOT_DISPATCHED";
+
+        /// <summary>Rejected or returned before settlement — no value was ever transferred</summary>
+        public const string REJECTED_OR_RETURNED = "REJECTED_OR_RETURNED";
+
+        public static readonly string[] All = new[]
+        {
+            CANCELLED_TEST,
+            EXPIRED_NEVER_DELIVERABLE,
+            FAILED_NOT_DISPATCHED,
+            REJECTED_OR_RETURNED
+        };
+
+        public static bool IsValid(string outcome) => All.Contains(outcome);
+
+        /// <summary>
+        /// Maps a terminal outcome to its payment_finalities terminal state.
+        /// </summary>
+        public static string ToTerminalState(string outcome) => outcome switch
+        {
+            CANCELLED_TEST => PaymentFinalityStates.CANCELLED,
+            EXPIRED_NEVER_DELIVERABLE => PaymentFinalityStates.EXPIRED,
+            FAILED_NOT_DISPATCHED => PaymentFinalityStates.FAILED,
+            REJECTED_OR_RETURNED => PaymentFinalityStates.REJECTED_OR_RETURNED,
+            _ => throw new ArgumentException($"Unknown terminal outcome: {outcome}", nameof(outcome))
+        };
+    }
+
+    /// <summary>
+    /// Request to terminate a payment that can never settle.
+    /// </summary>
+    public class TerminatePaymentRequest
+    {
+        /// <summary>Terminal outcome: CANCELLED_TEST, EXPIRED_NEVER_DELIVERABLE, FAILED_NOT_DISPATCHED, REJECTED_OR_RETURNED</summary>
+        public string TerminalOutcome { get; set; } = string.Empty;
+
+        /// <summary>Human-readable reason for the termination</summary>
+        public string Reason { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Evidence reference proving non-settlement (ops ticket, bank rejection
+        /// reference, test-harness run id, provider failure record). Required —
+        /// termination without evidence is refused.
+        /// </summary>
+        public string EvidenceRef { get; set; } = string.Empty;
+
+        /// <summary>Actor recording the termination</summary>
+        public string? TerminatedBy { get; set; }
+    }
+
     #endregion
 
     #region Result Models
@@ -230,6 +294,66 @@ namespace PaymentFinality.Module.Models
         public List<string> ValidationErrors { get; set; } = new();
         public Guid? TransitionId { get; set; }
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    }
+
+    /// <summary>
+    /// Result of a payment termination operation.
+    /// Carries a machine-readable refusal code so the API layer can map
+    /// fail-closed refusals to the correct 4xx status.
+    /// </summary>
+    public class PaymentTerminationResult : PaymentFinalityResult
+    {
+        /// <summary>The terminal outcome that was recorded (when successful)</summary>
+        public string? TerminalOutcome { get; set; }
+
+        /// <summary>
+        /// Refusal code when Success is false:
+        /// NOT_FOUND, INVALID_OUTCOME, EVIDENCE_REQUIRED, INVALID_STATE, LIVE_BANK_PROCESSING
+        /// </summary>
+        public string? RefusalCode { get; set; }
+
+        /// <summary>Bank-side processing signals that forced the refusal (when LIVE_BANK_PROCESSING)</summary>
+        public List<string> LiveProcessingSignals { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Event published to settlement-events when a payment is terminated.
+    /// Termination is only the honest recording of non-settlement.
+    /// </summary>
+    public class PaymentTerminatedEvent
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("eventType")]
+        public string EventType { get; set; } = "PAYMENT_FINALITY_TERMINATED";
+
+        [System.Text.Json.Serialization.JsonPropertyName("koreId")]
+        public string KoreId { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("correlationId")]
+        public string? CorrelationId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("terminalOutcome")]
+        public string TerminalOutcome { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("terminalState")]
+        public string TerminalState { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("previousState")]
+        public string PreviousState { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("reason")]
+        public string Reason { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("evidenceRef")]
+        public string EvidenceRef { get; set; } = string.Empty;
+
+        [System.Text.Json.Serialization.JsonPropertyName("terminatedBy")]
+        public string TerminatedBy { get; set; } = "SYSTEM";
+
+        [System.Text.Json.Serialization.JsonPropertyName("transitionId")]
+        public Guid? TransitionId { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("occurredAt")]
+        public DateTime OccurredAt { get; set; } = DateTime.UtcNow;
     }
 
     /// <summary>

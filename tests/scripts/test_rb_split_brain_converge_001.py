@@ -376,7 +376,7 @@ def test_both_registrations_are_packaged_and_use_signed_dispatch():
     ):
         spec = module.yaml.safe_load(spec_path.read_text("utf-8"))
         assert spec["disabledForExecution"] is False
-        assert spec["contract"]["dryRunByDefault"] is True
+        assert spec["contract"]["dryRunByDefault"] is False
         assert (
             spec["implementation"]["scriptPath"]
             == "Scripts/rb_split_brain_converge_001.py"
