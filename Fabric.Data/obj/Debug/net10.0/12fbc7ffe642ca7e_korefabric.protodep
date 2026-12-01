@@ -1,2 +1,0 @@
-obj\Debug\net10.0\Protos/Korefabric.cs \
-obj\Debug\net10.0\Protos/KorefabricGrpc.cs: Protos/korefabric.proto

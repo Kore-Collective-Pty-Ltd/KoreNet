@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/PaylockxVaultService.cs \
-obj\Release\net10.0\Protos/PaylockxVaultServiceGrpc.cs: Protos/paylockx_vault_service.proto

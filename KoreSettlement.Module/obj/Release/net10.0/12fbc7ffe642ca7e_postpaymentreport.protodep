@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Postpaymentreport.cs \
-obj\Release\net10.0\Protos/PostpaymentreportGrpc.cs: Protos/postpaymentreport.proto
