@@ -39,6 +39,8 @@ spec:
             - containerPort: 8080
               name: http
           env:
+            - name: OMEGAPRIME_BASE_URL
+              value: {{ .Values.korenetPrime.omegaprimeBaseUrl | quote }}
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: {{ .Values.korenetPrime.serviceBusFqdn | quote }}
             - name: KORENET_PRIME_EVENT_TOPIC
