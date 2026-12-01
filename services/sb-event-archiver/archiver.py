@@ -63,49 +63,6 @@ INSERT INTO railsync.sb_event_archive
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CONVERT(datetimeoffset(7), ?, 127))
 """
 
-# 13 parameters per row; SQL Server caps a statement at 2100 parameters,
-# so chunks of 100 rows (1300 parameters) stay well under the ceiling.
-WRITE_CHUNK = 100
-
-# One set-based round trip per chunk instead of a SELECT+INSERT pair per row.
-# The correlated NOT EXISTS probe keeps the write idempotent under redelivery;
-# OUTPUT tells us which keys were fresh so pre-existing rows can be verified
-# for evidence identity in a single follow-up SELECT.
-BATCH_INSERT_HEAD = """
-INSERT INTO railsync.sb_event_archive
-  (tenant_id, namespace_fqdn, topic, subscription, sequence_number,
-   message_id, enqueued_time_text, subject, correlation_id, content_type,
-   app_props, body, body_sha256, enqueued_time)
-OUTPUT inserted.sequence_number
-SELECT v.tenant_id, v.namespace_fqdn, v.topic, v.subscription, v.sequence_number,
-   v.message_id, v.enqueued_time_text, v.subject, v.correlation_id, v.content_type,
-   v.app_props, v.body, v.body_sha256,
-   CONVERT(datetimeoffset(7), v.enqueued_time_text, 127)
-FROM (VALUES {value_rows}) AS v(tenant_id, namespace_fqdn, topic, subscription, sequence_number,
-   message_id, enqueued_time_text, subject, correlation_id, content_type, app_props, body, body_sha256)
-WHERE NOT EXISTS (SELECT 1 FROM railsync.sb_event_archive AS a WITH (UPDLOCK, HOLDLOCK)
-  WHERE a.tenant_id = v.tenant_id AND a.namespace_fqdn = v.namespace_fqdn
-    AND a.topic = v.topic AND a.subscription = v.subscription
-    AND a.sequence_number = v.sequence_number)
-"""
-
-VERIFY_SQL = """
-SELECT sequence_number, message_id, enqueued_time_text, subject, correlation_id,
-       content_type, app_props, body, body_sha256
-FROM railsync.sb_event_archive WITH (UPDLOCK, HOLDLOCK)
-WHERE tenant_id = ? AND namespace_fqdn = ? AND topic = ?
-  AND subscription = ? AND sequence_number IN ({sequences})
-"""
-
-
-def _batch_insert(chunk):
-    """Build the set-based insert for a chunk of rows; returns (sql, params)."""
-    value_rows = ",".join("(?,?,?,?,?,?,?,?,?,?,?,?,?)" for _ in chunk)
-    params = []
-    for row in chunk:
-        params.extend(row[:13])
-    return BATCH_INSERT_HEAD.format(value_rows=value_rows), params
-
 
 class EvidenceConflict(RuntimeError):
     pass
@@ -245,8 +202,6 @@ def _validate_tenant(message, tenant_id):
             value = properties[key]
             if isinstance(value, bytes):
                 value = value.decode("ascii")
-            if value is None or str(value) == "":
-                continue
             if str(uuid.UUID(str(value))) != tenant_id:
                 raise ValueError("message tenant does not match archive tenant")
 
@@ -293,45 +248,27 @@ def _rows(batch, topic, sub):
 def _archive_batch(batch, topic, sub):
     rows = _rows(batch, topic, sub)
     connection = _connect_sql()
-    connection.timeout = 60
+    connection.timeout = 30
     try:
         cursor = connection.cursor()
         try:
-            cursor.execute("SET XACT_ABORT ON;")
+            cursor.execute(
+                "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;"
+            )
             cursor.execute(DURABILITY_SQL)
             durability = cursor.fetchone()
             if durability is None or durability[0] not in {"DISABLED", "ALLOWED"}:
                 raise RuntimeError("SQL Server durable commits are not guaranteed")
-            inserted_sequences = set()
-            for start in range(0, len(rows), WRITE_CHUNK):
-                chunk = rows[start : start + WRITE_CHUNK]
-                sql, params = _batch_insert(chunk)
-                cursor.execute(sql, *params)
-                inserted_sequences.update(record[0] for record in cursor.fetchall())
-            # Keys absent from OUTPUT already existed in the archive; verify the
-            # stored evidence is byte-identical rather than silently trusting it.
-            pre_existing = [row for row in rows if row[4] not in inserted_sequences]
-            if pre_existing:
-                sequences = ",".join("?" for _ in pre_existing)
-                cursor.execute(
-                    VERIFY_SQL.format(sequences=sequences),
-                    rows[0][0],
-                    rows[0][1],
-                    rows[0][2],
-                    rows[0][3],
-                    *[row[4] for row in pre_existing],
-                )
-                stored = {record[0]: tuple(record[1:]) for record in cursor.fetchall()}
-                for row in pre_existing:
-                    evidence = stored.get(row[4])
-                    if evidence is None:
-                        raise RuntimeError(
-                            "archive probe row vanished inside the write transaction"
-                        )
-                    if evidence != tuple(row[5:13]):
+            for row in rows:
+                cursor.execute(SELECT_SQL, *row[:5])
+                previous = cursor.fetchone()
+                if previous is not None:
+                    if tuple(previous) != row[5:]:
                         raise EvidenceConflict(
                             "duplicate archive key contains different evidence"
                         )
+                else:
+                    cursor.execute(INSERT_SQL, *row, row[6])
             connection.commit()
         finally:
             cursor.close()
@@ -518,7 +455,7 @@ def _consume(target):
                     ) as receiver:
                         while True:
                             batch = receiver.receive_messages(
-                                max_message_count=WRITE_CHUNK, max_wait_time=10
+                                max_message_count=1, max_wait_time=10
                             )
                             if not batch:
                                 continue
