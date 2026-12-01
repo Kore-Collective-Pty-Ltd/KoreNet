@@ -23,6 +23,9 @@ public sealed class KrptHealthRuntimeTests
     {
         public bool Fail { get; set; }
         public List<(string Topic, object Payload)> Events { get; } = [];
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             if (Fail) throw new IOException("Private transport failure");
