@@ -102,6 +102,27 @@ spec:
             # Durable GO-LIVE latch: survives pod restart (fail-closed if the file is absent/unreadable)
             - name: PNR_GOLIVE_STATE_PATH
               value: /app/state/pnr/golive-state.json
+            # CRM GoLive anchor (status read + re-anchor writes)
+            - name: PnrControlPlane__CrmApiEndpoint
+              value: "https://crm.korenet.cloud/api/v1"
+            - name: CRM__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: CRM_PAYROLL_SERVICE_KEY
+            # Shadow attestation posture — mirrors config/pnr/pnr-control-plane.yaml
+            - name: PnrControlPlane__ShadowAttestation__Completed
+              value: "true"
+            - name: PnrControlPlane__ShadowAttestation__TeamsVisibilityPercent
+              value: "100"
+            - name: PnrControlPlane__ShadowAttestation__CrmAnchoringPercent
+              value: "100"
+            - name: PnrControlPlane__ShadowAttestation__SilentApprovals
+              value: "0"
+            - name: PnrControlPlane__ShadowAttestation__UnapprovedPayments
+              value: "0"
+            - name: PnrControlPlane__ShadowAttestation__UnverifiedReleases
+              value: "0"
           volumeMounts:
             - name: pnr-golive-state
               mountPath: /app/state/pnr

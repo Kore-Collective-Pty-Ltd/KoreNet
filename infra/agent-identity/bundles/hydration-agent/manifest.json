@@ -1,0 +1,28 @@
+{
+  "agentSlug": "hydration-agent",
+  "botId": "a7e588d4-93ad-4268-8c69-deb7d8df8ce5",
+  "displayName": "Hydration Agent",
+  "correlationId": "f602df1a-0764-4543-9a62-a6e5639d7654",
+  "provisionedAt": "2026-11-24T23:24:49.630105+00:00",
+  "lickSignerId": "hydration-agent",
+  "lickHmacKeyRef": "agents/hydration-agent/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-hydration-agent",
+  "mtlsFingerprintSha256": "A8F1948CFCE45EF10D9BE0AF9FA8B33F97C62E350B42C4D17E3BDB947CFDAA75",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "liquidity.snapshot",
+    "corridor.scored",
+    "chain.tx.indexed",
+    "bank.transaction.visible"
+  ]
+}

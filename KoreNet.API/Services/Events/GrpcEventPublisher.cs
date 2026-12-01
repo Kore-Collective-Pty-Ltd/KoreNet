@@ -61,6 +61,18 @@ namespace KoreNet.API.Messaging
             }
         }
 
+        public Task PublishAsync(
+            string topic,
+            object payload,
+            IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default)
+        {
+            // The gRPC/HTTP bridge contract is { topic, payload, publishedAt } and has no
+            // broker-property slot; publish the payload unchanged so the wire format is stable.
+            ArgumentNullException.ThrowIfNull(applicationProperties);
+            return PublishAsync(topic, payload, ct);
+        }
+
         public Task<bool> HealthAsync(CancellationToken ct = default)
         {
             try
