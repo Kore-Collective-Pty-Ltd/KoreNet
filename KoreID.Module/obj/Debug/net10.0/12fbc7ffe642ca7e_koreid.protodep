@@ -1,0 +1,2 @@
+obj\Debug\net10.0\Protos/Koreid.cs \
+obj\Debug\net10.0\Protos/KoreidGrpc.cs: Protos/koreid.proto

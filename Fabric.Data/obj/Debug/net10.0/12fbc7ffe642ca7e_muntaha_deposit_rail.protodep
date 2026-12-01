@@ -1,0 +1,2 @@
+obj\Debug\net10.0\Protos/MuntahaDepositRail.cs \
+obj\Debug\net10.0\Protos/MuntahaDepositRailGrpc.cs: Protos/muntaha_deposit_rail.proto
