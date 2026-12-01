@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
 """Evidence-gated Sovereign Bank Connectivity Factory go-live runbook.
 
-This handler deliberately has no bank, DNS, certificate, Kubernetes, APIM,
-payment, settlement, or ledger mutation surface. It validates authenticated
-evidence references and returns HOLD until all production gates are present.
+Execution order once every precondition holds:
+  1. PRODUCTION-CERTIFY — live probes + gate report.
+  2. Only if certification verified every gate and every probe was reachable:
+     APIM-ROUTES — configure the bank's production API operations, then link
+     the API to ``apimProductId`` (when supplied) so subscribers can call it.
+
+Each of the 12 production gates must be claimed AND backed by a verified
+external evidence reference; anything less returns HOLD with no mutation. The
+executor-side gates (exact phrase, PNR preflight, signed approval envelope)
+are enforced upstream before dispatch. This runbook moves no money and has no
+payment, settlement or ledger surface.
 """
 
 from __future__ import annotations
@@ -15,23 +23,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rb_sovereign_bank_action_777 as actions  # noqa: E402
 
 RUNBOOK_ID = "RB-SOVEREIGN-BANK-GO-LIVE-777"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
-GATES = (
-    "sovereignPlane",
-    "organizationOV",
-    "bankPKI",
-    "apim",
-    "outboundMtls",
-    "inboundMtls",
-    "usettle",
-    "iso20022",
-    "uatCertification",
-    "bankApproval",
-    "externalCreditEvidence",
-    "reconciliation",
-)
+GATES = actions.PRODUCTION_GATES
 
 
 def utc_now() -> str:
@@ -97,22 +94,38 @@ def main() -> int:
         blockers.append("bankEnvironment must be uat or production")
     if not evidence_refs:
         blockers.append("Authenticated evidenceReferences are required")
+    covered = actions.verified_gate_coverage(evidence_refs)
+    for gate in GATES:
+        if gate not in covered:
+            blockers.append(f"Missing verified external evidence for gate: {gate}")
+    if not actions.field_present(parameters.get("azureApimResourceId")):
+        blockers.append(
+            "azureApimResourceId is required for the production route switch"
+        )
+    if not actions.field_present(
+        parameters.get("operations") or parameters.get("apiOperations")
+    ):
+        blockers.append("operations are required for the production route switch")
     if confirmation != CONFIRMATION:
         blockers.append("Exact confirmation phrase is required")
 
-    result = {
+    result: dict[str, Any] = {
         "runbookId": RUNBOOK_ID,
         "correlationId": correlation_id,
         "timestampUtc": utc_now(),
-        "decision": "HOLD" if blockers else "READY_FOR_AUTHORIZED_EXECUTION",
-        "executionPerformed": False,
         "rollbackRequired": True,
         "runtimeReadbackRequired": True,
         "blockers": blockers,
         "gates": {gate: gate_value(gates, gate) for gate in GATES},
         "evidenceReferences": evidence_refs,
     }
-    print(json.dumps(result, sort_keys=True))
+    if blockers:
+        result.update({"decision": "HOLD", "executionPerformed": False})
+    else:
+        work_dir = actions.output_dir(parameters, correlation_id)
+        result["outputDir"] = str(work_dir)
+        result.update(actions.go_live_execute(parameters, work_dir))
+    print(json.dumps(result, sort_keys=True, default=str))
     return 0
 
 
