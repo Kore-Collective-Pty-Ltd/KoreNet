@@ -37,7 +37,7 @@ namespace Fabric.Data.Entities
 
         [Column("swift_code")]
         [MaxLength(11)]
-        public string SwiftCode { get; set; } = string.Empty;
+        public string? SwiftCode { get; set; }
 
         [Column("account_number")]
         [MaxLength(50)]
