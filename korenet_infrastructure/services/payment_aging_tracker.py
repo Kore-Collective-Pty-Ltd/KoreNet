@@ -1,6 +1,6 @@
 """Payment Aging Tracker - Round 19 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,7 +24,7 @@ class PaymentAge:
 class PaymentAgingTracker:
     """Manages payment aging tracker."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentAge] = {}
+        self._store = ScaffoldSharedDict("payment-aging-tracker", PaymentAge)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", initiated_at: str = "", settled_at: str = "", sla_hours: float = 0.0, current_age_hours: float = 0.0, breached: bool = False, rail: str = "", tenant_id: str = "") -> PaymentAge:
         item = PaymentAge(kore_id=kore_id, initiated_at=initiated_at, settled_at=settled_at, sla_hours=sla_hours, current_age_hours=current_age_hours, breached=breached, rail=rail, tenant_id=tenant_id)

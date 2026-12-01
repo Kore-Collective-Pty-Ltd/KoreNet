@@ -112,7 +112,7 @@ Payload template: `artifacts/runbooks/kraken-fiat50k-vault-wallet-payload.json`
 4. `GET /api/v1/exchange/kraken/balance` - Kraken API connectivity (Bearer JWT).
 5. Optional: `GET /api/v1/universal-ledger/blockchain-bridge/readiness` - not required for fiat; record skip if 503.
 
-### Step 5 - Operator confirmation (mandatory)
+### Step 5 - Operator confirmation (mandatory: AGENTS.md confirmation gate — money movement / vault state; role: authorized operator; resume automation: never — the phrase IS the gate)
 
 Operator must type: `CONFIRM RUNBOOK EXECUTION: RB-KRAKEN-FIAT50K-VAULT-WALLET-001`
 

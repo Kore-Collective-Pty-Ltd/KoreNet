@@ -16,7 +16,7 @@ metadata:
       more_set_headers "X-XSS-Protection: 1; mode=block";
 spec:
   ingressClassName: {{ .Values.ingressGrpc.className }}
-  {{- if .Values.ingressGrpc.tls }}
+  {{- if (.Values.ingressGrpc | default dict).tls }}
   tls:
     {{- toYaml .Values.ingressGrpc.tls | nindent 4 }}
   {{- end }}

@@ -146,7 +146,7 @@ public class ApprovalMessageDispatcherTests
             return Task.FromResult<Approval>(null!);
         }
 
-        public Task<Approval> ApproveAsync(Guid id, string approvedBy, string actor, CancellationToken ct = default)
+        public Task<Approval> ApproveAsync(Guid id, string approvedBy, string actor, string? reason = null, CancellationToken ct = default)
         {
             Calls.Add("Approve");
             LastApprovalId = id;
@@ -155,7 +155,7 @@ public class ApprovalMessageDispatcherTests
             return Task.FromResult<Approval>(null!);
         }
 
-        public Task<Approval> RejectAsync(Guid id, string actor, CancellationToken ct = default)
+        public Task<Approval> RejectAsync(Guid id, string actor, string? reason = null, CancellationToken ct = default)
         {
             Calls.Add("Reject");
             LastApprovalId = id;

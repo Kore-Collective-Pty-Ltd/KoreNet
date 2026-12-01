@@ -1,6 +1,6 @@
 """Payment Velocity Limiter - Round 27 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class VelocityLimit:
 class PaymentVelocityLimiter:
     """Manages payment velocity limiter."""
     def __init__(self) -> None:
-        self._store: Dict[str, VelocityLimit] = {}
+        self._store = ScaffoldSharedDict("payment-velocity-limiter", VelocityLimit)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, entity_id: str = "", entity_type: str = "", max_count: int = 0, window_minutes: int = 0, current_count: int = 0, breached: bool = False, tenant_id: str = "") -> VelocityLimit:
         item = VelocityLimit(entity_id=entity_id, entity_type=entity_type, max_count=max_count, window_minutes=window_minutes, current_count=current_count, breached=breached, tenant_id=tenant_id)

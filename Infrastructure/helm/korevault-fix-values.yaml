@@ -2,9 +2,12 @@
 
 global:
   korevault:
-    databaseConnectionString: "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;SSL Mode=Require"
-    jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"
-    hmacKey: "KoreVault-HMAC-Key-2024-Production"
+    databaseConnectionString: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;User Id=korenet_admin;Encrypt=True;TrustServerCertificate=False"
+    # W26 credential scrub: secrets are NEVER stored in values files.
+    # Supply via --set global.korevault.jwtSecret=... from a sealed secret /
+    # ExternalSecret, or wire the chart to secretKeyRef. Empty = fail closed.
+    jwtSecret: ""
+    hmacKey: ""
 
 grpc:
   maxRecvMsgSize: 50mb

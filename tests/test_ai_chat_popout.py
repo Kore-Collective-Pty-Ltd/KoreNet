@@ -118,5 +118,5 @@ def test_all_portal_chat_modules_match_shared_source():
     expected = MODULE_PATH.read_bytes()
     copies = sorted((ROOT / "services").glob("*/ai_chat_popout.py"))
 
-    assert len(copies) == 28
+    assert len(copies) == 29
     assert all(path.read_bytes() == expected for path in copies)

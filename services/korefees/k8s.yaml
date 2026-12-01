@@ -1,6 +1,6 @@
 # KoreFees — fee schedules & assessment: schedules, assessments & rebates (propose-only).
-# Stateless API; event store persists to PostgreSQL (Workload Identity) when
-# KORENET_PG_CONNECTION_STRING is projected from Key Vault. No secrets inline.
+# Stateless API; event store persists to SQL Server (Workload Identity) when
+# KORENET_SQL_CONNECTION_STRING is projected from Key Vault. No secrets inline.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -55,12 +55,12 @@ spec:
                   key: namespaceFqdn
                   optional: true
             # Secrets are projected by the Key Vault CSI driver into env, never inline.
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korefees-secrets
-                  key: pgConnectionString
-                  optional: true
+                  key: sqlConnectionString
+                  optional: false
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

@@ -135,6 +135,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "5"
+    korenet.io/scale-down-requires: "human-instruction"
   name: kore-security
   namespace: kore-security
   labels:
@@ -441,3 +444,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kore-security-pdb
+  namespace: kore-security
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: kore-security

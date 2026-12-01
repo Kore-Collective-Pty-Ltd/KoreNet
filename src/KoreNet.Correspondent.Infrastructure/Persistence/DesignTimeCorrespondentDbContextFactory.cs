@@ -13,8 +13,9 @@ public sealed class DesignTimeCorrespondentDbContextFactory : IDesignTimeDbConte
     {
         var optionsBuilder = new DbContextOptionsBuilder<CorrespondentDbContext>();
 
-        var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? "Host=localhost;Database=korenet_correspondent;Username=postgres;SSL Mode=Prefer";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING");
 
         optionsBuilder.UseKoreDb(connectionString);
 

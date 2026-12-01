@@ -1,0 +1,47 @@
+{
+  "at": "2026-10-21T03:51:27.805Z",
+  "dryRun": true,
+  "planId": "LIQ-SEED-PLAN-V1",
+  "chainHead": 26238395,
+  "pools": [
+    {
+      "id": "kusdv2-usdt-v3-500",
+      "status": "EXECUTED",
+      "enabled": true,
+      "skipped": "EXECUTED"
+    },
+    {
+      "id": "kusdv2-usdt-bid-v3-500",
+      "status": "PENDING",
+      "enabled": true,
+      "factory": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
+      "existingPool": "0x4219457EF303F8d8ed3072E5BDDd7263FF5379B9",
+      "sourceBalance": {
+        "KUSDv2": "9949999400.0",
+        "USDT": "0.0"
+      },
+      "error": "insufficient USDT at multisig"
+    },
+    {
+      "id": "kusdv2-usdc-v3-500",
+      "status": "DISABLED",
+      "enabled": false,
+      "skipped": "DISABLED+disabled"
+    },
+    {
+      "id": "kusdv2-weth-v3-3000",
+      "status": "DISABLED",
+      "enabled": false,
+      "skipped": "DISABLED+disabled"
+    }
+  ],
+  "multisig": {
+    "address": "0xaf3e508335c7853ba433fa2543fa22db8cfbcec5",
+    "owners": [
+      "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+      "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+    ],
+    "required": 2
+  }
+}

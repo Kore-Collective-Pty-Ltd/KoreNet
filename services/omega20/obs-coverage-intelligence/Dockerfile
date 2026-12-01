@@ -1,4 +1,9 @@
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
+ADD https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb /tmp/packages-microsoft-prod.deb
+RUN dpkg -i /tmp/packages-microsoft-prod.deb \
+    && apt-get update \
+    && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 unixodbc libcurl4 \
+    && rm -rf /var/lib/apt/lists/* /tmp/packages-microsoft-prod.deb
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

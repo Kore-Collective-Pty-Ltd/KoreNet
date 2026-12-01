@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Post-Settlement Monitoring for Deutsche Bank to ABN AMRO 40M EUR MX T+0 Transfer
 ================================================================================
@@ -460,7 +463,7 @@ def check_human_gates() -> Dict[str, Any]:
         "human_gate_triggered": human_gate_required,
         "gate_reason": "HIGH_VALUE_EUR_THRESHOLD" if human_gate_required else None,
         "required_actor": "bryan@korenet.cloud" if human_gate_required else None,
-        "gate_status": "CLEARED" if not human_gate_required else "PENDING"
+        "gate_status": "UNVERIFIED" if not human_gate_required else "PENDING"
     }
 
 
@@ -692,7 +695,7 @@ def generate_monitoring_report(record: TransferMonitoringRecord, signals: Monito
         "fundTracking": {
             "ledgerServer": "KORENET-EU-WEST-1",
             "ledgerName": "KORE_TREASURY_LEDGER_EUR",
-            "fundStatus": "CREDITED",
+            "fundStatus": "NOT CREDITED",
             "visibilityInterface": "ABN AMRO Internet Banking / Access Online",
             "viewableSystem": "ABN AMRO Corporate Banking Portal",
             "innerState": "SETTLED_AND_VERIFIED",

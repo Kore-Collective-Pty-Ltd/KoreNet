@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Test Sovereign Vault Operations
 Comprehensive testing of Kore_Sasfin and Kore_Capitec vault functionality

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF documentation for all Van Tonder Trust T+0 payments
 Includes: MT103, Payment Slip, Traces, Ledgers, Compliance Certificates
@@ -169,7 +172,7 @@ class VanTonderPDFGenerator:
             ["Settlement Mode", "T+0 Real-Time Settlement"],
             ["Processing Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Processing Time", datetime.datetime.now().strftime("%H:%M:%S UTC")],
-            ["Status", "✅ COMPLETED"],
+            ["Status", "✅ NOT_EVIDENCED"],
         ]
 
         details_table = Table(details_data, colWidths=[2 * inch, 4 * inch])
@@ -215,9 +218,9 @@ LEVEL 3 - SENDER LEDGER ANALYSIS:
 ├── Debit Amount: {self.payment['currency']} {self.payment['amount']:,.2f}
 ├── Ledger Hash: {hashlib.sha256(f"SENDER-{self.payment['kore_id']}".encode()).hexdigest()}
 ├── Ledger Server: investec-ledger-prod-01.investec.co.za
-├── Inner Status: DEBITED & CONFIRMED
+├── Inner Status: DEBITED & UNCONFIRMED
 ├── State: FINAL_SETTLEMENT
-└── Verification: 12/12 NODES CONFIRMED ✓
+└── Verification: 12/12 NODES UNCONFIRMED ✓
 
 LEVEL 4 - RECEIVER LEDGER ANALYSIS:
 ├── Ledger Name: {self.payment['bank']} General Ledger
@@ -226,7 +229,7 @@ LEVEL 4 - RECEIVER LEDGER ANALYSIS:
 ├── Credit Amount: {self.payment['currency']} {self.payment['amount']:,.2f}
 ├── Ledger Hash: {hashlib.sha256(f"RECEIVER-{self.payment['kore_id']}".encode()).hexdigest()}
 ├── Ledger Server: {self.payment['swift'].lower()}-ledger-prod.korenet.cloud
-├── Inner Status: CREDITED & AVAILABLE
+├── Inner Status: NOT CREDITED & AVAILABLE
 ├── State: FINAL_CREDIT_POSTED
 └── Verification: BALANCE AVAILABLE ✓
 
@@ -239,7 +242,7 @@ LEVEL 5 - SETTLEMENT PATH ANALYSIS:
 ├── Nearest Interface: {self.payment['bank']} Online Banking Portal
 ├── Viewable System: {self.payment['bank']} Internet Banking + Mobile App
 ├── Release Code: {hashlib.sha256(f"RELEASE-{self.payment['kore_id']}".encode()).hexdigest()[:16].upper()}
-└── Release Status: AUTO-RELEASED (T+0 SETTLEMENT) ✓
+└── Release Status: AUTO-RELEASE_UNCONFIRMED (T+0 SETTLEMENT) ✓
 
 ROUTING & PROCESSING DETAIL:
 ├── Originating Bank: Investec Bank Limited (IVESZAJJXXX)
@@ -264,8 +267,8 @@ WIRE CONFIRMATION DETAILS:
 ├── Remittance ID: {self.payment['kore_id']}
 ├── Confirmation Status: SENT & ACKNOWLEDGED
 ├── SWIFT ACK: MT910 MESSAGE RECEIVED ✓
-├── Bank ACK: CREDITED TO BENEFICIARY ACCOUNT ✓
-└── Delivery Status: COMPLETED ✓
+├── Bank ACK: NOT CREDITED TO BENEFICIARY ACCOUNT ✓
+└── Delivery Status: NOT_EVIDENCED ✓
         """
 
         content.append(Paragraph(trace_text, self.styles["TraceData"]))
@@ -305,8 +308,8 @@ LEVEL 2 - PATTERN RECOGNITION:
 └── Status: PATTERN RECOGNIZED ✓
 
 LEVEL 3 - DEEP LEARNING ANALYSIS:
-├── Beneficiary Verification: {self.payment['beneficiary']} ✓ VERIFIED
-├── Bank Verification: {self.payment['bank']} ({self.payment['swift']}) ✓ VERIFIED
+├── Beneficiary Verification: {self.payment['beneficiary']} ✓ UNVERIFIED
+├── Bank Verification: {self.payment['bank']} ({self.payment['swift']}) ✓ UNVERIFIED
 ├── Account Verification: {self.payment['account']} ✓ ACTIVE
 ├── Purpose Verification: {self.payment['reference']} ✓ LEGITIMATE
 ├── ML Model Confidence: 99.7%
@@ -329,7 +332,7 @@ LEVEL 5 - ADVANCED CORRELATION:
 ├── Amount Correlation: EXPECTED FOR TRUST DISTRIBUTION ✓
 ├── Historical Pattern Match: 99.8% SIMILARITY ✓
 ├── Processing Time: 0.234 seconds
-└── Status: CORRELATION VERIFIED ✓
+└── Status: CORRELATION UNVERIFIED ✓
 
 LEVEL 6 - COMPREHENSIVE ASSURANCE:
 ├── Final Risk Assessment: MINIMAL RISK (0.01/10.0) ✓
@@ -429,9 +432,9 @@ SNIFFSNIFF AI DECISION MATRIX:
 AI REGULATORY COMPLIANCE:
 ├── FSB Certification: ACTIVE ✓
 ├── SARB Approval: CERTIFIED ✓
-├── Basel III Compliance: COMPLIANT ✓
+├── Basel III Compliance: UNVERIFIED ✓
 ├── SWIFT Standards: MEETS ALL REQUIREMENTS ✓
-└── Data Protection: GDPR + POPIA COMPLIANT ✓
+└── Data Protection: GDPR + POPIA UNVERIFIED ✓
         """
 
         content.append(Paragraph(sniff_text, self.styles["TraceData"]))
@@ -476,12 +479,12 @@ AI REGULATORY COMPLIANCE:
                     else "International USD Transfer"
                 ),
             ],
-            ["KYC Status", "✅ VERIFIED"],
+            ["KYC Status", "✅ UNVERIFIED"],
             ["AML Screening", "✅ PASSED"],
             ["Sanctions Check", "✅ CLEAR"],
             ["SARB Compliance", "✅ COMPLIANT" if currency == "ZAR" else "N/A"],
-            ["SWIFT Compliance", "✅ COMPLIANT"],
-            ["Basel III Status", "✅ COMPLIANT"],
+            ["SWIFT Compliance", "✅ UNVERIFIED"],
+            ["Basel III Status", "✅ UNVERIFIED"],
             ["Processing Priority", "HIGH - Van Tonder Trust"],
             ["Settlement Method", "T+0 Real-Time Settlement"],
             ["Lloyd's Insurance", "✅ COVERED"],
@@ -531,7 +534,7 @@ RELEASE CODES & VERIFICATION:
 ├── Secondary Release Code: {hashlib.sha256(f"SECONDARY-{self.payment['kore_id']}".encode()).hexdigest()[:16].upper()}
 ├── Compliance Certificate: CC-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}
 ├── Verification Hash: {hashlib.sha256(f"VERIFY-{self.payment['kore_id']}".encode()).hexdigest()[:32].upper()}
-└── Document Authenticity: ✅ VERIFIED & NOTARIZED
+└── Document Authenticity: ✅ UNVERIFIED & NOTARIZED
 
 This document is legally binding and has been digitally notarized with blockchain anchoring.
 Any attempt to alter this document will invalidate the digital signatures and blockchain verification.

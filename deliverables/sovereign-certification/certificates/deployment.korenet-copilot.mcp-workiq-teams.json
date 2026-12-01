@@ -1,0 +1,33 @@
+{
+  "certificateId": "SC-F2BD5944549A5E96",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "mcp-workiq-teams",
+    "namespace": "korenet-copilot"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/mcp/workiq-teams:77.7.7@sha256:eff656daed68b692cb89d1c5969df2e9a60d09e56deb5af1725649ce0674fdc8"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:eff656daed68b692cb89d1c5969df2e9a60d09e56deb5af1725649ce0674fdc8",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/name": "mcp-workiq-teams",
+      "app.kubernetes.io/part-of": "korenet-mcp"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

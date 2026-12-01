@@ -1,5 +1,5 @@
 using KoreNet.API.Models;
-using KoreNet.API.Models.OpenBanking;
+using Fabric.Data.Data.Models;
 
 namespace KoreNet.API.Services
 {
@@ -8,7 +8,7 @@ namespace KoreNet.API.Services
         string ProviderName { get; }
         Task<ConsentAuthorizationResult> CreateConsentAsync(BankConsent consent, string[] permissions);
         Task<TokenExchangeResult> ExchangeCodeForTokenAsync(string code, string state);
-        Task<IEnumerable<Models.OpenBanking.LinkedBankAccount>> FetchAccountsAsync(string accessToken);
+        Task<IEnumerable<OpenBankingLinkedAccount>> FetchAccountsAsync(string accessToken);
         Task<IEnumerable<Transaction>> FetchTransactionsAsync(string accessToken, string accountId, DateTime? fromDate, DateTime? toDate);
         Task<BalanceInformation> FetchBalanceAsync(string accessToken, string accountId);
         Task<TokenRefreshResult> RefreshTokenAsync(string refreshToken);

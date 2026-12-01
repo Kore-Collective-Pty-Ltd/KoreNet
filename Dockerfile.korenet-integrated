@@ -2,7 +2,7 @@
 # Follows Azure best practices for security, performance, and minimal attack surface
 
 # Build stage - Use official Node.js image with security updates
-FROM node:18-alpine AS builder
+FROM node:26-alpine AS builder
 
 # Set working directory
 WORKDIR /app

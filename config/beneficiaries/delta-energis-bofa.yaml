@@ -1,0 +1,22 @@
+# Delta Energis LLC — Bank of America, N.A. (US domestic)
+#
+# Operator-supplied wire details received in chat 2026-10-07. AS-STATED —
+# not independently verified against a bank record. Run an ACH pre-note or
+# micro-deposit validation before first use if this record ever funds a
+# payment path.
+beneficiaryId: DELTA-ENERGIS-BOFA-001
+legalName: Delta Energis LLC
+
+provenance:
+  source: operator-supplied (chat)
+  receivedUtc: "2026-10-07"
+  verificationStatus: AS-STATED-BY-OPERATOR
+  independentlyVerified: false
+
+accounts:
+  - key: bank-of-america
+    bank: Bank of America, N.A.
+    accountNumber: "898168099851"
+    wireRouting: "026009593"
+    swift: BOFAUS3N
+    currency: USD

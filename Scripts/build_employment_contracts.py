@@ -142,12 +142,21 @@ def kv(name: str) -> str:
 
 
 def main() -> None:
-    pw = re.search(r"Password=([^;]+)", kv("FabricDb-ConnectionString")).group(1)
-    lick_key = (kv("UNIVERSAL-LICK-HMAC-KEY") or "").encode() or b"korenet-local-seal"
+    _pg_cs = kv("FabricDb-ConnectionString")
+    pw = re.search(r"Password=([^;]+)", _pg_cs).group(1)
+    pg_user = re.search(r"Username=([^;]+)", _pg_cs)
+    _lick_raw = kv("UNIVERSAL-LICK-HMAC-KEY")
+    if not _lick_raw:
+        raise RuntimeError(
+            "UNIVERSAL-LICK-HMAC-KEY empty in Key Vault — no hardcoded "
+            "LICK fallback permitted (W26)."
+        )
+    lick_key = _lick_raw.encode()
 
     conn = psycopg2.connect(
         host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
-        user="bryanadmin", password=pw, sslmode="require", connect_timeout=30,
+        user=(pg_user.group(1) if pg_user else os.environ["KORENET_PG_USER"]),
+        password=pw, sslmode="require", connect_timeout=30,
     )
     cur = conn.cursor()
     cur.execute(

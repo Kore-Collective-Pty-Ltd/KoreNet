@@ -9,20 +9,20 @@ public sealed record TenantIdentityRecord(
 
 /// <summary>
 /// Tenant identity registry — canonical record of provisioned tenants, their
-/// Entra binding and lifecycle status. Persists to sovereign Postgres.
+/// Entra binding and lifecycle status. Persists to sovereign Azure SQL.
 /// </summary>
 public sealed class TenantRegistryService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS tenant_identity;
-        CREATE TABLE IF NOT EXISTS tenant_identity.tenants(
-            tenant_id uuid PRIMARY KEY,
-            code text NOT NULL UNIQUE,
-            display_name text NOT NULL,
-            region text NOT NULL,
-            status text NOT NULL DEFAULT 'active',
-            entra_tenant_id text NULL,
-            created_utc timestamptz NOT NULL DEFAULT now());";
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'tenant_identity') EXEC('CREATE SCHEMA tenant_identity');
+        IF OBJECT_ID(N'tenant_identity.tenants') IS NULL CREATE TABLE tenant_identity.tenants(
+            tenant_id uniqueidentifier PRIMARY KEY,
+            code nvarchar(max) NOT NULL UNIQUE,
+            display_name nvarchar(max) NOT NULL,
+            region nvarchar(max) NOT NULL,
+            status nvarchar(max) NOT NULL DEFAULT 'active',
+            entra_tenant_id nvarchar(max) NULL,
+            created_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public TenantRegistryService(SovereignDb db) => _db = db;
@@ -79,14 +79,14 @@ public sealed class TenantRegistryService
 public sealed class FleetUnifyService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS unify;
-        CREATE TABLE IF NOT EXISTS unify.services(
-            service text PRIMARY KEY,
-            namespace text NOT NULL,
-            domain text NOT NULL,
-            owner_agent text NULL,
-            posture text NOT NULL DEFAULT 'unknown',
-            updated_utc timestamptz NOT NULL DEFAULT now());";
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'unify') EXEC('CREATE SCHEMA unify');
+        IF OBJECT_ID(N'unify.services') IS NULL CREATE TABLE unify.services(
+            service nvarchar(max) PRIMARY KEY,
+            namespace nvarchar(max) NOT NULL,
+            domain nvarchar(max) NOT NULL,
+            owner_agent nvarchar(max) NULL,
+            posture nvarchar(max) NOT NULL DEFAULT 'unknown',
+            updated_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public FleetUnifyService(SovereignDb db) => _db = db;
@@ -106,14 +106,10 @@ public sealed class FleetUnifyService
     {
         await _db.EnsureSchemaAsync("unify", Ddl, ct);
         await _db.ExecuteAsync(
-            _db.IsSqlServer
-                ? @"MERGE unify.services WITH (HOLDLOCK) AS T
+            @"MERGE unify.services WITH (HOLDLOCK) AS T
                     USING (SELECT @s AS service) S ON T.service = S.service
                     WHEN MATCHED THEN UPDATE SET namespace=@n, domain=@d, owner_agent=@o, posture=@p, updated_utc=SYSUTCDATETIME()
-                    WHEN NOT MATCHED THEN INSERT (service,namespace,domain,owner_agent,posture) VALUES (@s,@n,@d,@o,@p);"
-                : @"INSERT INTO unify.services(service,namespace,domain,owner_agent,posture)
-              VALUES(@s,@n,@d,@o,@p)
-              ON CONFLICT(service) DO UPDATE SET namespace=@n,domain=@d,owner_agent=@o,posture=@p,updated_utc=now()",
+                    WHEN NOT MATCHED THEN INSERT (service,namespace,domain,owner_agent,posture) VALUES (@s,@n,@d,@o,@p);",
             ct, ("s", service), ("n", ns), ("d", domain), ("o", owner), ("p", posture));
     }
 }
@@ -125,14 +121,14 @@ public sealed class FleetUnifyService
 public sealed class KoreHqService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS korehq;
-        CREATE TABLE IF NOT EXISTS korehq.signals(
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'korehq') EXEC('CREATE SCHEMA korehq');
+        IF OBJECT_ID(N'korehq.signals') IS NULL CREATE TABLE korehq.signals(
             signal_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            kind text NOT NULL,
-            severity text NOT NULL,
-            title text NOT NULL,
-            detail jsonb NOT NULL DEFAULT '{}',
-            raised_utc timestamptz NOT NULL DEFAULT now());";
+            kind nvarchar(max) NOT NULL,
+            severity nvarchar(max) NOT NULL,
+            title nvarchar(max) NOT NULL,
+            detail nvarchar(max) NOT NULL DEFAULT '{}',
+            raised_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public KoreHqService(SovereignDb db) => _db = db;
@@ -143,7 +139,7 @@ public sealed class KoreHqService
         var rows = await _db.QueryAsync(
             "SELECT kind,severity,count(*) AS n FROM korehq.signals GROUP BY kind,severity", ct);
         var open = await _db.QueryAsync(
-            "SELECT signal_id,kind,severity,title,raised_utc FROM korehq.signals WHERE severity IN ('HIGH','CRITICAL') ORDER BY raised_utc DESC LIMIT 25", ct);
+            "SELECT signal_id,kind,severity,title,raised_utc FROM korehq.signals WHERE severity IN ('HIGH','CRITICAL') ORDER BY raised_utc DESC OFFSET 0 ROWS FETCH NEXT 25 ROWS ONLY", ct);
         return new { generatedUtc = DateTimeOffset.UtcNow, byKind = rows, criticalSignals = open };
     }
 
@@ -151,7 +147,7 @@ public sealed class KoreHqService
     {
         await _db.EnsureSchemaAsync("korehq", Ddl, ct);
         var rows = await _db.QueryAsync(
-            @"INSERT INTO korehq.signals(kind,severity,title,detail) VALUES(@k,@s,@t,@d::jsonb) RETURNING signal_id",
+            @"INSERT INTO korehq.signals(kind,severity,title,detail) VALUES(@k,@s,@t,@d) OUTPUT INSERTED.signal_id",
             ct, ("k", kind), ("s", severity), ("t", title), ("d", detailJson ?? "{}"));
         return Convert.ToInt64(rows[0]["signal_id"]);
     }
@@ -164,16 +160,16 @@ public sealed class KoreHqService
 public sealed class IsdoRegistryService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS isdo;
-        CREATE TABLE IF NOT EXISTS isdo.instruments(
-            instrument_id uuid PRIMARY KEY,
-            isin text NULL,
-            kind text NOT NULL,
-            issuer text NOT NULL,
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'isdo') EXEC('CREATE SCHEMA isdo');
+        IF OBJECT_ID(N'isdo.instruments') IS NULL CREATE TABLE isdo.instruments(
+            instrument_id uniqueidentifier PRIMARY KEY,
+            isin nvarchar(max) NULL,
+            kind nvarchar(max) NOT NULL,
+            issuer nvarchar(max) NOT NULL,
             nominal numeric(38,6) NOT NULL,
             currency char(3) NOT NULL,
-            disclosure_state text NOT NULL DEFAULT 'draft',
-            filed_utc timestamptz NOT NULL DEFAULT now());";
+            disclosure_state nvarchar(max) NOT NULL DEFAULT 'draft',
+            filed_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public IsdoRegistryService(SovereignDb db) => _db = db;

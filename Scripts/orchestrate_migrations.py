@@ -1,31 +1,35 @@
 #!/usr/bin/env python3
-"""Orchestrate KoreNet PostgreSQL migrations in dependency order.
+"""Orchestrate KoreNet Azure SQL migrations in dependency order.
 
 Applies migrations registered in
-``korenet_infrastructure/persistence/migrations`` against the appropriate
-Azure managed PostgreSQL databases (per the ``TARGET_DATABASE`` declared
-in each module).
+``korenet_infrastructure/persistence/migrations`` against the consolidated
+``KoreNetProd`` Azure SQL database. PostgreSQL is retired: each former logical
+database is now a *schema* inside the single database (``fabric``,
+``entities``, ``persistence``, ``crm``, ... — see ``TARGET_SCHEMA`` in each
+module), so a single connection string serves every ``TARGET_DATABASE``.
 
 Dependency order:
 
-  1. Fabric DB              (korenet_fabric)      — shared ledger / audit
-  2. Module DBs in parallel (persistence, onboarding, topology, swift)
-  3. Entities DB            (korenet_entities)    — depends on Fabric
-  4. Citibank NY backfill   (Fabric)              — depends on Entities
+  1. Fabric schema          (fabric)      — shared ledger / audit
+  2. Module schemas in order (persistence, onboarding, topology, swift, ...)
+  3. Entities schema        (entities)    — depends on Fabric
+  4. Citibank NY backfill   (fabric)      — depends on Entities
 
-The orchestrator opens one psycopg2 connection per logical database,
-executes each pending revision inside a transaction, and records the
-revision in ``__ef_migrations_history`` so re-runs are idempotent.
+The orchestrator opens one pyodbc connection per logical target (all resolve
+to the same physical database), executes each pending revision inside a
+transaction, and records the revision in ``fabric.__ef_migrations_history``
+so re-runs are idempotent.
 
 Failure modes:
 
-  * Missing ``psycopg2`` ⇒ fail-closed with a clear message (no SQLite
+  * Missing ``pyodbc`` ⇒ fail-closed with a clear message (no SQLite
     fallback — per the KoreNet "no in-cluster pods / no SQLite fallback"
     policy).
-  * Missing connection string ⇒ fail-closed.  Connection strings are
-    sourced from env vars (``KORENET_PG_CONNECTION_STRING_<KEY>``) which
-    in turn come from the ``koreconfigsa`` Azure Key Vault via
-    workload-identity at deploy time.
+  * Missing connection string ⇒ fail-closed.  The connection string is
+    sourced from ``KORENET_SQL_CONNECTION_STRING`` /
+    ``AZURE_SQL_CONNECTION_STRING`` / ``SQL_CONNECTION_STRING`` which in turn
+    come from the ``koreconfigsa`` Azure Key Vault via workload-identity at
+    deploy time.
   * Any statement failure ⇒ rollback the per-revision transaction and
     abort the run.  No partial migrations are recorded.
 
@@ -46,7 +50,6 @@ import os
 import re
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -72,162 +75,85 @@ def _load_migrations() -> List[Dict[str, Any]]:
 
 
 # Logical DB key ⇒ ordered env vars that may supply a connection string.
-CONN_STRING_ENV_VARS: Dict[str, Tuple[str, ...]] = {
-    "fabric": (
-        "KORENET_PG_CONNECTION_STRING_FABRIC",
-        "KORENET_FABRIC_PG_CONNECTION_STRING",
-        "KORENET_PG_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-    ),
-    "entities": (
-        "KORENET_PG_CONNECTION_STRING_ENTITIES",
-        "KORENET_ENTITIES_PG_CONNECTION_STRING",
-        "KORENET_PG_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-    ),
-    "persistence": (
-        "KORENET_PG_CONNECTION_STRING_PERSISTENCE",
-        "KORENET_PG_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-    ),
-    "onboarding": (
-        "KORENET_PG_CONNECTION_STRING_ONBOARDING",
-        "KORENET_PG_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-    ),
-    "topology": (
-        "KORENET_PG_CONNECTION_STRING_TOPOLOGY",
-        "KORENET_PG_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-    ),
-    "swift": (
-        "KORENET_PG_CONNECTION_STRING_SWIFT",
-        "KORENET_PG_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-    ),
-    "crm": (
-        "KORENET_PG_CONNECTION_STRING_CRM",
-        "KORENET_CRM_PG_CONNECTION_STRING",
-        "KORENET_PG_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-    ),
-    # Main KoreNet application DB.  In the current deployment this resolves to
-    # the same physical database as ``fabric`` (``korenet_fabric``); it is kept
-    # as a distinct logical target so the two can diverge onto separate
-    # physical databases without changing migration modules.
-    "korenet": (
-        "KORENET_PG_CONNECTION_STRING_KORENET",
-        "KORENET_PG_CONNECTION_STRING",
-        "KORENET_KORENET_PG_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-    ),
-}
-
-# .NET connection-string keyword ⇒ libpq (psycopg2) keyword.
-_DOTNET_TO_LIBPQ = {
-    "host": "host",
-    "server": "host",
-    "port": "port",
-    "database": "dbname",
-    "dbname": "dbname",
-    "user": "user",
-    "user id": "user",
-    "userid": "user",
-    "username": "user",
-    "password": "password",
-    "pwd": "password",
-    "ssl mode": "sslmode",
-    "sslmode": "sslmode",
-}
-_SSLMODE_VALUES = {
-    "require": "require",
-    "prefer": "prefer",
-    "allow": "allow",
-    "disable": "disable",
-    "verifyca": "verify-ca",
-    "verifyfull": "verify-full",
-}
-
-# psycopg2 embeds the whole connection string in some errors (e.g. DNS failure),
-# so raw exception text can carry the database password into logs and evidence.
-_SECRET_RE = re.compile(r"(?i)\b(password|pwd)\s*=\s*('[^']*'|\"[^\"]*\"|[^\s;'\"]+)")
-_POSTGRES_URI_RE = re.compile(
-    r"(?i)(postgres(?:ql)?://[^:/\s]+:)([^@/\s]+)(@)"
+# PostgreSQL is retired: every logical target is a schema inside the single
+# consolidated KoreNetProd database, so all targets share the same SQL
+# connection-string variables.
+_SQL_CONN_VARS: Tuple[str, ...] = (
+    "KORENET_SQL_CONNECTION_STRING",
+    "AZURE_SQL_CONNECTION_STRING",
+    "SQL_CONNECTION_STRING",
 )
+
+CONN_STRING_ENV_VARS: Dict[str, Tuple[str, ...]] = {
+    "fabric": _SQL_CONN_VARS,
+    "entities": _SQL_CONN_VARS,
+    "persistence": _SQL_CONN_VARS,
+    "onboarding": _SQL_CONN_VARS,
+    "topology": _SQL_CONN_VARS,
+    "swift": _SQL_CONN_VARS,
+    "crm": _SQL_CONN_VARS,
+    # Former main KoreNet application DB; under KoreNetProd it maps onto the
+    # ``fabric`` schema (same physical database). Kept as a distinct logical
+    # target so migration modules still declare their own target.
+    "korenet": _SQL_CONN_VARS,
+}
+
+# pyodbc/ODBC errors can embed the whole connection string (e.g. on login or
+# DNS failure), so raw exception text can carry the database password into
+# logs and evidence. Cover both ADO ``Password=``/``PWD=`` pairs and URI
+# user:pass@ forms (legacy postgres:// and sqlserver:// alike).
+_SECRET_RE = re.compile(r"(?i)\b(password|pwd)\s*=\s*('[^']*'|\"[^\"]*\"|[^\s;'\"]+)")
+_URI_SECRET_RE = re.compile(
+    r"(?i)((?:postgres(?:ql)?|sqlserver|mssql|jdbc:sqlserver)://[^:/\s]+:)([^@/\s]+)(@)"
+)
+
+# Consolidated physical database every logical target must resolve to.
+# ``KORENET_SQL_DATABASE`` overrides for non-prod consolidated databases.
+CONSOLIDATED_DATABASE_DEFAULT = "KoreNetProd"
+EXPECTED_PHYSICAL_DATABASE: Dict[str, str] = {
+    target: CONSOLIDATED_DATABASE_DEFAULT for target in CONN_STRING_ENV_VARS
+}
 
 
 def redact_secrets(text: str) -> str:
     redacted = _SECRET_RE.sub(r"\1=***REDACTED***", text)
-    return _POSTGRES_URI_RE.sub(r"\1***REDACTED***\3", redacted)
+    return _URI_SECRET_RE.sub(r"\1***REDACTED***\3", redacted)
 
 
-def normalize_conn_string(raw: str):
-    """Normalize a connection string into something psycopg2 accepts.
-
-    * ``postgres(ql)://`` URIs are passed through unchanged (str).
-    * .NET / semicolon ``Key=Value`` strings (e.g.
-      ``Host=...;Database=...;Username=...;Password=...;Ssl Mode=Require``) are
-      converted to a libpq keyword dict, since psycopg2 does not understand
-      .NET keywords like ``Ssl Mode`` / ``Username`` / ``Database``.
-
-    Returns either the original str (URI) or a dict of libpq kwargs.
-    """
-    s = raw.strip()
-    if s.lower().startswith(("postgres://", "postgresql://")):
-        return s
-    if ";" not in s and "=" not in s:
-        # bare DSN or already libpq keyword string
-        return s
-    kwargs: Dict[str, str] = {}
-    for segment in s.split(";"):
-        segment = segment.strip()
-        if not segment or "=" not in segment:
-            continue
-        key, value = segment.split("=", 1)
-        libpq = _DOTNET_TO_LIBPQ.get(key.strip().lower())
-        if libpq is None:
-            # ignore unmapped .NET-only keys (e.g. Trust Server Certificate,
-            # Pooling, Timeout) — they have no libpq equivalent
-            continue
-        value = value.strip()
-        if libpq == "sslmode":
-            value = _SSLMODE_VALUES.get(value.lower(), value.lower())
-        kwargs[libpq] = value
-    return kwargs or s
-
-
-# Physical database each logical target must resolve to. Only targets whose
-# physical database is documented are listed; unlisted targets stay unconstrained
-# rather than being pinned to a guess.
-#   entities -> v002_add_entities_schema / AddEntitiesSchema.sql headers
-#   fabric   -> the CONN_STRING_ENV_VARS note above
-#   crm      -> v006_overdraft_facilities, whose tables live in korenet_crm
-EXPECTED_PHYSICAL_DATABASE: Dict[str, str] = {
-    "entities": "korenet_entities",
-    "fabric": "korenet_fabric",
-    "crm": "korenet_crm",
-}
+def expected_physical_database(target: str) -> str:
+    """The single consolidated database a logical target must resolve to."""
+    return (
+        os.environ.get("KORENET_SQL_DATABASE", "").strip()
+        or EXPECTED_PHYSICAL_DATABASE.get(target)
+        or CONSOLIDATED_DATABASE_DEFAULT
+    )
 
 
 def _dbname_of(conn_string: str) -> Optional[str]:
-    """Best-effort database name from either a libpq URI or .NET keyword string."""
+    """Best-effort database name from an ADO keyword string or SQL URI."""
     s = (conn_string or "").strip()
-    if s.startswith("postgres://") or s.startswith("postgresql://"):
-        from urllib.parse import urlparse
+    if not s:
+        return None
+    lowered = s.lower()
+    if lowered.startswith(("mssql://", "sqlserver://", "jdbc:sqlserver://")):
+        from urllib.parse import parse_qs, urlparse
 
-        path = (urlparse(s).path or "").lstrip("/").split("/")[0]
-        return path or None
-    parsed = normalize_conn_string(s)
-    if isinstance(parsed, dict):
-        return parsed.get("dbname")
+        parsed = urlparse(s.replace("jdbc:sqlserver://", "sqlserver://", 1))
+        path_db = (parsed.path or "").lstrip("/").split("/")[0]
+        if path_db:
+            return path_db
+        qs = parse_qs(parsed.query)
+        for key in ("database", "initial catalog"):
+            if qs.get(key):
+                return qs[key][0]
+        return None
+    # ADO / ODBC semicolon Key=Value string.
+    for pair in s.split(";"):
+        key, sep, value = pair.partition("=")
+        if not sep:
+            continue
+        if key.strip().lower() in ("database", "initial catalog", "db"):
+            return value.strip() or None
     return None
 
 
@@ -236,29 +162,26 @@ def assert_expected_database(
 ) -> None:
     """Fail closed when a logical target resolves to the wrong physical database.
 
-    Every target falls back to the shared ``KORENET_PG_CONNECTION_STRING``. Without
-    this check a missing target-specific variable silently applies that target's
-    migrations to whatever the shared string points at - which for ``entities``
-    means creating the entities schema in ``postgres`` instead of
-    ``korenet_entities``, with no error.
+    Every target shares the consolidated connection string. Without this check
+    a mis-pointed string silently applies migrations to the wrong database —
+    which under consolidation means stamping every schema into the wrong DB
+    with no error.
     """
-    expected = EXPECTED_PHYSICAL_DATABASE.get(target)
+    expected = expected_physical_database(target)
     if not expected:
         return
     actual = _dbname_of(conn_string)
-    if actual is None or actual == expected:
+    if actual is None or actual.lower() == expected.lower():
         return
     raise RuntimeError(
         f"Refusing to run '{target}' migrations against database {actual!r}: "
         f"expected {expected!r}. The connection string came from {source_env_var}. "
-        f"Set the target-specific variable "
-        f"({CONN_STRING_ENV_VARS[target][0]}) rather than relying on the shared "
-        f"fallback."
+        f"Point it at the consolidated database or set KORENET_SQL_DATABASE."
     )
 
 
 def resolve_conn_string(target: str) -> Optional[str]:
-    env_keys = CONN_STRING_ENV_VARS.get(target, ())
+    env_keys = CONN_STRING_ENV_VARS.get(target, _SQL_CONN_VARS)
     for key in env_keys:
         v = os.environ.get(key)
         if v:
@@ -271,7 +194,9 @@ class MigrationOrchestrator:
     """Apply pending migrations in dependency order."""
 
     PRODUCT_VERSION = "korenet.persistence.migrations/7.7.7"
-    HISTORY_TABLE = "__ef_migrations_history"
+    # Single shared history table in the v001 TARGET_SCHEMA (fabric).
+    HISTORY_SCHEMA = "fabric"
+    HISTORY_TABLE = f"{HISTORY_SCHEMA}.__ef_migrations_history"
 
     def __init__(
         self,
@@ -286,19 +211,22 @@ class MigrationOrchestrator:
         self.rollback_revision = rollback_revision
         self.max_parallel_targets = max_parallel_targets
         self._migrations = _load_migrations()
-        self._psycopg2 = self._import_psycopg2() if not dry_run else None
+        self._pyodbc_connect = self._import_pyodbc() if not dry_run else None
 
     @staticmethod
-    def _import_psycopg2():
+    def _import_pyodbc():
         try:
-            import psycopg2  # type: ignore
+            from korenet_infrastructure.persistence.sync_ledger_schema import (
+                pyodbc_connect,
+            )
 
-            return psycopg2
+            return pyodbc_connect
         except ImportError as exc:  # pragma: no cover - environment-dependent
             raise RuntimeError(
-                "psycopg2 is required to apply migrations against Azure "
-                "PostgreSQL.  Install psycopg2-binary or use --dry-run.  "
-                "Per KoreNet policy, no SQLite fallback is permitted."
+                "pyodbc is required to apply migrations against Azure SQL.  "
+                "Install pyodbc (+ an ODBC Driver for SQL Server) or use "
+                "--dry-run.  Per KoreNet policy, no SQLite fallback is "
+                "permitted."
             ) from exc
 
     def planned_revisions(self) -> List[Dict[str, Any]]:
@@ -320,9 +248,9 @@ class MigrationOrchestrator:
     ) -> List[Tuple[str, List[Dict[str, Any]]]]:
         """Group revisions into orchestrator phases.
 
-        Phase 1 — Fabric DB bootstrap + base
-        Phase 2 — Module DBs in parallel (entities, etc.)
-        Phase 3 — Fabric DB seeds / backfills (depend on entities)
+        Phase 1 — fabric schema bootstrap + base
+        Phase 2 — module schemas (entities, etc.)
+        Phase 3 — fabric schema seeds / backfills (depend on entities)
         """
         phases: Dict[str, List[Dict[str, Any]]] = {
             "fabric_base": [],
@@ -380,79 +308,96 @@ class MigrationOrchestrator:
             info["completed_at"] = datetime.now(timezone.utc).isoformat()
             return info
 
-        psycopg2 = self._psycopg2
-        assert psycopg2 is not None
+        connect = self._pyodbc_connect
+        assert connect is not None
         start = time.time()
-        connect_arg = normalize_conn_string(conn_string)
+        conn = None
         try:
-            conn_ctx = (
-                psycopg2.connect(**connect_arg)
-                if isinstance(connect_arg, dict)
-                else psycopg2.connect(connect_arg)
-            )
-            with conn_ctx as conn:
-                conn.autocommit = False
-                with conn.cursor() as cur:
-                    self._ensure_history_table(cur)
-                    if self.rollback_revision:
-                        if not self._is_applied(cur, revision):
-                            info["status"] = "SKIPPED_NOT_APPLIED"
-                            info["completed_at"] = datetime.now(
-                                timezone.utc
-                            ).isoformat()
-                            return info
-                    else:
-                        if self._is_applied(cur, revision):
-                            info["status"] = "ALREADY_APPLIED"
-                            info["completed_at"] = datetime.now(
-                                timezone.utc
-                            ).isoformat()
-                            return info
-                    for stmt in statements:
-                        cur.execute(stmt)
-                    if self.rollback_revision:
-                        cur.execute(
-                            f"DELETE FROM {self.HISTORY_TABLE} "
-                            "WHERE migration_id = %s",
-                            (revision,),
-                        )
-                    else:
-                        cur.execute(
-                            f"INSERT INTO {self.HISTORY_TABLE} "
-                            "(migration_id, product_version, applied_at) "
-                            "VALUES (%s, %s, NOW()) "
-                            "ON CONFLICT (migration_id) DO NOTHING",
-                            (revision, self.PRODUCT_VERSION),
-                        )
+            # A string without a database would otherwise open the connector
+            # default (KoreNetProd) instead of the database the guard checked.
+            conn = connect(conn_string, database=expected_physical_database(target))
+            conn.autocommit = False
+            cur = conn.cursor()
+            try:
+                self._ensure_history_table(cur)
+                if self.rollback_revision:
+                    if not self._is_applied(cur, revision):
+                        conn.rollback()
+                        info["status"] = "SKIPPED_NOT_APPLIED"
+                        return info
+                else:
+                    if self._is_applied(cur, revision):
+                        conn.rollback()
+                        info["status"] = "ALREADY_APPLIED"
+                        return info
+                for stmt in statements:
+                    cur.execute(stmt)
+                if self.rollback_revision:
+                    cur.execute(
+                        f"DELETE FROM {self.HISTORY_TABLE} " "WHERE migration_id = ?",
+                        (revision,),
+                    )
+                else:
+                    cur.execute(
+                        f"IF NOT EXISTS (SELECT 1 FROM {self.HISTORY_TABLE} "
+                        "WHERE migration_id = ?) "
+                        f"INSERT INTO {self.HISTORY_TABLE} "
+                        "(migration_id, product_version, applied_at) "
+                        "VALUES (?, ?, SYSDATETIMEOFFSET())",
+                        (revision, revision, self.PRODUCT_VERSION),
+                    )
                 conn.commit()
+            except Exception:
+                try:
+                    conn.rollback()
+                except Exception:  # noqa: BLE001 - best-effort rollback
+                    pass
+                raise
+            finally:
+                cur.close()
             info["status"] = "ROLLED_BACK" if self.rollback_revision else "COMPLETE"
         except Exception as exc:  # noqa: BLE001
             info["status"] = "FAILED"
             info["error"] = redact_secrets(str(exc))
         finally:
+            if conn is not None:
+                try:
+                    conn.close()
+                except Exception:  # noqa: BLE001 - best-effort close
+                    pass
             info["completed_at"] = datetime.now(timezone.utc).isoformat()
             info["duration_seconds"] = round(time.time() - start, 3)
         return info
 
     def _ensure_history_table(self, cur) -> None:
-        cur.execute(f"""
-            CREATE TABLE IF NOT EXISTS {self.HISTORY_TABLE} (
-                migration_id    VARCHAR(150) NOT NULL PRIMARY KEY,
-                product_version VARCHAR(64)  NOT NULL,
-                applied_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+        cur.execute(
+            f"""
+            IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'{self.HISTORY_SCHEMA}')
+                EXEC(N'CREATE SCHEMA {self.HISTORY_SCHEMA}')
+            """
+        )
+        cur.execute(
+            f"""
+            IF OBJECT_ID(N'{self.HISTORY_TABLE}', 'U') IS NULL
+            CREATE TABLE {self.HISTORY_TABLE} (
+                migration_id    NVARCHAR(150) NOT NULL PRIMARY KEY,
+                product_version NVARCHAR(64)  NOT NULL,
+                applied_at      DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET()
             )
-            """)
+            """
+        )
         # Databases whose history table predates the VARCHAR(64) widening still
-        # have a 32-char column, which is narrower than PRODUCT_VERSION and makes
-        # every insert fail with 22001. CREATE TABLE IF NOT EXISTS cannot fix that.
+        # have a 32-char column, which is narrower than PRODUCT_VERSION and
+        # makes every insert fail. The OBJECT_ID guard cannot fix that, so the
+        # ALTER runs unconditionally (idempotent in T-SQL).
         cur.execute(
             f"ALTER TABLE {self.HISTORY_TABLE} "
-            f"ALTER COLUMN product_version TYPE VARCHAR(64)"
+            f"ALTER COLUMN product_version NVARCHAR(64) NOT NULL"
         )
 
     def _is_applied(self, cur, revision: str) -> bool:
         cur.execute(
-            f"SELECT 1 FROM {self.HISTORY_TABLE} WHERE migration_id = %s",
+            f"SELECT 1 FROM {self.HISTORY_TABLE} WHERE migration_id = ?",
             (revision,),
         )
         return cur.fetchone() is not None
@@ -471,31 +416,13 @@ class MigrationOrchestrator:
         for phase_name, revisions in phases:
             phase_started = datetime.now(timezone.utc).isoformat()
             phase_results: List[Dict[str, Any]] = []
-            if (
-                phase_name == "module_parallel"
-                and len(revisions) > 1
-                and not self.dry_run
-            ):
-                # Parallelise across targets, never within one. Two revisions for
-                # the same database both run CREATE TABLE IF NOT EXISTS on the
-                # history table, which is not race-safe in PostgreSQL, and
-                # intra-target order must be preserved anyway.
-                by_target: Dict[str, List[Dict[str, Any]]] = {}
-                for m in revisions:
-                    by_target.setdefault(m["target_database"], []).append(m)
-
-                def run_group(group: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-                    return [self.apply_revision(m) for m in group]
-
-                with ThreadPoolExecutor(
-                    max_workers=max(1, min(self.max_parallel_targets, len(by_target)))
-                ) as pool:
-                    futures = {pool.submit(run_group, g): t for t, g in by_target.items()}
-                    for fut in as_completed(futures):
-                        phase_results.extend(fut.result())
-            else:
-                for m in revisions:
-                    phase_results.append(self.apply_revision(m))
+            # Under consolidation every target is a schema inside the same
+            # physical KoreNetProd database and shares one history table, so
+            # revisions always run serially — cross-schema parallelism would
+            # only add deadlock surface around fabric.__ef_migrations_history
+            # for no throughput benefit (there is a single database).
+            for m in revisions:
+                phase_results.append(self.apply_revision(m))
             failures = [r for r in phase_results if r["status"] == "FAILED"]
             run_summary["results"].extend(phase_results)
             run_summary["phases"].append(
@@ -532,7 +459,7 @@ class MigrationOrchestrator:
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Apply KoreNet PostgreSQL migrations in dependency order"
+        description="Apply KoreNet Azure SQL migrations in dependency order"
     )
     parser.add_argument(
         "--dry-run",
@@ -553,7 +480,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         "--max-parallel-targets",
         type=int,
         default=4,
-        help="Max parallel workers for the module_parallel phase.",
+        help="Deprecated under the consolidated single-database layout; "
+        "accepted for backwards compatibility but revisions always run "
+        "serially within KoreNetProd.",
     )
     parser.add_argument(
         "--summary-out",

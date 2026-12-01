@@ -1,0 +1,69 @@
+{
+  "purpose": "INTAKE_ONLY_NOT_RUNTIME_CONFIGURATION",
+  "tenantLabel": "UBS Group AG",
+  "tenantId": null,
+  "registryVersion": null,
+  "approved": false,
+  "services": [
+    {
+      "environment": "sandbox",
+      "serviceId": "portal",
+      "endpoint": "https://ubs.korenet.cloud",
+      "workloadIdentityId": null,
+      "jwtIssuer": "https://auth.korenet.cloud",
+      "jwtAudience": "korenet-fleet",
+      "caReference": "korenet-sandbox-issuing-ca",
+      "certificateFingerprint": "f94da9e8217c251113feb51a8ff2412fd6b62b44608a59a063df275a5907214e",
+      "lickProfile": "timestamp.nonce.canonical-json",
+      "keyId": "KORE-LICK-UBS-SANDBOX",
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    },
+    {
+      "environment": "sandbox",
+      "serviceId": "api",
+      "endpoint": "https://api-sandbox.korenet.cloud",
+      "workloadIdentityId": null,
+      "jwtIssuer": "https://auth.korenet.cloud",
+      "jwtAudience": "korenet-fleet",
+      "caReference": "korenet-sandbox-issuing-ca",
+      "certificateFingerprint": "f94da9e8217c251113feb51a8ff2412fd6b62b44608a59a063df275a5907214e",
+      "lickProfile": "timestamp.nonce.canonical-json",
+      "keyId": "KORE-LICK-UBS-SANDBOX",
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    },
+    {
+      "environment": "production",
+      "serviceId": "portal",
+      "endpoint": "https://ubs.korenet.cloud",
+      "workloadIdentityId": null,
+      "jwtIssuer": "https://auth.korenet.cloud",
+      "jwtAudience": "korenet-fleet",
+      "caReference": null,
+      "certificateFingerprint": null,
+      "lickProfile": "timestamp.nonce.canonical-json",
+      "keyId": null,
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    },
+    {
+      "environment": "production",
+      "serviceId": "api",
+      "endpoint": "https://api.korenet.cloud",
+      "workloadIdentityId": null,
+      "jwtIssuer": "https://auth.korenet.cloud",
+      "jwtAudience": "korenet-fleet",
+      "caReference": null,
+      "certificateFingerprint": null,
+      "lickProfile": "timestamp.nonce.canonical-json",
+      "keyId": null,
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    }
+  ]
+}

@@ -27,14 +27,22 @@ public class TracingService : ITracingService
         _logger.LogInformation("Executing Hummingbird trace: UETR={Uetr}, Level={Level}, Mode={Mode}",
             request.Uetr, request.Level, request.Mode);
 
+        if (string.IsNullOrWhiteSpace(request.Uetr) || request.Level is < 1 or > 6)
+            throw new ArgumentException("A non-empty UETR and Hummingbird trace level 1-6 are required.");
+
         var hops = new List<TraceHop>();
-        var level = Math.Min(request.Level, 6);
+        var level = request.Level;
+        var missingLevels = 0;
 
         for (int i = 1; i <= level; i++)
         {
-            hops.AddRange(await GenerateTraceLevelAsync(request.Uetr, i, request.Mode));
+            var observed = await GenerateTraceLevelAsync(request.Uetr, i, request.Mode);
+            if (observed.Count == 0)
+                missingLevels++;
+            hops.AddRange(observed);
         }
 
+        // Internal trace hops are observations, not an external bank ACK.
         _traceCache[request.Uetr] = hops;
 
         return await Task.FromResult(new TraceResult
@@ -45,7 +53,9 @@ public class TracingService : ITracingService
             TotalHops = hops.Count,
             Hops = hops,
             ExecutedAt = DateTime.UtcNow,
-            Status = "COMPLETED"
+            Status = missingLevels == level ? "UNVERIFIED_NO_EXTERNAL_HOPS"
+                : missingLevels > 0 ? "PARTIAL_UNVERIFIED"
+                : "INTERNAL_TRACE_OBSERVED"
         });
     }
 

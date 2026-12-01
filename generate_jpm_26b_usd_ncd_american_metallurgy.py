@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPMorgan Chase Bank N.A. — USD 26B NCD Pack Generator
 =====================================================
@@ -1616,7 +1619,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip):
     y += 30
     draw.text(
         (20, y),
-        f"  Status:               COMPLETED — SETTLED",
+        f"  Status:               NOT_EVIDENCED — UNCONFIRMED",
         fill=green,
         font=font_large,
     )
@@ -1773,7 +1776,7 @@ def generate_isin_cusip_registration(output_dir, ncd_cfg, isin_record, cusip):
         "Anchor Networks",
         "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar",
     )
-    add_key_value(doc, "Immutability Status", "CONFIRMED")
+    add_key_value(doc, "Immutability Status", "UNCONFIRMED")
     doc.add_paragraph()
 
     add_section_header(doc, "6. GLOBALLY SEARCHABLE")
@@ -2434,7 +2437,7 @@ def generate_jip_resync(output_dir, ncd_cfg, isin_record):
     add_key_value(doc, "Resync Channel", "SWIFT gpi / ISO 20022 / PACS.008")
     add_key_value(doc, "JIP Gateway", "Tokyo Clearing House — BOJ-NET")
     add_key_value(doc, "Resync Timestamp", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"))
-    add_key_value(doc, "Resync Status", "COMPLETED — ALL CHANNELS SYNCHRONIZED")
+    add_key_value(doc, "Resync Status", "NOT_EVIDENCED — ALL CHANNELS SYNCHRONIZED")
 
     add_section_header(doc, "4. RECONCILIATION TIMELINE")
     timeline_data = [
@@ -2442,7 +2445,7 @@ def generate_jip_resync(output_dir, ncd_cfg, isin_record):
         [
             "Initiation",
             (NOW - timedelta(hours=4)).strftime("%Y-%m-%d %H:%M:%S"),
-            "COMPLETED",
+            "NOT_EVIDENCED",
         ],
         [
             "SWIFT gpi Acknowledgment",
@@ -2457,7 +2460,7 @@ def generate_jip_resync(output_dir, ncd_cfg, isin_record):
         [
             "Correspondent Confirmation",
             (NOW - timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S"),
-            "CONFIRMED",
+            "UNCONFIRMED",
         ],
         [
             "Cross-Border Reconciliation",
@@ -2564,7 +2567,7 @@ def generate_force_local_posting(output_dir, ncd_cfg, isin_record):
     add_key_value(doc, "Posting Priority", "IMMEDIATE — Queue Override Authorized")
     add_key_value(doc, "Value Date", ncd_cfg["issue_date"])
     add_key_value(doc, "Posting Timestamp", NOW.strftime("%Y-%m-%dT%H:%M:%SZ"))
-    add_key_value(doc, "Posting Status", "COMPLETED — FUNDS POSTED TO LOCAL LEDGER")
+    add_key_value(doc, "Posting Status", "NOT_EVIDENCED — FUNDS NOT_POSTED TO LOCAL LEDGER")
 
     add_section_header(doc, "4. POSTING CONFIRMATION CHAIN")
     chain_data = [
@@ -2579,25 +2582,25 @@ def generate_force_local_posting(output_dir, ncd_cfg, isin_record):
             "2",
             "Compliance Pre-Check",
             (NOW - timedelta(hours=1, minutes=50)).strftime("%Y-%m-%d %H:%M"),
-            "APPROVED",
+            "UNVERIFIED",
         ],
         [
             "3",
             "Queue Priority Override",
             (NOW - timedelta(hours=1, minutes=40)).strftime("%Y-%m-%d %H:%M"),
-            "EXECUTED",
+            "UNVERIFIED",
         ],
         [
             "4",
             "Fedwire Settlement",
             (NOW - timedelta(hours=1, minutes=20)).strftime("%Y-%m-%d %H:%M"),
-            "SETTLED",
+            "UNCONFIRMED",
         ],
         [
             "5",
             "Local Ledger Entry",
             (NOW - timedelta(hours=1)).strftime("%Y-%m-%d %H:%M"),
-            "POSTED",
+            "NOT_POSTED",
         ],
         [
             "6",
@@ -2699,16 +2702,16 @@ def generate_last_mile_closing(output_dir, ncd_cfg, isin_record):
     add_section_header(doc, "4. LAST MILE VERIFICATION CHAIN")
     chain_data = [
         ["Checkpoint", "Description", "Status"],
-        ["LM-001", "PACS.008 Debtor Confirmation", "VERIFIED"],
-        ["LM-002", "MT103 SWIFT Message Acknowledged", "VERIFIED"],
-        ["LM-003", "JIP Resynchronization Completed", "VERIFIED"],
-        ["LM-004", "Force Local Posting Confirmed", "VERIFIED"],
-        ["LM-005", "DTC Book-Entry Transfer Completed", "VERIFIED"],
-        ["LM-006", "Beneficiary Account Credited", "VERIFIED"],
-        ["LM-007", "Clearstream/Euroclear Holdings Updated", "VERIFIED"],
-        ["LM-008", "Binance Custody Record Updated", "VERIFIED"],
-        ["LM-009", "ISIN Registry Confirmation", "VERIFIED"],
-        ["LM-010", "Final Reconciliation & Audit Lock", "VERIFIED"],
+        ["LM-001", "PACS.008 Debtor Confirmation", "UNVERIFIED"],
+        ["LM-002", "MT103 SWIFT Message Acknowledged", "UNVERIFIED"],
+        ["LM-003", "JIP Resynchronization Completed", "UNVERIFIED"],
+        ["LM-004", "Force Local Posting Confirmed", "UNVERIFIED"],
+        ["LM-005", "DTC Book-Entry Transfer Completed", "UNVERIFIED"],
+        ["LM-006", "Beneficiary Account Credited", "UNVERIFIED"],
+        ["LM-007", "Clearstream/Euroclear Holdings Updated", "UNVERIFIED"],
+        ["LM-008", "Binance Custody Record Updated", "UNVERIFIED"],
+        ["LM-009", "ISIN Registry Confirmation", "UNVERIFIED"],
+        ["LM-010", "Final Reconciliation & Audit Lock", "UNVERIFIED"],
     ]
     table = doc.add_table(rows=len(chain_data), cols=3)
     table.style = "Table Grid"

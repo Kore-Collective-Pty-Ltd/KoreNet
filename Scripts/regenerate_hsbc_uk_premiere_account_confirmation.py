@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 HSBC UK Premiere Account Confirmation Letter Generator
 Generates account confirmation letter with IBAN, bank stamp, and front office registration
@@ -214,7 +217,7 @@ def generate_hsbc_uk_premiere_account_confirmation(
     story.append(
         Paragraph(f"<b>LICK Signature:</b> {lick_signature[:64]}...", body_style)
     )
-    story.append(Paragraph(f"<b>Registration Status:</b> COMPLETED", body_style))
+    story.append(Paragraph(f"<b>Registration Status:</b> NOT_EVIDENCED", body_style))
     story.append(Spacer(1, 0.3 * inch))
 
     story.append(
@@ -304,7 +307,7 @@ def generate_hsbc_uk_premiere_account_confirmation(
     doc.build(story)
 
     print(
-        f"[SUCCESS] HSBC UK Premiere Account Confirmation Letter generated: {output_path}"
+        f"[NOT_EVIDENCED] HSBC UK Premiere Account Confirmation Letter generated: {output_path}"
     )
     print(f"[INFO] File size: {os.path.getsize(output_path)} bytes")
     print(f"[INFO] LICK Signature: {lick_signature}")
@@ -316,7 +319,7 @@ def generate_hsbc_uk_premiere_account_confirmation(
         "account_number": account_number,
         "iban": iban,
         "lick_signature": lick_signature,
-        "registration_status": "COMPLETED",
+        "registration_status": "NOT_EVIDENCED",
     }
 
 
@@ -337,7 +340,7 @@ def main():
 
     if result.get("success"):
         print(
-            "\n[SUCCESS] HSBC UK Premiere Account Confirmation Letter generated successfully!"
+            "\n[NOT_EVIDENCED] HSBC UK Premiere Account Confirmation Letter generated successfully!"
         )
         print(f"[INFO] Output: {result['output_path']}")
         sys.exit(0)

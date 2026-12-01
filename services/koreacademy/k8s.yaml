@@ -53,7 +53,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: koreacademy
-        image: korenetsacr.azurecr.io/koreacademy:latest
+        image: korenetsacr.azurecr.io/koreacademy@sha256:bb2c6225ad036b2ac65cb99d109b35eb33b5a1e5f938397ef58971694e1cbbd7
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
@@ -64,6 +64,13 @@ spec:
           value: "http://korenet-api:8000"
         - name: HOME
           value: "/home/appuser"
+        - name: KOREACADEMY_DB_PROVIDER
+          value: "mssql"
+        - name: KOREACADEMY_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: sql-connection-string
         # All M365 tenant users may sign in; @korenet.cloud users are granted
         # admin/superadmin/portal_admin by korenet_auth.
         - name: AUTH_ALLOW_ALL_M365_USERS
@@ -76,8 +83,7 @@ spec:
         - name: KORENET_AGENT_ID
           value: "mcp-koreacademy"
         # AZURE_* (M365 OAuth), AUTH_SESSION_SECRET / KORENET_SIGNING_KEY
-        # (shared session signing), LICK key, KORENET_PG_CONNECTION_STRING
-        # (durable learner/credential store; falls back to in-memory if unset),
+        # (shared session signing), LICK key,
         # AZURE_OPENAI_* / KORE_TUTOR_* (AI tutor), KORE_PASSPORT_URL,
         # ONEKORE_URL, KOREHQ_URL, QUEST_URL, KORE_SYMBOLIC_URL, AIML_REGISTRY_URL
         # and SERVICE_BUS_* are all sourced from korenet-secrets when present.

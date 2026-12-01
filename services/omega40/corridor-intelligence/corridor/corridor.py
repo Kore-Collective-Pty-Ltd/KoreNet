@@ -33,11 +33,12 @@ _W_COST = Decimal("0.15")
 _W_SPREAD = Decimal("0.15")
 _W_RELIABILITY = Decimal("0.10")
 
-# Status ordering for sorting (FAILING first, then DEGRADED, then HEALTHY).
+# Status ordering for sorting (FAILING first, then DEGRADED, HEALTHY, IDLE).
 _STATUS_ORDER = {
     CorridorStatus.FAILING: 0,
     CorridorStatus.DEGRADED: 1,
     CorridorStatus.HEALTHY: 2,
+    CorridorStatus.IDLE: 3,
 }
 
 
@@ -97,6 +98,7 @@ def score_corridor(c: Corridor, settings: Settings) -> CorridorScore:
     failures = int(c.failures)
     if total <= 0:
         total = successes + failures
+    has_observations = total > 0
     sr = success_rate(successes, total)
 
     p50, p95, p99 = _resolve_percentiles(c)
@@ -119,7 +121,7 @@ def score_corridor(c: Corridor, settings: Settings) -> CorridorScore:
     tail_elevated = tail >= settings.max_tail_ratio
 
     # ---- Per-dimension risk (0..1, higher is worse) ----------------------
-    if min_sr > _ZERO and sr < min_sr:
+    if has_observations and min_sr > _ZERO and sr < min_sr:
         risk_success = _clamp((min_sr - sr) / min_sr)
     else:
         risk_success = _ZERO
@@ -155,8 +157,10 @@ def score_corridor(c: Corridor, settings: Settings) -> CorridorScore:
     score = _clamp(_ONE - weighted_risk).quantize(_TWO_DP, rounding=ROUND_HALF_UP)
 
     # ---- Status ----------------------------------------------------------
-    sla_breach = (sr < min_sr) or latency_breach
-    if sla_breach:
+    sla_breach = (has_observations and sr < min_sr) or latency_breach
+    if not has_observations:
+        status = CorridorStatus.IDLE
+    elif sla_breach:
         status = CorridorStatus.FAILING
     elif cost_breach or spread_breach or warn_latency or tail_elevated:
         status = CorridorStatus.DEGRADED
@@ -176,6 +180,11 @@ def score_corridor(c: Corridor, settings: Settings) -> CorridorScore:
         tail=tail,
         tail_elevated=tail_elevated,
     )
+    if status == CorridorStatus.IDLE:
+        rationale = (
+            "no transactions observed in window; "
+            "success-rate SLA not assessable"
+        )
 
     route_key = f"{c.source}->{c.destination}:{c.currency_pair}"
 

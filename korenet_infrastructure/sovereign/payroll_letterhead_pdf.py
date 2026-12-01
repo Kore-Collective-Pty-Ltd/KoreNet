@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 """Kore Collective letterhead PDF builder (Urban Hub Payslip_Template branding)."""
 
 from __future__ import annotations
@@ -256,7 +259,7 @@ def build_stamped_pdf(
             Spacer(1, 8),
             _wrap_table(["Field", "Value"], rows, [52 * mm, 122 * mm]),
             Spacer(1, 10),
-            Paragraph("<b>OMEGA777 STAMPED AND SEALED</b>", sub_style),
+            Paragraph("<b>OMEGA777 SELF-SEALED (LOCAL)</b>", sub_style),
             Spacer(1, 4),
         ]
     )

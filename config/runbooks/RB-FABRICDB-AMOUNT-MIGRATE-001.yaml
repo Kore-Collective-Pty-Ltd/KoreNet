@@ -1,8 +1,20 @@
 runbookId: RB-FABRICDB-AMOUNT-MIGRATE-001
 title: Scoped Azure PostgreSQL Shadow-Ledger Amount Type Migration
-version: "1.0.0"
-status: GOVERNED_ENABLEMENT_CANDIDATE
+version: "1.1.0"
+status: EXECUTABLE
 risk: CRITICAL
+contract:
+  movesMoney: false
+  ledgerMutation: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 registration:
   registered: true
   localCatalogRegistered: true
@@ -48,7 +60,7 @@ target:
   provider: PostgreSQL
 artifact:
   path: Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql
-  sha256: 57ff92999164403c2a6b0801125213868f825c315d8a89f839dc7e2bcf77020f
+  sha256: f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc
   sourceCommitRequired: true
   expectedPreexistingRelations: [public.ShadowLedgerEntries]
   addedSchema: fabric_migration
@@ -82,7 +94,7 @@ parametersSchema:
     migrationPath:
       const: Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.sql
     migrationSha256:
-      const: 57ff92999164403c2a6b0801125213868f825c315d8a89f839dc7e2bcf77020f
+      const: f11b50009b815606d2d97d1f20094a269cc351136be8a5d0a418fa3a920cd8cc
     sourceCommit:
       type: string
       pattern: '^[a-f0-9]{40}$'

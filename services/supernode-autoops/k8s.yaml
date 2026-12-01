@@ -1,0 +1,157 @@
+# SuperNode Autonomous Operations Controller (OMEGA777 Part XIII, Workstream M).
+#
+# A CronJob, not a chat session: the cycle keeps running after Devin, Copilot
+# or any interactive session closes. Each run reads the baked-in registry,
+# probes approved health interfaces (GET only), registers idempotent PROPOSED
+# work orders in OmegaPrime and publishes audit events.
+#
+# Zero cluster authority by design: no Role/ClusterRole, no service-account
+# token mounted, no secrets. It cannot restart, scale, exec or patch anything;
+# restart-class repairs stay with koreops-autorem's armed grant.
+#
+# Service Bus publishing needs a workload-identity federated credential for
+# SA korenet/supernode-autoops with Azure Service Bus Data Sender (owner
+# action, not yet provisioned). Until then SERVICE_BUS_NAMESPACE_FQDN stays
+# empty and events go to structured stdout only.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: supernode-autoops
+  namespace: korenet
+  labels:
+    app: supernode-autoops
+automountServiceAccountToken: false
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: supernode-autoops
+  namespace: korenet
+  labels:
+    app: supernode-autoops
+    layer: operations
+    version: "0.1.0"
+spec:
+  schedule: "17 * * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: supernode-autoops
+        spec:
+          serviceAccountName: supernode-autoops
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          volumes:
+            - name: tmp
+              emptyDir:
+                medium: Memory
+                sizeLimit: 16Mi
+          containers:
+            - name: supernode-autoops
+              image: korenetsacr.azurecr.io/supernode-autoops:0.1.0
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: TMPDIR
+                  value: /tmp
+                - name: PNR_STATUS_URL
+                  value: http://koreops-pnr.korenet.svc.cluster.local/api/v1/pnr/go-live/status
+                - name: PNR_STATUS_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: pnr-ops-auth
+                      key: SENTINEL_BEARER
+                      optional: true
+                - name: PNR_REQUIRED
+                  value: "true"
+                - name: OMEGAPRIME_URL
+                  value: http://omegaprime.default.svc.cluster.local
+                - name: OMEGAPRIME_PROGRAM_ID
+                  value: OMEGAPRIME
+                - name: AUTOOPS_WORKORDERS_ENABLED
+                  value: "true"
+                - name: AUTOOPS_PROBE_SUFFIXES
+                  value: korenet.cloud
+                - name: AUTOOPS_MAX_WORKORDERS
+                  value: "25"
+                - name: SERVICE_BUS_NAMESPACE_FQDN
+                  value: ""
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "96Mi"
+                limits:
+                  cpu: "250m"
+                  memory: "256Mi"
+---
+# Egress only to what the cycle needs: DNS, the PNR status read, OmegaPrime,
+# and public HTTPS/AMQPS (approved *.korenet.cloud health hosts, Service Bus).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: supernode-autoops-egress
+  namespace: korenet
+  labels:
+    app: supernode-autoops
+spec:
+  podSelector:
+    matchLabels:
+      app: supernode-autoops
+  policyTypes: ["Ingress", "Egress"]
+  ingress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    - to:
+        - podSelector:
+            matchLabels:
+              app: koreops-pnr
+      ports:
+        - { protocol: TCP, port: 8080 }
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: default
+          podSelector:
+            matchLabels:
+              app: omegaprime
+              component: api
+      ports:
+        - { protocol: TCP, port: 8080 }
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
+      ports:
+        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 5671 }

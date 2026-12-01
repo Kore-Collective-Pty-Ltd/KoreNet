@@ -164,14 +164,45 @@ class JwtVerifier:
                         http_status=503,
                     )
 
-            claims = jwt.decode(
-                token,
-                key,
-                algorithms=[algorithm],
-                audience=self._settings.auth_audience,
-                issuer=self._settings.auth_issuer,
-                options={"require": ["exp", "iat", "iss", "aud"]},
-            )
+            if algorithm == "RS256":
+                claims = jwt.decode(
+                    token,
+                    key,
+                    algorithms=["RS256"],
+                    audience=self._settings.auth_audience,
+                    issuer=self._settings.auth_issuer,
+                    options={"require": ["exp", "iat", "iss", "aud"]},
+                )
+            else:
+                # Fleet service-token path: HS256 tokens minted by MCP
+                # intelligence callers under the service-token contract.
+                # Signature + exp/iat verified above; iss/aud validated
+                # against the fleet service-token allowlist.
+                claims = jwt.decode(
+                    token,
+                    key,
+                    algorithms=["HS256"],
+                    options={
+                        "verify_aud": False,
+                        "verify_iss": False,
+                        "require": ["exp", "iat", "iss", "aud"],
+                    },
+                )
+                if claims.get("iss") not in {
+                    self._settings.korenet_jwt_issuer,
+                    self._settings.auth_issuer,
+                    "korenet.cloud",
+                } or claims.get("aud") not in {
+                    self._settings.korenet_jwt_audience,
+                    self._settings.auth_audience,
+                    "api.korenet.cloud",
+                }:
+                    raise SecurityError(
+                        "JWT_CLAIMS_REJECTED",
+                        "Service-token issuer/audience not recognised.",
+                        http_status=401,
+                    )
+                claims["_auth_method"] = "hs256-fleet-service"
             claims["verified"] = True
             return claims
         except SecurityError:

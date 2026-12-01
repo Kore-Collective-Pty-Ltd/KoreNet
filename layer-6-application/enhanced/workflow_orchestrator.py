@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """
+NOTE (PostgreSQL retirement): unwired enhanced-layer scaffolding.
+PostgreSQL defaults removed; supply a SQL Server URL (mssql+pyodbc://)
+via database_url or KORENET_SQLALCHEMY_URL.
+
 KoreNet Global Secure Settlement Network
 Layer 6: Enhanced Application & Orchestration Layer
 Workflow Orchestrator
@@ -202,7 +206,7 @@ class WorkflowOrchestrator:
 
         # Initialize database for workflow persistence
         self.db_engine = create_async_engine(
-            config.get("database_url", "postgresql+asyncpg://localhost/korenet"),
+            config.get("database_url"),
             echo=False,
         )
         self.async_session = sessionmaker(
@@ -1406,7 +1410,7 @@ async def main():
         config = {
             "temporal_host": "localhost:7233",
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
-            "database_url": "postgresql+asyncpg://localhost/korenet",
+            "database_url": os.environ.get("KORENET_SQLALCHEMY_URL"),
         }
 
         # Initialize orchestrator

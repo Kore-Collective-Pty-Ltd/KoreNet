@@ -370,7 +370,7 @@ namespace KoreNet.API.Services
                 "Nedbank" => "NEDSZAJJ",
                 "Standard_Bank" => "SBZAZAJJ",
                 "Discovery_Bank" => "DISCZA22",
-                "TymeBank" => "TYMEZAJJ",
+                "TymeBank" => "CBZAZAJJ",
                 "African_Bank" => "AFRCZAJJ",
                 "Bidvest_Bank" => "BIDVZAJJ",
                 "Mercantile_Bank" => "MERCZA22",

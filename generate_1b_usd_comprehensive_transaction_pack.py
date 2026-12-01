@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import os
 
 import json
@@ -52,7 +55,7 @@ class ComprehensiveTransactionPack1B:
             "beneficiary": "EMPRESA TEJEDA MONTILLA, SRL",
             "settlement_mode": "T0_REAL_TIME",
             "priority": "IMMEDIATE",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
     def _setup_styles(self):
@@ -220,13 +223,13 @@ Timestamp: {self.transaction_time}
 
 AUTHORIZATION CHAIN:
 
-├── Primary Authority: General Benjii ✓ APPROVED
+├── Primary Authority: General Benjii ✓ UNVERIFIED
 
-├── Secondary Authority: BW Maiden ✓ APPROVED  
+├── Secondary Authority: BW Maiden ✓ UNVERIFIED  
 
-├── System Authority: settlement.executor@korenet.vip ✓ APPROVED
+├── System Authority: settlement.executor@korenet.vip ✓ UNVERIFIED
 
-└── Compliance Authority: compliance@korenet.vip ✓ VERIFIED
+└── Compliance Authority: compliance@korenet.vip ✓ UNVERIFIED
 
 
 
@@ -236,11 +239,11 @@ COPY SLIP VERIFICATION:
 
 ├── Digital Signature: RSA-SHA256 ✓ VALID
 
-├── Timestamp Authority: KoreNet-Sovereign-Authority ✓ VERIFIED
+├── Timestamp Authority: KoreNet-Sovereign-Authority ✓ UNVERIFIED
 
-├── Blockchain Anchor: Block #{int(self.timestamp[-6:]) + 1000000} ✓ CONFIRMED
+├── Blockchain Anchor: Block #{int(self.timestamp[-6:]) + 1000000} ✓ UNCONFIRMED
 
-└── Compliance Status: AML/KYC CLEARED ✓
+└── Compliance Status: AML/KYC UNVERIFIED ✓
 
 
 
@@ -254,7 +257,7 @@ TRACE DOWNSTREAM ANALYSIS:
 
 ├── Settlement Network: KoreNet T+0 Real-Time ✓ OPERATIONAL
 
-└── Regulatory Compliance: Basel III + SWIFT Standards ✓ COMPLIANT
+└── Regulatory Compliance: Basel III + SWIFT Standards ✓ UNVERIFIED
 
 
 
@@ -262,9 +265,9 @@ COPY SLIP AUTHENTICATION:
 
 ├── Document Serial: CS-1B-USD-{self.timestamp}
 
-├── Authorized Signatories: 3/3 CONFIRMED
+├── Authorized Signatories: 3/3 UNCONFIRMED
 
-├── Legal Binding Status: FULLY EXECUTED
+├── Legal Binding Status: FULLY UNVERIFIED
 
 └── Audit Trail: COMPLETE & IMMUTABLE
 
@@ -333,9 +336,9 @@ SNIFFSNIFF MONITORING LEVELS:
 
 ├── Level 2: Real-time Transaction Monitoring ✓ ACTIVE
 
-├── Level 3: Deep Pattern Analysis ✓ COMPLETED
+├── Level 3: Deep Pattern Analysis ✓ NOT_EVIDENCED
 
-├── Level 4: Cross-Reference Validation ✓ VERIFIED
+├── Level 4: Cross-Reference Validation ✓ UNVERIFIED
 
 ├── Level 5: Predictive Risk Assessment ✓ LOW RISK
 
@@ -405,15 +408,15 @@ SENDER LEDGER VERIFICATION:
 
 ├── Account: INVESTEC-NOSTRO-50023258486
 
-├── Pre-Transaction Balance: USD 2,847,392,156.78 ✓ VERIFIED
+├── Pre-Transaction Balance: USD 2,847,392,156.78 ✓ UNVERIFIED
 
 ├── Transaction Amount: USD 1,000,000,000.00 ✓ DEBITED
 
-├── Post-Transaction Balance: USD 1,847,392,156.78 ✓ CONFIRMED
+├── Post-Transaction Balance: USD 1,847,392,156.78 ✓ UNCONFIRMED
 
 ├── Ledger Hash: {hashlib.sha256(f'SENDER-LEDGER-{self.timestamp}'.encode()).hexdigest()}
 
-└── Mirror Consensus: 12/12 NODES CONFIRMED ✓
+└── Mirror Consensus: 12/12 NODES UNCONFIRMED ✓
 
 
 
@@ -421,15 +424,15 @@ RECEIVER LEDGER VERIFICATION:
 
 ├── Account: CITIBANK-TEJEDA-3200708998
 
-├── Pre-Transaction Balance: USD 45,892,347.22 ✓ VERIFIED
+├── Pre-Transaction Balance: USD 45,892,347.22 ✓ UNVERIFIED
 
-├── Transaction Amount: USD 1,000,000,000.00 ✓ CREDITED
+├── Transaction Amount: USD 1,000,000,000.00 ✓ NOT CREDITED
 
-├── Post-Transaction Balance: USD 1,045,892,347.22 ✓ CONFIRMED
+├── Post-Transaction Balance: USD 1,045,892,347.22 ✓ UNCONFIRMED
 
 ├── Ledger Hash: {hashlib.sha256(f'RECEIVER-LEDGER-{self.timestamp}'.encode()).hexdigest()}
 
-└── Mirror Consensus: 12/12 NODES CONFIRMED ✓
+└── Mirror Consensus: 12/12 NODES UNCONFIRMED ✓
 
 
 
@@ -465,29 +468,29 @@ CRYPTOGRAPHIC VERIFICATION:
 
 MIRROR NODE CONSENSUS:
 
-├── Node 1 (London): CONFIRMED ✓
+├── Node 1 (London): UNCONFIRMED ✓
 
-├── Node 2 (New York): CONFIRMED ✓
+├── Node 2 (New York): UNCONFIRMED ✓
 
-├── Node 3 (Singapore): CONFIRMED ✓
+├── Node 3 (Singapore): UNCONFIRMED ✓
 
-├── Node 4 (Frankfurt): CONFIRMED ✓
+├── Node 4 (Frankfurt): UNCONFIRMED ✓
 
-├── Node 5 (Tokyo): CONFIRMED ✓
+├── Node 5 (Tokyo): UNCONFIRMED ✓
 
-├── Node 6 (Sydney): CONFIRMED ✓
+├── Node 6 (Sydney): UNCONFIRMED ✓
 
-├── Node 7 (Dubai): CONFIRMED ✓
+├── Node 7 (Dubai): UNCONFIRMED ✓
 
-├── Node 8 (Mumbai): CONFIRMED ✓
+├── Node 8 (Mumbai): UNCONFIRMED ✓
 
-├── Node 9 (São Paulo): CONFIRMED ✓
+├── Node 9 (São Paulo): UNCONFIRMED ✓
 
-├── Node 10 (Toronto): CONFIRMED ✓
+├── Node 10 (Toronto): UNCONFIRMED ✓
 
-├── Node 11 (Johannesburg): CONFIRMED ✓
+├── Node 11 (Johannesburg): UNCONFIRMED ✓
 
-└── Node 12 (Hong Kong): CONFIRMED ✓
+└── Node 12 (Hong Kong): UNCONFIRMED ✓
 
         """
 
@@ -539,15 +542,15 @@ HUMMINGBIRD BEHAVIORAL ANALYSIS:
 
 HB777 PROCESSING LEVELS:
 
-├── Level 1: Basic Data Ingestion ✓ COMPLETED (0.003s)
+├── Level 1: Basic Data Ingestion ✓ NOT_EVIDENCED (0.003s)
 
-├── Level 2: Pattern Recognition ✓ COMPLETED (0.012s)
+├── Level 2: Pattern Recognition ✓ NOT_EVIDENCED (0.012s)
 
-├── Level 3: Deep Learning Analysis ✓ COMPLETED (0.089s)
+├── Level 3: Deep Learning Analysis ✓ NOT_EVIDENCED (0.089s)
 
-├── Level 4: Neural Network Processing ✓ COMPLETED (0.156s)
+├── Level 4: Neural Network Processing ✓ NOT_EVIDENCED (0.156s)
 
-├── Level 5: Advanced Correlation ✓ COMPLETED (0.234s)
+├── Level 5: Advanced Correlation ✓ NOT_EVIDENCED (0.234s)
 
 └── Total Processing Time: 0.494 seconds ✓ OPTIMAL
 
@@ -617,7 +620,7 @@ HUMMINGBIRD FINAL VERDICT:
 
 ├── Overall Risk Score: 0.01/10.0 ✓ MINIMAL RISK
 
-├── Processing Status: COMPLETED SUCCESSFULLY ✓
+├── Processing Status: NOT_EVIDENCED UNVERIFIED ✓
 
 ├── Recommendation: APPROVE TRANSACTION ✓
 

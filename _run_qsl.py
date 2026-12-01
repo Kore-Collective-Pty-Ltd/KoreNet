@@ -1,4 +1,4 @@
-﻿import sys, json
+import sys, json
 sys.path.insert(0, r'c:\Code\KoreNet\KoreNet')
 
 print("=== LAUNCHER 2: QuantumSovereignLauncher ===")

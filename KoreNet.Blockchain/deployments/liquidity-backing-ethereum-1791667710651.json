@@ -1,0 +1,39 @@
+{
+  "network": "ethereum",
+  "chainId": 1,
+  "generatedAt": "2026-10-10T21:28:30.245Z",
+  "tokens": {
+    "KUSDv2": {
+      "address": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+      "deployed": true,
+      "symbol": "KUSDv2",
+      "decimals": 6,
+      "totalSupply": "0.0",
+      "balances": {
+        "koresafeTreasury": "0.0",
+        "cosignMultisig": "0.0",
+        "m1Admin": "0.0",
+        "masterWallet:0xE42853": "0.0",
+        "masterWallet:0x7c3203": "0.0"
+      }
+    }
+  },
+  "monetary": {
+    "address": "0xb28c23931275AbA9C791Ee6Eaa7A0dEF168C01D3",
+    "error": "execution reverted"
+  },
+  "native": {
+    "koresafeTreasury": "0.0",
+    "cosignMultisig": "0.0",
+    "m1Admin": "0.000096163416235238",
+    "masterWallets": {
+      "0xE428530DeE9925f697a2BF59A24cAB882AbA709e": "0.0",
+      "0x7c32038230BD38Bcc075498b21542D30CeE9775D": "0.0"
+    }
+  },
+  "holders": {
+    "koresafeTreasury": "0x5b73C48d5829F8454B4f7087535480B55EA1Fc25",
+    "cosignMultisig": "0xaF3e508335c7853BA433fA2543fA22db8cFbcec5",
+    "m1Admin": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E"
+  }
+}

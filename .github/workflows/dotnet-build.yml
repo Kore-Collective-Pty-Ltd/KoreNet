@@ -17,6 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
 
       - name: Fail on unresolved merge conflict markers
@@ -38,8 +42,9 @@ jobs:
           fi
           FOUND=0
           while IFS= read -r f; do
-            [[ -n "$f" && -f "$f" ]] || continue
-            if grep -nE '^(<<<<<<< |>>>>>>> |={7}$)' -H -- "$f"; then
+            [[ -n "$f" ]] || continue
+            git cat-file -e "HEAD:$f" 2>/dev/null || continue
+            if git show "HEAD:$f" | grep -nE '^(<<<<<<< |>>>>>>> |={7}$)' -H --label="$f"; then
               FOUND=1
             fi
           done <<< "${FILTERED}"
@@ -54,6 +59,11 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Free disk space
         run: |
@@ -140,6 +150,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

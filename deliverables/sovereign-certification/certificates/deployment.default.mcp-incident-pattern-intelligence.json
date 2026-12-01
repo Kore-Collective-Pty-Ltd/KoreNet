@@ -1,0 +1,30 @@
+{
+  "certificateId": "SC-D55822149CE93633",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "mcp-incident-pattern-intelligence",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/mcp-incident-pattern-intelligence-server:77.7.7@sha256:073a137ace8d999417a88c00d8601922158c8f60a586666c5facd79c9bfcfcc5"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:073a137ace8d999417a88c00d8601922158c8f60a586666c5facd79c9bfcfcc5",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {}
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

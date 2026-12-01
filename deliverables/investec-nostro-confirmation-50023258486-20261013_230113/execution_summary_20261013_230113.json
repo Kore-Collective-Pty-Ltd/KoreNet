@@ -1,0 +1,51 @@
+{
+  "pack": "INVESTEC_NOSTRO_ACCOUNT_CONFIRMATION_50023258486",
+  "generatedAtUtc": "2026-10-13T23:01:13.435367+00:00",
+  "account": {
+    "account_number": "50023258486",
+    "treasury_account_id": "SOV-IVESZAJJ-50023258486",
+    "account_name": "Investec Nostro - Kore Collective",
+    "account_holder": "Kore Collective (Pty) Ltd - Investec Sovereign Corridor",
+    "registration": "2020/118214/07",
+    "bank_name": "Investec Bank Limited",
+    "bank_reg": "1969/004763/06",
+    "swift_bic": "IVESZAJJ",
+    "swift_bic_11": "IVESZAJJXXX",
+    "branch_code": "580105",
+    "branch_name": "Sandton Corporate",
+    "bank_address": "100 Grayston Drive, Sandton, Johannesburg, 2196, South Africa",
+    "account_type": "NOSTRO (Correspondent Banking) - SOVEREIGN_CORRIDOR",
+    "currency": "ZAR",
+    "ledger_balance": 10000000000.0,
+    "account_owner_bic": "FIRNZAJJ",
+    "account_held_at_bic": "IVESZAJJ",
+    "nostro_ref": "FNB-NOSTRO-AT-INVESTEC-50023258486",
+    "pairing_row_id": "PAIR-KCSA-INVESTEC-NOSTRO-58486",
+    "ssi_ref": "KORE-INV-SETTLEMENT-ZAR-001",
+    "instruction_rails": [
+      "FNB_BOOK_TRANSFER",
+      "SAMOS_RTGS",
+      "SWIFT"
+    ]
+  },
+  "examplePayment": {
+    "amount": "7777777,77",
+    "amount_numeric": "7777777.77",
+    "currency": "ZAR",
+    "beneficiary_account": "63193789155",
+    "beneficiary_name": "KORE COLLECTIVE PTY LTD",
+    "beneficiary_bic": "FIRNZAJJ",
+    "runbook": "RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001",
+    "rail": "SAMOS_RTGS",
+    "uetr": "10dcf4d6-200a-45a7-b79e-c3a8de9763c5",
+    "trn": "MX-20261013-NOSTRO58486",
+    "koreId": "KORE-NOSTRO-CONFIRM-10DCF4D6200A45A7",
+    "senderBic": "IVESZAJJ",
+    "bankInstructionSent": false,
+    "note": "Example MT103 artifact only; placement is an authorised human action at the bank."
+  },
+  "outputs": {
+    "confirmationPdf": "Investec_Nostro_Account_Confirmation_50023258486_20261013_230113.pdf",
+    "exampleMt103": "MT103_INVESTEC-NOSTRO-58486_EXAMPLE_20261013_230113.txt"
+  }
+}

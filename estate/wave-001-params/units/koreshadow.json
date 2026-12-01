@@ -1,0 +1,14 @@
+{
+  "name": "koreshadow",
+  "kind": "service-app",
+  "registerPath": "services/koreshadow",
+  "manifestPath": "services/koreshadow",
+  "hasK8s": true,
+  "manifestSha256": "a98253e7ef24f2aca28c6750f3ed0f21d96e30d16238135258fe1d31eed2c5fd",
+  "imageRef": [
+    "korenetsacr.azurecr.io/koreshadow:latest"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Deployment+Service+Ingress authored (set=k8s.yaml+ingress.yaml, name=koreshadow); az acr: repository 'koreshadow' not found in korenetsacr - image unpullable."
+}

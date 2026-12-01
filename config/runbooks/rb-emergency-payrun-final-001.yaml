@@ -1,7 +1,19 @@
 runbookId: RB-EMERGENCY-PAYRUN-FINAL-001
 title: Emergency Payrun Final - Bob The Builder Orchestrated Trial (EMP-001)
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 owner: bob-the-builder
 orchestrator: bob-the-builder
 
@@ -123,3 +135,6 @@ authorityBoundary: >-
   Tier-2 per docs/governance/agent-authority-tiers.md. No agent may supply the
   confirmation phrase, mint an approval signature, arm PNR, or bind a
   disbursement adapter. Human operator authority only.
+
+limitations:
+  - executor wiring required for live execution

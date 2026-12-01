@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Update ABSA Kenya 48M USD NCD - Transfer to BRITT VENDORS AND EXCHANGE
 ======================================================================
@@ -477,7 +480,7 @@ def create_updated_ncd_record() -> Dict[str, Any]:
             "deposit_reference": "CLR-ABSA_KENYA_48M_USD-20260207",
             "csd_reference": f"CSD-{uuid.uuid4().hex[:8].upper()}",
             "participant_id": f"PART-{uuid.uuid4().hex[:6].upper()}",
-            "registration_update": "COMPLETED",
+            "registration_update": "NOT_EVIDENCED",
             "previous_holder": PREVIOUS_HOLDER['name'],
             "new_holder": NEW_BENEFICIARY['name'],
             "update_timestamp": now.isoformat(),
@@ -504,7 +507,7 @@ def create_updated_ncd_record() -> Dict[str, Any]:
             "swift": NEW_BENEFICIARY['swift'],
             "branch_code": NEW_BENEFICIARY['branch_code'],
             "bank_code": NEW_BENEFICIARY['bank_code'],
-            "status": "DELIVERED",
+            "status": "UNVERIFIED",
             "delivery_timestamp": now.isoformat()
         },
         "governing_law": "England and Wales",
@@ -878,7 +881,7 @@ def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles)
 
     status_text = """
     <b>TRANSFER STATUS: COMPLETED</b><br/>
-    <b>CREDITED | RELEASED | SPENDABLE | SETTLEMENT CONFIRMED</b>
+    <b>NOT CREDITED | RELEASE_UNCONFIRMED | NOT_EVIDENCED | SETTLEMENT UNCONFIRMED</b>
     """
     story.append(Paragraph(status_text, styles['BodyTextCustom']))
     story.append(Spacer(1, 15))
@@ -892,7 +895,7 @@ def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles)
         ["Transfer Date:", now.strftime("%Y-%m-%d")],
         ["Transfer Time:", now.strftime("%H:%M:%S UTC")],
         ["Settlement Method:", "Real-Time Gross Settlement (RTGS)"],
-        ["Settlement Status:", "SETTLED"],
+        ["Settlement Status:", "UNCONFIRMED"],
         ["Value Date:", now.strftime("%Y-%m-%d")],
         ["Settlement Cycle:", "T+0 (Same Day)"],
     ]
@@ -967,7 +970,7 @@ def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles)
         ["CSD Reference:", ncd_data['clearstream']['csd_reference']],
         ["Previous Holder:", PREVIOUS_HOLDER['name']],
         ["New Holder:", NEW_BENEFICIARY['name']],
-        ["Registration Update:", "COMPLETED"],
+        ["Registration Update:", "NOT_EVIDENCED"],
         ["Update Timestamp:", now.isoformat()],
     ]
     story.append(create_info_table(clearstream_data))
@@ -991,10 +994,10 @@ def generate_intrabank_transfer_screen(ncd_data: dict, output_dir: Path, styles)
 
     aml_data = [
         ["AML Screening:", "PASSED"],
-        ["KYC Status:", "VERIFIED"],
+        ["KYC Status:", "UNVERIFIED"],
         ["Sanctions Check:", "CLEAR"],
         ["PEP Screening:", "CLEAR"],
-        ["FATF Compliance:", "COMPLIANT"],
+        ["FATF Compliance:", "UNVERIFIED"],
         ["Risk Classification:", "INTERNATIONAL"],
         ["Compliance Officer:", "KoreNet Compliance Division"],
         ["Compliance Certificate:", compliance_cert],
@@ -1232,7 +1235,7 @@ def generate_fund_location_instructions(ncd_data: dict, output_dir: Path, styles
         ["Depository:", CLEARSTREAM['name']],
         ["Depository BIC:", CLEARSTREAM['bic']],
         ["Delivery Channel:", "Intrabank Rails"],
-        ["Delivery Status:", "DELIVERED & CREDITED"],
+        ["Delivery Status:", "UNVERIFIED & NOT CREDITED"],
     ]
     story.append(create_info_table(location_data))
     story.append(Spacer(1, 15))
@@ -1450,7 +1453,7 @@ def main():
         },
         "delivery": {
             "channel": "INTRABANK_RAILS",
-            "status": "DELIVERED",
+            "status": "UNVERIFIED",
             "timestamp": ncd_data['intrabank_delivery']['delivery_timestamp']
         },
         "production_published": True,

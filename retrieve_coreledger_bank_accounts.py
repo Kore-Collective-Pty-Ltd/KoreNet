@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 CoreLedger Bank Account Retrieval via OpenBanking API
 ======================================================
@@ -107,7 +114,7 @@ def get_lick_key() -> str:
         return lick_key
 
     # Default key for development
-    return "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade"
+    return os.environ["KORENET_JWT_SECRET"]
 
 
 def generate_lick_signature(payload: str, timestamp: str, lick_key: str) -> str:
@@ -445,7 +452,7 @@ class CoreLedgerOpenBankingClient:
             print(f"  {target}: BROADCAST")
 
         return {
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "targets": ull_targets,
             "results": broadcast_results,
             "timestamp": get_timestamp(),

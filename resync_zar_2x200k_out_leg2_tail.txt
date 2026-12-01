@@ -1,0 +1,13 @@
+pod/resync-zar-2x200k-runner created
+pod/resync-zar-2x200k-runner condition met
+=== ZAR 2x200k RESYNC  2026-10-10T17:03:50Z
+health:200 after 0 tries
+--- LEG KORE-TXN-309AB37D-8D37 uetr=db3b375d-5d33-40c4-85cb-a103d71a63db
+ull_broadcast_settlement http:200 t:42.022499
+{"koreId":"KORE-TXN-309AB37D-8D37","status":"completed","success":true,"broadcastedAt":"2026-10-10T17:03:50.9877461Z","systemResults":[{"systemName":"KoreNetwork","status":"broadcasted","broadcastedAt":"2026-10-10T17:03:51.2111879Z","messageId":"MSG-202610101703512111","errorMessage":null},{"systemName":"KorePulse","status":"broadcasted","broadcastedAt":"2026-10-10T17:03:52.1405253Z","messageId":"
+full_orchestration http:200 t:4.023173
+{"success":true,"orchestrationId":"ID-20261010170433","status":"ORCHESTRATION_COMPLETE","startedAt":"2026-10-10T17:04:33.3069192Z","completedAt":"2026-10-10T17:04:37.0745101Z","duration":3.7675909,"phases":{"ledgerSync":{"success":true,"syncId":"ID-20261010170433","totalLedgersSynced":5,"totalEntriesSynced":70000},"tripleFlow":{"success":true,"tripleFlowId":"ID-20261010170433","allFlowsSuccessful"
+{"transactionId":"01a10bcc-985d-7678-80b0-a72fab56f606","koreId":"KORE-TXN-309AB37D-8D37","uetr":"db3b375d-5d33-40c4-85cb-a103d71a63db","trn":"STTL-202610051122001422","amount":200000.00,"currency":"ZAR","beneficiaryName":null,"beneficiaryAccount":null,"bankSwift":null,"status":"SETTLED","glPosted":false,"apoState":"VISIBLE","settledAt":"2026-10-05T11:22:00.1440090","postedAt":null,"createdAt":"2026-10-05T11:22:00.1449330"}
+status_http:200
+
+=== DONE  2026-10-10T17:04:37Z

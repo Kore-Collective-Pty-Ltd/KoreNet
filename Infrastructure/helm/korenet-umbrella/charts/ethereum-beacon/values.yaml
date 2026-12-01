@@ -1,0 +1,36 @@
+enabled: true
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/mcp/lighthouse
+  tag: "v8.2.3"
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  http:
+    port: 5052
+  metrics:
+    port: 5054
+  p2p:
+    port: 9000
+lighthouse:
+  network: mainnet
+  datadir: /data/lighthouse
+  checkpointSyncUrl: https://mainnet-checkpoint-sync.stakely.io
+  executionEndpoint: http://ethereum-node.default.svc.cluster.local:8551
+  executionJwtPath: /etc/engine/jwtsecret
+engine:
+  jwtSecretName: ethereum-engine-jwt
+  jwtSecretKey: jwtsecret
+persistence:
+  enabled: true
+  pvcName: ethereum-beacon-data
+  storageClass: managed-csi-premium
+  size: 400Gi
+  mountPath: /data/lighthouse
+resources:
+  requests:
+    cpu: 500m
+    memory: 4Gi
+  limits:
+    cpu: "4"
+    memory: 8Gi

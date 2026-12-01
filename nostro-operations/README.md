@@ -53,7 +53,7 @@ Automated Nostro reconciliation, FX auto-release, retry and monitoring system fo
 
 ┌─────────────────┐         ┌──────────────────┐         ┌─────────────────┐
 │   FX Queue      │────────▶│   FX Monitor     │────────▶│  Auto Release   │
-│   (Kafka)       │         │                  │         │  to Settlement  │
+│ (Service Bus)   │         │                  │         │  to Settlement  │
 └─────────────────┘         └──────────────────┘         └─────────────────┘
 
 ┌─────────────────┐         ┌──────────────────┐         ┌─────────────────┐
@@ -61,6 +61,37 @@ Automated Nostro reconciliation, FX auto-release, retry and monitoring system fo
 │ (Age >= 120s)   │         │ (Exponential BO) │         │  (Multi-route)  │
 └─────────────────┘         └──────────────────┘         └─────────────────┘
 ```
+
+## Governance & Execution Modes
+
+This package contains **gated financial actions** per AGENTS.md: FX
+auto-release, SWIFT message resend, and force-settle are money movement /
+bank-side instructions and are owner-gated. KoreOps' grant is non-financial.
+
+All three services honour `EXECUTION_MODE`:
+
+| Mode | Behaviour |
+|---|---|
+| `propose` | Gated actions emit `nostro.gated.proposed` events to the EventBus and post approval cards to Teams. No financial state change is made. Detection, reconciliation, audit logging and alerting still run. |
+| `armed` | Gated actions execute **only** when `ARM_ENVELOPE` is present — an artefact minted at deploy time after the operator types the confirmation phrase `ARM NOSTRO-CLEARANCE-SA`. Missing envelope = fail closed. |
+
+**This package ships `EXECUTION_MODE=armed` with CronJobs `suspend: true`** —
+arm ≠ launch. `deploy.sh` mints the `ARM_ENVELOPE` (HMAC-signed with the LICK
+key, recorded in Key Vault as `NOSTRO-ARM-ENVELOPE`) and every service emits a
+`nostro.execution.posture` attestation event at start with the envelope
+fingerprint. To go live, unsuspend the CronJobs:
+
+```bash
+kubectl patch cronjob nostro-reconcile-za -n korenet -p '{"spec":{"suspend":false}}'
+kubectl patch cronjob fx-auto-release-za -n korenet -p '{"spec":{"suspend":false}}'
+kubectl patch cronjob nostro-stuck-retry -n korenet -p '{"spec":{"suspend":false}}'
+```
+
+Every event emitted carries the mandated envelope:
+`correlationId`, `causationId`, `timestampUtc`, `eventType`, `source`, `region`.
+Errors are routed to the EventBus topic `korenet-events` (Azure Service Bus)
+and to Teams via `TEAMS_WEBHOOK_URL`. Outbound API calls are LICK-signed
+(`X-Kore-LICK-Signature` / `-Timestamp` / `-Nonce`) when `LICK_HMAC_KEY` is set.
 
 ## Prerequisites
 
@@ -234,21 +265,27 @@ kubectl create job -n korenet --from=cronjob/nostro-stuck-retry manual-retry-$(d
 
 All configuration is managed through environment variables set in the CronJob manifests:
 
+#### Shared (all services)
+- `SERVICEBUS_CONNECTION_STRING`: EventBus transport (`korenet-secrets/azure-servicebus-connection-string`)
+- `EVENTBUS_TOPIC`: EventBus topic (default `korenet-events`)
+- `TEAMS_WEBHOOK_URL`: Teams alert webhook (`nostro-secrets/teams-webhook-url`)
+- `LICK_HMAC_KEY`: LICK signature key (`nostro-secrets/lick-hmac-key`)
+- `COMPONENT_NAME`: Event source identity
+- `EXECUTION_MODE`: `propose` (default) or `armed` — see Governance
+- `ARM_ENVELOPE`: runbook-issued arming artefact (required in `armed` mode)
+- `LOG_LEVEL`: Logging level (default: info)
+
 #### Reconciliation Service
 - `RECON_DB_URI`: PostgreSQL connection string
 - `NOSTRO_API_TOKEN`: API authentication token
-- `LICK_HMAC_KEY`: LICK signature key
-- `LOG_LEVEL`: Logging level (default: info)
 - `REGION`: Region code (ZA)
 - `FREQUENCY_SECONDS`: Sync frequency (300)
 - `TOLERANCE_AMOUNT`: Reconciliation tolerance (0.01)
 - `RECONCILE_MODE`: Reconciliation mode (two_way)
 
 #### FX Monitor Service
-- `KAFKA_BOOTSTRAP`: Kafka bootstrap servers
-- `KAFKA_SASL_USERNAME`: Kafka username
-- `KAFKA_SASL_PASSWORD`: Kafka password
-- `KAFKA_TOPIC`: Kafka topic (fx.queue.za)
+- `QUEUE_NAME`: Service Bus queue for FX items (`fx.queue.za`)
+- `API_TOKEN`: Nostro API authentication token
 - `AUTO_RELEASE_THRESHOLD`: Release threshold (0.01)
 - `MAX_AUTO_RELEASE_PER_RUN`: Max releases per run (200)
 - `PRE_FUNDED_MINIMUM_ZAR`: Minimum ZAR balance (500000)
@@ -470,11 +507,27 @@ The script will:
 
 ### Files in This Package
 - `nostro-clearance-fix-sa-injected.json`: Full configuration with secret references
+- `nostro-clearance-fix-sa-template.json`: Placeholder template (secrets via Vault/KMS at deploy time)
 - `k8s/nostro-reconcile-cronjob.yaml`: Reconciliation CronJob manifest
 - `k8s/fx-auto-release-cronjob.yaml`: FX monitor CronJob manifest
-- `k8s/stuck-retry-job.yaml`: Stuck retry Job manifest
+- `k8s/stuck-retry-job.yaml`: Stuck retry CronJob manifest
+- `nostro-services/common/korenet_observability.py`: Shared event-law module (EventBus, Teams, LICK, gating)
+- `nostro-services/{nostro-reconcile,fx-monitor,stuck-retry}/`: Service code + Dockerfiles
 - `deploy.sh`: Automated deployment script
+- `rollback.sh`: Manual-only destructive rollback (operator-confirmed)
 - `README.md`: This file
+
+### Building Images
+
+Dockerfiles copy the shared `common/` module, so the build context is the
+`nostro-operations/` directory:
+
+```bash
+cd nostro-operations
+docker build -f nostro-services/nostro-reconcile/Dockerfile -t korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.0 .
+docker build -f nostro-services/fx-monitor/Dockerfile       -t korenetsacr.azurecr.io/kore-ops/fx-monitor:1.0.0 .
+docker build -f nostro-services/stuck-retry/Dockerfile      -t korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.0 .
+```
 
 ### Related Documentation
 - KoreNet API Documentation: https://api.korenet.cloud/docs
@@ -483,6 +536,91 @@ The script will:
 
 ---
 
-**Last Updated:** 2025-10-16  
-**Version:** 1.0.0  
+## Deployed Endpoint Map (verified 2026-10-14)
+
+The original spec's `sentinelapi.korenet.cloud` endpoints do not exist. The
+workers now use the in-cluster Nostro management service with minted service
+JWTs (`korenet-secrets/jwt-secret`, iss `korenet.cloud`, aud `api.korenet.cloud`):
+
+| Worker need | Endpoint | Status |
+|---|---|---|
+| Stuck payments | `GET http://korenet-akskoreneet-nostro-management.korenet.svc.cluster.local/api/v1/payment-recovery/stuck-payments` | ✅ live data |
+| Nostro positions | `GET .../api/v1/nostro/positions` | ✅ live data (reconcile default, `NOSTRO_FETCH_MODE=positions`) |
+| Nostro balance | `GET .../api/v1/account-orchestration/balance/nostro` | ✅ live data |
+| SWIFT re-dispatch | `POST .../api/v1/payment-recovery/retry-swift-dispatch` | ⚠️ relays Rails 401 (upstream code defect — see below) |
+| Direct Rails exec | `POST http://nostro-rails-exec.korenet.svc.cluster.local:8080/api/v1/rails/swift` | ✅ **live** — LICK-gated, real RailDispatcher (270 connectors) |
+| Recon unified view | `GET .../api/v1/nostro-recon-settlement/unified-view` | ❌ >240s timeout — unusable; kept as `NOSTRO_FETCH_MODE=unified` fallback |
+| Recon dry-run | `POST .../api/v1/nostro-recon-settlement/honour-all/dry-run` | ❌ `SIMULATION_MODE_BLOCKED` by design |
+
+### nostro-rails-exec — the real SWIFT/RTGS/PASA exec surface
+
+The platform monolith (`korenet-infrastructure-fastapi`, ~9.7k routes) never
+imported `korenet_infrastructure/api/rails_router.py`, so
+`POST /api/v1/rails/{rtgs,pasa,swift}` was dead code and every dispatch chain
+below it (management `retry-swift-dispatch` → Rails → KoreChain) failed —
+KoreChain itself is only an anchor ledger with no payment routes.
+
+`nostro-operations/nostro-services/rails-exec/` is a narrow FastAPI service
+that wraps just the real `RailDispatcher` (SA_BANK_REGISTRY connectors —
+SAMOS/RTGS, PASA, SWIFT gpi). Deployed as `Deployment/Service
+nostro-rails-exec` in `korenet` ns, image `kore-ops/rails-exec:1.0.1`.
+
+- **Auth**: inbound LICK on every `/api/v1` route — `x-lick-sig`/`x-lick-ts`,
+  HMAC-SHA256 over `canonical_json(body) + "\n" + epoch`, ±300s skew, key
+  `nostro-secrets/lick-hmac-key`. Missing/invalid → 401; key unset → 503
+  (fail closed). `/healthz` is open for probes.
+- **Fail-closed dispatch**: records without a canonical UETR are skipped in
+  the worker (`nostro.retry.skipped_no_uetr` event) — probe/test IDs can
+  never reach real banking rails. Connectors lacking bank credentials
+  register disconnected and reject rather than fabricate.
+- Verified: unsigned → 401, signed invalid body → 422, signed
+  `/api/v1/rails/health` → 200 with dispatcher state.
+
+### Known upstream gaps (platform pipeline owns the fix)
+
+1. **API → Rails auth**: `PaymentRecoveryController`'s `rails` HttpClient sends
+   no Authorization header (`KoreNet.API/Program.cs` ~2069); Rails requires
+   JWT, so `retry-swift-dispatch` always relays 401. **Fixed in repo** +
+   image `korenet-api:77.7.7-railsfix` pushed to ACR — but the platform has
+   since rolled forward to `korenet-api:messaging-live-*` via RB-DEPLOY-001,
+   so deploying it would be a downgrade. The fix must land through the normal
+   platform pipeline. Until then the worker's direct rails-exec fallback is
+   the working path.
+2. **Rails → exec path**: `Rails.Module/Services/RailsService.cs` now targets
+   `RAIL_EXEC_API_ENDPOINT` + `/rails/{rtgs,pasa,swift}` with the camelCase
+   contract and `x-lick-sig`/`x-lick-ts` signing (compiled clean). Same
+   deployment caveat — platform pipeline owns the rollout.
+3. **Monolith env regression (repaired)**: `korenet-infrastructure-fastapi`
+   deployment template had lost `KORENET_PG_CONNECTION_STRING` /
+   `KORENET_SKIP_PG_SCHEMA_ON_BOOT` env vars; any new pod crash-looped on the
+   fail-closed PG check. Both restored via `secretKeyRef` to
+   `korenet-secrets/KORENET_PG_CONNECTION_STRING`. Separately, the pipeline's
+   `77.7.11-sqlserver` image fails SQL Server Entra-token login
+   (`crm_persistence` pyodbc 28000) — same credential class as the observed
+   Service Bus `ClientSecretCredential` failures; platform-owned.
+4. **LICK inbound format**: `ValidateLickSignatureAttribute` /
+   AuthMiddleware expects `x-lick-sig`/`x-lick-ts` (HMAC over canonical body
+   + "\n" + unix ts) — distinct from the fleet `X-Kore-LICK-*` outbound
+   convention used for our events. Workers now support both.
+
+### Deployed images
+
+- `korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.8`
+- `korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.5`
+- `korenetsacr.azurecr.io/kore-ops/fx-monitor:1.0.3`
+- `korenetsacr.azurecr.io/kore-ops/rails-exec:1.0.1`
+- Built + pushed, **not** deployed (platform pipeline owns):
+  `korenetsacr.azurecr.io/korenet-api:77.7.7-railsfix`,
+  `korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-rails`
+
+`NOSTRO_FETCH_MODE` env selects reconcile source: `positions` (default,
+aggregate per-currency drift/coverage check) or `unified` (txn-level, pending
+upstream perf fix). Position mismatches are split into `position_drift`
+(both sides populated → critical) vs `coverage_gap` (mirror empty for that
+currency → EventBus + one consolidated Teams warning per cycle).
+
+---
+
+**Last Updated:** 2026-10-15  
+**Version:** 1.0.9  
 **Maintainer:** KoreOps Team

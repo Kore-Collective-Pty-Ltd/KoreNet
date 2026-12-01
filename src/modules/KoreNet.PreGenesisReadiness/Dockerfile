@@ -6,10 +6,9 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 # Build props govern language version and warning policy for every project below.
 COPY ["Directory.Build.props", "Directory.Packages.props", "Directory.Build.targets", "global.json", "./"]
-# Shared dependencies. KoreNet.Common sits at the repository root, outside src/, and is a
-# transitive ProjectReference of KoreNet.Persistence.Postgres — restore fails without it.
+# Shared dependencies required by the SQL Server persistence project.
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
-COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
+COPY ["src/KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj", "src/KoreNet.Persistence.SqlServer/"]
 # Module projects
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/"]
@@ -27,6 +26,9 @@ RUN dotnet publish "KoreNet.PreGenesisReadiness.Host.csproj" -c Release -o /app/
 
 FROM base AS final
 WORKDIR /app
+ARG SOURCE_SHA
+ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
+LABEL org.opencontainers.image.revision=${SOURCE_SHA}
 COPY --from=publish /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:8080

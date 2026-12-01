@@ -1,38 +1,58 @@
-BEGIN;
+-- KoreNet Teams Approval Durability Migration
+-- Description: Adds the approval outbox, card nonce table and unique indexes that
+-- harden the Teams review/approval flow for the R1 release runbook.
+-- Target: Azure SQL / SQL Server (KoreNetProd)
 
-SET LOCAL lock_timeout = '5s';
-SET LOCAL statement_timeout = '120s';
+BEGIN TRANSACTION;
+SET LOCK_TIMEOUT 5000;
+SET XACT_ABORT ON;
 
-CREATE TABLE IF NOT EXISTS teams.teams_card_nonce (
-    nonce_sha256 VARCHAR(64) PRIMARY KEY,
-    expires_at TIMESTAMPTZ NOT NULL
+IF OBJECT_ID(N'teams.teams_card_nonce', N'U') IS NULL
+CREATE TABLE teams.teams_card_nonce (
+    nonce_sha256 NVARCHAR(64) NOT NULL CONSTRAINT PK_teams_card_nonce PRIMARY KEY,
+    expires_at DATETIME2 NOT NULL
 );
-CREATE INDEX IF NOT EXISTS "IX_teams_card_nonce_expiry" ON teams.teams_card_nonce(expires_at);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_teams_card_nonce_expiry' AND object_id = OBJECT_ID(N'teams.teams_card_nonce'))
+    CREATE INDEX [IX_teams_card_nonce_expiry] ON teams.teams_card_nonce(expires_at);
 
-CREATE UNIQUE INDEX IF NOT EXISTS "UX_teams_case_correlation_id"
-    ON teams.teams_case (correlation_id) WHERE correlation_id IS NOT NULL;
-CREATE UNIQUE INDEX IF NOT EXISTS "UX_teams_approval_action_hash"
-    ON teams.teams_approval (action_hash);
-CREATE UNIQUE INDEX IF NOT EXISTS "UX_teams_approval_decision_actor_normalized"
-    ON teams.teams_approval_decision (approval_id, lower(actor_aad_id));
-CREATE UNIQUE INDEX IF NOT EXISTS "UX_teams_approval_decision_group_normalized"
-    ON teams.teams_approval_decision (approval_id, lower(actor_group));
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_teams_case_correlation_id' AND object_id = OBJECT_ID(N'teams.teams_case'))
+    CREATE UNIQUE INDEX [UX_teams_case_correlation_id]
+        ON teams.teams_case (correlation_id) WHERE correlation_id IS NOT NULL;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_teams_approval_action_hash' AND object_id = OBJECT_ID(N'teams.teams_approval'))
+    CREATE UNIQUE INDEX [UX_teams_approval_action_hash]
+        ON teams.teams_approval (action_hash);
 
-CREATE TABLE IF NOT EXISTS teams.teams_approval_outbox (
-    id UUID PRIMARY KEY REFERENCES teams.teams_audit_log(id),
-    correlation_id UUID NOT NULL,
-    event_type VARCHAR(128) NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL,
-    next_attempt_at TIMESTAMPTZ NOT NULL,
-    bus_delivered BOOLEAN NOT NULL DEFAULT false,
-    teams_delivered BOOLEAN NOT NULL DEFAULT false,
-    attempts INTEGER NOT NULL DEFAULT 0,
-    last_error VARCHAR(256)
+-- Normalized actor identity columns back the unique decision indexes
+IF COL_LENGTH(N'teams.teams_approval_decision', N'actor_aad_id_norm') IS NULL
+    ALTER TABLE teams.teams_approval_decision ADD actor_aad_id_norm AS LOWER(actor_aad_id) PERSISTED;
+IF COL_LENGTH(N'teams.teams_approval_decision', N'actor_group_norm') IS NULL
+    ALTER TABLE teams.teams_approval_decision ADD actor_group_norm AS LOWER(actor_group) PERSISTED;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_teams_approval_decision_actor_normalized' AND object_id = OBJECT_ID(N'teams.teams_approval_decision'))
+    CREATE UNIQUE INDEX [UX_teams_approval_decision_actor_normalized]
+        ON teams.teams_approval_decision (approval_id, actor_aad_id_norm);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_teams_approval_decision_group_normalized' AND object_id = OBJECT_ID(N'teams.teams_approval_decision'))
+    CREATE UNIQUE INDEX [UX_teams_approval_decision_group_normalized]
+        ON teams.teams_approval_decision (approval_id, actor_group_norm);
+
+IF OBJECT_ID(N'teams.teams_approval_outbox', N'U') IS NULL
+CREATE TABLE teams.teams_approval_outbox (
+    id UNIQUEIDENTIFIER NOT NULL CONSTRAINT PK_teams_approval_outbox PRIMARY KEY REFERENCES teams.teams_audit_log(id),
+    correlation_id UNIQUEIDENTIFIER NOT NULL,
+    event_type NVARCHAR(128) NOT NULL,
+    created_at DATETIME2 NOT NULL,
+    next_attempt_at DATETIME2 NOT NULL,
+    bus_delivered BIT NOT NULL CONSTRAINT DF_teams_approval_outbox_bus DEFAULT 0,
+    teams_delivered BIT NOT NULL CONSTRAINT DF_teams_approval_outbox_teams DEFAULT 0,
+    attempts INT NOT NULL CONSTRAINT DF_teams_approval_outbox_attempts DEFAULT 0,
+    last_error NVARCHAR(256) NULL
 );
-CREATE INDEX IF NOT EXISTS "IX_teams_approval_outbox_pending"
-    ON teams.teams_approval_outbox(next_attempt_at)
-    WHERE NOT bus_delivered OR NOT teams_delivered;
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_teams_approval_outbox_pending' AND object_id = OBJECT_ID(N'teams.teams_approval_outbox'))
+    CREATE INDEX [IX_teams_approval_outbox_pending]
+        ON teams.teams_approval_outbox(next_attempt_at)
+        INCLUDE (bus_delivered, teams_delivered);
 
-ALTER TABLE teams.teams_approval_outbox ADD COLUMN IF NOT EXISTS is_error BOOLEAN NOT NULL DEFAULT false;
+IF COL_LENGTH(N'teams.teams_approval_outbox', N'is_error') IS NULL
+    ALTER TABLE teams.teams_approval_outbox ADD is_error BIT NOT NULL CONSTRAINT DF_teams_approval_outbox_is_error DEFAULT 0;
 
-COMMIT;
+COMMIT TRANSACTION;

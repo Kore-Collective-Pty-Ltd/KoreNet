@@ -103,9 +103,7 @@ class RegionAnomaly(_Base):
 
 class CorrelatedIncident(_Base):
     service: str = Field(alias="service")
-    affected_regions: List[str] = Field(
-        default_factory=list, alias="affectedRegions"
-    )
+    affected_regions: List[str] = Field(default_factory=list, alias="affectedRegions")
     region_count: int = Field(default=0, alias="regionCount")
     severity: str = Field(default="MEDIUM", alias="severity")
     window_minutes: int = Field(alias="windowMinutes")
@@ -127,9 +125,7 @@ class Recommendation(_Base):
     service: str = Field(alias="service")
     recommendation: str = Field(alias="recommendation")
     severity: str = Field(default="MEDIUM", alias="severity")
-    affected_regions: List[str] = Field(
-        default_factory=list, alias="affectedRegions"
-    )
+    affected_regions: List[str] = Field(default_factory=list, alias="affectedRegions")
     confidence: float = Field(default=0.5, alias="confidence")
 
 
@@ -155,9 +151,7 @@ class PlanetaryReport(_Base):
     )
     slo_burn: List[SloBurn] = Field(default_factory=list, alias="sloBurn")
     anomalies: List[RegionAnomaly] = Field(default_factory=list, alias="anomalies")
-    incidents: List[CorrelatedIncident] = Field(
-        default_factory=list, alias="incidents"
-    )
+    incidents: List[CorrelatedIncident] = Field(default_factory=list, alias="incidents")
     latency_rollups: List[LatencyRollup] = Field(
         default_factory=list, alias="latencyRollups"
     )

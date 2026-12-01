@@ -1,0 +1,14 @@
+{
+  "name": "OmegaOmega.KoreNet.PortalModule",
+  "kind": "module",
+  "registerPath": "OmegaOmega.KoreNet.PortalModule",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/omegaomega-korenet-portal",
+  "hasK8s": true,
+  "manifestSha256": "04fcce6d8280e72d9bcef73c2968ab59d1857a17c7c7076f77c04366e3c25a6a",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Umbrella chart chosen over unit-local stub deploy/k8s/helm/omegaomega-korenet-portal; fullnameOverride yields Deployment omegaomega-korenet-portal, host omega-portal.korenet.cloud; ACR digest resolved for tag 77.7.7."
+}

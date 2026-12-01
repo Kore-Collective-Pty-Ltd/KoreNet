@@ -24,6 +24,7 @@ import hmac
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -33,6 +34,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 import handshake  # noqa: E402
 import readiness as readiness_module  # noqa: E402
+import rtn  # noqa: E402
 import shadow_ledger  # noqa: E402
 import states  # noqa: E402
 from eventbus import EventPublisher, PublishError  # noqa: E402
@@ -48,12 +50,38 @@ SERVICE = "fnb-agent-node"
 app = FastAPI(title="KoreNet FNB Agent.Node", version=VERSION)
 
 _config = load_config()
+
+
+def _ec(code: str) -> str:
+    """Bank-scoped error code — an event must name the bank that raised it."""
+    return f"{_config.bank_id}_{code}"
+
+
 _publisher = EventPublisher(_config.service_bus_namespace, source=SERVICE)
 _store = shadow_ledger.LedgerStore()
 
 _started_at = datetime.now(timezone.utc)
 _last_heartbeat: Optional[str] = None
 _last_readiness: Optional[Dict[str, Any]] = None
+# Evidence-path health: a heartbeat that cannot publish is alive but its
+# evidence path is broken — that must be a visible dimension, not hidden
+# behind HTTP 200.
+_consecutive_publish_failures = 0
+_last_publish_error: Optional[str] = None
+
+# RTN emission posture — counters surface in the node descriptor. A failed
+# callback is counted and logged, never retold as delivered.
+_rtn_state: Dict[str, Any] = {
+    "byClass": {},
+    "callbacksOk": 0,
+    "callbacksFailed": 0,
+    "lastCallbackAt": None,
+    "lastCallbackError": None,
+    # early-ACK surface — acceptance-for-settlement envelopes emitted to the
+    # same callback surface for the escrow-release path
+    "earlyAcksEmitted": 0,
+    "earlyAcksFailed": 0,
+}
 
 
 def _log(correlation_id: str, severity: str, message: str, **data: Any) -> None:
@@ -269,6 +297,9 @@ def metrics() -> PlainTextResponse:
         "# HELP fnb_agent_node_eventbus_enabled Service Bus publishing is available.",
         "# TYPE fnb_agent_node_eventbus_enabled gauge",
         f"fnb_agent_node_eventbus_enabled {1 if _publisher.enabled() else 0}",
+        "# HELP fnb_agent_node_publish_failures Consecutive EventBus publish failures",
+        "# TYPE fnb_agent_node_publish_failures gauge",
+        f"fnb_agent_node_publish_failures {_consecutive_publish_failures}",
     ]
     return PlainTextResponse(
         "\n".join(lines) + "\n", media_type="text/plain; version=0.0.4"
@@ -286,12 +317,18 @@ def descriptor() -> Dict[str, Any]:
         "protocol": handshake.local_identity(_config),
         "lastHeartbeatAt": _last_heartbeat,
         "lastReadinessState": (_last_readiness or {}).get("state"),
+        "evidencePath": {
+            "consecutivePublishFailures": _consecutive_publish_failures,
+            "lastPublishError": _last_publish_error,
+            "degraded": _consecutive_publish_failures > 0,
+        },
+        "rtn": dict(_rtn_state),
     }
 
 
 @app.post("/api/v1/fnb/agent/heartbeat")
 def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONResponse:
-    global _last_heartbeat
+    global _last_heartbeat, _consecutive_publish_failures, _last_publish_error
     correlation_id = _corr(x_correlation_id)
     _last_heartbeat = datetime.now(timezone.utc).isoformat()
     published = False
@@ -314,7 +351,11 @@ def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONRes
         )
         _publisher.publish(event)
         published = True
+        _consecutive_publish_failures = 0
+        _last_publish_error = None
     except (PublishError, schemas.SchemaViolation) as exc:
+        _consecutive_publish_failures += 1
+        _last_publish_error = f"{type(exc).__name__}: {exc}"
         _log(correlation_id, "MEDIUM", "heartbeat not published", error=str(exc))
 
     return JSONResponse(
@@ -323,6 +364,9 @@ def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONRes
             "nodeId": _config.agent_node_id,
             "heartbeatAt": _last_heartbeat,
             "published": published,
+            "evidencePath": ("healthy" if published else "degraded"),
+            "consecutivePublishFailures": _consecutive_publish_failures,
+            "lastPublishError": _last_publish_error,
             "correlationId": correlation_id,
         },
     )
@@ -341,7 +385,7 @@ def peer_handshake(
         _log(correlation_id, "MEDIUM", "handshake rejected", reason=str(exc))
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_HANDSHAKE_REJECTED",
+            error_code=_ec("HANDSHAKE_REJECTED"),
             message=str(exc),
             severity="MEDIUM",
             context={"peerNodeId": offer.get("nodeId")},
@@ -375,6 +419,32 @@ async def ingest_ledger_event(
     correlation_id = _corr(x_correlation_id)
     raw = await request.json()
 
+    # A payload claiming another bank's identity must never post against this
+    # node's shadow ledger. Absent bankId stays governed by the node's own
+    # configured identity; a mismatched one is a misroute — fail closed.
+    claimed_bank = str(raw.get("bankId") or "").strip().upper()
+    if claimed_bank and claimed_bank != _config.bank_id.upper():
+        _publisher.publish_error(
+            correlation_id=correlation_id,
+            error_code=_ec("EVENT_BANK_MISMATCH"),
+            message=(
+                f"payload bankId={claimed_bank} does not match this node's "
+                f"bank {_config.bank_id}; refusing to record"
+            ),
+            category="settlement",
+            severity="HIGH",
+            context={"rawPayloadSha256": shadow_ledger.raw_payload_hash(raw)},
+        )
+        return JSONResponse(
+            status_code=422,
+            content={
+                "accepted": False,
+                "correlationId": correlation_id,
+                "reason": f"bankId mismatch: payload claims {claimed_bank}, "
+                f"this node serves {_config.bank_id}",
+            },
+        )
+
     if not _config.enabled:
         return JSONResponse(
             status_code=503,
@@ -390,7 +460,7 @@ async def ingest_ledger_event(
         # storage would tell FNB we hold an event we have actually dropped.
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_SHADOW_LEDGER_UNAVAILABLE",
+            error_code=_ec("SHADOW_LEDGER_UNAVAILABLE"),
             message="shadow ledger datastore not configured; ingestion refused",
             category="settlement",
             severity="HIGH",
@@ -420,7 +490,7 @@ async def ingest_ledger_event(
     ) as exc:
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_EVENT_UNPROCESSABLE",
+            error_code=_ec("EVENT_UNPROCESSABLE"),
             message=str(exc),
             category="settlement",
             severity="HIGH",
@@ -447,7 +517,7 @@ async def ingest_ledger_event(
     except Exception as exc:  # noqa: BLE001
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_SHADOW_LEDGER_WRITE_FAILED",
+            error_code=_ec("SHADOW_LEDGER_WRITE_FAILED"),
             message=f"{type(exc).__name__}: {exc}",
             category="settlement",
             severity="CRITICAL",
@@ -475,7 +545,7 @@ async def ingest_ledger_event(
             )
             _publisher.publish_error(
                 correlation_id=correlation_id,
-                error_code="FNB_EVENT_IDENTITY_CONFLICT",
+                error_code=_ec("EVENT_IDENTITY_CONFLICT"),
                 message=(
                     "the bank re-sent an event under an identifier we already hold, with "
                     "different amount, currency, direction or reference"
@@ -523,10 +593,14 @@ async def ingest_ledger_event(
 
         # Already observed, identical content. Acknowledge without re-publishing
         # so no second downstream posting can be scheduled for the same event.
+        # envelopeDrift means the bank observation is identical but transport
+        # annotations differ — recorded at MEDIUM, not suppressed silently and
+        # not a CRITICAL integrity conflict.
         _log(
             correlation_id,
-            "INFO",
-            "duplicate bank event suppressed",
+            "MEDIUM" if stored.get("envelopeDrift") else "INFO",
+            "duplicate bank event suppressed"
+            + (" (envelope drift only)" if stored.get("envelopeDrift") else ""),
             shadowId=stored["shadowId"],
             idempotencyKey=idempotency_key[:16],
         )
@@ -580,7 +654,7 @@ async def ingest_ledger_event(
         )
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_EVENT_PUBLISH_FAILED",
+            error_code=_ec("EVENT_PUBLISH_FAILED"),
             message=str(exc),
             category="settlement",
             severity="HIGH",
@@ -590,13 +664,26 @@ async def ingest_ledger_event(
     confirmation_forwarded = _forward_to_inward_confirmation(
         canonical, raw, correlation_id=correlation_id
     )
+    rtn_outcome = _emit_rtn_evidence(canonical, raw, correlation_id)
+    if rtn_outcome.get("callback") == "FAILED":
+        # The observation is durably held; a refused/unreachable callback is
+        # reported — the settlement leg must not mistake silence for evidence.
+        _publisher.publish_error(
+            correlation_id=correlation_id,
+            error_code=_ec("RTN_CALLBACK_FAILED"),
+            message="ledger event stored but RTN evidence callback to "
+            "universal-settlement failed",
+            category="settlement",
+            severity="HIGH",
+            context={"shadowId": stored["shadowId"]},
+        )
     if confirmation_forwarded is False:
         # The observation is durably held in the shadow ledger; a refused or
         # unreachable confirmation endpoint does not un-store it. Reported so
         # the payment-confirmation sweep knows the evidence is still pending.
         _publisher.publish_error(
             correlation_id=correlation_id,
-            error_code="FNB_CONFIRMATION_FORWARD_FAILED",
+            error_code=_ec("CONFIRMATION_FORWARD_FAILED"),
             message="ledger event stored but forward to inward-confirmation-ingestor failed",
             category="settlement",
             severity="HIGH",
@@ -610,6 +697,7 @@ async def ingest_ledger_event(
             "duplicate": False,
             "published": published,
             "confirmationForwarded": confirmation_forwarded,
+            "rtn": rtn_outcome,
             "correlationId": correlation_id,
             "shadowId": stored["shadowId"],
             "idempotencyKey": idempotency_key,
@@ -618,6 +706,146 @@ async def ingest_ledger_event(
             "posting has occurred and no funds have moved",
         },
     )
+
+
+def _emit_rtn_evidence(
+    canonical: Dict[str, Any],
+    raw: Any,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Classify an accepted FNB observation and, when it is evidence, emit the
+    typed RTN envelope to universal-settlement.
+
+    The canonical observation carries ``direction`` (CREDIT = beneficiary-side
+    credit = terminal credit evidence; DEBIT = debit advice) and ``bankState``
+    (intermediate tokens like PDNG/ACCP). Classification is observational: an
+    UNCLASSIFIABLE event produces no callback; a failed callback is counted and
+    returned as FAILED — never reported as delivered.
+    """
+    observed = {
+        "canonical": canonical,
+        "raw": raw,
+        "status": canonical.get("bankState"),
+        "entry": {"direction": canonical.get("direction")},
+    }
+    rtn_class, basis = rtn.classify_event(observed)
+    by_class = _rtn_state["byClass"]
+    by_class[rtn_class] = by_class.get(rtn_class, 0) + 1
+    envelope = rtn.build_evidence_envelope(
+        observed,
+        rtn_class,
+        basis,
+        _config.bank_id,
+        _config.bank_id.lower(),
+        _config.bank_swift,
+        _config.bank_agent_node_id,
+        correlation_id,
+    )
+    outcome: Dict[str, Any] = {
+        "rtnClass": rtn_class,
+        "classificationBasis": basis,
+        "instructionId": (
+            envelope["instructionId"]
+            or envelope["endToEndId"]
+            or envelope["uetr"]
+            or None
+        ),
+        "callback": "SKIPPED_NOT_EVIDENCE",
+    }
+    if rtn_class not in rtn.EVIDENCE_CLASSES:
+        return outcome
+    if not _config.rtn_callback_enabled or not _config.universal_settlement_url:
+        outcome["callback"] = "DISABLED"
+        return outcome
+    try:
+        result = rtn.post_rtn_evidence(
+            _config.universal_settlement_url,
+            _config.rtn_evidence_path,
+            envelope,
+            secret=_config.ici_webhook_secret,
+            token=_config.rtn_callback_token,
+        )
+    except Exception as exc:  # noqa: BLE001
+        _rtn_state["callbacksFailed"] += 1
+        _rtn_state["lastCallbackError"] = f"{type(exc).__name__}: {exc}"
+        _log(correlation_id, "HIGH", "rtn callback failed", error=str(exc))
+        outcome["callback"] = "FAILED"
+        outcome["callbackError"] = str(exc)
+        return outcome
+    _rtn_state["lastCallbackAt"] = datetime.now(timezone.utc).isoformat()
+    if result["httpStatus"] in (200, 201, 202):
+        _rtn_state["callbacksOk"] += 1
+        outcome["callback"] = "DELIVERED"
+        outcome["callbackStatus"] = result["httpStatus"]
+    else:
+        _rtn_state["callbacksFailed"] += 1
+        _rtn_state["lastCallbackError"] = (
+            f"http {result['httpStatus']}: {result['callbackResponse'][:200]}"
+        )
+        _log(
+            correlation_id,
+            "HIGH",
+            "rtn callback refused",
+            status=result["httpStatus"],
+            response=result["callbackResponse"][:200],
+        )
+        outcome["callback"] = "FAILED"
+        outcome["callbackStatus"] = result["httpStatus"]
+        outcome["callbackResponse"] = result["callbackResponse"][:300]
+
+    # Early ACK — a second, distinctly-typed envelope when the observation is
+    # beneficiary-side acceptance-for-settlement. Drives escrow release ahead
+    # of posting; CREDIT_EVIDENCE remains the finality trigger.
+    acked, ack_basis = rtn.detect_early_ack(observed)
+    if acked:
+        outcome["earlyAck"] = (
+            "DISABLED" if not _config.rtn_early_ack_enabled else "PENDING"
+        )
+        if _config.rtn_early_ack_enabled:
+            ack_env = rtn.build_early_ack_envelope(
+                observed,
+                ack_basis,
+                _config.bank_id,
+                _config.bank_id.lower(),
+                _config.bank_swift,
+                _config.bank_agent_node_id,
+                correlation_id,
+            )
+            try:
+                ack_result = rtn.post_rtn_evidence(
+                    _config.universal_settlement_url,
+                    _config.rtn_evidence_path,
+                    ack_env,
+                    secret=_config.ici_webhook_secret,
+                    token=_config.rtn_callback_token,
+                )
+            except Exception as exc:  # noqa: BLE001
+                _rtn_state["earlyAcksFailed"] += 1
+                _rtn_state["lastCallbackError"] = (
+                    f"early-ack {type(exc).__name__}: {exc}"
+                )
+                _log(
+                    correlation_id,
+                    "HIGH",
+                    "rtn early-ack callback failed",
+                    error=str(exc),
+                )
+                outcome["earlyAck"] = "FAILED"
+                outcome["earlyAckError"] = str(exc)
+                return outcome
+            _rtn_state["lastCallbackAt"] = datetime.now(timezone.utc).isoformat()
+            if ack_result["httpStatus"] in (200, 201, 202):
+                _rtn_state["earlyAcksEmitted"] += 1
+                outcome["earlyAck"] = "DELIVERED"
+            else:
+                _rtn_state["earlyAcksFailed"] += 1
+                _rtn_state["lastCallbackError"] = (
+                    f"early-ack http {ack_result['httpStatus']}: "
+                    f"{ack_result['callbackResponse'][:200]}"
+                )
+                outcome["earlyAck"] = "REJECTED"
+                outcome["earlyAckHttpStatus"] = ack_result["httpStatus"]
+    return outcome
 
 
 def _forward_to_inward_confirmation(
@@ -667,12 +895,12 @@ def _forward_to_inward_confirmation(
                 # refuses rather than rounds — canonical 6dp normalisation
                 # would be rejected, and the bank's literal value is the
                 # better provenance either way).
-                "amount": raw.get("amount")
-                if isinstance(raw, dict) and raw.get("amount") is not None
-                else canonical["amount"],
-                "creditDebit": "CRDT"
-                if canonical["direction"] == "CREDIT"
-                else "DBIT",
+                "amount": (
+                    raw.get("amount")
+                    if isinstance(raw, dict) and raw.get("amount") is not None
+                    else canonical["amount"]
+                ),
+                "creditDebit": "CRDT" if canonical["direction"] == "CREDIT" else "DBIT",
                 "valueDate": canonical.get("valueDate"),
                 "accountOwnerReference": canonical.get("endToEndId"),
                 "accountServicerReference": canonical.get("bankTransactionId"),
@@ -682,9 +910,11 @@ def _forward_to_inward_confirmation(
         ],
         # upstreamPayload must be a string — the ingestor hashes it verbatim;
         # a dict crashes its provenance hash (500). Serialise the raw event.
-        "upstreamPayload": raw
-        if isinstance(raw, str)
-        else json.dumps(raw, separators=(",", ":"), sort_keys=True),
+        "upstreamPayload": (
+            raw
+            if isinstance(raw, str)
+            else json.dumps(raw, separators=(",", ":"), sort_keys=True)
+        ),
     }
     body = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode("utf-8")
     signature = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
@@ -700,7 +930,12 @@ def _forward_to_inward_confirmation(
                 "X-Correlation-Id": correlation_id,
             },
         )
-        with urllib.request.urlopen(request, timeout=_config.timeout_s) as resp:
+        if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+            raise urllib.error.URLError("ingestor URL must be http(s)")
+        # Scheme checked above; only http(s) reaches urlopen.
+        with urllib.request.urlopen(  # nosec B310
+            request, timeout=_config.timeout_s
+        ) as resp:
             ok = 200 <= resp.status < 300
             if not ok:
                 _log(
@@ -725,7 +960,7 @@ def _configuration_error(request: Request, exc: ConfigurationError) -> JSONRespo
     correlation_id = str(uuid.uuid4())
     _publisher.publish_error(
         correlation_id=correlation_id,
-        error_code="FNB_NODE_MISCONFIGURED",
+        error_code=_ec("NODE_MISCONFIGURED"),
         message=str(exc),
         severity="CRITICAL",
     )

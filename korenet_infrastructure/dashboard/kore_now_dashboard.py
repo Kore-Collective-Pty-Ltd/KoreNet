@@ -1114,9 +1114,30 @@ def generate_dashboard_html(
                 .replace(/'/g, '&#039;');
         }}
 
+        function getAuthHeaders() {{
+            // Dashboard endpoints are authenticated — resolve a bearer token
+            // from ?token=/?api_key= (persisted), window.KORENET_DASHBOARD_TOKEN,
+            // or localStorage 'korenet_token'.
+            const params = new URLSearchParams(window.location.search);
+            const urlToken = params.get('token') || params.get('api_key');
+            if (urlToken) {{
+                try {{ localStorage.setItem('korenet_token', urlToken); }} catch (e) {{}}
+            }}
+            let token = urlToken || (window.KORENET_DASHBOARD_TOKEN || '');
+            if (!token) {{
+                try {{ token = localStorage.getItem('korenet_token') || ''; }} catch (e) {{ token = ''; }}
+            }}
+            const headers = {{}};
+            if (token) headers['Authorization'] = 'Bearer ' + token;
+            return headers;
+        }}
+
         async function fetchDashboardData() {{
             try {{
-                const resp = await fetch(API_BASE + '/dashboard/data');
+                const resp = await fetch(API_BASE + '/dashboard/data', {{ headers: getAuthHeaders() }});
+                if (resp.status === 401 || resp.status === 403) throw new Error(
+                    'Authentication required — provide ?token=<bearer> or set localStorage korenet_token ' +
+                    '(or set KORENET_DASHBOARD_PUBLIC=true for dev)');
                 if (!resp.ok) throw new Error('API error');
                 const data = await resp.json();
                 updateDashboard(data);

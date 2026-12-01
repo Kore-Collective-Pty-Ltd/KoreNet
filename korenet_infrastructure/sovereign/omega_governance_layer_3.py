@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Omega Governance Layer 3 — Irrevocable Settlement Finality Seal
 
 Layer 3 of the Omega Governance stack handles:

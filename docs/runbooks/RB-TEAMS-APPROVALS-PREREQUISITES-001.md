@@ -26,6 +26,11 @@ mutation.
 
 ## Human-Only Connection Setup
 
+*(mandatory: OAuth/MFA credential custody — connection creation requires
+interactive human authentication; tokens, passwords and MFA codes must never
+enter chat or agent paths; role: authorized connection owner; resume
+automation: none — interactive consent is the control.)*
+
 An authorized human connection owner must create and authenticate these
 connections directly in the `KoreNet Docs` Power Automate environment:
 
@@ -103,6 +108,12 @@ a read-only status operation. Callback authentication, replay protection,
 idempotency, expiry, and EventBus failure routing are mandatory.
 
 ## Deployment Order
+
+*(Steps 1–4 are `mandatory:` human actions — 1: OAuth/MFA custody (connection
+owner); 2: governance review of consent scope (governance reviewer); 3–4:
+privileged directory/site grants by authorized administrators — these are
+least-privilege consent decisions, not automatable without granting the agent
+the very permissions being scoped. Resume automation: none.)*
 
 1. Human creates the three OAuth connections.
 2. Governance reviews exact connection ownership, DLP posture, and flow

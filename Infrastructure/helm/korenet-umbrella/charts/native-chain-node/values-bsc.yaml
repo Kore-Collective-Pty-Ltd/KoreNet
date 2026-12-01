@@ -1,0 +1,30 @@
+# Binance Smart Chain full node (BSC geth fork) — Tier 1
+chain: binance_smart_chain
+tier: tier1
+replicaCount: 1
+image:
+  repository: ghcr.io/bnb-chain/bsc
+  tag: "1.5.19"   # digest bound 2026-10-13
+  digest: "sha256:2d400bf8a110ea34982f965a94afc2d69c00c75d0cb7bf6b1a332fe0e2141dbe"
+args:
+  - --syncmode=snap
+  - --datadir=/data
+  - --http --http.addr=0.0.0.0 --http.port=8575 --http.vhosts=* --http.api=eth,net,web3,txpool
+  - --ws --ws.addr=0.0.0.0 --ws.port=8576 --ws.api=eth,net,web3
+  - --port=30311 --maxpeers=100 --cache=16384
+  - --metrics --metrics.addr=0.0.0.0 --metrics.port=6060
+service:
+  ports:
+    - { name: rpc, port: 8575 }
+    - { name: ws, port: 8576 }
+    - { name: p2p, port: 30311 }
+    - { name: metrics, port: 6060 }
+persistence: { size: 4Ti, storageClass: azurefile-csi-premium-zrs-retain, mountPath: /data }
+resources:
+  requests: { cpu: "4", memory: 16Gi }
+  limits:   { cpu: "8", memory: 32Gi }
+probes: { mode: tcp, port: rpc }
+
+# Metrics endpoint is exposed via the `metrics` service port; scrape enabled.
+serviceMonitor:
+  enabled: true

@@ -1,0 +1,796 @@
+{
+  "schema": "korenet.master-quantum-sovereign-global-audit-sql/v1",
+  "generated": "2026-10-07T11:14:14.551007+00:00",
+  "method": "Relational re-verification: every estate artifact was loaded into SQL tables and every published audit figure recomputed from raw rows. Comparisons run inside SQL against expected_count buckets and the JSON-published reconciliation values.",
+  "engine": "sqlite 3.49.1",
+  "database": "estate\\sql\\estate_audit.db",
+  "sourceArtifacts": {
+    "registry": "estate\\korenet_module_registry.json",
+    "graph": "estate\\korenet_dependency_graph.json",
+    "matrix": "estate\\module_completion_matrix.json",
+    "gaps": "estate\\estate_gap_register.json",
+    "courses": "estate\\kore_academy_course_catalog.json",
+    "exams": "estate\\kore_academy_exam_catalog.json",
+    "certs": "estate\\kore_academy_certification_catalog.json",
+    "certgraph": "estate\\kore_academy_certification_graph.json",
+    "qbank": "estate\\kore_academy_question_bank.json",
+    "mockforms": "estate\\kore_academy_mock_exam_forms.json",
+    "curation": "config\\academy\\question_curation.json",
+    "omegafull": "estate\\omega_full_capability_manifest.json",
+    "omegafinal": "estate\\omega_final_convergence_manifest.json",
+    "audit": "estate\\master_quantum_sovereign_global_audit.json"
+  },
+  "verdict": "PASS",
+  "totals": {
+    "checks": 95,
+    "passed": 79,
+    "failed": 0,
+    "info": 16
+  },
+  "integrityFindings": [],
+  "checks": [
+    {
+      "check_id": "load.modules",
+      "metric": "modules loaded",
+      "sql": "SELECT COUNT(*) FROM estate_module",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.states",
+      "metric": "state rows loaded",
+      "sql": "SELECT COUNT(*) FROM estate_module_state",
+      "expected": 125190,
+      "observed": 125190,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.edges",
+      "metric": "dependency edges loaded",
+      "sql": "SELECT COUNT(*) FROM estate_edge",
+      "expected": 25454,
+      "observed": 25454,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.matrix",
+      "metric": "completion matrix rows loaded",
+      "sql": "SELECT COUNT(*) FROM estate_matrix",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.gaps",
+      "metric": "gap register rows loaded",
+      "sql": "SELECT COUNT(*) FROM estate_gap",
+      "expected": 162,
+      "observed": 162,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.courses",
+      "metric": "academy courses loaded",
+      "sql": "SELECT COUNT(*) FROM academy_course",
+      "expected": 37,
+      "observed": 37,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.exams",
+      "metric": "academy exams loaded",
+      "sql": "SELECT COUNT(*) FROM academy_exam",
+      "expected": 37,
+      "observed": 37,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.certifications",
+      "metric": "certification tracks loaded",
+      "sql": "SELECT COUNT(*) FROM academy_certification",
+      "expected": 37,
+      "observed": 37,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.cert_edges",
+      "metric": "certification graph edges loaded",
+      "sql": "SELECT COUNT(*) FROM academy_cert_edge",
+      "expected": 36,
+      "observed": 36,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.questions",
+      "metric": "question-bank items loaded",
+      "sql": "SELECT COUNT(*) FROM academy_question",
+      "expected": 2775,
+      "observed": 2775,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.mock_forms",
+      "metric": "mock-exam form specs loaded",
+      "sql": "SELECT COUNT(*) FROM academy_mock_form",
+      "expected": 185,
+      "observed": 185,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.omegafull",
+      "metric": "omega_full capabilities loaded",
+      "sql": "SELECT COUNT(*) FROM omega_full_capability",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "load.omegafinal",
+      "metric": "omega_final convergence rows loaded",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.existence.verified",
+      "metric": "AUDIT_EXISTENCE_VERIFIED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='AUDIT_EXISTENCE_VERIFIED'",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.source.verified",
+      "metric": "SOURCE_VERIFIED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='SOURCE_VERIFIED'",
+      "expected": 10565,
+      "observed": 10565,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.deploy.config",
+      "metric": "DEPLOY_CONFIG_PRESENT",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='DEPLOY_CONFIG_PRESENT'",
+      "expected": 490,
+      "observed": 490,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.deploy.observed",
+      "metric": "DEPLOYED (k8s snapshot)",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='DEPLOYED'",
+      "expected": 448,
+      "observed": 448,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.deploy.ready",
+      "metric": "READY_REPLICAS_OBSERVED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='READY_REPLICAS_OBSERVED'",
+      "expected": 442,
+      "observed": 442,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.integration.connected",
+      "metric": "CONNECTED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='CONNECTED'",
+      "expected": 1039,
+      "observed": 1039,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.security.secured",
+      "metric": "SECURED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='SECURED'",
+      "expected": 1356,
+      "observed": 1356,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.testing.artifacts",
+      "metric": "TEST_ARTIFACTS_PRESENT",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='TEST_ARTIFACTS_PRESENT'",
+      "expected": 506,
+      "observed": 506,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.build.buildable",
+      "metric": "BUILDABLE",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='BUILDABLE'",
+      "expected": 505,
+      "observed": 505,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.build.syntax",
+      "metric": "SYNTAX_VERIFIED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='SYNTAX_VERIFIED'",
+      "expected": 10548,
+      "observed": 10548,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.docs.documented",
+      "metric": "DOCUMENTED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='DOCUMENTED'",
+      "expected": 10788,
+      "observed": 10788,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.academy.covered",
+      "metric": "ACADEMY_COVERED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='ACADEMY_COVERED'",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.certification.covered",
+      "metric": "CERTIFICATION_COVERED",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='CERTIFICATION_COVERED'",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.omegafull",
+      "metric": "OMEGA_FULL",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='OMEGA_FULL'",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.omegafinal",
+      "metric": "OMEGA_FINAL",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='OMEGA_FINAL'",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "audit.production_verified",
+      "metric": "PRODUCTION_VERIFIED (policy: 0)",
+      "sql": "SELECT COUNT(*) FROM estate_module_state WHERE state='PRODUCTION_VERIFIED'",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "dim.kind.mismatch",
+      "metric": "byKind distribution mismatches",
+      "sql": "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT kind b, COUNT(*) o FROM estate_module GROUP BY kind) t ON t.b=e.bucket WHERE e.dim='kind' AND COALESCE(t.o,0)<>e.expected",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "dim.category.mismatch",
+      "metric": "byCategory distribution mismatches",
+      "sql": "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT category b, COUNT(*) o FROM estate_module GROUP BY category) t ON t.b=e.bucket WHERE e.dim='category' AND COALESCE(t.o,0)<>e.expected",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "dim.family.mismatch",
+      "metric": "byFamily distribution mismatches",
+      "sql": "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT COALESCE(family,'unclassified') b, COUNT(*) o FROM estate_module GROUP BY b) t ON t.b=e.bucket WHERE e.dim='family' AND COALESCE(t.o,0)<>e.expected",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "dim.edge_rel.mismatch",
+      "metric": "edge-type distribution mismatches",
+      "sql": "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT rel b, COUNT(*) o FROM estate_edge GROUP BY rel) t ON t.b=e.bucket WHERE e.dim='edge_rel' AND COALESCE(t.o,0)<>e.expected",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "dim.mechanism.mismatch",
+      "metric": "omegaFinal mechanism mismatches",
+      "sql": "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT mechanism b, COUNT(*) o FROM omega_final_convergence GROUP BY mechanism) t ON t.b=e.bucket WHERE e.dim='mechanism' AND COALESCE(t.o,0)<>e.expected",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "dim.gap_severity.mismatch",
+      "metric": "gap severity mismatches",
+      "sql": "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT severity b, COUNT(*) o FROM estate_gap GROUP BY severity) t ON t.b=e.bucket WHERE e.dim='gap_severity' AND COALESCE(t.o,0)<>e.expected",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "dim.gap_type.mismatch",
+      "metric": "gap type mismatches",
+      "sql": "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT gap b, COUNT(*) o FROM estate_gap GROUP BY gap) t ON t.b=e.bucket WHERE e.dim='gap_type' AND COALESCE(t.o,0)<>e.expected",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "dim.cert_rel.mismatch",
+      "metric": "cert-edge rel distribution mismatches",
+      "sql": "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT rel b, COUNT(*) o FROM academy_cert_edge GROUP BY rel) t ON t.b=e.bucket WHERE e.dim='cert_rel' AND COALESCE(t.o,0)<>e.expected",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "coverage.documentation",
+      "metric": "documentation coverage %",
+      "sql": "SELECT ROUND(100.0*COUNT(*)/(SELECT COUNT(*) FROM estate_module),1) FROM estate_module_state WHERE state='DOCUMENTED'",
+      "expected": 100.0,
+      "observed": 100.0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "coverage.academy",
+      "metric": "academy coverage %",
+      "sql": "SELECT ROUND(100.0*COUNT(*)/(SELECT COUNT(*) FROM estate_module),1) FROM estate_module_state WHERE state='ACADEMY_COVERED'",
+      "expected": 100.0,
+      "observed": 100.0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "coverage.tests",
+      "metric": "test coverage %",
+      "sql": "SELECT ROUND(100.0*COUNT(*)/(SELECT COUNT(*) FROM estate_module),1) FROM estate_module_state WHERE state='TEST_ARTIFACTS_PRESENT'",
+      "expected": 4.7,
+      "observed": 4.7,
+      "status": "PASS"
+    },
+    {
+      "check_id": "coverage.deployed",
+      "metric": "deployed-observed coverage %",
+      "sql": "SELECT ROUND(100.0*COUNT(*)/(SELECT COUNT(*) FROM estate_module),1) FROM estate_module_state WHERE state='DEPLOYED'",
+      "expected": 4.2,
+      "observed": 4.2,
+      "status": "PASS"
+    },
+    {
+      "check_id": "coverage.audit_indexed",
+      "metric": "audit-indexed coverage %",
+      "sql": "SELECT ROUND(100.0*COUNT(*)/(SELECT COUNT(*) FROM estate_module),1) FROM estate_module_state WHERE state='AUDIT_INDEXED'",
+      "expected": 8.2,
+      "observed": 8.2,
+      "status": "PASS"
+    },
+    {
+      "check_id": "matrix.fully_complete",
+      "metric": "modules completion_pct >= 100",
+      "sql": "SELECT COUNT(*) FROM estate_matrix WHERE completion_pct>=100",
+      "expected": 10639,
+      "observed": 10639,
+      "status": "PASS"
+    },
+    {
+      "check_id": "matrix.partial",
+      "metric": "modules 0 < completion_pct < 100",
+      "sql": "SELECT COUNT(*) FROM estate_matrix WHERE completion_pct>0 AND completion_pct<100",
+      "expected": 151,
+      "observed": 151,
+      "status": "PASS"
+    },
+    {
+      "check_id": "matrix.avg_completion",
+      "metric": "average completion %",
+      "sql": "SELECT ROUND(AVG(completion_pct),1) FROM estate_matrix",
+      "expected": 99.9,
+      "observed": 99.9,
+      "status": "PASS"
+    },
+    {
+      "check_id": "matrix.audit_equals_indexed",
+      "metric": "matrix.audit=1 minus AUDIT_INDEXED states",
+      "sql": "SELECT (SELECT COUNT(*) FROM estate_matrix WHERE audit=1) - (SELECT COUNT(*) FROM estate_module_state WHERE state='AUDIT_INDEXED')",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.edges_dangling",
+      "metric": "edges referencing unknown modules",
+      "sql": "SELECT COUNT(*) FROM estate_edge e WHERE NOT EXISTS (SELECT 1 FROM estate_module m WHERE m.module_id=e.src) OR NOT EXISTS (SELECT 1 FROM estate_module m WHERE m.module_id=e.dst)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.modules_no_states",
+      "metric": "modules with zero truth-states",
+      "sql": "SELECT COUNT(*) FROM estate_module m WHERE NOT EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=m.module_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.omegafull_orphans",
+      "metric": "omega_full rows without a module",
+      "sql": "SELECT COUNT(*) FROM omega_full_capability c WHERE NOT EXISTS (SELECT 1 FROM estate_module m WHERE m.module_id=c.module_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.modules_missing_omegafull",
+      "metric": "modules missing from omega_full",
+      "sql": "SELECT COUNT(*) FROM estate_module m WHERE NOT EXISTS (SELECT 1 FROM omega_full_capability c WHERE c.module_id=m.module_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.certs_missing_course",
+      "metric": "certifications whose course_id is unknown",
+      "sql": "SELECT COUNT(*) FROM academy_certification c WHERE c.course_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM academy_course a WHERE a.course_id=c.course_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.certs_missing_exam",
+      "metric": "certifications whose exam_id is unknown",
+      "sql": "SELECT COUNT(*) FROM academy_certification c WHERE c.exam_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM academy_exam x WHERE x.exam_id=c.exam_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.capstone_pending",
+      "metric": "capstone certifications awaiting course/exam content (info)",
+      "sql": "SELECT COUNT(*) FROM academy_certification WHERE course_id IS NULL OR exam_id IS NULL",
+      "expected": null,
+      "observed": 0,
+      "status": "INFO"
+    },
+    {
+      "check_id": "integrity.exams_orphan_course",
+      "metric": "exams pointing at unknown course",
+      "sql": "SELECT COUNT(*) FROM academy_exam x WHERE NOT EXISTS (SELECT 1 FROM academy_course a WHERE a.course_id=x.course_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.courses_artifact_gaps",
+      "metric": "course packages with a missing artefact",
+      "sql": "SELECT COUNT(*) FROM academy_course WHERE syllabus=0 OR handbook=0 OR lab_runbook=0 OR mock_exam=0 OR case_scenarios=0 OR instructor_guide=0",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "integrity.convergence_no_mechanism",
+      "metric": "convergence rows without a mechanism",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism IS NULL OR mechanism=''",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.dangling",
+      "metric": "cert edges referencing unknown certifications",
+      "sql": "SELECT COUNT(*) FROM academy_cert_edge e WHERE NOT EXISTS (SELECT 1 FROM academy_certification c WHERE c.certification_id=e.src) OR NOT EXISTS (SELECT 1 FROM academy_certification c WHERE c.certification_id=e.dst)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.isolated",
+      "metric": "certifications with no prerequisite edge at all",
+      "sql": "SELECT COUNT(*) FROM academy_certification c WHERE NOT EXISTS (SELECT 1 FROM academy_cert_edge e WHERE e.src=c.certification_id OR e.dst=c.certification_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.roots",
+      "metric": "root certifications (no inbound edge; foundations)",
+      "sql": "SELECT COUNT(*) FROM academy_certification c WHERE NOT EXISTS (SELECT 1 FROM academy_cert_edge e WHERE e.dst=c.certification_id)",
+      "expected": 7,
+      "observed": 7,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.non_root_orphan",
+      "metric": "non-foundation certs lacking a prerequisite",
+      "sql": "SELECT COUNT(*) FROM academy_certification c WHERE c.level <> 'associate' AND NOT EXISTS (SELECT 1 FROM academy_cert_edge e WHERE e.dst=c.certification_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.capstone_gate",
+      "metric": "requires_any edges into KCERT-MASTER-ARCHITECT",
+      "sql": "SELECT COUNT(*) FROM academy_cert_edge WHERE rel='requires_any' AND dst='KCERT-MASTER-ARCHITECT'",
+      "expected": 7,
+      "observed": 7,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.requires_any_targets",
+      "metric": "distinct requires_any targets (capstones only)",
+      "sql": "SELECT COUNT(DISTINCT dst) FROM academy_cert_edge WHERE rel='requires_any'",
+      "expected": 1,
+      "observed": 1,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.self_loops",
+      "metric": "cert edges from a cert to itself",
+      "sql": "SELECT COUNT(*) FROM academy_cert_edge WHERE src=dst",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.cycle",
+      "metric": "walks reaching depth cap => cycle present",
+      "sql": "WITH RECURSIVE walk(node, depth) AS (SELECT src, 1 FROM academy_cert_edge UNION SELECT e.src, w.depth+1 FROM academy_cert_edge e JOIN walk w ON e.dst=w.node WHERE w.depth<60) SELECT COUNT(*) FROM walk WHERE depth>=60",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "certgraph.longest_path",
+      "metric": "longest prerequisite chain (edges, info)",
+      "sql": "WITH RECURSIVE walk(node, depth) AS (SELECT src, 1 FROM academy_cert_edge UNION SELECT e.src, w.depth+1 FROM academy_cert_edge e JOIN walk w ON e.dst=w.node WHERE w.depth<60) SELECT COALESCE(MAX(depth),0) FROM walk",
+      "expected": null,
+      "observed": 5,
+      "status": "INFO"
+    },
+    {
+      "check_id": "qbank.per_course_floor",
+      "metric": "courses below the 50-question floor",
+      "sql": "SELECT COUNT(*) FROM (SELECT course_id FROM academy_question GROUP BY course_id HAVING COUNT(*)<50)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "qbank.family_floor",
+      "metric": "certification domains below the 100-question floor",
+      "sql": "SELECT COUNT(*) FROM (SELECT family FROM academy_question GROUP BY family HAVING COUNT(*)<100)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "qbank.duplicate_fingerprints",
+      "metric": "duplicate question fingerprints (semantic dup guard)",
+      "sql": "SELECT COUNT(*) FROM (SELECT fingerprint FROM academy_question GROUP BY fingerprint HAVING COUNT(*)>1)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "qbank.dangling_course",
+      "metric": "questions referencing unknown courses",
+      "sql": "SELECT COUNT(*) FROM academy_question q WHERE NOT EXISTS (SELECT 1 FROM academy_course c WHERE c.course_id=q.course_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "qbank.missing_tags",
+      "metric": "questions missing competency/objective tagging",
+      "sql": "SELECT COUNT(*) FROM academy_question WHERE competency IS NULL OR competency='' OR objective IS NULL OR objective=''",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "qbank.type_diversity",
+      "metric": "courses with fewer than 3 question types",
+      "sql": "SELECT COUNT(*) FROM (SELECT course_id FROM academy_question GROUP BY course_id HAVING COUNT(DISTINCT type)<3)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "qbank.uncurated",
+      "metric": "questions awaiting curation review (info)",
+      "sql": "SELECT COUNT(*) FROM academy_question WHERE curation_state='GENERATED_NEEDS_REVIEW'",
+      "expected": null,
+      "observed": 2775,
+      "status": "INFO"
+    },
+    {
+      "check_id": "qbank.exam_eligible",
+      "metric": "exam-eligible (curated-approved) questions (info)",
+      "sql": "SELECT COUNT(*) FROM academy_question WHERE curation_state='CURATED_APPROVED'",
+      "expected": null,
+      "observed": 0,
+      "status": "INFO"
+    },
+    {
+      "check_id": "curation.unauthorized_eligible",
+      "metric": "exam-eligible questions lacking a matching approved ledger fingerprint",
+      "sql": "SELECT COUNT(*) FROM academy_question q WHERE q.curation_state='CURATED_APPROVED' AND NOT EXISTS (SELECT 1 FROM academy_curation c WHERE c.question_id=q.question_id AND c.fingerprint=q.fingerprint AND c.action='approved')",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "curation.stale",
+      "metric": "questions whose approval fingerprint no longer matches (info)",
+      "sql": "SELECT COUNT(*) FROM academy_question WHERE curation_state='CURATED_STALE_APPROVAL'",
+      "expected": null,
+      "observed": 0,
+      "status": "INFO"
+    },
+    {
+      "check_id": "qbank.signature_collisions",
+      "metric": "per-course template-signature collisions (semantic dup surface, info)",
+      "sql": "SELECT COUNT(*) FROM (SELECT course_id, signature FROM academy_question GROUP BY course_id, signature HAVING COUNT(*)>5)",
+      "expected": null,
+      "observed": 0,
+      "status": "INFO"
+    },
+    {
+      "check_id": "forms.per_cert",
+      "metric": "certifications without exactly 5 exam forms",
+      "sql": "SELECT COUNT(*) FROM academy_certification c WHERE (SELECT COUNT(*) FROM academy_mock_form f WHERE f.certification_id=c.certification_id)<>5",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "forms.dangling_cert",
+      "metric": "forms referencing unknown certifications",
+      "sql": "SELECT COUNT(*) FROM academy_mock_form f WHERE NOT EXISTS (SELECT 1 FROM academy_certification c WHERE c.certification_id=f.certification_id)",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "forms.pool_insufficient",
+      "metric": "forms whose questionCount exceeds the tagged pool",
+      "sql": "SELECT COUNT(*) FROM academy_mock_form WHERE pool_size<question_count",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "forms.max_pool_utilization",
+      "metric": "highest pool draw ratio % (exposure protection, info)",
+      "sql": "SELECT ROUND(MAX(pool_utilization_pct),1) FROM academy_mock_form",
+      "expected": null,
+      "observed": 66.7,
+      "status": "INFO"
+    },
+    {
+      "check_id": "convergence.deployed",
+      "metric": "convergence deployed flag",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence WHERE deployed=1",
+      "expected": 448,
+      "observed": 448,
+      "status": "PASS"
+    },
+    {
+      "check_id": "convergence.runtime",
+      "metric": "runtime-orchestrated units",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' OR mechanism LIKE '%workload%' OR mechanism LIKE '%runtime%')",
+      "expected": 6362,
+      "observed": 6362,
+      "status": "PASS"
+    },
+    {
+      "check_id": "convergence.indexed_only",
+      "metric": "indexed-only units",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE '%indexed-only%'",
+      "expected": 4428,
+      "observed": 4428,
+      "status": "PASS"
+    },
+    {
+      "check_id": "convergence.unclassified",
+      "metric": "units neither runtime nor indexed-only",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND mechanism NOT LIKE '%deploy%' AND mechanism NOT LIKE '%workload%' AND mechanism NOT LIKE '%runtime%'",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "convergence.total_disjoint",
+      "metric": "runtime + indexed + unclassified vs total",
+      "sql": "SELECT (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND (mechanism LIKE '%deploy%' OR mechanism LIKE '%workload%' OR mechanism LIKE '%runtime%')) + (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE '%indexed-only%') + (SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism NOT LIKE 'indexed-only%' AND mechanism NOT LIKE '%deploy%' AND mechanism NOT LIKE '%workload%' AND mechanism NOT LIKE '%runtime%')",
+      "expected": 10790,
+      "observed": 10790,
+      "status": "PASS"
+    },
+    {
+      "check_id": "wiring.runtime_integrated",
+      "metric": "runtime-integrated wired units (importable via hosts)",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence WHERE mechanism LIKE '%wired%'",
+      "expected": null,
+      "observed": 5739,
+      "status": "INFO"
+    },
+    {
+      "check_id": "fanout.modules_with_edges",
+      "metric": "modules incident to >=1 dependency edge (info)",
+      "sql": "SELECT COUNT(*) FROM estate_module m WHERE EXISTS (SELECT 1 FROM estate_edge e WHERE e.src=m.module_id OR e.dst=m.module_id)",
+      "expected": null,
+      "observed": 4478,
+      "status": "INFO"
+    },
+    {
+      "check_id": "fanout.cross_integrated",
+      "metric": "modules cross-integrated via >=2 edge types (info)",
+      "sql": "SELECT COUNT(*) FROM (SELECT m.module_id FROM estate_module m JOIN estate_edge e ON e.src=m.module_id OR e.dst=m.module_id GROUP BY m.module_id HAVING COUNT(DISTINCT e.rel)>=2)",
+      "expected": null,
+      "observed": 208,
+      "status": "INFO"
+    },
+    {
+      "check_id": "fanout.edgeless_runtime",
+      "metric": "runtime-class units with no fan-out edges (info)",
+      "sql": "SELECT COUNT(*) FROM estate_module m JOIN omega_final_convergence c ON c.module_id=m.module_id WHERE c.mechanism NOT LIKE 'indexed-only%' AND (c.mechanism LIKE '%deploy%' OR c.mechanism LIKE '%workload%' OR c.mechanism LIKE '%runtime%') AND NOT EXISTS (SELECT 1 FROM estate_edge e WHERE e.src=m.module_id OR e.dst=m.module_id)",
+      "expected": null,
+      "observed": 2025,
+      "status": "INFO"
+    },
+    {
+      "check_id": "validated.wired_units",
+      "metric": "runtime-integrated units with no validation state at all",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=c.module_id AND s.state IN ('SOURCE_VERIFIED','SYNTAX_VERIFIED','BUILDABLE'))",
+      "expected": 0,
+      "observed": 0,
+      "status": "PASS"
+    },
+    {
+      "check_id": "validated.wired_source",
+      "metric": "wired non-code file-units w/o SOURCE_VERIFIED (info)",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=c.module_id AND s.state='SOURCE_VERIFIED')",
+      "expected": null,
+      "observed": 11,
+      "status": "INFO"
+    },
+    {
+      "check_id": "validated.wired_syntax",
+      "metric": "runtime-integrated units missing SYNTAX_VERIFIED (info)",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism LIKE '%wired%' AND NOT EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=c.module_id AND s.state='SYNTAX_VERIFIED')",
+      "expected": null,
+      "observed": 0,
+      "status": "INFO"
+    },
+    {
+      "check_id": "monitored.observable_runtime",
+      "metric": "runtime-class units carrying OBSERVABLE (info)",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.mechanism NOT LIKE 'indexed-only%' AND (c.mechanism LIKE '%deploy%' OR c.mechanism LIKE '%workload%' OR c.mechanism LIKE '%runtime%') AND EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=c.module_id AND s.state='OBSERVABLE')",
+      "expected": null,
+      "observed": 1053,
+      "status": "INFO"
+    },
+    {
+      "check_id": "monitored.deployed_ready_gap",
+      "metric": "DEPLOYED units lacking READY_REPLICAS_OBSERVED (info)",
+      "sql": "SELECT COUNT(*) FROM omega_final_convergence c WHERE c.deployed=1 AND NOT EXISTS (SELECT 1 FROM estate_module_state s WHERE s.module_id=c.module_id AND s.state='READY_REPLICAS_OBSERVED')",
+      "expected": null,
+      "observed": 6,
+      "status": "INFO"
+    },
+    {
+      "check_id": "info.gaps_on_complete",
+      "metric": "gap rows on completion_pct>=100 modules (info)",
+      "sql": "SELECT COUNT(*) FROM estate_gap g JOIN estate_module m ON m.module_id=g.module_id WHERE m.completion_pct>=100",
+      "expected": null,
+      "observed": 0,
+      "status": "INFO"
+    }
+  ],
+  "postgres_load": {
+    "status": "not-requested"
+  }
+}

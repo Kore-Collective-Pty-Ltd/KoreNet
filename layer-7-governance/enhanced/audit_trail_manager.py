@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """
+NOTE (PostgreSQL retirement): this module is unwired enhanced-layer
+scaffolding. The PostgreSQL connection defaults were removed; supply a
+SQL Server URL (mssql+pyodbc:// / mssql+aioodbc://) via database_url or
+KORENET_SQLALCHEMY_URL. Nothing here may connect to PostgreSQL.
+
 KoreNet Global Secure Settlement Network
 Layer 7: Enhanced Governance & Compliance Framework
 Audit Trail Manager
@@ -23,6 +28,7 @@ Version: 2.0.0 (Enhanced)
 License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
+import os
 import asyncio
 import logging
 import json
@@ -45,7 +51,6 @@ import hashlib
 import hmac
 
 # Database and storage
-import asyncpg
 import aioredis
 from sqlalchemy import (
     create_engine,
@@ -314,7 +319,7 @@ class AuditTrailManager:
         self.config = config
 
         # Database configuration
-        self.database_url = config.get("database_url", "postgresql://localhost/audit")
+        self.database_url = config.get("database_url")
         self.engine = create_engine(self.database_url)
         self.metadata = MetaData()
         self._create_tables()
@@ -1311,7 +1316,7 @@ async def main():
     try:
         # Configuration
         config = {
-            "database_url": "postgresql://localhost/korenet_audit",
+            "database_url": os.environ.get("KORENET_SQLALCHEMY_URL"),
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "storage_backends": ["database", "ipfs", "elasticsearch"],
             "web3_url": "http://localhost:8545",

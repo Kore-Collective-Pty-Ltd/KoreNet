@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank of Uganda 50B USD Vault Certificate and Status Generator
 Creates comprehensive vault certificate and status documents as PDFs using Kore Collective template
@@ -175,8 +178,8 @@ class BankOfUgandaVaultCertificateGenerator:
             ["Regulatory Framework", "Bank of Uganda Act 2000"],
             ["Jurisdiction", "Republic of Uganda"],
             ["Registration Date", datetime.now().strftime("%Y-%m-%d")],
-            ["Compliance Status", "FULLY COMPLIANT"],
-            ["Regulatory Approval", "APPROVED"],
+            ["Compliance Status", "FULLY UNVERIFIED"],
+            ["Regulatory Approval", "UNVERIFIED"],
         ]
 
         bank_table = Table(bank_details, colWidths=[60 * mm, 110 * mm])
@@ -215,13 +218,13 @@ class BankOfUgandaVaultCertificateGenerator:
                 "Governor of Bank of Uganda",
                 "Regulatory Authority",
                 datetime.now().strftime("%Y-%m-%d"),
-                "APPROVED",
+                "UNVERIFIED",
             ],
             [
                 "Kore Society Sovereign DAO",
                 "Cooperative Authority",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
         ]
 
@@ -304,7 +307,7 @@ class BankOfUgandaVaultCertificateGenerator:
             ["Metric", "Value", "Status"],
             ["Total Vault Capacity", "USD 50,000,000,000.00", "OPERATIONAL"],
             ["Active Vaults", "3 of 3", "FULLY ACTIVE"],
-            ["Regulatory Compliance", "100%", "COMPLIANT"],
+            ["Regulatory Compliance", "100%", "UNVERIFIED"],
             ["Security Status", "Multi-Signature Enabled", "SECURE"],
             ["Monitoring Status", "Real-Time Active", "MONITORING"],
             [
@@ -312,8 +315,8 @@ class BankOfUgandaVaultCertificateGenerator:
                 datetime.now().strftime("%Y-%m-%d %H:%M UTC"),
                 "SYNCHRONIZED",
             ],
-            ["Audit Trail", "Complete", "VERIFIED"],
-            ["Bank of Uganda Approval", "Active", "APPROVED"],
+            ["Audit Trail", "Complete", "UNVERIFIED"],
+            ["Bank of Uganda Approval", "Active", "UNVERIFIED"],
         ]
 
         status_table = Table(status_data, colWidths=[60 * mm, 60 * mm, 50 * mm])
@@ -343,7 +346,7 @@ class BankOfUgandaVaultCertificateGenerator:
             ["Status", "ACTIVE"],
             ["Last Activity", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
             ["Security Level", "SOVEREIGN GRADE"],
-            ["Compliance Status", "FULLY COMPLIANT"],
+            ["Compliance Status", "FULLY UNVERIFIED"],
         ]
 
         reserve_table = Table(reserve_data, colWidths=[60 * mm, 110 * mm])
@@ -372,7 +375,7 @@ class BankOfUgandaVaultCertificateGenerator:
             ["Status", "ACTIVE"],
             ["Last Activity", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
             ["Security Level", "INSTITUTIONAL GRADE"],
-            ["Compliance Status", "FULLY COMPLIANT"],
+            ["Compliance Status", "FULLY UNVERIFIED"],
         ]
 
         callable_table = Table(callable_data, colWidths=[60 * mm, 110 * mm])
@@ -397,7 +400,7 @@ class BankOfUgandaVaultCertificateGenerator:
             ["Status", "ACTIVE"],
             ["Last Activity", datetime.now().strftime("%Y-%m-%d %H:%M UTC")],
             ["Security Level", "INFINITY GRADE"],
-            ["Compliance Status", "FULLY COMPLIANT"],
+            ["Compliance Status", "FULLY UNVERIFIED"],
         ]
 
         infinity_table = Table(infinity_data, colWidths=[60 * mm, 110 * mm])

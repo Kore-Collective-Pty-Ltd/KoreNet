@@ -5,12 +5,12 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using KoreNet.Common.Persistence;
 
 namespace Common.Fabric.Genesis.Reconcile
 {
@@ -120,41 +120,32 @@ namespace Common.Fabric.Genesis.Reconcile
                     return new List<CoreLedgerTransaction>();
                 }
 
-                var sql = "SELECT kore_id, uetr, instruction_id, sender_institution, currency, amount, created_at, updated_at, current_state, visibility_state FROM settlement.payment WHERE current_state IN ('PENDING','POSTED','SETTLED','PROCESSING')";
+                var sql = "SELECT TOP 10000 kore_id, uetr, instruction_id, sender_institution, currency, amount, created_at, updated_at, current_state, visibility_state FROM settlement.payment WHERE current_state IN ('PENDING','POSTED','SETTLED','PROCESSING')";
                 var conditions = new List<string>();
-                var parameters = new List<(string Name, object? Value)>();
+                var parameters = new List<SqlParameter>();
 
                 if (minAmount > 0)
                 {
                     conditions.Add("amount >= @minAmount");
-                    parameters.Add(("@minAmount", minAmount));
+                    parameters.Add(new SqlParameter("@minAmount", minAmount));
                 }
 
                 if (currencyFilter?.Count > 0)
                 {
-                    if (dbContext.Database.IsSqlServer())
-                    {
-                        conditions.Add("currency IN (" + string.Join(", ", currencyFilter.Select((_, i) => "@cc" + i)) + ")");
-                        for (var i = 0; i < currencyFilter.Count; i++)
-                            parameters.Add(("@cc" + i, currencyFilter[i]));
-                    }
-                    else
-                    {
-                        conditions.Add("currency = ANY(@currencies)");
-                        parameters.Add(("@currencies", currencyFilter.ToArray()));
-                    }
+                    conditions.Add("currency IN (SELECT value FROM STRING_SPLIT(@currencies, ','))");
+                    parameters.Add(new SqlParameter("@currencies", string.Join(",", currencyFilter)));
                 }
 
                 if (timeWindow?.Start.HasValue == true)
                 {
                     conditions.Add("created_at >= @startDate");
-                    parameters.Add(("@startDate", timeWindow.Start.Value));
+                    parameters.Add(new SqlParameter("@startDate", timeWindow.Start.Value));
                 }
 
                 if (timeWindow?.End.HasValue == true)
                 {
                     conditions.Add("created_at <= @endDate");
-                    parameters.Add(("@endDate", timeWindow.End.Value));
+                    parameters.Add(new SqlParameter("@endDate", timeWindow.End.Value));
                 }
 
                 switch (scope.Type)
@@ -163,7 +154,7 @@ namespace Common.Fabric.Genesis.Reconcile
                         if (!string.IsNullOrEmpty(scope.BankCode))
                         {
                             conditions.Add("sender_institution = @bankCode");
-                            parameters.Add(("@bankCode", scope.BankCode));
+                            parameters.Add(new SqlParameter("@bankCode", scope.BankCode));
                         }
                         break;
                     case TargetScopeType.RANGE:
@@ -177,13 +168,13 @@ namespace Common.Fabric.Genesis.Reconcile
                 if (conditions.Count > 0)
                     sql += " AND " + string.Join(" AND ", conditions);
 
-                sql += " ORDER BY created_at DESC LIMIT 10000";
+                sql += " ORDER BY created_at DESC";
 
                 var transactions = new List<CoreLedgerTransaction>();
                 using var command = dbContext.Database.GetDbConnection().CreateCommand();
-                command.CommandText = KoreDb.Sql(sql, dbContext.Database.IsSqlServer() ? "sqlserver" : "postgres", "korenet_fabric");
-                foreach (var (name, value) in parameters)
-                    command.AddParam(name, value);
+                command.CommandText = sql;
+                foreach (var p in parameters)
+                    command.Parameters.Add(p);
 
                 await dbContext.Database.OpenConnectionAsync(ct);
                 try
@@ -387,41 +378,32 @@ namespace Common.Fabric.Genesis.Reconcile
                     return new List<KoreLedgerTransaction>();
                 }
 
-                var sql = "SELECT id, uetr, settlement_reference, bank_swift, currency, amount, created_at, settled_at, status, gl_posted FROM settlement_transactions WHERE status IN ('SYNCED','ANCHORED','VERIFIED','PENDING','PROCESSING')";
+                var sql = "SELECT TOP 10000 id, uetr, settlement_reference, bank_swift, currency, amount, created_at, settled_at, status, gl_posted FROM settlement_transactions WHERE status IN ('SYNCED','ANCHORED','VERIFIED','PENDING','PROCESSING')";
                 var conditions = new List<string>();
-                var parameters = new List<(string Name, object? Value)>();
+                var parameters = new List<SqlParameter>();
 
                 if (minAmount > 0)
                 {
                     conditions.Add("amount >= @minAmount");
-                    parameters.Add(("@minAmount", minAmount));
+                    parameters.Add(new SqlParameter("@minAmount", minAmount));
                 }
 
                 if (currencyFilter?.Count > 0)
                 {
-                    if (dbContext.Database.IsSqlServer())
-                    {
-                        conditions.Add("currency IN (" + string.Join(", ", currencyFilter.Select((_, i) => "@cc" + i)) + ")");
-                        for (var i = 0; i < currencyFilter.Count; i++)
-                            parameters.Add(("@cc" + i, currencyFilter[i]));
-                    }
-                    else
-                    {
-                        conditions.Add("currency = ANY(@currencies)");
-                        parameters.Add(("@currencies", currencyFilter.ToArray()));
-                    }
+                    conditions.Add("currency IN (SELECT value FROM STRING_SPLIT(@currencies, ','))");
+                    parameters.Add(new SqlParameter("@currencies", string.Join(",", currencyFilter)));
                 }
 
                 if (timeWindow?.Start.HasValue == true)
                 {
                     conditions.Add("created_at >= @startDate");
-                    parameters.Add(("@startDate", timeWindow.Start.Value));
+                    parameters.Add(new SqlParameter("@startDate", timeWindow.Start.Value));
                 }
 
                 if (timeWindow?.End.HasValue == true)
                 {
                     conditions.Add("created_at <= @endDate");
-                    parameters.Add(("@endDate", timeWindow.End.Value));
+                    parameters.Add(new SqlParameter("@endDate", timeWindow.End.Value));
                 }
 
                 switch (scope.Type)
@@ -430,7 +412,7 @@ namespace Common.Fabric.Genesis.Reconcile
                         if (!string.IsNullOrEmpty(scope.BankCode))
                         {
                             conditions.Add("bank_swift = @bankCode");
-                            parameters.Add(("@bankCode", scope.BankCode));
+                            parameters.Add(new SqlParameter("@bankCode", scope.BankCode));
                         }
                         break;
                     case TargetScopeType.RANGE:
@@ -444,13 +426,13 @@ namespace Common.Fabric.Genesis.Reconcile
                 if (conditions.Count > 0)
                     sql += " AND " + string.Join(" AND ", conditions);
 
-                sql += " ORDER BY created_at DESC LIMIT 10000";
+                sql += " ORDER BY created_at DESC";
 
                 var transactions = new List<KoreLedgerTransaction>();
                 using var command = dbContext.Database.GetDbConnection().CreateCommand();
-                command.CommandText = KoreDb.Sql(sql, dbContext.Database.IsSqlServer() ? "sqlserver" : "postgres", "korenet_fabric");
-                foreach (var (name, value) in parameters)
-                    command.AddParam(name, value);
+                command.CommandText = sql;
+                foreach (var p in parameters)
+                    command.Parameters.Add(p);
 
                 await dbContext.Database.OpenConnectionAsync(ct);
                 try

@@ -1,7 +1,8 @@
 """KoreNet CRM Modernisation layer — full self-contained implementation.
 
 Drop-in for the CRM portal at ``crm.korenet.cloud``. A single call —
-``register_crm_intelligence(app)`` after ``app = Flask(__name__)`` — mounts the
+``register_crm_intelligence(app, execute_async=..., report_error=...)`` after
+``app = Flask(__name__)`` mounts the
 complete CRM modernisation feature set with zero template changes:
 
   1.  Customer 360           — unified aggregate across every related record
@@ -15,10 +16,10 @@ complete CRM modernisation feature set with zero template changes:
   9.  Contract lifecycle     — state machine with guarded transitions + audit
   10. Revenue forecasting    — probability-weighted pipeline + horizon projection
 
-Persistence: PostgreSQL (``KORENET_CRM_PG_CONNECTION_STRING``) is used when a
-DSN is configured; otherwise an atomic, thread-safe, on-disk JSON store is used
-so the layer is fully functional in dev and CI without a database. Both paths
-are real implementations — there are no stubs.
+Persistence: normal registration uses the main CRM Azure SQL connection and
+an explicit ``KORENET_CRM_TENANT_ID``. JSON stores are available only through
+explicit store injection for tests or reviewed tooling. Existing JSON data is
+not automatically imported; the SQL schema must be applied by the operator.
 
 Money is always ``decimal.Decimal``; scores are deterministic and pure so the
 same inputs always yield the same output. Every mutating request is logged as
@@ -28,6 +29,7 @@ structured JSON including a ``correlationId``.
 from __future__ import annotations
 
 import json
+import inspect
 import logging
 import os
 import re
@@ -106,7 +108,7 @@ def _new_id(prefix: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Persistence — Postgres when configured, atomic JSON store otherwise
+# Persistence — Azure SQL runtime, explicitly injected fixture stores
 # ---------------------------------------------------------------------------
 
 
@@ -207,7 +209,165 @@ class _Store:
         return [r for r in self.list(collection) if predicate(r)]
 
 
-_STORE = _Store(_data_root())
+class _SqlStore(_Store):
+    """Tenant-scoped Azure SQL collections; schema is operator-applied."""
+
+    SELECT_ALL = (
+        "SELECT record_id, record_json FROM crm.crm_intelligence_records "
+        "WHERE tenant_id = ? AND collection = ? ORDER BY record_id"
+    )
+    SELECT_ONE = (
+        "SELECT record_id, record_json FROM crm.crm_intelligence_records "
+        "WHERE tenant_id = ? AND collection = ? AND record_id = ?"
+    )
+    UPSERT = (
+        "UPDATE crm.crm_intelligence_records WITH (UPDLOCK, HOLDLOCK) "
+        "SET record_json = ?, updated_at = SYSUTCDATETIME() "
+        "WHERE tenant_id = ? AND collection = ? AND record_id = ?; "
+        "IF @@ROWCOUNT = 0 INSERT INTO crm.crm_intelligence_records "
+        "(tenant_id, collection, record_id, record_json) VALUES (?, ?, ?, ?)"
+    )
+    DELETE = (
+        "DELETE FROM crm.crm_intelligence_records "
+        "WHERE tenant_id = ? AND collection = ? AND record_id = ?"
+    )
+
+    def __init__(
+        self, dsn, tenant_id, execute_async, report_error, *, pool_provider=None
+    ):
+        from sqlserver_store import Pool
+
+        azure_server = re.search(
+            r"(?:^|;)\s*server\s*=\s*(?:tcp:)?[a-z0-9.-]+\.database\.windows\.net(?:,1433)?\s*(?:;|$)",
+            dsn,
+            re.IGNORECASE,
+        )
+        if not azure_server:
+            raise ValueError("CRM intelligence requires an Azure SQL connection")
+        if not callable(execute_async) or not callable(report_error):
+            raise ValueError(
+                "CRM SQL intelligence requires execution and error routing"
+            )
+        if pool_provider is not None and not callable(pool_provider):
+            raise ValueError("CRM SQL intelligence pool provider must be callable")
+        self.tenant_id = str(uuid.UUID(str(tenant_id)))
+        self._pool = Pool(dsn) if pool_provider is None else None
+        self._pool_provider = pool_provider
+        self._execute_async = execute_async
+        self._report_error = report_error
+
+    @classmethod
+    def from_environment(cls, execute_async, report_error, *, pool_provider=None):
+        from sqlserver_store import connection_string
+
+        dsn = connection_string()
+        tenant = os.environ.get("KORENET_CRM_TENANT_ID", "").strip()
+        if not tenant:
+            raise RuntimeError("KORENET_CRM_TENANT_ID is required for SQL intelligence")
+        return cls(
+            dsn, tenant, execute_async, report_error, pool_provider=pool_provider
+        )
+
+    @staticmethod
+    def validate_identifier(record_id):
+        if (
+            not isinstance(record_id, str)
+            or not record_id
+            or record_id != record_id.strip()
+            or len(record_id.encode("utf-16-le")) > 512
+            or "\x00" in record_id
+        ):
+            raise ValueError("Invalid CRM intelligence record identifier")
+
+    def _scope(self, collection, record_id=...):
+        if collection not in self.COLLECTIONS:
+            raise ValueError("Unknown CRM intelligence collection")
+        if record_id is not ...:
+            self.validate_identifier(record_id)
+        return (
+            (self.tenant_id, collection)
+            if record_id is ...
+            else (self.tenant_id, collection, record_id)
+        )
+
+    def _query(self, mode, sql, values, *, write=False, decode=None):
+        async def operation():
+            pool = (
+                self._pool_provider() if self._pool_provider is not None else self._pool
+            )
+            if pool is None:
+                raise RuntimeError("CRM SQL pool is not initialized")
+            async with pool.acquire() as connection:
+                if write:
+                    async with connection.transaction():
+                        return await getattr(connection, mode)(sql, *values)
+                return await getattr(connection, mode)(sql, *values)
+
+        pending = operation()
+        try:
+            result = self._execute_async(pending)
+            return decode(result) if decode is not None else result
+        except Exception as error:
+            if inspect.getcoroutinestate(pending) == inspect.CORO_CREATED:
+                pending.close()
+            event = {
+                "eventType": "crm.intelligence.persistence.failed",
+                "correlationId": _correlation_id(),
+                "tenantId": self.tenant_id,
+                "severity": "HIGH",
+                "source": "crm-portal.intelligence",
+                "timestamp": _now_iso(),
+                "errorType": type(error).__name__,
+            }
+            _log("intelligence_sql_failed", **event)
+            try:
+                self._report_error(event)
+            finally:
+                raise RuntimeError(
+                    "CRM intelligence Azure SQL request failed"
+                ) from None
+
+    @staticmethod
+    def _decode(row):
+        record = json.loads(row["record_json"])
+        if not isinstance(record, dict) or record.get("id") != row["record_id"]:
+            raise ValueError("CRM intelligence record identity mismatch")
+        return record
+
+    def list(self, collection):
+        return self._query(
+            "fetch",
+            self.SELECT_ALL,
+            self._scope(collection),
+            decode=lambda rows: [self._decode(row) for row in rows],
+        )
+
+    def get(self, collection, record_id):
+        return self._query(
+            "fetchrow",
+            self.SELECT_ONE,
+            self._scope(collection, record_id),
+            decode=lambda row: self._decode(row) if row is not None else None,
+        )
+
+    def put(self, collection, record):
+        prepared = dict(record)
+        prepared.setdefault("id", _new_id(collection[:3]))
+        prepared.setdefault("created_at", _now_iso())
+        prepared["updated_at"] = _now_iso()
+        scope = self._scope(collection, prepared["id"])
+        payload = json.dumps(prepared, ensure_ascii=False, default=str, allow_nan=False)
+        self._query(
+            "execute", self.UPSERT, (payload, *scope, *scope, payload), write=True
+        )
+        record.update(prepared)
+        return record
+
+    def delete(self, collection, record_id):
+        result = self._query(
+            "execute", self.DELETE, self._scope(collection, record_id), write=True
+        )
+        return result == "DELETE 1"
 
 
 # ---------------------------------------------------------------------------
@@ -871,9 +1031,24 @@ _FEATURES = [
 ]
 
 
-def register_crm_intelligence(app: Flask, store: Optional[_Store] = None) -> _Store:
+def register_crm_intelligence(
+    app: Flask,
+    store: Optional[_Store] = None,
+    *,
+    execute_async=None,
+    report_error=None,
+    pool_provider=None,
+) -> _Store:
     """Mount the full CRM modernisation feature set onto ``app``."""
-    st = store or _STORE
+    st = (
+        store
+        if store is not None
+        else _SqlStore.from_environment(
+            execute_async,
+            report_error,
+            pool_provider=pool_provider,
+        )
+    )
 
     # ---- landing page ------------------------------------------------
     @app.route("/crm/intelligence", methods=["GET"])
@@ -888,9 +1063,8 @@ def register_crm_intelligence(app: Flask, store: Optional[_Store] = None) -> _St
             f"/api/crm/{collection}", methods=["GET"], endpoint=f"crm_list_{collection}"
         )
         def _list() -> Response:  # noqa: ANN202
-            return _json(
-                {"items": st.list(collection), "count": len(st.list(collection))}
-            )
+            items = st.list(collection)
+            return _json({"items": items, "count": len(items)})
 
         @app.route(
             f"/api/crm/{collection}",

@@ -1,7 +1,11 @@
 const { Sequelize, DataTypes } = require('sequelize');
 
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL must be set; no default credentials are permitted');
+}
+
 const sequelize = new Sequelize(
-  process.env.DATABASE_URL || 'postgresql://postgres:password@postgresql:5432/korenet',
+  process.env.DATABASE_URL,
   {
     dialect: 'postgres',
     logging: process.env.NODE_ENV === 'development' ? console.log : false,
@@ -204,10 +208,10 @@ async function initializeDatabase() {
   try {
     await sequelize.authenticate();
     console.log('Database connection established successfully.');
-    
+
     await sequelize.sync({ alter: true });
     console.log('Database models synchronized.');
-    
+
     return sequelize;
   } catch (error) {
     console.error('Unable to connect to the database:', error);

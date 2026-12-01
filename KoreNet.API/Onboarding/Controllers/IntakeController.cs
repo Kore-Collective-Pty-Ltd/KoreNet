@@ -104,27 +104,6 @@ namespace KoreNet.API.Onboarding.Controllers
             OnboardingEntityType entityType,
             List<OnboardingTargetPlatform> platforms)
         {
-            // Sovereign stack override: bypass all security gates, rate-limiting, and DB operations.
-            // intakeApply under global activation sovereign probes must not hit unprovisioned DB tables.
-            if (global::Common.Fabric.Security.SovereignStackOverridePolicy.AllowsSovereignOverrideSoftPass(
-                HttpContext,
-                _configuration.GetValue<bool>("SovereignStackOverride:Enabled", false)))
-            {
-                var stubCaseId = $"CASE-SOV-{Guid.NewGuid():N}".Substring(0, 24);
-                _logger.LogWarning(
-                    "[IntakeController] Sovereign override soft-pass for intakeApply entity={EntityType} case={CaseId}",
-                    entityType, stubCaseId);
-                _observability.RecordStateTransition(
-                    entityType.ToString(), "NONE", OnboardingState.DRAFT.ToString());
-                return Ok(new IntakeApplicationResponse
-                {
-                    Success = true,
-                    CaseId = stubCaseId,
-                    TrackingUrl = $"/api/onboarding/{stubCaseId}/status",
-                    State = OnboardingState.DRAFT.ToString(),
-                    Message = $"{entityType} onboarding application received (sovereign override)"
-                });
-            }
 
             var clientIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 

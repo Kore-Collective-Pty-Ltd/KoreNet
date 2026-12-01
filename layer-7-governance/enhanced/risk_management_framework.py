@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """
+NOTE (PostgreSQL retirement): this module is unwired enhanced-layer
+scaffolding. The PostgreSQL connection defaults were removed; supply a
+SQL Server URL (mssql+pyodbc:// / mssql+aioodbc://) via database_url or
+KORENET_SQLALCHEMY_URL. Nothing here may connect to PostgreSQL.
+
 KoreNet Global Secure Settlement Network
 Layer 7: Enhanced Governance & Compliance Framework
 Risk Management Framework
@@ -25,6 +30,7 @@ Version: 2.0.0 (Enhanced)
 License: PROPRIETARY - Kore Collective Pty Ltd
 """
 
+import os
 import asyncio
 import json
 import logging
@@ -45,7 +51,6 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 import aioredis
 
 # Database and storage
-import asyncpg
 import joblib
 import numpy as np
 import opentelemetry
@@ -270,7 +275,7 @@ class RiskManagementFramework:
 
         # Database configuration
         self.database_url = config.get(
-            "database_url", "postgresql://localhost/risk_management"
+            "database_url", os.environ.get("KORENET_SQLALCHEMY_URL")
         )
         self.engine = create_engine(self.database_url)
         self.metadata = MetaData()
@@ -1584,7 +1589,7 @@ async def main():
     try:
         # Configuration
         config = {
-            "database_url": "postgresql://localhost/korenet_risk",
+            "database_url": os.environ.get("KORENET_SQLALCHEMY_URL"),
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "model_path": "/var/models/risk/",
             "monitoring_interval": 300,  # 5 minutes

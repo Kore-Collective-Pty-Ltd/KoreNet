@@ -202,8 +202,8 @@ resource privateDnsZoneAcr 'Microsoft.Network/privateDnsZones@2020-06-01' = {
   location: 'global'
 }
 
-resource privateDnsZonePostgres 'Microsoft.Network/privateDnsZones@2020-06-01' = {
-  name: 'privatelink.postgres.database.azure.com'
+resource privateDnsZoneSql 'Microsoft.Network/privateDnsZones@2020-06-01' = {
+  name: 'privatelink.database.windows.net'
   location: 'global'
 }
 
@@ -228,6 +228,18 @@ resource privateDnsZoneLinkKeyVault 'Microsoft.Network/privateDnsZones/virtualNe
 resource privateDnsZoneLinkAcr 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
   parent: privateDnsZoneAcr
   name: 'link-acr-${resourceToken}'
+  location: 'global'
+  properties: {
+    virtualNetwork: {
+      id: vnetWithDDoS.id
+    }
+    registrationEnabled: false
+  }
+}
+
+resource privateDnsZoneLinkSql 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01' = {
+  parent: privateDnsZoneSql
+  name: 'link-sql-${resourceToken}'
   location: 'global'
   properties: {
     virtualNetwork: {
@@ -319,36 +331,67 @@ resource acrPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-06-01' = {
 }
 
 // ============================================================================
-// POSTGRESQL FLEXIBLE SERVER - Private, zone redundant, geo backup
+// AZURE SQL SERVER + DATABASE - Private endpoint, zone redundant
 // ============================================================================
 
-resource postgresServer 'Microsoft.DBforPostgreSQL/flexibleServers@2023-06-01-preview' = {
-  name: 'psql-${resourcePrefix}-${resourceToken}'
+resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
+  name: 'sql-${resourcePrefix}-${resourceToken}'
+  location: location
+  properties: {
+    administratorLogin: 'koreadmin'
+    administratorLoginPassword: 'REPLACE_WITH_KEYVAULT_REFERENCE'
+    version: '12.0'
+    minimalTlsVersion: '1.2'
+    publicNetworkAccess: 'Disabled' // private endpoint only
+  }
+}
+
+resource sqlDatabase 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
+  parent: sqlServer
+  name: 'KoreNetProd'
   location: location
   sku: {
-    name: 'Standard_D4ds_v5'
+    name: 'GP_Gen5_4'
     tier: 'GeneralPurpose'
   }
   properties: {
-    version: '15'
-    administratorLogin: 'koreadmin'
-    administratorLoginPassword: 'REPLACE_WITH_KEYVAULT_REFERENCE'
-    storage: {
-      storageSizeGB: 512
-      autoGrow: 'Enabled'
+    collation: 'SQL_Latin1_General_CP1_CI_AS'
+    maxSizeBytes: 549755813888 // 512 GB
+    zoneRedundant: true // Multi-AZ
+  }
+}
+
+resource sqlPrivateEndpoint 'Microsoft.Network/privateEndpoints@2023-06-01' = {
+  name: 'pe-sql-${resourceToken}'
+  location: location
+  properties: {
+    subnet: {
+      id: '${vnetWithDDoS.id}/subnets/snet-private-endpoints'
     }
-    backup: {
-      backupRetentionDays: 35 // FNB requirement: > 30 days
-      geoRedundantBackup: 'Enabled' // DR requirement
-    }
-    highAvailability: {
-      mode: 'ZoneRedundant' // Multi-AZ
-      standbyAvailabilityZone: '2'
-    }
-    network: {
-      delegatedSubnetResourceId: '${vnetWithDDoS.id}/subnets/snet-data-services'
-      privateDnsZoneArmResourceId: privateDnsZonePostgres.id
-    }
+    privateLinkServiceConnections: [
+      {
+        name: 'sql-connection'
+        properties: {
+          privateLinkServiceId: sqlServer.id
+          groupIds: ['sqlServer']
+        }
+      }
+    ]
+  }
+}
+
+resource sqlPrivateEndpointDnsZoneGroup 'Microsoft.Network/privateEndpoints/privateDnsZoneGroups@2023-06-01' = {
+  parent: sqlPrivateEndpoint
+  name: 'sql-dns-zone-group'
+  properties: {
+    privateDnsZoneConfigs: [
+      {
+        name: 'sql-config'
+        properties: {
+          privateDnsZoneId: privateDnsZoneSql.id
+        }
+      }
+    ]
   }
 }
 
@@ -598,6 +641,6 @@ output wafPublicIP string = wafPublicIP.properties.ipAddress
 // 1. Obtain FNB ExpressRoute Circuit ID before deployment
 // 2. Store FNB peering key in Key Vault
 // 3. Upload SSL certificates to Key Vault
-// 4. Configure PostgreSQL admin password in Key Vault
+// 4. Configure Azure SQL admin password in Key Vault
 // 5. Update App Service VNet integration to use snet-app-services
 // 6. Verify all private endpoints resolve via Private DNS zones

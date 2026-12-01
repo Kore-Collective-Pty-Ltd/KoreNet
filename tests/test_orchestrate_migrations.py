@@ -62,7 +62,8 @@ def test_fabric_verify_uses_apply_registry(monkeypatch):
     report = module.phase_verify()
     assert report["migrations"] == {"old": True, "new": False}
     assert report["ok"] is False
-    assert cursor.execute.call_args.args[1] == (["old", "new"],)
+    # SQL Server: ids are passed as a comma-joined string for STRING_SPLIT.
+    assert cursor.execute.call_args.args[1] == ("old,new",)
     connection.set_session.assert_called_once_with(readonly=True, autocommit=False)
     connection.close.assert_called_once()
     assert report["ledgerFreezeReadiness"] == "NOT_EVALUATED"

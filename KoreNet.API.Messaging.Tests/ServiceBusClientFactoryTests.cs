@@ -451,6 +451,70 @@ namespace KoreNet.API.Messaging.Tests
         }
 
         // ---------------------------------------------------------------------
+        // Unresolved placeholders must not shadow real configuration
+        // ---------------------------------------------------------------------
+
+        // Regression: appsettings.json ships "${SERVICEBUS_CONNECTION_STRING}" literally.
+        // Before the placeholder skip, that value won section precedence, failed the
+        // managed-endpoint policy, and disabled the client even though a valid
+        // SERVICEBUS_CONNECTION_STRING env var was set.
+        [Fact]
+        public void Create_skips_unresolved_placeholder_and_uses_env_var_connection_string()
+        {
+            const string conn =
+                "Endpoint=sb://korenet.servicebus.windows.net/;" +
+                "SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=GGGG";
+            using var _ = EnvVarGuard.Set(("SERVICEBUS_CONNECTION_STRING", conn));
+
+            var config = Build(new Dictionary<string, string?>
+            {
+                ["Events:ServiceBus:ConnectionString"] = "${SERVICEBUS_CONNECTION_STRING}",
+            });
+
+            var client = ServiceBusClientFactory.Create(
+                config, NullLogger.Instance, configurationSection: "Events:ServiceBus");
+
+            Assert.NotNull(client);
+            Assert.Equal("korenet.servicebus.windows.net", client!.FullyQualifiedNamespace);
+        }
+
+        [Theory]
+        [InlineData("${SERVICE_BUS_NAMESPACE_FQDN}")]
+        [InlineData("#{SERVICE_BUS_NAMESPACE_FQDN}#")]
+        public void Create_skips_unresolved_FQDN_placeholder(string placeholder)
+        {
+            using var _ = EnvVarGuard.Set(("SERVICE_BUS_NAMESPACE_FQDN", "envfqdn.servicebus.windows.net"));
+
+            var config = Build(new Dictionary<string, string?>
+            {
+                ["Events:ServiceBus:NamespaceFqdn"] = placeholder,
+            });
+
+            var client = ServiceBusClientFactory.Create(
+                config, NullLogger.Instance, configurationSection: "Events:ServiceBus");
+
+            Assert.NotNull(client);
+            Assert.Equal("envfqdn.servicebus.windows.net", client!.FullyQualifiedNamespace);
+        }
+
+        [Fact]
+        public void Create_returns_null_when_only_placeholder_configured()
+        {
+            using var _ = EnvVarGuard.ClearAll();
+
+            var config = Build(new Dictionary<string, string?>
+            {
+                ["Events:ServiceBus:ConnectionString"] = "${SERVICEBUS_CONNECTION_STRING}",
+                ["Events:ServiceBus:NamespaceFqdn"] = "#{SERVICE_BUS_NAMESPACE_FQDN}#",
+            });
+
+            var client = ServiceBusClientFactory.Create(
+                config, NullLogger.Instance, configurationSection: "Events:ServiceBus");
+
+            Assert.Null(client);
+        }
+
+        // ---------------------------------------------------------------------
         // Helpers
         // ---------------------------------------------------------------------
 

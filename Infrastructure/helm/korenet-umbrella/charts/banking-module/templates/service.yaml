@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "banking-module.fullname" . }}
+  labels: {{ include "banking-module.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type | default "ClusterIP" }}
+  ports:
+    {{- toYaml .Values.service.ports | nindent 4 }}
+  selector: {{ include "banking-module.selectorLabels" . | nindent 4 }}

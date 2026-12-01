@@ -1,0 +1,127 @@
+apiVersion: v1
+data:
+  dashboard.schema.json: "{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\"\
+    ,\n  \"version\": \"1.0\",\n  \"views\": {\n    \"OpsCockpit\": {\n      \"name\"\
+    : \"OpsCockpit\",\n      \"description\": \"Operations team daily monitoring view\"\
+    ,\n      \"columns\": [\"kore_id\", \"bank\", \"channel\", \"ack_types_seen\"\
+    , \"tier\", \"sla_deadline_at\", \"last_response_classification\", \"next_action\"\
+    ],\n      \"allowedRoles\": [\"ops\", \"admin\"],\n      \"exportOnly\": false,\n\
+    \      \"allowedExportFormats\": [\"csv\", \"json\"]\n    },\n    \"BoardView\"\
+    : {\n      \"name\": \"BoardView\",\n      \"description\": \"High-value cases\
+    \ for board-level visibility\",\n      \"columns\": [\"kore_id\", \"bank\", \"\
+    amount\", \"currency\", \"tier\", \"ack_status\", \"sla_deadline_at\", \"risk_flags\"\
+    , \"next_action\"],\n      \"allowedRoles\": [\"board\", \"exec\", \"admin\"],\n\
+    \      \"exportOnly\": false,\n      \"allowedExportFormats\": [\"csv\", \"json\"\
+    , \"pdf\"]\n    },\n    \"RegulatorView\": {\n      \"name\": \"RegulatorView\"\
+    ,\n      \"description\": \"Compliance view for regulatory reporting\",\n    \
+    \  \"columns\": [\"kore_id\", \"bank\", \"channel\", \"amount\", \"currency\"\
+    , \"value_date\", \"posted_at\", \"tier\", \"ack_status\", \"evidence_pack_uris\"\
+    , \"audit_hash_manifest_uri\"],\n      \"allowedRoles\": [\"compliance\", \"admin\"\
+    ],\n      \"exportOnly\": true,\n      \"allowedExportFormats\": [\"pdf\"]\n \
+    \   }\n  }\n}\n"
+  documents.yaml: "# Sentinel Documents Configuration\n# PDF generation, letterhead,\
+    \ signature, and output settings\n# Version: 1.0\n\nversion: \"1.0\"\n\npdf_generation:\n\
+    \  letterhead_path: \"blob://korenetsastorage/sentinel/letterheads/kore-collective.pdf\"\
+    \n  signature:\n    enabled: true\n    signatory_name: \"Bryan Maiden\"\n    signatory_title:\
+    \ \"CEO\"\n    signature_image_path: \"blob://korenetsastorage/sentinel/signatures/bryan.png\"\
+    \n  rendering:\n    deterministic: true\n    font_family: \"Arial\"\n    font_size:\
+    \ 11\n\nhash_manifest:\n  algorithm: \"SHA256\"\n  include_input_payload_hash:\
+    \ true\n  include_template_id: true\n  include_timestamp: true\n"
+  escalation_policy.yaml: "# Sentinel Escalation Policy Configuration\n# 6-Tier Escalation\
+    \ Workflow Definition\n# Version: 1.0\n\nversion: \"1.0\"\n\ntiers:\n  - tier:\
+    \ 0\n    name: \"Observation\"\n    state: TIER_0_OBSERVATION\n    description:\
+    \ \"Initial observation of missing ACK\"\n    auto_escalation:\n      enabled:\
+    \ true\n      trigger: \"SLA_BREACH\"\n    required_evidence: []\n    document_type:\
+    \ \"\"\n    document_mandatory: false\n    human_gate_required: false\n\n  - tier:\
+    \ 1\n    name: \"Technical Nudge\"\n    state: TIER_1_TECH_NUDGE\n    description:\
+    \ \"Technical inquiry to counterparty\"\n    auto_escalation:\n      enabled:\
+    \ true\n      trigger: \"NO_RESPONSE\"\n    required_evidence:\n      - \"TECHNICAL_INQUIRY_PACK\"\
+    \n    document_type: \"TECHNICAL_INQUIRY_PACK\"\n    document_mandatory: true\n\
+    \    human_gate_required: false\n\n  - tier: 2\n    name: \"Ops Escalation\"\n\
+    \    state: TIER_2_OPS_ESCALATION\n    description: \"Operations team escalation\
+    \ with evidence pack\"\n    auto_escalation:\n      enabled: true\n      trigger:\
+    \ \"SILENCE\"\n    required_evidence:\n      - \"OPS_EVIDENCE_PACK\"\n    document_type:\
+    \ \"OPS_EVIDENCE_PACK\"\n    document_mandatory: true\n    human_gate_required:\
+    \ false\n\n  - tier: 3\n    name: \"Compliance Notice\"\n    state: TIER_3_COMPLIANCE_NOTICE\n\
+    \    description: \"Formal compliance notice\"\n    auto_escalation:\n      enabled:\
+    \ true\n      trigger: \"SILENCE_OR_NON_RESPONSE\"\n    required_evidence:\n \
+    \     - \"COMPLIANCE_NOTICE\"\n    document_type: \"COMPLIANCE_NOTICE\"\n    document_mandatory:\
+    \ true\n    human_gate_required: false\n\n  - tier: 4\n    name: \"Executive Notice\"\
+    \n    state: TIER_4_EXEC_NOTICE\n    description: \"Executive-level escalation\"\
+    \n    auto_escalation:\n      enabled: true\n      trigger: \"PROLONGED_NON_RESPONSE\"\
+    \n    required_evidence:\n      - \"EXECUTIVE_BRIEF\"\n    document_type: \"EXECUTIVE_BRIEF\"\
+    \n    document_mandatory: true\n    human_gate_required: false\n\n  - tier: 5\n\
+    \    name: \"Regulatory Ready Draft\"\n    state: TIER_5_REGULATORY_READY_DRAFT\n\
+    \    description: \"Regulatory readiness pack - requires human approval\"\n  \
+    \  auto_escalation:\n      enabled: false\n      trigger: \"\"\n    required_evidence:\n\
+    \      - \"REGULATORY_READINESS_PACK\"\n    document_type: \"REGULATORY_READINESS_PACK\"\
+    \n    document_mandatory: true\n    human_gate_required: true\n\nterminal_states:\n\
+    \  - \"CLOSED_ACK_RECEIVED\"\n  - \"CLOSED_MANUAL\"\n  - \"SUBMITTED_TO_REGULATOR\"\
+    \n"
+  krpt.triggers.yaml: "# KRPT (KoreNet Risk and Policy Triggering) Configuration\n\
+    # Event-driven triggers for Sentinel escalation workflow\n# Version: 1.0\n\nversion:\
+    \ \"1.0\"\n\ntriggers:\n  - event: \"LEDGER.POSTED\"\n    action: \"ENTER_TIER\"\
+    \n    target_tier: 0\n    description: \"Transaction posted internally starts\
+    \ observation\"\n    constraints:\n      - \"amount > 0\"\n      - \"ack_status\
+    \ == ACK_MISSING\"\n\n  - event: \"ACK.RECEIVED\"\n    action: \"CLOSE_CASE\"\n\
+    \    description: \"ACK received closes the case\"\n    constraints:\n      -\
+    \ \"kore_id exists\"\n\n  - event: \"TIMER.SLA_BREACH\"\n    action: \"ENTER_TIER\"\
+    \n    target_tier: 1\n    description: \"Tier 0 SLA breach escalates to Tier 1\"\
+    \n    constraints:\n      - \"current_tier == 0\"\n\n  - event: \"TIMER.NO_RESPONSE\"\
+    \n    action: \"ENTER_TIER\"\n    target_tier: 2\n    description: \"Tier 1 no\
+    \ response escalates to Tier 2\"\n    constraints:\n      - \"current_tier ==\
+    \ 1\"\n\n  - event: \"TIMER.NO_RESPONSE\"\n    action: \"ENTER_TIER\"\n    target_tier:\
+    \ 3\n    description: \"Tier 2 silence escalates to Tier 3\"\n    constraints:\n\
+    \      - \"current_tier == 2\"\n\n  - event: \"TIMER.NO_RESPONSE\"\n    action:\
+    \ \"ENTER_TIER\"\n    target_tier: 4\n    description: \"Tier 3 silence escalates\
+    \ to Tier 4\"\n    constraints:\n      - \"current_tier == 3\"\n\n  - event: \"\
+    CASE.STATE\"\n    action: \"PREP_TIER5_REGULATORY_PACK\"\n    target_tier: 5\n\
+    \    description: \"Tier 4 denial or silence prepares for Tier 5\"\n    constraints:\n\
+    \      - \"current_tier == 4\"\n      - \"last_response_classification == WRITTEN_REFUSAL\
+    \ || timer_event == NO_RESPONSE\"\n\n  - event: \"HUMAN_ACK\"\n    action: \"\
+    MARK_READY_FOR_SUBMISSION\"\n    target_tier: 5\n    description: \"Human ACK\
+    \ at Tier 5 marks ready for submission\"\n    constraints:\n      - \"requested_action\
+    \ == AUTHORIZE_REGULATORY_SUBMISSION\"\n      - \"actor == bryan@korenet.cloud\"\
+    \n"
+  sentinel.core.yaml: "# Sentinel Core Configuration\n# KoreNet Risk and Policy Triggering\
+    \ System\n# Version: 1.1 - Active Mode Enabled\n\nversion: \"1\"\nmodule: \"sentinel-escalation\"\
+    \ndescription: \"KoreNet Sentinel Escalation Workflow\"\n\nauthority:\n  human_gate:\n\
+    \    mode: SINGLE_STEP\n    required_actor: bryan@korenet.cloud\n    allowed_actors:\n\
+    \      - bryan@korenet.cloud\n    delegation_allowed: false\n\ninvariants:\n \
+    \ monotonic_escalation: true\n  tier5_prep_only: true\n  evidence_required_for_escalation:\
+    \ true\n  sha256_hash_required: true\n\nintegration:\n  service_bus:\n    topic:\
+    \ \"sentinel.case.actions\"\n  storage:\n    artifact_container: \"sentinel\"\n\
+    \    signed_url_expiry_minutes: 15\n\naudit:\n  log_config_hash_at_startup: true\n\
+    \  emit_sev1_on_config_change: true\n"
+  sla_overrides.yaml: "# Sentinel SLA Overrides Configuration\n# Bank-specific SLA\
+    \ timers and policies\n# Version: 1.0\n\nversion: \"1.0\"\n\ndefault:\n  tier0_hours:\
+    \ 24\n  tier1_hours: 48\n  tier2_hours: 72\n  tier3_hours: 120\n  tier4_hours:\
+    \ 168\n\nbanks:\n  - swift_bic: \"TRWIGB2L\"\n    bank_name: \"Wise\"\n    tier0_hours:\
+    \ 6\n    tier1_hours: 12\n    tier2_hours: 24\n    tier3_hours: 48\n    tier4_hours:\
+    \ 72\n  - swift_bic_prefix: \"CHAS\"\n    bank_name: \"JPMorgan\"\n    tier0_hours:\
+    \ 24\n    tier1_hours: 48\n    tier2_hours: 72\n    tier3_hours: 120\n    tier4_hours:\
+    \ 168\n"
+  templates.yaml: "# Sentinel Document Templates Configuration\n# References to external\
+    \ markdown template files\n# Version: 1.0\n\nversion: \"1.0\"\n\ntemplates:\n\
+    \  TECHNICAL_INQUIRY_PACK:\n    name: \"Technical Inquiry Pack\"\n    path: \"\
+    templates/tier1_tech_inquiry.md\"\n    description: \"Technical inquiry for missing\
+    \ ACK\"\n    required_fields:\n      - \"kore_id\"\n      - \"bank\"\n      -\
+    \ \"amount\"\n  OPS_EVIDENCE_PACK:\n    name: \"Operations Evidence Pack\"\n \
+    \   path: \"templates/tier2_ops_evidence.md\"\n    description: \"Operations evidence\
+    \ pack for escalation\"\n    required_fields:\n      - \"kore_id\"\n      - \"\
+    bank\"\n      - \"amount\"\n      - \"ack_status\"\n  COMPLIANCE_NOTICE:\n   \
+    \ name: \"Compliance Notice\"\n    path: \"templates/tier3_compliance_notice.md\"\
+    \n    description: \"Formal compliance notice\"\n    required_fields:\n      -\
+    \ \"kore_id\"\n      - \"bank\"\n      - \"amount\"\n  EXECUTIVE_BRIEF:\n    name:\
+    \ \"Executive Brief\"\n    path: \"templates/tier4_executive_brief.md\"\n    description:\
+    \ \"Executive-level escalation brief\"\n    required_fields:\n      - \"kore_id\"\
+    \n      - \"bank\"\n      - \"amount\"\n      - \"tier\"\n  REGULATORY_READINESS_PACK:\n\
+    \    name: \"Regulatory Readiness Pack\"\n    path: \"templates/tier5_regulatory_pack.md\"\
+    \n    description: \"Regulatory readiness pack for submission\"\n    required_fields:\n\
+    \      - \"kore_id\"\n      - \"bank\"\n      - \"amount\"\n      - \"tier\"\n\
+    \      - \"evidence_pack_uris\"\n"
+kind: ConfigMap
+metadata:
+  annotations: {}
+  name: korenet-sentinel-yaml
+  namespace: default

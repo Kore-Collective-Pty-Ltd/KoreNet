@@ -59,7 +59,9 @@ SEED_ASSISTANTS: Dict[str, str] = {
 }
 
 
-def _http_json(method: str, url: str, key: str, body: dict | None = None) -> tuple[int, Any]:
+def _http_json(
+    method: str, url: str, key: str, body: dict | None = None
+) -> tuple[int, Any]:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method)
     req.add_header("api-key", key)
@@ -95,8 +97,18 @@ def _instructions(short_name: str) -> str:
 
 
 def main() -> int:
+    if os.environ.get("FOUNDRY_ASSISTANTS_FORCE") != "1":
+        print(
+            "Azure OpenAI Assistants API is retired (POST /openai/assistants returns 410). "
+            "Teams conversations use the Responses API (GptResponsesFallbackService) and need no "
+            "per-agent assistant. Set FOUNDRY_ASSISTANTS_FORCE=1 to run anyway.",
+            file=sys.stderr,
+        )
+        return 2
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dry-run", action="store_true", help="Plan only; do not create assistants.")
+    ap.add_argument(
+        "--dry-run", action="store_true", help="Plan only; do not create assistants."
+    )
     ap.add_argument(
         "--sync-model",
         action="store_true",
@@ -110,7 +122,10 @@ def main() -> int:
     api_version = os.environ.get("FOUNDRY_ASSISTANTS_API_VERSION", "2024-05-01-preview")
 
     if not endpoint or not key:
-        print("ERROR: AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY must be set.", file=sys.stderr)
+        print(
+            "ERROR: AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY must be set.",
+            file=sys.stderr,
+        )
         return 2
     if not FLEET_REGISTRY.exists():
         print(f"ERROR: fleet registry not found at {FLEET_REGISTRY}", file=sys.stderr)
@@ -139,10 +154,14 @@ def main() -> int:
         existing = mapping.get(bot_id)
         if existing:
             status, current = _http_json(
-                "GET", f"{endpoint}/openai/assistants/{existing}?api-version={api_version}", key
+                "GET",
+                f"{endpoint}/openai/assistants/{existing}?api-version={api_version}",
+                key,
             )
             if status == 200:
-                current_model = current.get("model") if isinstance(current, dict) else None
+                current_model = (
+                    current.get("model") if isinstance(current, dict) else None
+                )
                 if args.sync_model and current_model != model and not args.dry_run:
                     s2, r2 = _http_json(
                         "POST",
@@ -151,13 +170,20 @@ def main() -> int:
                         {"model": model},
                     )
                     if s2 == 200:
-                        print(f"  [model ] {short:<26} {existing} {current_model} -> {model}")
+                        print(
+                            f"  [model ] {short:<26} {existing} {current_model} -> {model}"
+                        )
                     else:
                         failed += 1
-                        print(f"  [FAIL  ] {short:<26} model sync status={s2} {str(r2)[:150]}", file=sys.stderr)
+                        print(
+                            f"  [FAIL  ] {short:<26} model sync status={s2} {str(r2)[:150]}",
+                            file=sys.stderr,
+                        )
                         continue
                 elif args.sync_model and current_model != model and args.dry_run:
-                    print(f"  [plan  ] {short:<26} would sync model {current_model} -> {model}")
+                    print(
+                        f"  [plan  ] {short:<26} would sync model {current_model} -> {model}"
+                    )
                 reused += 1
                 print(f"  [reuse ] {short:<26} {existing}")
                 continue
@@ -175,7 +201,11 @@ def main() -> int:
                 "model": model,
                 "name": f"KoreNet-{short}",
                 "instructions": _instructions(short),
-                "metadata": {"korenet_bot_id": bot_id, "korenet_agent": short, "fleet": "korenet"},
+                "metadata": {
+                    "korenet_bot_id": bot_id,
+                    "korenet_agent": short,
+                    "fleet": "korenet",
+                },
             },
         )
         new_id = resp.get("id") if isinstance(resp, dict) else None
@@ -185,12 +215,19 @@ def main() -> int:
             print(f"  [create] {short:<26} {new_id}")
         else:
             failed += 1
-            print(f"  [FAIL  ] {short:<26} status={status} {str(resp)[:180]}", file=sys.stderr)
+            print(
+                f"  [FAIL  ] {short:<26} status={status} {str(resp)[:180]}",
+                file=sys.stderr,
+            )
 
     if not args.dry_run:
         OUTPUT_MAP.write_text(
             json.dumps(
-                {"generatedBy": "provision_foundry_assistants.py", "model": model, "assistants": mapping},
+                {
+                    "generatedBy": "provision_foundry_assistants.py",
+                    "model": model,
+                    "assistants": mapping,
+                },
                 indent=2,
             )
             + "\n",
@@ -198,7 +235,9 @@ def main() -> int:
         )
         print(f"\nWrote {OUTPUT_MAP} ({len(mapping)} agents mapped)")
 
-    print(f"\nSummary: created={created} reused={reused} failed={failed} total_agents={len(agents)}")
+    print(
+        f"\nSummary: created={created} reused={reused} failed={failed} total_agents={len(agents)}"
+    )
     return 1 if failed else 0
 
 

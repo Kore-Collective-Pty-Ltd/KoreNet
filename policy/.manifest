@@ -1,4 +1,4 @@
 {
   "revision": "",
-  "roots": ["korenet", "allowed_actions"]
+  "roots": ["korenet", "allowed_actions", "bank_root_raci"]
 }

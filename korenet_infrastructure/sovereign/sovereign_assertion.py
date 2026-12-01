@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Sovereign Assertion Engine — v7.7.7
 ===========================================
 Absolute, irrevocable, multi-nation sovereignty assertion across all 54 African

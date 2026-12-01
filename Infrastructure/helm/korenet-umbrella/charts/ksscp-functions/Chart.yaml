@@ -1,0 +1,15 @@
+apiVersion: v2
+name: ksscp-functions
+description: KoreNet KSSCP Functions host - sovereign control plane endpoints (handshake, dispatch, evidence, finality, certificates, onboarding, feeds)
+version: 7.7.7
+appVersion: "7.7.7"
+type: application
+keywords:
+  - korenet
+  - ksscp
+  - korenation
+  - trust
+  - finality
+maintainers:
+  - name: KoreNet Platform Engineering
+    email: acbops@korenet.cloud

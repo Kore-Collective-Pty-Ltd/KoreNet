@@ -47,10 +47,20 @@ altering; rotating them blindly may break unrelated integrations.
 
 > **⚠️ Unverified:** whether all keys in 1a currently hold the *same* value is NOT
 > confirmed (values were never extracted, by policy). If they differ today, cross-service
-> tokens are already partially broken; this rotation is the moment to unify them. Confirm
-> with the ops owner before proceeding.
+> tokens are already partially broken; this rotation is the moment to unify them.
+> *(automation-gap: parity can be checked without exposing values — a script that
+> SHA-256s each `korenet-secrets` JWT key's base64 payload per namespace and compares
+> digests, printing only MATCH/DIFFER — blocked on authoring/reviewing
+> `Scripts/operations/compare_jwt_secret_parity.ps1`. Until then, proceed on the
+> assumption values may differ and unify them in this rotation rather than asking
+> the ops owner to attest a fact neither side can read.)*
 
 ## 2. Rotation procedure (operator runs; keep `$NEW` local, never share it)
+
+*(mandatory: secret custody — the signing value routes only through the operator's
+own terminal, never through an agent or a command an agent runs (§5); role:
+operator; resume automation: none for the value itself — the surrounding steps
+(patch, restart, verify) may run agent-side because they never see `$NEW`.)*
 
 > **🛑 CRITICAL — `korenet-secrets` is GitOps-managed and will FIGHT a runtime patch.**
 > `korenet-secrets` (korenet ns) is Helm-managed **and** ArgoCD-tracked

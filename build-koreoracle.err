@@ -1,0 +1,527 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 1.35kB 0.0s done
+#1 DONE 7.6s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#2 ...
+
+#3 [internal] load metadata for mcr.microsoft.com/dotnet/sdk:10.0
+#3 DONE 4.6s
+
+#2 [internal] load metadata for mcr.microsoft.com/dotnet/aspnet:10.0
+#2 DONE 4.9s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 16.37kB 0.1s done
+#4 DONE 2.3s
+
+#5 [base 1/2] FROM mcr.microsoft.com/dotnet/aspnet:10.0@sha256:222759b391a1aaf241166672c8f99b2d4ada452e7b5319f3c6e8f265a37b5ad4
+#5 resolve mcr.microsoft.com/dotnet/aspnet:10.0@sha256:222759b391a1aaf241166672c8f99b2d4ada452e7b5319f3c6e8f265a37b5ad4 0.1s done
+#5 DONE 0.1s
+
+#6 [base 2/2] WORKDIR /app
+#6 CACHED
+
+#7 [build  1/14] FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317
+#7 resolve mcr.microsoft.com/dotnet/sdk:10.0@sha256:e70cdb7f80b0348f5cb85f19a8f670fca061f033d57eed12fa003d58b0e06317 0.1s done
+#7 DONE 0.1s
+
+#8 [build  2/14] WORKDIR /src
+#8 CACHED
+
+#9 [final 1/2] WORKDIR /app
+#9 DONE 0.2s
+
+#10 [internal] load build context
+#10 DONE 0.0s
+
+#10 [internal] load build context
+#10 transferring context:
+#10 transferring context: 1.50MB 5.1s
+#10 transferring context: 7.05MB 11.1s
+#10 transferring context: 7.63MB 17.5s
+#10 transferring context: 10.57MB 22.7s
+#10 transferring context: 12.67MB 28.4s
+#10 transferring context: 19.81MB 33.6s
+#10 transferring context: 26.74MB 38.6s
+#10 transferring context: 38.02MB 43.7s
+#10 transferring context: 52.80MB 48.8s
+#10 transferring context: 57.64MB 67.0s
+#10 transferring context: 60.05MB 73.2s
+#10 transferring context: 64.59MB 80.4s
+#10 transferring context: 65.76MB 85.5s
+#10 transferring context: 66.23MB 92.8s
+#10 transferring context: 68.02MB 97.9s
+#10 transferring context: 68.90MB 103.6s
+#10 transferring context: 72.94MB 108.7s
+#10 transferring context: 73.11MB 156.7s
+#10 transferring context: 73.58MB 161.8s
+#10 transferring context: 79.36MB 176.0s
+#10 transferring context: 81.78MB 181.6s
+#10 transferring context: 83.77MB 186.8s
+#10 transferring context: 87.61MB 192.3s
+#10 transferring context: 89.54MB 197.4s
+#10 transferring context: 98.89MB 202.5s
+#10 transferring context: 105.32MB 207.6s
+#10 transferring context: 106.86MB 212.6s
+#10 transferring context: 109.43MB 217.7s
+#10 transferring context: 118.53MB 222.8s
+#10 transferring context: 122.45MB 227.8s
+#10 transferring context: 128.01MB 238.2s
+#10 transferring context: 133.43MB 243.2s
+#10 transferring context: 156.02MB 248.3s
+#10 transferring context: 178.70MB 253.3s
+#10 transferring context: 220.45MB 258.4s
+#10 transferring context: 301.43MB 263.6s
+#10 transferring context: 380.30MB 269.6s
+#10 transferring context: 410.85MB 274.6s
+#10 transferring context: 468.39MB 279.7s
+#10 transferring context: 510.84MB 291.1s
+#10 transferring context: 569.99MB 296.2s
+#10 transferring context: 635.21MB 301.3s
+#10 transferring context: 661.69MB 308.8s
+#10 transferring context: 725.91MB 313.9s
+#10 transferring context: 809.74MB 318.9s
+#10 transferring context: 822.75MB 324.1s
+#10 transferring context: 888.84MB 329.1s
+#10 transferring context: 954.27MB 334.4s
+#10 transferring context: 965.72MB 339.6s
+#10 transferring context: 1.01GB 344.6s
+#10 transferring context: 1.05GB 358.5s
+#10 transferring context: 1.10GB 363.6s
+#10 transferring context: 1.13GB 369.2s
+#10 transferring context: 1.15GB 374.3s
+#10 transferring context: 1.16GB 379.4s
+#10 transferring context: 1.17GB 384.6s
+#10 transferring context: 1.17GB 391.1s
+#10 transferring context: 1.18GB 396.3s
+#10 transferring context: 1.18GB 401.4s
+#10 transferring context: 1.18GB 406.5s
+#10 transferring context: 1.22GB 411.6s
+#10 transferring context: 1.25GB 416.6s
+#10 transferring context: 1.28GB 421.6s
+#10 transferring context: 1.33GB 426.7s
+#10 transferring context: 1.38GB 433.6s
+#10 transferring context: 1.44GB 441.8s
+#10 transferring context: 1.45GB 446.8s
+#10 transferring context: 1.46GB 451.8s
+#10 transferring context: 1.46GB 456.9s
+#10 transferring context: 1.46GB 466.4s
+#10 transferring context: 1.48GB 471.5s
+#10 transferring context: 1.48GB 480.4s
+#10 transferring context: 1.54GB 485.6s
+#10 transferring context: 1.60GB 497.4s
+#10 transferring context: 1.64GB 502.4s
+#10 transferring context: 1.68GB 513.2s
+#10 transferring context: 1.72GB 518.3s
+#10 transferring context: 1.78GB 523.4s
+#10 transferring context: 1.85GB 539.3s
+#10 transferring context: 1.87GB 544.3s
+#10 transferring context: 1.88GB 549.4s
+#10 transferring context: 1.89GB 554.9s
+#10 transferring context: 1.92GB 560.2s
+#10 transferring context: 1.94GB 565.2s
+#10 transferring context: 1.96GB 570.3s
+#10 transferring context: 1.96GB 578.8s
+#10 transferring context: 2.03GB 583.9s
+#10 transferring context: 2.11GB 588.9s
+#10 transferring context: 2.20GB 594.0s
+#10 transferring context: 2.29GB 599.1s
+#10 transferring context: 2.32GB 606.6s
+#10 transferring context: 2.32GB 613.9s
+#10 transferring context: 2.35GB 618.9s
+#10 transferring context: 2.44GB 624.0s
+#10 transferring context: 2.46GB 639.8s
+#10 transferring context: 2.51GB 644.9s
+#10 transferring context: 2.54GB 655.7s
+#10 transferring context: 2.55GB 660.8s
+#10 transferring context: 2.59GB 665.8s
+#10 transferring context: 2.62GB 670.9s
+#10 transferring context: 2.62GB 680.3s
+#10 transferring context: 2.65GB 685.4s
+#10 transferring context: 2.66GB 692.2s
+#10 transferring context: 2.66GB 697.2s
+#10 transferring context: 2.67GB 702.3s
+#10 transferring context: 2.68GB 707.4s
+#10 transferring context: 2.68GB 712.6s
+#10 transferring context: 2.69GB 722.8s
+#10 transferring context: 2.70GB 729.5s
+#10 transferring context: 2.70GB 734.5s
+#10 transferring context: 2.70GB 739.6s
+#10 transferring context: 2.70GB 744.7s
+#10 transferring context: 2.70GB 755.8s
+#10 transferring context: 2.70GB 763.1s
+#10 transferring context: 2.72GB 768.1s
+#10 transferring context: 2.79GB 773.1s
+#10 transferring context: 2.90GB 778.2s
+#10 transferring context: 3.01GB 783.3s
+#10 transferring context: 3.06GB 788.3s
+#10 transferring context: 3.08GB 797.8s
+#10 transferring context: 3.11GB 802.8s
+#10 transferring context: 3.14GB 807.8s
+#10 transferring context: 3.14GB 812.9s
+#10 transferring context: 3.16GB 818.0s
+#10 transferring context: 3.19GB 823.0s
+#10 transferring context: 3.20GB 828.0s
+#10 transferring context: 3.21GB 833.0s
+#10 transferring context: 3.23GB 838.1s
+#10 transferring context: 3.25GB 843.2s
+#10 transferring context: 3.33GB 848.2s
+#10 transferring context: 3.42GB 853.2s
+#10 transferring context: 3.47GB 858.3s
+#10 transferring context: 3.51GB 863.4s
+#10 transferring context: 3.53GB 888.0s
+#10 transferring context: 3.55GB 893.2s
+#10 transferring context: 3.59GB 898.2s
+#10 transferring context: 3.63GB 903.2s
+#10 transferring context: 3.68GB 908.3s
+#10 transferring context: 3.73GB 913.4s
+#10 transferring context: 3.78GB 918.4s
+#10 transferring context: 3.84GB 923.5s
+#10 transferring context: 3.87GB 928.6s
+#10 transferring context: 3.93GB 933.7s
+#10 transferring context: 3.98GB 938.8s
+#10 transferring context: 4.05GB 943.9s
+#10 transferring context: 4.14GB 948.9s
+#10 transferring context: 4.24GB 954.0s
+#10 transferring context: 4.35GB 959.0s
+#10 transferring context: 4.45GB 964.2s
+#10 transferring context: 4.56GB 969.2s
+#10 transferring context: 4.66GB 974.3s
+#10 transferring context: 4.77GB 979.3s
+#10 transferring context: 4.87GB 984.4s
+#10 transferring context: 4.87GB 989.5s
+#10 transferring context: 4.88GB 994.6s
+#10 transferring context: 4.93GB 999.7s
+#10 transferring context: 4.98GB 1004.8s
+#10 transferring context: 4.99GB 1009.9s
+#10 transferring context: 5.08GB 1014.9s
+#10 transferring context: 5.13GB 1020.0s
+#10 transferring context: 5.21GB 1025.0s
+#10 transferring context: 5.29GB 1030.1s
+#10 transferring context: 5.36GB 1037.5s
+#10 transferring context: 5.45GB 1042.6s
+#10 transferring context: 5.53GB 1047.6s
+#10 transferring context: 5.62GB 1052.7s
+#10 transferring context: 5.71GB 1057.7s
+#10 transferring context: 5.80GB 1062.8s
+#10 transferring context: 5.88GB 1067.8s
+#10 transferring context: 5.92GB 1074.9s
+#10 transferring context: 5.93GB 1080.1s
+#10 transferring context: 5.93GB 1085.8s
+#10 transferring context: 6.00GB 1090.8s
+#10 transferring context: 6.05GB 1095.8s
+#10 transferring context: 6.13GB 1101.0s
+#10 transferring context: 6.20GB 1106.0s
+#10 transferring context: 6.30GB 1111.1s
+#10 transferring context: 6.40GB 1116.1s
+#10 transferring context: 6.49GB 1121.1s
+#10 transferring context: 6.59GB 1126.2s
+#10 transferring context: 6.68GB 1131.2s
+#10 transferring context: 6.79GB 1136.3s
+#10 transferring context: 6.81GB 1141.4s
+#10 transferring context: 6.86GB 1146.4s
+#10 transferring context: 6.94GB 1152.2s
+#10 transferring context: 7.03GB 1157.3s
+#10 transferring context: 7.09GB 1162.3s
+#10 transferring context: 7.12GB 1168.4s
+#10 transferring context: 7.15GB 1173.4s
+#10 transferring context: 7.23GB 1178.5s
+#10 transferring context: 7.27GB 1183.6s
+#10 transferring context: 7.36GB 1188.6s
+#10 transferring context: 7.38GB 1193.7s
+#10 transferring context: 7.48GB 1198.8s
+#10 transferring context: 7.57GB 1203.8s
+#10 transferring context: 7.66GB 1208.9s
+#10 transferring context: 7.69GB 1217.2s
+#10 transferring context: 7.77GB 1222.2s
+#10 transferring context: 7.84GB 1227.3s
+#10 transferring context: 7.86GB 1233.5s
+#10 transferring context: 7.93GB 1238.5s
+#10 transferring context: 7.99GB 1245.9s
+#10 transferring context: 8.07GB 1251.0s
+#10 transferring context: 8.14GB 1256.1s
+#10 transferring context: 8.24GB 1261.1s
+#10 transferring context: 8.31GB 1266.3s
+#10 transferring context: 8.36GB 1279.4s
+#10 transferring context: 8.43GB 1284.4s
+#10 transferring context: 8.45GB 1289.5s
+#10 transferring context: 8.51GB 1294.5s
+#10 transferring context: 8.51GB 1300.8s
+#10 transferring context: 8.59GB 1305.9s
+#10 transferring context: 8.67GB 1311.1s
+#10 transferring context: 8.74GB 1316.1s
+#10 transferring context: 8.79GB 1321.2s
+#10 transferring context: 8.87GB 1330.5s
+#10 transferring context: 8.96GB 1335.6s
+#10 transferring context: 9.05GB 1340.6s
+#10 transferring context: 9.11GB 1351.6s
+#10 transferring context: 9.19GB 1356.8s
+#10 transferring context: 9.27GB 1362.0s
+#10 transferring context: 9.36GB 1367.0s
+#10 transferring context: 9.43GB 1372.1s
+#10 transferring context: 9.49GB 1377.2s
+#10 transferring context: 9.57GB 1386.4s
+#10 transferring context: 9.65GB 1391.5s
+#10 transferring context: 9.71GB 1396.5s
+#10 transferring context: 9.78GB 1401.6s
+#10 transferring context: 9.79GB 1410.8s
+#10 transferring context: 9.86GB 1415.9s
+#10 transferring context: 9.89GB 1425.0s
+#10 transferring context: 9.95GB 1430.1s
+#10 transferring context: 9.96GB 1436.3s
+#10 transferring context: 9.99GB 1441.3s
+#10 transferring context: 10.02GB 1446.4s
+#10 transferring context: 10.05GB 1451.5s
+#10 transferring context: 10.12GB 1456.6s
+#10 transferring context: 10.20GB 1461.7s
+#10 transferring context: 10.25GB 1466.8s
+#10 transferring context: 10.26GB 1472.5s
+#10 transferring context: 10.26GB 1477.6s
+#10 transferring context: 10.26GB 1485.8s
+#10 transferring context: 10.28GB 1490.8s
+#10 transferring context: 10.33GB 1495.8s
+#10 transferring context: 10.38GB 1501.0s
+#10 transferring context: 10.38GB 1506.7s
+#10 transferring context: 10.40GB 1511.9s
+#10 transferring context: 10.41GB 1516.9s
+#10 transferring context: 10.43GB 1522.0s
+#10 transferring context: 10.43GB 1529.4s
+#10 transferring context: 10.45GB 1534.5s
+#10 transferring context: 10.45GB 1539.6s
+#10 transferring context: 10.45GB 1548.0s
+#10 transferring context: 10.47GB 1553.1s
+#10 transferring context: 10.52GB 1558.1s
+#10 transferring context: 10.56GB 1565.4s
+#10 transferring context: 10.57GB 1575.5s
+#10 transferring context: 10.63GB 1580.6s
+#10 transferring context: 10.63GB 1585.7s
+#10 transferring context: 10.64GB 1590.7s
+#10 transferring context: 10.66GB 1595.8s
+#10 transferring context: 10.72GB 1600.9s
+#10 transferring context: 10.75GB 1605.9s
+#10 transferring context: 10.78GB 1611.1s
+#10 transferring context: 10.88GB 1616.1s
+#10 transferring context: 10.98GB 1621.2s
+#10 transferring context: 11.08GB 1626.2s
+#10 transferring context: 11.17GB 1631.4s
+#10 transferring context: 11.25GB 1636.6s
+#10 transferring context: 11.33GB 1641.6s
+#10 transferring context: 11.40GB 1648.0s
+#10 transferring context: 11.49GB 1653.0s
+#10 transferring context: 11.59GB 1658.2s
+#10 transferring context: 11.70GB 1663.4s
+#10 transferring context: 11.80GB 1668.4s
+#10 transferring context: 11.91GB 1673.5s
+#10 transferring context: 12.01GB 1678.5s
+#10 transferring context: 12.09GB 1683.6s
+#10 transferring context: 12.17GB 1689.1s
+#10 transferring context: 12.26GB 1694.2s
+#10 transferring context: 12.36GB 1699.2s
+#10 transferring context: 12.47GB 1704.3s
+#10 transferring context: 12.56GB 1709.3s
+#10 transferring context: 12.63GB 1714.4s
+#10 transferring context: 12.67GB 1719.4s
+#10 transferring context: 12.76GB 1724.5s
+#10 transferring context: 12.87GB 1729.5s
+#10 transferring context: 12.91GB 1734.6s
+#10 transferring context: 12.99GB 1739.7s
+#10 transferring context: 13.06GB 1745.2s
+#10 transferring context: 13.09GB 1750.5s
+#10 transferring context: 13.18GB 1755.6s
+#10 transferring context: 13.29GB 1760.7s
+#10 transferring context: 13.40GB 1765.8s
+#10 transferring context: 13.47GB 1770.9s
+#10 transferring context: 13.58GB 1775.9s
+#10 transferring context: 13.68GB 1781.0s
+#10 transferring context: 13.77GB 1786.1s
+#10 transferring context: 13.87GB 1791.2s
+#10 transferring context: 13.98GB 1796.3s
+#10 transferring context: 14.08GB 1801.3s
+#10 transferring context: 14.16GB 1806.4s
+#10 transferring context: 14.24GB 1811.6s
+#10 transferring context: 14.34GB 1816.6s
+#10 transferring context: 14.44GB 1821.6s
+#10 transferring context: 14.54GB 1826.7s
+#10 transferring context: 14.62GB 1831.7s
+#10 transferring context: 14.72GB 1836.8s
+#10 transferring context: 14.76GB 1841.9s
+#10 transferring context: 14.85GB 1846.9s
+#10 transferring context: 14.92GB 1852.0s
+#10 transferring context: 14.95GB 1857.0s
+#10 transferring context: 15.02GB 1862.1s
+#10 transferring context: 15.07GB 1867.1s
+#10 transferring context: 15.09GB 1872.2s
+#10 transferring context: 15.10GB 1877.2s
+#10 transferring context: 15.10GB 1882.3s
+#10 transferring context: 15.15GB 1887.3s
+#10 transferring context: 15.22GB 1892.4s
+#10 transferring context: 15.31GB 1897.5s
+#10 transferring context: 15.37GB 1902.6s
+#10 transferring context: 15.44GB 1907.7s
+#10 transferring context: 15.55GB 1912.7s
+#10 transferring context: 15.66GB 1917.9s
+#10 transferring context: 15.75GB 1923.0s
+#10 transferring context: 15.85GB 1928.0s
+#10 transferring context: 15.94GB 1933.0s
+#10 transferring context: 16.02GB 1938.2s
+#10 transferring context: 16.11GB 1944.1s
+#10 transferring context: 16.19GB 1949.2s
+#10 transferring context: 16.27GB 1954.2s
+#10 transferring context: 16.36GB 1959.2s
+#10 transferring context: 16.46GB 1964.3s
+#10 transferring context: 16.54GB 1969.3s
+#10 transferring context: 16.63GB 1974.3s
+#10 transferring context: 16.72GB 1979.4s
+#10 transferring context: 16.81GB 1984.4s
+#10 transferring context: 16.90GB 1989.6s
+#10 transferring context: 17.00GB 1994.7s
+#10 transferring context: 17.06GB 2000.3s
+#10 transferring context: 17.16GB 2005.4s
+#10 transferring context: 17.25GB 2010.4s
+#10 transferring context: 17.32GB 2016.0s
+#10 transferring context: 17.42GB 2021.0s
+#10 transferring context: 17.52GB 2026.2s
+#10 transferring context: 17.59GB 2031.2s
+#10 transferring context: 17.68GB 2036.3s
+#10 transferring context: 17.76GB 2041.3s
+#10 transferring context: 17.83GB 2046.3s
+#10 transferring context: 17.89GB 2058.7s
+#10 transferring context: 17.91GB 2063.8s
+#10 transferring context: 17.98GB 2068.9s
+#10 transferring context: 17.98GB 2076.4s
+#10 transferring context: 18.06GB 2081.4s
+#10 transferring context: 18.15GB 2086.6s
+#10 transferring context: 18.17GB 2091.8s
+#10 transferring context: 18.17GB 2101.3s
+#10 transferring context: 18.18GB 2106.3s
+#10 transferring context: 18.24GB 2111.4s
+#10 transferring context: 18.26GB 2120.5s
+#10 transferring context: 18.33GB 2125.5s
+#10 transferring context: 18.39GB 2130.5s
+#10 transferring context: 18.41GB 2138.3s
+#10 transferring context: 18.43GB 2143.4s
+#10 transferring context: 18.44GB 2151.7s
+#10 transferring context: 18.50GB 2156.8s
+#10 transferring context: 18.52GB 2164.0s
+#10 transferring context: 18.52GB 2170.6s
+#10 transferring context: 18.55GB 2175.9s done
+#10 DONE 2198.1s
+
+#11 [build  3/14] COPY [Directory.Build.props, Directory.Build.targets, Directory.Packages.props, global.json, ./]
+#11 CACHED
+
+#12 [build  4/14] COPY [KoreOracle.Module/KoreOracle.Module.csproj, KoreOracle.Module/]
+#12 CACHED
+
+#13 [build  5/14] COPY [Common.Fabric/Common.Fabric.csproj, Common.Fabric/]
+#13 CACHED
+
+#14 [build  6/14] COPY [Fabric.Data/Fabric.Data.csproj, Fabric.Data/]
+#14 CACHED
+
+#15 [build  7/14] COPY [RailSync.Contracts/RailSync.Contracts.csproj, RailSync.Contracts/]
+#15 CACHED
+
+#16 [build  8/14] COPY [KoreNet.Common/KoreNet.Common.csproj, KoreNet.Common/]
+#16 CACHED
+
+#17 [build  9/14] COPY [KoreChain.Validators/KoreChain.Validators.csproj, KoreChain.Validators/]
+#17 CACHED
+
+#18 [build 10/14] COPY [src/KoreNet.Messaging/KoreNet.Messaging.csproj, src/KoreNet.Messaging/]
+#18 CACHED
+
+#19 [build 11/14] RUN dotnet restore "KoreOracle.Module/KoreOracle.Module.csproj"
+#19 1.758   Determining projects to restore...
+#19 7.382   Restored /src/RailSync.Contracts/RailSync.Contracts.csproj (in 4.27 sec).
+#19 8.468   Restored /src/src/KoreNet.Messaging/KoreNet.Messaging.csproj (in 5.37 sec).
+#19 9.509   Restored /src/KoreNet.Common/KoreNet.Common.csproj (in 6.41 sec).
+#19 16.12   Restored /src/Fabric.Data/Fabric.Data.csproj (in 13.03 sec).
+#19 16.24   Restored /src/KoreChain.Validators/KoreChain.Validators.csproj (in 13.14 sec).
+#19 16.25   Restored /src/KoreOracle.Module/KoreOracle.Module.csproj (in 13.14 sec).
+#19 16.43   Restored /src/Common.Fabric/Common.Fabric.csproj (in 13.34 sec).
+#19 DONE 21.8s
+
+#20 [build 12/14] COPY . .
+#20 DONE 195.8s
+
+#21 [build 13/14] WORKDIR /src/KoreOracle.Module
+#21 DONE 4.1s
+
+#22 [build 14/14] RUN dotnet build "KoreOracle.Module.csproj" -c Release -o /app/build
+#22 1.768   Determining projects to restore...
+#22 3.869   Restored /src/KoreNet.Common/KoreNet.Common.csproj (in 687 ms).
+#22 3.869   Restored /src/RailSync.Contracts/RailSync.Contracts.csproj (in 687 ms).
+#22 3.869   Restored /src/src/KoreNet.Messaging/KoreNet.Messaging.csproj (in 687 ms).
+#22 3.871   Restored /src/KoreChain.Validators/KoreChain.Validators.csproj (in 710 ms).
+#22 3.871   Restored /src/Common.Fabric/Common.Fabric.csproj (in 704 ms).
+#22 3.874   Restored /src/KoreOracle.Module/KoreOracle.Module.csproj (in 711 ms).
+#22 3.888   Restored /src/Fabric.Data/Fabric.Data.csproj (in 735 ms).
+#22 5.237   Ensuring protobuf code generation completes before compilation
+#22 5.252   Ensuring protobuf code generation completes before compilation
+#22 5.317   Ensuring protobuf code generation completes before compilation
+#22 10.06   RailSync.Contracts -> /app/build/RailSync.Contracts.dll
+#22 10.27   KoreNet.Messaging -> /app/build/KoreNet.Messaging.dll
+#22 11.16   KoreNet.Common -> /app/build/KoreNet.Common.dll
+#22 11.85   Ensuring protobuf code generation completes before compilation
+#22 39.79   Fabric.Data -> /app/build/Fabric.Data.dll
+#22 40.37   Ensuring protobuf code generation completes before compilation
+#22 80.09   Common.Fabric -> /app/build/Common.Fabric.dll
+#22 80.78   Ensuring protobuf code generation completes before compilation
+#22 90.13   KoreChain.Validators -> /app/build/KoreChain.Validators.dll
+#22 90.64   Ensuring protobuf code generation completes before compilation
+#22 92.08   KoreOracle.Module -> /app/build/KoreOracle.Module.dll
+#22 92.12 
+#22 92.12 Build succeeded.
+#22 92.12     0 Warning(s)
+#22 92.12     0 Error(s)
+#22 92.12 
+#22 92.12 Time Elapsed 00:01:30.93
+#22 DONE 92.6s
+
+#23 [publish 1/1] RUN dotnet publish "KoreOracle.Module.csproj" -c Release -o /app/publish /p:UseAppHost=false
+#23 4.057   Determining projects to restore...
+#23 5.543   All projects are up-to-date for restore.
+#23 6.578   Ensuring protobuf code generation completes before compilation
+#23 6.590   Ensuring protobuf code generation completes before compilation
+#23 6.607   Ensuring protobuf code generation completes before compilation
+#23 10.63   RailSync.Contracts -> /src/RailSync.Contracts/bin/Release/net10.0/RailSync.Contracts.dll
+#23 10.63   KoreNet.Messaging -> /src/src/KoreNet.Messaging/bin/Release/net10.0/KoreNet.Messaging.dll
+#23 10.65   KoreNet.Common -> /src/KoreNet.Common/bin/Release/net10.0/KoreNet.Common.dll
+#23 11.24   Ensuring protobuf code generation completes before compilation
+#23 41.92   Fabric.Data -> /src/Fabric.Data/bin/Release/net10.0/Fabric.Data.dll
+#23 42.31   Ensuring protobuf code generation completes before compilation
+#23 67.64   Common.Fabric -> /src/Common.Fabric/bin/Release/net10.0/Common.Fabric.dll
+#23 68.13   Ensuring protobuf code generation completes before compilation
+#23 75.23   KoreChain.Validators -> /src/KoreChain.Validators/bin/Release/net10.0/KoreChain.Validators.dll
+#23 75.54   Ensuring protobuf code generation completes before compilation
+#23 76.88   KoreOracle.Module -> /src/KoreOracle.Module/bin/Release/net10.0/KoreOracle.Module.dll
+#23 77.29   KoreOracle.Module -> /app/publish/
+#23 DONE 79.4s
+
+#24 [final 2/2] COPY --from=publish /app/publish .
+#24 DONE 3.0s
+
+#25 exporting to image
+#25 exporting layers
+#25 exporting layers 20.4s done
+#25 exporting manifest sha256:1875f1b6c141db42b63ec393660e7dae85ce5c6194c9f17d2bb0521fac29627a
+#25 exporting manifest sha256:1875f1b6c141db42b63ec393660e7dae85ce5c6194c9f17d2bb0521fac29627a 0.8s done
+#25 exporting config sha256:88ba572a869ecae49dd4f525d7e7c6f6d548ab469a08738a97eab2fe3632103a
+#25 exporting config sha256:88ba572a869ecae49dd4f525d7e7c6f6d548ab469a08738a97eab2fe3632103a 0.5s done
+#25 exporting attestation manifest sha256:0e234dd5e3b747f5a59a5b859281fed615249d2a8ba5188c8debe79fe4548ac6
+#25 exporting attestation manifest sha256:0e234dd5e3b747f5a59a5b859281fed615249d2a8ba5188c8debe79fe4548ac6 0.6s done
+#25 exporting manifest list sha256:e76c429f0d8a6d6c806bf625283cbf9e3cd19c3fcef08c067146e837ec63174f
+#25 exporting manifest list sha256:e76c429f0d8a6d6c806bf625283cbf9e3cd19c3fcef08c067146e837ec63174f 0.1s done
+#25 naming to korenetsacr.azurecr.io/koreoracle:7.7.7-claimsfix
+#25 naming to korenetsacr.azurecr.io/koreoracle:7.7.7-claimsfix 0.0s done
+#25 unpacking to korenetsacr.azurecr.io/koreoracle:7.7.7-claimsfix
+#25 unpacking to korenetsacr.azurecr.io/koreoracle:7.7.7-claimsfix 3.1s done
+#25 DONE 26.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/p3csbaj9mg77ptrdiw64qea2l

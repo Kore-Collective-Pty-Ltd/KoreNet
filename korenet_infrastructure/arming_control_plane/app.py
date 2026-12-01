@@ -41,7 +41,7 @@ from typing import Any, Mapping, Optional
 from fastapi import FastAPI, Header, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 
-from .state_store import ArmingStateStore, build_pg_dsn_from_env, resolve_lick_hmac_key
+from .state_store import ArmingStateStore, build_sql_connstr_from_env, resolve_lick_hmac_key
 
 logger = logging.getLogger("korenet.arming_control_plane")
 
@@ -126,7 +126,8 @@ def create_app(
 
     Construction parameters override the environment.  Defaults pull from
     ``ARMING_BEARER_TOKEN``, ``LICK_HMAC_KEY`` and the
-    ``ARMING_PG_DSN`` / ``ARMING_PG_*`` family.
+    ``ARMING_SQL_CONNECTION_STRING`` / ``ARMING_SQL_*`` family (with the
+    canonical KoreNet SQL env keys as fallback).
     """
 
     if bearer_token is None:
@@ -138,7 +139,7 @@ def create_app(
         hmac_key = resolve_lick_hmac_key(os.environ.get("LICK_HMAC_KEY", ""))
 
     if state_store is None:
-        dsn = build_pg_dsn_from_env()
+        dsn = build_sql_connstr_from_env()
         state_store = ArmingStateStore(dsn=dsn, hmac_key=hmac_key)
 
     app = FastAPI(title="KoreNet Arming Control Plane", version="7.7.7")

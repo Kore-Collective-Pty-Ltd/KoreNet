@@ -17,10 +17,17 @@ KoreChain-DLT + 4 Role Family units) that is built from
 `data/curriculum_catalogue.json`. Live course/track counts are reported by
 `/health/ready`.
 
-Every module in this service is designed to **fail open**: it imports with zero
-required environment, never raises on a degraded dependency, and degrades to a
-safe local behaviour (in-memory store, offline tutor, local LICK anchor) rather
-than erroring a learner's request.
+Production learner, credential and exam state uses **MSSQL only**, selected by
+`KOREACADEMY_SQL_CONNECTION_STRING` or `KORENET_SQL_CONNECTION_STRING` (ODBC).
+Provision the `koreacademy` schema through the approved migration service, then
+apply `sql/001_academy_mssql.sql`. The application never creates that schema or
+falls back to memory after a SQL error. `/health/ready` returns 503 until the SQL
+schema is reachable and complete.
+
+Unconfigured local development retains an explicitly volatile store; it does
+not pass production readiness. Production without SQL and legacy-only
+PostgreSQL configuration fail closed. Offline tutor behavior remains available
+independently of persistence.
 
 ---
 
@@ -162,7 +169,7 @@ path; otherwise the tutor runs in offline retrieval mode.
 
 | Variable | Purpose |
 |---|---|
-| `KORENET_PG_CONNECTION_STRING` | PostgreSQL DSN. When set **and** a `psycopg`/`psycopg2` driver is importable, learner state persists to the `koreacademy` schema; otherwise in-memory fallback. |
+| `KOREACADEMY_SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` | ADO/ODBC SQL Server connection string (Azure SQL `KoreNetProd`). When set, learner state persists to the `koreacademy` schema via pyodbc (ODBC Driver 18, Entra token auth when no credentials are supplied); unconfigured local development uses an explicit in-memory store. Production/Kubernetes fails closed — volatile or legacy-only configuration is rejected. A stale `KORENET_PG_CONNECTION_STRING` is never used to connect; its presence fails closed like production. |
 
 ### Integration endpoints (all optional; adapters derive/buffer locally when unset)
 
@@ -196,7 +203,7 @@ path; otherwise the tutor runs in offline retrieval mode.
 | `korenet_observability.py` | Structured JSON logging, correlation IDs, `/metrics`, `/healthz`, `/readyz`, Service Bus error/chain routing | `KoreObservability`, `KoreSovereignLogger`, `CorrelationContext`, `sovereign_boundary` |
 | `tutor.py` | AI study tutor (Azure OpenAI LLM + offline retrieval fallback) | `Tutor`, `get_tutor()`, `tutor_status()` |
 | `tutor_ui.py` | Tutor presentation (floating widget + full page) | `TUTOR_WIDGET`, `TUTOR_PAGE_BODY` |
-| `store.py` | Durable learner-progress + credential store (PostgreSQL or in-memory) | `get_store()`, `LearnerStore`, `PostgresLearnerStore` |
+| `store.py` | Durable learner-progress + credential store (Azure SQL or in-memory; factory selects `mssql_store.MssqlLearnerStore` when configured) | `get_store()`, `LearnerStore`, `SqlLearnerStore`, `PostgresLearnerStore` |
 | `anchor.py` | KoreLedger (ULL) / KoreChain credential anchoring | `anchor_credential()`, `verify_anchor()`, `get_provenance()`, `anchor_status()` |
 | `metrics.py` | Pure-stdlib domain metrics (Prometheus text) | `record_*()`, `render_prometheus()`, `snapshot()`, `reset()` |
 | `eventbus.py` | Service Bus REST+SAS domain-event / heartbeat publisher | `publish_event()`, `publish_heartbeat()`, `eventbus_status()` |

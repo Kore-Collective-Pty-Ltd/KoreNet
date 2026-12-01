@@ -5,6 +5,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "8"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       meta.helm.sh/release-name: sentinel-forceclear
       meta.helm.sh/release-namespace: sentinel
     creationTimestamp: "2026-06-25T21:38:20Z"
@@ -22,7 +24,7 @@ items:
     uid: e7444d4f-5f31-4e31-8c13-202e6e1a9438
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -132,6 +134,8 @@ items:
   metadata:
     annotations:
       deployment.kubernetes.io/revision: "8"
+      korenet.io/approved-replicas: "2"
+      korenet.io/scale-down-requires: "human-instruction"
       meta.helm.sh/release-name: sentinel-forceclear
       meta.helm.sh/release-namespace: sentinel
     creationTimestamp: "2026-06-25T21:38:20Z"
@@ -149,7 +153,7 @@ items:
     uid: 0d29da4c-6dff-4dfe-9fa9-70014bf27a48
   spec:
     progressDeadlineSeconds: 600
-    replicas: 1
+    replicas: 2
     revisionHistoryLimit: 10
     selector:
       matchLabels:
@@ -462,3 +466,34 @@ items:
 kind: List
 metadata:
   resourceVersion: ""
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sentinel-forceclear-engine-pdb
+  namespace: sentinel
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: engine
+      app.kubernetes.io/instance: sentinel-forceclear
+      app.kubernetes.io/name: sentinel-forceclear
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: sentinel-forceclear-service-pdb
+  namespace: sentinel
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: service
+      app.kubernetes.io/instance: sentinel-forceclear
+      app.kubernetes.io/name: sentinel-forceclear

@@ -17,6 +17,11 @@ const SERVER_NAME = 'eventbus-mcp';
 const SERVER_VERSION = '1.1.0';
 const API_BASE = (process.env.KORENET_API_URL || process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/+$/, '');
 const EVENTBUS_TIMEOUT_MS = Number(process.env.EVENTBUS_TIMEOUT_MS || 8000);
+// Same zero-trust bearer the watchdog uses for this API (Key Vault JWT-API-KEY
+// via KORENET_MCP_JWT/KORENET_API_TOKEN/KORENET_BEARER_TOKEN). Without it the
+// events endpoint returns 403 "Access denied by zero-trust policy".
+const KORENET_API_TOKEN =
+  process.env.KORENET_MCP_JWT || process.env.KORENET_API_TOKEN || process.env.KORENET_BEARER_TOKEN || '';
 
 const TOPICS = ['korenet-payment-errors','korenet-settlement-errors','korenet-compliance-errors','korenet-infrastructure-errors','korenet-vault-errors'];
 
@@ -45,10 +50,12 @@ function apiPost(path, body, correlationId) {
     const urlObj = new URL(`${API_BASE}${path}`);
     const mod = urlObj.protocol === 'https:' ? https : http;
     const payload = JSON.stringify(body);
+    const headers = { 'Content-Type': 'application/json', Accept: 'application/json', 'Content-Length': Buffer.byteLength(payload), 'x-correlation-id': correlationId };
+    if (KORENET_API_TOKEN) headers.Authorization = `Bearer ${KORENET_API_TOKEN}`;
     const req = mod.request({
       hostname: urlObj.hostname, port: urlObj.port || (urlObj.protocol === 'https:' ? 443 : 80),
       path: urlObj.pathname, method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'Content-Length': Buffer.byteLength(payload), 'x-correlation-id': correlationId },
+      headers,
       timeout: EVENTBUS_TIMEOUT_MS
     }, (res) => {
       let data = '';

@@ -1,0 +1,38 @@
+{
+  "certificateId": "SC-5DF8B6333B60136C",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korequantum",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korequantum:77.7.7@sha256:9465973b048d884aa9d01915c261edf4444dddd31f14a00dc51b8d42acc3a27c"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:9465973b048d884aa9d01915c261edf4444dddd31f14a00dc51b8d42acc3a27c",
+    "replicasDesired": 3,
+    "replicasReady": 3,
+    "labels": {
+      "app.kubernetes.io/component": "valuation-liquidity-engine",
+      "app.kubernetes.io/instance": "korequantum",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "korequantum",
+      "app.kubernetes.io/part-of": "korenet",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

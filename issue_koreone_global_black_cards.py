@@ -3,6 +3,8 @@
 Issue KoreOne Global Black Card - Premium Black Series
 Issues ultra-premium KoreOne Global Black Cards for authorized executives
 """
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import os
 import json
@@ -257,7 +259,7 @@ WHERE id = '{card_id}';
             result = subprocess.run(
                 [
                     "kubectl", "exec", "-n", "korenet", "postgresql-0", "--",
-                    "env", "PGPASSWORD=amxDBSEiEW",
+                    "env", "PGPASSWORD=<REDACTED>",
                     "psql", "-U", "postgres", "-d", "FabricDb",
                     "-c", sql
                 ],

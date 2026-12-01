@@ -1,5 +1,5 @@
 runbookId: RB-BOFA-WF-MLG-IOLTA-WIRE-USD7777777-001
-version: "1.0.0"
+version: "1.1.0"
 status: SUPERSEDED
 supersededBy: RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001
 # Source moved from Triple Seven Capital's BofA account to Morgan Stanley, and
@@ -19,6 +19,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   sourceVaultId: BOFAUS3N_CORRIDOR
   sourceAccountId: SOV-BOFAUS3N-325219189099
@@ -126,3 +132,6 @@ idempotency:
   referenceUniquenessRequired: true
   reservationRequiredBeforeDispatch: true
   note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.
+
+limitations:
+  - executor wiring required for live execution

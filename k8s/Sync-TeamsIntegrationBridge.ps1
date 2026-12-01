@@ -1,7 +1,13 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Refresh teams-integration-bridge Endpoints from korenet/teams-integration pods.
+    EMERGENCY FALLBACK ONLY — refresh teams-integration-bridge Endpoints from
+    korenet/teams-integration pods.
+
+    The bridge is now an ExternalName service with service-upstream routing
+    (k8s/teams-integration-bridge.yaml), so it tracks pod rolls via kube-dns
+    automatically. Run this only if the live Service has been reverted to a
+    selector-less Service with manual Endpoints.
 #>
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'

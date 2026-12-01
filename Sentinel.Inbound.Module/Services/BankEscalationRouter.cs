@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Sentinel.Inbound.Module.Config;
-using Sentinel.Inbound.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Inbound.Module.Data.Entities;
 using Sentinel.Inbound.Module.Models;
 
@@ -62,7 +62,7 @@ public class EscalationResult
 public class BankEscalationRouter : IBankEscalationRouter
 {
     private readonly ILogger<BankEscalationRouter> _logger;
-    private readonly SentinelInboundDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ISentinelConfigService _configService;
 
     private const string L1EscalationMessageTemplate =
@@ -81,7 +81,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
     public BankEscalationRouter(
         ILogger<BankEscalationRouter> logger,
-        SentinelInboundDbContext dbContext,
+        FabricDbContext dbContext,
         ISentinelConfigService configService)
     {
         _logger = logger;
@@ -258,7 +258,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
         try
         {
-            var incident = await _dbContext.Incidents
+            var incident = await _dbContext.SentinelInboundIncidents
                 .Include(i => i.Escalations)
                 .FirstOrDefaultAsync(i => i.Id == incidentId);
 
@@ -309,7 +309,7 @@ public class BankEscalationRouter : IBankEscalationRouter
                 CreatedAtUtc = DateTime.UtcNow
             };
 
-            _dbContext.Escalations.Add(escalation);
+            _dbContext.SentinelInboundEscalations.Add(escalation);
 
             var previousStatus = incident.Status;
             incident.EscalationLevel = level;
@@ -339,10 +339,10 @@ public class BankEscalationRouter : IBankEscalationRouter
                 TransitionedAtUtc = DateTime.UtcNow
             };
 
-            _dbContext.Transitions.Add(transition);
+            _dbContext.SentinelInboundTransitions.Add(transition);
 
             var evidence = CreateEscalationEvidence(incident, escalation);
-            _dbContext.Evidence.Add(evidence);
+            _dbContext.SentinelInboundEvidence.Add(evidence);
 
             await _dbContext.SaveChangesAsync();
 
@@ -387,7 +387,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
         if (result.Success)
         {
-            var incident = await _dbContext.Incidents.FindAsync(incidentId);
+            var incident = await _dbContext.SentinelInboundIncidents.FindAsync(incidentId);
             if (incident != null)
             {
                 incident.RegulatorPackReady = true;
@@ -404,7 +404,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
     public async Task<List<SentinelInboundEscalationEntity>> GetEscalationsAsync(long incidentId)
     {
-        return await _dbContext.Escalations
+        return await _dbContext.SentinelInboundEscalations
             .Where(e => e.IncidentId == incidentId)
             .OrderByDescending(e => e.CreatedAtUtc)
             .ToListAsync();
@@ -412,7 +412,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
     public async Task<bool> AcknowledgeEscalationAsync(long escalationId, string acknowledgedBy)
     {
-        var escalation = await _dbContext.Escalations.FindAsync(escalationId);
+        var escalation = await _dbContext.SentinelInboundEscalations.FindAsync(escalationId);
         if (escalation == null)
         {
             return false;
@@ -531,7 +531,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
     private string? GetLastEvidenceHash(long incidentId)
     {
-        var lastEvidence = _dbContext.Evidence
+        var lastEvidence = _dbContext.SentinelInboundEvidence
             .Where(e => e.IncidentId == incidentId)
             .OrderByDescending(e => e.ChainPosition)
             .FirstOrDefault();
@@ -541,7 +541,7 @@ public class BankEscalationRouter : IBankEscalationRouter
 
     private int GetNextChainPosition(long incidentId)
     {
-        var maxPosition = _dbContext.Evidence
+        var maxPosition = _dbContext.SentinelInboundEvidence
             .Where(e => e.IncidentId == incidentId)
             .Max(e => (int?)e.ChainPosition) ?? 0;
 

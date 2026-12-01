@@ -1,0 +1,28 @@
+name: PG Allowlist Guard
+
+# Epic #7978: Azure SQL (KoreNetProd) is the only persistence target.
+# Fails any PR that introduces a NEW PostgreSQL reference outside the
+# allowlist. Known legacy refs are captured in
+# Scripts/guards/pg_baseline.txt — the baseline must only ever shrink.
+
+on:
+  pull_request:
+    branches: [main, master, develop]
+  push:
+    branches: [main, master, develop]
+
+jobs:
+  deny-postgres:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan for new PostgreSQL references
+        run: python Scripts/guards/check_no_postgres.py

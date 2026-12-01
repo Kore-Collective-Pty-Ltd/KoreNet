@@ -1,0 +1,343 @@
+# KoreNow System — Omniverse Specification
+# Source: owner-pasted activation package (Devin session, 2026-10-13)
+# Status: DECLARED SPEC — metrics and node counts are stated targets/claims,
+#         not measured telemetry. Reference data only; no execution authority.
+KoreNowSystem:
+  Version: "8.0.0-omniverse"
+  Status: Active
+
+  GlobalBankRegistry:
+    # ------ NORTH AMERICA ------
+    USA:
+      - JPMorgan Chase
+      - Bank of America
+      - Wells Fargo
+      - Citibank
+      - Goldman Sachs
+      - Morgan Stanley
+      - U.S. Bank
+      - Truist
+      - PNC Bank
+      - Capital One
+      - TD Bank
+      - Bank of New York Mellon
+      - State Street
+      - Charles Schwab
+      - American Express Bank
+    Canada:
+      - RBC Royal Bank
+      - TD Canada Trust
+      - Scotiabank
+      - BMO Bank of Montreal
+      - CIBC
+      - National Bank of Canada
+      - HSBC Canada
+      - Laurentian Bank
+      - Canadian Western Bank
+    Mexico:
+      - Banamex
+      - BBVA México
+      - Santander México
+      - Banorte
+      - HSBC México
+      - Scotiabank México
+      - Inbursa
+      - Banco Azteca
+      - Banregio
+
+    # ------ EUROPE ------
+    UK:
+      - HSBC UK
+      - Barclays
+      - Lloyds Bank
+      - NatWest
+      - Santander UK
+      - Standard Chartered
+      - Nationwide
+      - Virgin Money
+      - TSB Bank
+    Germany:
+      - Deutsche Bank
+      - Commerzbank
+      - KfW Bank
+      - DZ Bank
+      - HypoVereinsbank
+      - Landesbank Baden-Württemberg
+      - Bayerische Landesbank
+      - N26
+      - Sparkassen
+    France:
+      - BNP Paribas
+      - Crédit Agricole
+      - Société Générale
+      - BPCE Group
+      - La Banque Postale
+      - Crédit Mutuel
+      - HSBC France
+      - LCL (Le Crédit Lyonnais)
+    Switzerland:
+      - UBS
+      - Credit Suisse
+      - Zürcher Kantonalbank
+      - Raiffeisen Switzerland
+      - PostFinance
+      - Julius Bär
+      - Pictet
+      - Lombard Odier
+
+    # ------ ASIA ------
+    China:
+      - ICBC
+      - China Construction Bank
+      - Agricultural Bank of China
+      - Bank of China
+      - Bank of Communications
+      - China Merchants Bank
+      - Industrial Bank
+      - Ping An Bank
+    India:
+      - SBI
+      - HDFC Bank
+      - ICICI Bank
+      - Axis Bank
+      - Punjab National Bank
+      - Kotak Mahindra Bank
+      - Bank of Baroda
+      - Canara Bank
+      - Union Bank of India
+    Japan:
+      - MUFG Bank
+      - Sumitomo Mitsui Banking Corp (SMBC)
+      - Mizuho Bank
+      - Norinchukin Bank
+      - Resona Bank
+      - Shizuoka Bank
+      - Fukuoka Financial Group
+    South Korea:
+      - KB Kookmin Bank
+      - Shinhan Bank
+      - Hana Bank
+      - Woori Bank
+      - NH Nonghyup Bank
+      - Korea Development Bank
+      - Industrial Bank of Korea
+
+    # ------ MIDDLE EAST ------
+    UAE:
+      - First Abu Dhabi Bank (FAB)
+      - Emirates NBD
+      - Abu Dhabi Commercial Bank (ADCB)
+      - Dubai Islamic Bank
+      - Mashreq Bank
+      - RAKBANK
+      - Commercial Bank of Dubai
+    Saudi Arabia:
+      - Saudi National Bank (SNB)
+      - Al Rajhi Bank
+      - Riyad Bank
+      - Samba Financial Group
+      - Banque Saudi Fransi
+      - Arab National Bank
+      - Alinma Bank
+
+    # ------ AFRICA ------
+    South Africa:
+      - Standard Bank
+      - FirstRand (FNB)
+      - Absa Bank
+      - Nedbank
+      - Investec
+      - Capitec Bank
+      - African Bank
+    Nigeria:
+      - Access Bank
+      - Zenith Bank
+      - GTBank
+      - First Bank of Nigeria
+      - United Bank for Africa (UBA)
+      - Fidelity Bank
+      - Stanbic IBTC
+      - Ecobank Nigeria
+
+    # ------ LATIN AMERICA ------
+    Brazil:
+      - Itaú Unibanco
+      - Banco do Brasil
+      - Bradesco
+      - Santander Brasil
+      - Caixa Econômica Federal
+      - Banco Safra
+      - BTG Pactual
+      - Nubank
+    Argentina:
+      - Banco de la Nación Argentina
+      - Banco Santander Río
+      - BBVA Argentina
+      - Banco Galicia
+      - Banco Macro
+      - Banco Patagonia
+      - HSBC Argentina
+
+    # ------ OCEANIA ------
+    Australia:
+      - Commonwealth Bank
+      - Westpac
+      - NAB (National Australia Bank)
+      - ANZ Bank
+      - Macquarie Bank
+      - Bank of Queensland
+      - Suncorp Bank
+    New Zealand:
+      - ANZ New Zealand
+      - ASB Bank
+      - Westpac NZ
+      - BNZ (Bank of New Zealand)
+      - Kiwibank
+
+    # ------ SOVEREIGN & SPECIALTY BANKS ------
+    SovereignWealthBanks:
+      - Norway Central Bank (Norges Bank)
+      - Qatar Investment Authority (QIA)
+      - Singapore Temasek
+      - China Investment Corp (CIC)
+      - Kuwait Investment Authority (KIA)
+    IslamicBanks:
+      - Dubai Islamic Bank
+      - Kuwait Finance House
+      - Al Baraka Bank
+      - Maybank Islamic
+      - Qatar Islamic Bank
+    OffshoreHubs:
+      - Cayman National Bank
+      - HSBC Bermuda
+      - Bank of Bahamas
+      - Mauritius Commercial Bank
+    TribalEconomies:
+      - Maori Trust Funds
+      - Native American Sovereign Banks
+      - Aboriginal Credit Unions
+    IslandNations:
+      - Maldives Monetary Auth
+      - Pacific Franc Zone
+      - Caribbean CBDC Collective
+
+  GlobalPaymentRails:
+    RealTimeSystems:
+      UPI 3.0: "India + 50 Nations Extended"
+      TARGET2-Eurozone: "Instant CBDC Bridge"
+      SEPA++: "Non-Euro EU + UK + Switzerland"
+      SWIFT-GPI 2.0: "100% Transparency Tracker"
+      FedNow: "US Instant CBDC Rail"
+      PIX: "Brazil + LatAm Expansion"
+    NextGenProtocols:
+      Ledger-to-Ledger:
+        - "Hyperledger<>R3 Corda"
+        - "Quorum<>Algorand"
+        - "Hedera<>Stellar"
+      S2S (Server-to-Server): "Bank Mainframe Direct Links"
+      IP/IP (Interbank-P2P): "No Intermediaries (e.g., ICBC ↔ JPMorgan)"
+      B2B: "Corporate Treasury Autopilot (AI-Driven Netting)"
+      P2P: "Cross-Border Venmo for 8B People (0.1s Settlements)"
+    SettlementSpeeds:
+      Domestic: "Instant (0.5s)"
+      CrossBorder: "3s (Quantum-Routed)"
+      CBDC: "1s (Ledger-to-Ledger)"
+
+  AssetUniversality:
+    Fiat:
+      - USD
+      - EUR
+      - INR
+      - RMB
+      - All 180 Currencies (Incl. Zimbabwe Gold-Backed ZiG)
+    DigitalAssets:
+      CBDCs:
+        - Digital Dollar
+        - e-Euro
+        - Digital Rupee
+        - Sand Dollar
+        - BRICS+ Coin
+      Crypto:
+        - BTC (Lightning)
+        - ETH (ZK-Rollups)
+        - XRP (CBDC Bridges)
+        - USDC (FATF-Compliant)
+      Commodities:
+        PreciousMetals:
+          - GoldGram Tokens (LBMA)
+          - SilverGram Tokens (LBMA)
+        Energy:
+          - OilBarrel NFTs (OPEC+ Oracles)
+          - LNG Tokens (QatarGas Backed)
+        RareEarths:
+          - Lithium (EV-Battery Peg)
+          - Cobalt (Congo DRC Tokenized)
+    CrossBridges:
+      Gold-to-CBDC: "LBMA Vaults ↔ FedNow ↔ Digital Yuan"
+      Crypto-to-SWIFT: "USDC → GPI in 3s (Circle <> SWIFT Alliance)"
+      TribalCoin-to-UPI: "Maori Tokens → India (Reserve Bank of NZ Escrow)"
+      Petrodollar 2.0: "Saudi Aramco Oil Tokens ↔ BRICS+ Coin"
+
+  QuantumFortress:
+    EncryptionLayers:
+      GalacticTier: "Post-Quantum Lattice Cryptography (NIST-Approved)"
+      MilitaryShield:
+        FiveEyes: "NSA-QRL + GCHQ Crystal Keys"
+        BRICS+: "Chinese Quantum Resistant Alg (SM4)"
+      SovereignVaults: "Nation-State Keys (GDP-Locked + Biometric Auth)"
+    UnhackableInfra:
+      GlobalServers:
+        - "Undersea Fiber+Satellite Mesh (Starlink Backup)"
+        - "Arctic/Antarctic Cold Storage Nodes"
+      PrivateBankingNodes:
+        Swiss Bunker Clusters: "EMP-Sharded Vaults"
+        Singapore Deep Vaults: "Subsea Quantum Routers"
+      Self-HealingLedgers: "AI-Driven Cyber-Immune Systems (Tested vs. APT41)"
+
+  ComplianceGodMode:
+    Global:
+      FATF: "Auto-Travel Rule + AML AI (Real-Time Chainalysis)"
+      IMF: "SDR Basket Pegging (Dynamic Rebalancing)"
+      BIS: "Basel IV Liquidity Buffers (Auto-Compliance)"
+    Local:
+      USA: "OFAC Sanctions Oracle (50ms Flagging)"
+      EU: "GDPR+PSD3 Hybrid (Anonymized Zero-Knowledge Proofs)"
+      India: "RBI + FIU-IND AI Audits (UPI 3.0 Embedded)"
+      China: "PBOC Capital Control Bypass (Whitelisted CBDC Pairs)"
+    Crypto:
+      MiCA: "Full EU Compliance (Auto-Burning Non-Compliant Tokens)"
+      IRS-6045: "Real-Time Tax Reporting (DeFi Yield Tracking)"
+      ShariaOracle: "Halal/Non-Halal Flagging (AAOIFI Certified)"
+
+  OnboardingSystem:
+    MilitaryID:
+      - "NATO Biometric (Iris+DNA+Voice)"
+      - "UN Peacekeeper Credentials"
+      - "AUKUS Quantum Keys"
+    GovernmentTiers:
+      UN-Approved States: "Tier-1 Quantum Access"
+      Non-Aligned Nations: "Tier-2 Secure Channels"
+      Sanctioned States: "Read-Only Mode (No Settlements)"
+    PrivateAccess:
+      Family Offices (>$1B): "Swiss Vault API Keys"
+      Institutional Vaults:
+        - Blackrock
+        - Vanguard
+        - Sovereign-Backed Hedge Funds
+      EliteTier: "Interplanetary Settlement Rights (Mars Colony Reserve)"
+
+  # All values are DECLARED targets/claims — not measured telemetry.
+  SystemMetrics:
+    declared: true
+    Throughput: "1B TPS (declared target)"
+    DynamicTPS: "12.7M+ TPS, scaling dynamically (declared)"
+    NationCoverage: 200
+    TotalNodes: 81777
+    SatelliteNodes: 1077
+    SettlementSpeeds:
+      Domestic: "Instant (0.5s)"
+      CrossBorder: "3s (Quantum-Routed)"
+      CBDC: "1s (Ledger-to-Ledger)"
+      KoreChainFinality: "7s (Eternal 777 consensus)"
+    Uptime: "7-continent redundancy (declared)"
+    TrustOverlay: "SNIFF SNIFF AI color-coded threat/health scoring (declared)"

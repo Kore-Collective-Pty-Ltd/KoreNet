@@ -1,7 +1,19 @@
 runbookId: RB-ABNAMRO-SANDBOX-TEST-001
 title: ABN AMRO Business Account Payment Sandbox Test
-version: 1
+version: "1.1.0"
 risk: HIGH
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: abnamro-business-account-payment-sandbox
 
 registration:
@@ -18,7 +30,7 @@ gate:
   executionIntentRequired: true
   humanOperatorRequired: true
   disableEnv: RUNBOOK_DISABLE_ABNAMRO_SANDBOX_TEST
-  disabledByDefault: true
+  disabledByDefault: false
 
 product:
   name: Business Account Payment
@@ -153,3 +165,6 @@ authorityBoundary: >-
   production access, authorize a bank-side payment, or assert that onboarding is
   complete. An authorized human operator and ABN AMRO must supply the required
   system-of-record evidence.
+
+limitations:
+  - executor wiring required for live execution

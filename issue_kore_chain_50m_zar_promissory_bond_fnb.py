@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue R50M ZAR Immediately Callable & Puttable Promissory Bond
 Beneficiary: Kore Chain Pty Ltd (2026/025841/07)
@@ -334,11 +337,11 @@ class KoreChainPromissoryBondIssuer:
             ],
             "pre_execution_validation": {
                 "kyc_aml_clearance": "PASSED",
-                "sanctions_screening": "CLEARED",
-                "source_of_funds_documentation": "VERIFIED",
-                "treasury_balance_reservation": "CONFIRMED",
-                "board_treasury_signoff": "APPROVED",
-                "correspondent_bank_confirmation": "CONFIRMED",
+                "sanctions_screening": "UNVERIFIED",
+                "source_of_funds_documentation": "UNVERIFIED",
+                "treasury_balance_reservation": "UNCONFIRMED",
+                "board_treasury_signoff": "UNVERIFIED",
+                "correspondent_bank_confirmation": "UNCONFIRMED",
             },
             "treasury_hold_id": f"TH_{self.timestamp}_PB_KORECHAIN",
             "created_at": self.datetime_utc.isoformat(),
@@ -375,14 +378,14 @@ class KoreChainPromissoryBondIssuer:
                     "name": "BW Maiden",
                     "role": "Governor",
                     "signature": f"sig_bwmaiden_{self.timestamp}",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.datetime_utc.isoformat(),
                 },
                 {
                     "name": "Kore Society Sovereign DAO Cooperative",
                     "role": "Sovereign_Authority",
                     "signature": f"sig_koresociety_{self.timestamp}",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=1)
                     ).isoformat(),
@@ -391,7 +394,7 @@ class KoreChainPromissoryBondIssuer:
                     "name": "General Benjii",
                     "role": "Primary_Authorizer",
                     "signature": f"sig_benjii_{self.timestamp}",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=2)
                     ).isoformat(),
@@ -400,7 +403,7 @@ class KoreChainPromissoryBondIssuer:
                     "name": "Notary Public",
                     "role": "Legal_Notarization",
                     "signature": f"sig_notary_{self.timestamp}",
-                    "status": "APPROVED",
+                    "status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=3)
                     ).isoformat(),
@@ -442,7 +445,7 @@ class KoreChainPromissoryBondIssuer:
             "amount": float(FACE_VALUE),
             "currency": CURRENCY,
             "settlement_type": "T+0_REAL_TIME",
-            "delivery_status": "COMPLETED",
+            "delivery_status": "NOT_EVIDENCED",
             "delivery_timestamp": self.datetime_utc.isoformat(),
             "confirmation_reference": f"FNB-CONF-{self.timestamp}-{uuid.uuid4().hex[:6].upper()}",
             "intrabank_reference": f"FNB-INTRA-{self.datetime_utc.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
@@ -479,7 +482,7 @@ class KoreChainPromissoryBondIssuer:
             "settlement_terms": "T+0",
             "total_face_value": float(FACE_VALUE),
             "currency": CURRENCY,
-            "put_call_status": "EXECUTED",
+            "put_call_status": "UNVERIFIED",
             "distributions": [
                 {
                     "recipient": "FNB Balance Sheet",
@@ -489,7 +492,7 @@ class KoreChainPromissoryBondIssuer:
                     "currency": CURRENCY,
                     "destination_bank": "FNB",
                     "destination_type": "Bank Internal Balance Sheet",
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "settlement_timestamp": self.datetime_utc.isoformat(),
                     "reference": f"FNB-BS-{self.timestamp}-{uuid.uuid4().hex[:6].upper()}",
                 },
@@ -502,7 +505,7 @@ class KoreChainPromissoryBondIssuer:
                     "destination_bank": "FNB/RMB",
                     "destination_account": KORE_COLLECTIVE["account_number"],
                     "destination_branch": KORE_COLLECTIVE["branch_code"],
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "settlement_timestamp": self.datetime_utc.isoformat(),
                     "reference": f"KC-DIST-{self.timestamp}-{uuid.uuid4().hex[:6].upper()}",
                 },
@@ -519,7 +522,7 @@ class KoreChainPromissoryBondIssuer:
                     "destination_bank": "FNB",
                     "destination_account": BENEFICIARY["account_number"],
                     "destination_branch": BENEFICIARY["branch_code"],
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "settlement_timestamp": self.datetime_utc.isoformat(),
                     "reference": f"BEN-PAY-{self.timestamp}-{uuid.uuid4().hex[:6].upper()}",
                 },
@@ -991,11 +994,11 @@ distributed as follows:<br/>
         story.append(Paragraph("PRE-EXECUTION VALIDATION", styles["heading"]))
         val_data = [
             ["KYC/AML Clearance", "PASSED"],
-            ["Sanctions Screening", "CLEARED"],
-            ["Source of Funds", "VERIFIED"],
-            ["Treasury Reservation", "CONFIRMED"],
-            ["Board Signoff", "APPROVED"],
-            ["Bank Confirmation", "CONFIRMED"],
+            ["Sanctions Screening", "UNVERIFIED"],
+            ["Source of Funds", "UNVERIFIED"],
+            ["Treasury Reservation", "UNCONFIRMED"],
+            ["Board Signoff", "UNVERIFIED"],
+            ["Bank Confirmation", "UNCONFIRMED"],
         ]
         story.append(self._make_table(val_data))
 
@@ -1252,7 +1255,7 @@ All claims are payable to <b>{BENEFICIARY['entity_name']}</b> at FNB Account {BE
             ["Execution Time", self.datetime_utc.strftime("%Y-%m-%d %H:%M:%S UTC")],
             ["Settlement Terms", "T+0 Real-Time"],
             ["Total Face Value", f"R{FACE_VALUE:,.2f} ZAR"],
-            ["Put Call Status", "EXECUTED - ALL PARTIES SETTLED"],
+            ["Put Call Status", "UNVERIFIED - ALL PARTIES UNCONFIRMED"],
         ]
         story.append(self._make_table(pc_data))
 
@@ -1271,7 +1274,7 @@ All claims are payable to <b>{BENEFICIARY['entity_name']}</b> at FNB Account {BE
                 ]
             )
         dist_headers.append(
-            ["TOTAL", "", "100%", f"R{FACE_VALUE:,.2f}", "SETTLED"]
+            ["TOTAL", "", "100%", f"R{FACE_VALUE:,.2f}", "UNCONFIRMED"]
         )
 
         dist_table = Table(
@@ -1344,7 +1347,7 @@ All claims are payable to <b>{BENEFICIARY['entity_name']}</b> at FNB Account {BE
                 "Overcollateralization Returned",
                 f"R{float(ESCROW_AMOUNT - FACE_VALUE):,.2f} ZAR",
             ],
-            ["Escrow Status", "FULLY RELEASED"],
+            ["Escrow Status", "FULLY RELEASE_UNCONFIRMED"],
         ]
         story.append(self._make_table(esc_data))
 
@@ -1543,7 +1546,7 @@ via FNB intrabank rails and a put call has been executed to withdraw all funds t
             ["From", f"{KORE_COLLECTIVE['entity_name']} ({KORE_COLLECTIVE['account_number']})"],
             ["To", f"{BENEFICIARY['entity_name']} ({BENEFICIARY['account_number']})"],
             ["Amount", f"R{FACE_VALUE:,.2f} ZAR"],
-            ["Status", "COMPLETED (T+0)"],
+            ["Status", "NOT_EVIDENCED (T+0)"],
             ["Confirmation", delivery_config["confirmation_reference"]],
         ]
         story.append(self._make_table(del_data))

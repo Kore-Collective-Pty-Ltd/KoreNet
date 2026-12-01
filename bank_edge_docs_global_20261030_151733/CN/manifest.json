@@ -1,0 +1,159 @@
+{
+  "country": "CN",
+  "total_in_index": 1005,
+  "generated": 30,
+  "banks": {
+    "NDCCCND1": {
+      "bank_name": "China Central Depository And Clearing Co., Ltd.",
+      "swift": "NDCCCND1",
+      "accounts": 3
+    },
+    "NDCCCNB1": {
+      "bank_name": "China Central Depository And Clearing Co., Ltd.",
+      "swift": "NDCCCNB1",
+      "accounts": 3
+    },
+    "DCICCNBJ": {
+      "bank_name": "Digital Currency Institute People'S Bank Of China",
+      "swift": "DCICCNBJ",
+      "accounts": 3
+    },
+    "LUSOCN2G": {
+      "bank_name": "Luso International Banking Limited Guangzhou Branch",
+      "swift": "LUSOCN2G",
+      "accounts": 3
+    },
+    "NBEGCNSH": {
+      "bank_name": "National Bank Of Egypt Shanghai Branch",
+      "swift": "NBEGCNSH",
+      "accounts": 3
+    },
+    "NBOKCNSH": {
+      "bank_name": "National Bank Of Kuwait S.A.K.P., Shanghai Branch",
+      "swift": "NBOKCNSH",
+      "accounts": 3
+    },
+    "PBOCCNBJ": {
+      "bank_name": "People'S Bank Of China, The/Safe",
+      "swift": "PBOCCNBJ",
+      "accounts": 3
+    },
+    "PBOCCNSF": {
+      "bank_name": "People'S Bank Of China, The/Safe",
+      "swift": "PBOCCNSF",
+      "accounts": 3
+    },
+    "SBINCNSH": {
+      "bank_name": "State Bank Of India",
+      "swift": "SBINCNSH",
+      "accounts": 3
+    },
+    "IBXHCNBA": {
+      "bank_name": "Xiamen International Bank Co.,Ltd.",
+      "swift": "IBXHCNBA",
+      "accounts": 3
+    },
+    "AEFGCNS2": {
+      "bank_name": "Aegon-Industrial Fund Management Co., Ltd.",
+      "swift": "AEFGCNS2",
+      "accounts": 3
+    },
+    "ADBNCNBJ": {
+      "bank_name": "Agricultural Development Bank Of China, The",
+      "swift": "ADBNCNBJ",
+      "accounts": 3
+    },
+    "ACHBCNS1": {
+      "bank_name": "Aia Company, China Branch",
+      "swift": "ACHBCNS1",
+      "accounts": 3
+    },
+    "AIRCCNBJ": {
+      "bank_name": "Air China Limited",
+      "swift": "AIRCCNBJ",
+      "accounts": 3
+    },
+    "ALNYCNB1": {
+      "bank_name": "Alipay Network Technology Co., Ltd.",
+      "swift": "ALNYCNB1",
+      "accounts": 3
+    },
+    "COXICNBA": {
+      "bank_name": "Allied Commercial Bank",
+      "swift": "COXICNBA",
+      "accounts": 3
+    },
+    "AYCLCNBY": {
+      "bank_name": "Angel Yeast Co.,Ltd.",
+      "swift": "AYCLCNBY",
+      "accounts": 3
+    },
+    "AWRCCNB2": {
+      "bank_name": "Anhui Wuwei Rural Commercial Bank Co., Ltd",
+      "swift": "AWRCCNB2",
+      "accounts": 3
+    },
+    "ANSOCNBJ": {
+      "bank_name": "Ansteel Group Finance Company Ltd",
+      "swift": "ANSOCNBJ",
+      "accounts": 3
+    },
+    "ASPGCNBF": {
+      "bank_name": "Anta Sports Products Group Co., Ltd.",
+      "swift": "ASPGCNBF",
+      "accounts": 3
+    },
+    "ARABCNSH": {
+      "bank_name": "Arab Bank Plc Shanghai Branch",
+      "swift": "ARABCNSH",
+      "accounts": 3
+    },
+    "ARAMCNB1": {
+      "bank_name": "Aramco Far East (Beijing) Business Services Company Limited",
+      "swift": "ARAMCNB1",
+      "accounts": 3
+    },
+    "AINFCNBJ": {
+      "bank_name": "Asian Infrastructure Investment Bank",
+      "swift": "AINFCNBJ",
+      "accounts": 3
+    },
+    "ANZBCNSH": {
+      "bank_name": "Australia And New Zealand Bank (China) Company Limited",
+      "swift": "ANZBCNSH",
+      "accounts": 3
+    },
+    "PASCCNSH": {
+      "bank_name": "Banca Monte Dei Paschi Di Siena S.P.A. Shanghai",
+      "swift": "PASCCNSH",
+      "accounts": 3
+    },
+    "BBVACNSH": {
+      "bank_name": "Banco Bilbao Vizcaya Argentaria S.A",
+      "swift": "BBVACNSH",
+      "accounts": 3
+    },
+    "BRASCNSH": {
+      "bank_name": "Banco Do Brasil Shanghai",
+      "swift": "BRASCNSH",
+      "accounts": 3
+    },
+    "NUGPCNB1": {
+      "bank_name": "Banco Nacional Ultramarino, S.A. Guangdong Pilot Free Trade Zone Hengqin Branch",
+      "swift": "NUGPCNB1",
+      "accounts": 3
+    },
+    "BSCHCNBJ": {
+      "bank_name": "Banco Santander S.A. Beijing Branch",
+      "swift": "BSCHCNBJ",
+      "accounts": 3
+    },
+    "BSCHCNSH": {
+      "bank_name": "Banco Santander, S.A. Shanghai Branch",
+      "swift": "BSCHCNSH",
+      "accounts": 3
+    }
+  },
+  "zip": "CN_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 270
+}

@@ -21,13 +21,13 @@ import sys
 import uuid
 from datetime import datetime, timezone
 
-import psycopg2
-
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Scripts"))
 from korenet_infrastructure.gates.autonomy_latch import (  # noqa: E402
     AutonomyHaltedError,
     require_autonomy,
 )
+from _sql_env import connect  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -35,25 +35,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def _required_env(name: str) -> str:
-    """No default. A missing credential must fail loudly, not fall back to a literal."""
-    value = os.getenv(name)
-    if not value:
-        raise SystemExit(
-            f"{name} is not set. Source it from Key Vault; this script no longer "
-            "carries a built-in credential."
-        )
-    return value
 
-
-DB_CONFIG = {
-    "host": os.getenv("DB_HOST", "korenetprog.postgres.database.azure.com"),
-    "port": os.getenv("DB_PORT", "5432"),
-    "database": os.getenv("DB_NAME", "korenet_fabric"),
-    "user": os.getenv("DB_USER", "bryanadmin"),
-    "password": _required_env("DB_PASSWORD"),
-    "sslmode": "require",
-}
+# SQL Server / Azure SQL connection is resolved fail-closed by _sql_env.connect()
+# (KORENET_SQL_CONNECTION_STRING -> SQL_CONNECTION_STRING -> ConnectionStrings__*
+#  -> SQL_SERVER + SQL_DATABASE). No Postgres variables are honoured.
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -266,7 +251,7 @@ def import_to_treasury_transfers(conn, payments, dry_run=False):
 
             if not dry_run:
                 cur.execute(
-                    'SELECT 1 FROM "TreasuryTransfers" WHERE "TransferId" = %s',
+                    'SELECT 1 FROM [TreasuryTransfers] WHERE [TransferId] = %s',
                     (transfer_id,),
                 )
                 if cur.fetchone():
@@ -318,8 +303,8 @@ def import_to_treasury_transfers(conn, payments, dry_run=False):
                 try:
                     cur.execute(
                         """
-                        INSERT INTO "TreasuryTransfers" (
-                            "TransferId", "FromVaultId", "ToRecipientCode", "ReservationId",
+                        INSERT INTO [TreasuryTransfers] (
+                            [TransferId], "FromVaultId", "ToRecipientCode", "ReservationId",
                             "Amount", "Currency", "TransferType", "Status",
                             "Provider", "Method", "DestinationDetails", "Metadata",
                             "ProviderReference", "ErrorMessage", "WebhookUrl",
@@ -496,7 +481,7 @@ def main():
         )
     print()
 
-    conn = psycopg2.connect(**DB_CONFIG)
+    conn = connect()
     conn.autocommit = False
 
     try:
@@ -517,7 +502,7 @@ def main():
 
         if not args.dry_run:
             with conn.cursor() as cur:
-                cur.execute('SELECT COUNT(*) FROM "TreasuryTransfers"')
+                cur.execute('SELECT COUNT(*) FROM [TreasuryTransfers]')
                 tt_total = cur.fetchone()[0]
                 cur.execute("SELECT COUNT(*) FROM vault_forced_credits")
                 vfc_total = cur.fetchone()[0]

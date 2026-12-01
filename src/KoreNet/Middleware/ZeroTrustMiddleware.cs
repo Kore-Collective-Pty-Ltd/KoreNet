@@ -142,7 +142,7 @@ namespace KoreNet.Middleware
         {
             if (clientIp == null) return false;
             var ipBytes = clientIp.GetAddressBytes();
-            if (clientIp.IsIPv6MappedToIPv4)
+            if (clientIp.IsIPv4MappedToIPv6)
                 ipBytes = clientIp.MapToIPv4().GetAddressBytes();
 
             foreach (var cidr in _trustedCidrs)

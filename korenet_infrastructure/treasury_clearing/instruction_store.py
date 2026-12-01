@@ -10,20 +10,20 @@ fail-closed production contract as the ledger store:
 
 * :class:`InMemoryInstructionStore` — a single ``RLock`` + dict; byte-for-byte the
   behaviour the orchestrator had inline. Default for dev / test / single-replica.
-* :class:`PostgresInstructionStore` — every pod reads/writes the same table, and
-  ``lock()`` takes a ``SELECT … FOR UPDATE`` row lock held for the whole
-  read-modify-write. That serialisation is what prevents two replicas from both
-  driving the same instruction ``CLEARED → SETTLED`` (a double-book / double-spend);
-  the second replica blocks until the first commits, then re-reads the new state
-  and the orchestrator's state-machine guard refuses it.
+* :class:`SqlInstructionStore` — every pod reads/writes the same Azure SQL
+  table, and ``lock()`` takes an ``UPDLOCK, HOLDLOCK`` row lock held for the
+  whole read-modify-write. That serialisation is what prevents two replicas from
+  both driving the same instruction ``CLEARED → SETTLED`` (a double-book /
+  double-spend); the second replica blocks until the first commits, then
+  re-reads the new state and the orchestrator's state-machine guard refuses it.
 
-CONCURRENCY NOTE: ledger movements are written through the *separate* Postgres
+CONCURRENCY NOTE: ledger movements are written through the *separate* SQL
 ledger store, so instruction-state and ledger writes are not one transaction.
 That is acceptable because the instruction row lock is held across ``settle()``,
 serialising settles per ``clearing_id``, and ``post()`` re-asserts the clearing
 zero-balance invariant from the ledger (the reconciliation safety net) — the same
 source-of-truth model the in-memory version already relied on. Enabling the
-Postgres path for multi-replica still requires real-Postgres integration testing;
+SQL path for multi-replica still requires real-Azure-SQL integration testing;
 until then keep the treasury router behind ``KORENET_TREASURY_CLEARING_ENABLED``.
 """
 
@@ -42,33 +42,33 @@ if TYPE_CHECKING:  # avoid a runtime import cycle (clearing.py imports nothing f
 logger = logging.getLogger("KoreNet.TreasuryClearing.InstructionStore")
 
 _SCHEMA = """
-CREATE TABLE IF NOT EXISTS treasury_clearing_instructions (
-    clearing_id  TEXT PRIMARY KEY,
-    state        TEXT NOT NULL,
-    doc          JSONB NOT NULL,
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+IF OBJECT_ID(N'treasury_clearing_instructions', N'U') IS NULL
+CREATE TABLE treasury_clearing_instructions (
+    clearing_id  NVARCHAR(450) NOT NULL PRIMARY KEY,
+    state        NVARCHAR(64) NOT NULL,
+    doc          NVARCHAR(MAX) NOT NULL,
+    created_at   DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at   DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE INDEX IF NOT EXISTS idx_tc_instr_state ON treasury_clearing_instructions(state);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_tc_instr_state' AND object_id = OBJECT_ID(N'treasury_clearing_instructions'))
+    CREATE INDEX idx_tc_instr_state ON treasury_clearing_instructions(state);
 """
 
 
-def _pg_connection_string() -> str:
-    for var in (
-        "KORENET_PG_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "DATABASE_CONNECTION_STRING",
-    ):
-        val = os.environ.get(var, "").strip()
-        if val and "${" not in val:
-            return val
+def _sql_connection_string() -> str:
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
+    )
+
+    val = resolve_sql_connection_string().strip()
+    if val and "${" not in val:
+        return val
     return ""
 
 
-def _psycopg2_available() -> bool:
+def _pyodbc_available() -> bool:
     try:
-        import psycopg2  # noqa: F401
+        import pyodbc  # noqa: F401
 
         return True
     except ImportError:
@@ -126,33 +126,38 @@ class InMemoryInstructionStore:
         with self._lock:
             yield self._instructions.get(clearing_id)
 
-    def close(self) -> None:  # symmetry with the Postgres store
+    def close(self) -> None:  # symmetry with the SQL store
         pass
 
 
-class PostgresInstructionStore:
-    """Postgres-backed, multi-replica-safe instruction store.
+class SqlInstructionStore:
+    """Azure SQL-backed, multi-replica-safe instruction store.
 
-    Serialises per-instruction read-modify-write with ``SELECT … FOR UPDATE``.
+    Serialises per-instruction read-modify-write with ``UPDLOCK, HOLDLOCK``
+    row locks held for the duration of the caller's transaction.
     """
 
     def __init__(self, connection_string: Optional[str] = None, *, minconn: int = 1, maxconn: int = 8) -> None:
-        import psycopg2  # imported here so the module imports without psycopg2
-        from psycopg2 import pool as pg_pool
-
-        self._connection_string = connection_string or _pg_connection_string()
+        # minconn/maxconn kept for signature compatibility — connection reuse is
+        # handled by the ODBC driver's built-in connection pooling.
+        self._connection_string = connection_string or _sql_connection_string()
         if not self._connection_string:
-            raise InstructionBackendUnavailable("no PostgreSQL connection string configured")
+            raise InstructionBackendUnavailable("no SQL connection string configured")
         self._guard = threading.RLock()
-        self._pool = pg_pool.ThreadedConnectionPool(minconn, maxconn, dsn=self._connection_string)
-        self._psycopg2 = psycopg2
         self._ensure_schema()
 
     def _get_conn(self):
-        return self._pool.getconn()
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            pyodbc_connect,
+        )
+
+        return pyodbc_connect(self._connection_string)
 
     def _put_conn(self, conn) -> None:
-        self._pool.putconn(conn)
+        try:
+            conn.close()
+        except Exception:  # noqa: BLE001 - returning to the ODBC pool is best-effort
+            pass
 
     def _ensure_schema(self) -> None:
         conn = self._get_conn()
@@ -160,6 +165,9 @@ class PostgresInstructionStore:
             with conn.cursor() as cur:
                 cur.execute(_SCHEMA)
             conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
         finally:
             self._put_conn(conn)
 
@@ -169,6 +177,10 @@ class PostgresInstructionStore:
 
         return ClearingInstruction.from_dict(doc)
 
+    @staticmethod
+    def _doc(raw) -> dict:
+        return raw if isinstance(raw, dict) else json.loads(raw)
+
     def add(self, instruction: "ClearingInstruction") -> None:
         doc = instruction.to_dict()
         conn = self._get_conn()
@@ -177,10 +189,18 @@ class PostgresInstructionStore:
                 cur.execute(
                     """
                     INSERT INTO treasury_clearing_instructions (clearing_id, state, doc)
-                    VALUES (%s, %s, %s)
-                    ON CONFLICT (clearing_id) DO NOTHING
+                    SELECT ?, ?, ?
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM treasury_clearing_instructions WITH (UPDLOCK, HOLDLOCK)
+                        WHERE clearing_id = ?
+                    )
                     """,
-                    (instruction.clearing_id, instruction.state.value, json.dumps(doc)),
+                    (
+                        instruction.clearing_id,
+                        instruction.state.value,
+                        json.dumps(doc),
+                        instruction.clearing_id,
+                    ),
                 )
             conn.commit()
         except Exception:
@@ -194,7 +214,7 @@ class PostgresInstructionStore:
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT doc FROM treasury_clearing_instructions WHERE clearing_id=%s",
+                    "SELECT doc FROM treasury_clearing_instructions WHERE clearing_id=?",
                     (clearing_id,),
                 )
                 row = cur.fetchone()
@@ -202,8 +222,7 @@ class PostgresInstructionStore:
             self._put_conn(conn)
         if row is None:
             return None
-        doc = row[0] if isinstance(row[0], dict) else json.loads(row[0])
-        return self._hydrate(doc)
+        return self._hydrate(self._doc(row[0]))
 
     def save(self, instruction: "ClearingInstruction") -> None:
         doc = instruction.to_dict()
@@ -213,8 +232,8 @@ class PostgresInstructionStore:
                 cur.execute(
                     """
                     UPDATE treasury_clearing_instructions
-                    SET state=%s, doc=%s, updated_at=NOW()
-                    WHERE clearing_id=%s
+                    SET state=?, doc=?, updated_at=SYSUTCDATETIME()
+                    WHERE clearing_id=?
                     """,
                     (instruction.state.value, json.dumps(doc), instruction.clearing_id),
                 )
@@ -231,7 +250,7 @@ class PostgresInstructionStore:
             with conn.cursor() as cur:
                 if state is not None:
                     cur.execute(
-                        "SELECT doc FROM treasury_clearing_instructions WHERE state=%s ORDER BY created_at ASC",
+                        "SELECT doc FROM treasury_clearing_instructions WHERE state=? ORDER BY created_at ASC",
                         (state.value,),
                     )
                 else:
@@ -241,17 +260,13 @@ class PostgresInstructionStore:
                 rows = cur.fetchall()
         finally:
             self._put_conn(conn)
-        out: "List[ClearingInstruction]" = []
-        for (raw,) in rows:
-            doc = raw if isinstance(raw, dict) else json.loads(raw)
-            out.append(self._hydrate(doc))
-        return out
+        return [self._hydrate(self._doc(raw)) for (raw,) in rows]
 
     @contextmanager
     def lock(self, clearing_id: str) -> "Iterator[Optional[ClearingInstruction]]":
         """Row-locked read-modify-write.
 
-        Loads the instruction under ``SELECT … FOR UPDATE`` and, on clean exit,
+        Loads the instruction under ``UPDLOCK, HOLDLOCK`` and, on clean exit,
         persists whatever mutations the caller made to the yielded object, then
         commits (releasing the lock). On exception the transaction is rolled back.
         """
@@ -259,21 +274,20 @@ class PostgresInstructionStore:
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT doc FROM treasury_clearing_instructions WHERE clearing_id=%s FOR UPDATE",
+                    "SELECT doc FROM treasury_clearing_instructions WITH (UPDLOCK, HOLDLOCK) WHERE clearing_id=?",
                     (clearing_id,),
                 )
                 row = cur.fetchone()
                 instruction = None
                 if row is not None:
-                    doc = row[0] if isinstance(row[0], dict) else json.loads(row[0])
-                    instruction = self._hydrate(doc)
+                    instruction = self._hydrate(self._doc(row[0]))
                 yield instruction
                 if instruction is not None:
                     cur.execute(
                         """
                         UPDATE treasury_clearing_instructions
-                        SET state=%s, doc=%s, updated_at=NOW()
-                        WHERE clearing_id=%s
+                        SET state=?, doc=?, updated_at=SYSUTCDATETIME()
+                        WHERE clearing_id=?
                         """,
                         (instruction.state.value, json.dumps(instruction.to_dict()), clearing_id),
                     )
@@ -286,39 +300,42 @@ class PostgresInstructionStore:
 
     def close(self) -> None:
         with self._guard:
-            if self._pool is not None:
-                self._pool.closeall()
+            pass  # per-operation connections; nothing pooled to close
+
+
+# Backwards-compatible alias (PostgreSQL-era public name).
+PostgresInstructionStore = SqlInstructionStore
 
 
 def build_instruction_store():
     """Return the appropriate instruction store for the environment.
 
-    * PostgreSQL when a connection string is configured AND psycopg2 is available;
+    * Azure SQL when a connection string is configured AND pyodbc is available;
     * in-memory :class:`InMemoryInstructionStore` otherwise (dev / test / single-replica).
 
     In production the in-memory fallback is refused unless ``KORENET_DEV_VOLATILE=1``
     (fail closed — mirrors the ledger store contract).
     """
     override = os.environ.get("KORENET_TREASURY_INSTRUCTION_BACKEND", "").strip().lower()
-    conn = _pg_connection_string()
+    conn = _sql_connection_string()
 
     if override == "memory":
         return InMemoryInstructionStore()
-    if override == "postgres" or (conn and _psycopg2_available()):
+    if override in ("postgres", "mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
         try:
-            return PostgresInstructionStore(conn)
+            return SqlInstructionStore(conn)
         except Exception as exc:  # fail closed in production
-            logger.error("Postgres instruction store init failed: %s", exc)
+            logger.error("SQL instruction store init failed: %s", exc)
             if _is_production() and not _volatile_allowed():
                 raise InstructionBackendUnavailable(
-                    f"Postgres instruction store required in production but unavailable: {exc}"
+                    f"SQL instruction store required in production but unavailable: {exc}"
                 ) from exc
             logger.warning("falling back to in-memory instruction store (non-production)")
             return InMemoryInstructionStore()
 
     if _is_production() and not _volatile_allowed():
         raise InstructionBackendUnavailable(
-            "durable Postgres instruction store required in production "
-            "(set KORENET_PG_CONNECTION_STRING) or KORENET_DEV_VOLATILE=1 for dev"
+            "durable SQL instruction store required in production "
+            "(set KORENET_SQL_CONNECTION_STRING) or KORENET_DEV_VOLATILE=1 for dev"
         )
     return InMemoryInstructionStore()

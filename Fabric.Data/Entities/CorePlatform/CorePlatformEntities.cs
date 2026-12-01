@@ -34,19 +34,19 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(32)]
         public string Status { get; set; } = "pending";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string DirectoryListing { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string OnboardingPortals { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string DnsRecords { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string TlsCertificates { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string IngressConfig { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -82,20 +82,20 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(256)]
         public string AdminName { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string JwtConfig { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string MtlsCertificateInfo { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string LickSignatureConfig { get; set; } = "{}";
 
         public bool MfaEnabled { get; set; } = true;
 
         public bool DeviceTrustEnabled { get; set; } = true;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string IpAllowlist { get; set; } = "[]";
 
         [MaxLength(32)]
@@ -131,10 +131,10 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(32)]
         public string Status { get; set; } = "provisioning";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ConnectionConfig { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Capabilities { get; set; } = "{}";
 
         public bool UipPropagation { get; set; } = true;
@@ -147,7 +147,7 @@ namespace Fabric.Data.Entities.CorePlatform
         public bool Replay { get; set; } = true;
         public bool Idempotency { get; set; } = true;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string SyncState { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -176,22 +176,22 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(64)]
         public string RailId { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string SettlementWindows { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string CutoffTimes { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string CurrencyMappings { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string CounterpartyMappings { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string RoutingLogic { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string CapabilityFlags { get; set; } = "{}";
 
         [MaxLength(16)]
@@ -231,7 +231,7 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(256)]
         public string ConfigKey { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ConfigValue { get; set; } = "{}";
 
         public int Version { get; set; } = 1;
@@ -245,7 +245,7 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(512)]
         public string ChangeReason { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string PreviousValue { get; set; } = "{}";
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -280,13 +280,13 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(32)]
         public string Status { get; set; } = "registered";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Configuration { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Metrics { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string HealthStatus { get; set; } = "{}";
 
         [MaxLength(256)]
@@ -323,13 +323,13 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(64)]
         public string Schedule { get; set; } = "daily";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Recipients { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Filters { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Parameters { get; set; } = "{}";
 
         [MaxLength(32)]
@@ -420,10 +420,10 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(512)]
         public string Subject { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Tags { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string RbacContext { get; set; } = "{}";
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -456,10 +456,10 @@ namespace Fabric.Data.Entities.CorePlatform
         [Required]
         public string Content { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Attachments { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Metadata { get; set; } = "{}";
 
         public DateTime SentAt { get; set; } = DateTime.UtcNow;
@@ -500,10 +500,10 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(32)]
         public string Status { get; set; } = "healthy";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string AlertConfig { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ErrorBudget { get; set; } = "{}";
 
         public int WindowDays { get; set; } = 30;
@@ -537,7 +537,7 @@ namespace Fabric.Data.Entities.CorePlatform
         [Column(TypeName = "decimal(18,6)")]
         public decimal Value { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Labels { get; set; } = "{}";
 
         public DateTime RecordedAt { get; set; } = DateTime.UtcNow;
@@ -582,19 +582,19 @@ namespace Fabric.Data.Entities.CorePlatform
         [Column(TypeName = "decimal(5,2)")]
         public decimal ResilienceScore { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string DimensionDetails { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Roadmap { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string QuickWins { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string MediumUpgrades { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ArchitectureUpgrades { get; set; } = "[]";
 
         public int Version { get; set; } = 1;
@@ -632,13 +632,13 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(256)]
         public string Actor { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string EventData { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string PreviousState { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string NewState { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -679,7 +679,7 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(64)]
         public string Category { get; set; } = "operations";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Tags { get; set; } = "[]";
 
         [MaxLength(512)]
@@ -719,7 +719,7 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(128)]
         public string ContentHash { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Details { get; set; } = "{}";
 
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
@@ -744,19 +744,19 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(64)]
         public string PolicyType { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Rules { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string DeviceFingerprints { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string GeoVelocityConfig { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string BehavioralBaseline { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string PrivilegeAnomalyConfig { get; set; } = "{}";
 
         public bool ContinuousAuthEnabled { get; set; } = true;
@@ -806,7 +806,7 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(64)]
         public string GeoLocation { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string EventData { get; set; } = "{}";
 
         [MaxLength(32)]
@@ -903,10 +903,10 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(32)]
         public string Decision { get; set; } = "review";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Factors { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Recommendations { get; set; } = "[]";
 
         public int Version { get; set; } = 1;
@@ -948,7 +948,7 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(128)]
         public string Nonce { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ThreatDetails { get; set; } = "{}";
 
         [Required]
@@ -993,10 +993,10 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(32)]
         public string Status { get; set; } = "not_assessed";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Evidence { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string MappedControls { get; set; } = "{}";
 
         [MaxLength(256)]
@@ -1040,10 +1040,10 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(32)]
         public string Status { get; set; } = "pending";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Input { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Output { get; set; } = "{}";
 
         [MaxLength(512)]
@@ -1089,13 +1089,13 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(128)]
         public string ResourceId { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string EventData { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string PreviousState { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string NewState { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -1139,7 +1139,7 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(128)]
         public string ServiceName { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ReplayData { get; set; } = "{}";
 
         [MaxLength(128)]
@@ -1194,10 +1194,10 @@ namespace Fabric.Data.Entities.CorePlatform
         [MaxLength(32)]
         public string Effort { get; set; } = "medium";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Metrics { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string CongestionForecast { get; set; } = "{}";
 
         [Required]
@@ -1239,10 +1239,10 @@ namespace Fabric.Data.Entities.CorePlatform
         public bool FailoverTested { get; set; }
         public bool ReportingActive { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string CheckDetails { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Blockers { get; set; } = "[]";
 
         [MaxLength(256)]

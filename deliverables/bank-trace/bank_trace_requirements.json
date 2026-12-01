@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-10-06T06:08:14.872459+00:00",
+  "correlationId": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+  "primary_lookup_key": "UETR",
+  "legs": [
+    {
+      "leg": 1,
+      "amount": "SZL 2,500,000.00",
+      "beneficiary": "Mrs. Ndafudha F. Dlamini",
+      "beneficiary_id": "8202211200401",
+      "beneficiary_account": "77402433728",
+      "beneficiary_bank": "Swazi Bank",
+      "beneficiary_branch": "770000",
+      "beneficiary_bic": "SDSBSZMB",
+      "correspondent_bic": null,
+      "uetr": "de97ae67-8fd8-55a3-9344-978fbb8e0776",
+      "trn": "STTL-202610021633581610",
+      "settlement_id": "01a0fd77-21a7-7122-a3d8-50fafc2edff7",
+      "instruction_id": "INSTR-ESW-113D8D247FA6",
+      "payment_ref": "PAY-20261002-113D8D247FA6",
+      "settled_at": "2026-10-02T16:33:58Z",
+      "posted_at": "2026-10-02T16:34:45Z"
+    },
+    {
+      "leg": 2,
+      "amount": "SZL 4,500,000.00",
+      "beneficiary": "SIBUKO ACRES (PTY) LTD",
+      "beneficiary_id": null,
+      "beneficiary_account": "77402012822",
+      "beneficiary_bank": "Eswatini Bank",
+      "beneficiary_branch": "Mbabane (770001)",
+      "beneficiary_bic": "SDSBSZMB",
+      "correspondent_bic": "ABSAZAJJ",
+      "uetr": "1ec87c6e-bb98-55ff-a71d-e79dca389fa3",
+      "trn": "STTL-202610021634210692",
+      "settlement_id": "01a0fd77-7b1d-7e5b-a7c5-98274157c9b6",
+      "instruction_id": "INSTR-ESW-797A94675BF9",
+      "payment_ref": "PAY-20261002-797A94675BF9",
+      "settled_at": "2026-10-02T16:34:21Z",
+      "posted_at": "2026-10-02T16:34:46Z"
+    }
+  ],
+  "bank_search_order": [
+    "gpi tracker by UETR",
+    "incoming MT103/pacs.008: KORESZSZ -> SDSBSZMB, value 2026-10-02",
+    "suspense/unapplied SZL credits by amount + account",
+    "field 70 narrative: /KORE/<koreId>/UETR/<uetr>/INSTR/<instr>",
+    "leg 2 cover via correspondent ABSAZAJJ"
+  ]
+}

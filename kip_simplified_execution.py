@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KIP Simplified Execution - No External Dependencies
 Creates comprehensive payment documentation without ReportLab
@@ -99,7 +108,7 @@ def extract_payments_from_data(data: Any, source_file: str) -> Dict[str, Any]:
                 "customer_visible": True,
                 "transactible": True if uetr else False,
                 "available_usable": True if amount else False,
-                "spendable": True if amount and currency else False,
+                "spendable": "NOT_EVIDENCED",
             }
 
     elif isinstance(data, list):
@@ -146,7 +155,7 @@ def extract_payment_from_python(py_file: Path) -> Dict[str, Any]:
             "customer_visible": True,
             "transactible": True,
             "available_usable": True,
-            "spendable": True,
+            "spendable": "NOT_EVIDENCED",
         }
 
         return {payment_id: payment_data}
@@ -261,7 +270,7 @@ def generate_html_report(payment_registry: Dict[str, Any], output_path: str) -> 
             </tr>
             <tr>
                 <td>Spendable Payments</td>
-                <td>{sum(1 for p in payment_registry.values() if p.get('spendable', False))}</td>
+                <td>{sum(1 for p in payment_registry.values() if p.get('spendable') is True)}</td>
                 <td>Payments at full spendable status</td>
             </tr>
             <tr>
@@ -271,7 +280,7 @@ def generate_html_report(payment_registry: Dict[str, Any], output_path: str) -> 
             </tr>
             <tr>
                 <td>Completion Rate</td>
-                <td>{(sum(1 for p in payment_registry.values() if p.get('spendable', False)) / len(payment_registry) * 100):.1f}%</td>
+                <td>{(sum(1 for p in payment_registry.values() if p.get('spendable') is True) / len(payment_registry) * 100):.1f}%</td>
                 <td>Percentage at spendable status</td>
             </tr>
         </table>
@@ -297,7 +306,7 @@ def generate_html_report(payment_registry: Dict[str, Any], output_path: str) -> 
             customer_visible = payment.get("customer_visible", False)
             transactible = payment.get("transactible", False)
             available_usable = payment.get("available_usable", False)
-            spendable = payment.get("spendable", False)
+            spendable = payment.get("spendable") is True
 
             html_content += f"""
         <div class="payment-card">
@@ -366,7 +375,7 @@ def generate_html_report(payment_registry: Dict[str, Any], output_path: str) -> 
 
         # Add registry table rows
         for payment_id, payment in payment_registry.items():
-            status_icon = "✅ SPENDABLE" if payment.get("spendable") else "⏳ PENDING"
+            status_icon = "✅ SPENDABLE" if payment.get("spendable") is True else "⏳ PENDING"
 
             html_content += f"""
                 <tr>
@@ -442,7 +451,7 @@ def export_json_data(payment_registry: Dict[str, Any], output_dir: str) -> bool:
             "timestamp": timestamp,
             "total_payments": len(payment_registry),
             "spendable_count": sum(
-                1 for p in payment_registry.values() if p.get("spendable", False)
+                1 for p in payment_registry.values() if p.get("spendable") is True
             ),
             "status_distribution": {
                 "customer_visible": sum(
@@ -459,7 +468,7 @@ def export_json_data(payment_registry: Dict[str, Any], output_dir: str) -> bool:
                     if p.get("available_usable", False)
                 ),
                 "spendable": sum(
-                    1 for p in payment_registry.values() if p.get("spendable", False)
+                    1 for p in payment_registry.values() if p.get("spendable") is True
                 ),
             },
         }
@@ -506,7 +515,7 @@ def main():
         print(f"Timestamp: {timestamp}")
         print(f"Total Payments: {len(payment_registry)}")
         print(
-            f"Spendable Payments: {sum(1 for p in payment_registry.values() if p.get('spendable', False))}"
+            f"Spendable Payments: {sum(1 for p in payment_registry.values() if p.get('spendable') is True)}"
         )
         print(
             f"Customer Visible: {sum(1 for p in payment_registry.values() if p.get('customer_visible', False))}"

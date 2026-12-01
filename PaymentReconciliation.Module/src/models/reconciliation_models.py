@@ -22,9 +22,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from sqlalchemy.sql import func
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", "postgresql://korenet:password@postgresql:5432/korenet"
-)
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL must be set; no default credentials are permitted")
 engine = create_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
 Session = sessionmaker(bind=engine)
 Base = declarative_base()

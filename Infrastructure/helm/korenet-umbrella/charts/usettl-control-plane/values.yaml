@@ -1,0 +1,24 @@
+# Must be explicitly enabled after CI, security and deployment environment approval.
+enabled: false
+replicaCount: 2
+image:
+  repository: korenetsacr.azurecr.io/usettl-control-plane
+  digest: ""
+  pullPolicy: IfNotPresent
+service:
+  type: ClusterIP
+  port: 8080
+apiTokenSecret:
+  name: ""
+  key: token
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+# KSSCP authoritative member export; bank directory is not membership evidence.
+memberRegistrySecret:
+  name: ""
+  key: members.json

@@ -1,7 +1,7 @@
-"""Optional append-only persistence for incident reports (PostgreSQL).
+"""Optional append-only persistence for incident reports (SQL Server).
 
-No-op when ``KORENET_PG_CONNECTION_STRING`` is unset. When enabled, reports are
-written append-only to ``aic.incident_report`` via parameterised asyncpg calls
+No-op when ``KORENET_SQL_CONNECTION_STRING`` is unset. When enabled, reports are
+written append-only to ``aic.incident_report`` via parameterised omega_sql calls
 (never string-formatted SQL). An in-memory ring buffer of recent reports is
 always maintained so ``GET /api/v1/aic/incidents`` works without Postgres.
 Persistence failures never break the request path.
@@ -19,29 +19,9 @@ from .models import IncidentReport
 
 _LOG = logging.getLogger("omega10.aic.persistence")
 
-_CREATE_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS aic;
-CREATE TABLE IF NOT EXISTS aic.incident_report (
-    id                   BIGSERIAL PRIMARY KEY,
-    correlation_id       TEXT          NOT NULL,
-    generated_at         TIMESTAMPTZ   NOT NULL DEFAULT now(),
-    open_count           INTEGER       NOT NULL,
-    sev1_count           INTEGER       NOT NULL,
-    total_value_at_risk  NUMERIC(38,2) NOT NULL DEFAULT 0,
-    report               JSONB         NOT NULL,
-    created_at           TIMESTAMPTZ   NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS ix_aic_incident_report_correlation
-    ON aic.incident_report (correlation_id);
-CREATE INDEX IF NOT EXISTS ix_aic_incident_report_report_gin
-    ON aic.incident_report USING GIN (report jsonb_path_ops);
-"""
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[aic_incident_report];"
 
-_INSERT_REPORT = """
-INSERT INTO aic.incident_report
-    (correlation_id, open_count, sev1_count, total_value_at_risk, report)
-VALUES ($1, $2, $3, $4, $5::jsonb);
-"""
+_INSERT_REPORT = "INSERT INTO dbo.aic_incident_report (correlation_id, open_count, sev1_count, total_value_at_risk, report) VALUES (@p1, @p2, @p3, @p4, CAST(@p5 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:
@@ -58,16 +38,18 @@ class ReportStore:
         if not self.enabled or self._pool is not None:
             return
         try:
-            import asyncpg
+            from . import omega_sql as sql_driver
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_CREATE_SCHEMA)
         except Exception as exc:  # pragma: no cover - infra dependent
+            if self._pool is not None:
+                await self._pool.close()
             self._pool = None
             _LOG.error(
                 json.dumps(
@@ -78,6 +60,7 @@ class ReportStore:
                     }
                 )
             )
+            raise
 
     async def stop(self) -> None:
         if self._pool is not None:
@@ -85,6 +68,7 @@ class ReportStore:
                 await self._pool.close()
             except Exception:  # pragma: no cover - best effort
                 pass
+                raise
             self._pool = None
 
     async def save(self, report: IncidentReport) -> None:
@@ -114,6 +98,7 @@ class ReportStore:
                     }
                 )
             )
+            raise
 
     def recent_reports(self, limit: int = 50) -> List[Dict[str, Any]]:
         limit = max(1, min(limit, self._recent.maxlen or 200))

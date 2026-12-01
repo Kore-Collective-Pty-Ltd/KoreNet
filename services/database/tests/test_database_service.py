@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Unit tests for KoreNet Database Service
 Tests all database operations, gRPC endpoints, and integrations
@@ -37,7 +42,7 @@ class TestKoreNetDatabaseService:
         service.rabbitmq_channel = MagicMock()
         service.fabric_gateway = AsyncMock()
         service.fabric_client = AsyncMock()
-        service.pg_pool = AsyncMock()
+        service.sql_pool = MagicMock()
         service.mongo_client = AsyncMock()
         service.executor = MagicMock()
 
@@ -64,7 +69,7 @@ class TestKoreNetDatabaseService:
 
         mock_conn = AsyncMock()
         mock_conn.execute.return_value = None
-        service.pg_pool.acquire.return_value.__aenter__.return_value = mock_conn
+        service.sql_pool.acquire.return_value.__aenter__.return_value = mock_conn
 
         service._record_fabric_transaction = AsyncMock()
         service._publish_message = MagicMock()
@@ -102,7 +107,7 @@ class TestKoreNetDatabaseService:
         # Setup mocks to fail
         mock_conn = AsyncMock()
         mock_conn.execute.side_effect = Exception("Database connection failed")
-        service.pg_pool.acquire.return_value.__aenter__.return_value = mock_conn
+        service.sql_pool.acquire.return_value.__aenter__.return_value = mock_conn
 
         context = MagicMock()
 
@@ -146,7 +151,7 @@ class TestKoreNetDatabaseService:
         service.redis_client.get.assert_called_once()
 
         # Verify PostgreSQL was NOT called (cache hit)
-        service.pg_pool.acquire.assert_not_called()
+        service.sql_pool.acquire.assert_not_called()
 
     @pytest.mark.asyncio
     async def test_get_transaction_from_database_fallback(self, service):
@@ -169,7 +174,7 @@ class TestKoreNetDatabaseService:
 
         mock_conn = AsyncMock()
         mock_conn.fetchrow.return_value = db_row
-        service.pg_pool.acquire.return_value.__aenter__.return_value = mock_conn
+        service.sql_pool.acquire.return_value.__aenter__.return_value = mock_conn
 
         request = database_service_pb2.GetTransactionRequest(
             transaction_id=transaction_id
@@ -204,7 +209,7 @@ class TestKoreNetDatabaseService:
 
         mock_conn = AsyncMock()
         mock_conn.fetchrow.return_value = None  # No data found
-        service.pg_pool.acquire.return_value.__aenter__.return_value = mock_conn
+        service.sql_pool.acquire.return_value.__aenter__.return_value = mock_conn
 
         request = database_service_pb2.GetTransactionRequest(
             transaction_id=transaction_id
@@ -227,7 +232,7 @@ class TestKoreNetDatabaseService:
 
         mock_conn = AsyncMock()
         mock_conn.execute.return_value = "UPDATE 1"  # One row updated
-        service.pg_pool.acquire.return_value.__aenter__.return_value = mock_conn
+        service.sql_pool.acquire.return_value.__aenter__.return_value = mock_conn
 
         # Mock Redis cache
         cached_data = {"id": transaction_id, "status": "pending"}
@@ -268,7 +273,7 @@ class TestKoreNetDatabaseService:
 
         mock_conn = AsyncMock()
         mock_conn.execute.return_value = "UPDATE 0"  # No rows updated
-        service.pg_pool.acquire.return_value.__aenter__.return_value = mock_conn
+        service.sql_pool.acquire.return_value.__aenter__.return_value = mock_conn
 
         request = database_service_pb2.UpdateStatusRequest(
             transaction_id=transaction_id, status="completed"
@@ -331,7 +336,7 @@ class TestKoreNetDatabaseService:
         message = {"settlement_id": "settlement_123"}
 
         mock_conn = AsyncMock()
-        service.pg_pool.acquire.return_value.__aenter__.return_value = mock_conn
+        service.sql_pool.acquire.return_value.__aenter__.return_value = mock_conn
         service._record_fabric_transaction = AsyncMock()
 
         # Execute method

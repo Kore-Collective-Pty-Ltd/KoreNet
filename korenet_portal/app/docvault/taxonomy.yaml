@@ -154,6 +154,7 @@ tree:
       # General document / artifact stores
       - name: "Documents"
       - name: "Artifacts"
+      - name: "Deliverables"
       - name: "Evidence"
       - name: "Reports"
       - name: "Summaries"

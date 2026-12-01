@@ -66,9 +66,12 @@ public class PaymentService : IPaymentService
             {
                 Success = true,
                 PaymentId = request.PaymentId,
-                Status = "Completed",
-                CompletedAt = DateTime.UtcNow.AddMinutes(-5),
-                Message = "Payment completed successfully"
+                // TRUTH-ADOPT: this endpoint has no settlement-evidence lookup —
+                // it previously fabricated "Completed". Report the truthful
+                // unknown status until an evidence-backed status source exists.
+                Status = "Unknown",
+                CompletedAt = null,
+                Message = "Status lookup is not backed by settlement evidence; outcome is unknown."
             };
         }
         catch (Exception ex)

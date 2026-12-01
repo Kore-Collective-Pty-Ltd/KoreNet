@@ -48,7 +48,7 @@ Compile the following into a structured trace report:
 | SLA Compliance | RollingSlaEngine result |
 
 ## Escalation
-Correspondent trace requests from regulators escalate to Tier 5 (Human Gate) immediately. Standard correspondent traces are handled at Tier 2.
+Correspondent trace requests from regulators escalate to Tier 5 (Human Gate) immediately. *(mandatory: regulator-facing disclosure — what evidence leaves the estate is a compliance/legal decision; role: Compliance/Legal; resume automation: never.)* Standard correspondent traces are handled at Tier 2.
 
 ## Monitoring
 - All trace data is available via the Dashboard API endpoints.

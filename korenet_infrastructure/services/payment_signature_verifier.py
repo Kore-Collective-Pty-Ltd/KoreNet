@@ -1,6 +1,6 @@
 """Payment Signature Verifier - Round 21 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class SignatureVerification:
 class PaymentSignatureVerifier:
     """Manages payment signature verifier."""
     def __init__(self) -> None:
-        self._store: Dict[str, SignatureVerification] = {}
+        self._store = ScaffoldSharedDict("payment-signature-verifier", SignatureVerification)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", algorithm: str = "", signature: str = "", verified: bool = False, signer_id: str = "", tenant_id: str = "") -> SignatureVerification:
         item = SignatureVerification(kore_id=kore_id, algorithm=algorithm, signature=signature, verified=verified, signer_id=signer_id, tenant_id=tenant_id)

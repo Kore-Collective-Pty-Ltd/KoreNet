@@ -26,7 +26,7 @@ var sbConn = builder.Configuration["ServiceBus:ConnectionString"]
 builder.Services.AddKoreNetEventing(sbConn);
 builder.Services.AddTeamsNotifier(o => builder.Configuration.GetSection("TeamsNotifier").Bind(o));
 
-builder.Services.AddSingleton<IReconciliationRepository, PostgresReconciliationRepository>();
+builder.Services.AddSingleton<IReconciliationRepository, SqlReconciliationRepository>();
 builder.Services.AddSingleton<ReconciliationEngineService>();
 
 // Background sweep for stale unmatched entries

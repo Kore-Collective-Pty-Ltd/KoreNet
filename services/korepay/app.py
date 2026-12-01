@@ -19,10 +19,13 @@ EXECUTION + PNR preflight). All money is exact Decimal — no float.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import sys
+import threading
 import uuid
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Mapping, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -32,6 +35,7 @@ from domain import (  # noqa: E402
     PayError,
     PaymentBatch,
     PaymentInstruction,
+    pt_instruction_hash,
 )
 from fastapi import FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
@@ -58,6 +62,203 @@ _publisher = EventPublisher()
 _payments = Repository(_store, _publisher, PaymentInstruction.rehydrate)
 _batches = Repository(_store, _publisher, PaymentBatch.rehydrate)
 _mandates = Repository(_store, _publisher, Mandate.rehydrate)
+
+
+# ------------------------------------------- durable outcome-decision log ---
+# Settlement truth (BYPASS remediation): ``mark_settled`` must resolve a
+# decision that was RECORDED server-side — a decision object minted inline in
+# the request body is never trusted. Decisions are appended to an
+# ``OutcomeDecisionLog`` (KoreID-chained) via ``POST /api/v1/outcome-decisions``
+# and persisted to a JSONL file (``KOREPAY_DECISION_LOG_PATH``) so they survive
+# restarts wherever the store volume does. ``settle_payment`` looks the
+# ``decision_id`` up in this durable index and rejects anything that does not
+# resolve — caller-minted decisions fail closed.
+try:
+    import payment_truth as _pt  # noqa: E402
+except ImportError:  # pragma: no cover - dev checkout layout fallback
+    _pt_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "shared")
+    )
+    if _pt_dir not in sys.path:
+        sys.path.insert(0, _pt_dir)
+    try:
+        import payment_truth as _pt  # type: ignore[no-redef]  # noqa: E402
+    except ImportError:
+        _pt = None
+
+_DECISION_LOG_PATH = os.environ.get("KOREPAY_DECISION_LOG_PATH", "").strip()
+_AUTHORISED_DECIDERS = {
+    d.strip()
+    for d in os.environ.get("KOREPAY_AUTHORISED_DECIDERS", "").split(",")
+    if d.strip()
+}
+_decisions_lock = threading.Lock()
+_outcome_decisions = _pt.OutcomeDecisionLog() if _pt is not None else None
+_decision_index: Dict[str, Dict[str, Any]] = {}
+_decisions_loaded = False
+
+
+def _load_decision_index() -> None:
+    """Hydrate the durable decision index from the JSONL log (once)."""
+    global _decisions_loaded
+    with _decisions_lock:
+        if _decisions_loaded:
+            return
+        _decisions_loaded = True
+        if not _DECISION_LOG_PATH or not os.path.isfile(_DECISION_LOG_PATH):
+            return
+        try:
+            with open(_DECISION_LOG_PATH, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    did = str(rec.get("decision_id") or "").strip()
+                    if did:
+                        _decision_index[did] = rec
+        except OSError as exc:
+            emit_error(
+                "infrastructure",
+                "DECISION_LOG_LOAD_FAILED",
+                str(exc),
+                correlation_id="startup",
+                severity="CRITICAL",
+            )
+            _decision_index.clear()  # fail closed: nothing resolves
+
+
+def _record_outcome_decision(
+    *,
+    decision: str,
+    scope: str,
+    rule_id: str,
+    decider: str,
+    next_authorised_action: str,
+    rule_version: str = "1",
+    evidence_ref: str = "",
+) -> Dict[str, Any]:
+    """Record a KoreID-chained InternalOutcomeDecision and persist it."""
+    if _outcome_decisions is None or _pt is None:
+        raise HTTPException(
+            status_code=503, detail="payment-truth controls unavailable"
+        )
+    if _AUTHORISED_DECIDERS and decider not in _AUTHORISED_DECIDERS:
+        raise HTTPException(
+            status_code=403,
+            detail="decider is not an authorised outcome decider",
+        )
+    with _decisions_lock:
+        try:
+            rec = _outcome_decisions.record(
+                decision=decision,
+                scope=scope,
+                rule_id=rule_id,
+                rule_version=rule_version,
+                decider=decider,
+                next_authorised_action=next_authorised_action,
+                evidence_ref=evidence_ref,
+            )
+        except _pt.PaymentTruthError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        body = rec.as_dict()
+        _decision_index[rec.decision_id] = body
+        if _DECISION_LOG_PATH:
+            try:
+                parent = os.path.dirname(_DECISION_LOG_PATH)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                with open(_DECISION_LOG_PATH, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(body, sort_keys=True) + "\n")
+            except OSError as exc:
+                emit_error(
+                    "infrastructure",
+                    "DECISION_LOG_APPEND_FAILED",
+                    str(exc),
+                    correlation_id=rec.decision_id,
+                    severity="CRITICAL",
+                )
+                raise HTTPException(
+                    status_code=503, detail="decision log is not durable"
+                )
+        return body
+
+
+def _resolve_recorded_decision(decision: Any, *, context: str) -> Dict[str, Any]:
+    """Return the durable decision record referenced by ``decision_id``.
+
+    Caller-minted decision fields are never trusted: only the recorded record
+    is returned. Any decision fields the caller echoed alongside the id must
+    match the record exactly — a mismatch is a tamper attempt (fail closed).
+    """
+    _load_decision_index()
+    if not isinstance(decision, Mapping):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{context}: decision must be an object carrying the "
+                "decision_id of a server-recorded outcome decision"
+            ),
+        )
+    did = str(
+        decision.get("decision_id") or decision.get("decisionId") or ""
+    ).strip()
+    if not did:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{context}: decision_id of a recorded outcome decision is "
+                "required — inline/caller-minted decisions are rejected "
+                "(fail-closed)"
+            ),
+        )
+    rec = _decision_index.get(did)
+    if rec is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{context}: decision_id {did!r} does not resolve to a "
+                "recorded outcome decision"
+            ),
+        )
+    aliases = {
+        "decision": ("decision", "verdict"),
+        "scope": ("scope",),
+        "rule_id": ("rule_id", "rule"),
+        "rule_version": ("rule_version", "ruleVersion"),
+        "evidence_ref": ("evidence_ref", "evidence"),
+        "decider": ("decider",),
+        "next_authorised_action": ("next_authorised_action", "nextAction"),
+    }
+    for canonical, names in aliases.items():
+        supplied = ""
+        for name in names:
+            value = str(decision.get(name) or "").strip()
+            if value:
+                supplied = value
+                break
+        recorded = str(rec.get(canonical) or "").strip()
+        if supplied and recorded and supplied != recorded:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"{context}: decision field {canonical!r} does not match "
+                    "the recorded decision — refusing caller-amended "
+                    "authority (fail-closed)"
+                ),
+            )
+    if str(rec.get("decision")) == "fail_closed":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{context}: recorded decision {did} is fail_closed — "
+                "refusing to mark this outcome; reconciliation continues"
+            ),
+        )
+    return rec
 
 
 def _cid(x: Optional[str]) -> str:
@@ -152,6 +353,21 @@ class ApproveReq(BaseModel):
 
 class SettledReq(BaseModel):
     settlement_reference: str
+    # Must carry ``decision_id`` of a server-recorded outcome decision —
+    # caller-minted decision objects are rejected (fail-closed).
+    decision: Dict[str, Any]
+
+
+class OutcomeDecisionReq(BaseModel):
+    """Request body for POST /api/v1/outcome-decisions."""
+
+    decision: str
+    scope: str
+    rule_id: str = ""
+    rule_version: str = "1"
+    decider: str
+    next_authorised_action: str
+    evidence_ref: str = ""
 
 
 class ReturnReq(BaseModel):
@@ -175,6 +391,7 @@ class AddInstructionReq(BaseModel):
 
 class SubmittedReq(BaseModel):
     submission_reference: str
+    decision: Dict[str, Any]
 
 
 class CreateMandateReq(BaseModel):
@@ -198,14 +415,105 @@ def _payment_or_404(pid: str) -> PaymentInstruction:
     return p
 
 
+# --- payment idempotency (payment id + instruction hash) -------------------
+# Retries, delayed callbacks, failover and node recovery must not mint a
+# second payment. The dedup index maps end_to_end_id / instruction hash to the
+# original aggregate; it is rebuilt lazily from the event streams so it
+# survives process restart wherever the store does.
+_idem_lock = threading.Lock()
+_idem_index: Optional[Dict[str, str]] = None
+
+
+def _dedup_index() -> Dict[str, str]:
+    global _idem_index
+    with _idem_lock:
+        if _idem_index is None:
+            index: Dict[str, str] = {}
+            for aid in _store.all_ids():
+                for evt in _store.load(aid):
+                    if type(evt).__name__ == "PaymentInitiated":
+                        if evt.end_to_end_id:
+                            index.setdefault(evt.end_to_end_id, aid)
+                        if evt.instruction_hash:
+                            index.setdefault(evt.instruction_hash, aid)
+            _idem_index = index
+    return _idem_index
+
+
+def _dedup_remember(key: str, ihash: str, aggregate_id: str) -> None:
+    index = _dedup_index()
+    index[key] = aggregate_id
+    index[ihash] = aggregate_id
+
+
 @app.post("/api/v1/payments")
 def initiate_payment(
-    req: InitiatePaymentReq, x_correlation_id: Optional[str] = Header(None)
+    req: InitiatePaymentReq,
+    x_correlation_id: Optional[str] = Header(None),
+    x_idempotency_key: Optional[str] = Header(None),
 ) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     debtor = _party(req.debtor)
     creditor = _party(req.creditor)
     amount = _money(req.amount.amount, req.amount.currency)
+
+    dedup_key = (
+        req.end_to_end_id
+        or x_idempotency_key
+        or pt_instruction_hash(
+            {
+                "debtor": debtor.to_dict(),
+                "creditor": creditor.to_dict(),
+                "amount": amount.to_dict(),
+                "rail": req.rail,
+                "endToEndId": "",
+                "remittanceInfo": req.remittance_info,
+            }
+        )
+    )
+    # Aggregate id is pinned to the dedup key BEFORE the instruction hash, so
+    # the domain's `end_to_end_id or agg_id` convention hashes identically on
+    # every retry.
+    pinned_id = "idem-" + hashlib.sha256(dedup_key.encode("utf-8")).hexdigest()[:32]
+    ihash = pt_instruction_hash(
+        {
+            "debtor": debtor.to_dict(),
+            "creditor": creditor.to_dict(),
+            "amount": amount.to_dict(),
+            "rail": req.rail,
+            "endToEndId": req.end_to_end_id or pinned_id,
+            "remittanceInfo": req.remittance_info,
+        }
+    )
+
+    def _replay(existing_id: str) -> Dict[str, Any]:
+        prior = _payments.load(existing_id)
+        if prior is None:
+            raise HTTPException(status_code=409, detail="idempotency index stale")
+        snap = prior.snapshot()
+        if prior.instruction_hash and prior.instruction_hash != ihash:
+            # Same dedup key, different instruction — never silently
+            # resubmit: the original remains the only payment.
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "idempotency conflict: this key was already used with a "
+                    "different instruction payload; the original payment "
+                    f"({existing_id}) is preserved"
+                ),
+            )
+        snap["duplicate"] = True
+        snap["replayed"] = True
+        return snap
+
+    existing_id = _dedup_index().get(dedup_key) or _dedup_index().get(ihash)
+    if existing_id is not None:
+        return _replay(existing_id)
+
+    # Write-boundary fence: the aggregate id is pinned to the dedup key, so
+    # two replicas racing the in-memory index still converge on ONE stream —
+    # the loser hits the SQL unique constraint (expected_version=0 conflict)
+    # and replays the winner's payment instead of minting a duplicate.
     try:
         pi, evt = PaymentInstruction.initiate(
             debtor=debtor,
@@ -215,10 +523,15 @@ def initiate_payment(
             end_to_end_id=req.end_to_end_id,
             remittance_info=req.remittance_info,
             correlation_id=cid,
+            aggregate_id=pinned_id,
         )
     except PayError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    _payments.save_new(pi.aggregate_id, [evt])
+    try:
+        _payments.save_new(pi.aggregate_id, [evt])
+    except ConcurrencyError:
+        return _replay(pi.aggregate_id)
+    _dedup_remember(dedup_key, ihash, pi.aggregate_id)
     return pi.snapshot()
 
 
@@ -255,15 +568,39 @@ def propose_payment_settlement(
     return snap
 
 
+@app.post("/api/v1/outcome-decisions")
+def record_outcome_decision(
+    req: OutcomeDecisionReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    """Record a durable InternalOutcomeDecision (KoreID-chained).
+
+    This is the ONLY way a decision becomes visible to ``mark_settled`` —
+    decisions are never minted inline on the settlement call itself.
+    """
+    return _record_outcome_decision(
+        decision=req.decision,
+        scope=req.scope,
+        rule_id=req.rule_id,
+        rule_version=req.rule_version,
+        decider=req.decider,
+        next_authorised_action=req.next_authorised_action,
+        evidence_ref=req.evidence_ref,
+    )
+
+
 @app.post("/api/v1/payments/{payment_id}/settled")
 def settle_payment(
     payment_id: str, req: SettledReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
+    recorded = _resolve_recorded_decision(
+        req.decision, context="payment.mark_settled"
+    )
     return _mutate_payment(
         payment_id,
         "mark_settled",
         _cid(x_correlation_id),
         settlement_reference=req.settlement_reference,
+        decision=recorded,
     )
 
 
@@ -382,11 +719,15 @@ def propose_batch_submission(
 def mark_batch_submitted(
     batch_id: str, req: SubmittedReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
+    recorded = _resolve_recorded_decision(
+        req.decision, context="batch.mark_submitted"
+    )
     return _mutate_batch(
         batch_id,
         "mark_submitted",
         _cid(x_correlation_id),
         submission_reference=req.submission_reference,
+        decision=recorded,
     )
 
 

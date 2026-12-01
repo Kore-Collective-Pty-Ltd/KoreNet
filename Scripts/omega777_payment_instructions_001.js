@@ -1,3 +1,9 @@
+// SUPERSEDED POST-CUTOVER (2026-10-06): this was a one-off PG-era
+// remediation job that ran inside the mcp-postgres pod against the
+// legacy fabric Postgres store. Its work is complete and migrated;
+// the MSSQL authority does not carry ledger.ledger_accounts.
+// Retained for audit history — do NOT re-run against the
+// post-cutover authority without a schema remap.
 // KoreNet OMEGA777 payment instructions — 3 x R100,000 ZAR.
 // Runs inside the mcp-postgres pod (POSTGRES_CONNECTION_STRING). Idempotent via
 // deterministic instruction_id (uuid v5-style: fixed ids below, ON CONFLICT skip).
@@ -6,6 +12,8 @@
 // 50023258486, owner CITIUS33, venue IVESZAJJ). Status 'Initiated' = entered the
 // payments_sa pipeline; downstream bank execution is rail-gated and will refuse
 // closed until the bank rail credentials are live.
+throw new Error('RETIRED: PostgreSQL-era remediation job — do not re-run');
+
 const { Client } = require("pg");
 
 const TENANT = "c44685be-fd01-4433-a3b6-c46d3e11b82c";

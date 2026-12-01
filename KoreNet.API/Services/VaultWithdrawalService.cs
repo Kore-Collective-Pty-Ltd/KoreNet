@@ -1,4 +1,5 @@
-﻿using KoreNet.API.Utilities;
+﻿using KoreNet.API.Auth;
+using KoreNet.API.Utilities;
 using System;
 using System.Threading.Tasks;
 using KoreNet.API.Models;
@@ -14,17 +15,43 @@ namespace KoreNet.API.Services
         private readonly IPdfConfirmationService _pdfService;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly FabricServiceTokenProvider _fabricTokens;
 
         public VaultWithdrawalService(
             IVaultHandler vaultHandler,
             IPdfConfirmationService pdfService,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            FabricServiceTokenProvider fabricTokens)
         {
             _vaultHandler = vaultHandler;
             _pdfService = pdfService;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _fabricTokens = fabricTokens;
+        }
+
+        /// <summary>
+        /// Builds a request to the Fabric host with a per-request service JWT.
+        /// The Fabric crypto relay enforces a deny-by-default JWT FallbackPolicy,
+        /// so unauthenticated calls 401. The token is attached per request —
+        /// never on the shared HttpClient — because the same client also calls
+        /// KoreChain and the Ethereum node, which must not receive it.
+        /// Fails closed: ServiceTokenIssuer.GetToken() throws when no signing
+        /// secret is configured, so the withdrawal aborts rather than going out
+        /// unauthenticated.
+        /// </summary>
+        private System.Net.Http.HttpRequestMessage CreateFabricRequest(
+            System.Net.Http.HttpMethod method,
+            string url,
+            System.Net.Http.HttpContent? content,
+            bool relaySender)
+        {
+            var request = new System.Net.Http.HttpRequestMessage(method, url) { Content = content };
+            request.Headers.Authorization = relaySender
+                ? _fabricTokens.RelaySenderHeader()
+                : _fabricTokens.ReaderHeader();
+            return request;
         }
 
         public async Task<VaultWithdrawalResult> ExecuteWithdrawalAsync(
@@ -350,7 +377,12 @@ namespace KoreNet.API.Services
                     System.Text.Encoding.UTF8,
                     "application/json");
 
-                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/bitcoin/send", jsonContent);
+                using var btcRequestMessage = CreateFabricRequest(
+                    System.Net.Http.HttpMethod.Post,
+                    $"{fabricServiceUrl}/api/bitcoin/send",
+                    jsonContent,
+                    relaySender: true);
+                var response = await httpClient.SendAsync(btcRequestMessage);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -427,7 +459,7 @@ namespace KoreNet.API.Services
             var weiAmount = System.Numerics.BigInteger.Multiply(
                 new System.Numerics.BigInteger(amount * 1000000000m), // amount in Gwei
                 new System.Numerics.BigInteger(1000000000L)); // Gwei to Wei
-            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
+            var uetr = Guid.NewGuid().ToString("D");
 
             try
             {
@@ -577,7 +609,12 @@ namespace KoreNet.API.Services
                         System.Text.Encoding.UTF8,
                         "application/json");
 
-                    var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/ethereum/send", jsonContent);
+                    using var ethFabricRequest = CreateFabricRequest(
+                        System.Net.Http.HttpMethod.Post,
+                        $"{fabricServiceUrl}/api/ethereum/send",
+                        jsonContent,
+                        relaySender: true);
+                    var response = await httpClient.SendAsync(ethFabricRequest);
                     
                     if (response.IsSuccessStatusCode)
                     {
@@ -653,7 +690,7 @@ namespace KoreNet.API.Services
 
             // USDT amount in minor units (6 decimals)
             var usdtMinorUnits = new System.Numerics.BigInteger(amount * 1000000m);
-            var uetr = Guid.NewGuid().ToString("N").ToUpperInvariant();
+            var uetr = Guid.NewGuid().ToString("D");
 
             try
             {
@@ -810,7 +847,12 @@ namespace KoreNet.API.Services
                         System.Text.Encoding.UTF8,
                         "application/json");
 
-                    var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/stablecoin/usdt/send", jsonContent);
+                    using var usdtFabricRequest = CreateFabricRequest(
+                        System.Net.Http.HttpMethod.Post,
+                        $"{fabricServiceUrl}/api/stablecoin/usdt/send",
+                        jsonContent,
+                        relaySender: true);
+                    var response = await httpClient.SendAsync(usdtFabricRequest);
                     
                     if (response.IsSuccessStatusCode)
                     {
@@ -899,7 +941,12 @@ namespace KoreNet.API.Services
                     System.Text.Encoding.UTF8,
                     "application/json");
 
-                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/stablecoin/usdc/send", jsonContent);
+                using var usdcFabricRequest = CreateFabricRequest(
+                    System.Net.Http.HttpMethod.Post,
+                    $"{fabricServiceUrl}/api/stablecoin/usdc/send",
+                    jsonContent,
+                    relaySender: true);
+                var response = await httpClient.SendAsync(usdcFabricRequest);
                 
                 if (response.IsSuccessStatusCode)
                 {
@@ -952,7 +999,12 @@ namespace KoreNet.API.Services
                 ?? throw new InvalidOperationException("FABRIC_GRPC_URL is not configured. Cannot query withdrawal status.");
 
             using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.GetAsync($"{fabricServiceUrl}/api/blockchain/withdrawal-status/{Uri.EscapeDataString(txId)}");
+            using var statusRequest = CreateFabricRequest(
+                System.Net.Http.HttpMethod.Get,
+                $"{fabricServiceUrl}/api/blockchain/withdrawal-status/{Uri.EscapeDataString(txId)}",
+                content: null,
+                relaySender: false);
+            var response = await httpClient.SendAsync(statusRequest);
             response.EnsureSuccessStatusCode();
 
             var result = await response.Content.ReadFromJsonAsync<WithdrawalStatus>();

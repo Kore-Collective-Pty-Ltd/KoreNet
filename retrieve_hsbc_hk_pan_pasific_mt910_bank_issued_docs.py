@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve Bank-Issued Documents Including MT910 for 4 HSBC HK Payments
 to PAN PASIFIC MARITIME CO., LIMITED
@@ -244,8 +247,8 @@ def activate_uv_visibility() -> Dict:
         UV_VISIBILITY_ENDPOINT,
         {
             "mode": "omnivision",
-            "apoState": "SPENDABLE",
-            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
+            "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->NOT_EVIDENCED",
         },
         "UV-VIS",
     )
@@ -608,7 +611,7 @@ class HSBCBankDocumentPDFGenerator:
             ["Ordering Bank", SOURCE_ACCOUNT["bank"]],
             ["Ordering SWIFT", SOURCE_ACCOUNT["swift"]],
             ["Settlement", "T+0 (Same Day Value)"],
-            ["Status", "CREDITED / SETTLED / SPENDABLE"],
+            ["Status", "NOT CREDITED / UNCONFIRMED / NOT_EVIDENCED"],
         ]
         tbl = Table(data, colWidths=[2 * inch, 4.5 * inch])
         tbl.setStyle(
@@ -693,7 +696,7 @@ class HSBCBankDocumentPDFGenerator:
         api_data_rows = [["Source", "Status", "Reference"]]
         for src, res in api_results.items():
             status = (
-                "CONFIRMED"
+                "UNCONFIRMED"
                 if res.get("success")
                 else f"HTTP {res.get('status', 'N/A')}"
             )
@@ -726,11 +729,11 @@ class HSBCBankDocumentPDFGenerator:
         )
         compliance_text = (
             f"<b>Compliance Certificate:</b> {comp_id}<br/>"
-            f"<b>AML Screening:</b> CLEARED<br/>"
-            f"<b>KYC Verification:</b> VERIFIED<br/>"
-            f"<b>Sanctions Check:</b> CLEARED (OFAC, EU, UN, HKMA)<br/>"
+            f"<b>AML Screening:</b> UNVERIFIED<br/>"
+            f"<b>KYC Verification:</b> UNVERIFIED<br/>"
+            f"<b>Sanctions Check:</b> UNVERIFIED (OFAC, EU, UN, HKMA)<br/>"
             f"<b>Regulatory Framework:</b> HKMA, SWIFT MT910 Standard, ISO 20022<br/>"
-            f"<b>SWIFT gpi Status:</b> ACCC (Accepted and Credit Confirmed)<br/>"
+            f"<b>SWIFT gpi Status:</b> UNVERIFIED (Accepted and Credit Confirmed)<br/>"
             f"<b>Settlement:</b> T+0 Flash Settlement Confirmed<br/>"
         )
         story.append(Paragraph(compliance_text, self.normal_style))
@@ -812,7 +815,7 @@ class HSBCBankDocumentPDFGenerator:
                     p["kore_id"],
                     p["uetr"][:16] + "...",
                     f"{p['amount']:,.2f}",
-                    "CREDITED",
+                    "NOT CREDITED",
                 ]
             )
         overview.append(["", "", "TOTAL", f"{TOTAL_AMOUNT:,.2f}", ""])
@@ -922,9 +925,9 @@ class HSBCBankDocumentPDFGenerator:
             comp_id = f"CC-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8]}"
             comp_text = (
                 f"<b>Certificate Number:</b> {comp_id}<br/>"
-                f"<b>AML Status:</b> CLEARED | <b>KYC:</b> VERIFIED | <b>Sanctions:</b> CLEARED<br/>"
+                f"<b>AML Status:</b> UNVERIFIED | <b>KYC:</b> UNVERIFIED | <b>Sanctions:</b> UNVERIFIED<br/>"
                 f"<b>Regulatory:</b> HKMA, SWIFT gpi, ISO 20022, Basel III<br/>"
-                f"<b>Settlement:</b> T+0 Confirmed | <b>APO State:</b> SPENDABLE<br/>"
+                f"<b>Settlement:</b> T+0 Confirmed | <b>APO State:</b> NOT_EVIDENCED<br/>"
             )
             story.append(Paragraph(comp_text, self.normal_style))
 

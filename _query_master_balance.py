@@ -1,4 +1,4 @@
-﻿import asyncio, asyncpg, os, json, decimal
+import asyncio, asyncpg, os, json, decimal
 
 dsn = (
     os.environ.get('KORENET_CRM_PG_CONNECTION_STRING')

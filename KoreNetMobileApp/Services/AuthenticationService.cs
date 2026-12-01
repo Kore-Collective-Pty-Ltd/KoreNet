@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using KoreNetMobileApp.Configuration;
 using KoreNetMobileApp.Models;
+using KoreNetMobileApp.Services.Api;
 using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace KoreNetMobileApp.Services;
@@ -19,6 +20,9 @@ public class AuthenticationService : IAuthenticationService
 {
     private const string TokenKey = "korenet.auth.access";
     private const string RefreshKey = "korenet.auth.refresh";
+    private const string SourceKey = "korenet.auth.source";
+    private const string M365RefreshKey = "korenet.auth.m365.refresh";
+    private const string M365Source = "m365";
 
     private readonly HttpClient _httpClient;
     private readonly MobileEnvironmentConfig _config;
@@ -59,8 +63,117 @@ public class AuthenticationService : IAuthenticationService
         await SecureStorage.SetAsync(TokenKey, authResponse.EffectiveToken);
         if (!string.IsNullOrEmpty(authResponse.RefreshToken))
             await SecureStorage.SetAsync(RefreshKey, authResponse.RefreshToken);
+        SecureStorage.Remove(SourceKey);
+        SecureStorage.Remove(M365RefreshKey);
 
         return authResponse;
+    }
+
+    public bool IsMicrosoftSignInAvailable => _config.M365Enabled;
+
+    /// <summary>
+    /// Microsoft 365 sign-in: Entra authorization code + PKCE in the system browser
+    /// (no client secret, no embedded web view), then the ID token is exchanged at
+    /// KoreNet.API — which verifies signature, issuer, audience and tenant — for the
+    /// standard KoreNet session token. Returns null when the user cancels or any step
+    /// fails validation; the caller never receives a session it cannot trust.
+    /// </summary>
+    public async Task<AuthenticationResponse?> LoginWithMicrosoftAsync(CancellationToken cancellationToken = default)
+    {
+        if (!_config.M365Enabled)
+            throw new InvalidOperationException("Microsoft 365 sign-in is not configured for this build.");
+
+        var request = EntraPkceRequest.Create();
+        WebAuthenticatorResult callback;
+        try
+        {
+            callback = await WebAuthenticator.Default.AuthenticateAsync(new WebAuthenticatorOptions
+            {
+                Url = request.BuildAuthorizeUri(_config.M365TenantId!, _config.M365ClientId!, _config.M365RedirectUri),
+                CallbackUrl = new Uri(_config.M365RedirectUri),
+                PrefersEphemeralWebBrowserSession = true
+            });
+        }
+        catch (TaskCanceledException)
+        {
+            return null;
+        }
+
+        var code = request.ValidateCallback(callback.Properties);
+        if (code is null) return null;
+
+        var tokens = await RedeemAtEntraAsync(
+            request.BuildCodeRedemptionForm(_config.M365ClientId!, _config.M365RedirectUri, code), cancellationToken);
+        if (tokens?.IdToken is null || !NonceMatches(tokens.IdToken, request.Nonce)) return null;
+
+        return await ExchangeForKoreNetSessionAsync(tokens, cancellationToken);
+    }
+
+    private async Task<EntraTokenResponse?> RedeemAtEntraAsync(Dictionary<string, string> form, CancellationToken cancellationToken)
+    {
+        using var content = new FormUrlEncodedContent(form);
+        using var response = await _httpClient.PostAsync(
+            $"{EntraPkceRequest.AuthorityFor(_config.M365TenantId!)}/token", content, cancellationToken);
+        if (!response.IsSuccessStatusCode) return null;
+        return await response.Content.ReadFromJsonAsync<EntraTokenResponse>(_jsonOptions, cancellationToken);
+    }
+
+    private static bool NonceMatches(string idToken, string expectedNonce)
+    {
+        try
+        {
+            var nonce = new JsonWebTokenHandler().ReadJsonWebToken(idToken)
+                .Claims.FirstOrDefault(c => c.Type == "nonce")?.Value;
+            return string.Equals(nonce, expectedNonce, StringComparison.Ordinal);
+        }
+        catch { return false; }
+    }
+
+    private async Task<AuthenticationResponse?> ExchangeForKoreNetSessionAsync(
+        EntraTokenResponse tokens, CancellationToken cancellationToken)
+    {
+        using var response = await _httpClient.PostAsJsonAsync(
+            _config.M365ExchangeUrl, new { azureToken = tokens.IdToken }, _jsonOptions, cancellationToken);
+        if (!response.IsSuccessStatusCode) return null;
+
+        var session = await response.Content.ReadFromJsonAsync<AuthenticationResponse>(_jsonOptions, cancellationToken);
+        if (session is null || string.IsNullOrEmpty(session.EffectiveToken)) return null;
+
+        _currentToken = session.EffectiveToken;
+        _refreshToken = null;
+        _currentUser = session.User;
+
+        await SecureStorage.SetAsync(TokenKey, session.EffectiveToken);
+        SecureStorage.Remove(RefreshKey);
+        await SecureStorage.SetAsync(SourceKey, M365Source);
+        if (!string.IsNullOrEmpty(tokens.RefreshToken))
+            await SecureStorage.SetAsync(M365RefreshKey, tokens.RefreshToken);
+
+        return session;
+    }
+
+    /// <summary>Silent M365 renewal: Entra refresh token → fresh ID token → KoreNet session.</summary>
+    private async Task<bool> RefreshM365SessionAsync()
+    {
+        if (!_config.M365Enabled) return false;
+        string? entraRefresh;
+        try { entraRefresh = await SecureStorage.GetAsync(M365RefreshKey); }
+        catch { return false; }
+        if (string.IsNullOrEmpty(entraRefresh)) return false;
+
+        var tokens = await RedeemAtEntraAsync(EntraPkceRequest.BuildRefreshForm(_config.M365ClientId!, entraRefresh), CancellationToken.None);
+        if (tokens?.IdToken is null) return false;
+        tokens.RefreshToken ??= entraRefresh;
+        return await ExchangeForKoreNetSessionAsync(tokens, CancellationToken.None) is not null;
+    }
+
+    private sealed class EntraTokenResponse
+    {
+        [System.Text.Json.Serialization.JsonPropertyName("id_token")]
+        public string? IdToken { get; set; }
+
+        [System.Text.Json.Serialization.JsonPropertyName("refresh_token")]
+        public string? RefreshToken { get; set; }
     }
 
     public async Task<bool> LogoutAsync()
@@ -91,6 +204,8 @@ public class AuthenticationService : IAuthenticationService
             _currentUser = null;
             SecureStorage.Remove(TokenKey);
             SecureStorage.Remove(RefreshKey);
+            SecureStorage.Remove(SourceKey);
+            SecureStorage.Remove(M365RefreshKey);
         }
 
         return true;
@@ -147,6 +262,11 @@ public class AuthenticationService : IAuthenticationService
         await _refreshLock.WaitAsync();
         try
         {
+            string? source = null;
+            try { source = await SecureStorage.GetAsync(SourceKey); }
+            catch { /* treat as KoreID session */ }
+            if (source == M365Source) return await RefreshM365SessionAsync();
+
             var refreshToken = _refreshToken;
             if (string.IsNullOrEmpty(refreshToken))
             {

@@ -1,3 +1,4 @@
+using Common.Fabric.Finality;
 using Common.Fabric.Messaging;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -48,6 +49,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Add ULL module services
 builder.Services.AddScoped<IULLService, ULLService>();
 builder.Services.AddScoped<ULLGrpcService>();
+builder.Services.AddPaymentFinalityVectorClient(builder.Configuration);
+KoreNet.Messaging.Extensions.ServiceCollectionExtensions.AddKoreNetMessaging(builder.Services, builder.Configuration);
+builder.Services.AddScoped<ULLUetrSearchService>();
+builder.Services.AddScoped<KoreNet.Messaging.Abstractions.IULLUetrSearchService>(sp => sp.GetRequiredService<ULLUetrSearchService>());
 
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
@@ -115,6 +120,46 @@ app.MapGet("/health/live", () => Results.Ok(new {
     grandmasterMode = true
 }));
 
+// Liquidity release is gated on PCF evidence: spendable only when the Payment
+// Finality Vector verifies beneficiary credit and liquidity availability.
+app.MapGet("/api/v1/ull/payments/{paymentId}/liquidity-eligibility", async (
+    string paymentId,
+    [FromServices] IPaymentFinalityVectorClient finality,
+    CancellationToken ct) =>
+{
+    var lookup = await finality.GetAsync(paymentId, ct);
+    var v = lookup.Vector;
+    return Results.Ok(new
+    {
+        paymentId,
+        spendable = PaymentFinalityPolicy.IsLiquiditySpendable(v),
+        vectorId = v?.VectorId,
+        finalityState = v?.FinalityState ?? "UNAVAILABLE",
+        outstandingConditions = PaymentFinalityPolicy.OutstandingConditions(v, PaymentFinalityPolicy.LiquidityAvailability)
+            .Concat(PaymentFinalityPolicy.OutstandingConditions(v, PaymentFinalityPolicy.BeneficiaryCredit)),
+        unavailable = lookup.Unavailable,
+    });
+}).RequireAuthorization();
+
+// Read-only UETR search: resolves state from PCF and publishes the search
+// and result events to the EventBus. Requires an authenticated caller.
+app.MapGet("/api/v1/ull/uetr/{uetr}", async (
+    string uetr,
+    HttpContext context,
+    [FromServices] ULLUetrSearchService search,
+    CancellationToken ct) =>
+{
+    var correlationId = ULLUetrSearchService.NormalizeCorrelationId(
+        context.Request.Headers["x-correlation-id"].FirstOrDefault());
+    context.Response.Headers["x-correlation-id"] = correlationId;
+    if (!ULLUetrSearchService.TryCanonicalizeUetr(uetr, out var canonicalUetr))
+        return Results.BadRequest(new { error = "INVALID_UETR", detail = "UETR must be an RFC 4122 UUID v4." });
+    return Results.Ok(await search.SearchByUetrAsync(canonicalUetr, correlationId, ct));
+})
+    .RequireAuthorization();
+
+// ULL does not synchronise any ledger here: the request is audited and accepted
+// only. Callers must not read this reply as a completed sync or as finality.
 app.MapPost("/api/v1/ledger/sync", async (
     HttpContext context,
     [FromServices] IAuditTrail? auditTrail) =>
@@ -122,23 +167,31 @@ app.MapPost("/api/v1/ledger/sync", async (
     using var doc = await JsonDocument.ParseAsync(context.Request.Body);
     var root = doc.RootElement;
     var ledgerId = root.TryGetProperty("ledgerId", out var lid) ? lid.GetString() : "LEDGER-SETTLEMENTS";
-    var correlationId = root.TryGetProperty("correlationId", out var cid)
+    var bodyCorrelationId = root.TryGetProperty("correlationId", out var cid) && cid.ValueKind == JsonValueKind.String
         ? cid.GetString()
-        : context.Request.Headers["x-correlation-id"].FirstOrDefault()
-          ?? $"ULL-SYNC-{DateTime.UtcNow:yyyyMMddHHmmss}";
-    if (auditTrail != null)
+        : null;
+    var correlationId = string.IsNullOrWhiteSpace(bodyCorrelationId)
+        ? context.Request.Headers["x-correlation-id"].FirstOrDefault()
+        : bodyCorrelationId;
+    if (string.IsNullOrWhiteSpace(correlationId))
     {
-        await auditTrail.LogAsync("ULL.LedgerSync", new { ledgerId, correlationId, timestamp = DateTime.UtcNow });
+        return Results.BadRequest(new { error = "CORRELATION_ID_REQUIRED" });
     }
-    return Results.Ok(new
+    if (auditTrail is null)
     {
-        success = true,
+        return Results.Problem("Audit trail unavailable", statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    await auditTrail.LogAsync("ULL.LedgerSync.Accepted", new { ledgerId, correlationId, timestamp = DateTime.UtcNow });
+    return Results.Accepted(value: new
+    {
+        accepted = true,
+        synced = false,
         ledgerId,
         correlationId,
-        status = "SYNCED",
+        status = "ACCEPTED_NOT_SYNCED",
         timestamp = DateTime.UtcNow
     });
-});
+}).RequireAuthorization();
 app.MapGet("/health/omniversal", () => Results.Ok(new {
     status = "omniversal",
     module = "ULL",

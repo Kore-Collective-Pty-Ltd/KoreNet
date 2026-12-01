@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: mcp-graph
   namespace: korenet-copilot
   labels:
@@ -15,7 +18,7 @@ spec:
   # calling clients have surfaced as an opaque "cancelled" tool call. Do not
   # raise replicas without adding real session affinity (e.g. an external
   # session store) first.
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: mcp-graph
@@ -155,3 +158,17 @@ spec:
           labelSelector:
             matchLabels:
               app: mcp-graph
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mcp-graph-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mcp-graph

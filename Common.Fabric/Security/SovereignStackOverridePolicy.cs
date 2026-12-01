@@ -67,7 +67,29 @@ public static class SovereignStackOverridePolicy
     /// </summary>
     public static bool AllowsSovereignOverrideSoftPass(HttpContext? context, bool configEnabled = false)
     {
-        // Fleet-wide DR / full-sovereign activation: env arms soft-pass even when NO_STUBS is set.
+        // An override never defeats production strictness, even via an environment flag.
+        if (IsProductionStrict())
+            return false;
+
+        // No synthetic success for bank, vault, ledger, payments or onboarding.
+        // This holds even for non-production drills: a failure is never a receipt.
+        if (context is not null)
+        {
+            var path = context.Request.Path;
+            if (IsBankRegistrationPath(path)
+                || IsVaultSetupPath(path)
+                || IsVaultPairingPath(path)
+                || IsOpenBankingPath(path)
+                || IsUniversalLedgerBridgeExecPath(path)
+                || path.StartsWithSegments("/api/onboard")
+                || path.StartsWithSegments("/api/intake")
+                || path.StartsWithSegments("/api/bridge")
+                || path.StartsWithSegments("/api/v1/treasury")
+                || path.StartsWithSegments("/api/v1/payments"))
+                return false;
+        }
+
+        // Nonfinancial diagnostic overrides are allowed only outside strict production.
         if (Truthy(Environment.GetEnvironmentVariable("KORENET_SOVEREIGN_STACK_OVERRIDE_ENABLED")))
             return true;
 

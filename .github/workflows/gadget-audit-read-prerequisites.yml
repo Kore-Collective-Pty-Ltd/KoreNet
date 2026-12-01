@@ -1,0 +1,234 @@
+name: Gadget - Install Named Audit Reads
+run-name: Gadget audit read grants ${{ inputs.correlationId }} / ${{ fromJSON(inputs.approvalEnvelopeJson).nonce }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      parametersJson:
+        description: Exact signed canonical parameters
+        type: string
+        required: true
+      approvalEnvelopeJson:
+        description: Original public RS256 approval envelope
+        type: string
+        required: true
+      confirmationPhrase:
+        description: Exact operator runbook confirmation
+        type: string
+        required: true
+      correlationId:
+        description: Signed request correlation UUID
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: gadget-audit-read-prerequisites
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KORENET_RUNBOOK_ID: RB-GADGET-AUDIT-READ-PREREQUISITES-001
+      KORENET_RUNBOOK_PARAMETERS: ${{ inputs.parametersJson }}
+      KORENET_APPROVAL_ENVELOPE_JSON: ${{ inputs.approvalEnvelopeJson }}
+      KORENET_CONFIRMATION_PHRASE: ${{ inputs.confirmationPhrase }}
+      KORENET_CORRELATION_ID: ${{ inputs.correlationId }}
+      PNR_PREFLIGHT_DISABLED: 'false'
+      PNR_PREFLIGHT_URL: http://127.0.0.1:28083
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Initialize isolated execution paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "AZURE_CONFIG_DIR=$RUNNER_TEMP/az-gadget-read-$GITHUB_RUN_ID" >> "$GITHUB_ENV"
+          echo "KUBECONFIG=$RUNNER_TEMP/kube-gadget-read-$GITHUB_RUN_ID" >> "$GITHUB_ENV"
+          echo "RECEIPT_PATH=$RUNNER_TEMP/gadget-read-$GITHUB_RUN_ID.json" >> "$GITHUB_ENV"
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          path = Path(os.environ['RUNNER_TEMP']) / ('gadget-read-' + os.environ['GITHUB_RUN_ID'] + '.json')
+          path.write_text(json.dumps({
+              'eventType': 'gadget.audit.read-prerequisites.result',
+              'source': 'gadget-read-workflow', 'status': 'FAILED',
+              'phase': 'PRE_EXECUTION_VALIDATION', 'severity': 'HIGH',
+              'correlationId': os.environ['KORENET_CORRELATION_ID'],
+              'causationId': os.environ['KORENET_CORRELATION_ID'],
+              'timestampUtc': datetime.now(timezone.utc).isoformat(),
+              'runbookId': os.environ['KORENET_RUNBOOK_ID'],
+              'retainedOrRequestedObjects': [], 'retryAllowed': False,
+              'reason': 'No verified installation result; inspect workflow validation outcome',
+          }, indent=2))
+          PY
+
+      - name: Validate source, workflow origin and single-use dispatch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, subprocess
+          from uuid import UUID
+          from Scripts.ci.check_gadget_workflow_publisher import require_executor_publisher
+          parameters = json.loads(os.environ['KORENET_RUNBOOK_PARAMETERS'])
+          UUID(os.environ['KORENET_CORRELATION_ID'])
+          if os.environ['GITHUB_REF'] != 'refs/heads/main' or parameters['sourceSha'] != os.environ['GITHUB_SHA']:
+              raise SystemExit('Reviewed immutable main source required')
+          if os.environ['GITHUB_RUN_ATTEMPT'] != '1':
+              raise SystemExit('Workflow rerun refused; reconcile prior attempt')
+          with open(os.environ['GITHUB_EVENT_PATH']) as file:
+              event = json.load(file)
+          require_executor_publisher(event, os.environ['GITHUB_ACTOR_ID'])
+          endpoint = '/repos/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/gadget-audit-read-prerequisites.yml/runs?event=workflow_dispatch&per_page=100'
+          history = json.loads(subprocess.check_output(['gh', 'api', endpoint], text=True))
+          if not isinstance(history.get('workflow_runs'), list) or len(history['workflow_runs']) >= 100 or history.get('total_count') != len(history['workflow_runs']):
+              raise SystemExit('Incomplete workflow history; replay check refused')
+          envelope = json.loads(os.environ['KORENET_APPROVAL_ENVELOPE_JSON'])
+          prefix = 'Gadget audit read grants ' + os.environ['KORENET_CORRELATION_ID'] + ' / '
+          matches = [r for r in history['workflow_runs'] if r.get('display_title', '').startswith(prefix)]
+          nonce_matches = [r for r in history['workflow_runs'] if r.get('display_title', '').endswith(' / ' + envelope['nonce'])]
+          if len(matches) != 1 or len(nonce_matches) != 1 or str(matches[0]['id']) != os.environ['GITHUB_RUN_ID'] or str(nonce_matches[0]['id']) != os.environ['GITHUB_RUN_ID']:
+              raise SystemExit('Duplicate or unverified dispatch; reconcile before retry')
+          PY
+
+      - name: Install declared verification and reporting dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/gadget-read-venv"
+          "$RUNNER_TEMP/gadget-read-venv/bin/pip" install -r Scripts/requirements-gadget-audit-read.txt
+          echo "$RUNNER_TEMP/gadget-read-venv/bin" >> "$GITHUB_PATH"
+
+      - uses: azure/login@v2
+        id: azure-login
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/use-kubelogin@v1
+        with:
+          kubelogin-version: v0.0.30
+
+      - name: Verify fixed tenant and subscription
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, subprocess
+          account = json.loads(subprocess.check_output(['az', 'account', 'show', '-o', 'json'], text=True))
+          if account['tenantId'] != 'c44685be-fd01-4433-a3b6-c46d3e11b82c' or account['id'] != '5ebb02ce-71f3-409b-91d3-e33bd7352b03':
+              raise SystemExit('OIDC identity tenant or subscription mismatch')
+          PY
+
+      - uses: azure/aks-set-context@v4
+        with:
+          resource-group: korenetprod
+          cluster-name: akskoreneet
+          admin: 'false'
+          use-kubelogin: 'true'
+
+      - name: Verify original approval and install only named reads
+        env:
+          SERVICE_BUS_NAMESPACE_FQDN: ${{ vars.SERVICE_BUS_NAMESPACE_FQDN }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, re
+          from urllib.parse import urlparse
+          if os.environ['SERVICE_BUS_NAMESPACE_FQDN'] != 'korenet-servicebus.servicebus.windows.net':
+              raise SystemExit('Audit transport configuration required')
+          webhook = urlparse(os.environ['TEAMS_WEBHOOK_URL'])
+          if webhook.scheme != 'https' or not webhook.hostname or webhook.username or webhook.password:
+              raise SystemExit('HTTPS Teams reporting configuration required')
+          PY
+          kubectl --context akskoreneet -n korenet port-forward service/koreops-pnr 28083:8080 >"$RUNNER_TEMP/gadget-pnr-$GITHUB_RUN_ID.log" 2>&1 &
+          FORWARD_PID=$!
+          trap 'kill "$FORWARD_PID" 2>/dev/null || true' EXIT
+          export FORWARD_PID
+          python - <<'PY'
+          import os, socket, time
+          for attempt in range(20):
+              os.kill(int(os.environ['FORWARD_PID']), 0)
+              try:
+                  with socket.create_connection(('127.0.0.1', 28083), timeout=1):
+                      break
+              except OSError:
+                  if attempt == 19:
+                      raise
+                  time.sleep(0.5)
+          PY
+          PNR_PREFLIGHT_TOKEN="$(kubectl --context akskoreneet -n korenet-copilot get secret pnr-ops-auth -o jsonpath='{.data.SENTINEL_BEARER}' | base64 --decode)"
+          test -n "$PNR_PREFLIGHT_TOKEN"
+          echo "::add-mask::$PNR_PREFLIGHT_TOKEN"
+          export PNR_PREFLIGHT_TOKEN
+          python Scripts/rb_gadget_audit_read_prerequisites_001.py --workflow-apply
+
+      - name: Publish result and preserve partial outcomes
+        if: always() && steps.azure-login.outcome == 'success'
+        env:
+          SERVICE_BUS_NAMESPACE_FQDN: ${{ vars.SERVICE_BUS_NAMESPACE_FQDN }}
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from azure.identity import DefaultAzureCredential
+          from azure.servicebus import ServiceBusClient, ServiceBusMessage
+          path = Path(os.environ['RECEIPT_PATH'])
+          event = json.loads(path.read_text()) if path.exists() else {
+              'eventType': 'gadget.audit.read-prerequisites.result',
+              'source': 'gadget-read-workflow', 'status': 'FAILED', 'severity': 'HIGH',
+              'correlationId': os.environ['KORENET_CORRELATION_ID'],
+              'causationId': os.environ['KORENET_CORRELATION_ID'],
+              'timestampUtc': datetime.now(timezone.utc).isoformat(),
+              'runbookId': os.environ['KORENET_RUNBOOK_ID'], 'retryAllowed': False}
+          path.write_text(json.dumps(event, indent=2))
+          print(json.dumps(event))
+          failures = []
+          try:
+              with DefaultAzureCredential() as credential, ServiceBusClient(os.environ['SERVICE_BUS_NAMESPACE_FQDN'], credential) as client:
+                  with client.get_topic_sender('korenet-infrastructure-errors') as sender:
+                      sender.send_messages(ServiceBusMessage(json.dumps(event), correlation_id=event['correlationId'], content_type='application/json'))
+          except Exception as error:
+              failures.append({'transport': 'eventbus', 'errorType': type(error).__name__})
+          try:
+              payload = json.dumps({'text': 'Gadget read grants: ' + event['status'] + '; correlationId=' + event['correlationId']}).encode()
+              request = urllib.request.Request(os.environ['TEAMS_WEBHOOK_URL'], data=payload, headers={'Content-Type': 'application/json'})
+              with urllib.request.urlopen(request, timeout=15) as response:
+                  if not 200 <= response.status < 300:
+                      raise RuntimeError('Teams rejected result')
+          except Exception as error:
+              failures.append({'transport': 'teams', 'errorType': type(error).__name__})
+          if failures:
+              print(json.dumps({'eventType': 'gadget.audit.reporting.failed', 'source': 'gadget-read-workflow', 'correlationId': event['correlationId'], 'causationId': event['correlationId'], 'timestampUtc': datetime.now(timezone.utc).isoformat(), 'severity': 'HIGH', 'failures': failures}))
+              raise SystemExit(1)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gadget-read-${{ inputs.correlationId }}
+          path: ${{ env.RECEIPT_PATH }}
+          if-no-files-found: error
+          retention-days: 30

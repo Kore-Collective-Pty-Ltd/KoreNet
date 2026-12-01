@@ -67,7 +67,7 @@ public sealed class V13_ApiHealthVerificationVerifier : ISectionVerifier
         // Check 4: Database access working (validated by V11)
         var dbConnection = _configuration.GetConnectionString("GenesisDb")
             ?? _configuration.GetConnectionString("DefaultConnection")
-            ?? _configuration.GetValue<string>("Data:PostgresConnectionString");
+            ?? _configuration.GetConnectionString("FabricSqlDb");
         var hasDb = !string.IsNullOrWhiteSpace(dbConnection);
         checks.Add(Chk(context, "database_access", "Database access configured for APIs",
             hasDb ? CheckResult.Pass : CheckResult.Fail, "configured", hasDb ? "configured" : "missing",

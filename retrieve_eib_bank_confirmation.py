@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 Retrieve Original Bank-Issued Confirmation from Emirates Islamic Bank
 Using Universal and Sovereign LICK Authentication
@@ -132,7 +137,7 @@ def retrieve_bank_confirmation(account_identifier, account_type="corporate"):
             if response.status_code == 200:
                 result = response.json()
                 print(f"\n{'='*80}")
-                print(f"✓ SUCCESS: Retrieved bank-issued confirmation")
+                print(f"✓ NOT_EVIDENCED: Retrieved bank-issued confirmation")
                 print(f"{'='*80}\n")
                 return result
             elif response.status_code == 404:

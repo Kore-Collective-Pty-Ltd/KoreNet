@@ -1,0 +1,75 @@
+# Capacity remediation proposal — Tier-1 gate 01.
+#
+# PROPOSAL ONLY. Provisioning these pools spends real money and requires an
+# Azure quota raise; both are owner-gated decisions. Nothing in this file
+# executes. It exists so the capacity gate has a concrete, reviewable path
+# instead of an abstract shortfall.
+kind: CapacityRemediationProposal
+apiVersion: fleet.korenet.cloud/v1
+metadata:
+  name: tiered-fleet-capacity
+  created: "2026-10-13"
+status: IN_PROGRESS_QUOTA_PENDING
+executionLog:
+  - "2026-10-13: owner approved proposal"
+  - "2026-10-13: regional cores quota GRANTED — 2048 vCPUs in all 3 regions (eastus2 128->2048, japaneast 40->2048, australiaeast 50->2048)"
+  - "2026-10-13: standardDSv5Family 2000 request FAILED (ContactSupport — sponsorship subs cannot self-serve v5)"
+  - "2026-10-13: standardDSv3Family request REJECTED (DeprecatedQuotaType — Azure steers to Dsv6)"
+  - "2026-10-13: StandardDsv6Family 2000 request submitted x3, InProgress"
+
+# Measured requirement (TIERED-FLEET.md §7): ~400 vCPU + ~5.7 TiB RAM +
+# ~348 TiB premium storage PER REGION. Observed headroom 8.6-41.5 vCPU (and
+# negative in australiaeast) => dedicated pools, not shared capacity.
+regions:
+  eastus2:      { validators: 159, cores: 159 }
+  japaneast:    { validators: 149, cores: 159 }
+  australiaeast: { validators: 119, cores: 159, note: "already over-committed; new pool mandatory" }
+
+# Proposed dedicated node pools per region (all tainted so no unrelated
+# workload schedules onto chain capacity):
+nodePools:
+  - name: uvcore
+    purpose: universal-core archive/indexer nodes
+    vmSize: Standard_D32s_v6   # revised v5->v6: DSv5 quota request failed (ContactSupport), DSv3 deprecated          # 32 vCPU / 128 Gi — ~13 core pods/pool-node worth of headroom bin-packs with validators handled below
+    nodeCount: 55                   # per region; ~1760 vCPU provisioned vs 636 needed by cores (4.5 req) — buffer for surge+system
+    zones: [1, 2, 3]                # satisfies pdbAndSpread's verified-zone requirement
+    taints:
+      - key: korenet.cloud/workload
+        value: universal-core
+        effect: NoSchedule
+    labels:
+      korenet.cloud/workload: universal-core
+    note: cores render nodeSelector+toleration for this pool when requiresDedicatedPool
+  - name: uvval
+    purpose: universal-validator deployments
+    vmSize: Standard_D8s_v6   # revised v5->v6          # 8 vCPU / 32 Gi
+    nodeCount: 24                   # ~192 vCPU vs ~160 needed (1 vCPU T1 req avg) per region
+    zones: [1, 2, 3]
+    taints:
+      - key: korenet.cloud/workload
+        value: universal-validator
+        effect: NoSchedule
+    labels:
+      korenet.cloud/workload: universal-validator
+    note: validator manifests get nodeSelector/toleration added at rollout (renderer flag); T1 hard zone spread requires >=3 zones live
+
+# Azure quota requests to file (per region):
+quotaRequests:
+  - sku: Standard Dsv6 Family vCPUs   # covers both pools (v5 self-serve denied, v3 deprecated)
+    requestedIncrease: 2000           # per region — SUBMITTED, awaiting approval
+    justification: "KoreNet tiered blockchain fleet: 477 archive nodes + 427 validators across 3 regions (see TIERED-FLEET.md)"
+  - sku: Premium SSD v2 / ZRS Files capacity
+    requestedIncrease: "400 TiB per region"
+    justification: "archive chain data 348 TiB + snapshot headroom"
+
+# What an operator runs once the owner approves + quota lands:
+applySequence:
+  - az aks nodepool add --cluster <per-region-cluster> --name uvcore --node-count 55 --node-vm-size Standard_D32s_v6 --zones 1 2 3 --node-taints "korenet.cloud/workload=universal-core:NoSchedule" --labels "korenet.cloud/workload=universal-core"
+  - az aks nodepool add --cluster <per-region-cluster> --name uvval --node-count 24 --node-vm-size Standard_D8s_v6 --zones 1 2 3 --node-taints "korenet.cloud/workload=universal-validator:NoSchedule" --labels "korenet.cloud/workload=universal-validator"
+  - kubectl get nodes -L topology.kubernetes.io/zone   # gate-06 verified-zone evidence
+  - "wave-gated apply: tier3 (3 chains) -> observe 48h -> next wave"
+
+acceptanceBeforeRollout:
+  - "Gate 1 re-measured against PROVISIONED pools (not quota approval): kubectl describe node allocatable >= requirement + 15%"
+  - "PDB drain test on one zone per region (gate 06)"
+  - "Cost sign-off on ~79 pool nodes/region (237 total) recorded"

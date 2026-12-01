@@ -1,6 +1,6 @@
 """Payment Nostro Reconciliation - Round 34 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class NostroReconciliation:
 class PaymentNostroReconciliation:
     """Manages payment nostro reconciliation."""
     def __init__(self) -> None:
-        self._store: Dict[str, NostroReconciliation] = {}
+        self._store = ScaffoldSharedDict("payment-nostro-reconciliation", NostroReconciliation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, nostro_account_id: str = "", period: str = "", expected_balance_zar: float = 0.0, actual_balance_zar: float = 0.0, discrepancy_zar: float = 0.0, status: str = "", tenant_id: str = "") -> NostroReconciliation:
         item = NostroReconciliation(nostro_account_id=nostro_account_id, period=period, expected_balance_zar=expected_balance_zar, actual_balance_zar=actual_balance_zar, discrepancy_zar=discrepancy_zar, status=status, tenant_id=tenant_id)

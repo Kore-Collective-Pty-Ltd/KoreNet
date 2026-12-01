@@ -76,7 +76,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
         }
 
         // Step 1: Jurisdiction routing — resolve entry/exit nodes for this payment
-        var routingDecision = _jurisdictionRouter.RouteTransaction(request);
+        var routingDecision = await _jurisdictionRouter.RouteTransactionAsync(request);
         if (!routingDecision.JurisdictionCompliant)
         {
             Interlocked.Increment(ref _totalFailed);
@@ -201,7 +201,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
         {
             _logger.LogError(
                 ex,
-                "PostgreSQL observation persistence failed CorrelationId={CorrelationId} EventType={EventType}",
+                "SQL observation persistence failed CorrelationId={CorrelationId} EventType={EventType}",
                 request.TransactionId,
                 "bank.edge.transaction.observed");
             return response with

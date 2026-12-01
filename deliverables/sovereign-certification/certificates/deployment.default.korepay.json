@@ -1,0 +1,42 @@
+{
+  "certificateId": "SC-EA78BD2FFA662280",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korepay",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/korepay:77.7.7@sha256:e0f06ab5847fb7410e5d7d50a6294bdf4a54b86dbc0935c1a00cd515103b21c7"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:e0f06ab5847fb7410e5d7d50a6294bdf4a54b86dbc0935c1a00cd515103b21c7",
+    "replicasDesired": 3,
+    "replicasReady": 3,
+    "labels": {
+      "app.kubernetes.io/instance": "korepay",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "korepay",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

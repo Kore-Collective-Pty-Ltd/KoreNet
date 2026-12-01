@@ -10,8 +10,8 @@ historical data sources in the KoreNet database:
 3. CardTransactions - Card-based transactions
 4. StagedTransactions - Staged/committed transactions
 
-The script connects directly to the PostgreSQL database and performs
-the migration with proper deduplication and error handling.
+The script connects directly to the SQL Server / Azure SQL database and
+performs the migration with proper deduplication and error handling.
 
 Usage:
     python migrate_settlement_transactions.py                    # Full migration
@@ -29,8 +29,13 @@ import logging
 from datetime import datetime, timezone
 from typing import Dict, List, Optional, Any
 from dataclasses import dataclass, field, asdict
-import psycopg2
-from psycopg2.extras import RealDictCursor, execute_batch
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(_REPO_ROOT / "Scripts") not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT / "Scripts"))
+
+from _sql_env import connect  # noqa: E402
 
 # Configure logging
 logging.basicConfig(
@@ -131,28 +136,13 @@ class SettlementRecord:
 
 
 def get_db_connection():
-    """Get database connection from environment or defaults"""
-    # Try to get connection string from environment
-    conn_string = os.environ.get('POSTGRES_CONNECTION_STRING')
-    
-    if conn_string:
-        return psycopg2.connect(conn_string)
-    
-    # Fall back to individual parameters
-    host = os.environ.get('POSTGRES_HOST', 'korenetprog.postgres.database.azure.com')
-    port = os.environ.get('POSTGRES_PORT', '5432')
-    database = os.environ.get('POSTGRES_DATABASE', 'korenet_fabric')
-    user = os.environ.get('POSTGRES_USER', 'bryanadmin')
-    password = os.environ.get('POSTGRES_PASSWORD', 'S!exy1!@#12345')
-    
-    return psycopg2.connect(
-        host=host,
-        port=port,
-        database=database,
-        user=user,
-        password=password,
-        sslmode='require'
-    )
+    """Get a SQL Server connection via the shared env resolver (fail-closed).
+
+    Resolves KORENET_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING /
+    ConnectionStrings__* / SQL_SERVER + SQL_DATABASE. No Postgres variables
+    are honoured.
+    """
+    return connect()
 
 
 def infer_bank_profile(bank_name: Optional[str], bank_swift: Optional[str]) -> str:
@@ -178,13 +168,11 @@ def migrate_treasury_transfers(conn, dry_run: bool = False, limit: Optional[int]
     """Migrate TreasuryTransfers to SettlementTransactions"""
     stats = MigrationStats(source='TreasuryTransfers')
     
-    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+    with conn.dict_cursor() as cur:
         # Check if table exists
         cur.execute("""
-            SELECT EXISTS (
-                SELECT FROM information_schema.tables 
-                WHERE table_name = 'TreasuryTransfers'
-            )
+            SELECT CASE WHEN OBJECT_ID(N'dbo.TreasuryTransfers', 'U') IS NOT NULL
+                THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS [exists]
         """)
         if not cur.fetchone()['exists']:
             logger.warning("TreasuryTransfers table does not exist")
@@ -212,7 +200,7 @@ def migrate_treasury_transfers(conn, dry_run: bool = False, limit: Optional[int]
             ORDER BY "CreatedAt" ASC
         """
         if limit:
-            query += f" LIMIT {limit}"
+            query += f" OFFSET 0 ROWS FETCH NEXT {int(limit)} ROWS ONLY"
         
         cur.execute(query)
         transfers = cur.fetchall()
@@ -284,13 +272,11 @@ def migrate_vault_forced_credits(conn, dry_run: bool = False, limit: Optional[in
     """Migrate VaultForcedCredits to SettlementTransactions"""
     stats = MigrationStats(source='VaultForcedCredits')
     
-    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+    with conn.dict_cursor() as cur:
         # Check if table exists
         cur.execute("""
-            SELECT EXISTS (
-                SELECT FROM information_schema.tables 
-                WHERE table_name = 'vault_forced_credits'
-            )
+            SELECT CASE WHEN OBJECT_ID(N'dbo.vault_forced_credits', 'U') IS NOT NULL
+                THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS [exists]
         """)
         if not cur.fetchone()['exists']:
             logger.warning("vault_forced_credits table does not exist")
@@ -324,7 +310,7 @@ def migrate_vault_forced_credits(conn, dry_run: bool = False, limit: Optional[in
             ORDER BY created_at ASC
         """
         if limit:
-            query += f" LIMIT {limit}"
+            query += f" OFFSET 0 ROWS FETCH NEXT {int(limit)} ROWS ONLY"
         
         cur.execute(query)
         credits = cur.fetchall()
@@ -402,13 +388,11 @@ def migrate_card_transactions(conn, dry_run: bool = False, limit: Optional[int] 
     """Migrate CardTransactions to SettlementTransactions"""
     stats = MigrationStats(source='CardTransactions')
     
-    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+    with conn.dict_cursor() as cur:
         # Check if table exists
         cur.execute("""
-            SELECT EXISTS (
-                SELECT FROM information_schema.tables 
-                WHERE table_name = 'card_transactions'
-            )
+            SELECT CASE WHEN OBJECT_ID(N'dbo.card_transactions', 'U') IS NOT NULL
+                THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS [exists]
         """)
         if not cur.fetchone()['exists']:
             logger.warning("card_transactions table does not exist")
@@ -437,7 +421,7 @@ def migrate_card_transactions(conn, dry_run: bool = False, limit: Optional[int] 
             ORDER BY created_at ASC
         """
         if limit:
-            query += f" LIMIT {limit}"
+            query += f" OFFSET 0 ROWS FETCH NEXT {int(limit)} ROWS ONLY"
         
         cur.execute(query)
         transactions = cur.fetchall()
@@ -511,13 +495,11 @@ def migrate_staged_transactions(conn, dry_run: bool = False, limit: Optional[int
     """Migrate StagedTransactions (committed only) to SettlementTransactions"""
     stats = MigrationStats(source='StagedTransactions')
     
-    with conn.cursor(cursor_factory=RealDictCursor) as cur:
+    with conn.dict_cursor() as cur:
         # Check if table exists
         cur.execute("""
-            SELECT EXISTS (
-                SELECT FROM information_schema.tables 
-                WHERE table_name = 'StagedTransactions'
-            )
+            SELECT CASE WHEN OBJECT_ID(N'dbo.StagedTransactions', 'U') IS NOT NULL
+                THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS [exists]
         """)
         if not cur.fetchone()['exists']:
             logger.warning("StagedTransactions table does not exist")
@@ -540,7 +522,7 @@ def migrate_staged_transactions(conn, dry_run: bool = False, limit: Optional[int
             ORDER BY "PreparedAt" ASC
         """
         if limit:
-            query += f" LIMIT {limit}"
+            query += f" OFFSET 0 ROWS FETCH NEXT {int(limit)} ROWS ONLY"
         
         cur.execute(query)
         transactions = cur.fetchall()
@@ -605,15 +587,18 @@ def insert_settlement_records(conn, records: List[SettlementRecord], stats: Migr
                 branch_code, gl_account, description, metadata,
                 created_at, settled_at, posted_at, reconciled_at,
                 retry_count
-            ) VALUES (
+            )
+            SELECT
                 %s, %s, %s, %s, %s, %s,
                 %s, %s, %s, %s,
                 %s, %s, %s, %s,
                 %s, %s, %s, %s,
                 %s, %s, %s, %s,
                 0
+            WHERE NOT EXISTS (
+                SELECT 1 FROM settlement_transactions s
+                WHERE s.payment_id = %s
             )
-            ON CONFLICT (payment_id) DO NOTHING
         """
         
         batch_data = []
@@ -641,14 +626,15 @@ def insert_settlement_records(conn, records: List[SettlementRecord], stats: Migr
                     record.created_at or datetime.now(timezone.utc),
                     record.settled_at,
                     record.posted_at,
-                    record.reconciled_at
+                    record.reconciled_at,
+                    record.payment_id
                 ))
             except Exception as e:
                 stats.errors += 1
                 stats.error_details.append(f"Record {record.payment_id}: {str(e)}")
         
         try:
-            execute_batch(cur, insert_query, batch_data, page_size=100)
+            cur.executemany(insert_query, batch_data)
             conn.commit()
             stats.migrated = len(batch_data) - stats.errors
             logger.info(f"Inserted {stats.migrated} records from {stats.source}")
@@ -681,10 +667,8 @@ def run_migration(
         # Verify settlement_transactions table exists
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT EXISTS (
-                    SELECT FROM information_schema.tables 
-                    WHERE table_name = 'settlement_transactions'
-                )
+                SELECT CASE WHEN OBJECT_ID(N'dbo.settlement_transactions', 'U') IS NOT NULL
+                    THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END
             """)
             if not cur.fetchone()[0]:
                 logger.error("settlement_transactions table does not exist!")

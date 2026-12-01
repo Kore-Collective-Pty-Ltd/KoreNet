@@ -1,8 +1,8 @@
 """KoreID event store, CQRS projections & event publishing.
 
   * ``EventStore``  — append-only event log. In-memory by default (per AGENTS.md
-    dev fallback); if ``KORENET_PG_CONNECTION_STRING`` is set it persists to a
-    PostgreSQL ``identity_events`` table (optimistic-concurrency on version).
+    dev fallback); if ``KORENET_SQL_CONNECTION_STRING`` is set it persists to a
+    SQL Server ``identity_events`` table (optimistic-concurrency on version).
   * ``IdentityRepository`` — loads/rehydrates the write-side aggregate and
     appends new events with the expected version.
   * ``IdentityProjection`` — CQRS read model rebuilt purely from the event stream
@@ -25,6 +25,8 @@ import threading
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
+from sql_event_store import SqlEventStore
+
 from domain import DomainEvent, IdentityAggregate, IdentityError
 
 _log = logging.getLogger("koreid-platform")
@@ -40,90 +42,12 @@ class ConcurrencyError(IdentityError):
 
 # --------------------------------------------------------------------------- event store
 
-class EventStore:
-    """Append-only event log with optimistic concurrency on aggregate version."""
-
+class EventStore(SqlEventStore):
     def __init__(self) -> None:
-        self._lock = threading.RLock()
-        self._streams: Dict[str, List[DomainEvent]] = {}
-        self._pg_dsn = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip() or None
-        self._pg_ready = False
-        if self._pg_dsn:
-            self._init_pg()
+        super().__init__(SERVICE, DomainEvent, IdentityError, ConcurrencyError, _emit_error)
 
-    # -- postgres (optional) -----------------------------------------------------
-
-    def _init_pg(self) -> None:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                conn.execute(
-                    """
-                    CREATE TABLE IF NOT EXISTS identity_events (
-                        aggregate_id  TEXT        NOT NULL,
-                        version       INTEGER     NOT NULL,
-                        event_id      TEXT        NOT NULL,
-                        event_type    TEXT        NOT NULL,
-                        correlation_id TEXT       NOT NULL,
-                        occurred_at   TIMESTAMPTZ NOT NULL,
-                        envelope      JSONB       NOT NULL,
-                        PRIMARY KEY (aggregate_id, version)
-                    )
-                    """
-                )
-                conn.commit()
-            self._pg_ready = True
-        except Exception as exc:  # pragma: no cover - infra dependent
-            _emit_error("infrastructure", "PG_INIT_FAILED", str(exc), correlation_id="startup")
-            self._pg_ready = False
-
-    # -- api ---------------------------------------------------------------------
-
-    def append(self, aggregate_id: str, expected_version: int,
-               events: List[DomainEvent]) -> None:
-        if not events:
-            return
-        with self._lock:
-            stream = self._streams.setdefault(aggregate_id, [])
-            if len(stream) != expected_version:
-                raise ConcurrencyError(
-                    f"stale version for {aggregate_id}: expected {expected_version}, "
-                    f"store has {len(stream)}"
-                )
-            stream.extend(events)
-            if self._pg_ready:
-                self._persist_pg(aggregate_id, expected_version, events)
-
-    def load(self, aggregate_id: str) -> List[DomainEvent]:
-        with self._lock:
-            return list(self._streams.get(aggregate_id, []))
-
-    def all_streams(self) -> Dict[str, List[DomainEvent]]:
-        with self._lock:
-            return {k: list(v) for k, v in self._streams.items()}
-
-    def _persist_pg(self, aggregate_id: str, base_version: int,
-                    events: List[DomainEvent]) -> None:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                for i, evt in enumerate(events):
-                    env = evt.envelope()
-                    conn.execute(
-                        """INSERT INTO identity_events
-                           (aggregate_id, version, event_id, event_type,
-                            correlation_id, occurred_at, envelope)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-                        (aggregate_id, base_version + i + 1, evt.event_id,
-                         evt.event_type, evt.correlation_id, evt.occurred_at,
-                         json.dumps(env)),
-                    )
-                conn.commit()
-        except Exception as exc:  # pragma: no cover - infra dependent
-            _emit_error("infrastructure", "PG_APPEND_FAILED", str(exc),
-                        correlation_id=events[0].correlation_id)
+    def all_streams(self):
+        return {identity: self.load(identity) for identity in self.all_ids()}
 
 
 # --------------------------------------------------------------------------- repository
