@@ -1,0 +1,15 @@
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\bin\Release\net10.0\KoreNet.Messaging.deps.json
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\bin\Release\net10.0\KoreNet.Messaging.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\bin\Release\net10.0\KoreNet.Messaging.pdb
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\bin\Release\net10.0\KoreNet.Messaging.xml
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.csproj.AssemblyReference.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.GeneratedMSBuildEditorConfig.editorconfig
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.AssemblyInfoInputs.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.AssemblyInfo.cs
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.csproj.CoreCompileInputs.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.sourcelink.json
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\refint\KoreNet.Messaging.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.xml
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\KoreNet.Messaging.pdb
+C:\Code\KoreNetFinal\korenet-merge-oft\src\KoreNet.Messaging\obj\Release\net10.0\ref\KoreNet.Messaging.dll

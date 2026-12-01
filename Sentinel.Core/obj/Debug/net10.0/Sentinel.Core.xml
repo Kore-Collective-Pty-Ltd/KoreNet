@@ -1,0 +1,686 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Sentinel.Core</name>
+    </assembly>
+    <members>
+        <member name="T:Sentinel.Core.Configuration.MultisigApproverResolver">
+            <summary>
+            Resolves the LICK signer id for a named multisig approver.
+            Canonical Key Vault (koreconfigsa) name: MULTISIG-SIGNER-ID-{APPROVER}, e.g.
+            MULTISIG-SIGNER-ID-BRYAN. Configuration key Multisig:Approvers:{Approver} and the
+            MULTISIG_SIGNER_ID_{APPROVER} environment variable are accepted for local and CI use.
+            Returns null when an approver has no configured signer id. There is deliberately no
+            default: an approver the platform cannot identify must not be able to approve, and a
+            shared fallback id would let one person satisfy a multi-party quorum alone.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Data.SentinelDbContext">
+            <summary>
+            Backward-compatibility shim. The Sentinel persistence model has been folded
+            into the shared <see cref="T:Fabric.Data.Data.FabricDbContext"/> (SQL Server, schema "sentinel").
+            This derived context keeps the legacy DbSet names so out-of-scope consumers
+            (legacy hosts, test projects) continue to compile; new code should inject
+            <see cref="T:Fabric.Data.Data.FabricDbContext"/> directly via AddFabricData().
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Handlers.TreasuryGenesisEnforcementHandler">
+            <summary>
+            Handler for Treasury Genesis Enforcement events.
+            Processes incoming events and coordinates trigger execution, audit logging, and notifications.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Handlers.TreasuryGenesisEnforcementHandler.HandleAsync(Sentinel.Core.Triggers.TreasuryGenesisEnforcementEvent,System.Threading.CancellationToken)">
+            <summary>
+            Handles an incoming Treasury Genesis Enforcement event.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Handlers.TreasuryGenesisEnforcementHandler.HandleBlockedStatusAsync(Sentinel.Core.Triggers.TreasuryGenesisEnforcementEvent,Sentinel.Core.Handlers.HandlerResult,System.Threading.CancellationToken)">
+            <summary>
+            Handles BLOCKED status - requires human acknowledgment.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Handlers.TreasuryGenesisEnforcementHandler.HandleGenesisCompleteStatusAsync(Sentinel.Core.Triggers.TreasuryGenesisEnforcementEvent,Sentinel.Core.Handlers.HandlerResult,System.Threading.CancellationToken)">
+            <summary>
+            Handles GENESIS_COMPLETE status - no human ACK required.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Handlers.TreasuryGenesisEnforcementHandler.ProcessHumanAckAsync(System.Guid,System.String,System.Boolean,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Processes a human acknowledgment for a blocked enforcement.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Handlers.TreasuryGenesisEnforcementHandler.ValidateAcknowledgerAuthorityAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Validates that the acknowledger has authority to process the ACK.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Handlers.HandlerResult">
+            <summary>
+            Result of handler execution.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Handlers.HumanAckRequest">
+            <summary>
+            Human acknowledgment request.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Handlers.PersonaAlert">
+            <summary>
+            Persona alert for notifications.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.SentinelLiveMonitorConfig">
+            <summary>
+            Sentinel Live Monitor Blueprint Specification
+            Defines how Sentinel supervises the execution lifecycle (observe, alert, recover).
+            Operates as an oversight model for liquidity-movement operations.
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.Mode">
+            <summary>
+            Operational mode for the Sentinel Live Monitor
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.Monitor">
+            <summary>
+            Whether monitoring is enabled (conceptual flag for blueprint compliance)
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.AutoRecover">
+            <summary>
+            Whether auto-recovery is enabled for detected issues
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.LICKVerify">
+            <summary>
+            Whether LICK (Liquidity Infrastructure Cryptographic Key) verification is required
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.KRPTVerify">
+            <summary>
+            Whether KRPT (Kore Repair Protocol Technology) verification is required
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.AlertOn">
+            <summary>
+            Alert conditions that trigger notifications
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.EvidenceArtifacts">
+            <summary>
+            Evidence artifacts to collect during monitoring
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.MonitoringIntervalMs">
+            <summary>
+            Monitoring interval in milliseconds
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.MaxRecoveryAttempts">
+            <summary>
+            Maximum retry attempts for auto-recovery
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.RecoveryCooldownSeconds">
+            <summary>
+            Recovery cooldown period in seconds
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.AuthChainStaleThresholdSeconds">
+            <summary>
+            Threshold for stale authority chain detection (in seconds)
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.MirrorDriftThresholdMs">
+            <summary>
+            Threshold for mirror drift detection (in milliseconds)
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.DownstreamAckTimeoutSeconds">
+            <summary>
+            Timeout for downstream acknowledgment (in seconds)
+            </summary>
+        </member>
+        <member name="P:Sentinel.Core.Models.SentinelLiveMonitorConfig.PostingQueueStallThreshold">
+            <summary>
+            Threshold for posting queue stall detection (queue depth)
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.SentinelMonitorMode">
+            <summary>
+            Operational modes for Sentinel Live Monitor
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.SentinelMonitorMode.LiquidityMovementOversight">
+            <summary>
+            Primary mode: Oversees liquidity movement operations
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.SentinelMonitorMode.SettlementOversight">
+            <summary>
+            Settlement oversight mode
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.SentinelMonitorMode.ComplianceOversight">
+            <summary>
+            Compliance monitoring mode
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.SentinelMonitorMode.FullSystemOversight">
+            <summary>
+            Full system oversight mode
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.SentinelMonitorMode.ReadOnlySweep">
+            <summary>
+            Read-only sweep mode (KRPT default)
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.SentinelMonitorMode.ActiveIntervention">
+            <summary>
+            Active intervention mode
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.AlertCondition">
+            <summary>
+            Alert conditions that trigger Sentinel notifications
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.AUTH_CHAIN_STALE">
+            <summary>
+            Authority chain has become stale (no recent updates)
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.MIRROR_DRIFT_DETECTED">
+            <summary>
+            Mirror drift detected between primary and replica systems
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.DOWNSTREAM_NO_ACK">
+            <summary>
+            Downstream system has not acknowledged a message
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.POSTING_QUEUE_STALL">
+            <summary>
+            Posting queue has stalled (backlog exceeds threshold)
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.LICK_VERIFY_FAILED">
+            <summary>
+            LICK signature verification failed
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.KRPT_VERIFY_FAILED">
+            <summary>
+            KRPT trigger validation failed
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.VAULT_BALANCE_MISMATCH">
+            <summary>
+            Vault balance mismatch detected
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.SETTLEMENT_TIMEOUT">
+            <summary>
+            Settlement timeout exceeded
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.COMPLIANCE_FAILURE">
+            <summary>
+            Compliance check failed
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.MULTISIG_THRESHOLD_NOT_MET">
+            <summary>
+            Multi-signature threshold not met
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.ULL_BROADCAST_FAILURE">
+            <summary>
+            ULL broadcast failure
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.LEDGER_RECONCILIATION_MISMATCH">
+            <summary>
+            Ledger reconciliation mismatch
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.TOKEN_EXPIRATION_IMMINENT">
+            <summary>
+            Token expiration imminent
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.AlertCondition.RECOVERY_FAILED">
+            <summary>
+            Recovery attempt failed
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.EvidenceArtifactType">
+            <summary>
+            Types of evidence artifacts collected during monitoring
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.AuthorityChainId">
+            <summary>
+            Authority chain identifier for tracing authorization flow
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.ReconciliationManifestId">
+            <summary>
+            Reconciliation manifest identifier for ledger verification
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.TokenStatusSnapshot">
+            <summary>
+            Snapshot of token status at time of event
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.DownstreamAckBundle">
+            <summary>
+            Bundle of downstream acknowledgments
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.PostingReceiptsBundle">
+            <summary>
+            Bundle of posting receipts
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.LICKVerificationResult">
+            <summary>
+            LICK signature verification result
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.KRPTExecutionLog">
+            <summary>
+            KRPT trigger execution log
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.VaultStateSnapshot">
+            <summary>
+            Vault state snapshot
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.SettlementTraceBundle">
+            <summary>
+            Settlement trace bundle
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.ComplianceVerificationBundle">
+            <summary>
+            Compliance verification bundle
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.MultiSignatureCollection">
+            <summary>
+            Multi-signature collection
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.ULLBroadcastConfirmation">
+            <summary>
+            ULL broadcast confirmation
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Models.EvidenceArtifactType.RecoveryActionLog">
+            <summary>
+            Recovery action log
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.SentinelMonitorState">
+            <summary>
+            Represents the current state of the Sentinel Live Monitor
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.MonitorHealthStatus">
+            <summary>
+            Health status of the monitor
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.ActiveAlert">
+            <summary>
+            Represents an active alert in the system
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.AlertSeverity">
+            <summary>
+            Alert severity levels
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.EvidenceArtifact">
+            <summary>
+            Represents an evidence artifact collected during monitoring
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.RecoveryState">
+            <summary>
+            State of an ongoing recovery operation
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.RecoveryStatus">
+            <summary>
+            Recovery operation status
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.RecoveryAction">
+            <summary>
+            Represents a recovery action taken by the system
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.RecoveryActionType">
+            <summary>
+            Types of recovery actions
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.MonitorMetrics">
+            <summary>
+            Monitoring metrics
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.AuthorityChainState">
+            <summary>
+            State of the authority chain
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.AuthorityChainLink">
+            <summary>
+            A link in the authority chain
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.MirrorState">
+            <summary>
+            State of mirror synchronization
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.SyncStatus">
+            <summary>
+            Synchronization status
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.DownstreamState">
+            <summary>
+            State of downstream systems
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.DownstreamSystem">
+            <summary>
+            Represents a downstream system
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.DownstreamSystemStatus">
+            <summary>
+            Downstream system status
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.PostingQueueState">
+            <summary>
+            State of the posting queue
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.ObserveRequest">
+            <summary>
+            Request to observe a specific operation
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.ObserveResult">
+            <summary>
+            Result of an observation
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.RecoverRequest">
+            <summary>
+            Request to trigger recovery for a specific condition
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Models.RecoverResult">
+            <summary>
+            Result of a recovery operation
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.BlockchainTransactionService.ExecuteRealBlockchainTransactionAsync(System.String,System.Decimal,System.String)">
+            <summary>
+            Historical entry point kept for interface compatibility. In simulation mode it returns a
+            TEST- prefixed simulated hash rather than touching a chain.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.BlockchainTransactionService.VerifyFinalityAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Polls the finalized block tag and compares it against the block containing the transaction.
+            Returns false when the chain cannot be queried or the tx predates finality.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.BlockchainTransactionService.TronBase58ToHex(System.String)">
+            <summary>Decodes a base58check TRON address (T…) into the 21-byte "41"-prefixed hex form.</summary>
+        </member>
+        <member name="T:Sentinel.Core.Services.IBankRailClient">
+            <summary>
+            Submits a payment instruction to an authorised bank rail and returns the
+            reference the bank issued.
+            </summary>
+            <remarks>
+            Implementations must never invent a payment reference, a settlement status or an
+            MT103. A reference is evidence that a bank accepted an instruction, so it may only
+            originate from the bank. When no rail is configured the submission is refused.
+            </remarks>
+        </member>
+        <member name="P:Sentinel.Core.Services.IBankRailClient.IsConfigured">
+            <summary>True when an authorised rail endpoint is configured.</summary>
+        </member>
+        <member name="T:Sentinel.Core.Services.BankPaymentInstruction">
+            <summary>Instruction submitted to a bank rail. <paramref name="IdempotencyKey"/> must be stable per logical payment.</summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.BankPaymentInstruction.#ctor(System.String,System.String,System.Decimal,System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>Instruction submitted to a bank rail. <paramref name="IdempotencyKey"/> must be stable per logical payment.</summary>
+        </member>
+        <member name="T:Sentinel.Core.Services.BankPaymentResult">
+            <summary>
+            Outcome of a submission. <paramref name="MovementExecuted"/> is only ever true when
+            the bank confirmed it; an acknowledgement alone is not settlement.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.BankPaymentResult.#ctor(System.Boolean,System.Boolean,System.String,System.String,System.String,System.String)">
+            <summary>
+            Outcome of a submission. <paramref name="MovementExecuted"/> is only ever true when
+            the bank confirmed it; an acknowledgement alone is not settlement.
+            </summary>
+        </member>
+        <member name="F:Sentinel.Core.Services.BankRailClient.EndpointConfigKey">
+            <summary>Configuration key holding the authorised bank rail endpoint.</summary>
+        </member>
+        <member name="T:Sentinel.Core.Services.SentinelLiveMonitorBackgroundService">
+            <summary>
+            Background service that continuously monitors the system and executes the observe/alert/recover lifecycle.
+            Per 06_Sentinel_Live_Monitor.txt blueprint specification.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Services.ISentinelLiveMonitorPersistenceService">
+            <summary>
+            Service for persisting Sentinel Live Monitor state, alerts, artifacts, and recoveries to the database.
+            Per 06_Sentinel_Live_Monitor.txt blueprint specification.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Services.SentinelLiveMonitorPersistenceService">
+            <summary>
+            Implementation of the Sentinel Live Monitor persistence service using Entity Framework.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Services.ISentinelLiveMonitorService">
+            <summary>
+            Sentinel Live Monitor Service
+            Implements the observe/alert/recover lifecycle for liquidity-movement oversight.
+            Per 06_Sentinel_Live_Monitor.txt blueprint specification.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.GetConfiguration">
+            <summary>
+            Gets the current monitor configuration
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.UpdateConfiguration(Sentinel.Core.Models.SentinelLiveMonitorConfig)">
+            <summary>
+            Updates the monitor configuration
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.GetCurrentState">
+            <summary>
+            Gets the current monitor state
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.ObserveAsync(Sentinel.Core.Models.ObserveRequest,System.Threading.CancellationToken)">
+            <summary>
+            Observes an operation and collects evidence artifacts
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.RaiseAlertAsync(Sentinel.Core.Models.AlertCondition,System.String,System.Collections.Generic.Dictionary{System.String,System.Object},System.Threading.CancellationToken)">
+            <summary>
+            Raises an alert for a detected condition
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.AcknowledgeAlertAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Acknowledges an alert
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.ResolveAlertAsync(System.Guid,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Resolves an alert
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.RecoverAsync(Sentinel.Core.Models.RecoverRequest,System.Threading.CancellationToken)">
+            <summary>
+            Initiates recovery for a specific condition
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.CollectArtifactAsync(Sentinel.Core.Models.EvidenceArtifactType,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Collects an evidence artifact
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.VerifyLICKAsync(System.Byte[],System.String,System.Threading.CancellationToken)">
+            <summary>
+            Verifies LICK signature
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.VerifyKRPTAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Verifies KRPT trigger
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.CheckAuthorityChainAsync(System.Threading.CancellationToken)">
+            <summary>
+            Checks authority chain staleness
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.CheckMirrorDriftAsync(System.Threading.CancellationToken)">
+            <summary>
+            Checks mirror drift
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.CheckDownstreamAcksAsync(System.Threading.CancellationToken)">
+            <summary>
+            Checks downstream acknowledgments
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.CheckPostingQueueAsync(System.Threading.CancellationToken)">
+            <summary>
+            Checks posting queue status
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.RunMonitoringCycleAsync(System.Threading.CancellationToken)">
+            <summary>
+            Runs a full monitoring cycle
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.GetActiveAlerts">
+            <summary>
+            Gets all active alerts
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.GetArtifacts(System.String)">
+            <summary>
+            Gets all collected artifacts for a correlation ID
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.ISentinelLiveMonitorService.GetMetrics">
+            <summary>
+            Gets monitoring metrics
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Services.SentinelLiveMonitorService">
+            <summary>
+            Implementation of the Sentinel Live Monitor Service
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.SentinelTriggerProcessor.ValidateLICK(Sentinel.Core.Models.KrptTrigger)">
+             <summary>
+             Gate in front of payment_instruction and infrastructure_deployment, so every path out of
+             here must deny.
+            
+             The verifier (KoreNet.API LickApiController, POST api/lick/verify) answers 200 for BOTH
+             outcomes and puts the verdict in the body, so the previous `IsSuccessStatusCode` test
+             accepted a signature the verifier had just declared INVALID. Only an explicit "VERIFIED"
+             passes now, and the signature is submitted against this trigger's id rather than alone,
+             so a captured signature no longer authorises every trigger.
+            
+             NOT yet achieved: binding to the payload. LickVerifyRequest carries no payload or digest,
+             so the verifier cannot tell which instruction a signature covers - a signature valid for
+             one payload under a given trigger id still verifies for another. Closing that needs the
+             verifier extended; until then this gate must not be described as binding signature to
+             instruction.
+             </summary>
+        </member>
+        <member name="M:Sentinel.Core.Services.VaultBankWithdrawalService.SubmitToBankRailAsync(Sentinel.Core.Services.BankPaymentInstruction)">
+            <summary>
+            Submits an instruction to the authorised bank rail and returns the reference the
+            bank issued. Throws when the rail is unconfigured or the bank did not accept, so
+            no caller can mistake a refusal for a completed payment.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Triggers.TreasuryGenesisEnforcementTrigger">
+            <summary>
+            KRPT Trigger for Treasury Genesis Enforcement events.
+            Fires when a bank is BLOCKED or GENESIS_COMPLETE during treasury operational enablement.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Triggers.TreasuryGenesisEnforcementTrigger.ShouldFireAsync(Sentinel.Core.Triggers.TreasuryGenesisEnforcementEvent,System.Threading.CancellationToken)">
+            <summary>
+            Evaluates whether the trigger should fire based on the event payload.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Triggers.TreasuryGenesisEnforcementTrigger.FireAsync(Sentinel.Core.Triggers.TreasuryGenesisEnforcementEvent,System.Threading.CancellationToken)">
+            <summary>
+            Fires the trigger and executes associated actions.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Triggers.TreasuryGenesisEnforcementTrigger.WriteAuditRecordAsync(Sentinel.Core.Triggers.TreasuryGenesisEnforcementEvent,System.Threading.CancellationToken)">
+            <summary>
+            Writes an audit record to KoreLedger/CoreLedger.
+            </summary>
+        </member>
+        <member name="M:Sentinel.Core.Triggers.TreasuryGenesisEnforcementTrigger.RegisterTriggerAsync(System.Threading.CancellationToken)">
+            <summary>
+            Registers the trigger with the KRPT block registration service.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Triggers.TreasuryGenesisEnforcementEvent">
+            <summary>
+            Event payload for Treasury Genesis Enforcement events.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Triggers.TreasuryGenesisStatus">
+            <summary>
+            Status enum for Treasury Genesis enforcement.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Triggers.TriggerResult">
+            <summary>
+            Result of trigger execution.
+            </summary>
+        </member>
+        <member name="T:Sentinel.Core.Triggers.AuditRecord">
+            <summary>
+            Audit record for KoreLedger/CoreLedger.
+            </summary>
+        </member>
+    </members>
+</doc>
