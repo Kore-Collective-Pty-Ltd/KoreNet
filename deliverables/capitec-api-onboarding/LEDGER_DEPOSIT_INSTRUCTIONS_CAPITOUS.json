@@ -1,0 +1,124 @@
+{
+  "documentType": "LEDGER_DEPOSIT_INSTRUCTION_BATCH",
+  "version": "1.0",
+  "issuedBy": "KORE COLLECTIVE (PTY) LTD / USETTL Consortium",
+  "issuedAt": "2026-11-19T09:45:00Z",
+  "purpose": "Manual ledger deposit instructions for Capitec technician execution in the absence of API integration. Each entry carries the full consortium evidence chain so the manual credit reconciles back to the DLT settlement and vault posting.",
+  "batchReference": "LDB-CAPITOUS-20261119-001",
+  "totalInstructions": 2,
+  "totalAmount": "4100000.00",
+  "currency": "ZAR",
+
+  "debtor": {
+    "accountHolder": "KORE COLLECTIVE (PTY) LTD",
+    "registration": "2020/118214/07",
+    "accountNumber": "1050711262",
+    "accountTag": "PAYROLL",
+    "bank": "CAPITEC BANK LIMITED",
+    "branchCode": "450105",
+    "swiftBic": "CABLZAJJ",
+    "note": "Pairing-bound consortium operating account (BAP-CABLZAJJ-KORE-PAYROLL-001)"
+  },
+
+  "creditor": {
+    "accountHolder": "CAPITEUS HOLDINGS (PTY) LTD",
+    "registration": "2026/609656/07",
+    "accountNumber": "1055662995",
+    "bank": "CAPITEC BANK LIMITED",
+    "branchCode": "450105",
+    "swiftBic": "CABLZAJJ",
+    "onboarded": true,
+    "note": "Already-onboarded beneficiary; two-signer verified on USETTL node desk"
+  },
+
+  "instructions": [
+    {
+      "sequence": 1,
+      "instructionId": "DEP-CAPITOUS-100000-20261118",
+      "amount": "100000.00",
+      "currency": "ZAR",
+      "valueDate": "2026-11-18",
+      "paymentReference": "PMT-CAPITOUS-ZAR100000",
+      "customerReference": "USETTL DEPOSIT PMT-CAPITOUS-ZAR100000",
+      "narrative": "USETTL consortium deposit - DLT broadcast settlement",
+      "uetr": "A1C3E8F2-4D6B-4E9A-8C2F-1B7D5E3A9F6C",
+      "evidence": {
+        "crossingId": "XNG-MWM558BW-1E06F122",
+        "crossingStatus": "SETTLED",
+        "settlementRef": "SETTLE-PMT-CAPITOUS-ZAR100000-RTN",
+        "settlementMode": "dlt-broadcast",
+        "rail": "rtn",
+        "postingId": "POST-20261118133952-BA2C89F8",
+        "postingHash": "8ac66d9a3c2161ce422f8ded6c4f4fba9a4e2947f5eb2046b9365a3abb420464",
+        "previousPostingHash": null,
+        "vault": "CABLZAJJ-TENANT",
+        "epoch": "EP-202611",
+        "balanceTransition": "0.00 -> 100000.00 ZAR",
+        "quorum": [
+          {"role": "maker", "signer": "sovereign:bryan-maiden", "verdict": "APPROVED", "lick": "1b018d61"},
+          {"role": "checker", "signer": "devin-omega777-authority", "verdict": "APPROVED", "lick": "7d06ea5d"}
+        ],
+        "reconciliation": "RECON-20261118143732-E818FD66 variance 0",
+        "chainVerification": "isValid:true trace POST-VERIFY-202611190922308603"
+      }
+    },
+    {
+      "sequence": 2,
+      "instructionId": "DEP-CAPITOUS-4000000-20261119",
+      "amount": "4000000.00",
+      "currency": "ZAR",
+      "valueDate": "2026-11-19",
+      "paymentReference": "PMT-CAPITOUS-ZAR4000000",
+      "customerReference": "USETTL DEPOSIT PMT-CAPITOUS-ZAR4000000",
+      "narrative": "USETTL consortium deposit - DLT broadcast settlement",
+      "uetr": "7F2A9D4C-1E8B-4C6A-9D3E-5B8F2A7C4E1D",
+      "evidence": {
+        "crossingId": "XNG-MWNBG1PP-13E3B72F",
+        "crossingStatus": "SETTLED",
+        "settlementRef": "SETTLE-PMT-CAPITOUS-ZAR4000000-RTN",
+        "settlementMode": "dlt-broadcast",
+        "rail": "rtn",
+        "postingId": "POST-20261119085642-7C77F9B2",
+        "postingHash": "4f3ccccce5a66232ba775d72df526ea47914cccfc58c12b09e7645540870b390",
+        "previousPostingHash": "8ac66d9a3c2161ce422f8ded6c4f4fba9a4e2947f5eb2046b9365a3abb420464",
+        "vault": "CABLZAJJ-TENANT",
+        "epoch": "EP-202611",
+        "balanceTransition": "100000.00 -> 4100000.00 ZAR",
+        "quorum": [
+          {"role": "maker", "signer": "sovereign:bryan-maiden", "verdict": "APPROVED"},
+          {"role": "checker", "signer": "devin-omega777-authority", "verdict": "APPROVED"}
+        ],
+        "reconciliation": "snapshot==chain variance 0",
+        "chainVerification": "isValid:true trace POST-VERIFY-202611190922308603"
+      }
+    }
+  ],
+
+  "collateral": {
+    "token": "KUSDv2 (KoreStable v2)",
+    "chain": "KoreChain 7777",
+    "tokenContract": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+    "sourceWallet": "0xfe0Df97e10f04CB100065334CD2117F01bAF6f90",
+    "sourceBalance": "50000000000.00",
+    "escrowVault": "0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff",
+    "escrowBalance": "50000000000.00",
+    "sourceMintTx": "b0774689dd41812eb53ca74a818ecc8ad5a8a8ae708d524ea486df994b03f088"
+  },
+
+  "technicianActions": [
+    "Verify beneficiary account 1055662995 (CAPITEUS HOLDINGS (PTY) LTD) is open and able to receive credits.",
+    "Post each instruction as a ledger credit to account 1055662995 using the paymentReference as the external reference and customerReference as the customer-facing narrative.",
+    "Record instructionId, crossingId, postingId and postingHash in the bank-side journal entry metadata so the manual credit reconciles to the consortium evidence chain.",
+    "After posting, return a credit confirmation (statement line reference or journal ID) per instruction to inward-confirmations@korenet.cloud or the callback channel so the settlement leg can be closed with bank-originated evidence."
+  ],
+
+  "signatures": {
+    "issuer": "KoreNet / USETTL sovereign operations",
+    "signedBy": [
+      "sovereign:bryan-maiden",
+      "devin-omega777-authority"
+    ],
+    "signedAt": "2026-11-19T09:45:00Z",
+    "documentRef": "LDB-CAPITOUS-20261119-001"
+  }
+}

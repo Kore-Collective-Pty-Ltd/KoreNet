@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- MEP001 — PREPARED interbank leg (pacs.008). NOT SUBMITTED. NOT PROOF OF PAYMENT.
+     Generated 2026-11-29T19:33:33Z. This is the message the debtor bank generates onward;
+     produced here for completeness of the instruction pack. -->
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MEP001</MsgId>
+      <CreDtTm>2026-11-29T19:33:33Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>INDA</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>MEP001</InstrId>
+        <EndToEndId>MEP001</EndToEndId>
+        <UETR>a15e605a-5d0f-4974-b6a2-7f5bb45a84df</UETR>
+      </PmtId>
+      <PmtTpInf><SvcLvl><Cd>URGP</Cd></SvcLvl></PmtTpInf>
+      <IntrBkSttlmAmt Ccy="ZAR">9500000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-11-29</IntrBkSttlmDt>
+      <InstgAgt><FinInstnId><BICFI>LISAZAJJ</BICFI></FinInstnId></InstgAgt>
+      <InstdAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI></FinInstnId></InstdAgt>
+      <Dbtr><Nm>Mercantile Bank Limited — vostro operations</Nm></Dbtr>
+      <DbtrAcct><Id><Othr><Id>77777777</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>LISAZAJJ</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>SBZAZAJJ</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>BW Maiden</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>10277185279</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>MEP001 settlement</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

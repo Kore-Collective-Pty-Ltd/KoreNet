@@ -1,0 +1,27 @@
+{
+  "agentSlug": "omegafinal-certification-authority",
+  "botId": "96817616-dfc5-444c-b12b-40c4e2ccbd42",
+  "displayName": "OMEGAFINAL Certification Authority",
+  "correlationId": "89e34bf2-f785-4502-91e7-40ba5c12a8dc",
+  "provisionedAt": "2026-11-24T23:27:01.048780+00:00",
+  "lickSignerId": "omegafinal-certification-authority",
+  "lickHmacKeyRef": "agents/omegafinal-certification-authority/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-omegafinal-certification-authority",
+  "mtlsFingerprintSha256": "55D52A3D6887520EE0C62866B971076F92557146DC0CD56212172C9B91EC57AB",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-compliance-errors",
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "agent.certification.issued",
+    "agent.certification.revoked"
+  ]
+}
