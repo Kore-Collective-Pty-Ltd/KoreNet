@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Fabric.Data;
+using Fabric.Data.Data;
 using KoreVault.CreditReconciliation.Services;
 using Serilog;
 
@@ -29,6 +30,13 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 
+// Consolidated persistence: the credit-reconciliation domain folded into the
+// shared FabricDbContext (schema "korevault", see Fabric.Data/Data/Configuration/
+// CreditReconConfigurations.cs). AddFabricData resolves the SQL Server
+// connection string from KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb
+// and fails closed when none is configured - no PostgreSQL fallback exists any
+// longer (KoreDb.UseKoreDb throws on Npgsql-shaped strings), so the legacy
+// Host=postgres production guard is structural rather than a runtime check.
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
     ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
@@ -50,17 +58,16 @@ if (builder.Environment.IsProduction() &&
 
 // Force the resolved runtime database target back into configuration so every
 // consumer (DbContext, health checks, and hosted services) sees the same value.
-builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
-builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
 // Bridge the resolved runtime target into the shared Fabric key so AddFabricData
 // (ConnectionStrings:FabricDb / KORENET_SQL_CONNECTION_STRING) sees the same value.
+builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
+builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
 builder.Configuration["ConnectionStrings:FabricDb"] = connectionString;
 
-// Persistence — all data access via the shared Fabric data layer (SQL Server).
 builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<Fabric.Data.Data.FabricDbContext>();
+    .AddDbContextCheck<FabricDbContext>();
 
 builder.Services.AddHttpClient<KoreIDIntegrationService>();
 
@@ -107,25 +114,55 @@ app.MapHealthChecks("/health");
 
 app.MapGrpcReflectionService();
 
-try
+// Startup migration convoy fix (mirrors KoreNet.API): FabricDbContext carries
+// the shared-store baseline migration, which can never replay against
+// KoreNetProd - the database pre-dates the consolidation and already contains
+// the objects under module-private migration history, so MigrateAsync() aborts
+// on the first collision ("There is already an object named 'acknowledgement_events'
+// in the database") without creating anything, including the genuinely missing
+// korevault.* tables. Schema application is out-of-band through the additive,
+// idempotent runner Scripts/_apply_module_ddl_sqlserver.py over
+// Fabric.Data/Migrations/SqlServer/*.sql. Startup therefore does NOT migrate
+// by default; the gate exists only for deliberately controlled, one-instance
+// migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-    await dbContext.Database.MigrateAsync();
-    Log.Information("Database migration completed successfully");
+    try
+    {
+        using var scope = app.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+        await dbContext.Database.MigrateAsync();
+        Log.Information("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true)");
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner");
+    }
 }
-catch (Exception ex)
+else
 {
-    Log.Error(ex, "Error during database migration");
+    Log.Information(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 Log.Information("KoreVault Credit Reconciliation System v2.0 starting...");
 Log.Information("Environment: {Environment}", app.Environment.EnvironmentName);
-var dbTarget = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
-Log.Information(
-    "Database target: Server={Server};Database={Database};User Id={UserId}",
-    dbTarget.DataSource,
-    dbTarget.InitialCatalog,
-    dbTarget.UserID);
+try
+{
+    var dbTarget = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
+    Log.Information(
+        "Database target: Server={Server};Database={Database};User Id={UserId}",
+        dbTarget.DataSource,
+        dbTarget.InitialCatalog,
+        dbTarget.UserID);
+}
+catch (Exception ex)
+{
+    Log.Warning(ex, "Database target could not be parsed as a SQL Server connection string");
+}
 
 app.Run();

@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/sniff-sniff/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-sniff-sniff",
-  "mtlsFingerprintSha256": "10985D1A687376058CA9E743E21C321FBBB94B202EC2334D812BA3D501A3140F",
+  "mtlsFingerprintSha256": "A2B8468D49B023B61F1BE5B934CA0C62151A98231DEA9493CE5B7DD4CD5C341A",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,
