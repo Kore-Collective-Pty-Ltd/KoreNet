@@ -1,0 +1,1802 @@
+{
+ "arming-control-plane": {
+  "status": "RETAGGED",
+  "sourceTag": "pinned-inuse-protect",
+  "digest": "sha256:cea0f2dba213c54c755e1e30b4e2991a1ca98d917b6cee6b5f9ddb3360dbf0de"
+ },
+ "afra-module": {
+  "status": "RETAGGED",
+  "sourceTag": "afra-site-20260814",
+  "digest": "sha256:79ddc93f75427e1e688cef0be184c7195291c32a428bcf08e0707e44cb684d65"
+ },
+ "azure-event-grid-integration": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:e1396fa83a419d91657ab6d97c99ec2d0bb5455ee415159b0c74948e7a042ae6"
+ },
+ "autoheal-controller": {
+  "status": "RETAGGED",
+  "sourceTag": "0.3.0-errorbus-20260811",
+  "digest": "sha256:079bc1321d0cf9a0dd326f8b720146f794410466c1c9a6ac762a31046e550919"
+ },
+ "banking-module": {
+  "status": "RETAGGED",
+  "sourceTag": "20260703-sovereign-tier",
+  "digest": "sha256:519401a92cba057d64418f2b5aff8cdfc6d25f232159aa7c3be8b5b0752edaa6"
+ },
+ "apex-elite-console": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:b3ea794ac4eafde4756dfff7a43f9aa0a62391b7563d374799627358f666e5c5"
+ },
+ "banks": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:6712d1560b3a8796a204a6f9a0235568a8942c5b535442e41604b197acaf4aeb"
+ },
+ "acb-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:aebd87a946f60f99f5a731bd1177409acf4476cc96dd76cd0e7a99db923d8c87"
+ },
+ "atomic-settlement-service": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:b08b9830e2dc3096497ca07f2c620e563bf7ed885e790467f050a6db20ce48ca"
+ },
+ "atomic-settlement": {
+  "status": "RETAGGED",
+  "sourceTag": "corr-warn-20260714",
+  "digest": "sha256:b9fd48a6909a37368c4df68d4447bf6ef8be2b6c0ee7ebc76524a67cb53800cd"
+ },
+ "benjii-allocation": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:6947581287038026ae81e98be5cf1e95247ecf536b07d6763726ec29eb04bd42"
+ },
+ "aile-dashboard": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:2c508da8c6e12b1923265673ef783e6432cbc2018f20724e5335189c93e223e1"
+ },
+ "banking-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "558d676b7342efa757de7478c0c67d7796fca186",
+  "digest": "sha256:aba444f98e1ca4a16d13657dd3347ed8ea3f286706836a4175a93f3d6a3ab65f"
+ },
+ "benjii-prime": {
+  "status": "RETAGGED",
+  "sourceTag": "7f78722bb873",
+  "digest": "sha256:85aebf84ca5d7643cf8e2e0104b7c2429dc0d6158d2f072cb3d78aff3198c649"
+ },
+ "benjii-controlplane": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:9d18d9b21c710caeb781ab9ef8b0ef09423a1f869870b1a7ce044a7d4a800ba9"
+ },
+ "benjii-commandcenter": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:ded3159f207eb27b89af1ab32e322d2777330f881633a3216f4b34425138a2d7"
+ },
+ "binance": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:00d0f3ead6c4dfc87a9462882d40077dd1e10fbc11e9617a3e94971d38509342"
+ },
+ "block07-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:45e372ec4b6458907a476e2a6780360ce820b46f32e6f52ca10bf50bacfa93b3"
+ },
+ "bridgedeployment": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:5f87dc7e64e5f36062b191fb0fb904f136b5637ececa73510028990c2c66bed0"
+ },
+ "card-processor": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:9192e08916b3c07b619a5e40c98810b79ab384a262196de6a8059d310e608335"
+ },
+ "bryan-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:a5b8c554adc767d3a222b0348b097ade0039c058e2f7274dd3d394d84f9c1c08"
+ },
+ "card-token-vault": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:3ba67b9715ad66ff3910e18ed45f99d74c051a1d2b8fc515e45e2d9d9a608210"
+ },
+ "business-suite-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:45f22fb5fc46fad4f68af556e061e4ef6935872f4123309af616335386582c45"
+ },
+ "business-suite-api": {
+  "status": "RETAGGED",
+  "sourceTag": "20260806-2110e7dd9694",
+  "digest": "sha256:2c0d84bb2bf3833809fc29d5b41c739acff381b96b75a9d46e017f42e82c184b"
+ },
+ "card-correspondence": {
+  "status": "RETAGGED",
+  "sourceTag": "pinned-inuse-protect",
+  "digest": "sha256:dc2f19ab4f433ed3409150db305238e86748b59d72d6bb2a132e357ccb79c271"
+ },
+ "chat-gateway": {
+  "status": "RETAGGED",
+  "sourceTag": "f12fe1df6172dc69b753c7eb6b7aedc193df8812",
+  "digest": "sha256:695f3838d9235bdcd8b0a9f3bb8e4fc79719a6cae1f8a9de5d64247f14d7f31f"
+ },
+ "crm-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "1dbb8a7849366ebd44d87a488c221151c647cf9d",
+  "digest": "sha256:6f95f65a803591294d6c5afdbe13a236bb9b7294789aa4367db77bec1f66fe23"
+ },
+ "emperor-satoshi": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:38d3a11c9508f61ab425fffa6977a27e80a0054d86cc6f91d052e4dcf62ac331"
+ },
+ "chaindeployment": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:694920f61c426da3a69507ed80ea6a518c061b5d3a7597f5a32362c9553daa86"
+ },
+ "corridormanagement": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:4e9d877e208f3c2c9a04a8160aef6916784916f96ce811069273685093d50626"
+ },
+ "common-fabric": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:3adce33ff8ef1e04718faa48cc4337d45c74b5af425bc72d1e153c4c03a8bb8e"
+ },
+ "deploymentorchestrator": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:8d7b8c0c1356fbc1ba60b22cf58b93bf4b8739d0ac7e36611f43e2fe0968ba30"
+ },
+ "ecostress-lab": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:a87f44c2996878b7476e6e02b1566f32bd7c32ccb65d0dad09f7728f974e8347"
+ },
+ "dragon-crown-frontend": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:f7aaede910c007439c5905212f8ec6ab713beb8b449d86f6150825f03d21bfcd"
+ },
+ "cryptohost": {
+  "status": "RETAGGED",
+  "sourceTag": "20260811-adc9951582",
+  "digest": "sha256:c1a572c9a1dcf90c1cbba6c1aa4318478535d63585cc94e4cbe8368a6dbddcf8"
+ },
+ "dragon-crown-backend": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:76913cf54e476d53d38e46a18bc70cd8a25814325a1e681a78ca8709e528b0c9"
+ },
+ "education-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:5c3e2e513d412334d55364d36f99bb90327e6476a242134fdd9584d3daa38b97"
+ },
+ "eternal-dragon": {
+  "status": "RETAGGED",
+  "sourceTag": "3f16f8f1acc8",
+  "digest": "sha256:87facc68160503a31a9722f19ffd9e1386c0f017cd828c03f05562e5d77b1e56"
+ },
+ "event-compliance-monitor": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:ebfb8d351482bac1f15e94b76b5e45bf65ea10d926b62a4b54dd063c346a2d4c"
+ },
+ "eternal-gateway": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:6d3098a709a2db8b7a3049baa525cb48276a822cc100a430fa56126c08303bd3"
+ },
+ "fastpass": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:3fd4f9fac11f5365eafc0e1aff8e4f108ba46317f5d2b964faf5940345f7ddff"
+ },
+ "fnb-edge": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:ed68eac445ee219d8d4b1474fde8bbc03b4493e864ca7af998fd54568f6d84e2"
+ },
+ "fnb-qa-harness": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.3",
+  "digest": "sha256:4f93b5f985fdd57138255d401f28040b5b14a5587b1f9962ea0a0faca2a67a71"
+ },
+ "financialdataproviders": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:e7b9cc500e226a6143f27e7142c4841bd49b3eee5557255bc1f7ad28935c0840"
+ },
+ "irr-dashboard": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:8ba66acb881df38e8a9d7d1766cb7243f4d88c287d8db53fb262ac1c56f76dcf"
+ },
+ "gadget-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:1bc0b303e4fc5e587b64fd5ee1ceb28abefba19c231c9fbb921edb967e63ce8b"
+ },
+ "healthcare-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:9ec6456a1d963f0e8bf891c91eb2bba2584d40d8880042f3262f485a6346df61"
+ },
+ "investec-pb": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:0fd908631db033c04ac05912f7bee01d03ba7132c6bc6f5d74f73d660517dd87"
+ },
+ "ifich": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:f8b28e38ed0c3bee0893ca3d683851b90c7d7fc172e4ccc782d4ed36812414d0"
+ },
+ "gru-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:d957c09ba5082e9eeea0886cde515a588fa976c492d6444560241613b0695741"
+ },
+ "kcm1-launch": {
+  "status": "RETAGGED",
+  "sourceTag": "0bc5ad864a5ffd9584211514186ea9c56b7ff8b6",
+  "digest": "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292"
+ },
+ "inward-collector": {
+  "status": "RETAGGED",
+  "sourceTag": "20260814-1",
+  "digest": "sha256:ebfe7f6086dc6700d78be86bd4df241102db5978a8c707d4b2272b449c4ce939"
+ },
+ "inward-confirmation-ingestor": {
+  "status": "RETAGGED",
+  "sourceTag": "18facb5b-webhooks",
+  "digest": "sha256:4e19f4e024f4cf8c16679e01b015cde3f0fa0259fad75098789a2610d9a8f54a"
+ },
+ "kore-aegis": {
+  "status": "RETAGGED",
+  "sourceTag": "77.7.39",
+  "digest": "sha256:8ef21394e65329827403d80f7ae8495cee65ffb9af439d855ee7652f3e567ca5"
+ },
+ "kore-praetor": {
+  "status": "RETAGGED",
+  "sourceTag": "77.7.39",
+  "digest": "sha256:ef223752b1be8bd4b6602a43cb0a14cfb7f16c39a2bd40740d2b9c605bc3767b"
+ },
+ "kesf": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:217490f6220c866a0fd8fb6a30d1aa4df6b5af4c337d9d7bfaa1ba943e15246c"
+ },
+ "koreacademy": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:d23df7470e2daecf1d6685264a5c424e69ac1ee16dfc32fec3731d9f4c4d0501"
+ },
+ "kore-veritas": {
+  "status": "RETAGGED",
+  "sourceTag": "77.7.39",
+  "digest": "sha256:24680f0ef5502a2d9d247f34d1c5291d3b74bc52f18c5fa6006a1cb0e8bde047"
+ },
+ "kip-dashboard": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:e3ffebc83911e352e1a928c1281587131e67ae936e0b0d23c6047b6a9435784a"
+ },
+ "korebank-ledger": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:adc7d23651bec6f5c16ae239bf9df9bb3e3cf17c146cba2ffb1ae0eb5ebcc12a"
+ },
+ "kore-regulator-packs": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:f44b202f053aeb60f838d3d1763fa2a06fa813a8d8a4cf323d239e981ad6970e"
+ },
+ "kore-diplomat": {
+  "status": "RETAGGED",
+  "sourceTag": "77.7.39",
+  "digest": "sha256:128b41ab812b10e535e19d6b608c8f4c1d72514949ce72557e2460c45fdb497e"
+ },
+ "kore-bank-artifacts": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:35d1234fee595518e0c67e9bb115400d2c67b8c5199d3bf0199cb050dc2e39f4"
+ },
+ "kcm1-trading-frontend": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:cf58391d23d2782b348bb53b6a219a5816c0dd4ac7cf4fd6bf0e83e2ea2e5a70"
+ },
+ "korecert": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:68e142f569f9e764becbbf5c5b8503c2b1cd6078c5b7cc10be964efecabe6fd7"
+ },
+ "kore-verification-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:76ba85409c4882a9059fcdaa7196d766e5ca87f852babff9ea50b11166b6b814"
+ },
+ "korefx-treasury": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:a947ca1fa716c57a13146f374ce1156494282868ed8c31ca2b0224512205214c"
+ },
+ "koregl": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:7dd9ffa5895ed6b64fe0c5fb8de9a9d9a438ed920fcc476f4e048c7e4ed6eb07"
+ },
+ "korebilling": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:58772e7c1ec19cd09485144ec79b1658edf2757d496024bd94b1748c577efd73"
+ },
+ "korebank-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "d282bc0897",
+  "digest": "sha256:edee5cad6ae7459f47b42ddb85646855a0fe5b3beec1d0167874a6a3ee32ae2c"
+ },
+ "korecard-issuing": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:077ab14f31cee14eeebde18046c4204c5feee2915936e2d999943a20d2015055"
+ },
+ "korechain-settlement": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:0d69a84c022eb0df01d4fc300a338d8f751fc55fd743bbb47db430bdac7aa9d4"
+ },
+ "korechain-broadcaster": {
+  "status": "RETAGGED",
+  "sourceTag": "pinned-inuse-protect",
+  "digest": "sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7"
+ },
+ "korecollateral": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:122713359db8bba56704cb3039514a192e4f22d8fa15e158ecea95cf3a22578c"
+ },
+ "korecustody": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:5b3d589a9a6238a58117c2d2bae0d91f535bc2b38a2919fa14142c7384eb1163"
+ },
+ "korecollect": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:b2aeb3d28fd7bfa592127ae7e8b0bb90de055dfe457f3cb6b709e78349fd19f5"
+ },
+ "korefees": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:92eedcc9e2febac9addea141725b15b62353585bede307171e9dfe9814fd13ef"
+ },
+ "koreiso": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:032bf63aca866ea302a220fcaa6c0f686a80472f5f97546f17588dec9292fff1"
+ },
+ "korechain-orchestration": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:55980e16f0baccc3b2d9c2d34232a8bd6cd8d07c1aadbdcce3ef359bc534d028"
+ },
+ "koreid-platform": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:4eee3c1c98c56f09d1526dfca9c1affe7d7f60fcd116c7216e7a0b24ba47e714"
+ },
+ "koreinsure": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:14eab3399fad2935e2ccbd00bdf80e64c84c9112fca24331cac100bc471e74eb"
+ },
+ "koreid-bank-settlement-control": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:61748fc51d946223bd79d3820105f7a89ea0cb070dd3c47fef87c66f877bd1ba"
+ },
+ "korenet-api": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb"
+ },
+ "korelimit": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:dd297c16c4d21737efb646be6644a797ea6a64222593ed7702501d936141268e"
+ },
+ "korelend-platform": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:261d22cb813b3b5bb64209fb41ebb10a96eb392cc77b7e3b71869945bdbe5dac"
+ },
+ "korenation-module": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:0c2eeaa03f9d5bdbe59f3b79dc2e495e056486af7e5d01d2c582e2424a548cfb"
+ },
+ "koreliquidity-intel": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:d5974ff4220292f503e85ad92e4f682172d4f72ddc0075b5580d9a6f7eb41dff"
+ },
+ "korenet-blockchain-server": {
+  "status": "RETAGGED",
+  "sourceTag": "blockers-078e3b1",
+  "digest": "sha256:8983f13c4b0f2215464222d1c4ccb93bb892fe9a97a642698c1bb4997305895a"
+ },
+ "korenet-azuresql-host": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.8",
+  "digest": "sha256:18f4a6dcee2cda7cb2a60334cb45b59af448818e5e5fd212100054405bc75c22"
+ },
+ "korenet-jpm-genesis": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:73cdec45cbdbf58083e58b81a4baae2272c269a62f023d3679dd400ed3fd4f85"
+ },
+ "korenet-ops": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:ab925a6952600eedc5d22c9a81b53b382f6dcd7de3f13c4389bd98e01270775f"
+ },
+ "korenet-msteams": {
+  "status": "RETAGGED",
+  "sourceTag": "90009.0.0",
+  "digest": "sha256:0cab90b7cab4eea4e991bbfb1f320753cf836bf8ca1eed3a1bd645766fd3adf8"
+ },
+ "korenet-v13-api": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:003418685f7385bfe9129ff11c3f4dc701a280acdede5d90b4657fbc77493ed0"
+ },
+ "korenet-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "e810317199e0f6349cd8828064ca6d2cab0a3c35",
+  "digest": "sha256:ad2a2bf22c1be1275c60e620211a59573c0c591b364f4f88d9a51d13c8c557e3"
+ },
+ "korenet/artifact-writer": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7"
+ },
+ "korenet/african-ai-engine": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:6dab73a11c81d97f25d0363bd0da11aab29a29c11f1258aa99d05063f138a54e"
+ },
+ "korenet/approvals-host": {
+  "status": "RETAGGED",
+  "sourceTag": "b18b74948a69a57220f60f7492168e4f2df4c31a",
+  "digest": "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+ },
+ "korenet-prime": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:9f2801c5d68f8d6a9876750db3a5e5451a8b40a2114f4b5d3e68ae953f11c0f5"
+ },
+ "korenet/azureaifoundry": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:e477cf4975449973f38e7123cd1c85273b730e094e5aea264137994cd5a42580"
+ },
+ "korenet/auth": {
+  "status": "RETAGGED",
+  "sourceTag": "20260705-gunicornfix",
+  "digest": "sha256:35ef00caecf4bc2cb0be9d984d6e2ddf4253a1c1fa6ba3fdd18d9d995c669274"
+ },
+ "korenet/bitcoinservice": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:94e740544c519988270d60418d85a761d1e66ddac66584be455ab7f7eaea9a5a"
+ },
+ "korenet/bridge-eth-btc": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:f598413a4a97cf1a60230535660da9fa5ea1decf5d1fcc8a838bba7f8f5ca756"
+ },
+ "korenet/card-pairing-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:5975174eb117f6bc8dca5dee612ad313a3bc707409863e2f37d8e208fa6583c5"
+ },
+ "korenet/cardprocessor": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:2e4cee42dc07f6bbe02b5a96b7bee0b99214cf6f13540989555999d14860e640"
+ },
+ "korenet/cards-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.8-wavea-20260531",
+  "digest": "sha256:fb5a4c61b09680e2baa8d006804a657425ea6e37766dab06f9925d30ff2a1f15"
+ },
+ "korenet/cardtokenvault": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:cf362d0f583969381ee26d17aca62dec1777ee706f3b549059aa67defa508d65"
+ },
+ "korenet/cryptohost": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:d158704d9dc9b0c04a7ca44533df1a6cbbd397f38ae922110d64b1a14013a260"
+ },
+ "korenet/escrow": {
+  "status": "RETAGGED",
+  "sourceTag": "real-20260805-1723",
+  "digest": "sha256:def82077300d8c7d99d1e91075a3cb929d5cedad6d306ca1bb354b824f4c17ea"
+ },
+ "korenet/emperor-satoshi": {
+  "status": "RETAGGED",
+  "sourceTag": "main-39c244f621",
+  "digest": "sha256:51e5e5bab0165cc23cfa31a598c9bd0b57a0670567c2025378b734471c6c844a"
+ },
+ "korenet/eternal-dragon": {
+  "status": "RETAGGED",
+  "sourceTag": "main-39c244f621",
+  "digest": "sha256:9b5b41a0721c6bd55ae8913746537df83fb7a35d9d82f670487b0dc42f882961"
+ },
+ "korenet/cryptohost-service": {
+  "status": "RETAGGED",
+  "sourceTag": "node-fix-20260612-0533",
+  "digest": "sha256:cbc3ec90f18fe7b617889b7ba1afeafdaa732241f41d47ac029d089463094656"
+ },
+ "korenet/genesis": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:cb335558ad662782b79829d6769b603f182d1677c2ef00ee9bc418b1b6293416"
+ },
+ "korenet/kcsa": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:3147257ca048273e8fdf3fd73a23239c41ff5d765edf6631f91dd668422ce78d"
+ },
+ "korenet/dead-man-switch": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:df925a4e70fa17d9a9612e0d556894dfd48603d8e542957611106e96a652a9b3"
+ },
+ "korenet/exchangeliquidity": {
+  "status": "RETAGGED",
+  "sourceTag": "20260703-sovereign-tier",
+  "digest": "sha256:420f8ad53cbfad61d9fa5171c40ee5a168114ab38fb230e353d9416e2d10aad3"
+ },
+ "korenet/kore-jpm-gateway-v2": {
+  "status": "RETAGGED",
+  "sourceTag": "20260723-live",
+  "digest": "sha256:a2afa9ae85efc74c94d7b551f0e1e8bfc1489be28c42ccdca6c3a62aedd60a11"
+ },
+ "korenet/genesisblock07": {
+  "status": "RETAGGED",
+  "sourceTag": "e9d91877d8357230a9e0f9a534ca32129ee5cf9f",
+  "digest": "sha256:f383bb4e91da76e013783d5cf4e90385de4903a8e8fea80f2a3201a2e4213b5b"
+ },
+ "korenet/kore-jpm-liquidity-turbine": {
+  "status": "RETAGGED",
+  "sourceTag": "20260723-live",
+  "digest": "sha256:8fcffe5eed794b93a68d27e71093caf32f88209846db6ae415e9fd578cef51ed"
+ },
+ "korenet/kore-jpm-visibility-godmode": {
+  "status": "RETAGGED",
+  "sourceTag": "20260723-live",
+  "digest": "sha256:93c8fb41500acc65b30c82337718bb7fb2387690c7be39d93908b25bec56230a"
+ },
+ "korenet/kcm1-frontend": {
+  "status": "RETAGGED",
+  "sourceTag": "kcm1-confirmed-750cc2fec753",
+  "digest": "sha256:065756c0bba8f92eece4fbe5a281bca8f62a06f2aa420cae597a8c0abe6cc9c3"
+ },
+ "korenet/globalpipelines": {
+  "status": "RETAGGED",
+  "sourceTag": "80161eeb07e1cc7c56423e5c0a1179345d32c27d",
+  "digest": "sha256:f9c8f2551cbc80a156755e2dda29637ded3d00b6fa77e565ea0802c3c05c07be"
+ },
+ "korenet/kcm2-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "2dbaf4f39fd54e7327d31dd28586dadda145c669",
+  "digest": "sha256:44e564ff1ccc9ddf4d939e730c67be6f09a6a9b6057564b193183a54e448a788"
+ },
+ "korenet/kore-jpm-ledger-oracle": {
+  "status": "RETAGGED",
+  "sourceTag": "20260723-live",
+  "digest": "sha256:e4a49ee108bfe7a3b493bf939cb8d99792a23635836f5fd8c14878e85daf3f10"
+ },
+ "korenet/kore-ops/nostro-reconcile": {
+  "status": "RETAGGED",
+  "sourceTag": "blockers-b4c588e5",
+  "digest": "sha256:0bf01d929afa13dafb93ad99d933a6022b0db45a3fd99f061902564fc81e17e1"
+ },
+ "korenet/kore-jpm-regulator-hologram": {
+  "status": "RETAGGED",
+  "sourceTag": "20260723-live",
+  "digest": "sha256:7cebab347a47abeb2343fa9c3e3516b673b5eed266e1406a3c8bdc6a783b20f1"
+ },
+ "korenet/korenation-module": {
+  "status": "RETAGGED",
+  "sourceTag": "real-20260805-1914",
+  "digest": "sha256:2fea1063bebec448ad50c0150345f2071f41b8c6670c803fc22b857d08fb9650"
+ },
+ "korenet/korevault-ledger": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:1f97bcb43bec9ee839d6fb04eb71b2494ee2e21efca44d6e7b45886a6373219c"
+ },
+ "korenet/korecardgateway": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:00198c81d3f81ec465de0e5ab42e0f7202bf49a6db9e273225b958231eb5a8b0"
+ },
+ "korenet/korechain-validators": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:999c363168abe4989b58e241d89086e8203da10b5457e57a8ecb0c5728aa8bd1"
+ },
+ "korenet/korenet-api-client": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:33c3d3f35945e66b625da9273e00963900e08eedc0cb49112bd55d6c1c8447a8"
+ },
+ "korenet/onofframp": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:67c6c7942d15558859f65503c1c3fad88136da7c9ed4656bb01d133bec79e7a1"
+ },
+ "korenet/korenet-infrastructure-fastapi": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7-wave1",
+  "digest": "sha256:683c5c23caf40fd51d7749c9220c8d47fa3d2222c9b2a785cadb665e60e3a587"
+ },
+ "korenet/kores2siban": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:679d89b1393b17b115883094028ec4a68aff0ae4195dcdb29c87c6d942022898"
+ },
+ "korenet/m1tokendeployment": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:975b478eddc7bee0940c7b06cf4a7e9607307a7aea36e09e1892e8dc0c8161d5"
+ },
+ "korenet/movement-orchestrator": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7"
+ },
+ "korenet/post-genesis-verification": {
+  "status": "RETAGGED",
+  "sourceTag": "e9d91877d8357230a9e0f9a534ca32129ee5cf9f",
+  "digest": "sha256:043956b85e4586a576c9abbc5eb073113ad0cac484e76bf7793c94acc390c72e"
+ },
+ "korenet/migration-runner": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:f233a92a2c1efbc132d85d8532e19149af6ab1e6e1a0bed2f7f5acff2845ac3e"
+ },
+ "korenet/reconciliation-cron": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:497d9639872359efc98d6263df0c4b62d0d672fe4061d14770f6e50773c95ca2"
+ },
+ "korenet/paired-wallet-service": {
+  "status": "RETAGGED",
+  "sourceTag": "livefix-20260507-fix1",
+  "digest": "sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7"
+ },
+ "korenet/pre-genesis-readiness": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:fec026c7e74c0a8c9dac4302d85d41a2f1f5dea76acbc6c1891ea9fc776d4ee9"
+ },
+ "korenet/sentinel-sa": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:016e55e20270fcf062be6d1b64fd34afc9f0fcd34232a7b22703568d387bda9c"
+ },
+ "korenet/tier-one-trading": {
+  "status": "RETAGGED",
+  "sourceTag": "wifix-20260920-azureclientid",
+  "digest": "sha256:7801bc01dd4ab8e0423e6e1ba27a1c471bf3003f2875032fa367f68f26a5bd3f"
+ },
+ "korenet/quantumhandshake": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:0fb31c563d91b525aa4626e6e9b3a2de68d725f5d1fa697c65373e509813e8af"
+ },
+ "korenet/tokenization": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:c385e9a4ff30e3587273568565eb3a981e835d99a26f00cd74acd519798706b0"
+ },
+ "korenet/sentinel-inbound-worker": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:d28e2aa1f785f4a91580fe253d1c5bff05d50bb9840bd8a8c6c5105645048843"
+ },
+ "korenet/rtgs-connector": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:d38424f878355bc84c81502384bb4e66ac173b246c0ab9af56f2b467b44a2502"
+ },
+ "korenet/teams-inbound-responder": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:79d18416b91625091b9d53170d82d2b22f3a9bf9def8bbb4b4a54fbe2d7bbd17"
+ },
+ "korenext": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:dc4661abb48dcdf62612008f5528fe4321190e842380f4fa66d379e7779cdf44"
+ },
+ "korepaymentmirror": {
+  "status": "RETAGGED",
+  "sourceTag": "20260429-live1",
+  "digest": "sha256:b97f77961730aa9cf1c566e0ea8e42a1340d9d2c56282935af0f5b197aa9a784"
+ },
+ "korenet/ucc": {
+  "status": "RETAGGED",
+  "sourceTag": "real-c3c2e6419446",
+  "digest": "sha256:f1759b71f9668d6977e4012435646e91a0ed39c07b2113c7526cb416dd492256"
+ },
+ "korerecon-ops": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:6e7e19ed0d335ec3750d62dc89f41dc3a7d410dc11238aa0cea2349d613434fe"
+ },
+ "koreone-chip": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.1",
+  "digest": "sha256:215e3084699b42f79b2df480495122e13599943012290c3cb34288c2b2c4eaa5"
+ },
+ "koretax": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:e5da04c06662542fb13a05fd5f795703f1f50f8227fc4943a8399812dd5e8e51"
+ },
+ "korepricing": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:31bac7c1613f6a7670c10134a9c9b7837189dcc42868808378d651c69d511b43"
+ },
+ "koreops-pnr": {
+  "status": "RETAGGED",
+  "sourceTag": "20260731-golivestate",
+  "digest": "sha256:1c36a7050e87b045fc6e8c7d795798de623c0f6de82b3662fe462b80ef4fa182"
+ },
+ "korerecon": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:23e27486168c6dae23690204c2a50c3cdf82dda4ac92059c6a418c046ec15c81"
+ },
+ "korepipeline": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:887197603ef9a2a9b44a693d020066a87db700c0bf3b1e4555b2e99ff1212ef2"
+ },
+ "koresettle": {
+  "status": "RETAGGED",
+  "sourceTag": "20260725",
+  "digest": "sha256:546c9db71e8e2abebd91cabc204a19c899ed79b68947b92761796c69d033e9e0"
+ },
+ "korereg": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:06998795e1134245999f3cfbbbeed26e122391f11435f1a621773864336c12a9"
+ },
+ "koretradex-platform": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:d5a1be9d8dece0e147d1bafa9a58b8199fdb53038ed1058930a9441da4e4f8c7"
+ },
+ "laura-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:1a95f5725b204c67bab532a2543ba8a0950a4d86f6d65839e903e7d4d967fe37"
+ },
+ "koretradex": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:6d821ffaaf76027626b87fa825decb08c75bec5fe86e329411f98cb601d51f87"
+ },
+ "life-orchestrator": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:62d6254563880c1578da44fa3f6331af32e0a77251f35e145a53f190f14659f0"
+ },
+ "koretreasury-foundation": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:467ea14a72faaeebb869c4042472f4d76acde3ba5646206f6706946c99edbb08"
+ },
+ "mcp-api-contract-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:75ee791378b59a259e7ce8218e9d5458e53231c5bf79b7131a9b0ac5049f6d8e"
+ },
+ "mcp-carbon-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:e3a676107ee73721a7c38ee487c8f5fe49b445d54af1d2bba337c7e5ba56f4f8"
+ },
+ "mcp-access-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:55b2fcbc7fc4ac4f4e09d09151477bace6342ba61289b88ce55f5280967f8458"
+ },
+ "life-os": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:28dc0921d10cf2b42d04041d973eb9d1f7214c1e03b9f750c648fd72301dca56"
+ },
+ "livinci-orchestrator": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:cdf39d0474263eb85459a544a4d2928ef71e4608d99e79d41262fd390b7feca0"
+ },
+ "mcp-aml-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:8219594ddb7283124906aa4a330a5f051f7a8d41a877fd634619d9c2cda4246e"
+ },
+ "mcp-atomic-settlement": {
+  "status": "RETAGGED",
+  "sourceTag": "20260715-showerr-fix",
+  "digest": "sha256:07ffd7a62df12f30350b107378061ac60138538391918bd323b5dbdb00abaa62"
+ },
+ "mcp-collective-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:822f48c019bb21e007fe7be5ba8ff540f09ccad379c44faa09683ff3584fd829"
+ },
+ "mcp-counterparty-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:b112684872239e4ace287fcc7bd6261233b9b9379634904e1c7ae247c55a6437"
+ },
+ "mcp-compliance-mesh-server": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:666c1fd1b7c56285b153ad31f9558c4284bab398039a98694100adf0a74c3532"
+ },
+ "mcp-config-drift-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:c8bd4198b9519359841974523c073f85978b48d300086a1006551241097e884b"
+ },
+ "mcp-control-plane": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:3c55bd1cbde0216e0188f5cfdfaeba055243fda9ac18ac4d13746b40ef3686e5"
+ },
+ "mcp-data-quality-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:48e17dc2c59f3159d2fda03384367aa19df8cbeb8f7d8370142959521d193a3c"
+ },
+ "mcp-capacity-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:c02762191a46a2c9dfbbb3dd5ef4e477440632802545336760d7aa4d37dbe307"
+ },
+ "mcp-corridor-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:e76c4ef00f40211f42e007bfb21f28f933f2f56fe9e2327fc2b7cd27927b2b5f"
+ },
+ "mcp-lineage-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:47409a1f43d673268446edd1c90c328ac4862bbb4ab94bdb0e3b2c39ab597d5c"
+ },
+ "mcp-kyc-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:b228109dae479f0d896cf9977a1902ea6b357458f88875f8953eacd3fd4a009e"
+ },
+ "mcp-enterprise-kg-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:6060f362a6bebdeb1ac5aebf733a894f821d712ca9bbc255ce2c9c77b7720cb2"
+ },
+ "mcp-dr-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:4a2f2f361bb51ae5f36886e7c4b4db394ce5bfd2ed04994ca0a637be553f2e50"
+ },
+ "mcp-finops-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:dfb6ee12ef606596e357cbbb4c945f34a4b0b78974ac89767604027a0c2fe7d9"
+ },
+ "mcp-fraud-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:7f55364ae4d5fa267b5c22eb3fa687ba930f42bc6d3829a350c86ba6abc3e2c5"
+ },
+ "mcp-incident-pattern-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:073a137ace8d999417a88c00d8601922158c8f60a586666c5facd79c9bfcfcc5"
+ },
+ "mcp-network-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:1a549598408235ff9900d2e37186d5b0cb39a767dbc6d79ca34ca2c8b14fdb91"
+ },
+ "mcp-secrets-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:8bf7ad2c707776e4fa88c1bde0b81e9d6aed910725745b66c6b467fc841bf169"
+ },
+ "mcp-resilience-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:c8dea905ce2509cd88e62f686cd9327a195dcdcad77c4ff7ae1218ea1949d751"
+ },
+ "mcp-life-os-server": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:6ad0a2dd4fbf04fbb2ab9f542e2b8588881a7ca3a223202a0a2d5dd4c0e0fc81"
+ },
+ "mcp-liquidity-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:f114575ff2c017d4161d60a8393b8939729ff6828e05b2f985ef85a3c77c303d"
+ },
+ "mcp-recon-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:7842ac54c5024f85b71311fa55fa5764702acc8b20e094ba9b7624a62f9b2a76"
+ },
+ "mcp-regreporting-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:0cf58d477784319e16109ada88010a10abef6bbaa5ed03f3c7993b68e7336aca"
+ },
+ "mcp-release-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:e29226e91b1c09af5b9df050bb2385713a5b4a9efd9882104cba504b9d2988b4"
+ },
+ "mcp-sanctions-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:3c03fb1181e35ceb9ff84372bb21f660ce1d1f0ea8a443f0fa1d320f084b547e"
+ },
+ "mcp-settlement-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:71c5fd63c7e04d01023a1b0724dd47d3e74c9cbbd621ad57d2634506ea6cd98e"
+ },
+ "mcp-self-healing-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:3137163f8df5a952188b1b8793fb66e9d24ccfa03cfe5dbb670aa1463222f7d0"
+ },
+ "mcp-residency-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:6e3b50236347fd059591820b4384a8014d5075b3da56162fb1303142c1e533af"
+ },
+ "mcp-surveillance-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:652f75f43aa18e27db4a222e4c537540540738bcbfc9a45e24e822798af7e07e"
+ },
+ "mcp-treasury-efficiency-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:96d029063caa40ff88c3f069ae66b89705a897ee3a606e77695feca5d55f376e"
+ },
+ "mcp-treasury-os-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260806-68fd319",
+  "digest": "sha256:23ed341c6eeac19d8866913daaa3840e509bacf2663a193c0df26442aeaa05a8"
+ },
+ "mcp-supplychain-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:8fc43874ce6488749dbc8f1132815255301e9a19c8c49003f81c016233f216fa"
+ },
+ "mcp-slo-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:0076685defb15c5d9be1997535dd84d8953d4d4555e6f4d9107ab87897a50ff3"
+ },
+ "mcp-settlement-risk-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:bcd0225a14363d98ef4b52d5b9ee46d3630cabf004e09426ca4e44f29bb10257"
+ },
+ "mcp-software-factory-server": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:4cecb281c78de5bbe6d2e27bb53114038ef5e4cbaa9715a6eb296335f584f7d6"
+ },
+ "mcp/bank": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.8-c303bad0b741",
+  "digest": "sha256:bc8b8cc4efbd9300b98463cee7adef82577e2fddad169b6a9ed228b23049830b"
+ },
+ "mcp-vendor-intelligence-server": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:d470860eccc47d43611945f0eda41911a1f26a76034c307cbaa0bc37f576359a"
+ },
+ "mcp/blockchainmonitor": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:5ced9f2a8db4172407aea0e4018e8906e6c2703a417fae7852766b4c3470f411"
+ },
+ "mcp/bob": {
+  "status": "RETAGGED",
+  "sourceTag": "1.1.0-a4549c14ef48",
+  "digest": "sha256:2bd7e3ee89dced35cd3eed0e8ed8339d8da61f016722142c1cea5c0e742187a5"
+ },
+ "mcp/churn-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:336e3b47af40c5b25fb735c7cc689cbbeaef911f0a80b1aa18f5b7e626fe87df"
+ },
+ "mcp/compliance": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:7e71cc6790733d9c90c2576d95849f31799856ee30bdd71e278c929ff287d58b"
+ },
+ "mcp/escrow-smart-contracts": {
+  "status": "RETAGGED",
+  "sourceTag": "20260715-showerr-fix",
+  "digest": "sha256:4212294153cdad119a44bb2b9c25a9aa06984cfa3389952b50efd0753d14302f"
+ },
+ "mcp/fabric-proxy": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:055753e84b3973c2ecb654defcbab8c21f1f688ead88650b99aa3e4f08aac113"
+ },
+ "mcp/forex": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:d8e8cf4c25c07ee63d1bb42a61385aa8ebfb1affc45bc51d52849ee1d63fa069"
+ },
+ "mcp/devin": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:a237d8dbb1c48c3575512bb7894f3d4179608d7d2e0d029c19f7c4ddd4bb7a37"
+ },
+ "mcp/corebanking": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:47b9ada1d299c56337dfdccdc71f9d0ca268f4dddf355a2fd47e2165901211d1"
+ },
+ "mcp/coordinator": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:f172fdc278ab46f8aa8b99cb105cc3a1c01354ef215580e525d006bcb099150b"
+ },
+ "mcp/economic-brain": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:0a07f471f0b8b38d1b0fa6f9e06a2804c25d10c46523f66671cc4419e9d6ae3e"
+ },
+ "mcp/eventgrid": {
+  "status": "RETAGGED",
+  "sourceTag": "a4549c14ef480f33eb2382ed1646e1b35e488d6f",
+  "digest": "sha256:04971b677a8d63b41ddcb4d622a4ece20569fa359339af0fbb031ae09993d0fb"
+ },
+ "mcp/enterprise-operations": {
+  "status": "RETAGGED",
+  "sourceTag": "a4549c14ef480f33eb2382ed1646e1b35e488d6f",
+  "digest": "sha256:1de12ea811cc09ebed5fd246462ab7afceb3c240bf1dd39ad3b58a40f23174c3"
+ },
+ "mcp/dream": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:9f9031aeb4ccf6e6942ee5f20edd97c77607f1cfe087b55be74c439a27f91b00"
+ },
+ "mcp/eventbus": {
+  "status": "RETAGGED",
+  "sourceTag": "214f10737448c4338b6d9f3eb4c921489e6615a8",
+  "digest": "sha256:452239ed2c3eafee9a21a63d4098a2d33e448882d18ec189fb7a43624eb8a677"
+ },
+ "mcp/foundry-toolkit": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:0ce7e8feeef221e21e52aca41bdac95da7fc73c885427e2f1f2e803f84de336c"
+ },
+ "mcp/github": {
+  "status": "RETAGGED",
+  "sourceTag": "9def2cfa92114dd1dc5742f44d26c081fc43a882",
+  "digest": "sha256:e11eaeb980db63d6fbff65e79f3cc5c52412ebe041ecbbf0db44782f5e6c2510"
+ },
+ "mcp/korebridge": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:6863be1f0c78a1adef2fb1e21d5c29e6226651e78328ab7ea848194f143115ea"
+ },
+ "mcp/flashloan": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:66e63060695917a9bddc06b62372d9f698e43401ded6e62e156dc6d096941ad2"
+ },
+ "mcp/graph": {
+  "status": "RETAGGED",
+  "sourceTag": "1.2.1",
+  "digest": "sha256:a9d7e4b3458b692c04977545ae2783e106e89e0a644f94f9daaa8780cd9dffb7"
+ },
+ "mcp/gbcc": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:5ce845ebf5c7ec9e925a008417ddbdcaac9f01bc82441defe8e1fe60418cf8ce"
+ },
+ "mcp/fundstracker": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:4fea74890de595b76408d47bc91aebbe1480ce30e26e1f989fec54693fbf6efe"
+ },
+ "mcp/genesis": {
+  "status": "RETAGGED",
+  "sourceTag": "a886c0ea937ee7f3c2bf493f99c7f160faecf792",
+  "digest": "sha256:f0736ffbd68874b334d3fdcfe7cb4c45486b96db0fd4a5d8cedf74637f639de3"
+ },
+ "mcp/governance": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:29a34bb2fc742e752d25dbb9cda94429f749cd7d04fd11ecacaa796626aef0df"
+ },
+ "mcp/golive": {
+  "status": "RETAGGED",
+  "sourceTag": "scope-repair-a9bdbd26a8",
+  "digest": "sha256:928116a1f78a132d7b822028d762eff6b1cb47a98c95bd76c57f847b8ae15ab5"
+ },
+ "mcp/intent": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:bcc74b1cc209e071eb619711b5cb1c343054e44c0327f03c7845b48bbf0c6cc3"
+ },
+ "mcp/koreaudit": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:978a01253bf58d2e474e7df0ba93db49e83b9eeb4d953da301a4eef47b1e67cc"
+ },
+ "mcp/korenation": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:950cc1519b40b26f6d07fe497eaaa53f9562a7f2573b7690e41d38d64889f0a9"
+ },
+ "mcp/korehq": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:cc37a7151d57ec59f379965f8cad358dc78f71b2fa931b4678e97c7922283936"
+ },
+ "mcp/jwt-issuance": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:822e3ad11e42e72c5dc8f42a96336fae3343e53deb3eb22f3c7df9a976aa5808"
+ },
+ "mcp/koreoracle": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:65dece080185ae57d75d900055b846467bb183270472faadc1b397320277dbfd"
+ },
+ "mcp/koretradex": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:e36f4d878e17c07dc1fd4342f415c512a3b1376f1442bcbed026703f747636af"
+ },
+ "mcp/knowledge-graph": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:ca4c70356d581247f7a437221823afdbcf419909e162d6132227c160bd2f3fe0"
+ },
+ "mcp/koreid": {
+  "status": "RETAGGED",
+  "sourceTag": "a4549c14ef480f33eb2382ed1646e1b35e488d6f",
+  "digest": "sha256:124b18c649ec5fa8f77e1de22cc5b280d74ccda4b24dbe8de0ada13deb08325d"
+ },
+ "mcp/koreops": {
+  "status": "RETAGGED",
+  "sourceTag": "33ac13d4505f4b2626748a794d7c27b438aed63e",
+  "digest": "sha256:454c6809ab81905b363ac329e9d0342c6c227c45da923065ec05f2bcfac6eff1"
+ },
+ "mcp/koreorchestrator": {
+  "status": "RETAGGED",
+  "sourceTag": "a4549c14ef480f33eb2382ed1646e1b35e488d6f",
+  "digest": "sha256:a2ace52ff3856b688f38bbe8b76f614662b7786f09025b92743da24380af4e4d"
+ },
+ "mcp/korevaults": {
+  "status": "RETAGGED",
+  "sourceTag": "303da0f26849b6568bea47389604478a2f70cef9-c509ce6b-f13e-4547-9b96-478c638459da-33683896443-1",
+  "digest": "sha256:eebaeac0839f17b1646832f4b8c6de1b015eaba93ba888c9e6aaebcecc90445d"
+ },
+ "mcp/korenet-server": {
+  "status": "RETAGGED",
+  "sourceTag": "20260802-bearer-fallback",
+  "digest": "sha256:e52f3a4de112bff7163ccb48eaa6fa4e5c682fa9d6aa95ea19f102c439deb03a"
+ },
+ "mcp/korepay": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:5b7fdf5b974349582d6650e65919a3e5bd92170e680d423f4a069144d2f79d35"
+ },
+ "mcp/korerouter": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:21a1adc9ce9b9eb2fa4f32d335dee99738f34bf4777a0ecb42beec822f40ef08"
+ },
+ "mcp/ledger": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:ce77d2acc00df8dd327a5b8dfd9f65b259b65d18620fe8024e4cace72c2a8603"
+ },
+ "mcp/kors": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:f77b7550a896c0bf8ca9f3c5c307aecf8ba377653c86f60394f6927bd4f5187a"
+ },
+ "mcp/memory": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:d70f0c5e637ce41f19976ce77d7bbb20ca7270e795fcfbdfc5819af4171a964f"
+ },
+ "mcp/payments": {
+  "status": "RETAGGED",
+  "sourceTag": "20260715-showerr-fix",
+  "digest": "sha256:34647f8f615861fa66e8e92f525d4224bd64b92cf66eae581fac1336cb851439"
+ },
+ "mcp/logicapps": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:fd676f95ef98e67b6af17a6c88f4b616d46a993147f5c01fc165879e1d1243d5"
+ },
+ "mcp/onboarding": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:2328af4b42d777c130a5af3b9a8c4e8c4f5aabcc5f5b0c1ed097710243703632"
+ },
+ "mcp/omniview": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:1c8beee8efa752f15de57d7f5bb11a005a391d5096a17ff11cd6a9b0333cc6db"
+ },
+ "mcp/lickdashboard": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:8b813ff078a175dc637308e4a9f91493a01ef192008f3eb040a82c8fdb4ea83e"
+ },
+ "mcp/onekore": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:36a49fa9c918207cefadb81a0ada97638d387388bc29b69235b09c7108b9e29c"
+ },
+ "mcp/postgres": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:037a169a859a9d463211f2516f65830766543734748835b7e21b8b26cf3fc81f"
+ },
+ "mcp/pnr": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:279ea683628e9f171956c975f98b3179bb31719880df779d5247f60392222866"
+ },
+ "mcp/reconciliation": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:da7563977ce7f378339bd0d9487f4565dfc6cccb483c0430acf6f6236f1d7e34"
+ },
+ "mcp/simulation": {
+  "status": "RETAGGED",
+  "sourceTag": "756fa78621599fb3252f4ae9e176d6ef7c01321b",
+  "digest": "sha256:5ddc2909b96f26afdc5f28381132673572fbe35451a922a1361cee61e551f087"
+ },
+ "mcp/sentinel": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:93fb1b3a8321b0316c72bb4333a6fa614ff8c7b8c5b50bdce535cd80ab922b5f"
+ },
+ "mcp/presence": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:4d33b14bb04fcd884f8d2852bafec5d433564c0967fbdd8c66eba9f603ea612b"
+ },
+ "mcp/servicebus": {
+  "status": "RETAGGED",
+  "sourceTag": "a4549c14ef480f33eb2382ed1646e1b35e488d6f",
+  "digest": "sha256:32259645d14dcf43ec74aebe3c9527160503b727a2ee4cfd8bfa81f3a23edcce"
+ },
+ "mcp/redis": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:a01353adec792615fda07b2e2ea4121a0914b92dd4c5ace5c28e52baa17f05fc"
+ },
+ "mcp/railsync": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:7e16c0eb92fceb3c7c7d6228a236b6192192faaefa77afa34e4c535092646f67"
+ },
+ "mcp/sentinel-monitor": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:3cb43d0f594a15ba5a6019deb6ee8ca226e40e927e5cb37b0d2a1fea56373bb1"
+ },
+ "mcp/sovereign-signing": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:c4de527011ce5e215af57f72fdf37a9b8f75b00d5330ab84bd82bdf9c8cfeea9"
+ },
+ "mcp/settlement-server": {
+  "status": "RETAGGED",
+  "sourceTag": "20260715-showerr-fix",
+  "digest": "sha256:732e15a10f84e02e93c1c5697148c9f2acf4e01f4e1a2e3973a2bca539b51f8a"
+ },
+ "mcp/skills": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:8ca24f12891e5e3bfbea372f1bf727a2d913e5973ee48beb496c42eac098ecaa"
+ },
+ "mcp/stablecoin": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:42970ac0bbee1d44d1c4aeaef573768fd7bb8ca389dc5ac711d6a8cc316b5e44"
+ },
+ "mcp/runbook-executor": {
+  "status": "RETAGGED",
+  "sourceTag": "80161eeb07e1cc7c56423e5c0a1179345d32c27d",
+  "digest": "sha256:3302ca28d8d0a541d394aaae506521b0ee0549cbe8c294de4baf1320658ddb13"
+ },
+ "mcp/testing": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:1bd44b4914e5e6a90ac4f858e2ada88d9dc8b98e445cfef7dfda2e6fc3f0850e"
+ },
+ "mcp/suite-products": {
+  "status": "RETAGGED",
+  "sourceTag": "a4549c14ef480f33eb2382ed1646e1b35e488d6f",
+  "digest": "sha256:167dea95c1293939f4abe27f8a1b33904a1ee221f205777127d685b0ea8d99ff"
+ },
+ "mcp/ull": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:b4960d3cd93d55e93b55cc1d39e2ea88bd1c31856b2a9f83a905489fc83e56e2"
+ },
+ "mcp/vectormesh": {
+  "status": "RETAGGED",
+  "sourceTag": "43fed4c15fee3579dd39db14e89718cb20f693ed",
+  "digest": "sha256:e881b0834822141f59ee523a00e56fab1cd28492330f0160c82464c78107ca2c"
+ },
+ "mcp/treasury-ops": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:d4851ec18229e724c17b5d1fbd5359a2a99b96c5e4f93c84f44fd4045109c12d"
+ },
+ "mcp/workiq-copilot": {
+  "status": "RETAGGED",
+  "sourceTag": "332b05108e73babf486447855deafe0a7645ca8c",
+  "digest": "sha256:295f210e8bdfda60e56948be9f38a5395d8cc9cde96ea6069e24e2902f398cdf"
+ },
+ "mcp/workiq-sharepoint": {
+  "status": "RETAGGED",
+  "sourceTag": "332b05108e73babf486447855deafe0a7645ca8c",
+  "digest": "sha256:86d293ebdff2bcfb7631fc9db9eb74ab068749a1b85fbb28c0f105606e72de1b"
+ },
+ "messagingrail-adapters": {
+  "status": "RETAGGED",
+  "sourceTag": "20260429-live1",
+  "digest": "sha256:5d8bb29ccc4eb962e199b71c9a94392a0250386d6b58a8606c6a5c1caaeaee82"
+ },
+ "mcp/verification": {
+  "status": "RETAGGED",
+  "sourceTag": "a4549c14ef480f33eb2382ed1646e1b35e488d6f",
+  "digest": "sha256:f7e45dc5bbab2d1be0f795e300234b46cce4f20bf83c26b739d915356a2e0aa2"
+ },
+ "mcp/workiq-onedrive": {
+  "status": "RETAGGED",
+  "sourceTag": "332b05108e73babf486447855deafe0a7645ca8c",
+  "digest": "sha256:56bf2687b52ee516bf9650b4b4cfcfa1f985771902aad617f808f6dba0594f31"
+ },
+ "migration-runner-infra": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:c8e5a1172f4df57e18eaba0fafc3cf577bacaa986ca4dcf0946f94a24e3bd345"
+ },
+ "mcp/workiq-teams": {
+  "status": "RETAGGED",
+  "sourceTag": "332b05108e73babf486447855deafe0a7645ca8c",
+  "digest": "sha256:eff656daed68b692cb89d1c5969df2e9a60d09e56deb5af1725649ce0674fdc8"
+ },
+ "omega10-self-healing": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:c9750b62038c0733f50f1067662bd41262be87f6f687de243c4739c647742ae4"
+ },
+ "morrisonbank": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:2e8c9e619c186fa613ddadd598de22b22ad5a31fa9ab612772a9ec98954d851f"
+ },
+ "omega10-autonomous-software-factory": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:a9cfc48dce5881bbe9b8038e72f83e8887097002f0302876c670af7f53cebe28"
+ },
+ "omega10-enterprise-knowledge-graph": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:e3ce283595f0ca28bc3804170a6ec0d72600a961035eb9312e093d684d1f3e46"
+ },
+ "omega10-collective-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:1d4141a1d8659cbdcf56c0873ba3313ad1e8414e59651131b3800a6a05d3b95b"
+ },
+ "omega10-compliance-mesh": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:ff73da78d7cf658e4175230078c0de3710c17b8ddca0d4740bf1e7c1caea81f4"
+ },
+ "omega10-settlement-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:5903109d807e3fb9fb54d6788b8f187ccd7da11d4a175e4664f69bc7edba3a08"
+ },
+ "omega20-access-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:e90f9aff03c7cd949936a11c65af9e067f6b22d4cb39d3c8bdab6b4a8a4de259"
+ },
+ "omega20-api-contract-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:cedf414216b2c53ebcf0f7c1606b708169e739c77638cd6817bbb5fc9ba648d6"
+ },
+ "omega10-treasury-os": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260806-68fd319",
+  "digest": "sha256:2302b3db635a7921391d135f613196d05607decbfa09bb760921b7a8a34417dd"
+ },
+ "omega20-carbon-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:57a04da3130b794ca2c2d66e7a168802e033fa95824d490d0f85b64acee559c8"
+ },
+ "omega20-config-drift-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:8a1e0b12ee8e234fed7c83b84c35e4f03aed321c459a065730ca9f1c172cf09f"
+ },
+ "omega20-lineage-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:7b4af70629eb55d0a6c2e66dec636fa58f07b79a78e6ba5f78f18156204b4619"
+ },
+ "omega20-data-quality-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:5e3acd131edc98d9d76f8a980f2595fe4495d76ff0d7a0b824f7b49ac1c58015"
+ },
+ "omega20-dr-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:3f1799f612cb367162c631204e95616e4c66b9db4a57fac1e057c506375073d6"
+ },
+ "omega20-incident-pattern-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:f39d01be4ab532cf9ddf9ca7fe136499e2e17e6479d7baa591c360625ba7de9a"
+ },
+ "omega20-finops-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:573f1352ddd3dfed0a5ce5897777fc907e346bc539da08f8dc6055e28699a4ea"
+ },
+ "omega20-network-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:3b28ff78aa385ccc3e76584387bd567d530ef2f02c6f4ccbbb641249d9cfd7ba"
+ },
+ "omega20-release-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:7f1e96756e61915f3106edb1fb3fe1d227a51b3ec1d940c32ba7bc5fd6015f28"
+ },
+ "omega20-capacity-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:786c6241cf9c8fd754d7f0597f378fb643470e2e9c7ff6945cda37215350a61f"
+ },
+ "omega20-residency-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:b15d10c4324ae89d37da5d2cc82dc5dddbf88c210eb82a7dab79da588ecaa53b"
+ },
+ "omega20-secrets-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:3cbd80af49d87cc99fadef2390339a49151c6f2d328a53407eec961ba8ee3200"
+ },
+ "omega20-resilience-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:1405c70338951e5163b4a72f51138479b9d2eca96b3590fef881802efd12a139"
+ },
+ "omega30-counterparty-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:d4b01665cf1029400ead7242d6a25cc88feca9af17c2145cfd28a3347d826417"
+ },
+ "omega20-slo-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:8d3ef6a6b2741ee3e1698259519c43f7829a9edc413410d676b4b27eeb7b8df8"
+ },
+ "omega20-supplychain-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:69441251f15cc331b22295e7e8416cf67d994617d52731b1a9848912cb591a19"
+ },
+ "omega20-treasury-efficiency-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:c4dddc852faf9928236b04e11b4effdaf48cf9668eac7ef86c3f843d64af457d"
+ },
+ "omega30-kyc-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:cdf88741f81779eda4458b62f6d92868ee434da02657e1721b25f3ab502c8554"
+ },
+ "omega30-aml-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:cf6aa8bfd8757ce5e4baae69bc39b68c14b015ef1e241539415ff35cfa5de985"
+ },
+ "omega30-liquidity-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:a9b473ced3c46668f759651c7405d93b299b43997e98d7f17c45ee549bdfcdb5"
+ },
+ "omega30-fraud-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:e4cf302b168e55e8ec3b1ca9e4a71a764ac5c368157961f004e7c74274088b31"
+ },
+ "omega20-vendor-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "e286b73b1e2fab089ab6c3251d775e9372257e4d",
+  "digest": "sha256:6d877772912257369a6dbf1ef8fa45b1a7626b258f0b116c3b5246c92d7956ed"
+ },
+ "omega30-surveillance-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:920456287f89e589c2afbbe10baebe5fd7e1994c0a5fd8cbbe6452aa8da9cfd2"
+ },
+ "omega30-settlement-risk-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:bcdc0718a703575887ca87c310d9d375ad7d5390afd23bc3555385a79c1de260"
+ },
+ "omega30-regreporting-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:f02d87f8733a537b0141120e40446d7c9aedb5519f33ce27780dd2010fc23e1e"
+ },
+ "omega30-recon-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:f63f27486ab3e9775c6f46c317b9c5489f996a1aa47f231151ed9f9d8fd3152b"
+ },
+ "omega40-corridor-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:31ee876a8c4d2d27b73637a4a679156816bee7bc26a746346f8d94d301c87716"
+ },
+ "paylocksx": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:75fe57360df0608f72ccf176227b93a52245f84158c74b5b2547a95bfb4247be"
+ },
+ "omega30-sanctions-intelligence": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:cf3b597b7446fc73e0bf85a4a42837ebf7f99ecbedef16a1dfe3b1a285ed6ee3"
+ },
+ "payment-confirmation-reconciler": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:86c23ba4059a141da3db70b214ffdc3f66ae4a55afe73a605bf90081a764bdbb"
+ },
+ "paymentdiagnostics": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:0bcfad8a6a389c671921df357a8fbfe19ddff0d016d8d4659fe72b72d09fa8f2"
+ },
+ "prometheus": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:53a3a49d27affbef68e991266533f13cd15f299e32c374f7c26613027f64a9ba"
+ },
+ "omniview-krpt-listener": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:d6a2ad665f307e567661c510fa5ab6f1e82b5e6ff45c54269fe901e5464d751c"
+ },
+ "omega777-api": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:34602d05563f5e95e856c40c7768f96652fd4ed9a6343a92c0d6aa12b89356ba"
+ },
+ "razorpay": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:54fc0164bc7831aa4f16ec400db45bb73664e500e6006f63528d7f0324339841"
+ },
+ "overdraft-dashboard": {
+  "status": "RETAGGED",
+  "sourceTag": "live-20260726b",
+  "digest": "sha256:b71afb688e1f80cbb4a532f99f643b58476bea6c9322ad178b5d80c80c595278"
+ },
+ "search-events": {
+  "status": "RETAGGED",
+  "sourceTag": "41666541e823bfc1baaf56500cdc8466098f3947",
+  "digest": "sha256:d0341579c7b6e2e5be890a6bb13155955961f4a311e20a58980ed41380b17b4a"
+ },
+ "satellitemesh": {
+  "status": "RETAGGED",
+  "sourceTag": "20260429-live1",
+  "digest": "sha256:c12c7a46b4750773a9a663b481ab7e1f8252871bbae68a8bf3fb5e2a4b8849cf"
+ },
+ "platform/korenet-platform": {
+  "status": "RETAGGED",
+  "sourceTag": "20260811-00165eb360",
+  "digest": "sha256:8647abfb285bd2134b35e22c0887c73e741cf67f294800ecaa269f550d79c251"
+ },
+ "quantum-sovereign-launcher": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.8",
+  "digest": "sha256:3b0531bd0e78d2c45bdb8ade8f8cd6319937a1d9869ceaa8384ded6190916482"
+ },
+ "settlement": {
+  "status": "RETAGGED",
+  "sourceTag": "20260429-live1",
+  "digest": "sha256:d83d18ea1d7321774f2289284c56701f2cc845b15529465f6a3654e04959416c"
+ },
+ "settlement-observability": {
+  "status": "RETAGGED",
+  "sourceTag": "77.7.1",
+  "digest": "sha256:2371284acce36c693c42df29fb6b7b100d83861f2375b718e4770fb3531139f0"
+ },
+ "settlement-clearing": {
+  "status": "RETAGGED",
+  "sourceTag": "pinned-inuse-protect",
+  "digest": "sha256:fad203514e05bdfd1e95231d760cc32d7e7850572d137d8464dbcb08eb7d99b2"
+ },
+ "tenant-platform": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0",
+  "digest": "sha256:7bfde38aa43243c360174b36e8f4794319881b564caab7fb531400cad80a02b9"
+ },
+ "treaty-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:2047ef5ca881ec9531d63faf2b52ec8cfa245c45e4a329c1a41444d7cd25c42e"
+ },
+ "settlement-authority": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:a5f80f77ff53c36686afd9ad434973f747e41fa48975384f2db28ca0de567946"
+ },
+ "vault-dashboard": {
+  "status": "RETAGGED",
+  "sourceTag": "apex-20260717-2",
+  "digest": "sha256:612a167b2f97816e37fdd185edfd92f00194bd0f6975e7fc7fff5c8d42d2c525"
+ },
+ "smart-contracts": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:75161268d831b411c139b385d043e49cab9038ef7f41c382251d44f8b2d854ff"
+ },
+ "sovereignglobal-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:b052c7200afa35b8ae7824aeab941420a787402e5569fbd5260b771d8021444b"
+ },
+ "togglemanagement": {
+  "status": "RETAGGED",
+  "sourceTag": "20260429-live1",
+  "digest": "sha256:701c47cee0b10e1c16e2026e0d39bb9b1f6c1720032405e5f60a305e1ca94d49"
+ },
+ "ubi-module": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:3c2bca4b06d0fd45f3f5e10ba2a58f70b630127f7a63720c2f378696e62632bb"
+ },
+ "ull-module": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:0804597c72178e61b77b74bc90019a5bb30c4f5916ccc7665ccc4dcfb8b05d99"
+ },
+ "watchtower-dashboard": {
+  "status": "RETAGGED",
+  "sourceTag": "77.7.6",
+  "digest": "sha256:d918b70b7b2cce50ff4f104337540adf6d537533031f35444368d47b3ef058ca"
+ },
+ "wise-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "apex-20260717-2",
+  "digest": "sha256:9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2"
+ },
+ "bank-ledger-puller": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.14",
+  "digest": "sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207"
+ },
+ "korenet/korechain-broadcaster": {
+  "status": "RETAGGED",
+  "sourceTag": "livefix-20260507-fix1",
+  "digest": "sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7"
+ },
+ "fnb-agent-node": {
+  "status": "RETAGGED",
+  "sourceTag": "1.0.0-20260922-9def2cf",
+  "digest": "sha256:798556593b8fa63b7d5e159a77d066bba9ae0924662f4acc7254348d64f36427"
+ },
+ "korenet/fabric-ledger-api": {
+  "status": "RETAGGED",
+  "sourceTag": "123d3338c62a849f3b804484fb487849f04a8f6b",
+  "digest": "sha256:9c780535c0f0712e474b2485f68bf31bd09a858d7629016af93a99b7e5cae77b"
+ },
+ "supersonic-injector": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:df37c28d4d38cf3c55b45d631aead54a050a5a956e0aac206424119f23d20d2c"
+ },
+ "mcp/korenet": {
+  "status": "RETAGGED",
+  "sourceTag": "latest",
+  "digest": "sha256:2bf67925eb731ca8366f3b500f058ab4043bae8e5532a972785efa8b43b54fd1"
+ },
+ "korenet/ncd-portal": {
+  "status": "RETAGGED",
+  "sourceTag": "6915c3d908b04366ff9cb7e73bffc0a948b24e4e",
+  "digest": "sha256:17d385b13b570966807b5d0ab21eaf2df170af9e67778ee80cf4eb3b62c56d38"
+ },
+ "mcp/atomic-settlement": {
+  "status": "RETAGGED",
+  "sourceTag": "mcp-session-fix-20260528210504",
+  "digest": "sha256:dcd4de7688a48367168d232779dc91fdf815a67bfa3eab5cda786d27e6c1b731"
+ },
+ "korebtc-node": {
+  "status": "RETAGGED",
+  "sourceTag": "27.0-1.0.3-reproducible",
+  "digest": "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
+ },
+ "korenet/moneysupply": {
+  "status": "RETAGGED",
+  "sourceTag": "7.7.7",
+  "digest": "sha256:dd2532a345d139af5abbbcf25d046b2100f47c0c3156a4ddb697d75953734a2c"
+ },
+ "mcp/settlement": {
+  "status": "RETAGGED",
+  "sourceTag": "mtls-20260623",
+  "digest": "sha256:69ebbded5a720603f02054444283a7369972e57da8959369fc1074e450249118"
+ },
+ "mcp/control-plane": {
+  "status": "RETAGGED",
+  "sourceTag": "mcp-session-fix-20260528210504",
+  "digest": "sha256:44c7eb1f472e21faca4fd06418f2a0a3c7eb0a0acc900076650474c3859304ad"
+ },
+ "mcp-vectormesh-server": {
+  "status": "RETAGGED",
+  "sourceTag": "777",
+  "digest": "sha256:ffb475837bbbb8a6be4a52570a669d39a080cc22086bee53eae6ceb600735c96"
+ }
+}
