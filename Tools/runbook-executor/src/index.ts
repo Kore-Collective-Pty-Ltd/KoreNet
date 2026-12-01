@@ -13004,7 +13004,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_install_777.py',
-              note: 'DISCOVER/INSTALL/VERIFY boundary for the Sovereign Bank Connectivity Factory card. Go-live mode requires all 12 production gates, verified external evidence per gate, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
+              note: 'DISCOVER/INSTALL/VERIFY orchestrator for the Sovereign Bank Connectivity Factory card. validate = read-only discovery; reconcile = reuse healthy components and run the remaining 12 action steps in dependency order, stopping at the first FAILED/AWAITING_INPUT step; reconcile-and-go-live additionally runs the go-live sequence and requires all 12 production gates with verified external evidence, bankProfile/bankEnvironment and rollbackReference. Requires exact phrase + PNR preflight + signed approval envelope.',
             },
             {
               runbookId: 'RB-SOVEREIGN-BANK-GO-LIVE-777',
@@ -13017,7 +13017,7 @@ function createMcpServer(): McpServer {
               movesMoney: false,
               risk: 'CRITICAL',
               scriptPath: 'Scripts/rb_sovereign_bank_go_live_777.py',
-              note: 'Production go-live gate for bank connectivity. Requires all 12 production gates plus authenticated evidenceReferences, bankProfile/bankEnvironment and exact phrase. Requires PNR preflight + signed approval envelope.',
+              note: 'Production go-live for bank connectivity. Requires all 12 production gates each backed by verified external evidence, bankProfile/bankEnvironment, azureApimResourceId, operations and exact phrase. Runs PRODUCTION-CERTIFY, then — only if every gate is VERIFIED and every probe reachable — configures the production APIM routes and optionally links the API to apimProductId. Requires PNR preflight + signed approval envelope.',
             },
             {
               runbookId: 'RB-SOVEREIGN-MS-PAIR-777',
