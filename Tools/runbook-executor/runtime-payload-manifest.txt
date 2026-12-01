@@ -4502,6 +4502,7 @@ config/runbooks/rb-fnb-op-treasury-h2h-intracompany-liquidity-6030000000-2026100
 config/runbooks/rb-fnb-pacs008-10k-zar-t0-001.yaml|config/runbooks/rb-fnb-pacs008-10k-zar-t0-001.yaml
 config/runbooks/rb-genesis-burn-500t-001.yaml|config/runbooks/rb-genesis-burn-500t-001.yaml
 config/runbooks/rb-global-vault-pair-mirror-001.yaml|config/runbooks/rb-global-vault-pair-mirror-001.yaml
+config/runbooks/rb-globalpi-jpm-bbva-mx-swift-usd688000-001.yaml|config/runbooks/rb-globalpi-jpm-bbva-mx-swift-usd688000-001.yaml
 config/runbooks/rb-globalpi-jpm-bcey-swift-usd477777777-001.yaml|config/runbooks/rb-globalpi-jpm-bcey-swift-usd477777777-001.yaml
 config/runbooks/rb-globalpi-jpm-bofa-fedwire-usd7777777-001.yaml|config/runbooks/rb-globalpi-jpm-bofa-fedwire-usd7777777-001.yaml
 config/runbooks/rb-globalpi-jpm-bozeman-book-usd7777777-001.yaml|config/runbooks/rb-globalpi-jpm-bozeman-book-usd7777777-001.yaml
