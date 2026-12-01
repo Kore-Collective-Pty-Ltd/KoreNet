@@ -111,6 +111,6 @@ describe('bounded fail-closed executor readiness', () => {
   });
 
   it('rejects deadlines that cannot finish inside the existing kubelet timeout', () => {
-    expect(() => createExecutorReadiness({ ...dependencies(), budgetMs: 1_000 })).toThrow();
+    expect(() => createExecutorReadiness({ ...dependencies(), budgetMs: 61_000 })).toThrow();
   });
 });

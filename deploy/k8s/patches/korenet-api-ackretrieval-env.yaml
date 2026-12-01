@@ -1,0 +1,23 @@
+# Strategic merge patch: wire Active ACK Retrieval -> Payment Confirmation Fabric.
+# AckRetrievalWorker posts network-originated gpi status observations to
+# {AckRetrieval:PcfEvidenceUrl}/payments/evidence. Without this URL the worker
+# still probes and records attempts but cannot deposit evidence into the
+# durable ACK registry (pcf_payment_observations).
+# Apply: kubectl patch deployment korenet-api -n default --patch-file deploy/k8s/patches/korenet-api-ackretrieval-env.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+  name: korenet-api
+  namespace: default
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: korenet-api
+          env:
+            - name: AckRetrieval__PcfEvidenceUrl
+              value: "http://payment-confirmation-fabric.default.svc.cluster.local:8080"

@@ -20,15 +20,12 @@ public static class DependencyInjection
         var opts = configuration.GetSection("FleetTools").Get<FleetToolsOptions>()
                    ?? new FleetToolsOptions();
 
-        services.AddTransient(_ => new Security.FleetToolsAuthHandler(opts));
-
         services.AddHttpClient<IFleetToolsClient, FleetToolsHttpClient>(client =>
         {
             client.BaseAddress = new Uri(opts.BaseUrl);
             client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
             client.DefaultRequestHeaders.Add("X-Client-Id", "korenet-platform");
         })
-        .AddHttpMessageHandler<Security.FleetToolsAuthHandler>()
         .AddPolicyHandler(HttpPolicyExtensions
             .HandleTransientHttpError()
             .WaitAndRetryAsync(

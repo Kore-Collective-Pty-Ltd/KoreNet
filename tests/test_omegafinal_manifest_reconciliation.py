@@ -1,3 +1,4 @@
+import importlib.util
 import re
 import shutil
 import subprocess
@@ -10,6 +11,15 @@ ROOT = Path(__file__).resolve().parents[1]
 K8S = ROOT / "deploy" / "k8s"
 
 
+def _load_tier_one_rollout_runbook():
+    path = ROOT / "Scripts" / "rb_tier_one_trading_rollout_001.py"
+    spec = importlib.util.spec_from_file_location("tier_one_rollout", path)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def test_omegafinal_manifests_have_no_identity_or_digest_placeholders() -> None:
     paths = (
         K8S / "globalpipelines" / "deployment.yaml",
@@ -20,8 +30,45 @@ def test_omegafinal_manifests_have_no_identity_or_digest_placeholders() -> None:
     source = "\n".join(path.read_text(encoding="utf-8") for path in paths)
 
     assert "REPLACE_WITH_APPROVED_DIGEST" not in source
-    assert not re.search(r"REPLACE_WITH_[A-Z0-9_]+CLIENT_ID", source)
     assert "${MCP_BRAIN_CLIENT_ID}" not in source
+
+    # tier-one-trading is a reviewed template: its workload-identity client ID
+    # is injected only by Scripts/rb_tier_one_trading_rollout_001.py from the
+    # approved workloadIdentityClientId parameter (#7023). That single gated
+    # token is the only identity placeholder permitted; every other manifest
+    # must carry none.
+    runbook = _load_tier_one_rollout_runbook()
+    gated = runbook.CLIENT_ID_PLACEHOLDER
+    tier_one = (K8S / "tier-one-trading" / "deployment.yaml").read_text(
+        encoding="utf-8"
+    )
+    others = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in paths
+        if path != K8S / "tier-one-trading" / "deployment.yaml"
+    )
+    assert not re.search(r"REPLACE_WITH_[A-Z0-9_]+CLIENT_ID", others)
+    assert set(re.findall(r"REPLACE_WITH_[A-Z0-9_]+", tier_one)) == {gated}
+    assert tier_one.count(gated) == 2
+
+    documents = [doc for doc in yaml.safe_load_all(tier_one) if doc]
+    by_kind = {doc["kind"]: doc for doc in documents}
+    assert by_kind["SecretProviderClass"]["spec"]["parameters"]["clientID"] == gated
+    assert (
+        by_kind["ServiceAccount"]["metadata"]["annotations"][
+            "azure.workload.identity/client-id"
+        ]
+        == gated
+    )
+
+    image = "korenetsacr.azurecr.io/korenet/tier-one-trading@sha256:" + "a" * 64
+    client_id = "11111111-1111-4111-8111-111111111111"
+    rendered = runbook.render_manifest(tier_one, image, client_id)
+    assert "REPLACE_WITH_" not in rendered
+    assert rendered.count(client_id) == 2
+    with pytest.raises(ValueError):
+        runbook.render_manifest(tier_one.replace(gated, client_id, 1), image, client_id)
+    assert not runbook.CLIENT_ID_RE.fullmatch(gated)
 
 
 def test_mcp_images_are_immutable_and_identity_is_pinned() -> None:

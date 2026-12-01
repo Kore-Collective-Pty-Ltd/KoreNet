@@ -107,7 +107,7 @@ class FNBRootTraceDeepAnalysis:
                 },
                 "level_5_settlement": {
                     "settlement_engine": "SARB_RTGS_ENGINE",
-                    "settlement_status": "COMPLETED",
+                    "settlement_status": "NOT_EVIDENCED",
                     "settlement_time": datetime.now(timezone.utc).isoformat() + "Z",
                     "final_posting": "CONFIRMED",
                 },

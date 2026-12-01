@@ -577,8 +577,8 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,
@@ -632,7 +632,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("health")]
         [AllowAnonymous]
-        public IActionResult Health() => Ok(new { success = true, service = "Auth", status = "healthy", timestamp = DateTime.UtcNow });
+        public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this, "Auth");
         /// <summary>
         /// Readiness.
         /// </summary>
@@ -643,7 +643,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("readiness")]
         [AllowAnonymous]
-        public IActionResult Readiness() => Ok(new { success = true, service = "Auth", ready = true, timestamp = DateTime.UtcNow });
+        public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this, "Auth");
         /// <summary>
         /// Metrics.
         /// </summary>
@@ -654,7 +654,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Auth", version = "7.7.7", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0, timestamp = DateTime.UtcNow.ToString("O") });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Auth");
 
 }
 

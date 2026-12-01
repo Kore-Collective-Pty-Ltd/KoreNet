@@ -11,6 +11,7 @@ Pure standard library, deterministic, offline-testable.
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
@@ -19,6 +20,57 @@ try:
     import koreid  # services/shared on sys.path (tests + runtime)
 except ImportError:  # pragma: no cover - package-style import fallback
     from . import koreid  # type: ignore[no-redef]
+
+# Canonical payment-truth controls (services/shared, optional import): a saga
+# commits or compensates internal side-effects — each outcome is recorded as
+# an InternalOutcomeDecision and saga results carry
+# canonicalEvidenceClass=None. A committed saga is NEVER
+# beneficiary_credit / end_to_end evidence.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]
+    except ImportError:
+        _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "saga-orchestrator",
+        log_path=os.environ.get("SAGA_ORCHESTRATOR_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:shared-saga-orchestrator",
+    )
+    if _tw is not None
+    else None
+)
+
+_SAGA_TRUTH_NOTE = (
+    "internal saga orchestration outcome — not rail-settlement, "
+    "destination-posting, or beneficiary-credit evidence"
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str = "",
+    next_action: str = "",
+) -> None:
+    """Audit-only decision record; never blocks the saga."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the saga
+        pass
 
 __all__ = [
     "SagaError",
@@ -75,6 +127,8 @@ class SagaResult:
             "compensated_steps": list(self.compensated_steps),
             "error": self.error,
             "at": self.at.isoformat(),
+            "canonicalEvidenceClass": None,
+            "truthNote": _SAGA_TRUTH_NOTE,
         }
 
 
@@ -157,6 +211,12 @@ class Saga:
                     at=self._clock().astimezone(timezone.utc),
                 )
                 self._emit("saga.compensated", result.as_dict())
+                _record_decision(
+                    scope=f"saga:{saga_id}",
+                    decision="fail_closed",
+                    rule_id="saga_orchestrator.run",
+                    next_action="saga compensated; reconcile before any retry",
+                )
                 raise SagaError(result.error, compensated=True) from exc
 
         result = SagaResult(
@@ -168,6 +228,13 @@ class Saga:
             at=self._clock().astimezone(timezone.utc),
         )
         self._emit("saga.committed", result.as_dict())
+        _record_decision(
+            scope=f"saga:{saga_id}",
+            decision="accept_for_purpose",
+            rule_id="saga_orchestrator.run",
+            evidence_ref=saga_id,
+            next_action="consume committed saga side-effects; internal outcome only",
+        )
         return result
 
     def _compensate(self, saga_id: str, completed: Sequence[SagaStep]) -> List[str]:

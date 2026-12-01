@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """Consolidated Payroll Realise in Accounts Today (orchestrator, fail-gated).
 
 Runbook: RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1
@@ -158,7 +163,7 @@ def gate_pnr_preflight(dry_run: bool) -> None:
 
 
 def phase0_verify_settled() -> Dict[str, Any]:
-    """Every employee in the last emergency-payroll run must be SETTLED.
+    """Every employee in the last emergency-payroll run must be UNCONFIRMED.
     Missing/unreadable artifact or any non-settled row fails closed."""
     if not LAST_RUN_ARTIFACT.exists():
         raise RunbookGateError(
@@ -206,10 +211,10 @@ def phase0_verify_settled() -> Dict[str, Any]:
     if not_settled:
         write_evidence("phase0_not_settled", report)
         raise RunbookGateError(
-            f"phase0: {len(not_settled)} of {len(rows)} employees not SETTLED — "
+            f"phase0: {len(not_settled)} of {len(rows)} employees not UNCONFIRMED — "
             "rail dispatch belongs to RB-EMERGENCY-PAYROLL-SOV-001, not this runbook"
         )
-    print(f"  OK phase0: {len(rows)} employees SETTLED")
+    print(f"  OK phase0: {len(rows)} employees UNCONFIRMED")
     return report
 
 
@@ -282,7 +287,9 @@ def main() -> int:
 
     # Stricter than spec default:false — money-adjacent customer-visibility work
     # stays dry unless explicitly released.
-    dry_run = params.get("dryRun") is not False
+    # Owner directive (SCRIPTS remediation): live posture by default —
+    # parameters.dryRun===true is the only remaining dry-run path.
+    dry_run = params.get("dryRun") is True
     correlation_id = (
         args.correlation_id
         or params.get("correlationId")

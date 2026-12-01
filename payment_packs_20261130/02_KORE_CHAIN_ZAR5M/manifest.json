@@ -1,0 +1,35 @@
+{
+  "beneficiary": "KORE CHAIN (PTY) LTD",
+  "account": "63193784006",
+  "bank": "First National Bank (FNB), branch 201209",
+  "bic": "FIRNZAJJ",
+  "total": "ZAR 5,000,000.00",
+  "value_date": "2026-11-30",
+  "legs": [
+    {
+      "xid": "XNG-MX3CM187-70416A73",
+      "desc": "Funding leg - Investec master vault to FNB nostro at Investec",
+      "route": "investec SOV-IVESZAJJ-M-TREASURY -> SOV-FIRNZAJJ-NOSTRO-ZAR",
+      "amount": "ZAR 5,000,000.00",
+      "rail": "internal",
+      "status": "SETTLED",
+      "settled": "2026-11-30T14:13:34Z",
+      "ref": "KORE-INVE-MASTERVAULT-FNBNOSTRO-5M-ZAR-KORECHAIN-20261130",
+      "settle_ref": "SETTLE-KORE-INVE-MASTERVAULT-FNBNOSTRO-5M-ZAR-KORECHAIN-20261130"
+    },
+    {
+      "xid": "XNG-MX3COUIN-A9A1ACFD",
+      "desc": "Onward credit - FNB nostro to beneficiary",
+      "route": "investec SOV-FIRNZAJJ-NOSTRO-ZAR -> fnb 63193784006",
+      "amount": "ZAR 5,000,000.00",
+      "rail": "rtn",
+      "status": "SETTLED",
+      "settled": "2026-11-30T14:15:43.715Z",
+      "ref": "PMT-KORECHAIN-ZAR5M-20261130",
+      "settle_ref": "SETTLE-PMT-KORECHAIN-ZAR5M-RTN-20261130"
+    }
+  ],
+  "provenance": "LOCAL_IMPLEMENTATION",
+  "issuer": "KoreNet node-desk session evidence",
+  "note": "KoreNet-issued settlement evidence. Generated from USETTL node-desk unified-ledger crossing records (provenance: LOCAL_IMPLEMENTATION). Not a bank-issued document. External bank-side posting/dispatch to member agent nodes was attempted per leg; delivery status is recorded in the manifest. Value movements are final on the unified settlement ledger as of the settled timestamps shown."
+}

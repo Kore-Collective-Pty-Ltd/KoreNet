@@ -77,7 +77,7 @@ public sealed partial class SqlKoreIdEntanglementStore
               AND published_at_utc IS NULL AND lease_until_utc > SYSUTCDATETIME()
             """ : """
             UPDATE koreid.entanglement_outbox SET
-                next_attempt_at_utc = DATEADD(second, LEAST(300, attempts * 5), SYSUTCDATETIME()),
+                next_attempt_at_utc = DATEADD(SECOND, CASE WHEN attempts * 5 > 300 THEN 300 ELSE attempts * 5 END, SYSUTCDATETIME()),
                 lease_id = NULL, lease_until_utc = NULL, last_error_code = @error
             WHERE tenant_id = @tenant AND event_id = @event AND lease_id = @lease
               AND published_at_utc IS NULL AND lease_until_utc > SYSUTCDATETIME()

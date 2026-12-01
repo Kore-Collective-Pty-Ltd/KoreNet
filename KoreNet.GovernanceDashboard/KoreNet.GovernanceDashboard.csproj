@@ -14,6 +14,9 @@
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.Governance\KoreNet.Governance.csproj" />
     <ProjectReference Include="..\KoreNet.Topology\KoreNet.Topology.csproj" />
-    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
+  </ItemGroup>
+
 </Project>

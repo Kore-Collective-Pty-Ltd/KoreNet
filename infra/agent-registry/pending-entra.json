@@ -1,4 +1,4 @@
 {
-  "description": "All agents provisioned 2026-05-24 by bryan@korenet.cloud. See provision-results.json (gitignored).",
+  "description": "Agents awaiting Entra app registration; run Scripts/Provision-FleetEntraApps.ps1 then Scripts/apply_entra_provision.py.",
   "agents": []
 }

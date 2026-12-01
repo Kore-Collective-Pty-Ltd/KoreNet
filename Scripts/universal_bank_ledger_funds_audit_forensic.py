@@ -517,7 +517,7 @@ class UniversalBankLedgerFundsAudit:
                 "ledger_type": event.get('ledger_type', LedgerType.CUSTOMER.value),
                 "posting_status": PostingStatus.POSTED.value,
                 "visibility_status": VisibilityStatus.CUSTOMER_VISIBLE.value,
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "SYNCED",
                 "mapped_at": self.timestamp.isoformat()
             }

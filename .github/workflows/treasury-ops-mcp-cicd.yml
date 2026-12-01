@@ -39,6 +39,11 @@ jobs:
         working-directory: Tools/mcp-treasury-ops-server
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -53,14 +58,12 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
-
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Compute tag
         id: tag
         run: |
@@ -85,17 +88,17 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Azure login (OIDC)
         uses: azure/login@v2
         with:
           creds: ${{ secrets.AZURE_CREDENTIALS }}
       - name: Get AKS credentials
-        run: |
-          az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
-          # AAD-integrated AKS: install kubelogin + convert kubeconfig to use the
-          # already-authenticated az CLI (OIDC) token.
-          az aks install-cli --only-show-errors
-          kubelogin convert-kubeconfig -l azurecli
+        run: az aks get-credentials -g "$RESOURCE_GROUP" -n "$AKS_CLUSTER" --overwrite-existing
       - name: Apply manifests
         run: |
           kubectl apply -f deploy/k8s/mcp-treasury-ops/configmap.yaml

@@ -14,9 +14,9 @@ the following critical env vars **non-overridable** from `.Values.env`:
 | `JWT__SecretKey`                           | `jwt-secret`                              |
 | `DATABASE_CONNECTION_STRING`               | `database-connection-string`              |
 | `ConnectionStrings__FabricDb`              | `database-connection-string`              |
-| `KORENET_SQL_CONNECTION_STRING`            | `sql-connection-string`                   |
-| `AZURE_SQL_CONNECTION_STRING`              | `sql-connection-string`                   |
-| `ConnectionStrings__KoreNetDb`             | `sql-connection-string`                   |
+| `POSTGRES_CONNECTION_STRING`               | `postgres-connection-string`              |
+| `KORENET_PG_CONNECTION_STRING`             | `postgres-connection-string`              |
+| `ConnectionStrings__PostgresConnection`    | `postgres-connection-string`              |
 | `ENCRYPTION_KEY`                           | `encryption-key`                          |
 | `HMAC_KEY`                                 | `UNIVERSAL_LICK_HMAC_KEY`                 |
 | `AZURE_TENANT_ID`                          | `azure-tenant-id`                         |

@@ -45,6 +45,14 @@ NO SIMULATION - PRODUCTION MODE ONLY
 Author: Devin AI
 Date: 2026-03-09
 """
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- pay-pack summary logs asserted UETR/UIP visibility,
+# APO SPENDABLE (FINAL) and settlement COMPLETED unconditionally; relabelled
+# to honest floors (generated documents evidencing instruction intent only).
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 import os
 import sys
@@ -538,10 +546,10 @@ def main():
         display_val = value if len(str(value)) <= 40 else f"{str(value)[:37]}..."
         logger.info(f"    {key}: {display_val}")
     logger.info("")
-    logger.info("  UETR Status: OPEN TO RECEIVER - SEARCHABLE & VISIBLE (LOCKED IN)")
-    logger.info("  UIP Status: OPEN AND VISIBLE (LOCKED IN)")
-    logger.info("  APO State: SPENDABLE (FINAL)")
-    logger.info("  Settlement: T+0 OMNIFINAL-MX - COMPLETED")
+    logger.info("  UETR Status: generated - receiver visibility/searchability NOT_EVIDENCED")
+    logger.info("  UIP Status: generated - visibility NOT_EVIDENCED")
+    logger.info("  APO State: NOT_EVIDENCED (instructed target: SPENDABLE)")
+    logger.info("  Settlement: T+0 OMNIFINAL-MX - UNCONFIRMED")
     logger.info("=" * 80)
 
     return {

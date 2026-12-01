@@ -1,0 +1,85 @@
+{
+ "generatedAt": "2026-11-09T21:47:29Z",
+ "results": [
+  {
+   "key": "khadija-eib",
+   "koreId": "KORE-EIB-KHADIJA-USD-7777777",
+   "proposal": {
+    "httpStatus": 202,
+    "transferId": "VZ-PROP-8550ad4344b94f10a2add623",
+    "status": "PENDING_APPROVAL",
+    "error": null
+   },
+   "initiate": {
+    "httpStatus": 200,
+    "escrowId": null,
+    "koreId": "KORE-EIB-KHADIJA-USD-7777777",
+    "error": null
+   }
+  },
+  {
+   "key": "bw-maiden-fnb",
+   "koreId": "KORE-FNB-BWMAIDEN-ZAR-7777777",
+   "proposal": {
+    "httpStatus": 202,
+    "transferId": "VZ-PROP-c4652b29b6a846e4b1687ae5",
+    "status": "PENDING_APPROVAL",
+    "error": null
+   },
+   "initiate": {
+    "httpStatus": 200,
+    "escrowId": null,
+    "koreId": "KORE-FNB-BWMAIDEN-ZAR-7777777",
+    "error": null
+   }
+  },
+  {
+   "key": "korechain-fnb",
+   "koreId": "KORE-FNB-KORECHAIN-ZAR-7777777",
+   "proposal": {
+    "httpStatus": 202,
+    "transferId": "VZ-PROP-5c01111bcd6b4d2b87d0ff1b",
+    "status": "PENDING_APPROVAL",
+    "error": null
+   },
+   "initiate": {
+    "httpStatus": 200,
+    "escrowId": null,
+    "koreId": "KORE-FNB-KORECHAIN-ZAR-7777777",
+    "error": null
+   }
+  },
+  {
+   "key": "korecoll-fnb",
+   "koreId": "KORE-FNB-KORECOLL-ZAR-7777777",
+   "proposal": {
+    "httpStatus": 202,
+    "transferId": "VZ-PROP-87854b0d46e84857b02c29ca",
+    "status": "PENDING_APPROVAL",
+    "error": null
+   },
+   "initiate": {
+    "httpStatus": 200,
+    "escrowId": null,
+    "koreId": "KORE-FNB-KORECOLL-ZAR-7777777",
+    "error": null
+   }
+  },
+  {
+   "key": "korecoll-capitec",
+   "koreId": "KORE-CABL-KORECOLL-ZAR-7777777",
+   "proposal": {
+    "httpStatus": 202,
+    "transferId": "VZ-PROP-f4b559ffa8b54e2fb8d42338",
+    "status": "PENDING_APPROVAL",
+    "error": null
+   },
+   "initiate": {
+    "httpStatus": 200,
+    "escrowId": null,
+    "koreId": "KORE-CABL-KORECOLL-ZAR-7777777",
+    "error": null
+   }
+  }
+ ]
+}

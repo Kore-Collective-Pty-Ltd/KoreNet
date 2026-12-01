@@ -40,7 +40,7 @@ namespace Common.Fabric.Messaging
     /// decorator (see <c>AddKoreIdEnforcement</c>) so activation is a staged,
     /// reversible rollout (Warn → Enforce) and never silently changes the live
     /// publish behaviour that 100+ orchestrators depend on. Only
-    /// <see cref="PublishAsync{T}"/> is guarded — it is the generic envelope path;
+    /// <see cref="PublishAsync{T}(string, T)"/> is guarded — it is the generic envelope path;
     /// vault/security publishes carry their own identifiers and pass straight
     /// through. koreId is read via a per-type cached reflection probe, so the hot
     /// path is a short property read after the first message of each type. It
@@ -93,7 +93,14 @@ namespace Common.Fabric.Messaging
             _requirePredecessor = requirePredecessor;
         }
 
-        public Task PublishAsync<T>(string topic, T message)
+        public Task PublishAsync<T>(string topic, T message) => PublishCoreAsync(topic, message, null);
+
+        public Task PublishAsync<T>(string topic, T message, string messageId) => PublishCoreAsync(topic, message, messageId);
+
+        public Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null) =>
+            PublishCoreAsync(topic, message, messageId);
+
+        private Task<bool> PublishCoreAsync<T>(string topic, T message, string? messageId)
         {
             if (_mode != KoreIdEnforcementMode.Off)
             {
@@ -104,7 +111,9 @@ namespace Common.Fabric.Messaging
                     ReportMissing(topic, typeof(T).Name, "senderKoreId (predecessor)");
             }
 
-            return _inner.PublishAsync(topic, message);
+            // Forward through TryPublishAsync so a skipped delivery (e.g. missing-topic
+            // tolerance) is not misreported to the caller as broker acceptance.
+            return _inner.TryPublishAsync(topic, message, messageId);
         }
 
         private void ReportMissing(string topic, string messageType, string field)
@@ -129,6 +138,9 @@ namespace Common.Fabric.Messaging
 
         public Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
             => _inner.SubscribeAsync<T>(topic, handler);
+
+        public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler)
+            => _inner.SubscribeToTopicAsync<T>(topic, subscription, handler);
 
         public Task PublishVaultOperationAsync(string vaultId, string operation, object data)
             => _inner.PublishVaultOperationAsync(vaultId, operation, data);

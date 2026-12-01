@@ -78,9 +78,3 @@ implementation:
   registry: Tools/runbook-executor/src/index.ts
   executionPath: in-process-complete-runbook-controller
   liveDeploymentVerified: false
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

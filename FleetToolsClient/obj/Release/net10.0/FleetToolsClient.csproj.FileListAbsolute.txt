@@ -1,0 +1,15 @@
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\bin\Release\net10.0\FleetToolsClient.deps.json
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\bin\Release\net10.0\FleetToolsClient.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\bin\Release\net10.0\FleetToolsClient.pdb
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\bin\Release\net10.0\FleetToolsClient.xml
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.csproj.AssemblyReference.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.GeneratedMSBuildEditorConfig.editorconfig
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.AssemblyInfoInputs.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.AssemblyInfo.cs
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.csproj.CoreCompileInputs.cache
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.sourcelink.json
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\refint\FleetToolsClient.dll
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.xml
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\FleetToolsClient.pdb
+C:\Code\KoreNetFinal\korenet-merge-oft\FleetToolsClient\obj\Release\net10.0\ref\FleetToolsClient.dll

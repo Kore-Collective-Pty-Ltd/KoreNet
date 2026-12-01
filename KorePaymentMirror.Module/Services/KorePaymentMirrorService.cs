@@ -1,5 +1,6 @@
 using Common.Fabric.Audit;
 using Common.Fabric.Logging;
+using Common.Fabric.SettlementTruth;
 using KorePaymentMirror.Module.Config;
 using KorePaymentMirror.Module.Events;
 using KorePaymentMirror.Module.Models;
@@ -195,7 +196,12 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
             req.Uetr, req.CustomerKoreId, resolution.OnChainRecipient,
             req.Asset, req.Amount, req.Currency, req.RailName, req.RailRef,
             txHashMint, receiptTokenId, resolution.VaultPaired,
-            DateTimeOffset.UtcNow), ct);
+            DateTimeOffset.UtcNow)
+        {
+            // TRUTH-ADOPT: rail dispatch + mirror mint is a TransportAck-class
+            // fact at most — never beneficiary credit.
+            EvidenceClass = SettlementEvidenceClass.TransportAck
+        }, ct);
 
         return new MirrorOperationResult(true, req.Uetr, "mint", txHashMint, null, DateTimeOffset.UtcNow);
     }
@@ -221,7 +227,12 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
 
         await _auditTrail.LogAsync("KorePaymentMirror.Settled", new { uetr = req.Uetr, settledAt = req.SettledAt, txHash });
         await _events.PublishAsync(new PaymentMirrorSettledEvent(
-            req.Uetr, req.SettledAt, txHash, DateTimeOffset.UtcNow), ct);
+            req.Uetr, req.SettledAt, txHash, DateTimeOffset.UtcNow)
+        {
+            // TRUTH-ADOPT: mirror-recorded settlement is RailSettlement-class
+            // evidence; beneficiary credit is never asserted by the mirror.
+            EvidenceClass = SettlementEvidenceClass.RailSettlement
+        }, ct);
         return new MirrorOperationResult(true, req.Uetr, "settle", txHash, null, DateTimeOffset.UtcNow);
     }
 
@@ -299,7 +310,13 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
 
         await _events.PublishAsync(new PaymentMirrorRedeemedEvent(
             req.Uetr, req.Amount, newOutstanding, req.DestinationBankAccount,
-            bridgeId, txHash, DateTimeOffset.UtcNow), ct);
+            bridgeId, txHash, DateTimeOffset.UtcNow)
+        {
+            // TRUTH-ADOPT: fiat redemption leg is RailSettlement-class
+            // evidence; beneficiary credit requires evidence the mirror
+            // does not hold.
+            EvidenceClass = SettlementEvidenceClass.RailSettlement
+        }, ct);
 
         return new MirrorOperationResult(true, req.Uetr, "redeem", txHash, null, DateTimeOffset.UtcNow);
     }
@@ -357,7 +374,12 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
             req.Uetr, req.TokenAmount, sell.Venue, sell.VenuePoolAddress,
             sell.ProceedsAsset, sell.UsdcAmount,
             allocation?.BenjiAllocationRef, allocation?.StandardCharteredMirrorRef,
-            txHash, DateTimeOffset.UtcNow), ct);
+            txHash, DateTimeOffset.UtcNow)
+        {
+            // TRUTH-ADOPT: venue proceeds capture is RailSettlement-class
+            // evidence on the token leg.
+            EvidenceClass = SettlementEvidenceClass.RailSettlement
+        }, ct);
 
         return new ProceedsCaptureResult(true, req.Uetr, req.TokenAmount, sell.UsdcAmount,
             sell.Venue, allocation?.BenjiAllocationRef, allocation?.StandardCharteredMirrorRef, null);
@@ -375,7 +397,13 @@ public class KorePaymentMirrorService : IKorePaymentMirrorService
         var txHash = await _chain.CloseTrancheAsync(uetr, ct);
         await _repo.UpsertAsync(tranche with { Status = TrancheStatus.Closed }, ct);
         await _auditTrail.LogAsync("KorePaymentMirror.Closed", new { uetr, txHash, lickSignature });
-        await _events.PublishAsync(new PaymentMirrorClosedEvent(uetr, txHash, DateTimeOffset.UtcNow), ct);
+        await _events.PublishAsync(new PaymentMirrorClosedEvent(uetr, txHash, DateTimeOffset.UtcNow)
+        {
+            // TRUTH-ADOPT: tranche close asserts RailSettlement-class evidence
+            // only — EndToEndCompletion would require a beneficiary-credit
+            // fact the mirror cannot mint.
+            EvidenceClass = SettlementEvidenceClass.RailSettlement
+        }, ct);
 
         return new MirrorOperationResult(true, uetr, "close", txHash, null, DateTimeOffset.UtcNow);
     }

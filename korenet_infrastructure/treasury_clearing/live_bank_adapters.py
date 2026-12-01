@@ -17,6 +17,8 @@ can actually reach the bank.
 
 from __future__ import annotations
 
+import hashlib
+import logging
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional
@@ -38,6 +40,27 @@ from .adapters import (
 )
 from .iso20022 import CanonicalEntry
 from .money import Money, currency_exponent
+
+logger = logging.getLogger("KoreNet.TreasuryClearing.LiveBankAdapters")
+
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
 
 # Bank statuses that mean the instruction was accepted (i.e. not rejected).
 _ACCEPTED = {
@@ -151,17 +174,79 @@ class LiveBankConnectorAdapter(BankConnectivityAdapter):
     def initiate_payment(
         self, instruction: PaymentInstruction
     ) -> PaymentInitiationResult:
-        request = self._to_payment_request(instruction)
-        try:
-            response = self._c.initiate_payment(request)
-        except Exception as exc:
+        # Durable idempotency claim (W10-INFRA-ORCH) BEFORE transport. This
+        # adapter bypasses RailDispatcher, so the claim lives here — every
+        # live bank payment through the adapter layer is guarded. Fail closed
+        # when the guard cannot load or the claim is not "proceed".
+        idem = _payment_idempotency()
+        if idem is None:
             return PaymentInitiationResult(
                 accepted=False,
                 status="RJCT",
                 uetr=instruction.uetr,
+                reason="idempotency guard unavailable — refusing live dispatch",
+            )
+        amount = instruction.amount
+        eco = "|".join([
+            self.bank_id, instruction.source_account_ref,
+            instruction.beneficiary_ref,
+            f"{amount.minor}:{amount.currency}", instruction.corridor,
+            instruction.rail, instruction.remittance_info,
+        ])
+        leg_payment_id = (
+            f"TCB:{self.bank_id}:{instruction.uetr}"
+            if instruction.uetr
+            else "TCB-ECO:" + hashlib.sha256(eco.encode("utf-8")).hexdigest()[:24]
+        )
+        leg_instruction = {
+            "rail": "treasury_clearing.bank_adapter",
+            "bank_id": self.bank_id,
+            "source_account_ref": instruction.source_account_ref,
+            "beneficiary_ref": instruction.beneficiary_ref,
+            "amount_minor": str(amount.minor),
+            "currency": amount.currency,
+            "corridor": instruction.corridor,
+            "rail_hint": instruction.rail,
+            "remittance_info": instruction.remittance_info,
+        }
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_payment_id, leg_instruction, channel="live_bank_adapter")
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cstatus = getattr(claim, "status", "error") if claim is not None else "error"
+            return PaymentInitiationResult(
+                accepted=False,
+                status="DUPL" if cstatus == "duplicate" else "INDT",
+                uetr=instruction.uetr,
+                reason=(
+                    f"idempotency claim {cstatus}: "
+                    f"{getattr(claim, 'detail', '') or claim_err}"
+                ),
+            )
+
+        request = self._to_payment_request(instruction)
+        try:
+            response = self._c.initiate_payment(request)
+        except Exception as exc:
+            idem.finish_leg(guard, leg_payment_id, leg_instruction,
+                            idem.STATUS_INDETERMINATE,
+                            detail=f"connector raised {type(exc).__name__}: {exc}")
+            return PaymentInitiationResult(
+                accepted=False,
+                status="PDNG",
+                uetr=instruction.uetr,
                 reason=f"{type(exc).__name__}: {exc}",
             )
-        return self._from_payment_response(response)
+        result = self._from_payment_response(response)
+        if result.status == "ACSC" or result.status == "ACSP":
+            outcome = idem.STATUS_ACKNOWLEDGED
+        elif result.status == "RJCT":
+            outcome = idem.STATUS_REJECTED
+        else:
+            outcome = idem.STATUS_INDETERMINATE
+        idem.finish_leg(guard, leg_payment_id, leg_instruction, outcome,
+                        detail=f"status={result.status} reason={result.reason}")
+        return result
 
     # -- statement -------------------------------------------------------
     def fetch_statement(

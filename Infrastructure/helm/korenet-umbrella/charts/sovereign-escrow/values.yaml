@@ -55,7 +55,7 @@ resources:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/ready
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
@@ -67,12 +67,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
-  - name: ConnectionStrings__SentinelDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__SentinelDb
-        optional: true
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: SOVEREIGN_ESCROW_ENABLED

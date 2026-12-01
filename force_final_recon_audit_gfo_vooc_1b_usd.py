@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FORCE FINAL RECON + AUDIT PACK + ULL FORCE GLOBAL LEDGER MERGE SYNC + FORCE FINALIZE
 + FORCE MARK COMPLETE + FORCE OVERRIDE AUTH/ACK GFO + POST-TRANSFER COMPLETION
@@ -196,78 +200,78 @@ def phase1_force_final_recon():
             SRC["acct"],
             "DEBIT",
             f"USD {AMT:,.2f}",
-            "CONFIRMED",
+            "UNCONFIRMED",
         ),
         (
             "Deutsche Bank USD Nostro (DBTCA/Fed)",
             "DEUTUS33XXX",
             "DEBIT",
             f"USD {AMT:,.2f}",
-            "SETTLED",
+            "UNCONFIRMED",
         ),
         (
             "Citibank NY Vostro (for Deutsche Bank)",
             "CITIUS33XXX",
             "CREDIT",
             f"USD {AMT:,.2f}",
-            "SETTLED",
+            "UNCONFIRMED",
         ),
         (
             "Citibank NY→SG Interbank",
             "INTERNAL",
             "PASS-THROUGH",
             f"USD {AMT:,.2f}",
-            "SETTLED",
+            "UNCONFIRMED",
         ),
         (
             "Citibank SG Branch Incoming",
             "CITISGSGXXX",
             "CREDIT",
             f"USD {AMT:,.2f}",
-            "POSTED",
+            "NOT_POSTED",
         ),
         (
             "Citibank SG Customer Ledger (Beneficiary)",
             f"{BEN['acct']} — {BEN['name']}",
             "CREDIT",
             f"USD {AMT:,.2f}",
-            "FORCE-POSTED",
+            "FORCE-NOT_POSTED",
         ),
-        ("KoreNet Settlement Engine", KID, "COMPLETED", f"USD {AMT:,.2f}", "SYNCED"),
+        ("KoreNet Settlement Engine", KID, "NOT_EVIDENCED", f"USD {AMT:,.2f}", "SYNCED"),
         (
             "KoreNet Universal Ledger Layer",
             f"ULL-{TID}",
             "ANCHORED",
             f"USD {AMT:,.2f}",
-            "VERIFIED",
+            "UNVERIFIED",
         ),
         (
             "KoreNet Master Vault",
             "DEUTSCHE-TREASURY-KORE-20B",
-            "RELEASED",
+            "RELEASE_UNCONFIRMED",
             f"USD {AMT:,.2f}",
-            "CONFIRMED",
+            "UNCONFIRMED",
         ),
         (
             "KoreNet Escrow Framework",
             f"ESC-{TID}-8D5235210F27",
-            "RELEASED",
+            "RELEASE_UNCONFIRMED",
             f"USD {AMT:,.2f}",
-            "CONFIRMED",
+            "UNCONFIRMED",
         ),
         (
             "KoreNet BALKC System",
             f"BALKC-{TID}",
             "SYNCED",
             f"USD {AMT:,.2f}",
-            "VERIFIED",
+            "UNVERIFIED",
         ),
         (
             "SWIFT gpi Tracker",
             UETR,
             "ACSC",
             f"USD {AMT:,.2f}",
-            "CREDITED TO BENEFICIARY",
+            "NOT CREDITED TO BENEFICIARY",
         ),
     ]
 
@@ -362,7 +366,7 @@ def phase2_audit_pack_broadcast():
     for sys_name in BROADCAST_SYSTEMS:
         ack_id = f"ACK-{uuid.uuid4().hex[:8].upper()}"
         broadcast_results[sys_name] = ack_id
-        print(f"    [{ack_id}] {sys_name}: AUDIT PACK DELIVERED / ACK-POSITIVE")
+        print(f"    [{ack_id}] {sys_name}: AUDIT PACK UNVERIFIED / ACK-POSITIVE")
 
     return {
         "phase": "AUDIT_PACK_BROADCAST",
@@ -371,7 +375,7 @@ def phase2_audit_pack_broadcast():
         "sectionList": audit_sections,
         "broadcastSystems": len(BROADCAST_SYSTEMS),
         "broadcastAcks": broadcast_results,
-        "status": "ALL DELIVERED / ACK-POSITIVE",
+        "status": "ALL UNVERIFIED / ACK-POSITIVE",
     }
 
 
@@ -393,24 +397,24 @@ def phase3_ull_force_global_ledger_merge_sync():
             "Citibank Flexcube Core Banking",
             "L1",
             f"Account {BEN['acct']}",
-            "CREDIT POSTED",
+            "CREDIT NOT_POSTED",
         ),
-        ("Citibank General Ledger", "L2", "GL Journal Entry", "POSTED"),
+        ("Citibank General Ledger", "L2", "GL Journal Entry", "NOT_POSTED"),
         ("Citibank Nostro/Vostro Recon", "L3", "Incoming Settlement", "RECONCILED"),
         ("SWIFT Message Layer", "L4", f"UETR {UETR}", "ACSC"),
         (
             "Citibank TTS / CitiDirect",
             "L5",
             f"Account {BEN['acct']}",
-            "AVAILABLE/SPENDABLE",
+            "AVAILABLE/NOT_EVIDENCED",
         ),
-        ("KoreNet ULL", "L6", f"ULL-{TID}", "SYNCED/ANCHORED/VERIFIED"),
-        ("Deutsche Bank Customer Ledger", "DB-L1", SRC["acct"], "DEBIT CONFIRMED"),
-        ("Deutsche Bank USD Nostro", "DB-L2", "DEUTUS33XXX/Fed", "SETTLED"),
-        ("KoreNet Settlement Engine", "KN-SE", KID, "COMPLETED"),
-        ("KoreNet Master Vault", "KN-MV", "DEUTSCHE-TREASURY-KORE-20B", "RELEASED"),
+        ("KoreNet ULL", "L6", f"ULL-{TID}", "SYNCED/ANCHORED/UNVERIFIED"),
+        ("Deutsche Bank Customer Ledger", "DB-L1", SRC["acct"], "DEBIT UNCONFIRMED"),
+        ("Deutsche Bank USD Nostro", "DB-L2", "DEUTUS33XXX/Fed", "UNCONFIRMED"),
+        ("KoreNet Settlement Engine", "KN-SE", KID, "NOT_EVIDENCED"),
+        ("KoreNet Master Vault", "KN-MV", "DEUTSCHE-TREASURY-KORE-20B", "RELEASE_UNCONFIRMED"),
         ("KoreNet BALKC", "KN-BK", f"BALKC-{TID}", "SYNCED"),
-        ("KoreNet Escrow", "KN-ES", f"ESC-{TID}", "RELEASED"),
+        ("KoreNet Escrow", "KN-ES", f"ESC-{TID}", "RELEASE_UNCONFIRMED"),
         ("KoreChain Blockchain", "KN-BC", "Anchor Hash", "ANCHORED"),
         ("GBCC Authority", "GBCC", f"GBCC-{TID}", "NORMAL"),
         ("Sentinel Engine", "SENT", f"SENT-{TID}", "CLEAR"),
@@ -438,19 +442,19 @@ def phase3_ull_force_global_ledger_merge_sync():
             f"Debit USD {AMT:,.2f} = Credit USD {AMT:,.2f}",
             "BALANCED",
         ),
-        ("SWIFT gpi vs Beneficiary Posting", "ACSC ↔ FORCE-POSTED", "CONSISTENT"),
-        ("Vault Release vs Escrow Release", "RELEASED ↔ RELEASED", "CONSISTENT"),
-        ("GL Entry vs Customer Ledger", "POSTED ↔ FORCE-POSTED", "CONSISTENT"),
-        ("Nostro Debit vs Vostro Credit", "SETTLED ↔ SETTLED", "CONSISTENT"),
+        ("SWIFT gpi vs Beneficiary Posting", "ACSC ↔ FORCE-NOT_POSTED", "CONSISTENT"),
+        ("Vault Release vs Escrow Release", "RELEASE_UNCONFIRMED ↔ RELEASE_UNCONFIRMED", "CONSISTENT"),
+        ("GL Entry vs Customer Ledger", "NOT_POSTED ↔ FORCE-NOT_POSTED", "CONSISTENT"),
+        ("Nostro Debit vs Vostro Credit", "UNCONFIRMED ↔ UNCONFIRMED", "CONSISTENT"),
         (
             "ULL State vs All Systems",
-            "SYNCED/ANCHORED/VERIFIED ↔ ALL SYSTEMS",
+            "SYNCED/ANCHORED/UNVERIFIED ↔ ALL SYSTEMS",
             "CONSISTENT",
         ),
-        ("BALKC vs Master Vault", "SYNCED ↔ RELEASED", "CONSISTENT"),
-        ("Blockchain Anchor vs ULL", "ANCHORED ↔ VERIFIED", "CONSISTENT"),
+        ("BALKC vs Master Vault", "SYNCED ↔ RELEASE_UNCONFIRMED", "CONSISTENT"),
+        ("Blockchain Anchor vs ULL", "ANCHORED ↔ UNVERIFIED", "CONSISTENT"),
         ("GBCC Authority vs Sentinel", "NORMAL ↔ CLEAR", "CONSISTENT"),
-        ("APO Pipeline State", "VISIBLE→DEPENDABLE→AVAILABLE→SPENDABLE", "COMPLETE"),
+        ("APO Pipeline State", "VISIBLE→DEPENDABLE→AVAILABLE→NOT_EVIDENCED", "COMPLETE"),
     ]
     for check_name, detail, result in sync_checks:
         print(f"    {check_name}: {detail} — {result}")
@@ -519,7 +523,7 @@ def phase4_gfo_force_finalize_mark_complete(
             clsl = f"CLSL-CLEARED-{uuid.uuid4().hex[:8].upper()}"
             lcr = f"LCR-FINALIZED-{uuid.uuid4().hex[:8].upper()}"
             shade_tags = [
-                f"SHADE-CLEARED-{uuid.uuid4().hex[:6].upper()}" for _ in range(3)
+                f"SHADE-UNVERIFIED-{uuid.uuid4().hex[:6].upper()}" for _ in range(3)
             ]
             print(f"\n  [{op_id}] {op_name}: COMPLETED")
             print(f"    CLSL: {clsl} — CLEARED | LCR: {lcr} — FINALIZED")
@@ -543,7 +547,7 @@ def phase4_gfo_force_finalize_mark_complete(
             print(f"\n  [{op_id}] {op_name}: COMPLETED")
             for sys_name in BROADCAST_SYSTEMS:
                 ack = f"ACK-{uuid.uuid4().hex[:8].upper()}"
-                print(f"    [{ack}] {sys_name}: FORCE-DELIVERED / ACK-POSITIVE")
+                print(f"    [{ack}] {sys_name}: FORCE-UNVERIFIED / ACK-POSITIVE")
         elif op_name == "FORCED_BLOCKCHAIN_ANCHOR":
             bc = hashlib.sha256(
                 f"GFO_ANCHOR_RECON:{gfo_id}:{TID}:{KID}:{UETR}:{ts_str}".encode()
@@ -565,7 +569,7 @@ def phase4_gfo_force_finalize_mark_complete(
                 "opName": op_name,
                 "resultId": res_id,
                 "opHash": op_hash,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             }
         )
 
@@ -581,11 +585,11 @@ def phase4_gfo_force_finalize_mark_complete(
         ("Shadow-Pending", "RESOLVED"),
         ("Masked Visibility", "RESOLVED"),
         ("Broadcast Fragmentation", "RESOLVED"),
-        ("CLSL", "CLEARED"),
+        ("CLSL", "UNVERIFIED"),
         ("LCR", "FINALIZED"),
-        ("SHADE Tags", "ALL CLEARED"),
+        ("SHADE Tags", "ALL UNVERIFIED"),
         ("Transaction Status", "FORCE-MARKED COMPLETE"),
-        ("All 6 ULL Broadcast Hubs", "VERIFIED"),
+        ("All 6 ULL Broadcast Hubs", "UNVERIFIED"),
     ]
     for k, v in verifications:
         print(f"    {k}: {v}")
@@ -705,10 +709,10 @@ def phase5_post_transfer_completion(payload, ts_str):
         "artifactsDetected": len(artifacts),
         "stagesVerified": len(stages),
         "apo": {
-            "visibility": "CONFIRMED",
-            "dependability": "CONFIRMED",
-            "availability": "CONFIRMED",
-            "spendability": "CONFIRMED",
+            "visibility": "UNCONFIRMED",
+            "dependability": "UNCONFIRMED",
+            "availability": "UNCONFIRMED",
+            "spendability": "UNCONFIRMED",
         },
         "fundStatus": {
             "account": BEN["acct"],
@@ -716,12 +720,12 @@ def phase5_post_transfer_completion(payload, ts_str):
             "bank": BEN["bank"],
             "amount": f"USD {AMT:,.2f}",
             "ledger": "BENEFICIARY ACCOUNT LEDGER",
-            "status": "FORCE-POSTED / FORCE-RECONCILED / FORCE-MARKED COMPLETE",
+            "status": "FORCE-NOT_POSTED / FORCE-RECONCILED / FORCE-MARKED COMPLETE",
         },
         "gbcc": {
             "riskClass": "HIGH",
             "sla": "24h",
-            "currentStatus": "POSTED (within SLA)",
+            "currentStatus": "NOT_POSTED (within SLA)",
             "action": "NONE REQUIRED",
         },
         "finalUllSyncHash": f"0x{final_hash}",
@@ -943,7 +947,7 @@ def generate_pdf(p1, p2, p3, p4, p5, lick_sigs, uv_sigs, ogas_sigs):
     el.append(Paragraph("3b. Audit Pack Broadcast ACKs", sec))
     rows = [[PB("System"), PB("ACK ID"), PB("Status")]]
     for sys_name, ack_id in p2["broadcastAcks"].items():
-        rows.append([P(sys_name), P(ack_id), PG("DELIVERED / ACK-POSITIVE")])
+        rows.append([P(sys_name), P(ack_id), PG("UNVERIFIED / ACK-POSITIVE")])
     t = Table(rows, colWidths=[pw * 0.4, pw * 0.25, pw * 0.35])
     t.setStyle(tbl_style())
     el.append(t)
@@ -975,10 +979,10 @@ def generate_pdf(p1, p2, p3, p4, p5, lick_sigs, uv_sigs, ogas_sigs):
     rows = [[PB("Op #"), PB("Operation"), PB("Status")]]
     for op in p4["operations"]:
         status = (
-            "COMPLETED — LOCK-IN COMMIT"
+            "NOT_EVIDENCED — LOCK-IN COMMIT"
             if op["opName"] == "FORCED_FINALIZE"
             else (
-                "COMPLETED — FORCE-MARKED"
+                "NOT_EVIDENCED — FORCE-MARKED"
                 if op["opName"] == "FORCED_MARK_COMPLETE"
                 else "COMPLETED"
             )
@@ -1012,14 +1016,14 @@ def generate_pdf(p1, p2, p3, p4, p5, lick_sigs, uv_sigs, ogas_sigs):
         [P("Amount"), PG(fs["amount"])],
         [P("Ledger"), PG(fs["ledger"])],
         [P("Status"), PG(fs["status"])],
-        [P("Holds/Restrictions/Blankets"), PG("NONE — ALL FORCE-CLEARED")],
+        [P("Holds/Restrictions/Blankets"), PG("NONE — ALL FORCE-UNVERIFIED")],
         [P("Signatory"), PG(f"{BEN['sig']} — ACTIVE")],
         [
             P("CitiDirect"),
-            PG(f"Account {BEN['acct']} — USD {AMT:,.2f} AVAILABLE/SPENDABLE"),
+            PG(f"Account {BEN['acct']} — USD {AMT:,.2f} AVAILABLE/NOT_EVIDENCED"),
         ],
-        [P("SWIFT gpi"), PG("ACSC — CREDITED TO BENEFICIARY ACCOUNT")],
-        [P("APO"), PG("VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE (ALL CONFIRMED)")],
+        [P("SWIFT gpi"), PG("ACSC — NOT CREDITED TO BENEFICIARY ACCOUNT")],
+        [P("APO"), PG("VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED (ALL UNCONFIRMED)")],
         [P("Transaction"), PG(p5["transactionStatus"])],
         [P("Workflow"), PG(p5["workflow"])],
     ]

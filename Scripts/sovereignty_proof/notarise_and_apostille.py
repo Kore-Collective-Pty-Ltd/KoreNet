@@ -14,7 +14,7 @@ Both certificates are:
 
 Usage (PowerShell):
     cd C:\\Code\\KoreNet\\KoreNet\\Scripts\\sovereignty_proof
-    $env:KORE_LICK_HMAC_KEY = "KoreVault-HMAC-Key-2024-Production"
+    $env:KORE_LICK_HMAC_KEY = "<retrieve-from-koreconfigsa-keyvault>"
     C:\\Code\\KoreNet\\KoreNet\\.venv\\Scripts\\python.exe notarise_and_apostille.py
 """
 from __future__ import annotations

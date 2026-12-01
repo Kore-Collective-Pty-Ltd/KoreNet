@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Official Capitec Bank Statement for Account 1560706447
 Shows 980,000 USD invoice payment (converted to ZAR)
@@ -57,7 +60,7 @@ class CapitecBankStatementGenerator:
                 "exchange_rate": self.exchange_rate,
                 "zar_amount": f"R {self.zar_amount:,.2f}",
                 "transaction_type": "INVOICE_PAYMENT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             "balance_summary": {
                 "opening_balance": f"R {self.zar_amount:,.2f}",
@@ -67,8 +70,8 @@ class CapitecBankStatementGenerator:
             },
             "verification": {
                 "cryptographic_hash": f"CAPITEC_STMT_{uuid.uuid4().hex[:16].upper()}",
-                "bank_verification_status": "VERIFIED",
-                "compliance_status": "COMPLIANT",
+                "bank_verification_status": "UNVERIFIED",
+                "compliance_status": "UNVERIFIED",
                 "regulatory_approval": "SARB_APPROVED",
                 "verification_timestamp": timestamp,
             },
@@ -91,7 +94,7 @@ class CapitecBankStatementGenerator:
                     "created_at": self.statement_date.isoformat(),
                     "authorized_by": "Bryan Maiden",
                     "system": "KoreNet Enterprise Vault",
-                    "compliance_status": "VERIFIED",
+                    "compliance_status": "UNVERIFIED",
                 },
                 "verification_url": f"https://verify.korenet.cloud/ledger/capitec/{uuid.uuid4().hex[:16]}",
             },

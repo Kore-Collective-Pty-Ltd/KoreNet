@@ -20,8 +20,8 @@ namespace KorePaymentMirror.Module.Services;
 ///   reconciliation against KoreChain to rehydrate tranche state (tracked as v2 in
 ///   the <c>TrancheReconciler</c> follow-up).
 ///
-/// v2 follow-up (separate PR): replace with <c>SqlTrancheRepository</c> backed
-/// by Azure PostgreSQL Flexible Server per the KoreNet "Fabric DB + DB per module"
+/// v2 follow-up (separate PR): replace with <c>PostgresTrancheRepository</c> backed
+/// by Azure SQL Flexible Server per the KoreNet "Fabric DB + DB per module"
 /// pattern (<c>korenet_paymentmirror</c> database), with a unique index on
 /// <c>(uetr, version)</c> and optimistic concurrency on every mutation so the
 /// service-layer TOCTOU window closes at the DB tier rather than depending on the

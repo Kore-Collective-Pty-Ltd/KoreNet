@@ -33,26 +33,6 @@ const cases = [
       'korenetsacr.azurecr.io/crm-portal@sha256:2b67cea6e9fd22910e7fb5f5b4f08c432ce64c9d630164bc295c91aeefae8311',
     spec: 'rb-crm-portal-rollout-001.yaml',
   },
-  {
-    id: 'RB-OMEGAPRIME-API-ROLLOUT-001',
-    constant: 'OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID',
-    disable: 'RUNBOOK_DISABLE_OMEGAPRIME_API_ROLLOUT_001',
-    deployment: 'omegaprime',
-    container: 'omegaprime',
-    imagePrefix: 'korenetsacr.azurecr.io/omegaprime@sha256:',
-    rollback: 'korenetsacr.azurecr.io/omegaprime@sha256:83f91cb686a55e1ea05a3a84e7b8560250be444bd5b8490367f38206d2edcace',
-    spec: 'rb-omegaprime-api-rollout-001.yaml',
-  },
-  {
-    id: 'RB-OMEGAPRIME-WORKER-ROLLOUT-001',
-    constant: 'OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID',
-    disable: 'RUNBOOK_DISABLE_OMEGAPRIME_WORKER_ROLLOUT_001',
-    deployment: 'omegaprime-worker',
-    container: 'worker',
-    imagePrefix: 'korenetsacr.azurecr.io/omegaprime@sha256:',
-    rollback: 'korenetsacr.azurecr.io/omegaprime@sha256:83f91cb686a55e1ea05a3a84e7b8560250be444bd5b8490367f38206d2edcace',
-    spec: 'rb-omegaprime-worker-rollout-001.yaml',
-  },
 ];
 
 const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
@@ -113,9 +93,7 @@ test('binds all portal runbooks to the common dispatcher and infrastructure erro
   expect(source).toContain(
     'runbookId === CRM_PORTAL_ROLLOUT_RUNBOOK_ID\n' +
       '      || runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID\n' +
-      '      || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID\n' +
-      '      || runbookId === OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID\n' +
-      '      || runbookId === OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID',
+      '      || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID',
   );
   expect(source).toContain(
     'await dispatchPortalDeploymentRolloutRunbookAsync(corrId, runbookId, parameters)',

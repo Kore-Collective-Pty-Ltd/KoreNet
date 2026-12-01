@@ -58,7 +58,7 @@ namespace Common.Fabric.Genesis
         [MaxLength(256)]
         public string CreatedBy { get; set; } = string.Empty;
 
-        // Shares the column written by SqlGenesisAnchorRepository; not duplicated.
+        // Shares the column written by PostgresGenesisAnchorRepository; not duplicated.
         [Column("anchor_json", TypeName = "text")]
         public string CanonicalJson { get; set; } = string.Empty;
 
@@ -179,7 +179,7 @@ namespace Common.Fabric.Genesis
         [MaxLength(32)]
         public string LickTimestamp { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Metadata { get; set; }
     }
 
@@ -336,7 +336,7 @@ namespace Common.Fabric.Genesis
 
         public int EscalationLevel { get; set; } = 0;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Evidence { get; set; }
     }
 
@@ -398,7 +398,7 @@ namespace Common.Fabric.Genesis
         [MaxLength(32)]
         public string VerificationStatus { get; set; } = "PENDING";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Metadata { get; set; }
     }
 
@@ -464,10 +464,10 @@ namespace Common.Fabric.Genesis
         [MaxLength(128)]
         public string? BankReference { get; set; }
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? RequiredApprovals { get; set; }
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Approvals { get; set; }
     }
 
@@ -591,7 +591,7 @@ namespace Common.Fabric.Genesis
         [MaxLength(64)]
         public string? LastDriftAlertId { get; set; }
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Metadata { get; set; }
     }
 
@@ -659,7 +659,7 @@ namespace Common.Fabric.Genesis
         [MaxLength(64)]
         public string? SentinelAlertId { get; set; }
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Evidence { get; set; }
     }
 
@@ -721,7 +721,7 @@ namespace Common.Fabric.Genesis
         [MaxLength(256)]
         public string? EscalationChain { get; set; }
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Evidence { get; set; }
 
         [MaxLength(512)]
@@ -815,7 +815,7 @@ namespace Common.Fabric.Genesis
         [MaxLength(256)]
         public string RecordedBy { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Evidence { get; set; }
     }
 
@@ -864,13 +864,13 @@ namespace Common.Fabric.Genesis
         [MaxLength(128)]
         public string MerkleRoot { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? IncludedEntryHashes { get; set; }
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Timeline { get; set; }
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? HashProof { get; set; }
 
         [MaxLength(512)]
@@ -879,7 +879,7 @@ namespace Common.Fabric.Genesis
         [MaxLength(32)]
         public string LickTimestamp { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Signatories { get; set; }
 
         public byte[]? ForensicsReportPdf { get; set; }
@@ -985,7 +985,7 @@ namespace Common.Fabric.Genesis
 
         public bool RequiresHumanAck { get; set; } = true;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string? Evidence { get; set; }
 
         [MaxLength(512)]

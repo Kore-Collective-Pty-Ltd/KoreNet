@@ -34,15 +34,18 @@ namespace KoreNet.API.Services
         private readonly string _bitcoinRpcPassword;
         private readonly string _ledgerApiUrl;
         private readonly string _exodusApiUrl;
+        private readonly IDltFinalityProjectionService _dltFinalityProjection;
 
         public BitcoinWalletSyncService(
             IAuditTrail auditTrail,
             IConfiguration configuration,
             IEncryptionService encryption,
-            ILogger<BitcoinWalletSyncService> logger)
+            ILogger<BitcoinWalletSyncService> logger,
+            IDltFinalityProjectionService dltFinalityProjection)
         {
             _auditTrail = auditTrail;
             _configuration = configuration;
+            _dltFinalityProjection = dltFinalityProjection;
             _encryption = encryption;
             _logger = logger;
             _httpClient = new HttpClient();
@@ -461,6 +464,10 @@ namespace KoreNet.API.Services
                     fundingVaultId,
                     timestamp = DateTime.UtcNow
                 });
+
+                await _dltFinalityProjection.ProjectAsync(
+                    "bitcoin", "BTC", (decimal)topUpAmount, bitcoinAddress, txHash,
+                    $"TOPUP-{fundingVaultId}", "BitcoinWalletSyncService.TopUp");
 
                 return new TopUpResult
                 {

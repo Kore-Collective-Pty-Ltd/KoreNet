@@ -1,4 +1,7 @@
-$secret = 'korenet-JWT-Secret-Key-2024-Production-Grade'
+# W26 credential scrub: JWT signing secret must come from the environment —
+# never a literal. Fail closed when unset.
+$secret = $env:KORENET_JWT_SECRET
+if (-not $secret) { throw "KORENET_JWT_SECRET env var is required (W26 — no hardcoded fallback)" }
 $secretBytes = [Text.Encoding]::UTF8.GetBytes($secret)
 $now = [DateTimeOffset]::UtcNow
 $exp = $now.AddHours(2).ToUnixTimeSeconds()

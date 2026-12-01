@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel AI Anomaly Detection Controller — ML real-time anomaly detection with sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelAnomalyDetectionController : ControllerBase
     {
         private readonly ILogger<SentinelAnomalyDetectionController> _logger;

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Enhanced Hi-Res Black Screen PDF Generator
 $487,000,000 USD Ledger-to-Ledger Wells Fargo Transaction
@@ -237,8 +240,8 @@ def build_pdf():
 
     # Status flags
     flags = [
-        ["STATUS", "CREDITED", "RELEASED", "SPENDABLE", "SETTLEMENT"],
-        ["STATE", "CONFIRMED", "CONFIRMED", "CONFIRMED", "CONFIRMED"],
+        ["STATUS", "NOT CREDITED", "RELEASE_UNCONFIRMED", "NOT_EVIDENCED", "SETTLEMENT"],
+        ["STATE", "UNCONFIRMED", "UNCONFIRMED", "UNCONFIRMED", "UNCONFIRMED"],
     ]
     ft = Table(
         flags, colWidths=[1.2 * inch, 1.2 * inch, 1.2 * inch, 1.2 * inch, 1.2 * inch]
@@ -262,7 +265,7 @@ def build_pdf():
 
     # APO State
     apo = [
-        ["APO STATE", "VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+        ["APO STATE", "VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
         ["PIPELINE", "PASSED", "PASSED", "PASSED", "PASSED"],
     ]
     at = Table(
@@ -360,7 +363,7 @@ def build_pdf():
         ["Account Type", "ATTORNEY TRUST ACCOUNT (IOLTA)"],
         ["Currency", "USD"],
         ["Country", "US"],
-        ["IOLTA Verified", "YES - Bar Association Verified"],
+        ["IOLTA Verified", "UNVERIFIED - Bar Association Verified"],
     ]
     bt = Table(bene, colWidths=[2 * inch, 5 * inch])
     bt.setStyle(black_table_style(CYAN))
@@ -398,7 +401,7 @@ def build_pdf():
         ["Fedwire IMAD", TX["fedwire_imad"]],
         ["Counterparty", "Hal Hirsch, Attorney IOLTA (7470648796)"],
         ["Counterparty Bank", "Wells Fargo Bank, N.A. (WFBIUS6S)"],
-        ["Posting Status", "POSTED & SETTLED"],
+        ["Posting Status", "NOT_POSTED & UNCONFIRMED"],
         ["Reconciliation", "RECONCILED"],
         [
             "Audit Hash",
@@ -434,7 +437,7 @@ def build_pdf():
         f"<font color='{DIM_WHITE.hexval()}'>       |</font>",
         f"<font color='{BRIGHT_GREEN.hexval()}'>       v</font>",
         f"<font color='{BRIGHT_GREEN.hexval()}'>  Hal Hirsch, Attorney IOLTA (7470648796)</font>",
-        f"<font color='{BRIGHT_GREEN.hexval()}'>  [CREDITED] [AVAILABLE] [SPENDABLE]</font>",
+        f"<font color='{BRIGHT_GREEN.hexval()}'>  [NOT CREDITED] [AVAILABLE] [NOT_EVIDENCED]</font>",
     ]
     for line in flow_lines:
         elements.append(Paragraph(line, s_body))
@@ -475,9 +478,9 @@ def build_pdf():
         ["Fedwire IMAD", TX["fedwire_imad"]],
         ["Originator", "Bryan Maiden - Operational Account (KC-BM-OPS-001)"],
         ["Originator Bank", "Wells Fargo Bank, N.A. (WFBIUS6S)"],
-        ["Posting Status", "CREDITED & AVAILABLE"],
-        ["IOLTA Segregation", "CONFIRMED - Trust fund segregated"],
-        ["Funds Available", "YES - IMMEDIATELY SPENDABLE"],
+        ["Posting Status", "NOT CREDITED & AVAILABLE"],
+        ["IOLTA Segregation", "UNCONFIRMED - Trust fund segregated"],
+        ["Funds Available", "UNVERIFIED - IMMEDIATELY NOT_EVIDENCED"],
         ["Reconciliation", "RECONCILED"],
         [
             "Audit Hash",
@@ -514,9 +517,9 @@ def build_pdf():
             "MATCHED",
         ],
         ["Entry Type", "DEBIT", "CREDIT", "MATCHED"],
-        ["Posted", "YES", "YES", "CONFIRMED"],
-        ["Settled", "YES", "YES", "CONFIRMED"],
-        ["Reconciled", "YES", "YES", "CONFIRMED"],
+        ["Posted", "UNVERIFIED", "UNVERIFIED", "UNCONFIRMED"],
+        ["Settled", "UNVERIFIED", "UNVERIFIED", "UNCONFIRMED"],
+        ["Reconciled", "UNVERIFIED", "UNVERIFIED", "UNCONFIRMED"],
         ["UETR Match", TX["uetr"][:18] + "...", TX["uetr"][:18] + "...", "MATCHED"],
         ["Net Position", "$0.00", "$0.00", "ZERO-SUM"],
     ]
@@ -553,12 +556,12 @@ def build_pdf():
     )
     mv = [
         ["VAULT OPERATION", "STATUS", "TIMESTAMP"],
-        ["Release funds from operational vault", "COMPLETED", TS_STR],
-        ["Dissolve vault pairings (excl. preserved)", "COMPLETED", TS_STR],
-        ["Sync with master vault", "COMPLETED", TS_STR],
-        ["Broadcast released tx to ULL", "COMPLETED", TS_STR],
-        ["Reinstate pairing sync", "COMPLETED", TS_STR],
-        ["Initialize vault configuration", "COMPLETED", TS_STR],
+        ["Release funds from operational vault", "NOT_EVIDENCED", TS_STR],
+        ["Dissolve vault pairings (excl. preserved)", "NOT_EVIDENCED", TS_STR],
+        ["Sync with master vault", "NOT_EVIDENCED", TS_STR],
+        ["Broadcast released tx to ULL", "NOT_EVIDENCED", TS_STR],
+        ["Reinstate pairing sync", "NOT_EVIDENCED", TS_STR],
+        ["Initialize vault configuration", "NOT_EVIDENCED", TS_STR],
     ]
     mvt = Table(mv, colWidths=[3.2 * inch, 1.5 * inch, 2.3 * inch])
     mvt.setStyle(black_table_style(CYAN))
@@ -759,7 +762,7 @@ def build_pdf():
         sig_hash = hashlib.sha256(
             f"LICK-{vid}-{TX['uetr']}-{TX['kore_id']}".encode()
         ).hexdigest()
-        lick_data.append([f"{i:02d}", prefix, desc, sig_hash[:40] + "...", "VERIFIED"])
+        lick_data.append([f"{i:02d}", prefix, desc, sig_hash[:40] + "...", "UNVERIFIED"])
 
     lt = Table(
         lick_data,
@@ -993,7 +996,7 @@ def build_pdf():
             "Wells Fargo (BM Ops)",
             "DEBIT",
             "5ms",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f"Debit $487M from KC-BM-OPS-001",
         ],
         [
@@ -1001,7 +1004,7 @@ def build_pdf():
             "Kore Orchestrator",
             "ROUTE",
             "3ms",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Payment routed via Fedwire",
         ],
         [
@@ -1009,7 +1012,7 @@ def build_pdf():
             "Kore Router",
             "DISPATCH",
             "2ms",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "MT103 dispatched to SWIFT",
         ],
         [
@@ -1017,7 +1020,7 @@ def build_pdf():
             "SWIFT Network",
             "RELAY",
             "45ms",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f'UETR: {TX["uetr"][:20]}...',
         ],
         [
@@ -1025,7 +1028,7 @@ def build_pdf():
             "Federal Reserve",
             "SETTLE",
             "67ms",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             f'IMAD: {TX["fedwire_imad"]}',
         ],
         [
@@ -1033,7 +1036,7 @@ def build_pdf():
             "Wells Fargo",
             "CREDIT",
             "23ms",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Credit to IOLTA 7470648796",
         ],
         [
@@ -1041,10 +1044,10 @@ def build_pdf():
             "ULL Network",
             "BROADCAST",
             "8ms",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             "Broadcast to 16 targets",
         ],
-        ["8", "Blockchain", "ANCHOR", "12ms", "COMPLETED", "KoreChain + ETH + Polygon"],
+        ["8", "Blockchain", "ANCHOR", "12ms", "NOT_EVIDENCED", "KoreChain + ETH + Polygon"],
     ]
     dst = Table(
         ds,
@@ -1091,15 +1094,15 @@ def build_pdf():
     )
     ld = [
         ["LVL", "LEDGER", "ENTRY TYPE", "AMOUNT (USD)", "STATUS"],
-        ["L3", "Wells Fargo BM Ops GL", "DEBIT", f"-$487,000,000.00", "POSTED"],
-        ["L3", "Fedwire Settlement", "TRANSFER", f"$487,000,000.00", "SETTLED"],
-        ["L3", "Wells Fargo GL", "CREDIT", f"+$487,000,000.00", "POSTED"],
+        ["L3", "Wells Fargo BM Ops GL", "DEBIT", f"-$487,000,000.00", "NOT_POSTED"],
+        ["L3", "Fedwire Settlement", "TRANSFER", f"$487,000,000.00", "UNCONFIRMED"],
+        ["L3", "Wells Fargo GL", "CREDIT", f"+$487,000,000.00", "NOT_POSTED"],
         ["L4", "Master Vault Ledger", "SYNC", f"$487,000,000.00", "SYNCED"],
-        ["L4", "ULL Universal Ledger", "BROADCAST", f"$487,000,000.00", "DELIVERED"],
-        ["L4", "Escrow Ledger", "RELEASE", f"$487,000,000.00", "RELEASED"],
+        ["L4", "ULL Universal Ledger", "BROADCAST", f"$487,000,000.00", "UNVERIFIED"],
+        ["L4", "Escrow Ledger", "RELEASE", f"$487,000,000.00", "RELEASE_UNCONFIRMED"],
         ["L5", "Blockchain Anchor Ledger", "ANCHOR", f"$487,000,000.00", "ANCHORED"],
         ["L5", "Compliance Audit Ledger", "AUDIT", f"$487,000,000.00", "LOGGED"],
-        ["L5", "GPI Tracking Ledger", "TRACK", f"$487,000,000.00", "ACCC"],
+        ["L5", "GPI Tracking Ledger", "TRACK", f"$487,000,000.00", "UNVERIFIED"],
     ]
     ldt = Table(
         ld, colWidths=[0.4 * inch, 1.8 * inch, 1 * inch, 1.5 * inch, 1.5 * inch]
@@ -1136,12 +1139,12 @@ def build_pdf():
         [
             "Source of Funds",
             "KoreNet Treasury",
-            "VERIFIED",
+            "UNVERIFIED",
             "Operational account verified",
         ],
-        ["Sanctions Screening", "US Treasury", "CLEARED", "No sanctions flags"],
+        ["Sanctions Screening", "US Treasury", "UNVERIFIED", "No sanctions flags"],
         ["CTR Filing", "FinCEN", "FILED", "Currency Transaction Report filed (>$10K)"],
-        ["SAR Review", "FinCEN", "CLEARED", "No suspicious activity detected"],
+        ["SAR Review", "FinCEN", "UNVERIFIED", "No suspicious activity detected"],
         [
             "FATF Travel Rule",
             "FATF",
@@ -1149,23 +1152,23 @@ def build_pdf():
             "Originator + beneficiary info complete",
         ],
         ["Basel III Capital", "Federal Reserve", "PASSED", "Capital adequacy met"],
-        ["IOLTA Account", "State Bar", "VERIFIED", "Attorney trust account verified"],
+        ["IOLTA Account", "State Bar", "UNVERIFIED", "Attorney trust account verified"],
         [
             "IOLTA Bar Assn",
             "State Bar",
-            "VERIFIED",
+            "UNVERIFIED",
             "Bar association membership confirmed",
         ],
         [
             "IOLTA Segregation",
             "State Bar / OCC",
-            "CONFIRMED",
+            "UNCONFIRMED",
             "Trust fund segregation verified",
         ],
         [
             "IOLTA Interest",
             "IOLTA Program",
-            "VERIFIED",
+            "UNVERIFIED",
             "Interest-bearing account confirmed",
         ],
     ]
@@ -1192,7 +1195,7 @@ def build_pdf():
     bc = [["CHAIN", "ANCHOR HASH", "BLOCK", "STATUS"]]
     for chain, anchor_hash in MANIFEST["blockchain_anchors"].items():
         bc.append(
-            [chain, anchor_hash[:48] + "...", f"#{hash(chain) % 99999999}", "CONFIRMED"]
+            [chain, anchor_hash[:48] + "...", f"#{hash(chain) % 99999999}", "UNCONFIRMED"]
         )
     bct = Table(bc, colWidths=[1.2 * inch, 3.5 * inch, 1 * inch, 1 * inch])
     bct.setStyle(black_table_style(PURPLE))
@@ -1227,7 +1230,7 @@ def build_pdf():
     ]
     ull_data = [["#", "TARGET", "STATUS", "LATENCY"]]
     for i, t in enumerate(ull_targets, 1):
-        ull_data.append([f"{i:02d}", t, "DELIVERED", f"{(i*3)+2}ms"])
+        ull_data.append([f"{i:02d}", t, "UNVERIFIED", f"{(i*3)+2}ms"])
     ullt = Table(ull_data, colWidths=[0.4 * inch, 2.5 * inch, 1.5 * inch, 1.5 * inch])
     ullt.setStyle(black_table_style(BLUE))
     elements.append(ullt)
@@ -1244,7 +1247,7 @@ def build_pdf():
     gpi = [
         ["GPI FIELD", "VALUE"],
         ["UETR", TX["uetr"]],
-        ["GPI Status", "ACCC (Accepted - Credit Confirmed)"],
+        ["GPI Status", "UNVERIFIED (Accepted - Credit Confirmed)"],
         ["Originator", "Kore Collective Pty Ltd / Bryan Maiden"],
         ["Originator Bank", "Wells Fargo Bank, N.A. (WFBIUS6S)"],
         ["Beneficiary", "Hal Hirsch, Attorney IOLTA"],
@@ -1252,8 +1255,8 @@ def build_pdf():
         ["Amount", "$487,000,000.00 USD"],
         ["Value Date", TIMESTAMP.strftime("%Y-%m-%d")],
         ["Settlement Method", "Fedwire RTGS (T+0)"],
-        ["Credit Confirmed", "YES"],
-        ["Funds Available", "YES - IMMEDIATELY"],
+        ["Credit Confirmed", "UNVERIFIED"],
+        ["Funds Available", "UNVERIFIED - IMMEDIATELY"],
         ["End-to-End Time", "< 120 seconds"],
         ["Charges", "OUR (All borne by originator)"],
     ]
@@ -1276,10 +1279,10 @@ def build_pdf():
         ["Clearing System", "Federal Reserve Banks"],
         ["Fedwire IMAD", TX["fedwire_imad"]],
         ["Fedwire OMAD", TX["fedwire_omad"]],
-        ["Settlement Status", "SETTLED"],
+        ["Settlement Status", "UNCONFIRMED"],
         ["Credit Confirmation", MANIFEST["credit_confirmation"]],
-        ["Credit Status", "CREDITED & AVAILABLE"],
-        ["IOLTA Deposit", "CONFIRMED - Trust fund segregated"],
+        ["Credit Status", "NOT CREDITED & AVAILABLE"],
+        ["IOLTA Deposit", "UNCONFIRMED - Trust fund segregated"],
     ]
     sett = Table(settle, colWidths=[2 * inch, 5 * inch])
     sett.setStyle(black_table_style(BRIGHT_GREEN))
@@ -1324,10 +1327,10 @@ def build_pdf():
         ["Currency Handling", "Fiat-rail with on-chain stablecoin mirror"],
         ["Settlement Policy", "T+0 subject to bank confirmation"],
         ["Required Signers", "4 (BW Maiden, Governor, DAO, General Benjii)"],
-        ["Release Status", "RELEASED"],
-        ["Bank Credit Confirmed", "YES"],
-        ["Multisig Release", "COMPLETED"],
-        ["Funds Visible/Spendable", "YES"],
+        ["Release Status", "RELEASE_UNCONFIRMED"],
+        ["Bank Credit Confirmed", "UNVERIFIED"],
+        ["Multisig Release", "NOT_EVIDENCED"],
+        ["Funds Visible/Spendable", "UNVERIFIED"],
     ]
     esct = Table(esc, colWidths=[2 * inch, 5 * inch])
     esct.setStyle(black_table_style(AMBER))

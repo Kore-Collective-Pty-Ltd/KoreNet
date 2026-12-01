@@ -1,0 +1,20 @@
+{{- if .Values.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: usettl-control-plane-internal
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: usettl-control-plane
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/part-of: korenet
+      ports:
+        - protocol: TCP
+          port: 8080
+  egress: []
+{{- end }}

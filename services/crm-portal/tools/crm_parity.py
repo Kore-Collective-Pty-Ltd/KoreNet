@@ -279,22 +279,10 @@ _NPGSQL_KEYS = {
 
 
 def pg_params(conninfo: str) -> dict:
-    """Accept libpq URI/keyword strings and .NET (Npgsql) ``Key=Value;`` strings."""
-    import psycopg
-
-    if "://" not in conninfo and ";" in conninfo:
-        params = {}
-        for part in filter(None, (piece.strip() for piece in conninfo.split(";"))):
-            key, _, value = part.partition("=")
-            mapped = _NPGSQL_KEYS.get(key.strip().lower())
-            if mapped:
-                params[mapped] = value.strip()
-        if "sslmode" in params:
-            params["sslmode"] = {"require": "require", "verifyfull": "verify-full", "verify-full": "verify-full",
-                                 "verifyca": "verify-ca", "prefer": "prefer", "disable": "disable"}.get(
-                params["sslmode"].lower().replace(" ", ""), "require")
-        return params
-    return psycopg.conninfo.conninfo_to_dict(conninfo)
+    """RETIRED — libpq/Npgsql conninfo parsing removed with the PostgreSQL estate."""
+    raise SystemExit(
+        "PostgreSQL source is RETIRED post-cutover — Azure SQL (KoreNetProd) is authoritative."
+    )
 
 
 def pg_connection():
@@ -303,15 +291,6 @@ def pg_connection():
         "Run with --sql-only for a SQL-side census; the parity leg cannot run because the "
         "PostgreSQL estate no longer exists."
     )
-    if not conninfo:
-        raise SystemExit("KORENET_CRM_PG_CONNECTION_STRING is required (or use --sql-only)")
-    params = pg_params(conninfo)
-    if not params.get("password") and str(params.get("host", "")).endswith(".postgres.database.azure.com"):
-        params["password"] = _azure_token("https://ossrdbms-aad.database.windows.net/.default")
-    params.setdefault("sslmode", "require")
-    connection = psycopg.connect(**params)
-    connection.read_only = True
-    return connection
 
 
 def sql_rows(connection, table: str) -> tuple[list[dict], set]:
@@ -329,25 +308,10 @@ def sql_rows(connection, table: str) -> tuple[list[dict], set]:
 
 
 def pg_rows(connection, table: str) -> tuple[list[dict], set]:
-    from psycopg import sql as pgsql
-
-    with connection.cursor() as cursor:
-        cursor.execute("SELECT column_name FROM information_schema.columns WHERE table_schema=%s AND table_name=%s", (PG_SCHEMA, table))
-        columns = {row[0] for row in cursor.fetchall()}
-        wanted = [c for c in CONTRACT[table] if c in columns]
-        if not wanted:
-            connection.rollback()
-            return [], columns
-        # jsonb and arrays are read as JSON text so both sides normalize through JSON
-        # (PostgreSQL array text "{a,b}" is not JSON; SQL Server stores ["a","b"]).
-        projection = pgsql.SQL(", ").join(
-            pgsql.SQL("to_jsonb({})::text").format(pgsql.Identifier(c))
-            if CONTRACT[table][c]["json"] or CONTRACT[table][c]["sourceType"] == "TEXT[]"
-            else pgsql.Identifier(c) for c in wanted)
-        cursor.execute(pgsql.SQL("SELECT {} FROM {}.{}").format(projection, pgsql.Identifier(PG_SCHEMA), pgsql.Identifier(table)))
-        rows = [dict(zip(wanted, values)) for values in cursor.fetchall()]
-    connection.rollback()
-    return rows, columns
+    """RETIRED — the PostgreSQL parity leg no longer exists post-cutover."""
+    raise SystemExit(
+        "PostgreSQL source is RETIRED post-cutover — Azure SQL (KoreNetProd) is authoritative."
+    )
 
 
 def main(argv=None) -> int:

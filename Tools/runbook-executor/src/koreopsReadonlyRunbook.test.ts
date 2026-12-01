@@ -14,7 +14,7 @@ const parameters = {
   backendImage: `korenetsacr.azurecr.io/koreops-module@sha256:${'b'.repeat(64)}`,
   mcpImage: `korenetsacr.azurecr.io/mcp/koreops@sha256:${'c'.repeat(64)}`,
   credentials: {
-    sql: { name: 'sql-ref', key: 'MSSQL' }, jwt: { name: 'jwt-ref', key: 'JWT' },
+    postgres: { name: 'pg-ref', key: 'NPGSQL' }, jwt: { name: 'jwt-ref', key: 'JWT' },
     serviceBus: { name: 'bus-ref', key: 'BUS' }, encryption: { name: 'enc-ref', key: 'ENC' }, bearer: { name: 'bearer-ref', key: 'TOKEN' },
   },
   executionIntentObject: { runbookId, requestedAction: 'DEPLOY_INTERNAL_KOREOPS', movesMoney: false },
@@ -166,7 +166,7 @@ test('strict schema rejects unknown fields and raw credentials before any calls'
     { backendImage: 'korenetsacr.azurecr.io/koreops-module:latest' }, { mcpImage: 'korenetsacr.azurecr.io/mcp/other@sha256:' + 'c'.repeat(64) },
     { expectedMcpImage: 'korenetsacr.azurecr.io/mcp/koreops:tag;whoami' },
     { credentials: { ...parameters.credentials, bearer: { name: 'token', key: 'TOKEN', value: 'secret' } } },
-    { credentials: { ...parameters.credentials, sql: 'raw-string' } },
+    { credentials: { ...parameters.credentials, postgres: 'raw-string' } },
     { credentials: { ...parameters.credentials, bearer: { name: '--all', key: 'TOKEN' } } },
     { credentials: { ...parameters.credentials, bearer: { name: 'token', key: 'x"}}{{.data}}' } } },
     { executionIntentObject: { ...parameters.executionIntentObject, movesMoney: true } },
@@ -195,7 +195,7 @@ test('backend dry-run checks references only, sends fixed objects over stdin, ne
   const deployment = JSON.parse(creates[2].input!) as Document;
   const container = containers(deployment)[0];
   expect(container.image).toBe(parameters.backendImage);
-  expect(container.env).toEqual(expect.arrayContaining([{ name: 'KORENET_SQL_CONNECTION_STRING', valueFrom: { secretKeyRef: parameters.credentials.sql } }]));
+  expect(container.env).toEqual(expect.arrayContaining([{ name: 'KORENET_PG_CONNECTION_STRING', valueFrom: { secretKeyRef: parameters.credentials.postgres } }]));
   expect(record(container.readinessProbe).httpGet).toEqual({ path: '/health/ready', port: 'http' });
   expect(record(container.livenessProbe).httpGet).toEqual({ path: '/health/live', port: 'http' });
   expect(container.startupProbe).toEqual({ httpGet: { path: '/health/live', port: 'http' }, periodSeconds: 5, timeoutSeconds: 2, failureThreshold: 30 });

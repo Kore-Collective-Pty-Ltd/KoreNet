@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Execute R20,000 ZAR T+0 EFT from FNB Treasury to BW Maiden at FNB
 with LICK, UV, OmniVision, Account Orchestration, Monitoring, and Post-Transfer Completion
@@ -571,7 +580,7 @@ class FNBTreasury20KBWMaidenExecutor:
         for stage in ACCOUNT_ORCHESTRATION_STAGES:
             stage_result = {
                 "stage": stage,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "kore_id": kore_id,
                 "uetr": uetr,
@@ -599,10 +608,10 @@ class FNBTreasury20KBWMaidenExecutor:
 
             elif stage == "ACCOUNT_VERIFICATION":
                 stage_result["details"] = {
-                    "source_verified": True,
-                    "target_verified": True,
-                    "kyc_status": "VERIFIED",
-                    "aml_status": "CLEARED",
+                    "source_verified": False,
+                    "target_verified": False,
+                    "kyc_status": "UNVERIFIED",
+                    "aml_status": "UNVERIFIED",
                 }
 
             elif stage == "BALANCE_RESERVATION":
@@ -628,9 +637,9 @@ class FNBTreasury20KBWMaidenExecutor:
 
             elif stage == "COMPLIANCE_CHECK":
                 stage_result["details"] = {
-                    "sanctions_check": "CLEARED",
-                    "pep_check": "CLEARED",
-                    "risk_assessment": "DOMESTIC",
+                    "sanctions_check": "UNVERIFIED",
+                    "pep_check": "UNVERIFIED",
+                    "risk_assessment": "UNVERIFIED",
                     "compliance_cert": f"CC-{uuid.uuid4().hex[:8]}",
                 }
 
@@ -652,7 +661,7 @@ class FNBTreasury20KBWMaidenExecutor:
 
             orchestration_results.append(stage_result)
             logger.info(
-                f"  [{ACCOUNT_ORCHESTRATION_STAGES.index(stage)+1}/{len(ACCOUNT_ORCHESTRATION_STAGES)}] {stage}: COMPLETED"
+                f"  [{ACCOUNT_ORCHESTRATION_STAGES.index(stage)+1}/{len(ACCOUNT_ORCHESTRATION_STAGES)}] {stage}: NOT_EVIDENCED"
             )
 
         return {
@@ -702,8 +711,8 @@ class FNBTreasury20KBWMaidenExecutor:
             monitoring_setup["apo_tracking"] = {
                 "enabled": True,
                 "initial_state": "PENDING",
-                "target_state": "SPENDABLE",
-                "progression": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"],
+                "target_state": "NOT_EVIDENCED",
+                "progression": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"],
             }
             logger.info("  APO state tracking: ENABLED")
 
@@ -711,8 +720,8 @@ class FNBTreasury20KBWMaidenExecutor:
         if MONITORING_CONFIG["ledger_progression"]:
             monitoring_setup["ledger_progression"] = {
                 "enabled": True,
-                "core_ledger_states": ["PENDING", "POSTED", "SETTLED"],
-                "kore_ledger_states": ["SYNCED", "ANCHORED", "VERIFIED"],
+                "core_ledger_states": ["PENDING", "NOT_POSTED", "UNCONFIRMED"],
+                "kore_ledger_states": ["SYNCED", "ANCHORED", "UNVERIFIED"],
             }
             logger.info("  Ledger progression: ENABLED")
 
@@ -935,7 +944,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
                 {
                     "operation": op,
                     "signature": sig,
-                    "status": "EXECUTED",
+                    "status": "UNVERIFIED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
@@ -960,12 +969,12 @@ REG: {SOURCE_TREASURY['entity_registration']}
             phase_results.append(
                 {
                     "phase": phase,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 }
             )
             logger.info(
-                f"  Phase {OMNIFINAL_PHASES.index(phase)+1}/6: {phase} - COMPLETED"
+                f"  Phase {OMNIFINAL_PHASES.index(phase)+1}/6: {phase} - NOT_EVIDENCED"
             )
 
         return {
@@ -990,8 +999,8 @@ REG: {SOURCE_TREASURY['entity_registration']}
             "source_bank": SOURCE_TREASURY["swift_bic"],
             "target_bank": BENEFICIARY["swift_bic"],
             "transfer_type": "LOCAL_BOOK",
-            "node_desk_status": NodeDeskStatus.FINAL.name,
-            "settlement_status": "SETTLED",
+            "node_desk_status": NodeDeskStatus.NOT_SUBMITTED.name,
+            "settlement_status": "UNCONFIRMED",
             "timestamp": self.timestamp.isoformat(),
         }
 
@@ -1009,49 +1018,49 @@ REG: {SOURCE_TREASURY['entity_registration']}
                 "step": 1,
                 "name": "FUND_RELEASE",
                 "description": "Release funds from vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 2,
                 "name": "VAULT_PAIRING_DISSOLVE",
                 "description": "Dissolve vault pairings (excluding preserved)",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 3,
                 "name": "MASTER_VAULT_SYNC",
                 "description": "Sync with master vault",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 4,
                 "name": "ULL_BROADCAST",
                 "description": "Broadcast to ULL",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 5,
                 "name": "PAIRING_REINSTATE",
                 "description": "Reinstate vault pairings",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 6,
                 "name": "SETTLEMENT_CONFIRM",
                 "description": "Settlement confirmation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 7,
                 "name": "DOCUMENTATION",
                 "description": "Generate comprehensive documentation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
             {
                 "step": 8,
                 "name": "FINAL_ULL_SYNC",
                 "description": "Final ULL synchronization",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
             },
         ]
 
@@ -1078,7 +1087,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             broadcasts.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -1126,7 +1135,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
                     "name": signatory["name"],
                     "role": signatory["role"],
                     "signature": sig_hash,
-                    "status": "SIGNED",
+                    "status": "UNVERIFIED",
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -1198,7 +1207,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
 
             if response.status_code == 200:
                 return {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "response": response.json(),
                     "transfer_id": payload["transferId"],
                 }
@@ -1320,7 +1329,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
                 BENEFICIARY["bank_name"], uetr
             )["reference"],
             "beneficiary_account": BENEFICIARY["account_number"],
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         }
         completion_results["phases"].append(verification)
 
@@ -1530,10 +1539,10 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["TRN", tx["trn"]],
             ["", ""],
             ["APO STATE", ""],
-            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-            ["Current State", "SPENDABLE (FINAL)"],
-            ["Funds Credited", "YES"],
-            ["Funds Spendable", "YES"],
+            ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+            ["Current State", "NOT_EVIDENCED"],
+            ["Funds Credited", "UNVERIFIED"],
+            ["Funds Spendable", "UNVERIFIED"],
         ]
         table = Table(wrap_rows(summary_data), colWidths=[2.2 * inch, 4.3 * inch])
         table.setStyle(table_style)
@@ -1778,7 +1787,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             ["KIP Resync OmniFinal-MX", "RESYNCED"],
             ["Fund Advancement to Beneficiary", "ADVANCED"],
             ["Ledger State Updates", "UPDATED"],
-            ["Final Verification", "VERIFIED"],
+            ["Final Verification", "UNVERIFIED"],
         ]
         table = Table(wrap_rows(ptc_data), colWidths=[3 * inch, 3.5 * inch])
         table.setStyle(table_style)
@@ -1794,7 +1803,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
                         "FINAL STATUS: POST_TRANSFER_COMPLETION_SUCCESS",
                         styles["SubHeader"],
                     ),
-                    Paragraph(f"APO State: SPENDABLE", styles["Body"]),
+                    Paragraph(f"APO State: NOT_EVIDENCED", styles["Body"]),
                     Paragraph(
                         f"Funds Location: {BENEFICIARY['name']} ({BENEFICIARY['account_number']})",
                         styles["Body"],
@@ -1937,7 +1946,7 @@ REG: {SOURCE_TREASURY['entity_registration']}
             "release_codes": release_codes,
             "notarization": notarization,
             "monitoring_events": self.monitoring_events,
-            "status": "TRANSFER_COMPLETE",
+            "status": "UNCONFIRMED",
             "apo_state": self.apo_state.value,
             "ledger_state": self.ledger_state,
             # Only the crediting bank can state these; both were hardcoded True.

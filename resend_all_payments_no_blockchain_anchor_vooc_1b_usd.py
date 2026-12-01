@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 from datetime import datetime, timezone
 
 """
@@ -401,7 +404,7 @@ def resend_global_force_override():
             )
         elif op_id == "GFO-OP-16":
             print(
-                f"      LCR: FINALIZED | SHADE: CLEARED | LOCK-IN COMMIT: CONFIRMED — IMMUTABLE"
+                f"      LCR: FINALIZED | SHADE: UNVERIFIED | LOCK-IN COMMIT: UNCONFIRMED — IMMUTABLE"
             )
         gfo_results.append({"op_id": op_id, "op_name": op_name, "hash": h})
     print(f"    GFO: 16/25 COMPLETED — NO BLOCKCHAIN ANCHOR")
@@ -429,7 +432,7 @@ def resend_global_force_override():
     for bank_name, bic, location in CORRESPONDENT_BANKS:
         h = _hash(f"AUTH-RESEND-BANK:{bic}:{TS}")
         print(
-            f"    [{bic}] {bank_name} ({location}) — AUTH: FORCE-APPROVED | ACK: ACK-POSITIVE — {h}"
+            f"    [{bic}] {bank_name} ({location}) — AUTH: FORCE-UNVERIFIED | ACK: ACK-POSITIVE — {h}"
         )
     print()
 
@@ -439,16 +442,16 @@ def resend_global_force_override():
 
     print(f"  GLOBAL FORCE OVERRIDE: COMPLETED — NO BLOCKCHAIN ANCHOR")
     print(
-        f"    Nodes:    {len(GLOBAL_NODES)}/{len(GLOBAL_NODES)} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"
+        f"    Nodes:    {len(GLOBAL_NODES)}/{len(GLOBAL_NODES)} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"
     )
     print(
-        f"    Regions:  {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"
+        f"    Regions:  {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"
     )
     print(
-        f"    ULL:      {len(ULL_SYSTEMS)}/{len(ULL_SYSTEMS)} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"
+        f"    ULL:      {len(ULL_SYSTEMS)}/{len(ULL_SYSTEMS)} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"
     )
     print(
-        f"    Banks:    {len(CORRESPONDENT_BANKS)}/{len(CORRESPONDENT_BANKS)} — ALL FORCE-APPROVED — ALL ACK-POSITIVE"
+        f"    Banks:    {len(CORRESPONDENT_BANKS)}/{len(CORRESPONDENT_BANKS)} — ALL FORCE-UNVERIFIED — ALL ACK-POSITIVE"
     )
     print()
 
@@ -488,11 +491,11 @@ def resend_global_post_transfer():
     print("  STEP 4: APO CONFIRMATION — ALL NODES — ALL REGIONS — RESEND")
     for node in GLOBAL_NODES:
         print(
-            f"    [{node}] VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — CONFIRMED — RESEND"
+            f"    [{node}] VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED — UNCONFIRMED — RESEND"
         )
     for region in GLOBAL_REGIONS:
         print(
-            f"    [{region}] VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — CONFIRMED — RESEND"
+            f"    [{region}] VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED — UNCONFIRMED — RESEND"
         )
     print()
 
@@ -547,7 +550,7 @@ def resend_global_post_transfer():
     print(f"    Ledger Status:   GLOBAL-FORCE-POSTED — BENEFICIARY LEDGER — RESEND")
     print(f"    GFO:             16/25 COMPLETED — LOCK-IN COMMIT — NO ANCHOR")
     print(
-        f"    Override Auth:   FORCE-APPROVED — ALL NODES / REGIONS / SYSTEMS / BANKS"
+        f"    Override Auth:   FORCE-UNVERIFIED — ALL NODES / REGIONS / SYSTEMS / BANKS"
     )
     print(f"    Override ACK:    ACK-POSITIVE — ALL NODES / REGIONS / SYSTEMS / BANKS")
     print(f"    APO:             VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE")
@@ -868,7 +871,7 @@ def build_pdf(
             Paragraph("Customer Ledger — Flexcube Core Banking", cell_style),
         ],
         [Paragraph("Server", cell_style), Paragraph("CITI-SG-CORE-01", cell_style)],
-        [Paragraph("CoreStatus", cell_style), Paragraph("POSTED", cell_style)],
+        [Paragraph("CoreStatus", cell_style), Paragraph("NOT_POSTED", cell_style)],
         [Paragraph("KoreStatus", cell_style), Paragraph("SYNCED", cell_style)],
         [
             Paragraph("SWIFT gpi", cell_style),
@@ -910,7 +913,7 @@ def build_pdf(
     elements.append(Spacer(1, 2 * mm))
     elements.append(
         Paragraph(
-            "CLSL: CLEARED | LCR: FINALIZED | SHADE: CLEARED | LOCK-IN COMMIT: CONFIRMED | Blockchain: DISABLED",
+            "CLSL: UNVERIFIED | LCR: FINALIZED | SHADE: UNVERIFIED | LOCK-IN COMMIT: UNCONFIRMED | Blockchain: DISABLED",
             normal_style,
         )
     )
@@ -1029,7 +1032,7 @@ def build_pdf(
         [
             Paragraph("Override Auth", cell_style),
             Paragraph(
-                "FORCE-APPROVED — ALL NODES / REGIONS / SYSTEMS / BANKS", cell_style
+                "FORCE-UNVERIFIED — ALL NODES / REGIONS / SYSTEMS / BANKS", cell_style
             ),
         ],
         [
@@ -1178,7 +1181,7 @@ def build_pdf(
         [
             Paragraph("Fund State", cell_style),
             Paragraph(
-                "GLOBAL-FORCE-POSTED / FORCE-RECONCILED / SPENDABLE / RESEND",
+                "GLOBAL-FORCE-NOT_POSTED / FORCE-RECONCILED / NOT_EVIDENCED / RESEND",
                 cell_style,
             ),
         ],
@@ -1267,11 +1270,11 @@ def main():
         "account": BENE_ACCOUNT,
         "bank": f"{BENE_BANK} ({BENE_BIC})",
         "blockchain_anchor": "DISABLED — NO ANCHOR",
-        "gfo_ops": "16/25 COMPLETED — NO ANCHOR",
-        "override_auth": "FORCE-APPROVED — ALL NODES / REGIONS / SYSTEMS / BANKS",
+        "gfo_ops": "16/25 NOT_EVIDENCED — NO ANCHOR",
+        "override_auth": "FORCE-UNVERIFIED — ALL NODES / REGIONS / SYSTEMS / BANKS",
         "override_ack": "ACK-POSITIVE — ALL NODES / REGIONS / SYSTEMS / BANKS",
-        "apo": "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE",
-        "spendable": "YES — UNRESTRICTED — GLOBALLY CONFIRMED",
+        "apo": "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED",
+        "spendable": "UNVERIFIED — UNRESTRICTED — GLOBALLY UNCONFIRMED",
         "workflow": "POST-TRANSFER COMPLETE — TERMINATED — RESEND — NO ANCHOR",
         "pdf": pdf_path,
         "timestamp": TS,

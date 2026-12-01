@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Models;
@@ -27,7 +27,7 @@ public interface IPostingAttestationService
 
 public class PostingAttestationService : IPostingAttestationService
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly ILogger<PostingAttestationService> _logger;
@@ -39,7 +39,7 @@ public class PostingAttestationService : IPostingAttestationService
     private const int MaxReminders = 3;
 
     public PostingAttestationService(
-        LedgerFinalityDbContext dbContext,
+        FabricDbContext dbContext,
         ILickSignatureService lickService,
         ILedgerStateMachineService stateMachineService,
         ILogger<PostingAttestationService> logger)
@@ -55,7 +55,7 @@ public class PostingAttestationService : IPostingAttestationService
         string bankCode,
         string bankName)
     {
-        var transaction = await _dbContext.Transactions.FindAsync(transactionId);
+        var transaction = await _dbContext.LedgerFinalityTransactions.FindAsync(transactionId);
         if (transaction == null)
         {
             throw new ArgumentException($"Transaction {transactionId} not found");
@@ -82,7 +82,7 @@ public class PostingAttestationService : IPostingAttestationService
         attestation.LickSignature = await _lickService.GenerateSignatureAsync(signatureData);
         attestation.RecordHash = ComputeHash(signatureData);
 
-        _dbContext.PostingAttestations.Add(attestation);
+        _dbContext.LedgerFinalityPostingAttestations.Add(attestation);
         await _dbContext.SaveChangesAsync();
 
         _logger.LogInformation(
@@ -96,7 +96,7 @@ public class PostingAttestationService : IPostingAttestationService
         Guid attestationId,
         PostingAttestationResponse response)
     {
-        var attestation = await _dbContext.PostingAttestations
+        var attestation = await _dbContext.LedgerFinalityPostingAttestations
             .Include(a => a.Transaction)
             .FirstOrDefaultAsync(a => a.Id == attestationId);
 
@@ -148,7 +148,7 @@ public class PostingAttestationService : IPostingAttestationService
 
     public async Task<IEnumerable<PostingAttestation>> GetPendingAttestationsAsync()
     {
-        return await _dbContext.PostingAttestations
+        return await _dbContext.LedgerFinalityPostingAttestations
             .Where(a => a.Status == PostingAttestationStatus.PENDING)
             .Include(a => a.Transaction)
             .ToListAsync();
@@ -157,7 +157,7 @@ public class PostingAttestationService : IPostingAttestationService
     public async Task<IEnumerable<PostingAttestation>> GetOverdueAttestationsAsync()
     {
         var now = DateTime.UtcNow;
-        return await _dbContext.PostingAttestations
+        return await _dbContext.LedgerFinalityPostingAttestations
             .Where(a => a.Status == PostingAttestationStatus.PENDING && a.SlaDeadline < now)
             .Include(a => a.Transaction)
             .ToListAsync();
@@ -187,7 +187,7 @@ public class PostingAttestationService : IPostingAttestationService
 
     public async Task SendAttestationReminderAsync(Guid attestationId)
     {
-        var attestation = await _dbContext.PostingAttestations.FindAsync(attestationId);
+        var attestation = await _dbContext.LedgerFinalityPostingAttestations.FindAsync(attestationId);
         if (attestation == null || attestation.Status != PostingAttestationStatus.PENDING)
         {
             return;
@@ -237,6 +237,25 @@ public class PostingAttestationService : IPostingAttestationService
                 _logger.LogInformation(
                     "Transaction {TransactionId} transitioned to POSTED based on attestation {AttestationId}",
                     attestation.TransactionId, attestation.Id);
+
+                // W6: record the bank-confirmed posting as a canonical
+                // DestinationPosting fact so read/report surfaces can project
+                // it by true evidence class. Never BeneficiaryCredit —
+                // attestation statements are not the authenticated
+                // beneficiary-credit evidence channel.
+                try
+                {
+                    if (attestation.Transaction != null)
+                    {
+                        await SentinelLedgerFinalityTruthGuards.RecordDestinationPostingAsync(
+                            attestation.Transaction, attestation);
+                    }
+                }
+                catch (Exception truthEx)
+                {
+                    _logger.LogWarning(truthEx,
+                        "Failed to record DestinationPosting truth fact for attestation {AttestationId}", attestation.Id);
+                }
             }
             catch (LedgerStateMismatchException ex)
             {
@@ -267,7 +286,7 @@ public class PostingAttestationService : IPostingAttestationService
         violation.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{violation.Id}|{violation.ViolationCode}|{violation.DetectedAt:O}");
 
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
 
         // Update transaction violation status
         if (attestation.Transaction != null)
@@ -306,7 +325,7 @@ public class PostingAttestationService : IPostingAttestationService
         violation.LickSignature = await _lickService.GenerateSignatureAsync(
             $"{violation.Id}|{violation.ViolationCode}|{violation.DetectedAt:O}");
 
-        _dbContext.ViolationEvents.Add(violation);
+        _dbContext.LedgerFinalityViolationEvents.Add(violation);
 
         // Update transaction violation status
         if (attestation.Transaction != null)

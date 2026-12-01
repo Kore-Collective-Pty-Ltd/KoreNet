@@ -98,7 +98,9 @@ def load_deals(
                     currency=str(s.get("currency") or ""),
                     beneficiary=beneficiary,
                     bank=bank,
-                    status=str(s.get("status") or "SPENDABLE"),
+                    # W17-CLEANUP: absent status evidence must not read as
+                    # SPENDABLE.
+                    status=str(s.get("status") or "UNCONFIRMED"),
                     portal_visibility=str(s.get("portalVisibility") or ""),
                     confirmation_code=str(s.get("confirmation_code") or ""),
                     settlement_time=str(s.get("settlement_time") or ""),

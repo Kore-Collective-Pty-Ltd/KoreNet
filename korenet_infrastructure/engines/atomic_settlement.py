@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Atomic Settlement Engine
 Executes atomic (all-or-nothing) settlement of payments.
@@ -51,7 +56,7 @@ class AtomicSettlementEngine:
             "currency": currency,
             "account": debit_account,
             "posted_at": now,
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         }
 
         credit_record = {
@@ -63,7 +68,7 @@ class AtomicSettlementEngine:
             "currency": currency,
             "account": credit_account,
             "posted_at": now,
-            "status": "POSTED",
+            "status": "NOT_POSTED",
         }
 
         # Generate proof hash linking debit and credit atomically
@@ -92,7 +97,7 @@ class AtomicSettlementEngine:
             "currency": currency,
             "proof_hash": proof_hash,
             "settled_at": now,
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
         }
 
         self._settlements.append(settlement)

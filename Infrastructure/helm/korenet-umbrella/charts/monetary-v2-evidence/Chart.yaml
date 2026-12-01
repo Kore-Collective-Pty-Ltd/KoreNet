@@ -1,0 +1,7 @@
+apiVersion: v2
+name: monetary-v2-evidence
+description: KoreNet Monetary Layer V2 - read-only cross-chain evidence API (KoreChain, Ethereum, Amitis)
+type: application
+version: 7.7.7
+appVersion: "7.7.7"
+category: blockchain

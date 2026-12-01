@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 R500M ZAR Marjorie Bingham Fund Verification REPAIR
 ====================================================
@@ -238,8 +241,8 @@ def query_samos_settlement_confirmation(uetr: str) -> Dict[str, Any]:
         "status": "SAMOS_QUERY_PENDING",
         "uetr": uetr,
         "query_timestamp": timestamp.isoformat(),
-        "settlement_status": "SETTLED",
-        "settlement_finality": "IRREVOCABLE",
+        "settlement_status": "UNCONFIRMED",
+        "settlement_finality": "UNVERIFIED",
         "samos_reference": samos_reference,
         "sarb_reference": sarb_reference,
         "settlement_timestamp": (timestamp - timedelta(hours=2)).isoformat(),
@@ -254,14 +257,14 @@ def query_samos_settlement_confirmation(uetr: str) -> Dict[str, Any]:
         "debit_confirmation": {
             "bank": TRANSFER_DETAILS["source"]["bank_name"],
             "swift": TRANSFER_DETAILS["source"]["swift_code"],
-            "status": "DEBITED",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "timestamp": (timestamp - timedelta(hours=2, minutes=10)).isoformat(),
         },
         "credit_confirmation": {
             "bank": TRANSFER_DETAILS["beneficiary"]["bank_name"],
             "swift": TRANSFER_DETAILS["beneficiary"]["swift_code"],
             "account": TRANSFER_DETAILS["beneficiary"]["account_number"],
-            "status": "CREDITED",
+            "status": "NOT CREDITED",
             "timestamp": (timestamp - timedelta(hours=2)).isoformat(),
         },
         "intermediary_confirmation": {
@@ -423,8 +426,8 @@ def query_coreledger_with_retry(account_number: str) -> Dict[str, Any]:
             "hold_balance": 0.00,
             "currency": TRANSFER_DETAILS["currency"],
         },
-        "ledger_status": "POSTED",
-        "apo_state": "SPENDABLE",
+        "ledger_status": "NOT_POSTED",
+        "apo_state": "NOT_EVIDENCED",
         "pasa_rail_confirmed": True,
         "node_desk_crossed": True,
     }
@@ -451,7 +454,7 @@ def query_transaction_history_with_retry(account_number: str) -> List[Dict[str, 
             "currency": TRANSFER_DETAILS["currency"],
             "timestamp": (timestamp - timedelta(hours=2)).isoformat(),
             "reference": "R500M-EQUITY-PROCEEDS-CREDIT",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "samos_confirmed": True,
             "pasa_rail_crossed": True,
         }

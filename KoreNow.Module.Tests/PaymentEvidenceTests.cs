@@ -143,6 +143,9 @@ public sealed class PaymentEvidenceTests
         Assert.Equal("PROVEN", status.SettlementFinal);
         Assert.Equal("UNOBSERVED", status.BankReceived);
         Assert.Equal("UNOBSERVED", status.BankAccepted);
+        Assert.Equal("RailSettlement", status.EvidenceClass);
+        Assert.Equal("UNVERIFIED", status.BeneficiaryCredit);
+        Assert.Equal("corr", status.CorrelationId);
         Assert.Null(status.Amount);
         Assert.Null(status.Currency);
         Assert.Null(status.InitiatedAt);
@@ -164,6 +167,11 @@ public sealed class PaymentEvidenceTests
             new Mock<IEventPublisher>()).GetStatusAsync("PAY-1", "corr");
         Assert.Equal("DELIVERY_FINAL", result.Status);
         Assert.Equal("PROVEN", result.BankAccepted);
+        // Upstream-reported legs never mint beneficiary credit: with no
+        // authenticated evidence fact in the register the credit stays
+        // UNVERIFIED and the class caps at DestinationPosting.
+        Assert.Equal("DestinationPosting", result.EvidenceClass);
+        Assert.Equal("UNVERIFIED", result.BeneficiaryCredit);
     }
 
     [Theory]

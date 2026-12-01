@@ -1,0 +1,100 @@
+{
+  "eventType": "bundle.local.validation",
+  "correlationId": "c174ac49-e327-49bf-9ab4-d513791e7342",
+  "causationId": "eib-welcome-pack",
+  "timestampUtc": "2026-11-11T20:03:49.323088+00:00",
+  "source": "eib-offline-console",
+  "severity": "INFO",
+  "pdfs": [
+    {
+      "file": "00_START_HERE.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "01_ONBOARDING_WIZARD.pdf",
+      "pages": 16,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "02_TENANT_HANDBOOK.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "03_USETTLE_FOUNDING_MEMBERSHIP.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "04_BANK_STACK_REALKORE_H2H.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "05_H2H_CREDENTIAL_REQUIREMENTS.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "06_TECHNICAL_BIBLE.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "07_SECURITY_CREDENTIALS_MTLS_JWT_LICK.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "08_TENANT_ORCHESTRATOR.pdf",
+      "pages": 4,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "09_TENANT_RUNBOOKS.pdf",
+      "pages": 14,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "10_OPERATIONAL_PLAYBOOKS.pdf",
+      "pages": 9,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "11_OPERATIONS_MANUAL.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "12_TOOLS_AND_OPERATOR_CONSOLE.pdf",
+      "pages": 4,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "13_APPROVAL_AND_HANDOVER_FORMS.pdf",
+      "pages": 6,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "14_EVIDENCE_AND_SOURCE_REGISTER.pdf",
+      "pages": 5,
+      "textBounds": "PASS"
+    },
+    {
+      "file": "15_RELEASE_VALIDATION.pdf",
+      "pages": 1,
+      "textBounds": "PASS"
+    }
+  ],
+  "pdfCount": 16,
+  "pageCount": 99,
+  "requiredContent": "PASS",
+  "textBounds": "PASS",
+  "sandboxCredentialsIssued": true,
+  "productionCredentialsIssued": false,
+  "noLiveProvisioning": true,
+  "financialStateChanged": false,
+  "visualReview": "SEPARATE_RENDERED_SPOT_CHECK_REQUIRED",
+  "signatureAuthenticity": "NOT_ATTESTED"
+}

@@ -2,7 +2,7 @@
   "name": "KoreSettlement",
   "kind": "module",
   "registerPath": "KoreSettlement",
-  "manifestPath": "Infrastructure/helm/KoreNet-umbrella/charts/koresettlement",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/koresettlement",
   "hasK8s": true,
   "manifestSha256": "4b7ad6f10312639339d496a52e3768a9bc0673f4bb960834f6f0aba07a6187cd",
   "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],

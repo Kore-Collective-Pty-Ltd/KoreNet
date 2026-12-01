@@ -25,6 +25,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .sa_rail_connector import SARailConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.BankZero")
@@ -45,8 +46,10 @@ BANKZERO_CHANNELS = {
 }
 
 
-class BankZeroConnector(SARailConnector):
+class BankZeroConnector(H2HStatementMixin, SARailConnector):
     """Bank Zero Mutual Bank connector — EFT / PayShap / RTC / SAMOS RTGS + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "BANK_ZERO"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.SAMOS_RTGS) -> None:
         super().__init__(

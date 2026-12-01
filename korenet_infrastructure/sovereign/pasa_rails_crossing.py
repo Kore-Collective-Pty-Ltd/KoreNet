@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """PASA Rails Crossing Requirements — Full Implementation (SA Domestic Only).
 
 Production-grade PASA (Payments Association of South Africa) rails crossing
@@ -73,7 +78,7 @@ class PASACrossing:
     currency: str = "ZAR"
     settlement_cycle: str = ""
     clearing_house: str = ""
-    status: str = "COMPLETED"
+    status: str = "NOT_EVIDENCED"
     requirements_met: List[str] = field(default_factory=list)
     uetr_compact: str = field(default_factory=lambda: uuid.uuid4().hex)
     uetr_dashed: str = ""

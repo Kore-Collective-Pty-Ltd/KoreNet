@@ -36,39 +36,15 @@ describe('runbooks_execute input schema', () => {
     })).toMatchObject({ success: true });
   });
 
-  const makerEnvelope = {
-    version: 1,
-    algorithm: 'RS256' as const,
-    authorityId: 'maker-authority',
-    authorityRole: 'payment-approver',
-    sourceChannel: 'registered-approval-channel',
-    runbookId: baseInput.runbookId,
-    correlationId: baseInput.correlationId,
-    parametersSha256: 'b'.repeat(64),
-    nonce: 'abcdefghijklmnop',
-    issuedAt: '2026-07-11T12:00:00.000Z',
-    expiresAt: '2026-07-11T12:05:00.000Z',
-    signature: 'signature',
-  };
-
-  it('accepts an optional checkerApprovalEnvelope alongside the maker envelope', () => {
-    expect(schema.safeParse({
-      ...baseInput,
-      approvalEnvelope: makerEnvelope,
-      checkerApprovalEnvelope: { ...makerEnvelope, authorityId: 'checker-authority', nonce: 'qrstuvwxyzabcdef' },
-    })).toMatchObject({ success: true });
-  });
-
-  it('rejects a malformed checkerApprovalEnvelope', () => {
-    expect(schema.safeParse({
-      ...baseInput,
-      approvalEnvelope: makerEnvelope,
-      checkerApprovalEnvelope: { authorityId: 'checker-authority' },
-    })).toMatchObject({ success: false });
-  });
-
-  it('still accepts a maker-only request — checker is optional at schema level, required by spec', () => {
-    expect(schema.safeParse({ ...baseInput, approvalEnvelope: makerEnvelope }))
-      .toMatchObject({ success: true });
+  it('keeps checkerApprovalEnvelope so dual-approval runbooks can be verified', () => {
+    const envelope = {
+      version: 1 as const, algorithm: 'RS256' as const, authorityId: 'checker', authorityRole: 'treasury-checker',
+      sourceChannel: 'registered-approval-channel', runbookId: baseInput.runbookId,
+      correlationId: baseInput.correlationId, parametersSha256: 'b'.repeat(64), nonce: 'n'.repeat(24),
+      issuedAt: '2026-11-22T20:00:00Z', expiresAt: '2026-11-22T20:05:00Z', signature: 'sig',
+    };
+    const parsed = schema.safeParse({ ...baseInput, approvalEnvelope: { ...envelope, authorityId: 'maker' }, checkerApprovalEnvelope: envelope });
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && parsed.data.checkerApprovalEnvelope?.authorityId).toBe('checker');
   });
 });

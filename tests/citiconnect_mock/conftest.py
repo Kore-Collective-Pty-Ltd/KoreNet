@@ -19,6 +19,7 @@ from typing import Iterator
 
 import pytest
 
+from korenet_infrastructure.banking_rails.citibank_connector import CitibankConnector
 from tests.mocks.citiconnect.certs import MockCertBundle, generate_mock_mtls_bundle
 from tests.mocks.citiconnect.server import MockServerHandle, start_mock_server
 
@@ -74,4 +75,21 @@ def configured_citibank_env(
     monkeypatch.setenv("CITIBANK_MTLS_CLIENT_CERT_PATH", str(bundle.client_cert))
     monkeypatch.setenv("CITIBANK_MTLS_CLIENT_KEY_PATH", str(bundle.client_key))
     monkeypatch.setenv("CITIBANK_TLS_CA_BUNDLE", str(bundle.ca_cert))
+    # connect() setdefaults these to "1", which swaps the test client cert
+    # for the universal SUPERADMIN session and the mock (CERT_REQUIRED)
+    # drops the handshake. Pin them off so the test cert is presented.
+    for flag in (
+        "CITIBANK_MTLS_REQUIRED",
+        "KORENET_MTLS_SUPERADMIN_OVERRIDE",
+        "KORENET_SOVEREIGN_STACK_OVERRIDE",
+    ):
+        monkeypatch.setenv(flag, "0")
+    monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_CERT", raising=False)
+    monkeypatch.delenv("KORENET_SUPERADMIN_MTLS_KEY", raising=False)
+    # The bootstrap pulls the real SUPERADMIN cert from Key Vault whenever the
+    # host has Azure credentials (self-hosted runners, dev boxes). A mock test
+    # must never fetch or present production mTLS material.
+    monkeypatch.setattr(
+        CitibankConnector, "_bootstrap_superadmin_mtls", lambda self: None
+    )
     return mock_citiconnect_server

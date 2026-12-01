@@ -534,8 +534,8 @@ environment:
   
 database:
   postgresql:
-    host: korenet-sql-san-prod.database.windows.net
-    port: 1433
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
     database: korenet
     ssl_mode: require
   

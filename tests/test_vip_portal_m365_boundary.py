@@ -109,14 +109,25 @@ def test_executor_registration_and_build_context_are_complete():
     dockerfile = (ROOT / "Tools/runbook-executor/Dockerfile").read_text(
         encoding="utf-8"
     )
+    payload = (
+        (ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
 
     assert "KORENET_CLOUD_M365_RUNBOOK_ID" in source
     assert "registrationStatus: 'ACTIVE'" in source
     assert "implementationStatus: 'READY'" in source
     assert "eligibleOnlyAfterArming: true" in source
-    assert "Scripts/rb_korenet_cloud_m365_signin_001.py" in dockerfile
-    assert "deploy/k8s/korenet-vip-cloud-ingress.yaml" in dockerfile
-    assert "config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml" in dockerfile
+    # The executor image stages runbook assets through the payload manifest.
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for asset in (
+        "Scripts/rb_korenet_cloud_m365_signin_001.py",
+        "deploy/k8s/korenet-vip-cloud-ingress.yaml",
+        "config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml",
+    ):
+        assert f"{asset}|{asset}" in payload
 
     runbook_spec = yaml.safe_load(
         (ROOT / "config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml").read_text(

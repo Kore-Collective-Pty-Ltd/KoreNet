@@ -1,8 +1,19 @@
 runbookId: RB-CSRB-DISBURSEMENT-001
 title: CSRB Allocation Register Disbursement
-version: "1.0.0"
-status: IMPLEMENTED
+version: "1.1.0"
+status: EXECUTABLE
 risk: CRITICAL
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 registration:
   registered: true
   executable: true
@@ -10,8 +21,7 @@ registration:
   directExecutionSupported: true
   implementationStatus: READY_IN_SOURCE
   preparationApproved: true
-  executionApproved: true
-  production: true
+  executionApproved: false
   blockedReason: >-
     Disburses vault credits per the sealed csrb-allocation-register v1.0.
     Requires sealed Block 07 anchor + signed approval envelope + per-entry
@@ -63,6 +73,3 @@ notes: >-
   Skips unresolved entries (MERGED/COMPUTED/BENJII-DETERMINED/%-based) with
   explicit reasons - never guesses amounts. Payroll is URGENT priority and
   first in queue. Post-ceremony only.
-  Each instruction carries its destination RTN (regional transit node) resolved
-  from config/edge-routing/regional-edge-routes.json via the pairing manifest;
-  legs with no RTN route fail closed (skipped). On-chain legs carry rail=ONCHAIN.

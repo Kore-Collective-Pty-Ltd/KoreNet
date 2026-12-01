@@ -404,7 +404,7 @@ https://mcp-onboarding.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,
 https://mcp-onekore.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,unknown,back-end,korenetsacr.azurecr.io/mcp/onekore:1.0.0-20260721-mcpfleet,korenet-copilot/mcp-onekore,2,no,1,valid
 https://mcp-payments.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,unknown,back-end,korenetsacr.azurecr.io/mcp/payments:20260715-showerr-fix,korenet-copilot/mcp-payments,2,no,1,valid
 https://mcp-pnr.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,unknown,back-end,korenetsacr.azurecr.io/mcp/pnr:1.0.0-20260721-mcpfleet,korenet-copilot/mcp-pnr,2,no,1,valid
-https://mcp-sql.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,azure,back-end,korenetsacr.azurecr.io/mcp/postgres:20260716-toolnames-dualreg,korenet-copilot/mcp-postgres,1,no,1,valid
+https://mcp-postgres.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,azure,back-end,korenetsacr.azurecr.io/mcp/postgres:20260716-toolnames-dualreg,korenet-copilot/mcp-postgres,1,no,1,valid
 https://mcp-presence.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,unknown,back-end,korenetsacr.azurecr.io/mcp/presence:7.7.7,korenet-copilot/mcp-presence,1,no,1,valid
 https://mcp-railsync.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,unknown,back-end,korenetsacr.azurecr.io/mcp/railsync:1.0.0-20260721-mcpfleet,korenet-copilot/mcp-railsync,2,no,1,valid
 https://mcp-recon-intelligence.korenet.cloud/,404,4xx:404,no,no,no,yes,no,no,n/a,,no,no,no,unknown,back-end,korenetsacr.azurecr.io/mcp-recon-intelligence-server:1.0.0-20260720-037b082,default/mcp-recon-intelligence,1,no,1,valid

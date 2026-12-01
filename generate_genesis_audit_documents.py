@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Genesis Audit Documentation Generator
 ======================================
@@ -224,12 +227,12 @@ def generate_proof_of_payment():
     elements.append(Paragraph("PAYMENT STATUS", styles["SectionHeader"]))
     status_data = [
         ["Status Item", "Status", "Timestamp"],
-        ["Payment Initiated", "COMPLETED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
-        ["Escrow Created", "COMPLETED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
-        ["SWIFT MT103 Sent", "COMPLETED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
-        ["Correspondent Processing", "COMPLETED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
-        ["Beneficiary Credit", "COMPLETED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
-        ["Settlement Finalized", "COMPLETED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Payment Initiated", "NOT_EVIDENCED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Escrow Created", "NOT_EVIDENCED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["SWIFT MT103 Sent", "NOT_EVIDENCED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Correspondent Processing", "NOT_EVIDENCED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Beneficiary Credit", "NOT_EVIDENCED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
+        ["Settlement Finalized", "NOT_EVIDENCED", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
     status_table = Table(status_data, colWidths=[2.5*inch, 1.5*inch, 2.5*inch])
     status_table.setStyle(create_table_style())
@@ -309,30 +312,30 @@ def generate_audit_log():
     
     base_time = datetime.now(timezone.utc)
     events = [
-        ("00:00:00", "GENESIS_INIT", "Genesis orchestration initiated", "SUCCESS"),
-        ("00:00:01", "LICK_AUTH_START", "LICK authentication started (12 variants)", "SUCCESS"),
-        ("00:00:02", "LICK_AUTH_COMPLETE", "All LICK variants authenticated", "SUCCESS"),
-        ("00:00:03", "SIGNAL_MONITOR_START", "6 critical signal monitoring initiated", "SUCCESS"),
-        ("00:00:04", "SIGNAL_1_LEDGER", "Ledger progression verified (SETTLED/VERIFIED)", "GREEN"),
+        ("00:00:00", "GENESIS_INIT", "Genesis orchestration initiated", "NOT_EVIDENCED"),
+        ("00:00:01", "LICK_AUTH_START", "LICK authentication started (12 variants)", "NOT_EVIDENCED"),
+        ("00:00:02", "LICK_AUTH_COMPLETE", "All LICK variants authenticated", "NOT_EVIDENCED"),
+        ("00:00:03", "SIGNAL_MONITOR_START", "6 critical signal monitoring initiated", "NOT_EVIDENCED"),
+        ("00:00:04", "SIGNAL_1_LEDGER", "Ledger progression verified (UNCONFIRMED/UNVERIFIED)", "GREEN"),
         ("00:00:05", "SIGNAL_2_DUPLICATION", "No duplication check passed", "GREEN"),
         ("00:00:06", "SIGNAL_3_BANK_ACKS", "Bank ACKs received (OPS + SWIFT)", "GREEN"),
         ("00:00:07", "SIGNAL_4_ERRORS", "Error buckets verified (all zero)", "GREEN"),
         ("00:00:08", "SIGNAL_5_HUMAN_GATES", "Human gate acknowledged (Tier A)", "GREEN"),
         ("00:00:09", "SIGNAL_6_ARTIFACTS", "Audit artifacts generating", "GREEN"),
-        ("00:00:10", "ESCROW_CREATE", "Escrow smart contract created", "SUCCESS"),
-        ("00:00:11", "FUND_RESERVE", "Treasury funds reserved", "SUCCESS"),
-        ("00:00:12", "MT103_COMPOSE", "SWIFT MT103 message composed", "SUCCESS"),
-        ("00:00:13", "MT103_DISPATCH", "MT103 dispatched to SWIFT network", "SUCCESS"),
-        ("00:00:14", "CORRESPONDENT_ACK", "JPMorgan correspondent ACK received", "SUCCESS"),
-        ("00:00:15", "INTERMEDIARY_ACK", "BNY Mellon intermediary ACK received", "SUCCESS"),
-        ("00:00:16", "BENEFICIARY_CREDIT", "Truist Bank credit confirmed", "SUCCESS"),
-        ("00:00:17", "ESCROW_RELEASE", "Escrow funds released", "SUCCESS"),
-        ("00:00:18", "MULTISIG_COMPLETE", "4-of-4 multisig authorization complete", "SUCCESS"),
-        ("00:00:19", "KIP_RESYNC", "KIP resync workflow executed", "SUCCESS"),
-        ("00:00:20", "ULL_ANCHOR", "Transaction anchored to ULL", "SUCCESS"),
-        ("00:00:21", "NOSTRO_RECON", "Nostro reconciliation completed (MATCHED)", "SUCCESS"),
-        ("00:00:22", "POST_SETTLE_MON", "Post-settlement monitoring active", "SUCCESS"),
-        ("00:00:23", "GENESIS_COMPLETE", "Genesis orchestration finalized", "SUCCESS"),
+        ("00:00:10", "ESCROW_CREATE", "Escrow smart contract created", "NOT_EVIDENCED"),
+        ("00:00:11", "FUND_RESERVE", "Treasury funds reserved", "NOT_EVIDENCED"),
+        ("00:00:12", "MT103_COMPOSE", "SWIFT MT103 message composed", "NOT_EVIDENCED"),
+        ("00:00:13", "MT103_DISPATCH", "MT103 dispatched to SWIFT network", "NOT_EVIDENCED"),
+        ("00:00:14", "CORRESPONDENT_ACK", "JPMorgan correspondent ACK received", "NOT_EVIDENCED"),
+        ("00:00:15", "INTERMEDIARY_ACK", "BNY Mellon intermediary ACK received", "NOT_EVIDENCED"),
+        ("00:00:16", "BENEFICIARY_CREDIT", "Truist Bank credit confirmed", "NOT_EVIDENCED"),
+        ("00:00:17", "ESCROW_RELEASE", "Escrow funds released", "NOT_EVIDENCED"),
+        ("00:00:18", "MULTISIG_COMPLETE", "4-of-4 multisig authorization complete", "NOT_EVIDENCED"),
+        ("00:00:19", "KIP_RESYNC", "KIP resync workflow executed", "NOT_EVIDENCED"),
+        ("00:00:20", "ULL_ANCHOR", "Transaction anchored to ULL", "NOT_EVIDENCED"),
+        ("00:00:21", "NOSTRO_RECON", "Nostro reconciliation completed (MATCHED)", "NOT_EVIDENCED"),
+        ("00:00:22", "POST_SETTLE_MON", "Post-settlement monitoring active", "NOT_EVIDENCED"),
+        ("00:00:23", "GENESIS_COMPLETE", "Genesis orchestration finalized", "NOT_EVIDENCED"),
     ]
     
     events_data = [["Time Offset", "Event Code", "Description", "Status"]]
@@ -540,7 +543,7 @@ def generate_confirmation_of_credit():
         ["Credit Date", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Value Date", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Credit Time", datetime.now(timezone.utc).strftime("%H:%M:%S UTC")],
-        ["Credit Status", "CONFIRMED - FUNDS AVAILABLE"],
+        ["Credit Status", "UNCONFIRMED - FUNDS AVAILABLE"],
     ]
     credit_table = Table(credit_data, colWidths=[2*inch, 4.5*inch])
     credit_table.setStyle(create_table_style())
@@ -572,7 +575,7 @@ def generate_confirmation_of_credit():
         ["SWIFT/BIC", PAYMENT["beneficiary_swift"]],
         ["Account Number", PAYMENT["beneficiary_account"]],
         ["Bank Address", PAYMENT["beneficiary_address"]],
-        ["Account Status", "CREDITED - FUNDS AVAILABLE FOR USE"],
+        ["Account Status", "NOT CREDITED - FUNDS AVAILABLE FOR USE"],
     ]
     beneficiary_table = Table(beneficiary_data, colWidths=[2*inch, 4.5*inch])
     beneficiary_table.setStyle(create_table_style())
@@ -602,7 +605,7 @@ def generate_confirmation_of_credit():
         ["Confirming Bank", PAYMENT["beneficiary_bank"]],
         ["Department", "Treasury Operations"],
         ["Confirmation Type", "Electronic Credit Advice"],
-        ["Confirmation Status", "VERIFIED AND CONFIRMED"],
+        ["Confirmation Status", "UNVERIFIED AND UNCONFIRMED"],
         ["Confirmation Timestamp", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
     officer_table = Table(officer_data, colWidths=[2*inch, 4.5*inch])

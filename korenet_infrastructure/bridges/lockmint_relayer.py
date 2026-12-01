@@ -78,6 +78,10 @@ except Exception as exc:  # pragma: no cover - dependency gate
         "Install with: pip install web3 eth-account"
     ) from exc
 
+from korenet_infrastructure.bridges.life_bridge.finality_bridge import (
+    record_relay_settled,
+)
+
 logger = logging.getLogger("KoreNet.LockMintRelayer")
 
 
@@ -805,7 +809,13 @@ class LockMintRelayer:
                     # accumulate retry attempts.
                     continue
                 try:
-                    results["mints"].append(self.relay_lock(ev))
+                    result = self.relay_lock(ev)
+                    results["mints"].append(result)
+                    # Unified settlement boundary: project the confirmed
+                    # relay into PaymentFinality (dest-tx evidence required —
+                    # source-chain finality alone never counts). Fail-visible
+                    # via outbox → Service Bus → Teams, never silent.
+                    record_relay_settled(result, ev)
                     self._source_event_attempts.pop(key, None)
                     self._source_completed[key] = int(ev.block_number)
                 except RelayerError as exc:
@@ -863,7 +873,10 @@ class LockMintRelayer:
                     # accumulate retry attempts.
                     continue
                 try:
-                    results["releases"].append(self.relay_burn(ev))
+                    result = self.relay_burn(ev)
+                    results["releases"].append(result)
+                    # Unified settlement boundary — same projection as mints.
+                    record_relay_settled(result, ev)
                     self._dest_event_attempts.pop(key, None)
                     self._dest_completed[key] = int(ev.block_number)
                 except RelayerError as exc:

@@ -112,7 +112,7 @@ def export_fleet_for_powershell() -> None:
                 "TeamsBotRegistrationId": a.get("teamsBotRegistrationId") or a["botId"],
                 "LickHmacKeyRef": a.get("credentials", {}).get("lickHmacKeyRef"),
                 "AzureClientIdRef": a.get("credentials", {}).get("azureClientIdRef"),
-                "KoreNetJwtAudience": a.get("credentials", {}).get("jwtAudience", "korenet-fleet"),
+                "KoreNetJwtAudience": a.get("credentials", {}).get("jwtAudience", "korenet-sovereign"),
                 "AccessTier": a.get("accessTier", "operational"),
             }
         )

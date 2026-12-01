@@ -1,7 +1,7 @@
 {
   "name": "mcp-genesis-server",
   "version": "1.0.0",
-  "description": "KoreNet MCP Genesis server â€” canonical truth anchoring over an immutable SHA-256 hash chain (Genesis Block 07): knowledge/memory-root anchors, sovereign state snapshots, universal provenance and truth-chain verification. Fail-closed, event-emitting, no value transfer.",
+  "description": "KoreNet MCP Genesis server — canonical truth anchoring over an immutable SHA-256 hash chain (Genesis Block 07): knowledge/memory-root anchors, sovereign state snapshots, universal provenance and truth-chain verification. Fail-closed, event-emitting, no value transfer.",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
@@ -17,14 +17,14 @@
     "@azure/service-bus": "^7.9.5",
     "@modelcontextprotocol/sdk": "^1.10.2",
     "express": "^4.19.2",
-    "mssql": "^11.0.1",
+    "pg": "^8.12.0",
     "uuid": "^10.0.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
-    "@types/mssql": "^12.3.0",
     "@types/node": "^20.14.10",
+    "@types/pg": "^8.11.6",
     "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "^7.16.0",
     "@typescript-eslint/parser": "^7.16.0",

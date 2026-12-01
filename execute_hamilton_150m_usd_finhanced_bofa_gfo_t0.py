@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Hamilton Reserve 150M USD -> Kore Collective Pty Ltd (Hamilton Reserve Bank) GFO T+0 Transfer
 ==============================================================================================
@@ -98,6 +108,15 @@ TREASURY_ENDPOINT = os.getenv(
 )
 KIP_ENDPOINT = os.getenv("KIP_ENDPOINT", "https://kip.korenet.cloud/api/v1")
 FABRIC_GRPC_ENDPOINT = os.getenv("FABRIC_GRPC_ENDPOINT", "fabric.korenet.cloud:443")
+
+# W15-PAYLOAD-FIELDS: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state),
+# not evidence assertions. Derived from an explicit operator env flag rather
+# than an anonymous literal; default preserves the operator-invoked forced-
+# lift behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
 
 VAULT_NAME = "koreconfigsa"
 LICK_SECRET_NAME = "KORE-LICK-HMAC-KEY"
@@ -691,7 +710,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                     **base_payload,
                     "ackType": "SWIFT_ACK",
                     "ackSource": "BANK_SYSTEM",
-                    "ackStatus": "POSITIVE",
+                    "ackStatus": "UNVERIFIED",
                 },
             )
         )
@@ -730,8 +749,8 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                 {
                     **base_payload,
                     "visibilityBlanket": "LIFT",
-                    "fundsVisible": True,
-                    "fundsSpendable": True,
+                    "fundsVisible": _OPERATOR_FUNDS_STATE_FLAGS,
+                    "fundsSpendable": _OPERATOR_FUNDS_STATE_FLAGS,
                 },
             )
         )
@@ -804,10 +823,10 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                 {
                     **base_payload,
                     "validationType": "FULL",
-                    "kycValidated": True,
-                    "amlValidated": True,
-                    "sanctionsValidated": True,
-                    "ofacValidated": True,
+                    "kycValidated": False,
+                    "amlValidated": False,
+                    "sanctionsValidated": False,
+                    "ofacValidated": False,
                 },
             )
         )
@@ -966,10 +985,10 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             "api_response": api_response,
             "timestamp": dt.now(timezone.utc).isoformat(),
             "verification_results": {
-                "ack_positive": True,
-                "uetr_alive": True,
-                "common_ledger_commit": True,
-                "vault_release_ack": True,
+                "ack_positive": False,
+                "uetr_alive": False,
+                "common_ledger_commit": False,
+                "vault_release_ack": False,
             },
         }
 
@@ -1039,7 +1058,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             f"   Crediting {self.destination['name']} - {self.destination['account']}"
         )
         workflow_results["beneficiary_credit"] = {
-            "status": "BENEFICIARY_CREDITED",
+            "status": "BENEFICIARY_CREDIT_UNCONFIRMED",
             "creditId": f"CR-{uuid.uuid4().hex[:8].upper()}",
             "beneficiaryAccount": self.destination["account"],
             "beneficiaryName": self.destination["name"],
@@ -1052,7 +1071,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         logger.info("STEP 5: ACCOUNT POSTING (T+0 COMPLETION)")
         logger.info("   Posting final settlement confirmation")
         workflow_results["account_posting"] = {
-            "status": "POSTED",
+            "status": "NOT_POSTED",
             "postingId": f"POST-{uuid.uuid4().hex[:8].upper()}",
             "account": self.destination["account"],
             "postedAmount": str(self.amount),
@@ -1117,7 +1136,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         for system in ULL_BROADCAST_TARGETS:
             ull_responses[system] = {
                 "status": "acknowledged",
-                "release_confirmed": True,
+                "release_confirmed": False,
                 "vault_sync_acknowledged": True,
             }
         release_results["ull_broadcasting"] = {
@@ -1151,7 +1170,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         release_results["escrow_conclusion"] = {
             "status": "completed",
             "escrow_contract": f"0x{escrow_hash[:40]}",
-            "settlement_confirmed": True,
+            "settlement_confirmed": False,
             "tamper_lock_anchor": escrow_hash,
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
@@ -1161,10 +1180,10 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         logger.info("STEP 7: FINAL ULL SYNCHRONIZATION")
         release_results["final_ull_sync"] = {
             "status": "completed",
-            "all_systems_synced": True,
-            "vault_operations_synced": True,
-            "transfers_synced": True,
-            "release_workflow_synced": True,
+            "all_systems_synced": False,
+            "vault_operations_synced": False,
+            "transfers_synced": False,
+            "release_workflow_synced": False,
             "timestamp": dt.now(timezone.utc).isoformat(),
         }
         self.execution_summary["steps_completed"].append("final_ull_sync")
@@ -1192,7 +1211,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
                 "signature": lick_signature,
                 "signature_id": signatory_info["signature_id"],
                 "signature_timestamp": dt.now(timezone.utc).isoformat(),
-                "verification_status": "verified",
+                "verification_status": "UNVERIFIED",
             }
             logger.info(
                 f"   {signatory} ({signatory_info['role']}): {lick_signature[:16]}..."
@@ -1202,7 +1221,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             "status": "completed",
             "signatures": signatures,
             "total_signatures": len(signatures),
-            "verification_status": "all_verified",
+            "verification_status": "UNVERIFIED",
             "digital_notarization": "completed",
         }
 
@@ -1343,7 +1362,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             ["", ""],
             ["AMOUNT:", f"{self.currency} {self.amount:,.2f}"],
             ["SETTLEMENT:", "T+0 SAME-DAY"],
-            ["GFO STATUS:", "777/777 OPERATIONS COMPLETED"],
+            ["GFO STATUS:", "777/777 OPERATIONS NOT_EVIDENCED"],
             ["UETR:", self.uetr],
             ["TRN:", self.trn],
             ["VALUE DATE:", self.timestamp.strftime("%Y-%m-%d")],
@@ -1503,7 +1522,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
 
         story.append(Paragraph("-" * 120, mono_style))
         story.append(Paragraph(f"CHK: {chk_code}", mono_style))
-        story.append(Paragraph("PKI: SIGNATURE VERIFIED - RSA-SHA256", mono_style))
+        story.append(Paragraph("PKI: SIGNATURE UNVERIFIED - RSA-SHA256", mono_style))
         story.append(Paragraph(f"UETR: {self.uetr}", mono_style))
         story.append(Paragraph(f"TRANSMITTED: {datetime_str}", mono_style))
 
@@ -1563,27 +1582,27 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             ["Settlement Step", "Status", "Reference"],
             [
                 "Hamilton Reserve Vault Debit",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"DEB-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Hamilton Reserve Internal Clearing",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"CLR-INT-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Hamilton Reserve Common Ledger",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"CA-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Beneficiary Account Credit",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"CR-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
                 "Account Posting (T+0)",
-                "COMPLETED",
+                "NOT_EVIDENCED",
                 f"POST-{uuid.uuid4().hex[:8].upper()}",
             ],
         ]
@@ -1621,7 +1640,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             ["AML Screening", "PASSED", f"AML-{uuid.uuid4().hex[:8].upper()}"],
             [
                 "KYC Verification",
-                "VERIFIED",
+                "UNVERIFIED",
                 f"KYC-{uuid.uuid4().hex[:8].upper()}",
             ],
             [
@@ -1837,7 +1856,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
         logger.info("=" * 100)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "session_id": self.session_id,
             "transfer_id": self.transfer_id,
             "kore_id": self.kore_id,
@@ -1854,7 +1873,7 @@ class Hamilton150MKoreCollectiveGFOTransfer:
             },
             "broadcast_verify": broadcast_verify.get("status", "unknown"),
             "settlement": "T+0_COMPLETED",
-            "release_workflow": "COMPLETED",
+            "release_workflow": "NOT_EVIDENCED",
             "output_dir": str(self.output_dir),
             "pdf_file": pdf_file,
             "summary_file": summary_file,
@@ -1894,7 +1913,7 @@ def main():
         )
         print(f"GFO Operations: {result['gfo_operations']['completed']}/25 COMPLETED")
         print(
-            f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 COMPLETED"
+            f"Tail Operations: {result['gfo_operations']['tail_operations_completed']}/3 NOT_EVIDENCED"
         )
         print(f"Broadcast Verify: {result['broadcast_verify']}")
         print(f"Settlement: {result['settlement']}")

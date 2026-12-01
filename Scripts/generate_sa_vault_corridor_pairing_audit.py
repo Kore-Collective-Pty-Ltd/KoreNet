@@ -20,7 +20,7 @@ SA_BANKS = [
     ("CAPITEC_BUSINESS", "Capitec Business Bank", "CABLZAJJ", "CABLZAJJ_CORRIDOR"),
     ("AFRICAN_BANK", "African Bank Limited", "AFRCZAJJ", "AFRCZAJJ_CORRIDOR"),
     ("TYMEBANK", "TymeBank Limited", "CBZAZAJJ", "CBZAZAJJ_CORRIDOR"),
-    ("DISCOVERY_BANK", "Discovery Bank Limited", "LOYDZA2X", "LOYDZA2X_CORRIDOR"),
+    ("DISCOVERY_BANK", "Discovery Bank Limited", "DISCZAJJ", "DISCZAJJ_CORRIDOR"),
     ("BIDVEST", "Bidvest Bank Limited", "BIDVZAJJ", "BIDVZAJJ_CORRIDOR"),
     ("GRINDROD_BANK", "Grindrod Bank Limited", "GRIDZAJJ", "GRIDZAJJ_CORRIDOR"),
     ("SASFIN_BANK", "Sasfin Bank Limited", "SASFZAJJ", "SASFZAJJ_CORRIDOR"),
@@ -165,7 +165,7 @@ def main() -> None:
             "helm upgrade korenet-api Infrastructure/helm/KoreNet-umbrella/charts/korenet-api -n korenet",
             "kubectl rollout restart deployment/korenet-api -n korenet",
             'curl -sS -X POST https://api.korenet.cloud/api/v1/kip/vault-pairing-verify -H "Content-Type: application/json" -d "{\\"correlationId\\":\\"SA-VAULT-CORRIDOR-PAIRING-COMPLETE\\"}"',
-            "sqlcmd -S $SQL_SERVER -d $SQL_DATABASE -i ops_commands/seed_shadow_ledger_corridors.sql",
+            "psql $DATABASE_URL -f ops_commands/seed_shadow_ledger_corridors.sql",
         ],
         "pendingOnboardingBics": [
             r["swift"] for r in rows if r.get("onboardingStatus") == "PENDING_ONBOARDING"

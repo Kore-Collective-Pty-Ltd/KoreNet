@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Standard Bank 5B USD originator: KYC + CIPC + POF + POR + OOF + enhanced blackscreens."""
 
 import hashlib
@@ -244,7 +247,7 @@ def build_pdf(out_dir: Path, doc: str, png_paths: dict) -> Path:
                 ["SWIFT / Branch", f"{ACCOUNT['swift']} / {ACCOUNT['branch']}"],
                 ["Vault / Pool", f"{ACCOUNT['vault']} / {ACCOUNT['pool']}"],
                 ["Signature account", ACCOUNT["sig_acct"]],
-                ["KYC / AML / Sanctions", "VERIFIED / CLEARED / CLEARED"],
+                ["KYC / AML / Sanctions", "UNVERIFIED / UNVERIFIED / UNVERIFIED"],
                 ["Risk", "LOW"],
             ]
         )
@@ -357,7 +360,7 @@ def main():
         + [
             f"NCD USD: {RESERVES['ncd_usd_principal']:,.0f} ({RESERVES['ncd_usd_isin']})",
             f"CREDIT LINE ZAR: {RESERVES['credit_line_zar']:,.0f}",
-            "STATUS: FUNDS VERIFIED",
+            "STATUS: FUNDS UNVERIFIED",
         ],
     )
     pngs["por"] = blackscreen(
@@ -379,14 +382,14 @@ def main():
         + [
             "ORIGIN: SOVEREIGN TREASURY / NCD / VAULT",
             "DEST: MARINE FOUNDATION SMBC (INTL)",
-            "AML: CLEARED | SANCTIONS: CLEAR",
+            "AML: UNVERIFIED | SANCTIONS: CLEAR",
         ],
         accent=(255, 200, 0),
     )
     pngs["consolidated"] = blackscreen(
         out / f"Blackscreen_KYC_Consolidated_Enhanced_{TS.strftime('%Y%m%d_%H%M%S')}.png",
         "KYC + POF + POR + OOF CONSOLIDATED BLACKSCREEN",
-        common + ["KYC: VERIFIED", "POF: VERIFIED", "POR: VERIFIED", "OOF: DECLARED"],
+        common + ["KYC: UNVERIFIED", "POF: UNVERIFIED", "POR: UNVERIFIED", "OOF: DECLARED"],
         accent=(0, 200, 255),
     )
 

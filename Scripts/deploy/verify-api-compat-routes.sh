@@ -42,15 +42,9 @@ CODE="$(curl -s -o /tmp/korenet-probe-body.json -w '%{http_code}' -X POST "${BAS
   "${HDR[@]}" \
   -d '{"applicationId":"CI-ONBOARD-PROBE","swiftBic":"BOFAUS3N","accountNumber":"325219189099"}' || true)"
 echo "POST /api/onboard -> ${CODE}"
-# Route reachability check: 200 = processed, 400 = reached model validation,
-# 401/403 = reached the zero-trust auth gate (route alive, auth required).
-# 404/5xx = route missing or upstream dead.
-case "${CODE}" in
-  200|400|401|403) ;;
-  *)
-    cat /tmp/korenet-probe-body.json || true
-    exit 1
-    ;;
-esac
+if [ "${CODE}" != "200" ]; then
+  cat /tmp/korenet-probe-body.json || true
+  exit 1
+fi
 
 echo "Compat health routes OK on ${BASE_URL}"

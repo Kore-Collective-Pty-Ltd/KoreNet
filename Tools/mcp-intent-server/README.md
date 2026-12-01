@@ -30,7 +30,7 @@ next-goal predictions.
 
 | Env | Default | Purpose |
 |---|---|---|
-| `INTENT_SQL_CONNECTION_STRING` / `KORENET_SQL_CONNECTION_STRING` | — | Connection (else `SQL_SERVER`/`SQL_DATABASE` + Workload Identity) |
+| `INTENT_PG_CONNECTION_STRING` / `POSTGRES_CONNECTION_STRING` | — | Connection (else Workload Identity) |
 | `SERVICE_BUS_NAMESPACE_FQDN` | — | Error routing + event fan-out |
 | `INTENT_EVENT_TOPIC` | — | Optional topic for intent events |
 | `INTENT_SCHEMA` | `intent_mesh` | Storage schema |
@@ -39,7 +39,7 @@ next-goal predictions.
 ## Provisioning & run
 
 ```sh
-sqlcmd -S <server> -d <database> -G -i sql/schema.sql
+psql "$INTENT_PG_CONNECTION_STRING" -f sql/schema.sql
 npm install && npm run build
 MCP_HTTP_ENABLED=true node dist/index.js
 ```

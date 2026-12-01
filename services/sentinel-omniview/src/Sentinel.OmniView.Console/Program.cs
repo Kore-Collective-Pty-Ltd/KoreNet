@@ -5,6 +5,12 @@ using Sentinel.OmniView.Console.Models;
 using Sentinel.OmniView.Console.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.AddJsonConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.TimestampFormat = "O";
+    options.UseUtcTimestamp = true;
+});
 
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
@@ -14,6 +20,18 @@ builder.Services.AddSingleton<IOmniViewJobStore, SqlOmniViewJobStore>();
 builder.Services.AddSingleton<IKrptPublisherService, KrptPublisherService>();
 builder.Services.AddSingleton<IPlaybookService, PlaybookService>();
 builder.Services.AddHealthChecks();
+builder.Services.AddSingleton<IInfrastructureErrorPublisher, ServiceBusInfrastructureErrorPublisher>();
+builder.Services.AddSingleton<ISuperNodeCommandCenterService>(sp =>
+{
+    var configured = builder.Configuration["SuperNodes:SnapshotPath"];
+    var path = string.IsNullOrWhiteSpace(configured)
+        ? Path.Combine(builder.Environment.ContentRootPath, SuperNodeCommandCenterService.DefaultRelativePath)
+        : configured;
+    return new SuperNodeCommandCenterService(
+        path,
+        sp.GetRequiredService<ILogger<SuperNodeCommandCenterService>>(),
+        sp.GetRequiredService<IInfrastructureErrorPublisher>());
+});
 
 builder.Services.AddHttpClient<OmniViewClient>(client =>
 {
@@ -131,6 +149,49 @@ var godModeRoles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "SystemAdministrator",
     "ComplianceOfficer"
 };
+
+var superNodeApi = app.MapGroup("/api/supernodes");
+
+superNodeApi.AddEndpointFilter(async (invocation, next) =>
+{
+    var context = invocation.HttpContext;
+    var correlationId = SuperNodeCorrelation.Apply(context);
+    if (!string.IsNullOrWhiteSpace(omniviewApiKey))
+    {
+        var providedKey = context.Request.Headers["X-OMNIVIEW-API-KEY"].FirstOrDefault();
+        if (string.IsNullOrWhiteSpace(providedKey) || providedKey != omniviewApiKey)
+        {
+            return Results.Unauthorized();
+        }
+    }
+    using var scope = app.Logger.BeginScope(new Dictionary<string, object> { ["correlationId"] = correlationId });
+    return await next(invocation);
+});
+
+superNodeApi.MapGet("/command-center", (HttpContext context, ISuperNodeCommandCenterService centre) =>
+{
+    var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
+    var result = centre.Load(correlationId);
+    return result.Available
+        ? Results.Ok(result.Snapshot)
+        : Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
+})
+.WithName("GetSuperNodeCommandCenter");
+
+superNodeApi.MapGet("/nodes/{nodeId}", (HttpContext context, ISuperNodeCommandCenterService centre, string nodeId) =>
+{
+    var correlationId = context.Response.Headers[SuperNodeCorrelation.Header].ToString();
+    var result = centre.Load(correlationId);
+    if (!result.Available)
+    {
+        return Results.Json(new { status = "UNAVAILABLE", error = result.Error, correlationId }, statusCode: 503);
+    }
+    var node = result.Snapshot!.Nodes.FirstOrDefault(n => string.Equals(n.Id, nodeId, StringComparison.OrdinalIgnoreCase));
+    return node is null
+        ? Results.NotFound(new { error = $"SuperNode {nodeId} is not in the registry", correlationId })
+        : Results.Ok(node);
+})
+.WithName("GetSuperNode");
 
 omniviewApi.MapPost("/trigger", async (
     HttpContext context,

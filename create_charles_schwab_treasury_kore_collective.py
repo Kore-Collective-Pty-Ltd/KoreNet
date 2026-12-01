@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Create Charles Schwab Treasury Account - Kore Collective Pty Ltd
 =================================================================
@@ -553,7 +556,7 @@ class CharlesSchwabTreasuryOrchestrator:
 
         validation_results = {
             "kyc_aml_clearance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "entity": KORE_COLLECTIVE_NAME,
                 "registration": KORE_COLLECTIVE_REGISTRATION,
                 "doc_id": f"KYC-{uuid.uuid4().hex[:8].upper()}",
@@ -567,7 +570,7 @@ class CharlesSchwabTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "signatory_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "signatory": SIGNATORY_CONFIG["name"],
                 "date_of_birth": SIGNATORY_CONFIG["date_of_birth"],
                 "passport": SIGNATORY_CONFIG["passport_number"],
@@ -576,14 +579,14 @@ class CharlesSchwabTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "sanctions_screening": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "lists_checked": ["OFAC", "UN", "EU", "FATF", "FinCEN", "SEC"],
                 "entity": KORE_COLLECTIVE_NAME,
                 "signatory": SIGNATORY_CONFIG["name"],
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "bank_verification": {
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "bank": CHARLES_SCHWAB_CONFIG["bank_name"],
                 "swift": CHARLES_SCHWAB_CONFIG["swift_code"],
                 "routing_number": CHARLES_SCHWAB_CONFIG["routing_number"],
@@ -591,7 +594,7 @@ class CharlesSchwabTreasuryOrchestrator:
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             },
             "board_sign_off": {
-                "status": "APPROVED",
+                "status": "UNVERIFIED",
                 "approvers": [s["name"] for s in AUTHORIZED_SIGNATORIES],
                 "approval_id": f"BOARD-{uuid.uuid4().hex[:8].upper()}",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -675,7 +678,7 @@ class CharlesSchwabTreasuryOrchestrator:
             )
 
         self.log_operation(
-            "Sovereign Vault Creation", "SUCCESS", {"vault_id": self.vault_id}
+            "Sovereign Vault Creation", "NOT_EVIDENCED", {"vault_id": self.vault_id}
         )
         self.results["sovereign_vault"] = vault_config
         return vault_config
@@ -751,7 +754,7 @@ class CharlesSchwabTreasuryOrchestrator:
                 continue
 
         self.log_operation(
-            "Bank Account Registration", "SUCCESS", {"account_id": account_id}
+            "Bank Account Registration", "NOT_EVIDENCED", {"account_id": account_id}
         )
         self.results["bank_account"] = account_payload
         return account_payload
@@ -801,7 +804,7 @@ class CharlesSchwabTreasuryOrchestrator:
         }
 
         self.log_operation(
-            "Escrow Smart Contract Creation", "SUCCESS", {"escrow_id": self.escrow_id}
+            "Escrow Smart Contract Creation", "NOT_EVIDENCED", {"escrow_id": self.escrow_id}
         )
         self.results["escrow_contract"] = escrow_contract
         return escrow_contract
@@ -866,7 +869,7 @@ class CharlesSchwabTreasuryOrchestrator:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        self.log_operation("Kore Ledger Integration", "SUCCESS", ledger_config)
+        self.log_operation("Kore Ledger Integration", "NOT_EVIDENCED", ledger_config)
         self.results["kore_ledger"] = ledger_config
         return ledger_config
 
@@ -900,7 +903,7 @@ class CharlesSchwabTreasuryOrchestrator:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
-        self.log_operation("ULL Broadcast", "SUCCESS", ull_broadcast)
+        self.log_operation("ULL Broadcast", "NOT_EVIDENCED", ull_broadcast)
         self.results["ull_broadcast"] = ull_broadcast
         return ull_broadcast
 
@@ -990,7 +993,7 @@ class CharlesSchwabTreasuryOrchestrator:
 
         final_summary = {
             "workflow_id": self.workflow_id,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "vault_id": self.vault_id,
             "account_number": self.account_number,
             "kore_id": self.kore_id,

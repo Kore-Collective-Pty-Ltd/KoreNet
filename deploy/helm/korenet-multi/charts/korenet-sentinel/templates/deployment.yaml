@@ -9,8 +9,11 @@ metadata:
     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
     release: {{ .Release.Name }}
     heritage: {{ .Release.Service }}
+  annotations:
+    korenet.io/approved-replicas: "{{ max 2 (.Values.replicaCount | default 2) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ .Values.replicaCount | default 2 }}
+  replicas: {{ max 2 (.Values.replicaCount | default 2) }}
   selector:
     matchLabels:
       app: korenet-sentinel
@@ -42,6 +45,11 @@ spec:
               value: "{{ .Values.global.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
             - name: BUS__TOPICEVENTS
               value: "{{ .Values.global.env.BUS__TOPICEVENTS }}"
+            - name: DATA__POSTGRESCONNECTIONSTRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.secrets.postgresSecretName }}
+                  key: {{ .Values.global.secrets.postgresSecretKey }}
             - name: KEYVAULT__VAULTURI
               value: "{{ .Values.global.env.KEYVAULT__VAULTURI }}"
             - name: EXECUTION__ENABLED

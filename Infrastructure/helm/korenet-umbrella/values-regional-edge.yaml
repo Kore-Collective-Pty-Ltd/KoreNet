@@ -1,0 +1,57 @@
+# Regional edge workload profile for regional akskoreneet-* clusters.
+#
+# Regional clusters must carry edge-local connectivity, rail, ingress, and
+# corridor workloads only. The families below are Tier-1 central control-plane,
+# tenant administration, portal, orchestration, reporting, and fleet monitoring
+# workloads; operating duplicate copies in every region creates unnecessary
+# cost, widens the regional control-plane blast radius, and can split tenant or
+# operator state away from the central plane.
+#
+# This overlay is intentionally narrow: it disables only the Tier-1 families
+# identified as non-edge regional copies. All services default to enabled in
+# values.yaml, so central/full umbrella installs are unchanged. Apply it after
+# the region-specific values file, for example:
+#   helm upgrade --install korenet-umbrella Infrastructure/helm/korenet-umbrella \
+#     -f values.yaml -f values-<region>.yaml -f values-regional-edge.yaml
+#
+# Unlike manual kubectl scale-to-zero remediation, these dependency conditions
+# are declarative and therefore survive Helm upgrades and GitOps reconciliation.
+
+superadmin-dashboard:
+  enabled: false
+
+inspectorgadget:
+  enabled: false
+
+bank-onboarding:
+  enabled: false
+
+onboarding-portal:
+  enabled: false
+
+tenant-provisioning:
+  enabled: false
+
+tenant-identity:
+  enabled: false
+
+module-registry:
+  enabled: false
+
+reporting-platform:
+  enabled: false
+
+sentinel-chat:
+  enabled: false
+
+enterprise-orchestration:
+  enabled: false
+
+orchestration:
+  enabled: false
+
+teams-integration:
+  enabled: false
+
+sre-monitoring:
+  enabled: false

@@ -63,8 +63,11 @@ global:
         - KORENET-VAULT-TOKEN
         - LICK-HMAC-KEY
         - SERVICEBUS-CONNECTION
+    # HELM-SCALE: approved floor 2 per service; scale-down requires
+    # authenticated human instruction. Regeneration must preserve this floor.
     defaults:
       replicaCount: 2
+      pdbMinAvailable: 1
       port: 8080
       autoscaling:
         minReplicas: 2

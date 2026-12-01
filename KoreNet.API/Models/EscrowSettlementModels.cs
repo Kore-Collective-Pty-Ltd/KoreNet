@@ -166,6 +166,12 @@ namespace KoreNet.API.Models
         public string AcceptanceReference { get; set; } = string.Empty;
         public string UpstreamDigest { get; set; } = string.Empty;
         public DateTime AcceptedAt { get; set; }
+
+        // Union members merged from the RTN evidence variant (RtnEvidenceModels.cs dedup):
+        public string? KoreId { get; set; }
+        public string? BankId { get; set; }
+        public string? CorrelationId { get; set; }
+        public DateTimeOffset ObservedAt { get; set; } = DateTimeOffset.UtcNow;
     }
 
     public class ExecuteReleaseRequest
@@ -200,6 +206,9 @@ namespace KoreNet.API.Models
         public bool Dispatched { get; set; }
         public bool Skipped { get; set; }
         public string Reason { get; set; } = string.Empty;
+
+        // Union member merged from the RTN evidence variant (RtnEvidenceModels.cs dedup):
+        public string? ProviderReference { get; set; }
     }
 
     public class MultisigReleaseRequest

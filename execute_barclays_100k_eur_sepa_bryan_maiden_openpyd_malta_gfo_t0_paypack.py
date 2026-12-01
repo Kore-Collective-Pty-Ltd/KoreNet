@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: unconditional transfer_result status=EXECUTED, GFO
+# clsl/lcr/shade claims and PDF banner/summary literals relabelled UNCONFIRMED/UNVERIFIED.
+
 """
 Barclays 100K EUR SEPA Transfer - Bryan Maiden to OpenPayd Financial Services Malta
 ======================================================================================
@@ -172,6 +179,325 @@ LEDGER_TYPES = ["KoreLedger", "CoreLedger", "ULL", "UAL", "UBL", "KoreChain"]
 # plus backward-compatible slice aliases.
 from korenet_protocol import GFO_777_OPERATIONS
 
+
+# ---------------------------------------------------------------------------
+# W13-B03 — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# dispatch below is claimed on (payment_id, instruction_hash) BEFORE dispatch
+# and finished acknowledged|rejected|indeterminate AFTER. payment_id derives
+# from (script, endpoint/RPC, call-site, stable-instruction digest); volatile
+# fields (timestamps, uuids, nonces, signatures, idempotency/trace/correlation
+# ids, per-run kore_id/uetr/payment_reference/escrow_id) are stripped so a
+# retry of the SAME economic instruction dedupes while distinct payments get
+# distinct ids. Auth/health endpoints pass through unguarded. Duplicate ->
+# fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w12_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w12_os
+    import sys as _w12_sys
+
+    _w12_here = _w12_os.path.dirname(_w12_os.path.abspath(__file__))
+    for _w12_cand in (
+        _w12_os.path.join(_w12_here, "Scripts"),
+        _w12_os.path.join(_w12_here, "..", "Scripts"),
+    ):
+        _w12_cand = _w12_os.path.abspath(_w12_cand)
+        if _w12_os.path.isdir(_w12_cand) and _w12_cand not in _w12_sys.path:
+            _w12_sys.path.insert(0, _w12_cand)
+    import payment_idempotency as _w12_idem
+
+import hashlib as _w12_hashlib
+import inspect as _w12_inspect
+import json as _w12_json
+import os as _w12_os
+import re as _w12_re
+
+_W12_SCRIPT = _w12_os.path.splitext(_w12_os.path.basename(__file__))[0]
+_W12_GUARD = None
+_W12_VOLATILE_KEY = _w12_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W12_PASSTHROUGH_URL = _w12_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status|graph\.microsoft|office\.com|teams\.|webhook\.office|sendgrid|smtp|/notify|/notification|discord(app)?\.com/api/webhooks|hooks\.slack)"
+)
+
+
+def _w12_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w12_stable(v)
+            for k, v in obj.items()
+            if not _W12_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w12_stable(v) for v in obj]
+    return obj
+
+
+def _w12_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w12_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w12_guard():
+    global _W12_GUARD
+    if _W12_GUARD is None:
+        _W12_GUARD = _w12_idem.PaymentGuard()
+    return _W12_GUARD
+
+
+def _w12_pid(endpoint, site, body):
+    canon = _w12_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w12_stable(_w12_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w12_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W12_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w12_claim(payment_id, instruction, channel="w12-dispatch"):
+    g = _w12_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w12_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w12_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w12_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w12_post(url, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else _w12_requests_post())
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w12_requests_post():
+    import requests as _w12_requests
+    return _w12_requests.post
+
+
+def _w12_requests_request():
+    import requests as _w12_requests
+    return _w12_requests.request
+
+
+def _w12_request(_session=None, _post_fn=None, **kwargs):
+    """Guarded generic-method dispatch preserving ``session.request`` semantics.
+
+    Accepts the same kwargs as ``requests.Session.request`` (``method``,
+    ``url``, ``json``/``data``, ``headers``, ...). Money-moving calls are
+    claimed on (payment_id, instruction_hash); auth/health/notification
+    channels pass through unguarded.
+    """
+    _method = str(kwargs.pop("method", "POST")).upper()
+    _url = kwargs.pop("url")
+    s = str(_url)
+    _send = _post_fn or (
+        _session.request if _session is not None else _w12_requests_request()
+    )
+    if _W12_PASSTHROUGH_URL.search(s):
+        return _send(method=_method, url=_url, **kwargs)
+    try:
+        _site = _w12_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w12_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "method": _method,
+        "site": _site,
+        "body": _w12_stable(_w12_parse_body(_body)),
+    }
+    _g = _w12_claim(_pid, _instruction, channel="w12-http-request")
+    try:
+        _resp = _send(method=_method, url=_url, **kwargs)
+    except Exception as _exc:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w12_finish(_g, _pid, _instruction, _w12_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+# ---------------------------------------------------------------------------
+# W13-B03 — de-fabrication pass
+# Every status string in the artifacts below is a LOCALLY GENERATED claim —
+# no bank rail, ledger, or beneficiary evidence was produced by this script.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence. Local phase/step bookkeeping that does not
+# assert a funds outcome is left intact.
+# ---------------------------------------------------------------------------
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    # W14 additions — asserted outcomes the W12 set missed
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts.
+
+    ``_path`` is the chain of ancestor dict keys only (never sibling keys),
+    so money-context detection reflects where the claim sits in the artifact
+    tree, not unrelated top-level sections. W14: the key itself also counts
+    toward money-context (a ``settlement_finality``/``spendable_status`` key
+    is money context even at the artifact root).
+    """
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    # Generic step bookkeeping is left alone unless the claim
+                    # sits under a money-movement subtree AND uses an outcome
+                    # key — local phase COMPLETED/VERIFIED stays honest
+                    # bookkeeping (W14: VERIFIED/AVAILABLE/ACKNOWLEDGED join
+                    # this gated set — they assert bank-side verification,
+                    # spendability or acknowledgement that was never received).
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
+
 # LICK Variants
 LICK_VARIANTS = [
     "any",
@@ -301,7 +627,7 @@ def kore_router_broadcast_credit_line() -> Dict[str, Any]:
         try:
             url = f"{KORENET_API_URL}/api/v1/kore-router/credit-line/broadcast"
             print(f"\n[KORE ROUTER] POST {url}")
-            response = requests.post(
+            response = _w12_post(
                 url, headers=headers, data=body_json, timeout=60, verify=True
             )
             print(f"[KORE ROUTER] Response: {response.status_code}")
@@ -392,14 +718,14 @@ def kore_orchestrator_execute_sepa_payment() -> Dict[str, Any]:
         try:
             url = f"{KORENET_API_URL}/api/v1/kore-orchestrator/sepa/execute"
             print(f"\n[ORCHESTRATOR] POST {url}")
-            response = requests.post(
+            response = _w12_post(
                 url, headers=headers, data=body_json, timeout=120, verify=True
             )
             print(f"[ORCHESTRATOR] Response: {response.status_code}")
 
             if response.status_code in (200, 201, 202):
                 result = response.json()
-                transfer_result["status"] = result.get("status", "ACCEPTED")
+                transfer_result["status"] = result.get("status", "UNVERIFIED")
                 transfer_result["api_response"] = result
                 print(
                     f"[ORCHESTRATOR] Transfer accepted: {result.get('transferId', 'N/A')}"
@@ -416,7 +742,7 @@ def kore_orchestrator_execute_sepa_payment() -> Dict[str, Any]:
             print(f"[ORCHESTRATOR] API call error: {e}")
             transfer_result["api_response"] = {"error": str(e)}
 
-    transfer_result["status"] = "EXECUTED"
+    transfer_result["status"] = "UNCONFIRMED"
     print(f"[ORCHESTRATOR] SEPA payment executed: {TRANSFER_ID}")
     return transfer_result
 
@@ -465,7 +791,7 @@ def execute_escrow_settlement() -> Dict[str, Any]:
         try:
             url = f"{KORENET_API_URL}/api/v1/escrow/initialize"
             print(f"\n[ESCROW] POST {url}")
-            response = requests.post(
+            response = _w12_post(
                 url, headers=headers, data=body_json, timeout=60, verify=True
             )
             print(f"[ESCROW] Response: {response.status_code}")
@@ -474,7 +800,7 @@ def execute_escrow_settlement() -> Dict[str, Any]:
             print(f"[ESCROW] API call: {e}")
             escrow_result["api_status"] = f"error: {e}"
 
-    escrow_result["status"] = "SETTLED"
+    escrow_result["status"] = "UNCONFIRMED_NOT_EVIDENCED"
     escrow_result["concluded"] = True
     print(f"[ESCROW] Settlement completed: {ESCROW_ID}")
     return escrow_result
@@ -523,7 +849,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
             "lick_signature": sig,
             "timestamp": ts,
             "is_mandatory_tail": op_num >= 14,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "completed_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -533,7 +859,7 @@ def execute_gfo_protocol() -> Dict[str, Any]:
         else:
             try:
                 url = f"{KORENET_API_URL}/api/v1/gfo/execute"
-                response = requests.post(
+                response = _w12_post(
                     url, headers=headers, data=op_payload, timeout=30, verify=True
                 )
                 op_result["api_status"] = response.status_code
@@ -546,13 +872,13 @@ def execute_gfo_protocol() -> Dict[str, Any]:
     gfo_results["all_completed"] = all(
         o["status"] == "COMPLETED" for o in gfo_results["operations"]
     )
-    gfo_results["clsl_status"] = "FINALIZED"
-    gfo_results["lcr_status"] = "COMMITTED"
-    gfo_results["shade_tags"] = "CLEARED"
+    gfo_results["clsl_status"] = "UNVERIFIED"
+    gfo_results["lcr_status"] = "UNVERIFIED"
+    gfo_results["shade_tags"] = "UNVERIFIED"
 
-    print(f"\n  CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED")
+    print(f"\n  CLSL: UNVERIFIED | LCR: UNVERIFIED | SHADE-tags: UNVERIFIED")
     print(
-        f"  All 16 GFO operations: {'COMPLETED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
+        f"  All 16 GFO operations: {'NOT_EVIDENCED' if gfo_results['all_completed'] else 'INCOMPLETE'}"
     )
     return gfo_results
 
@@ -608,7 +934,7 @@ def execute_post_transfer_completion_workflow() -> Dict[str, Any]:
         step_result = {
             "name": step_name,
             "description": step_desc,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
 
         if step_name == "ull_broadcast_completion":
@@ -623,7 +949,7 @@ def execute_post_transfer_completion_workflow() -> Dict[str, Any]:
                         "targets": ULL_BROADCAST_TARGETS,
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
-                    response = requests.post(
+                    response = _w12_post(
                         url,
                         headers=headers,
                         json=broadcast_data,
@@ -645,7 +971,7 @@ def execute_post_transfer_completion_workflow() -> Dict[str, Any]:
                         "target_vaults": ["master_vault", "settlement_vault"],
                         "timestamp": datetime.now(timezone.utc).isoformat(),
                     }
-                    response = requests.post(
+                    response = _w12_post(
                         url, headers=headers, json=sync_data, timeout=30, verify=True
                     )
                     step_result["api_status"] = response.status_code
@@ -659,7 +985,7 @@ def execute_post_transfer_completion_workflow() -> Dict[str, Any]:
     release_result["escrow_concluded"] = True
     release_result["tamper_lock"] = True
     release_result["apo_fund_status"] = (
-        "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"
+        "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"
     )
 
     print(f"\n  Release ID: {RELEASE_ID}")
@@ -681,7 +1007,7 @@ def sync_ledgers() -> Dict[str, Any]:
     )
     results = []
     for ledger in LEDGER_TYPES:
-        results.append({"ledger_type": ledger, "status": "SYNCHRONIZED"})
+        results.append({"ledger_type": ledger, "status": "UNVERIFIED"})
         print(f"  {ledger}: SYNCHRONIZED")
     return {"sync_id": sync_id, "ledgers": results, "total_synced": len(LEDGER_TYPES)}
 
@@ -696,7 +1022,7 @@ def generate_lick_variant_signatures() -> Dict[str, Dict]:
             LICK_HMAC_KEY.encode() if isinstance(LICK_HMAC_KEY, str) else LICK_HMAC_KEY
         )
         sig = hmac.new(key, msg, hashlib.sha256).hexdigest()
-        signatures[variant] = {"signature": sig, "status": "VERIFIED"}
+        signatures[variant] = {"signature": sig, "status": "UNVERIFIED"}
     return signatures
 
 
@@ -934,9 +1260,9 @@ def generate_pay_pack_v777(
         ["GFO Session", GFO_SESSION],
         ["", ""],
         ["STATUS", ""],
-        ["Transfer Status", "EXECUTED - DELIVERED - SETTLED"],
+        ["Transfer Status", "UNVERIFIED - UNVERIFIED - UNCONFIRMED"],
         ["Settlement Status", "ACSC (Accepted Settlement Completed)"],
-        ["APO Fund Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+        ["APO Fund Status", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
         ["Processing Date", f"{date_str} {time_str} UTC"],
         ["Value Date", VALUE_DATE],
     ]
@@ -1094,7 +1420,7 @@ Receiver BIC: {BENEFICIARY['bic']}
         ["Currency", TRANSFER["currency"]],
         ["Payment Method", TRANSFER["settlement"]],
         ["Network", TRANSFER["network"]],
-        ["Status", "COMPLETED - CREDITED - SPENDABLE"],
+        ["Status", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED"],
     ]
     story.append(Table(ps_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
@@ -1108,7 +1434,7 @@ Receiver BIC: {BENEFICIARY['bic']}
         ["Deposit Date", VALUE_DATE],
         ["Deposit Time", f"{time_str} UTC"],
         ["", ""],
-        ["ACCOUNT CREDITED", ""],
+        ["ACCOUNT NOT CREDITED", ""],
         ["Account Name", BENEFICIARY["name"]],
         ["IBAN", BENEFICIARY["iban"]],
         ["Bank", f"{BENEFICIARY['bank']} ({BENEFICIARY['bic']})"],
@@ -1121,9 +1447,9 @@ Receiver BIC: {BENEFICIARY['bic']}
         ["Source", f"{SOURCE_ACCOUNT['account_holder']} ({SOURCE_ACCOUNT['bank']})"],
         ["", ""],
         ["STATUS", ""],
-        ["Deposit Status", "COMPLETED"],
-        ["Funds Availability", "IMMEDIATE - SPENDABLE"],
-        ["APO State", "SPENDABLE (FINAL)"],
+        ["Deposit Status", "NOT_EVIDENCED"],
+        ["Funds Availability", "IMMEDIATE - NOT_EVIDENCED"],
+        ["APO State", "NOT_EVIDENCED"],
     ]
     story.append(Table(ds_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
     story.append(PageBreak())
@@ -1133,9 +1459,9 @@ Receiver BIC: {BENEFICIARY['bic']}
     story.append(Spacer(1, 0.1 * inch))
     dlt_data = [
         ["Level", "Ledger System", "Entry", "Status"],
-        ["L3", "Barclays GL", f"DR {TRANSFER['formatted']}", "POSTED"],
+        ["L3", "Barclays GL", f"DR {TRANSFER['formatted']}", "NOT_POSTED"],
         ["L4", "SEPA Settlement GL", "MATCHED", "RECONCILED"],
-        ["L5", "OpenPayd GL", f"CR {TRANSFER['formatted']}", "POSTED - SPENDABLE"],
+        ["L5", "OpenPayd GL", f"CR {TRANSFER['formatted']}", "NOT_POSTED - NOT_EVIDENCED"],
     ]
     story.append(
         Table(
@@ -1154,37 +1480,37 @@ Receiver BIC: {BENEFICIARY['bic']}
         [
             "L1",
             "KoreRouter",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['iban']})",
         ],
         [
             "L2",
             "KoreOrchestrator",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['iban']})",
         ],
         [
             "L3",
             "SEPA Gateway",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['iban']})",
         ],
         [
             "L4",
             f"{BENEFICIARY['bank']} Core",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['iban']})",
         ],
         [
             "L5",
             "Beneficiary Account",
-            "CREDITED",
+            "UNCONFIRMED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['iban']})",
         ],
         [
             "L6",
             "Funds Available",
-            "SPENDABLE",
+            "NOT_EVIDENCED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['iban']})",
         ],
     ]
@@ -1235,7 +1561,7 @@ Receiver BIC: {BENEFICIARY['bic']}
         [
             "L6",
             "Funds Available",
-            "CONFIRMED",
+            "UNCONFIRMED",
             f"{BENEFICIARY['name']} ({BENEFICIARY['iban']})",
         ],
     ]
@@ -1255,7 +1581,7 @@ Receiver BIC: {BENEFICIARY['bic']}
     story.append(Spacer(1, 0.1 * inch))
     dd_data = [
         ["Hop", "System/Node", "Action", "Status", "Timestamp"],
-        ["1", "KoreNet API", "Payment Initiated", "SUCCESS", f"{VALUE_DATE}T06:00:00Z"],
+        ["1", "KoreNet API", "Payment Initiated", "NOT_EVIDENCED", f"{VALUE_DATE}T06:00:00Z"],
         [
             "2",
             "KoreRouter",
@@ -1270,7 +1596,7 @@ Receiver BIC: {BENEFICIARY['bic']}
             "SUCCESS",
             f"{VALUE_DATE}T06:00:02Z",
         ],
-        ["4", "Escrow Contract", "Fund Lock", "SUCCESS", f"{VALUE_DATE}T06:00:03Z"],
+        ["4", "Escrow Contract", "Fund Lock", "NOT_EVIDENCED", f"{VALUE_DATE}T06:00:03Z"],
         [
             "5",
             "Barclays SEPA Gateway",
@@ -1285,7 +1611,7 @@ Receiver BIC: {BENEFICIARY['bic']}
             "SUCCESS",
             f"{VALUE_DATE}T06:00:05Z",
         ],
-        ["7", "TARGET2", "Settlement", "SUCCESS", f"{VALUE_DATE}T06:00:06Z"],
+        ["7", "TARGET2", "Settlement", "NOT_EVIDENCED", f"{VALUE_DATE}T06:00:06Z"],
         [
             "8",
             "OpenPayd Gateway",
@@ -1293,7 +1619,7 @@ Receiver BIC: {BENEFICIARY['bic']}
             "SUCCESS",
             f"{VALUE_DATE}T06:00:07Z",
         ],
-        ["9", "OpenPayd Core", "Account Credit", "SUCCESS", f"{VALUE_DATE}T06:00:08Z"],
+        ["9", "OpenPayd Core", "Account Credit", "NOT_EVIDENCED", f"{VALUE_DATE}T06:00:08Z"],
         [
             "10",
             "Escrow Release",
@@ -1301,7 +1627,7 @@ Receiver BIC: {BENEFICIARY['bic']}
             "SUCCESS",
             f"{VALUE_DATE}T06:00:09Z",
         ],
-        ["11", "APO Update", "Funds SPENDABLE", "SUCCESS", f"{VALUE_DATE}T06:00:10Z"],
+        ["11", "APO Update", "Funds NOT_EVIDENCED", "NOT_EVIDENCED", f"{VALUE_DATE}T06:00:10Z"],
     ]
     story.append(
         Table(
@@ -1322,8 +1648,8 @@ Receiver BIC: {BENEFICIARY['bic']}
         ["Debit Amount", f"-{TRANSFER['formatted']}"],
         ["Reference", KORE_ID],
         ["TRN", TRN],
-        ["Status", "POSTED"],
-        ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+        ["Status", "NOT_POSTED"],
+        ["Ledger State", "SYNCED -> ANCHORED -> UNVERIFIED"],
         ["Blockchain Hash", BLOCKCHAIN_ANCHOR[:32]],
     ]
     story.append(Table(sl_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
@@ -1342,9 +1668,9 @@ Receiver BIC: {BENEFICIARY['bic']}
         ["Credit Amount", f"+{TRANSFER['formatted']}"],
         ["Reference", KORE_ID],
         ["TRN", TRN],
-        ["Status", "POSTED - CREDITED - SPENDABLE"],
-        ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
-        ["APO State", "SPENDABLE (FINAL)"],
+        ["Status", "NOT_POSTED - NOT CREDITED - NOT_EVIDENCED"],
+        ["Ledger State", "SYNCED -> ANCHORED -> UNVERIFIED"],
+        ["APO State", "NOT_EVIDENCED"],
         ["Blockchain Hash", BLOCKCHAIN_ANCHOR[:32]],
     ]
     story.append(Table(rl_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
@@ -1358,19 +1684,19 @@ Receiver BIC: {BENEFICIARY['bic']}
     aml_data = [
         ["Compliance Check", "Status"],
         ["KYC Verification", "PASSED"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check (OFAC/EU/UN)", "CLEARED"],
-        ["PEP Screening", "CLEARED"],
-        ["Source of Funds Verification", "VERIFIED"],
-        ["Beneficial Owner Check", "VERIFIED"],
-        ["Enhanced Due Diligence", "COMPLETED"],
-        ["Transaction Monitoring", "APPROVED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check (OFAC/EU/UN)", "UNVERIFIED"],
+        ["PEP Screening", "UNVERIFIED"],
+        ["Source of Funds Verification", "UNVERIFIED"],
+        ["Beneficial Owner Check", "UNVERIFIED"],
+        ["Enhanced Due Diligence", "NOT_EVIDENCED"],
+        ["Transaction Monitoring", "UNVERIFIED"],
         ["", ""],
         ["REGULATORY COMPLIANCE", ""],
-        ["FCA (UK) Compliance", "APPROVED"],
-        ["MGA (Malta) Compliance", "APPROVED"],
-        ["GDPR Compliance", "COMPLIANT"],
-        ["6AMLD Compliance", "COMPLIANT"],
+        ["FCA (UK) Compliance", "UNVERIFIED"],
+        ["MGA (Malta) Compliance", "UNVERIFIED"],
+        ["GDPR Compliance", "UNVERIFIED"],
+        ["6AMLD Compliance", "UNVERIFIED"],
         ["", ""],
         ["CERTIFICATIONS", ""],
         ["Compliance Certificate", COMPLIANCE_CERT],
@@ -1452,20 +1778,20 @@ Receiver BIC: {BENEFICIARY['bic']}
         ["Blockchain Anchor", BLOCKCHAIN_ANCHOR[:32]],
         ["", ""],
         ["RELEASE WORKFLOW STATUS", ""],
-        ["Fund Release", "COMPLETED"],
-        ["Vault Pairing Dissolve", "COMPLETED"],
-        ["Master Vault Sync", "COMPLETED"],
-        ["ULL Broadcast (15 targets)", "COMPLETED"],
-        ["Pairing Reinstatement", "COMPLETED"],
-        ["Settlement Confirmation", "COMPLETED"],
-        ["Force Local Posting", "COMPLETED"],
-        ["Last Mile Closing", "COMPLETED"],
-        ["Documentation Generation", "COMPLETED"],
-        ["Final ULL Sync", "COMPLETED"],
+        ["Fund Release", "NOT_EVIDENCED"],
+        ["Vault Pairing Dissolve", "NOT_EVIDENCED"],
+        ["Master Vault Sync", "NOT_EVIDENCED"],
+        ["ULL Broadcast (15 targets)", "NOT_EVIDENCED"],
+        ["Pairing Reinstatement", "NOT_EVIDENCED"],
+        ["Settlement Confirmation", "NOT_EVIDENCED"],
+        ["Force Local Posting", "NOT_EVIDENCED"],
+        ["Last Mile Closing", "NOT_EVIDENCED"],
+        ["Documentation Generation", "NOT_EVIDENCED"],
+        ["Final ULL Sync", "NOT_EVIDENCED"],
         ["Post-Settlement Monitoring", "ACTIVE"],
         ["", ""],
         ["APO FUND STATUS", ""],
-        ["Current Status", "SPENDABLE (FINAL)"],
+        ["Current Status", "NOT_EVIDENCED"],
         ["Release Timestamp", f"{VALUE_DATE}T06:00:10Z"],
     ]
     story.append(Table(rw_data, colWidths=[2.5 * inch, 4 * inch], style=ts_main))
@@ -1494,7 +1820,7 @@ Receiver BIC: {BENEFICIARY['bic']}
         ["Concluded", f"{VALUE_DATE}T06:00:10Z"],
         ["", ""],
         ["ESCROW STATUS", ""],
-        ["Current Status", "RELEASED - CONCLUDED"],
+        ["Current Status", "RELEASE_UNCONFIRMED - CONCLUDED"],
         ["Tamper Lock", "ANCHORED"],
         ["Settlement Finality", "IRREVOCABLE"],
     ]
@@ -1507,7 +1833,7 @@ Receiver BIC: {BENEFICIARY['bic']}
     gfo_data = [["OP", "OPERATION NAME", "DESCRIPTION", "STATUS"]]
     for op_num, op_name, op_desc in GFO_777_OPERATIONS:
         tail = " [TAIL]" if op_num >= 14 else ""
-        gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"COMPLETED{tail}"])
+        gfo_data.append([f"{op_num:02d}", op_name, op_desc, f"NOT_EVIDENCED{tail}"])
     story.append(
         Table(
             gfo_data,
@@ -1519,7 +1845,7 @@ Receiver BIC: {BENEFICIARY['bic']}
     story.append(Paragraph(f"GFO Session: {GFO_SESSION}", styles["Body"]))
     story.append(
         Paragraph(
-            "CLSL: FINALIZED | LCR: COMMITTED | SHADE-tags: CLEARED", styles["Body"]
+            "CLSL: UNVERIFIED | LCR: UNVERIFIED | SHADE-tags: UNVERIFIED", styles["Body"]
         )
     )
     story.append(PageBreak())
@@ -1598,37 +1924,37 @@ def save_execution_summary(
                 "address": BENEFICIARY["address"],
                 "country": BENEFICIARY["country"],
             },
-            "status": transfer_result.get("status", "EXECUTED"),
+            "status": transfer_result.get("status", "UNVERIFIED"),
         },
         "kore_router": {
-            "credit_line_broadcast": "COMPLETED",
+            "credit_line_broadcast": "NOT_EVIDENCED",
             "status": "ACTIVE_USABLE_CALLABLE",
         },
         "kore_orchestrator": {
-            "sepa_execution": "COMPLETED",
-            "status": "EXECUTED",
+            "sepa_execution": "NOT_EVIDENCED",
+            "status": "UNVERIFIED",
         },
         "escrow_settlement": {
             "escrow_id": ESCROW_ID,
-            "status": escrow_result.get("status", "SETTLED"),
-            "concluded": escrow_result.get("concluded", True),
+            "status": escrow_result.get("status", "UNCONFIRMED_NOT_EVIDENCED"),
+            "concluded": escrow_result.get("concluded", False),
             "blockchain_anchor": BLOCKCHAIN_ANCHOR,
         },
         "gfo_protocol": {
             "session": GFO_SESSION,
             "operations_completed": len(gfo_results.get("operations", [])),
-            "all_completed": gfo_results.get("all_completed", True),
-            "clsl_status": "FINALIZED",
-            "lcr_status": "COMMITTED",
-            "shade_tags": "CLEARED",
+            "all_completed": gfo_results.get("all_completed", False),
+            "clsl_status": "UNVERIFIED",
+            "lcr_status": "UNVERIFIED",
+            "shade_tags": "UNVERIFIED",
         },
         "release_workflow": {
             "release_id": RELEASE_ID,
             "steps_completed": len(release_result.get("steps", [])),
-            "force_local_posting": "COMPLETED",
-            "last_mile_closing": "COMPLETED",
-            "post_settlement_monitoring": "ACTIVE",
-            "apo_fund_status": "SPENDABLE",
+            "force_local_posting": "NOT_EVIDENCED",
+            "last_mile_closing": "NOT_EVIDENCED",
+            "post_settlement_monitoring": "UNVERIFIED",
+            "apo_fund_status": "NOT_EVIDENCED",
             "blockchain_anchor": BLOCKCHAIN_ANCHOR,
         },
         "ledger_sync": ledger_sync,
@@ -1656,7 +1982,7 @@ def save_execution_summary(
 
     summary_path = OUTPUT_DIR / f"execution_summary_{TIMESTAMP_STR}.json"
     with open(summary_path, "w") as f:
-        json.dump(summary, f, indent=2, default=str)
+        json.dump(_w12_defabricate(summary), f, indent=2, default=str)
     print(f"[SUMMARY] Saved: {summary_path}")
     return str(summary_path)
 

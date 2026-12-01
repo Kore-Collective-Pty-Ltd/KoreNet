@@ -1,0 +1,4 @@
+# Durable human scale-down instructions live here — one *.json file per
+# instruction, conforming to ../scale-down-instructions.schema.json.
+# An empty directory means no scale-down instruction is in force anywhere
+# in the fleet: the reconciler holds every target at its approved floor.

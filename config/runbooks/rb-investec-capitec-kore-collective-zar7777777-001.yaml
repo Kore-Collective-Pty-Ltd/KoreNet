@@ -22,15 +22,20 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-CAPITEC-KORE-COLLECT
 
 contract:
   movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
   submitsBankInstructions: true
   mutatesBalances: true
   idempotent: true
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
+  executionIntentRequired: true
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   failClosed: true
 
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   sourceVaultId: OMEGA777-NOSTRO-ABSAZAJJ-ZAR
   sourcePairingId: PAIR-OMG777-ABSAZA-12345

@@ -96,7 +96,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: KORE_LICK_HMAC_KEY
     valueFrom:
       secretKeyRef:
@@ -114,7 +114,7 @@ env:
   - name: MessageBus__Port
     value: '5671'
   - name: Redis__Host
-    value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    value: korenet-redis.redis.cache.windows.net
   - name: Redis__Port
     value: '6380'
   - name: Redis__Ssl
@@ -365,15 +365,10 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10

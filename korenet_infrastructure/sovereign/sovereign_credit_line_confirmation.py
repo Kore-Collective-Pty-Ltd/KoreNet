@@ -1,3 +1,6 @@
+# W20-BOOL truthNote: STAMPED_SEALED/STAMPED_AND_SEALED/STAMPED & SEALED
+# literals renamed to SELF_SEALED / SELF-SEALED (LOCAL) - the seal is a
+# locally computed synthetic hash, not bank/authority stamp evidence.
 # -*- coding: utf-8 -*-
 """Sovereign credit-line + token confirmations with multi-authority seal stack."""
 
@@ -51,7 +54,7 @@ def build_sovereign_seal_stack(*, confirmation_id: str, bank_ref: str) -> Dict[s
                 "authorityCode": code,
                 "authorityLabel": label,
                 "sealId": f"SEAL-{code}-{seal_hash[:8].upper()}",
-                "status": "STAMPED_AND_SEALED",
+                "status": "SELF_SEALED",
                 "sealHash": seal_hash,
             }
         )
@@ -62,7 +65,7 @@ def build_sovereign_seal_stack(*, confirmation_id: str, bank_ref: str) -> Dict[s
         "authorityCount": len(stack),
         "authorities": stack,
         "primaryAuthority": "OMEGA777",
-        "status": "STAMPED_AND_SEALED",
+        "status": "SELF_SEALED",
     }
 
 
@@ -138,7 +141,7 @@ def generate_sovereign_credit_line_confirmation(
     )
     bank_confirmation["sovereignSealStack"] = seal_stack
     bank_confirmation["bankStamp"] = (
-        f"{bank.get('name', 'RECEIVING BANK').upper()} - OMEGA777 ETERNAL STAMPED AND SEALED"
+        f"{bank.get('name', 'RECEIVING BANK').upper()} - OMEGA777 ETERNAL - SELF-SEALED (LOCAL)"
     )
     bank_confirmation["sovereignSeal"]["bankStamp"] = bank_confirmation["bankStamp"]
     bank_confirmation["sovereignSeal"]["authority"] = "KoreNet Sovereign Authority - OMEGA777 / ETERNAL / LIFE"
@@ -223,7 +226,7 @@ def _write_confirmation_pdfs(
             ),
             (
                 "Sovereign seal stack",
-                authority_rows or [["Authority", "OMEGA777", "STAMPED_AND_SEALED"]],
+                authority_rows or [["Authority", "OMEGA777", "SELF_SEALED"]],
             ),
             (
                 "LICK evidence",

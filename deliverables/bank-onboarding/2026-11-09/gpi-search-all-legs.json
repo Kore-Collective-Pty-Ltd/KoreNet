@@ -1,0 +1,346 @@
+{
+ "cyrus-9.5m": {
+  "uetr": {
+   "key": "ad960391-4861-42a3-9d34-40baa3ee719d",
+   "resolvedUetr": "ad960391-4861-42a3-9d34-40baa3ee719d",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "koreId": {
+   "key": "KORE-GAB-CYRUS-USD-9500000",
+   "resolvedUetr": "KORE-GAB-CYRUS-USD-9500000",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "escrowId": {
+   "key": "0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+   "error": "HTTP Error 503: Service Unavailable"
+  }
+ },
+ "khadija-eib": {
+  "uetr": {
+   "key": "1b72dfe6-538f-4d1f-b1b7-0a374736edc0",
+   "resolvedUetr": "1b72dfe6-538f-4d1f-b1b7-0a374736edc0",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "koreId": {
+   "key": "KORE-EIB-KHADIJA-USD-7777777",
+   "resolvedUetr": "KORE-EIB-KHADIJA-USD-7777777",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "escrowId": {
+   "key": "0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa",
+   "resolvedUetr": "0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "escrowKeys": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null,
+   "bankAckCount": 0,
+   "statementCount": {
+    "error": "('42S02', \"[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'settlement.inward_statement_entries'. (208) (SQLExecDirectW)\")"
+   }
+  }
+ },
+ "bw-maiden-fnb": {
+  "uetr": {
+   "key": "42dbb3cf-3a65-4ff1-974b-ae721f40a1d0",
+   "resolvedUetr": "42dbb3cf-3a65-4ff1-974b-ae721f40a1d0",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "koreId": {
+   "key": "KORE-FNB-BWMAIDEN-ZAR-7777777",
+   "resolvedUetr": "KORE-FNB-BWMAIDEN-ZAR-7777777",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "escrowId": {
+   "key": "0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370",
+   "resolvedUetr": "0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "escrowKeys": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null,
+   "bankAckCount": 0,
+   "statementCount": {
+    "error": "('42S02', \"[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'settlement.inward_statement_entries'. (208) (SQLExecDirectW)\")"
+   }
+  }
+ },
+ "korechain-fnb": {
+  "uetr": {
+   "key": "ed07cfee-40c9-49ff-8409-cd773a0db64f",
+   "resolvedUetr": "ed07cfee-40c9-49ff-8409-cd773a0db64f",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "koreId": {
+   "key": "KORE-FNB-KORECHAIN-ZAR-7777777",
+   "resolvedUetr": "KORE-FNB-KORECHAIN-ZAR-7777777",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "escrowId": {
+   "key": "0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d",
+   "error": "HTTP Error 503: Service Unavailable"
+  }
+ },
+ "korecoll-fnb": {
+  "uetr": {
+   "key": "1f340df2-afaf-4d0a-bd2e-fa16f448f73f",
+   "resolvedUetr": "1f340df2-afaf-4d0a-bd2e-fa16f448f73f",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "koreId": {
+   "key": "KORE-FNB-KORECOLL-ZAR-7777777",
+   "resolvedUetr": "KORE-FNB-KORECOLL-ZAR-7777777",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "escrowId": {
+   "key": "0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64",
+   "resolvedUetr": "0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "escrowKeys": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null,
+   "bankAckCount": 0,
+   "statementCount": {
+    "error": "('42S02', \"[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'settlement.inward_statement_entries'. (208) (SQLExecDirectW)\")"
+   }
+  }
+ },
+ "korecoll-capitec": {
+  "uetr": {
+   "key": "ab028807-2e6d-4ee8-aa70-7a660c31e46c",
+   "resolvedUetr": "ab028807-2e6d-4ee8-aa70-7a660c31e46c",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "koreId": {
+   "key": "KORE-CABL-KORECOLL-ZAR-7777777",
+   "resolvedUetr": "KORE-CABL-KORECOLL-ZAR-7777777",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null
+  },
+  "escrowId": {
+   "key": "0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf",
+   "resolvedUetr": "0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf",
+   "reconciled": false,
+   "reconciledBy": [],
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": false,
+    "canonicalReconciled": false
+   },
+   "evidenceState": null,
+   "evidenceErrors": null,
+   "escrowFinalStatus": null,
+   "escrowKeys": null,
+   "canonicalFinality": null,
+   "canonicalNostroPosted": null,
+   "bankAckCount": 0,
+   "statementCount": {
+    "error": "('42S02', \"[42S02] [Microsoft][ODBC Driver 18 for SQL Server][SQL Server]Invalid object name 'settlement.inward_statement_entries'. (208) (SQLExecDirectW)\")"
+   }
+  }
+ }
+}

@@ -1,0 +1,2998 @@
+{
+  "correlationId": "e9f81e75-3680-4a6e-95eb-f12ea8d50ad9",
+  "startedAtUtc": "2026-11-29T13:22:16Z",
+  "phase": "transitional",
+  "execute": true,
+  "memberTopic": [],
+  "subscriptions": [
+    {
+      "subscription": "abn-amro-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ABN_AMRO') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ABN_AMRO') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "absa-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ABSA') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ABSA') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "absa-uganda-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ABSA_UGANDA') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ABSA_UGANDA') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "adcb-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ADCB') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ADCB') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "african-bank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('AFRC', 'AFRICAN_BANK') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('AFRC', 'AFRICAN_BANK') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "anz-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ANZ') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ANZ') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bai-angola-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BAI_ANGOLA') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BAI_ANGOLA') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bangladesh-bank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BANGLADESH_BANK') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BANGLADESH_BANK') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bank-of-america-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BANK_OF_AMERICA') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BANK_OF_AMERICA') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bank-of-ceylon-london-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BANK_OF_CEYLON_LONDON') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BANK_OF_CEYLON_LONDON') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bank-of-china-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BANK_OF_CHINA') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BANK_OF_CHINA') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bank-of-uganda-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BANK_OF_UGANDA') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BANK_OF_UGANDA') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "barclays-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BARCLAYS') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BARCLAYS') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bdo-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BDO') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BDO') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bidvest-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BIDVEST') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BIDVEST') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bim-mozambique-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BIM_MOZAMBIQUE') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BIM_MOZAMBIQUE') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bml-maldives-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BML_MALDIVES') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BML_MALDIVES') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bni-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BNI') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BNI') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bny-mellon-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BNY_MELLON') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BNY_MELLON') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "bochk-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BOCHK') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BOCHK') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "boj-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('BOJ') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('BOJ') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "capital-one-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CAPITAL_ONE') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CAPITAL_ONE') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "capitec-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CAP', 'CAPITEC_BUSINESS') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CAP', 'CAPITEC_BUSINESS') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "central-bank-eswatini-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CENTRAL_BANK_ESWATINI') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CENTRAL_BANK_ESWATINI') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "central-bank-oman-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CENTRAL_BANK_OMAN') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CENTRAL_BANK_OMAN') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "central-bank-uae-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CENTRAL_BANK_UAE') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CENTRAL_BANK_UAE') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "charles-schwab-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CHARLES_SCHWAB') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CHARLES_SCHWAB') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "charles-schwab-ny-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SCHWAB_NY') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SCHWAB_NY') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "cibc-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CIBC') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CIBC') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "citibank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CITIBANK') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CITIBANK') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "citibank-ny-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CITIBANK_NY') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CITIBANK_NY') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "citibank-uganda-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CITIBANK_UGANDA') OR bankId IS NULL",
+      "steps": [],
+      "before": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CITIBANK_UGANDA') OR bankId IS NULL"
+        }
+      ],
+      "status": "ALREADY_APPLIED"
+    },
+    {
+      "subscription": "clearbank-europe-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CLEARBANK_EUROPE') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CLEARBANK_EUROPE') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "clearstream-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CLEARSTREAM') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CLEARSTREAM') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "commonwealth-bank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('COMMONWEALTH_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('COMMONWEALTH_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "csob-sk-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('CSOB_SK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('CSOB_SK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "de-nederlandse-bank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('DE_NEDERLANDSE_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DE_NEDERLANDSE_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "deutsche-bank-deutdedb-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('DEUTSCHE_BANK_DEUTDEDB') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DEUTSCHE_BANK_DEUTDEDB') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "deutsche-bank-deutdeff-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('DEUTSCHE_BANK_DEUTDEFF') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create subscription",
+          "executed": true
+        },
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DEUTSCHE_BANK_DEUTDEFF') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": true,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "deutsche-bank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('DEUTSCHE_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DEUTSCHE_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "deutsche-bundesbank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('DEUTSCHE_BUNDESBANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DEUTSCHE_BUNDESBANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "dev-bank-maldives-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('DEV_BANK_MALDIVES') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DEV_BANK_MALDIVES') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "dfcu-uganda-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('DFCU_UGANDA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DFCU_UGANDA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "discovery-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('DISC', 'DISCOVERY_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('DISC', 'DISCOVERY_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "ecb-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ECB') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ECB') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "ecobank-togo-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ECOBANK_TOGO') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ECOBANK_TOGO') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "efg-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('EFG') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('EFG') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "emirates-islamic-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('EMIRATES_ISLAMIC') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('EMIRATES_ISLAMIC') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "emirates-nbd-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('EMIRATES_NBD') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('EMIRATES_NBD') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "eml-mutual-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('EMLG', 'EML_MUTUAL_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('EMLG', 'EML_MUTUAL_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "equity-uganda-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('EQUITY_UGANDA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('EQUITY_UGANDA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "euroclear-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('EUROCLEAR') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('EUROCLEAR') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "federal-reserve-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('FEDERAL_RESERVE') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('FEDERAL_RESERVE') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "first-abu-dhabi-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('FIRST_ABU_DHABI') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('FIRST_ABU_DHABI') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "fnb-botswana-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('FNB_BOTSWANA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('FNB_BOTSWANA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "fnb-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('FNB') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('FNB') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "fnb-namibia-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('FNB_NAMIBIA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('FNB_NAMIBIA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "global-bank-commerce-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('GLOBAL_BANK_COMMERCE') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('GLOBAL_BANK_COMMERCE') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "goldman-sachs-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('GOLDMAN_SACHS') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('GOLDMAN_SACHS') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "grindrod-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('GRIN', 'GRINDROD_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('GRIN', 'GRINDROD_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "hamilton-reserve-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('HAMILTON_RESERVE') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('HAMILTON_RESERVE') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "hsbc-hong-kong-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('HSBC_HK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('HSBC_HK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "hsbc-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('HSBC') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('HSBC') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "hsbc-uk-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('HSBC_UK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('HSBC_UK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "idbi-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('IDBI') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('IDBI') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "ing-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ING') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ING') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "investec-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('INV', 'INVESTEC') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('INV', 'INVESTEC') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "ithala-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ITHA', 'ITHALA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ITHA', 'ITHALA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "jpmorgan-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('JPMORGAN') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('JPMORGAN') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "lgt-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('LGT') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('LGT') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "lloyds-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('LLOYDS') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('LLOYDS') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "lloyds-uk-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('LLOYDS_UK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create subscription",
+          "executed": true
+        },
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('LLOYDS_UK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": true,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "macquarie-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('MACQUARIE') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MACQUARIE') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "mashreq-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('FNB_BOTSWANA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('FNB_BOTSWANA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "mcb-mauritius-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('MCB_MAURITIUS') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MCB_MAURITIUS') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "mercantile-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('MERC', 'MERCANTILE_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MERC', 'MERCANTILE_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "metrobank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('METROBANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('METROBANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "mizuho-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('MIZUHO') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MIZUHO') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "modhumoti-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('MODHUMOTI') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MODHUMOTI') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "morgan-stanley-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('MORGAN_STANLEY') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MORGAN_STANLEY') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "mufg-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('MUFG') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('MUFG') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "national-bank-canada-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('NATIONAL_BANK_CANADA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('NATIONAL_BANK_CANADA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "nedbank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('NED', 'NEDBANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('NED', 'NEDBANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "pnc-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('PNC') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('PNC') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "postbank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('POST', 'POSTBANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('POST', 'POSTBANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "rabobank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('RABOBANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('RABOBANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "rbc-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('RBC') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('RBC') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "rbz-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('RBZ') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('RBZ') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "revolut-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('REVOLUT') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('REVOLUT') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "rmb-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('RMB') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('RMB') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "sarb-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SARB') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SARB') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "sasfin-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SASF', 'SASFIN_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SASF', 'SASFIN_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "sbicszmx-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SBES') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SBES') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "sbsw-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SBSW') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SBSW') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "sgbd-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SGBD') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SGBD') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "smbc-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SMBC') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SMBC') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "sohar-international-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SOHAR_INTERNATIONAL') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SOHAR_INTERNATIONAL') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "stanbic-uganda-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('STANBIC_UGANDA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STANBIC_UGANDA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "stanbic-zambia-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('STANBIC_ZAMBIA') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STANBIC_ZAMBIA') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "standard-bank-eswatini-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('STANDARD_BANK_ESWATINI') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create subscription",
+          "executed": true
+        },
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STANDARD_BANK_ESWATINI') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": true,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "standardbank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('STANDARD_BANK', 'STD') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STANDARD_BANK', 'STD') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "standardchartered-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('SCBL', 'STANDARD_CHARTERED') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('SCBL', 'STANDARD_CHARTERED') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "stanlib-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('STAN', 'STANLIB') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STAN', 'STANLIB') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "state-street-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('STATE_STREET') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('STATE_STREET') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "td-bank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('TD_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('TD_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "tdomcatt-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('TD_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('TD_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "truist-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('TRUIST') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('TRUIST') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "tymebank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('TYME', 'TYMEBANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('TYME', 'TYMEBANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "ubank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('UBANK', 'UBNK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('UBANK', 'UBNK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "ubs-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('UBS') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('UBS') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "us-bancorp-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('US_BANCORP') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('US_BANCORP') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "wells-fargo-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('WELLS_FARGO') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('WELLS_FARGO') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "westpac-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('WESTPAC') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('WESTPAC') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "zerobank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ZERO', 'ZEROBANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ZERO', 'ZEROBANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "zurich-cantonal-bank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ZURICH_CANTONAL_BANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create subscription",
+          "executed": true
+        },
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ZURICH_CANTONAL_BANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": true,
+      "status": "APPLIED"
+    },
+    {
+      "subscription": "zurich-kantonalbank-ledger-sync",
+      "phase": "transitional",
+      "rule": "bank-scope-transitional",
+      "expected": "bankId IN ('ZURICH_KANTONALBANK') OR bankId IS NULL",
+      "steps": [
+        {
+          "step": "create rule bank-scope-transitional",
+          "executed": true
+        },
+        {
+          "step": "delete rule $Default",
+          "executed": true
+        }
+      ],
+      "before": [
+        {
+          "name": "$Default",
+          "sql": "1=1"
+        }
+      ],
+      "after": [
+        {
+          "name": "bank-scope-transitional",
+          "sql": "bankId IN ('ZURICH_KANTONALBANK') OR bankId IS NULL"
+        }
+      ],
+      "createdSubscription": false,
+      "status": "APPLIED"
+    }
+  ],
+  "finishedAtUtc": "2026-11-29T13:47:23Z",
+  "byStatus": {
+    "ALREADY_APPLIED": 32,
+    "APPLIED": 84
+  }
+}

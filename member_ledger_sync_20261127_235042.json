@@ -1,0 +1,466 @@
+{
+  "results": [
+    {
+      "member": "abn-amro",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:40.872Z'}, 'isError': False}"
+    },
+    {
+      "member": "barclays",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:40.907Z'}, 'isError': False}"
+    },
+    {
+      "member": "jpmorgan",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:40.916Z'}, 'isError': False}"
+    },
+    {
+      "member": "metrobank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:40.936Z'}, 'isError': False}"
+    },
+    {
+      "member": "modhumoti",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:40.966Z'}, 'isError': False}"
+    },
+    {
+      "member": "rbc",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:40.973Z'}, 'isError': False}"
+    },
+    {
+      "member": "emirates-islamic",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:40.999Z'}, 'isError': False}"
+    },
+    {
+      "member": "ubs",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.028Z'}, 'isError': False}"
+    },
+    {
+      "member": "standardbank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.065Z'}, 'isError': False}"
+    },
+    {
+      "member": "bangladesh-bank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.090Z'}, 'isError': False}"
+    },
+    {
+      "member": "dev-bank-maldives",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.120Z'}, 'isError': False}"
+    },
+    {
+      "member": "bank-of-ceylon-london",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.127Z'}, 'isError': False}"
+    },
+    {
+      "member": "global-bank-commerce",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.153Z'}, 'isError': False}"
+    },
+    {
+      "member": "idbi",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.173Z'}, 'isError': False}"
+    },
+    {
+      "member": "absa",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.180Z'}, 'isError': False}"
+    },
+    {
+      "member": "african-bank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.206Z'}, 'isError': False}"
+    },
+    {
+      "member": "bidvest",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.214Z'}, 'isError': False}"
+    },
+    {
+      "member": "capitec",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.235Z'}, 'isError': False}"
+    },
+    {
+      "member": "discovery",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.242Z'}, 'isError': False}"
+    },
+    {
+      "member": "fnb",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.250Z'}, 'isError': False}"
+    },
+    {
+      "member": "grindrod",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.281Z'}, 'isError': False}"
+    },
+    {
+      "member": "investec",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.313Z'}, 'isError': False}"
+    },
+    {
+      "member": "ithala",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.342Z'}, 'isError': False}"
+    },
+    {
+      "member": "mercantile",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.373Z'}, 'isError': False}"
+    },
+    {
+      "member": "nedbank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.379Z'}, 'isError': False}"
+    },
+    {
+      "member": "postbank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.403Z'}, 'isError': False}"
+    },
+    {
+      "member": "rmb",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.409Z'}, 'isError': False}"
+    },
+    {
+      "member": "sarb",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.427Z'}, 'isError': False}"
+    },
+    {
+      "member": "sasfin",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.433Z'}, 'isError': False}"
+    },
+    {
+      "member": "tymebank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.457Z'}, 'isError': False}"
+    },
+    {
+      "member": "ubank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.473Z'}, 'isError': False}"
+    },
+    {
+      "member": "zerobank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.504Z'}, 'isError': False}"
+    },
+    {
+      "member": "hsbc",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.534Z'}, 'isError': False}"
+    },
+    {
+      "member": "hsbc-uk",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.541Z'}, 'isError': False}"
+    },
+    {
+      "member": "citibank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.565Z'}, 'isError': False}"
+    },
+    {
+      "member": "bank-of-america",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.596Z'}, 'isError': False}"
+    },
+    {
+      "member": "bny-mellon",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.602Z'}, 'isError': False}"
+    },
+    {
+      "member": "truist",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.628Z'}, 'isError': False}"
+    },
+    {
+      "member": "us-bancorp",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.634Z'}, 'isError': False}"
+    },
+    {
+      "member": "wells-fargo",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.640Z'}, 'isError': False}"
+    },
+    {
+      "member": "hamilton-reserve",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.647Z'}, 'isError': False}"
+    },
+    {
+      "member": "deutsche-bank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.653Z'}, 'isError': False}"
+    },
+    {
+      "member": "deutsche-bank-deutdeff",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.672Z'}, 'isError': False}"
+    },
+    {
+      "member": "ing",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.678Z'}, 'isError': False}"
+    },
+    {
+      "member": "lgt",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.703Z'}, 'isError': False}"
+    },
+    {
+      "member": "lloyds-uk",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.709Z'}, 'isError': False}"
+    },
+    {
+      "member": "rabobank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.717Z'}, 'isError': False}"
+    },
+    {
+      "member": "zurich-cantonal-bank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.734Z'}, 'isError': False}"
+    },
+    {
+      "member": "bni",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.742Z'}, 'isError': False}"
+    },
+    {
+      "member": "bochk",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.764Z'}, 'isError': False}"
+    },
+    {
+      "member": "macquarie",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.796Z'}, 'isError': False}"
+    },
+    {
+      "member": "smbc",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.830Z'}, 'isError': False}"
+    },
+    {
+      "member": "ecb",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.860Z'}, 'isError': False}"
+    },
+    {
+      "member": "boj",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.889Z'}, 'isError': False}"
+    },
+    {
+      "member": "deutsche-bundesbank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.896Z'}, 'isError': False}"
+    },
+    {
+      "member": "central-bank-eswatini",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.921Z'}, 'isError': False}"
+    },
+    {
+      "member": "standard-bank-eswatini",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.951Z'}, 'isError': False}"
+    },
+    {
+      "member": "bank-of-uganda",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.959Z'}, 'isError': False}"
+    },
+    {
+      "member": "stanbic-uganda",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:41.983Z'}, 'isError': False}"
+    },
+    {
+      "member": "absa-uganda",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.013Z'}, 'isError': False}"
+    },
+    {
+      "member": "de-nederlandse-bank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.046Z'}, 'isError': False}"
+    },
+    {
+      "member": "clearbank-europe",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.078Z'}, 'isError': False}"
+    },
+    {
+      "member": "revolut",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.107Z'}, 'isError': False}"
+    },
+    {
+      "member": "federal-reserve",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.138Z'}, 'isError': False}"
+    },
+    {
+      "member": "goldman-sachs",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.170Z'}, 'isError': False}"
+    },
+    {
+      "member": "morgan-stanley",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.176Z'}, 'isError': False}"
+    },
+    {
+      "member": "state-street",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.182Z'}, 'isError': False}"
+    },
+    {
+      "member": "pnc",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.188Z'}, 'isError': False}"
+    },
+    {
+      "member": "capital-one",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.215Z'}, 'isError': False}"
+    },
+    {
+      "member": "charles-schwab",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.243Z'}, 'isError': False}"
+    },
+    {
+      "member": "td-bank",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.274Z'}, 'isError': False}"
+    },
+    {
+      "member": "emirates-nbd",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.305Z'}, 'isError': False}"
+    },
+    {
+      "member": "adcb",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.312Z'}, 'isError': False}"
+    },
+    {
+      "member": "first-abu-dhabi",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.319Z'}, 'isError': False}"
+    },
+    {
+      "member": "sohar-international",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.335Z'}, 'isError': False}"
+    },
+    {
+      "member": "central-bank-uae",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.366Z'}, 'isError': False}"
+    },
+    {
+      "member": "central-bank-oman",
+      "http": 200,
+      "ok": true,
+      "resp": "{'syncedCount': 0, 'synced': [], 'provenance': {'source': 'LOCAL_IMPLEMENTATION', 'fabricated': False, 'at': '2026-11-27T23:50:42.397Z'}, 'isError': False}"
+    }
+  ]
+}

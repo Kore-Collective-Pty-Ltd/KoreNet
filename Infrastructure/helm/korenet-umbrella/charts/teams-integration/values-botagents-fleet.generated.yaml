@@ -18,11 +18,11 @@ botAgents:
     teamsBotSecret: true
   - slug: autonomous-operator
     name: AutonomousOperator
-    appId: 838c2000-0daf-43db-a934-62a84806f0ab
+    appId: e27d344e-568d-4d2a-bd46-30207143337a
     teamsBotSecret: true
   - slug: benjii-prime
     name: BenjiiPrime
-    appId: 8d24ea6f-a117-424c-88e9-1cbf04b67cd3
+    appId: 0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35
     teamsBotSecret: true
   - slug: bob-the-builder
     name: BobTheBuilder
@@ -67,10 +67,6 @@ botAgents:
   - slug: frontliners
     name: Frontliners
     appId: 1a5f94df-60e2-4bff-83b5-0da9afba2dc7
-    teamsBotSecret: true
-  - slug: graph-agent
-    name: GraphAgent
-    appId: ec240c51-f030-4c33-8691-55d7a9dffb0b
     teamsBotSecret: true
   - slug: hachiko
     name: Hachiko
@@ -159,18 +155,6 @@ botAgents:
   - slug: morrison
     name: Morrison
     appId: 00946523-fd8d-4c29-a05c-1159fdc57b9c
-    teamsBotSecret: true
-  - slug: omegafinal-certification-authority
-    name: OmegafinalCertificationAuthority
-    appId: 96817616-dfc5-444c-b12b-40c4e2ccbd42
-    teamsBotSecret: true
-  - slug: omegafinal-librarian
-    name: OmegafinalLibrarian
-    appId: c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063
-    teamsBotSecret: true
-  - slug: omegafinal-training-director
-    name: OmegafinalTrainingDirector
-    appId: 3f2137cf-8ea1-4bb6-a18f-834e54ab2c99
     teamsBotSecret: true
   - slug: orchestrator
     name: Orchestrator

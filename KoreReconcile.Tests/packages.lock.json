@@ -656,7 +656,7 @@
       "korereconcile.services": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.2, )",
+          "Azure.Identity": "[1.13.1, )",
           "Azure.Security.KeyVault.Secrets": "[4.7.0, )",
           "Google.Protobuf": "[3.28.2, )",
           "Grpc.AspNetCore": "[2.66.0, )",

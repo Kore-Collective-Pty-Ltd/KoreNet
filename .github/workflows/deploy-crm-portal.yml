@@ -37,15 +37,12 @@ jobs:
       - name: Checkout requested source
         uses: actions/checkout@v4
         with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
           fetch-depth: 0
           ref: ${{ inputs.sourceSha }}
-
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          sudo apt-get clean || true
-          df -h
 
       - name: Validate confirmation and bind source to current origin/main
         shell: bash

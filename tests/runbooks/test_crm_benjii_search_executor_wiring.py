@@ -1,9 +1,9 @@
 from pathlib import Path
-import shlex
 
 ROOT = Path(__file__).resolve().parents[2]
 INDEX = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt"
 SCRIPT = ROOT / "Scripts" / "rb_crm_benjii_search_rollout_001.py"
 SPEC = ROOT / "config" / "runbooks" / "RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
 
@@ -26,18 +26,20 @@ def test_executor_registers_and_dispatches_crm_rollout():
 
 
 def test_executor_image_contains_crm_rollout_inputs():
-    text = DOCKERFILE.read_text(encoding="utf-8")
-    copies = [
-        shlex.split(line)[1:]
-        for line in text.replace("\\\n", " ").splitlines()
-        if line.startswith("COPY ")
-    ]
-    assert any(
-        "Scripts/rb_crm_benjii_search_rollout_001.py" in parts[:-1]
-        and parts[-1] in {"./Scripts/", "./Scripts/rb_crm_benjii_search_rollout_001.py"}
-        for parts in copies
-    )
-    assert "COPY config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml" in text
+    # The executor image stages its runtime payload from a curated manifest
+    # (one layer) instead of per-file Dockerfile COPY instructions.
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    manifest = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    assert (
+        "Scripts/rb_crm_benjii_search_rollout_001.py"
+        "|Scripts/rb_crm_benjii_search_rollout_001.py"
+    ) in manifest
+    assert (
+        "config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
+        "|config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
+    ) in manifest
 
 
 def test_crm_rollout_is_bound_to_approved_build_receipt():

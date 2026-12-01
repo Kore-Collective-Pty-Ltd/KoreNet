@@ -1,0 +1,376 @@
+{
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "KoreNet 777 Entire Project Auto-Load • Bryan Handoff",
+      "weight": "Bolder",
+      "size": "Large"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Evidence-gated validation, status, and runbook handoff. The card does not execute production publishing, deployment, site updates, fund movement, or synthetic PASS.",
+      "wrap": true,
+      "color": "Warning",
+      "weight": "Bolder"
+    },
+    {
+      "type": "TextBlock",
+      "text": "Targets: BENJII https://benjii.korenet.cloud/ • KCM1 https://kcm1.korenet.cloud/ • CRM https://crm.korenet.cloud/ • NCD https://ncd.korenet.cloud/ • WISE https://wise.korenet.cloud/",
+      "wrap": true,
+      "isSubtle": true
+    },
+    {
+      "type": "TextBlock",
+      "text": "Loads the complete 777 project context, evaluates evidence gates, and returns a consolidated handoff/status card. Missing evidence remains HOLD/BLOCKED.",
+      "wrap": true
+    },
+    {
+      "type": "Input.Toggle",
+      "id": "loadEntireProject",
+      "title": "Auto-load entire project context",
+      "value": "true",
+      "valueOn": "true",
+      "valueOff": "false"
+    },
+    {
+      "type": "Input.Toggle",
+      "id": "routeEcosystemToCrm",
+      "title": "Route relevant ecosystem data to CRM categories",
+      "value": "true",
+      "valueOn": "true",
+      "valueOff": "false"
+    },
+    {
+      "type": "Input.Toggle",
+      "id": "includeEvidenceReceipts",
+      "title": "Include evidence and receipt references",
+      "value": "true",
+      "valueOn": "true",
+      "valueOff": "false"
+    },
+    {
+      "type": "Input.Toggle",
+      "id": "continueAutoRemediation",
+      "title": "Continue authorized auto-remediation as new evidence arrives",
+      "value": "true",
+      "valueOn": "true",
+      "valueOff": "false"
+    },
+    {
+      "type": "Input.Text",
+      "id": "projectId",
+      "label": "Project ID",
+      "isRequired": true,
+      "errorMessage": "Project ID is required"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "environment",
+      "label": "Environment",
+      "value": "production",
+      "choices": [
+        {
+          "title": "Production",
+          "value": "production"
+        },
+        {
+          "title": "Staging",
+          "value": "staging"
+        },
+        {
+          "title": "Development",
+          "value": "development"
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "releaseId",
+      "label": "Release ID"
+    },
+    {
+      "type": "Input.Text",
+      "id": "correlationId",
+      "label": "Correlation ID"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "modules",
+      "label": "Modules",
+      "isMultiSelect": true,
+      "value": "korebank,wise,crm,ncd,kcm1",
+      "choices": [
+        {
+          "title": "KoreBank",
+          "value": "korebank"
+        },
+        {
+          "title": "Wise",
+          "value": "wise"
+        },
+        {
+          "title": "KoreOne",
+          "value": "koreone"
+        },
+        {
+          "title": "CRM",
+          "value": "crm"
+        },
+        {
+          "title": "NCD",
+          "value": "ncd"
+        },
+        {
+          "title": "KCM1",
+          "value": "kcm1"
+        },
+        {
+          "title": "Payroll",
+          "value": "payroll"
+        },
+        {
+          "title": "Treasury",
+          "value": "treasury"
+        },
+        {
+          "title": "Settlement",
+          "value": "settlement"
+        },
+        {
+          "title": "Escrow",
+          "value": "escrow"
+        },
+        {
+          "title": "Vault",
+          "value": "vault"
+        },
+        {
+          "title": "Compliance",
+          "value": "compliance"
+        },
+        {
+          "title": "Evidence / Audit",
+          "value": "evidence"
+        },
+        {
+          "title": "Runbooks",
+          "value": "runbooks"
+        }
+      ]
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "operation",
+      "label": "Execution mode",
+      "value": "validate",
+      "choices": [
+        {
+          "title": "Validate only",
+          "value": "validate"
+        },
+        {
+          "title": "Prepare deployment",
+          "value": "prepare"
+        },
+        {
+          "title": "Load project",
+          "value": "load"
+        },
+        {
+          "title": "GO LIVE handoff",
+          "value": "go_live_handoff"
+        }
+      ]
+    },
+    {
+      "type": "Input.Toggle",
+      "id": "requireEvidence",
+      "title": "Require evidence/receipts for every selected module",
+      "value": "true",
+      "valueOn": "true",
+      "valueOff": "false"
+    },
+    {
+      "type": "Input.Toggle",
+      "id": "includeNcdProduction",
+      "title": "Include NCD issuance portal in 777 validation / handoff",
+      "value": "true",
+      "valueOn": "true",
+      "valueOff": "false"
+    },
+    {
+      "type": "TextBlock",
+      "text": "GO LIVE handoff is routed only to a registered authorized execution surface after evidence, identity, live-health, rollback, and PNR gates pass. Missing evidence remains HOLD and never becomes PASS automatically.",
+      "wrap": true,
+      "color": "Warning"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Execute",
+      "title": "VALIDATE • LOAD • PREPARE • GO-LIVE HANDOFF",
+      "verb": "korenet.777.full.auto",
+      "data": {
+        "handoffRecipient": "Bryan Maiden",
+        "handoffRecipientUPN": "bryan@korenet.cloud",
+        "handoffRecipientPersonId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+        "releaseClass": "777",
+        "automationMode": "full",
+        "siteTargets": {
+          "wise": "https://wise.korenet.cloud/",
+          "ncd": "https://ncd.korenet.cloud/",
+          "crm": "https://crm.korenet.cloud/",
+          "kcm1": "https://kcm1.korenet.cloud/",
+          "benjii": "https://benjii.korenet.cloud/"
+        },
+        "updateAllRegisteredSites": true,
+        "discoverRegisteredSites": true,
+        "explicitTargetsAreClosedInventory": false,
+        "requireEvidenceReceipts": true,
+        "requireIdentityMatch": true,
+        "requireCorrelationChain": true,
+        "noSyntheticPass": true,
+        "executionBoundary": "registered_authorized_runbook_executor",
+        "cardAuthority": "validation_status_and_runbook_proposal_only"
+      },
+      "fallback": {
+        "type": "Action.Submit",
+        "title": "Evaluate 777 Automation",
+        "data": {
+          "handoffRecipient": "Bryan Maiden",
+          "handoffRecipientUPN": "bryan@korenet.cloud",
+          "handoffRecipientPersonId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+          "releaseClass": "777",
+          "automationMode": "full",
+          "siteTargets": {
+            "wise": "https://wise.korenet.cloud/",
+            "ncd": "https://ncd.korenet.cloud/",
+            "crm": "https://crm.korenet.cloud/",
+            "kcm1": "https://kcm1.korenet.cloud/",
+            "benjii": "https://benjii.korenet.cloud/"
+          },
+          "updateAllRegisteredSites": true,
+          "discoverRegisteredSites": true,
+          "explicitTargetsAreClosedInventory": false,
+          "requireEvidenceReceipts": true,
+          "requireIdentityMatch": true,
+          "requireCorrelationChain": true,
+          "noSyntheticPass": true,
+          "executionBoundary": "registered_authorized_runbook_executor",
+          "cardAuthority": "validation_status_and_runbook_proposal_only",
+          "action": "korenet.777.full.auto"
+        }
+      }
+    },
+    {
+      "type": "Action.Execute",
+      "title": "Refresh Entire Project Status",
+      "verb": "korenet.777.status",
+      "data": {
+        "releaseClass": "777",
+        "scope": "all-sites",
+        "handoffRecipient": "Bryan Maiden",
+        "handoffRecipientUPN": "bryan@korenet.cloud",
+        "handoffRecipientPersonId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+        "automationMode": "full",
+        "siteTargets": {
+          "wise": "https://wise.korenet.cloud/",
+          "ncd": "https://ncd.korenet.cloud/",
+          "crm": "https://crm.korenet.cloud/",
+          "kcm1": "https://kcm1.korenet.cloud/",
+          "benjii": "https://benjii.korenet.cloud/"
+        },
+        "updateAllRegisteredSites": true,
+        "discoverRegisteredSites": true,
+        "explicitTargetsAreClosedInventory": false,
+        "requireEvidenceReceipts": true,
+        "requireIdentityMatch": true,
+        "requireCorrelationChain": true,
+        "noSyntheticPass": true,
+        "executionBoundary": "registered_authorized_runbook_executor",
+        "cardAuthority": "validation_status_and_runbook_proposal_only"
+      },
+      "fallback": {
+        "type": "Action.Submit",
+        "title": "Refresh Entire Project Status",
+        "data": {
+          "releaseClass": "777",
+          "scope": "all-sites",
+          "handoffRecipient": "Bryan Maiden",
+          "handoffRecipientUPN": "bryan@korenet.cloud",
+          "handoffRecipientPersonId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+          "automationMode": "full",
+          "siteTargets": {
+            "wise": "https://wise.korenet.cloud/",
+            "ncd": "https://ncd.korenet.cloud/",
+            "crm": "https://crm.korenet.cloud/",
+            "kcm1": "https://kcm1.korenet.cloud/",
+            "benjii": "https://benjii.korenet.cloud/"
+          },
+          "updateAllRegisteredSites": true,
+          "discoverRegisteredSites": true,
+          "explicitTargetsAreClosedInventory": false,
+          "requireEvidenceReceipts": true,
+          "requireIdentityMatch": true,
+          "requireCorrelationChain": true,
+          "noSyntheticPass": true,
+          "executionBoundary": "registered_authorized_runbook_executor",
+          "cardAuthority": "validation_status_and_runbook_proposal_only",
+          "action": "korenet.777.status"
+        }
+      }
+    }
+  ],
+  "refresh": {
+    "action": {
+      "type": "Action.Execute",
+      "title": "Initialize 777",
+      "verb": "korenet.777.full.auto",
+      "data": {
+        "handoffRecipient": "Bryan Maiden",
+        "handoffRecipientUPN": "bryan@korenet.cloud",
+        "handoffRecipientPersonId": "b4847d85-c1dd-47b0-8dd3-926d0b1b2038",
+        "releaseClass": "777",
+        "automationMode": "full",
+        "siteTargets": {
+          "wise": "https://wise.korenet.cloud/",
+          "ncd": "https://ncd.korenet.cloud/",
+          "crm": "https://crm.korenet.cloud/",
+          "kcm1": "https://kcm1.korenet.cloud/",
+          "benjii": "https://benjii.korenet.cloud/"
+        },
+        "updateAllRegisteredSites": true,
+        "discoverRegisteredSites": true,
+        "explicitTargetsAreClosedInventory": false,
+        "requireEvidenceReceipts": true,
+        "requireIdentityMatch": true,
+        "requireCorrelationChain": true,
+        "noSyntheticPass": true,
+        "executionBoundary": "registered_authorized_runbook_executor",
+        "cardAuthority": "validation_status_and_runbook_proposal_only",
+        "desiredState": "GO_LIVE",
+        "loadEntireProject": true,
+        "continuousRevalidation": true
+      },
+      "fallback": {
+        "type": "Action.Submit",
+        "title": "Initialize 777",
+        "data": {
+          "action": "korenet.777.full.auto",
+          "releaseClass": "777",
+          "automationMode": "full",
+          "operation": "validate",
+          "loadEntireProject": true,
+          "requireEvidenceReceipts": true,
+          "requireIdentityMatch": true,
+          "noSyntheticPass": true,
+          "executionBoundary": "registered_authorized_runbook_executor",
+          "cardAuthority": "validation_status_and_runbook_proposal_only"
+        }
+      }
+    }
+  }
+}

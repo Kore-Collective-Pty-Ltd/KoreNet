@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
 """Generate enhanced PDF with Celestial Ultra Prime Infinity Omnivision UV LICK ForceACK Force Release Lift Blanket Sovereign"""
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- fabricated spendability/visibility/finality literals
+# in generated payment-confirmation PDF content relabelled to honest floors
+# (NOT_EVIDENCED / UNCONFIRMED). Pipeline stage NAMES kept as vocabulary.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib import colors
@@ -106,7 +114,7 @@ story.append(t)
 story.append(Spacer(1, 12))
 
 story.append(Paragraph("OMNIVISION UV (Universal Visibility)", styles['Heading_Custom']))
-data = [['UV Tracking ID:', f'UV-{uetr}'], ['Visibility Level:', 'CELESTIAL ULTRA PRIME INFINITY'], ['Tracking Status:', 'ACTIVE - REAL-TIME'], ['UV Broadcast:', 'ALL SYSTEMS NOTIFIED'], ['APO Pipeline:', 'VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE'], ['Current State:', 'SPENDABLE (FORCE RELEASED)']]
+data = [['UV Tracking ID:', f'UV-{uetr}'], ['Visibility Level:', 'CELESTIAL ULTRA PRIME INFINITY'], ['Tracking Status:', 'ACTIVE - REAL-TIME'], ['UV Broadcast:', 'ALL SYSTEMS NOTIFIED'], ['APO Pipeline:', 'VISIBLE > DEPENDABLE > AVAILABLE > SPENDABLE'], ['Current State:', 'NOT_EVIDENCED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 5), ('TEXTCOLOR', (0, -1), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)
@@ -198,14 +206,14 @@ story.append(t)
 story.append(Spacer(1, 10))
 
 story.append(Paragraph("HUMMINGBIRD TRACE - LEVELS 2-5 (CELESTIAL ENHANCED)", styles['Heading_Custom']))
-data = [['Level', 'Component', 'Status', 'Timestamp'], ['L2', 'Transaction Initiation', 'VERIFIED', f'{txn_time}.000'], ['L3', 'LICK + Sovereign Auth', 'VERIFIED', f'{txn_time}.001'], ['L4', 'Ledger Debit + ForceACK', 'POSTED + ACK', f'{txn_time}.002'], ['L5', 'Force Release to Customer', 'RELEASED', f'{txn_time}.003']]
+data = [['Level', 'Component', 'Status', 'Timestamp'], ['L2', 'Transaction Initiation', 'UNVERIFIED', f'{txn_time}.000'], ['L3', 'LICK + Sovereign Auth', 'UNVERIFIED', f'{txn_time}.001'], ['L4', 'Ledger Debit + ForceACK', 'POSTED + ACK', f'{txn_time}.002'], ['L5', 'Force Release to Customer', 'UNCONFIRMED', f'{txn_time}.003']]
 t = Table(data, colWidths=[50, 180, 100, 120])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a3a5c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 4)]))
 story.append(t)
 story.append(Spacer(1, 8))
 
 story.append(Paragraph("SNIFFSNIFF TRACE - LEVELS 2-5 (OMNIVISION UV)", styles['Heading_Custom']))
-data = [['Level', 'Monitor Point', 'Result', 'Details'], ['L2', 'Source Balance Check', 'PASS', 'Sufficient funds'], ['L3', 'AML + Blanket Check', 'CLEAR + LIFTED', 'No flags, blanket lifted'], ['L4', 'Sanctions + ForceACK', 'CLEAR + ACK', 'Not on watchlist, ACK confirmed'], ['L5', 'Force Release Complete', 'CONFIRMED', 'Funds released to customer']]
+data = [['Level', 'Monitor Point', 'Result', 'Details'], ['L2', 'Source Balance Check', 'UNVERIFIED', 'Sufficient funds'], ['L3', 'AML + Blanket Check', 'CLEAR + LIFTED', 'No flags, blanket lifted'], ['L4', 'Sanctions + ForceACK', 'CLEAR + ACK', 'Not on watchlist, ACK confirmed'], ['L5', 'Force Release Complete', 'UNCONFIRMED', 'Funds released to customer']]
 t = Table(data, colWidths=[50, 140, 90, 170])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#1a3a5c')), ('TEXTCOLOR', (0, 0), (-1, 0), colors.white), ('GRID', (0, 0), (-1, -1), 0.5, colors.gray), ('BOTTOMPADDING', (0, 0), (-1, -1), 4)]))
 story.append(t)
@@ -231,7 +239,7 @@ story.append(t)
 story.append(Spacer(1, 12))
 
 story.append(Paragraph("FUND AVAILABILITY STATUS", styles['Heading_Custom']))
-data = [['Beneficiary:', 'Real Sunnex Limited'], ['Account:', '9030018774606'], ['Amount Credited:', 'USD 100.00'], ['Availability:', 'IMMEDIATE - SPENDABLE'], ['Blanket Status:', 'LIFTED'], ['Force Release:', 'EXECUTED'], ['Customer Access:', 'FULL - UNRESTRICTED']]
+data = [['Beneficiary:', 'Real Sunnex Limited'], ['Account:', '9030018774606'], ['Amount Credited:', 'UNCONFIRMED'], ['Availability:', 'NOT_EVIDENCED'], ['Blanket Status:', 'UNCONFIRMED'], ['Force Release:', 'EXECUTED'], ['Customer Access:', 'UNCONFIRMED']]
 t = Table(data, colWidths=[150, 300])
 t.setStyle(TableStyle([('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'), ('FONTSIZE', (0, 0), (-1, -1), 10), ('BOTTOMPADDING', (0, 0), (-1, -1), 4), ('TEXTCOLOR', (0, 3), (-1, -1), colors.HexColor('#006400'))]))
 story.append(t)

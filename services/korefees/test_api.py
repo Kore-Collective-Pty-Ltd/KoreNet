@@ -158,8 +158,32 @@ def test_rebate_lifecycle_gated():
     )
     r = client.post(f"/api/v1/rebates/{rid}/propose-payout")
     assert r.json()["gatedExecution"]["runbookId"] == "RB-FEES-REBATE-001"
+    decision_id = r.json()["decisionId"]
+    # settled requires a server-recorded outcome decision (fail-closed):
+    # a caller-minted or missing decision_id is refused before any write.
+    assert (
+        client.post(
+            f"/api/v1/rebates/{rid}/settled",
+            json={"settlement_reference": "SET-1"},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"/api/v1/rebates/{rid}/settled",
+            json={
+                "settlement_reference": "SET-1",
+                "decision": {"decision_id": "caller-minted"},
+            },
+        ).status_code
+        == 409
+    )
     r = client.post(
-        f"/api/v1/rebates/{rid}/settled", json={"settlement_reference": "SET-1"}
+        f"/api/v1/rebates/{rid}/settled",
+        json={
+            "settlement_reference": "SET-1",
+            "decision": {"decision_id": decision_id},
+        },
     )
     assert r.json()["state"] == "settled"
 
