@@ -80,7 +80,6 @@ COMPONENT_LOST_CI_REFERENCE|PayBlockX.Module|payblockx.module#0
 COMPONENT_LOST_CI_REFERENCE|PayLockX|paylockx-frontend#0
 COMPONENT_LOST_CI_REFERENCE|PayLocksX.Module|paylocksx.module#0
 COMPONENT_LOST_CI_REFERENCE|PaymentDiagnostics.Module|paymentdiagnostics.module#0
-COMPONENT_LOST_CI_REFERENCE|RailSync.Module|railsync.module#0
 COMPONENT_LOST_CI_REFERENCE|Rails.Module|rails.module#0
 COMPONENT_LOST_CI_REFERENCE|Sahara.Module|sahara.module#0
 COMPONENT_LOST_CI_REFERENCE|SatelliteMesh.Module|satellitemesh.module#0

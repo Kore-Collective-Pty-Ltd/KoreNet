@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Common.Fabric.Audit;
 using Common.Fabric.Security;
+using Common.Fabric.SettlementTruth;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using KoreNet.Messaging.Extensions;
@@ -10,15 +11,9 @@ using KoreNet.Messaging.ServiceBus;
 
 namespace KoreNow.Module.Services;
 
-public sealed record PaymentEvidenceStatus(
-    string PaymentId, string Status,
-    decimal? Amount, string? Currency, DateTime? InitiatedAt, DateTime? CompletedAt, string? FailureReason,
-    string SettlementFinal, string BankReceived, string BankAccepted,
-    JsonElement? Evidence, string? CorrelationId);
-
 public interface IKoreNowPaymentEvidenceService
 {
-    Task<PaymentEvidenceStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default);
+    Task<PaymentStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default);
 }
 
 public static class KoreNowPaymentEvidenceServiceRegistration
@@ -68,7 +63,7 @@ public sealed class KoreNowPaymentEvidenceService : IKoreNowPaymentEvidenceServi
         _logger = logger;
     }
 
-    public async Task<PaymentEvidenceStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default)
+    public async Task<PaymentStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default)
     {
         try
         {
@@ -147,8 +142,48 @@ public sealed class KoreNowPaymentEvidenceService : IKoreNowPaymentEvidenceServi
                 }, ct);
             }
 
-            return new PaymentEvidenceStatus(paymentId, convergence, null, null, null, null, null,
-                settlement, received, accepted, evidence.Clone(), correlationId);
+            // Truth projection: the upstream convergence document is
+            // transport-reported evidence, not a settlement fact. The true
+            // evidence class is the highest SettlementEvidenceClass honestly
+            // supported — BeneficiaryCredit/EndToEndCompletion are never
+            // minted from reported legs; they require authenticated,
+            // authoritative evidence facts in the settlement-evidence
+            // register (validated for payment identity + amount + currency at
+            // record time).
+            var projection = await KoreNowTruthGuards.EvidenceRegister
+                .ProjectAsync(paymentId, ct);
+            var creditVerified = projection.BeneficiaryCredited;
+
+            bool LegProven(string name) => vector.GetProperty(name).GetString() == "PROVEN";
+            var anyLegProven = settlement == "PROVEN" || received == "PROVEN" ||
+                accepted == "PROVEN" || validatedRemaining.Any(s => s == "PROVEN");
+
+            // Highest class honestly supported by PROVEN upstream legs.
+            // BeneficiaryCredit / EndToEndCompletion are never derived from
+            // reported legs — they come only from the evidence register.
+            string ReportedLegClass()
+            {
+                if (LegProven("bankGlPosted") || LegProven("customerLedgerPosted") ||
+                    LegProven("visible") || LegProven("available") || LegProven("spendable") ||
+                    LegProven("destinationReconciled") || LegProven("endToEndReconciled"))
+                    return nameof(SettlementEvidenceClass.DestinationPosting);
+                if (settlement == "PROVEN" || received == "PROVEN" || accepted == "PROVEN" ||
+                    LegProven("sourceReconciled"))
+                    return nameof(SettlementEvidenceClass.RailSettlement);
+                return nameof(SettlementEvidenceClass.TransportAck);
+            }
+
+            var evidenceClass =
+                projection.EndToEndComplete ? nameof(SettlementEvidenceClass.EndToEndCompletion) :
+                creditVerified ? nameof(SettlementEvidenceClass.BeneficiaryCredit) :
+                !anyLegProven ? "UNOBSERVED" :
+                ReportedLegClass();
+
+            var beneficiaryCredit = creditVerified ? "VERIFIED" : "UNVERIFIED";
+
+            return new PaymentStatus(paymentId, convergence, null, null, null, null, null,
+                settlement, received, accepted, evidence.Clone(), correlationId,
+                evidenceClass, beneficiaryCredit);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {

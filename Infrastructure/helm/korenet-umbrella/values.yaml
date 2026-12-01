@@ -506,6 +506,8 @@ korenet:
   enabled: true
 liquiditycard:
   enabled: true
+monetary-v2-evidence:
+  enabled: true
 koresettlement:
   enabled: true
 settlement:
@@ -2699,6 +2701,29 @@ bank-onboarding:
     denyProductionRails: true
     denyInternalTenants: true
 
+# Tier-1 central platform families. These are enabled by default to preserve
+# existing umbrella behavior; regional edge overlays may set them to false.
+tenant-provisioning:
+  enabled: true
+
+tenant-identity:
+  enabled: true
+
+module-registry:
+  enabled: true
+
+reporting-platform:
+  enabled: true
+
+sentinel-chat:
+  enabled: true
+
+teams-integration:
+  enabled: true
+
+sre-monitoring:
+  enabled: true
+
 security-enforcement:
   enabled: true
   replicaCount: 1
@@ -2963,6 +2988,7 @@ migration-runner:
 # envFrom migration-runner-config). Set enabled: false to stop managing.
 migrationRunnerCron:
   enabled: true
+  suspend: true
   schedule: "0 2 * * *"
   image:
     repository: korenetsacr.azurecr.io/korenet/migration-runner
@@ -3705,9 +3731,11 @@ omegaomega-korenet-portal:
   ingress:
     enabled: false
 onboarding-portal:
+  enabled: true
   ingress:
     enabled: false
 orchestration:
+  enabled: true
   ingress:
     enabled: false
 payment-reconciliation:
