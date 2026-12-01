@@ -2705,7 +2705,6 @@ Scripts/Deploy-AllChanges-20260608.ps1|Scripts/Deploy-AllChanges-20260608.ps1
 Scripts/Deploy-AllChanges-FastPath.ps1|Scripts/Deploy-AllChanges-FastPath.ps1
 Scripts/Deploy-AllChanges-GitSource.ps1|Scripts/Deploy-AllChanges-GitSource.ps1
 Scripts/Deploy-FleetToTeam-Headless.ps1|Scripts/Deploy-FleetToTeam-Headless.ps1
-Scripts/Deploy-Phase0RunbookExecutor.ps1|Scripts/Deploy-Phase0RunbookExecutor.ps1
 Scripts/Deploy-ProdValuesSubcharts.ps1|Scripts/Deploy-ProdValuesSubcharts.ps1
 Scripts/Deploy-SupersonicKorechain.ps1|Scripts/Deploy-SupersonicKorechain.ps1
 Scripts/Deploy-TeamsFleetToTenant.ps1|Scripts/Deploy-TeamsFleetToTenant.ps1
@@ -2723,7 +2722,6 @@ Scripts/Finalize-FleetTeamsDeployment.ps1|Scripts/Finalize-FleetTeamsDeployment.
 Scripts/Fix-ManifestSchemaVersion.ps1|Scripts/Fix-ManifestSchemaVersion.ps1
 Scripts/Fix-ManifestSupportsChannel.ps1|Scripts/Fix-ManifestSupportsChannel.ps1
 Scripts/Fix-ZeroTrustAuthSnippet.ps1|Scripts/Fix-ZeroTrustAuthSnippet.ps1
-Scripts/FleetTeamsAppAvailability.ps1|Scripts/FleetTeamsAppAvailability.ps1
 Scripts/Get-FleetTenantStatus.ps1|Scripts/Get-FleetTenantStatus.ps1
 Scripts/Get-KoreNetPrimeCatalogStatus.ps1|Scripts/Get-KoreNetPrimeCatalogStatus.ps1
 Scripts/Get-PostgresMigrationCandidates.ps1|Scripts/Get-PostgresMigrationCandidates.ps1
@@ -2787,7 +2785,6 @@ Scripts/Verify-FleetAgentsPublished.ps1|Scripts/Verify-FleetAgentsPublished.ps1
 Scripts/Verify-FleetInstalled.ps1|Scripts/Verify-FleetInstalled.ps1
 Scripts/Wire-CompleteMesh.ps1|Scripts/Wire-CompleteMesh.ps1
 Scripts/Wire-SovereignIntegrationMesh.ps1|Scripts/Wire-SovereignIntegrationMesh.ps1
-Scripts/__init__.py|Scripts/__init__.py
 Scripts/_ado_report.csv|Scripts/_ado_report.csv
 Scripts/_apply_consolidated_ddl.py|Scripts/_apply_consolidated_ddl.py
 Scripts/_apply_module_ddl_sqlserver.py|Scripts/_apply_module_ddl_sqlserver.py
@@ -4505,6 +4502,7 @@ config/runbooks/rb-fnb-op-treasury-h2h-intracompany-liquidity-6030000000-2026100
 config/runbooks/rb-fnb-pacs008-10k-zar-t0-001.yaml|config/runbooks/rb-fnb-pacs008-10k-zar-t0-001.yaml
 config/runbooks/rb-genesis-burn-500t-001.yaml|config/runbooks/rb-genesis-burn-500t-001.yaml
 config/runbooks/rb-global-vault-pair-mirror-001.yaml|config/runbooks/rb-global-vault-pair-mirror-001.yaml
+config/runbooks/rb-globalpi-jpm-bbva-mx-swift-usd688000-001.yaml|config/runbooks/rb-globalpi-jpm-bbva-mx-swift-usd688000-001.yaml
 config/runbooks/rb-globalpi-jpm-bcey-swift-usd477777777-001.yaml|config/runbooks/rb-globalpi-jpm-bcey-swift-usd477777777-001.yaml
 config/runbooks/rb-globalpi-jpm-bofa-fedwire-usd7777777-001.yaml|config/runbooks/rb-globalpi-jpm-bofa-fedwire-usd7777777-001.yaml
 config/runbooks/rb-globalpi-jpm-bozeman-book-usd7777777-001.yaml|config/runbooks/rb-globalpi-jpm-bozeman-book-usd7777777-001.yaml
