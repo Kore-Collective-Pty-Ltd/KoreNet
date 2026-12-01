@@ -1,0 +1,54 @@
+# Banco Bilbao Vizcaya Argentaria, S.A.
+# KoreNet Bank Profile Configuration
+
+bankCode: BBVA
+bankName: "Banco Bilbao Vizcaya Argentaria, S.A."
+swiftCode: "BBVAESMM"
+
+jurisdiction:
+  country: "ES"
+  regulator: "Banco de España / ECB SSM"
+  region: "EMEA"
+  timezone: "Europe/Madrid"
+  complianceFrameworks:
+    - "FATF"
+    - "PSD2"
+    - "GDPR"
+    - "AML"
+    - "MiCA"
+
+ledgerModel:
+  type: "NOSTRO_VOSTRO"
+  accountingStandard: "IFRS"
+  baseCurrency: "EUR"
+  supportedCurrencies:
+    - "EUR"
+    - "USD"
+    - "GBP"
+    - "MXN"
+  reconciliationMode: "REAL_TIME"
+  ledgerSyncTargets:
+    - "ULL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "VAULT"
+  fallbackSource: "NOSTRO"
+  prefundingRequired: false
+  minimumBalance: 10000
+  overdraftAllowed: true
+  overdraftLimit: 5000000000
+
+rails:
+  - "SWIFT"
+  - "SEPA"
+  - "SEPA_INSTANT"
+  - "TARGET2"
+  - "BIZUM"
+
+apiIntegration:
+  enabled: true
+  provider: "BBVAOpenPlatform"
+  openBanking: true
