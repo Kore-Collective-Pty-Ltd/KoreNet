@@ -1,4 +1,7 @@
-"""Re-verify BankCreditConfirmed on SETTLED escrows — RB follow-up check.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
+"""Re-verify BankCreditConfirmed on UNCONFIRMED escrows — RB follow-up check.
 
 Sweeps EscrowSettlements rows marked FinalStatus='SETTLED' with
 BankCreditConfirmed=true and checks each UETR against real inbound bank
@@ -145,7 +148,7 @@ def main() -> int:
                  row["EscrowId"],
                  json.dumps({"uetr": row["Uetr"], "verdict": verdict,
                              "evidence": sorted(hits.keys()),
-                             "note": "bank evidence re-check — SETTLED row's "
+                             "note": "bank evidence re-check — UNCONFIRMED row's "
                                      "BankCreditConfirmed re-verified",
                              "checkedAt": datetime.now(timezone.utc).isoformat()}),
                  "reverify-escrow-bank-confirmations",

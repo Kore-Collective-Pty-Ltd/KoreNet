@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "tenant": "ubs",
+  "bankSlug": "ubs",
+  "environment": "sandbox",
+  "status": "DRAFT_EVIDENCE_ONLY",
+  "execute": false,
+  "productionAuthorized": false,
+  "requestedStack": {
+    "rails": [
+      "realkore",
+      "h2h-sftp",
+      "h2h-api",
+      "swift-fin",
+      "uaefts-rtgs",
+      "aani-ipp",
+      "usettle-bridge"
+    ],
+    "currencies": [
+      "CHF",
+      "USD",
+      "EUR",
+      "GBP",
+      "SEK",
+      "JPY"
+    ],
+    "fundedBalance": null
+  },
+  "usettle": {
+    "membership": "FOUNDING_MEMBER",
+    "partnerScope": "SWISS_FOUNDING_PARTNER",
+    "corridor": "EUROPE",
+    "seatAccepted": false
+  },
+  "evidence": {}
+}

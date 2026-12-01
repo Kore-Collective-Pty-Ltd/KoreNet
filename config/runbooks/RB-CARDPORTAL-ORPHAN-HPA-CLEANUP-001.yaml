@@ -1,6 +1,6 @@
 runbookId: RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001
 title: Cardportal Obsolete HPA Cleanup
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001"
 contract:
@@ -9,7 +9,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 requiredParameters: [executionIntentObject]
 optionalParameters: [execute]
 executionIntent:

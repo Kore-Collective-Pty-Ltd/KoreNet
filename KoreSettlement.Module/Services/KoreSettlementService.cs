@@ -26,17 +26,42 @@ public class KoreSettlementService : IKoreSettlementService
         
         try
         {
-            // Process operation
+            // TRUTH CONTROL: this entrypoint previously returned "Operation completed
+            // successfully" for ANY operation with no processing having occurred — a
+            // canned success. A completion claim requires a settlement-truth decision
+            // record; none can exist here because no execution channel is wired.
+            // Fail closed and report the missing dependency truthfully.
+            var decision = Common.Fabric.SettlementTruth.PaymentTruthControls.EvaluateCompletionClaim(
+                scope: "CompletionClaim",
+                paymentIdentity: request.Operation ?? "unknown",
+                evidenceRef: string.Empty,
+                decider: "KORE_SETTLEMENT_MODULE",
+                suppliedDecision: null);
+
+            await _auditTrail.LogAsync("KoreSettlement.Operation.Blocked", new
+            {
+                request.Operation,
+                Success = false,
+                decision.DecisionRecordId,
+                Decision = decision.Decision.ToString(),
+                decision.RuleId,
+                decision.RuleVersion,
+                decision.Reason
+            });
+
             var result = new Dictionary<string, object>
             {
-                ["orchestrationLevel"] = "Military",
-                ["category"] = "financial",
+                ["decisionRecordId"] = decision.DecisionRecordId,
+                ["decision"] = decision.Decision.ToString(),
+                ["ruleId"] = decision.RuleId,
+                ["ruleVersion"] = decision.RuleVersion,
+                ["nextAuthorisedAction"] = decision.NextAuthorisedAction,
                 ["timestamp"] = DateTime.UtcNow
             };
 
-            await _auditTrail.LogAsync("KoreSettlement.Operation", new { request.Operation, Success = true });
-            
-            return new ServiceResult(true, "Operation completed successfully", result);
+            return new ServiceResult(false,
+                $"blocked: settlement-execution-pipeline — operation '{request.Operation}' has no execution channel or decision record; it is not claimed complete. Next authorised action: {decision.NextAuthorisedAction}.",
+                result);
         }
         catch (Exception ex)
         {

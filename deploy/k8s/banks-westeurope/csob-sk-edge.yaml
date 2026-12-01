@@ -137,7 +137,7 @@ spec:
   parameters:
     usePodIdentity: "false"
     useVMManagedIdentity: "true"
-    userAssignedIdentityID: "71ab2b92-a0c1-4c66-a3c7-868df99a822b"
+    userAssignedIdentityID: "699d48ff-44da-4950-88ed-7e6071dcd55e"
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     objects: |
@@ -212,3 +212,4 @@ spec:
           key: CSOB_SK_ORIGINATOR_NAME
         - objectName: CSOB_SK_BIC
           key: CSOB_SK_BIC
+

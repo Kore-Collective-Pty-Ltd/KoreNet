@@ -311,26 +311,34 @@ def execute_transfer() -> Dict[str, Any]:
     logger.info(f"   Account: {TRANSFER['beneficiary']['account_number']}")
     logger.info(f"   Amount: {TRANSFER['formatted_amount']}")
 
-    # Settlement
-    logger.info("[7/8] Settlement Processing...")
+    # Settlement — W11 de-fabrication: this script performs NO rail dispatch,
+    # no ledger posting, and no beneficiary credit. All artifacts below are
+    # locally generated instruction records only.
+    logger.info("[7/8] Settlement Processing (LOCAL INSTRUCTION RECORD ONLY)...")
     settlement_result = {
         "settlement_id": f"SETT-{uuid.uuid4().hex[:8].upper()}",
         "settlement_type": TRANSFER["settlement_type"],
-        "settlement_status": "COMPLETED",
+        "settlement_status": "NOT_DISPATCHED",
         "settlement_timestamp": timestamp.isoformat(),
-        "credit_confirmation": "CONFIRMED",
-        "bank_acknowledgment": "ACCEPTED",
+        "credit_confirmation": "UNCONFIRMED",
+        "bank_acknowledgment": "NOT_RECEIVED",
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "locally generated artifact — no treasury dispatch, settlement, "
+            "ledger posting, or beneficiary credit performed by this script"
+        ),
     }
     logger.info(f"   Settlement ID: {settlement_result['settlement_id']}")
     logger.info(f"   Status: {settlement_result['settlement_status']}")
 
-    # Post-Settlement Monitoring
-    logger.info("[8/8] Post-Settlement Monitoring Initiated...")
+    # Post-Settlement Monitoring — not initiated (nothing was dispatched)
+    logger.info("[8/8] Post-Settlement Monitoring (NOT INITIATED — no dispatch)...")
     monitoring_result = {
         "monitoring_id": f"MON-{uuid.uuid4().hex[:8].upper()}",
-        "status": "ACTIVE",
+        "status": "NOT_INITIATED",
         "checks": ["CREDIT_VERIFICATION", "BALANCE_RECONCILIATION", "LEDGER_SYNC"],
         "next_check": "T+1 09:00 SAST",
+        "truthNote": "no dispatch performed — nothing to monitor",
     }
     logger.info(f"   Monitoring ID: {monitoring_result['monitoring_id']}")
     logger.info(f"   Status: {monitoring_result['status']}")
@@ -344,13 +352,20 @@ def execute_transfer() -> Dict[str, Any]:
         "lick_authentication": {
             "message": lick_message,
             "signature": lick_signature,
-            "status": "VERIFIED",
+            "status": "GENERATED",
         },
         "mt103_message": {"path": mt103_path, "status": "GENERATED"},
         "pacs008_message": {"path": pacs008_path, "status": "GENERATED"},
         "settlement": settlement_result,
         "monitoring": monitoring_result,
-        "status": "COMPLETED",
+        "status": "INSTRUCTION_PREPARED",
+        "dispatchPerformed": False,
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "MT103/pacs.008 and evidence artifacts generated locally only "
+            "— no treasury rail dispatch performed by this script; no "
+            "transport ack, settlement, or beneficiary credit evidenced"
+        ),
         "output_dir": OUTPUT_DIR,
     }
 
@@ -361,7 +376,7 @@ def execute_transfer() -> Dict[str, Any]:
     logger.info(f"   Result saved: {result_path}")
 
     logger.info("=" * 80)
-    logger.info("TRANSFER EXECUTION COMPLETED")
+    logger.info("INSTRUCTION RECORD PREPARED (no rail dispatch performed)")
     logger.info("=" * 80)
     logger.info(f"Transaction ID: {transfer_ids['transaction_id']}")
     logger.info(f"KoreID: {transfer_ids['kore_id']}")
@@ -370,7 +385,7 @@ def execute_transfer() -> Dict[str, Any]:
     logger.info(
         f"Beneficiary: {TRANSFER['beneficiary']['account_holder']} ({TRANSFER['beneficiary']['account_number']})"
     )
-    logger.info(f"Status: COMPLETED")
+    logger.info(f"Status: INSTRUCTION_PREPARED (no dispatch performed)")
     logger.info(f"Output Directory: {OUTPUT_DIR}")
 
     return result

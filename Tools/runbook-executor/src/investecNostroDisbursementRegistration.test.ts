@@ -73,6 +73,24 @@ const LEGS: LegSpec[] = [
     amount: '7777777.77',
   },
   {
+    // 2026-10-25 owner instruction: ZAR 5,000.00 emergency accommodation
+    // disbursement from the Omega777 Investec nostro via the KoreNet API
+    // nostro-transfer surface (LICK-signed), SAMOS RTGS value T+0.
+    runbookId: 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001',
+    specPath: 'config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml',
+    script: 'Scripts/rb_investec_fnb_kore_chain_zar5000_001.py',
+    disableEnv: 'RUNBOOK_DISABLE_INVESTEC_FNB_KORE_CHAIN_ZAR5000',
+    sourceVaultId: 'OMEGA777-NOSTRO-IVESZAJJ-ZAR',
+    sourceNostroAccount: '50023258486',
+    sourcePairingId: 'PAIR-OMG777-INVNOSTRO-58486',
+    beneficiaryAccount: '63193784006',
+    beneficiaryBic: 'FIRNZAJJ',
+    payeeIdentifier: 'BEN-FNB-63193784006',
+    rtnNode: 'bank-fnb-southafricanorth',
+    rail: 'SAMOS_RTGS',
+    amount: '5000.00',
+  },
+  {
     // 2026-10-23 owner instruction, amended 2026-10-24: FNB ZAR nostro to the
     // same nostro, for further credit to Landhouse Agricultural Pty Ltd.
     runbookId: 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001',

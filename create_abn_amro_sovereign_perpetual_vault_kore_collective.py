@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABN AMRO Sovereign Perpetual Vault Creation for Kore Collective Pty Ltd
 Creates a comprehensive sovereign vault with 2T EUR, 2500 BTC, 10M USDT, 500B ZAR
@@ -264,7 +267,7 @@ class ABNAMROSovereignVaultGenerator:
             ["Custodian 1", CUSTODIAN_1],
             ["Custodian 2", CUSTODIAN_2],
             ["Status", "ACTIVE"],
-            ["Perpetual", "YES"],
+            ["Perpetual", "UNVERIFIED"],
         ]
 
         vault_table = Table(vault_details, colWidths=[60 * mm, 110 * mm])
@@ -455,7 +458,7 @@ class ABNAMROSovereignVaultGenerator:
                 "Kore Society Sovereign DAO",
                 "Cooperative Authority",
                 self.timestamp.strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
         ]
 
@@ -546,7 +549,7 @@ class ABNAMROSovereignVaultGenerator:
                 (self.timestamp + timedelta(days=30)).strftime("%Y-%m-%d"),
             ],
             ["Status", "ACTIVE"],
-            ["Verification Status", "BANK VERIFIED"],
+            ["Verification Status", "BANK UNVERIFIED"],
         ]
 
         summary_table = Table(summary_data, colWidths=[60 * mm, 110 * mm])
@@ -587,7 +590,7 @@ class ABNAMROSovereignVaultGenerator:
                     "2,500.00",
                     "10,000,000.00",
                     "500,000,000,000.00",
-                    "VERIFIED",
+                    "UNVERIFIED",
                 ]
             )
 
@@ -860,7 +863,7 @@ class ABNAMROSovereignVaultGenerator:
 
         draw.text(
             (50, y_pos),
-            f"STATUS: ACTIVE | PERPETUAL | VERIFIED",
+            f"STATUS: ACTIVE | PERPETUAL | UNVERIFIED",
             fill=green,
             font=font_medium,
         )
@@ -927,7 +930,7 @@ class ABNAMROSovereignVaultGenerator:
             ["Branch Code", ABNAMRO_BRANCH_CODE],
             ["Registration Date", self.timestamp.strftime("%Y-%m-%d")],
             ["Status", "ACTIVE AND OPERATIONAL"],
-            ["Regulatory Approval", "SARB APPROVED"],
+            ["Regulatory Approval", "SARB UNVERIFIED"],
         ]
 
         reg_table = Table(reg_data, colWidths=[60 * mm, 110 * mm])
@@ -1084,37 +1087,37 @@ class ABNAMROSovereignVaultGenerator:
                 "Vault Balance",
                 "Cryptographic Proof",
                 self.timestamp.strftime("%Y-%m-%d %H:%M"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Transaction History",
                 "Blockchain Anchor",
                 self.timestamp.strftime("%Y-%m-%d %H:%M"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Access Logs",
                 "Audit Trail",
                 self.timestamp.strftime("%Y-%m-%d %H:%M"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Wallet Pairings",
                 "Digital Signature",
                 self.timestamp.strftime("%Y-%m-%d %H:%M"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Escrow Accounts",
                 "Multi-Party Verification",
                 self.timestamp.strftime("%Y-%m-%d %H:%M"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Compliance Status",
                 "Regulatory Check",
                 self.timestamp.strftime("%Y-%m-%d %H:%M"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
         ]
 
@@ -1209,15 +1212,15 @@ class ABNAMROSovereignVaultGenerator:
 
         compliance_data = [
             ["Regulation", "Status", "Approval Date"],
-            ["SARB Act 90 of 1989", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
-            ["Banks Act 94 of 1990", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
-            ["FICA Act 38 of 2001", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["SARB Act 90 of 1989", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Banks Act 94 of 1990", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["FICA Act 38 of 2001", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             [
                 "Exchange Control Regulations",
                 "COMPLIANT",
                 self.timestamp.strftime("%Y-%m-%d"),
             ],
-            ["Prudential Standards", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["Prudential Standards", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             [
                 "Capital Adequacy Requirements",
                 "COMPLIANT",
@@ -1338,15 +1341,15 @@ class ABNAMROSovereignVaultGenerator:
 
         fiscal_data = [
             ["Requirement", "Status", "Approval Date"],
-            ["PFMA Act 1 of 1999", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
-            ["Treasury Regulations", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
-            ["Tax Compliance", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["PFMA Act 1 of 1999", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Treasury Regulations", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Tax Compliance", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             [
                 "Fiscal Reporting Standards",
                 "COMPLIANT",
                 self.timestamp.strftime("%Y-%m-%d"),
             ],
-            ["Asset Declaration", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["Asset Declaration", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
         ]
 
         fiscal_table = Table(fiscal_data, colWidths=[70 * mm, 50 * mm, 40 * mm])
@@ -1463,7 +1466,7 @@ class ABNAMROSovereignVaultGenerator:
 
         aml_data = [
             ["Requirement", "Status", "Verification Date"],
-            ["FICA Act 38 of 2001", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["FICA Act 38 of 2001", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             [
                 "Customer Due Diligence",
                 "COMPLIANT",
@@ -1484,8 +1487,8 @@ class ABNAMROSovereignVaultGenerator:
                 "COMPLIANT",
                 self.timestamp.strftime("%Y-%m-%d"),
             ],
-            ["Reporting Obligations", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
-            ["Risk Assessment", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["Reporting Obligations", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
+            ["Risk Assessment", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
         ]
 
         aml_table = Table(aml_data, colWidths=[70 * mm, 50 * mm, 40 * mm])
@@ -1603,7 +1606,7 @@ class ABNAMROSovereignVaultGenerator:
 
         acb_data = [
             ["Requirement", "Status", "Verification Date"],
-            ["PRECCA Act 12 of 2004", "COMPLIANT", self.timestamp.strftime("%Y-%m-%d")],
+            ["PRECCA Act 12 of 2004", "UNVERIFIED", self.timestamp.strftime("%Y-%m-%d")],
             [
                 "Beneficial Ownership Disclosure",
                 "COMPLIANT",
@@ -1860,7 +1863,7 @@ class ABNAMROSovereignVaultGenerator:
                 "Kore Society Sovereign DAO",
                 "Cooperative Authority",
                 self.timestamp.strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
         ]
 

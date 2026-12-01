@@ -1,4 +1,4 @@
-{{- if .Values.service.enabled }}
+{{- if (.Values.service | default dict).enabled }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -32,7 +32,7 @@ spec:
               value: "Production"
             - name: Sentinel__TuningPackPath
               value: {{ .Values.tuningPacks.mountPath }}
-            {{- if .Values.keyVault.enabled }}
+            {{- if (.Values.keyVault | default dict).enabled }}
             - name: KeyVault__VaultUri
               value: "https://{{ .Values.keyVault.vaultName }}.vault.azure.net/"
             {{- end }}
@@ -52,30 +52,30 @@ spec:
                   name: korenet-secrets
                   key: servicebus-connection-string
           envFrom:
-            {{- if .Values.keyVault.enabled }}
+            {{- if (.Values.keyVault | default dict).enabled }}
             - secretRef:
                 name: {{ include "sentinel-forceclear.fullname" . }}-secrets
             {{- end }}
           resources:
             {{- toYaml .Values.service.resources | nindent 12 }}
           volumeMounts:
-            {{- if .Values.tuningPacks.enabled }}
+            {{- if (.Values.tuningPacks | default dict).enabled }}
             - name: tuning-packs
               mountPath: {{ .Values.tuningPacks.mountPath }}
               readOnly: true
             {{- end }}
-            {{- if .Values.keyVault.enabled }}
+            {{- if (.Values.keyVault | default dict).enabled }}
             - name: secrets-store
               mountPath: /mnt/secrets-store
               readOnly: true
             {{- end }}
       volumes:
-        {{- if .Values.tuningPacks.enabled }}
+        {{- if (.Values.tuningPacks | default dict).enabled }}
         - name: tuning-packs
           configMap:
             name: {{ include "sentinel-forceclear.fullname" . }}-tuning-packs
         {{- end }}
-        {{- if .Values.keyVault.enabled }}
+        {{- if (.Values.keyVault | default dict).enabled }}
         - name: secrets-store
           csi:
             driver: secrets-store.csi.k8s.io

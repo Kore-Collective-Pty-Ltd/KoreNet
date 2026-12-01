@@ -83,9 +83,13 @@ MANIFEST = {
     "mandateId": "M-1",
     "delegationId": "D-1",
     "pairingCertificate": "thumb-1",
-    "allowedOperations": ["payment_receive", "ledger_observation"],
+    # Canonical pairing vocabulary — matches config/usettl/pairing-manifests/*.json
+    # and the guarded op names in bank_agent/app.py (PAYMENT_INSTRUCTION,
+    # LEDGER_SYNC). The old snake_case names (payment_receive,
+    # ledger_observation) are not grantable operations.
+    "allowedOperations": ["PAYMENT_INSTRUCTION", "LEDGER_SYNC", "RECONCILIATION"],
     "allowedMessageTypes": [],
-    "allowedLedgerScopes": ["ledger_observation", "nostro"],
+    "allowedLedgerScopes": ["settlement", "reconciliation", "nostro", "vostro"],
     "allowedSettlementScopes": [],
     "allowedCommunicationScopes": ["ops", "send", "receive"],
     "jurisdiction": "ZA",
@@ -127,7 +131,7 @@ def _clean(monkeypatch):
 def test_unconfigured_guard_is_untrusted_but_observation_flows():
     g = pairing.PairingGuard.from_environment()
     assert g.state == "unconfigured"
-    d = g.check("agent-fnb", operation="payment_receive")
+    d = g.check("agent-fnb", operation="PAYMENT_INSTRUCTION")
     assert d.allowed is True and d.trusted is False
     assert g.provenance()["trusted"] is False
 
@@ -143,7 +147,7 @@ def test_active_pairing_grants_allowed_operation(tmp_path, monkeypatch):
     monkeypatch.setenv("KORENET_PAIRING_MANIFEST", _manifest(tmp_path))
     g = pairing.PairingGuard.from_environment()
     assert g.state == "active"
-    d = g.check("agent-fnb", operation="payment_receive")
+    d = g.check("agent-fnb", operation="PAYMENT_INSTRUCTION")
     assert d.allowed and d.trusted
     p = g.provenance()
     assert p["pairingId"] == "P-FNB-1" and p["delegationId"] == "D-1"
@@ -152,14 +156,14 @@ def test_active_pairing_grants_allowed_operation(tmp_path, monkeypatch):
 def test_wrong_node_denied(tmp_path, monkeypatch):
     monkeypatch.setenv("KORENET_PAIRING_MANIFEST", _manifest(tmp_path))
     g = pairing.PairingGuard.from_environment()
-    d = g.check("agent-absa", operation="payment_receive")
+    d = g.check("agent-absa", operation="PAYMENT_INSTRUCTION")
     assert d.allowed is False and "not a party" in d.reason
 
 
 def test_claimed_pairing_mismatch_denied(tmp_path, monkeypatch):
     monkeypatch.setenv("KORENET_PAIRING_MANIFEST", _manifest(tmp_path))
     g = pairing.PairingGuard.from_environment()
-    d = g.check("agent-fnb", claimed_pairing_id="P-OTHER", operation="payment_receive")
+    d = g.check("agent-fnb", claimed_pairing_id="P-OTHER", operation="PAYMENT_INSTRUCTION")
     assert d.allowed is False
 
 
@@ -183,7 +187,7 @@ def test_expired_pairing_denies_trusted_claims(tmp_path, monkeypatch):
     )
     g = pairing.PairingGuard.from_environment()
     assert g.state == "expired"
-    d = g.check("agent-fnb", operation="payment_receive")
+    d = g.check("agent-fnb", operation="PAYMENT_INSTRUCTION")
     assert d.allowed is True and d.trusted is False
 
 

@@ -8,8 +8,12 @@ metadata:
   labels:
     app: {{ $name }}
     chart: korenet-umbrella
+  annotations:
+    # HELM-SCALE: approved floor 2 for every umbrella service — clamped below.
+    korenet.io/approved-replicas: "{{ max 2 (default ($.Values.global.services.defaults.replicaCount | default 2) $svc.replicaCount) }}"
+    korenet.io/scale-down-requires: "human-instruction"
 spec:
-  replicas: {{ default ($.Values.global.services.defaults.replicaCount | default 2) $svc.replicaCount }}
+  replicas: {{ max 2 (default ($.Values.global.services.defaults.replicaCount | default 2) $svc.replicaCount) }}
   selector:
     matchLabels:
       app: {{ $name }}

@@ -1357,7 +1357,7 @@ namespace Common.Fabric.Services
                 TotalAccountsSettled = 25,
                 TotalAmountSettled = totalAmount,
                 SettlementType = immediate ? "IMMEDIATE" : "T+0",
-                SettlementStatus = "COMPLETED",
+                SettlementStatus = "SIMULATED",
                 SettledAt = DateTime.UtcNow
             };
         }

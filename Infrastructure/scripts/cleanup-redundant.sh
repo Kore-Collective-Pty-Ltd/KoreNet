@@ -5,6 +5,14 @@ IFS=$'\n\t'
 NAMESPACE="${NAMESPACE:-korenet}"
 KEEP_INSTANCE="${KEEP_INSTANCE:-korenet-enterprise}"
 
+# --- scale-control gate (owner directive) ---------------------------------
+# Scale-to-zero/suspend paths must cite an authenticated human instruction
+# artifact: config/scale-control/instructions/<KORENET_SCALE_INSTRUCTION_ID>.json.
+# Fails closed when the variable is unset or the instruction is invalid/expired.
+: "${KORENET_SCALE_INSTRUCTION_ID:?set KORENET_SCALE_INSTRUCTION_ID to a valid sdi instruction id}"
+python3 "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/Scripts/scale_instruction_gate.py" "$KORENET_SCALE_INSTRUCTION_ID" >/dev/null
+# --------------------------------------------------------------------------
+
 kubectl get ns "$NAMESPACE" >/dev/null 2>&1
 
 scale_to_zero() {

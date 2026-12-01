@@ -754,7 +754,7 @@
 ### 53. Fragment & HTTP caching strategy
 - **Problem**: Repeated expensive renders/queries. **Value**: Speed, lower infra cost, scalability. **UX**: Faster loads. **Approach**: Multi-layer caching (fragment, HTTP, CDN).
 - **Rails**: Russian-doll fragment caching keyed on `updated_at`; `stale?`/`fresh_when` for HTTP conditional GET; CDN for public assets; `Cache-Control` headers. Tenant-namespaced keys. **Deps**: Redis/Memcached, CDN. **Effort**: M · **Impact**: High · **Priority**: P1.
-- **Risks**: Stale data, cache poisoning, cross-tenant bleed. **Guardrails**: Key on record version + tenant, auto-expire, no PII in shared caches. **A11y**: N/A. **Perf**: The whole item. **Analytics**: Cache hit rate. **Acceptance**: >80% hit rate on hot fragments; no stale/cross-tenant.
+- **Risks**: Stale data, cache poisoning, cross-tenant bleed. **Guardrails**: Key on record version + tenant, auto-expire, no PII in shared caches. **A11y**: N/A. **Perf**: The whole item. **Analytics**: Cache hit rate. **Acceptance**: >80% hit rate on hot fragments; no stale/cross-tenant. 
 - **Quick-win**: Fragment cache top templates. **Enterprise**: Multi-layer, CDN edge caching, automated invalidation.
 
 ### 54. Background job visibility & reliability
@@ -1070,3 +1070,4 @@ config/initializers/
 
 ### Rollout discipline
 Ship each item behind a Flipper flag → enable for internal users → 5% → 25% → 100%, watching Sentry error rate + CWV RUM + the item's success metric at each step. Keep the kill-switch until the metric is stable for 7 days.
+

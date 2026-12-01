@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
 """Apply migration with the newly reset password"""
-
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
-
 import subprocess
 import json
 import os
@@ -34,7 +30,12 @@ print("\nTrying to connect with recently generated password...")
 
 host = "korenetprog.postgres.database.azure.com"
 database = "korenet_fabric"
-username = "bryanadmin"
+username = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not username:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
 
 # Try a few recent timestamps (within last 2 minutes)
 current_ts = int(time.time())

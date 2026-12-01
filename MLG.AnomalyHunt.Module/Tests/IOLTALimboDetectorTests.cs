@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 using MLG.AnomalyHunt.Module.Configuration;
-using MLG.AnomalyHunt.Module.Data;
+using Fabric.Data.Data;
 using MLG.AnomalyHunt.Module.Detectors;
 using MLG.AnomalyHunt.Module.Entities;
 using MLG.AnomalyHunt.Module.Models;
@@ -20,17 +20,17 @@ namespace MLG.AnomalyHunt.Module.Tests
     /// </summary>
     public class IOLTALimboDetectorTests : IDisposable
     {
-        private readonly MLGAnomalyHuntDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly IOLTALimboDetector _detector;
         private readonly MLGAnomalyHuntConfig _config;
 
         public IOLTALimboDetectorTests()
         {
-            var options = new DbContextOptionsBuilder<MLGAnomalyHuntDbContext>()
+            var options = new DbContextOptionsBuilder<FabricDbContext>()
                 .UseInMemoryDatabase(databaseName: $"IOLTALimboTests_{Guid.NewGuid()}")
                 .Options;
 
-            _dbContext = new MLGAnomalyHuntDbContext(options);
+            _dbContext = new FabricDbContext(options);
             _config = CreateTestConfig();
 
             var logger = new Mock<ILogger<IOLTALimboDetector>>();
@@ -71,7 +71,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -89,7 +89,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsSettlementRelated = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var credit = new MLGCreditEntity
@@ -104,7 +104,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsProvisional = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Credits.Add(credit);
+            _dbContext.MlgCredits.Add(credit);
 
             var statusEvent = new MLGStatusEventEntity
             {
@@ -116,7 +116,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 BankInternalStatus = "COMPLIANCE HOLD",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.StatusEvents.Add(statusEvent);
+            _dbContext.MlgStatusEvents.Add(statusEvent);
 
             await _dbContext.SaveChangesAsync();
 
@@ -144,7 +144,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -159,7 +159,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "Regular payment",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var result = await _detector.AnalyzeTransactionAsync(transaction);
@@ -183,7 +183,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -198,7 +198,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "IOLTA TRUST DEPOSIT - CLIENT SETTLEMENT",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
 
             var credit = new MLGCreditEntity
             {
@@ -212,7 +212,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsSuspense = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Credits.Add(credit);
+            _dbContext.MlgCredits.Add(credit);
 
             await _dbContext.SaveChangesAsync();
 
@@ -237,7 +237,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -252,7 +252,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "Trust deposit",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var credit = new MLGCreditEntity
@@ -267,7 +267,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 IsPosted = true,
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Credits.Add(credit);
+            _dbContext.MlgCredits.Add(credit);
 
             var notification = new MLGNotificationEntity
             {
@@ -280,7 +280,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 EvidencePointer = "/notifications/NOT-004.json",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Notifications.Add(notification);
+            _dbContext.MlgNotifications.Add(notification);
 
             await _dbContext.SaveChangesAsync();
 
@@ -305,7 +305,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             var transaction = new MLGTransactionEntity
@@ -321,7 +321,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Narrative = "Wire transfer - settlement",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Transactions.Add(transaction);
+            _dbContext.MlgTransactions.Add(transaction);
             await _dbContext.SaveChangesAsync();
 
             var gpiEvent = new MLGStatusEventEntity
@@ -334,7 +334,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 GpiStatus = "ACCC",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.StatusEvents.Add(gpiEvent);
+            _dbContext.MlgStatusEvents.Add(gpiEvent);
 
             await _dbContext.SaveChangesAsync();
 
@@ -359,7 +359,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                 Status = "ACTIVE",
                 CreatedAt = DateTime.UtcNow
             };
-            _dbContext.Accounts.Add(account);
+            _dbContext.MlgAccounts.Add(account);
             await _dbContext.SaveChangesAsync();
 
             for (int i = 0; i < 5; i++)
@@ -376,7 +376,7 @@ namespace MLG.AnomalyHunt.Module.Tests
                     Narrative = "Trust deposit",
                     CreatedAt = DateTime.UtcNow
                 };
-                _dbContext.Transactions.Add(txn);
+                _dbContext.MlgTransactions.Add(txn);
             }
             await _dbContext.SaveChangesAsync();
 

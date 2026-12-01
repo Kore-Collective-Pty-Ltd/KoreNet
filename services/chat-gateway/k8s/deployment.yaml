@@ -61,6 +61,12 @@ spec:
               value: "https://korehubservices.cognitiveservices.azure.com"
             - name: AZURE_OPENAI_API_VERSION
               value: "2025-04-01-preview"
+            # Image generation is served by the vantis-foundry Foundry account
+            # (dall-e-3 retired). gpt-image-2 is the fleet-standard image model.
+            - name: AZURE_IMAGE_ENDPOINT
+              value: "https://vantis-foundry.cognitiveservices.azure.com"
+            - name: CHAT_GATEWAY_IMAGE_DEPLOYMENT
+              value: "gpt-image-2"
             # Model selection is AUTO. Azure chain: Foundry model-router picks the
             # GPT tier per request, then gpt-6.1-sol (GlobalStandard, 10M TPM),
             # gpt-6-astra, gpt-5.5 — all deployed on korehubservices/AI. Verified via

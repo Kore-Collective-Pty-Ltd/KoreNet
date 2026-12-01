@@ -29,6 +29,15 @@ class PostboxUnavailable(RuntimeError):
     """Vault unreachable or write denied — delivery did not happen."""
 
 
+class PostboxConflict(RuntimeError):
+    """Same instruction identity resubmitted with DIFFERENT content.
+
+    Payment-truth dedupe semantics: an instruction id is bound to one
+    instruction hash. A mutated payload under a taken instruction_id is an
+    ambiguity that must fail closed — never silently overwrite the postbox
+    entry the bank may already have picked up."""
+
+
 def _get_credential():
     global _credential
     if _credential is None:
@@ -95,6 +104,13 @@ def deliver_to_postbox(
                 "digest": f"sha256:{digest}",
                 "version": existing.properties.version if existing.properties else None,
             }
+        # Same deterministic secret name (same instruction_id) but different
+        # payload — a mutation/replay ambiguity. Refuse rather than overwrite
+        # evidence the bank may already have consumed (fail closed).
+        raise PostboxConflict(
+            f"instruction {instruction_id!r} already delivered with different "
+            "content; refusing to overwrite the postbox entry"
+        )
     except ResourceNotFoundError:
         pass
     except (ClientAuthenticationError, HttpResponseError, ServiceRequestError) as exc:

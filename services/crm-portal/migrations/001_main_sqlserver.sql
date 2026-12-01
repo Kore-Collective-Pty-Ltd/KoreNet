@@ -608,8 +608,9 @@ CREATE TABLE crm.[crm_card_fund_settlements] (
     currency NVARCHAR(MAX) NOT NULL,
     pasa_rail_crossed BIT NOT NULL DEFAULT 0,
     pasa_crossing_timestamp DATETIMEOFFSET(6),
-    node_desk_status NVARCHAR(MAX) NOT NULL DEFAULT 'PENDING',
-    apo_state NVARCHAR(MAX) NOT NULL DEFAULT 'VISIBLE',
+    -- W20-BOOL: defaults minted unevidenced states; honest floors instead.
+    node_desk_status NVARCHAR(MAX) NOT NULL DEFAULT 'UNVERIFIED',
+    apo_state NVARCHAR(MAX) NOT NULL DEFAULT 'NOT_EVIDENCED',
     apo_visible_at DATETIMEOFFSET(6),
     apo_dependable_at DATETIMEOFFSET(6),
     apo_available_at DATETIMEOFFSET(6),

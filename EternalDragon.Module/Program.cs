@@ -1,11 +1,9 @@
 using Azure.Messaging.ServiceBus;
 using Common.Fabric;
 using Common.Fabric.Security;
-using EternalDragon.Module.Data;
 using EternalDragon.Module.Services;
-using Microsoft.EntityFrameworkCore;
+using Fabric.Data;
 using Common.Fabric.Messaging;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,17 +15,10 @@ builder.Services.AddKoreIdEnforcement(Common.Fabric.Messaging.KoreIdEnforcementM
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// Database
-builder.Services.AddDbContext<EternalDragonDbContext>(options =>
-{
-    var connectionString =
-        builder.Configuration.GetConnectionString("EternalDragonDb")
-        ?? Environment.GetEnvironmentVariable("ETERNAL_DRAGON_DB_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[ETERNAL DRAGON] EternalDragonDb connection string is required. " +
-            "Set ConnectionStrings:EternalDragonDb or ETERNAL_DRAGON_DB_CONNECTION_STRING.");
-    options.UseKoreDb(connectionString, builder.Configuration);
-});
+// Persistence — all data access via the Fabric data layer (SQL Server).
+// Connection resolves via ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING.
+builder.Services.AddFabricData(builder.Configuration);
 
 // Azure Service Bus
 var sbConnection = builder.Configuration["ServiceBus:ConnectionString"]
@@ -47,9 +38,14 @@ builder.Services.AddScoped<IChronicleService, ChronicleService>();
 builder.Services.AddScoped<IDoctrineService, DoctrineService>();
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<EternalDragonDbContext>("eternal-dragon-db");
+    .AddDbContextCheck<Fabric.Data.Data.FabricDbContext>("eternal-dragon-db");
 
 var app = builder.Build();
+
+// Ensure the EternalDragon fold-in tables exist. Fabric.Data migrations are not
+// compiled into any assembly, so Database.MigrateAsync() cannot create them;
+// this idempotent script covers both dbo (current image) and fabric (post-642df05d34).
+await EnsureEternalDragonSchemaAsync(app);
 
 app.UseRouting();
 app.MapControllers();
@@ -66,3 +62,42 @@ app.MapGet("/", () => Results.Ok(new
 }));
 
 app.Run();
+
+static async Task EnsureEternalDragonSchemaAsync(WebApplication app)
+{
+    var logger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("EternalDragon.SchemaEnsure");
+    try
+    {
+        var cs = Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(
+            app.Services.GetRequiredService<IConfiguration>(), provider: null);
+        if (string.IsNullOrWhiteSpace(cs))
+        {
+            logger.LogWarning("FabricDb connection string not resolved; skipping EternalDragon schema ensure.");
+            return;
+        }
+
+        await using var stream = typeof(Program).Assembly
+            .GetManifestResourceStream("EternalDragon.Module.Schema.EnsureEternalDragonSchema.sql")
+            ?? throw new InvalidOperationException("EnsureEternalDragonSchema.sql embedded resource missing.");
+        using var reader = new StreamReader(stream);
+        var script = await reader.ReadToEndAsync();
+
+        await using var connection = new Microsoft.Data.SqlClient.SqlConnection(cs);
+        await connection.OpenAsync();
+        foreach (var batch in script.Split("\nGO", StringSplitOptions.RemoveEmptyEntries))
+        {
+            var sql = string.Join('\n', batch.Split('\n')
+                .Where(l => !l.TrimStart().StartsWith("--")));
+            if (string.IsNullOrWhiteSpace(sql)) continue;
+            await using var cmd = connection.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.CommandTimeout = 120;
+            await cmd.ExecuteNonQueryAsync();
+        }
+        logger.LogInformation("EternalDragon schema ensure completed.");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "EternalDragon schema ensure failed; endpoints will error until schema exists.");
+    }
+}

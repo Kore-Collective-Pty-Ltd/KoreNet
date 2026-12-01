@@ -1,0 +1,69 @@
+{
+  "purpose": "INTAKE_ONLY_NOT_RUNTIME_CONFIGURATION",
+  "tenantLabel": "Emirates Islamic Bank PJSC",
+  "tenantId": null,
+  "registryVersion": null,
+  "approved": false,
+  "services": [
+    {
+      "environment": "sandbox",
+      "serviceId": "portal",
+      "endpoint": "https://eib.korenet.cloud",
+      "workloadIdentityId": null,
+      "jwtIssuer": "https://auth.korenet.cloud",
+      "jwtAudience": "korenet-fleet",
+      "caReference": "korenet-sandbox-issuing-ca",
+      "certificateFingerprint": "b3c392e0c129efd1155ac3363e14ed583e313e484bb273bc354190d16aa34500",
+      "lickProfile": "timestamp.nonce.canonical-json",
+      "keyId": "KORE-LICK-EIB-SANDBOX",
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    },
+    {
+      "environment": "sandbox",
+      "serviceId": "api",
+      "endpoint": "https://api-sandbox.korenet.cloud",
+      "workloadIdentityId": null,
+      "jwtIssuer": "https://auth.korenet.cloud",
+      "jwtAudience": "korenet-fleet",
+      "caReference": "korenet-sandbox-issuing-ca",
+      "certificateFingerprint": "b3c392e0c129efd1155ac3363e14ed583e313e484bb273bc354190d16aa34500",
+      "lickProfile": "timestamp.nonce.canonical-json",
+      "keyId": "KORE-LICK-EIB-SANDBOX",
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    },
+    {
+      "environment": "production",
+      "serviceId": "portal",
+      "endpoint": "https://eib.korenet.cloud",
+      "workloadIdentityId": null,
+      "jwtIssuer": "https://auth.korenet.cloud",
+      "jwtAudience": "korenet-fleet",
+      "caReference": null,
+      "certificateFingerprint": null,
+      "lickProfile": "timestamp.nonce.canonical-json",
+      "keyId": null,
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    },
+    {
+      "environment": "production",
+      "serviceId": "api",
+      "endpoint": "https://api.korenet.cloud",
+      "workloadIdentityId": null,
+      "jwtIssuer": "https://auth.korenet.cloud",
+      "jwtAudience": "korenet-fleet",
+      "caReference": null,
+      "certificateFingerprint": null,
+      "lickProfile": "timestamp.nonce.canonical-json",
+      "keyId": null,
+      "ownerEvidence": null,
+      "approver": null,
+      "validUntil": null
+    }
+  ]
+}

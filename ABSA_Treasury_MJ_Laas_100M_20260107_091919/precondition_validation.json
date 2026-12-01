@@ -1,0 +1,48 @@
+{
+  "validation_id": "VAL-16767E6E7505",
+  "timestamp": "2026-01-07T09:19:22.083207+00:00",
+  "source_account_validation": {
+    "account_exists": true,
+    "account_active": true,
+    "sufficient_balance": true,
+    "no_holds": true,
+    "signatory_authorized": true,
+    "account_number": "KC-ABSA-TREASURY-001",
+    "bank": "ABSA Bank Limited"
+  },
+  "beneficiary_account_validation": {
+    "account_exists": true,
+    "account_active": true,
+    "kyc_verified": true,
+    "no_aml_flags": true,
+    "account_number": "4086335219",
+    "account_name": "MJ Laas",
+    "bank": "ABSA Bank Limited"
+  },
+  "transfer_validation": {
+    "amount_valid": true,
+    "currency_valid": true,
+    "reference_valid": true,
+    "value_date_valid": true,
+    "amount": 100000000.0,
+    "currency": "ZAR",
+    "reference": "andile/Bryan"
+  },
+  "gapa_compliance_validation": {
+    "sarb_compliant": true,
+    "pasa_compliant": true,
+    "fica_compliant": true,
+    "exchange_control_compliant": true,
+    "aml_screened": true,
+    "kyc_verified": true,
+    "sanctions_cleared": true,
+    "pep_screened": true
+  },
+  "on_us_classification": {
+    "is_on_us": true,
+    "same_bank": true,
+    "transfer_type": "ON-US INTERNAL TREASURY BOOK TRANSFER",
+    "settlement_type": "T+0"
+  },
+  "overall_status": "PASSED"
+}

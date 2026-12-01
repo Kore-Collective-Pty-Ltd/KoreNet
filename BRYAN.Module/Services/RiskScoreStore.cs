@@ -1,6 +1,7 @@
 using System.Text.Json;
-using BRYAN.Module.Data;
 using BRYAN.Module.Models;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace BRYAN.Module.Services;
@@ -13,13 +14,13 @@ public interface IRiskScoreStore
 
 public sealed class EfRiskScoreStore : IRiskScoreStore
 {
-    private readonly BryanDbContext _db;
+    private readonly FabricDbContext _db;
 
-    public EfRiskScoreStore(BryanDbContext db) => _db = db;
+    public EfRiskScoreStore(FabricDbContext db) => _db = db;
 
     public async Task SaveAsync(RiskScore score, CancellationToken ct = default)
     {
-        _db.RiskScores.Add(new BryanRiskScoreEntity
+        _db.BryanRiskScores.Add(new BryanRiskScoreEntity
         {
             RequestId = score.RequestId,
             EntityId = score.EntityId,
@@ -35,7 +36,7 @@ public sealed class EfRiskScoreStore : IRiskScoreStore
 
     public async Task<IReadOnlyList<RiskScore>> GetRecentAsync(string entityId, int limit = 20, CancellationToken ct = default)
     {
-        var rows = await _db.RiskScores.AsNoTracking()
+        var rows = await _db.BryanRiskScores.AsNoTracking()
             .Where(x => x.EntityId == entityId)
             .OrderByDescending(x => x.ScoredAt)
             .Take(limit)

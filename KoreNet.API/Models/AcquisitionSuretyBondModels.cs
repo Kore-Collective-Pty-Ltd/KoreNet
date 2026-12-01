@@ -277,7 +277,7 @@ namespace KoreNet.API.Models
         public List<FeeDistribution> Distributions { get; set; } = new List<FeeDistribution>();
         public decimal TotalBondAmount { get; set; }
         public string Currency { get; set; } = "USD";
-        
+
         public static BondFeeStructure CreateDefault(decimal bondAmount)
         {
             var structure = new BondFeeStructure
@@ -328,7 +328,7 @@ namespace KoreNet.API.Models
                     }
                 }
             };
-            
+
             return structure;
         }
     }

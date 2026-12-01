@@ -1,0 +1,34 @@
+{
+  "country": "CM",
+  "total_in_index": 22,
+  "generated": 5,
+  "banks": {
+    "BEACCMCP": {
+      "bank_name": "Banque Des Etats D'Afrique Centrale",
+      "swift": "BEACCMCP",
+      "accounts": 3
+    },
+    "BEACCMCX": {
+      "bank_name": "Banque Des Etats D'Afrique Centrale",
+      "swift": "BEACCMCX",
+      "accounts": 3
+    },
+    "ABNGCMCX": {
+      "bank_name": "Access Bank Cameroon Plc",
+      "swift": "ABNGCMCX",
+      "accounts": 3
+    },
+    "AGBDCMCX": {
+      "bank_name": "Africa Golden Bank S.A",
+      "swift": "AGBDCMCX",
+      "accounts": 3
+    },
+    "CCEICMCX": {
+      "bank_name": "Afriland First Bank",
+      "swift": "CCEICMCX",
+      "accounts": 3
+    }
+  },
+  "zip": "CM_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 45
+}

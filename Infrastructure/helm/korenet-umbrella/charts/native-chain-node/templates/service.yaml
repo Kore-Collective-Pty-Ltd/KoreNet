@@ -14,7 +14,7 @@ spec:
       targetPort: {{ .targetPort | default .name }}
       protocol: {{ .protocol | default "TCP" }}
     {{- end }}
-{{- if .Values.service.headless }}
+{{- if (.Values.service | default dict).headless }}
 ---
 apiVersion: v1
 kind: Service

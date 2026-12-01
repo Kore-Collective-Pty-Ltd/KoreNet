@@ -47,7 +47,9 @@ class EventPublisher:
     def _sender(self):
         return self._senders.get(_TOPIC)
 
-    def emit_nostro(self, report, prev_nostro: Optional[str]) -> bool:
+    def emit_nostro(
+        self, report, prev_nostro: Optional[str], account_id: Optional[str] = None
+    ) -> bool:
         """krpt.nostro.* event on a nostro-dimension transition."""
         sender = self._senders.get(_NOSTRO_TOPIC)
         if not sender:
@@ -63,6 +65,8 @@ class EventPublisher:
             ],
             "exceptions": report.exceptions,
         }
+        if account_id:
+            body["accountId"] = str(account_id)
         try:
             from azure.servicebus import ServiceBusMessage
 
@@ -82,7 +86,31 @@ class EventPublisher:
             logger.error("nostro emit failed for %s: %s", uetr, exc)
             return False
 
-    def emit_transition(self, payment: dict, prev_hash: Optional[str], report) -> bool:
+    @staticmethod
+    def _beneficiary_account(payment: dict) -> Optional[str]:
+        """Beneficiary-side account identity, only when the payment row
+        actually carries it — never fabricated.
+
+        ``payee_account`` is the explicit beneficiary account
+        (``nostro.destination_expectation``). ``receiving_account`` is the
+        nostro/receiving account on OUR side for outbound payments, so it is
+        only treated as the beneficiary account for inbound (CREDIT)
+        payments, where it is the account being credited."""
+        p = payment or {}
+        acct = p.get("payee_account") or p.get("beneficiary_account")
+        if acct:
+            return str(acct)
+        if str(p.get("direction") or "").upper() in ("IN", "INBOUND", "CREDIT"):
+            return str(p["receiving_account"]) if p.get("receiving_account") else None
+        return None
+
+    def emit_transition(
+        self,
+        payment: dict,
+        prev_hash: Optional[str],
+        report,
+        finality_vector=None,
+    ) -> bool:
         if not self._sender:
             return False
         dim_states = "|".join(
@@ -114,6 +142,26 @@ class EventPublisher:
             "evidenceIds": report.evidence_ids,
             "exceptions": report.exceptions,
         }
+        acct = self._beneficiary_account(payment)
+        if acct:
+            body["accountId"] = acct
+        payee_id = (payment or {}).get("payee_identifier")
+        if payee_id:
+            body["beneficiaryId"] = str(payee_id)
+        if finality_vector is not None:
+            # PaymentFinalityVector (object or as_dict()) — id + state only
+            # when a vector was actually evaluated; never synthesised.
+            if isinstance(finality_vector, dict):
+                vid = finality_vector.get("vectorId")
+                fstate = finality_vector.get("finalityState")
+            else:
+                vid = getattr(finality_vector, "vector_id", None)
+                fs = getattr(finality_vector, "finality_state", None)
+                fstate = getattr(fs, "value", fs)
+            if vid:
+                body["finalityVectorId"] = str(vid)
+            if fstate:
+                body["finalityState"] = str(fstate)
         try:
             from azure.servicebus import ServiceBusMessage
 
@@ -145,6 +193,7 @@ LEDGER_LIVE_EVENTS = (
     "ledger.payment.matched",
     "ledger.payment.unmatched",
     "ledger.source.conflict",
+    "ledger.discrepancy.raised",
     "ledger.authority.changed",
     "ledger.finality.changed",
     "ledger.reconciliation.completed",
@@ -166,7 +215,9 @@ LEDGER_LIVE_EVENTS = (
 #: topic per event-name prefix; overridable per environment.
 LEDGER_TOPICS = {
     "ledger": os.environ.get("PCF_LEDGER_TOPIC", "ledger.events"),
-    "payment": os.environ.get("PCF_PAYMENT_LIFECYCLE_TOPIC", "payment.lifecycle.events"),
+    "payment": os.environ.get(
+        "PCF_PAYMENT_LIFECYCLE_TOPIC", "payment.lifecycle.events"
+    ),
     "settlement": os.environ.get("PCF_SETTLEMENT_TOPIC", "settlement-events"),
 }
 
@@ -210,7 +261,9 @@ class LedgerOutbox:
                 from azure.identity import DefaultAzureCredential
                 from azure.servicebus import ServiceBusClient
 
-                self._client = ServiceBusClient(fqdn, credential=DefaultAzureCredential())
+                self._client = ServiceBusClient(
+                    fqdn, credential=DefaultAzureCredential()
+                )
             elif conn:
                 from azure.servicebus import ServiceBusClient
 
@@ -227,28 +280,62 @@ class LedgerOutbox:
         from datetime import datetime, timezone
 
         event = {
-            "eventType": "pcf.infrastructure.error", "correlationId": correlation_id,
-            "causationId": correlation_id, "timestampUtc": datetime.now(timezone.utc).isoformat(),
-            "severity": "HIGH", "source": "payment-confirmation-fabric", "error": {"code": code},
+            "eventType": "pcf.infrastructure.error",
+            "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
+            "severity": "HIGH",
+            "source": "payment-confirmation-fabric",
+            "error": {"code": code},
         }
         logger.error(json.dumps(event))
         if self._client is None:
-            logger.error(json.dumps(dict(event, eventType="pcf.error.delivery.failed", delivery="TRANSPORT_UNAVAILABLE")))
+            logger.error(
+                json.dumps(
+                    dict(
+                        event,
+                        eventType="pcf.error.delivery.failed",
+                        delivery="TRANSPORT_UNAVAILABLE",
+                    )
+                )
+            )
             return False
         try:
             from azure.servicebus import ServiceBusMessage
 
-            with self._client.get_topic_sender("korenet-infrastructure-errors", socket_timeout=1) as sender:
-                sender.send_messages(ServiceBusMessage(
-                    json.dumps(event), message_id=ledger_message_id(code, correlation_id),
-                    correlation_id=correlation_id, subject=event["eventType"],
-                ), timeout=1)
+            with self._client.get_topic_sender(
+                "korenet-infrastructure-errors", socket_timeout=1
+            ) as sender:
+                sender.send_messages(
+                    ServiceBusMessage(
+                        json.dumps(event),
+                        message_id=ledger_message_id(code, correlation_id),
+                        correlation_id=correlation_id,
+                        subject=event["eventType"],
+                    ),
+                    timeout=1,
+                )
             return True
         except Exception:
-            logger.error(json.dumps(dict(event, eventType="pcf.error.delivery.failed", delivery="BROKER_REJECTED")))
+            logger.error(
+                json.dumps(
+                    dict(
+                        event,
+                        eventType="pcf.error.delivery.failed",
+                        delivery="BROKER_REJECTED",
+                    )
+                )
+            )
             return False
 
-    def enqueue(self, event_name: str, body: dict, *, idempotency_key: str, correlation_id: Optional[str]) -> Optional[str]:
+    def enqueue(
+        self,
+        event_name: str,
+        body: dict,
+        *,
+        idempotency_key: str,
+        correlation_id: Optional[str],
+    ) -> Optional[str]:
         if event_name not in LEDGER_LIVE_EVENTS:
             raise ValueError(f"{event_name} is not a catalogued ledger-live event")
         mid = ledger_message_id(event_name, idempotency_key)
@@ -270,11 +357,19 @@ class LedgerOutbox:
         return mid
 
     def pending(self) -> list:
-        return [self._records[m] for m in self._order if self._records[m]["status"] == "PENDING"]
+        return [
+            self._records[m]
+            for m in self._order
+            if self._records[m]["status"] == "PENDING"
+        ]
 
     def flush(self, limit: int = 500) -> dict:
         if not self._client:
-            return {"delivered": 0, "pending": len(self.pending()), "transport": self.transport}
+            return {
+                "delivered": 0,
+                "pending": len(self.pending()),
+                "transport": self.transport,
+            }
         from azure.servicebus import ServiceBusMessage
 
         delivered = failed = 0
@@ -297,10 +392,19 @@ class LedgerOutbox:
                 rec["lastError"] = str(exc)[:300]
                 if rec["attempts"] >= 10:
                     rec["status"] = "DEAD_LETTERED"
-        return {"delivered": delivered, "failed": failed, "pending": len(self.pending()), "transport": self.transport}
+        return {
+            "delivered": delivered,
+            "failed": failed,
+            "pending": len(self.pending()),
+            "transport": self.transport,
+        }
 
     def stats(self) -> dict:
         counts: dict = {}
         for r in self._records.values():
             counts[r["status"]] = counts.get(r["status"], 0) + 1
-        return {"transport": self.transport, "records": len(self._records), "byStatus": counts}
+        return {
+            "transport": self.transport,
+            "records": len(self._records),
+            "byStatus": counts,
+        }

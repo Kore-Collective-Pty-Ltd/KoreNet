@@ -42,6 +42,16 @@ public interface IKoreCRMService
 
     // Dashboard
     Task<DashboardDto> GetDashboardAsync(CancellationToken ct = default);
+
+    // Dead-letter queue — rejected orchestration events are retained for
+    // operator triage, never silently dropped
+    Task<CrmDlqEntryDto> DeadLetterAsync(CreateCrmDlqEntryDto dto, CancellationToken ct = default);
+    Task<CrmDlqStatsDto> GetDlqStatsAsync(CancellationToken ct = default);
+
+    // Approvals — four-eyes gates for orchestrated operations
+    Task<CrmApprovalDto> RequestApprovalAsync(string contactId, CreateCrmApprovalDto dto, CancellationToken ct = default);
+    Task<CrmApprovalDto?> GetApprovalAsync(string approvalId, CancellationToken ct = default);
+    Task<List<CrmApprovalDto>> GetApprovalQueueAsync(string? status, string? contactId, int limit, CancellationToken ct = default);
 }
 
 // --- DTOs ---
@@ -149,3 +159,25 @@ public record DashboardDto(
     int TotalInteractions, int TotalNotes, int TotalRelationships,
     int AuditEntries, string JsonData
 );
+
+public record CreateCrmDlqEntryDto(
+    string Source, string EventType, string Reason, string Payload,
+    string? ContactId, string? RelatedId);
+
+public record CrmDlqEntryDto(
+    string DlqId, string Source, string EventType, string Reason,
+    string Payload, string? ContactId, string? RelatedId, string CreatedAt);
+
+public record CreateCrmApprovalDto(
+    string ApprovalType, string Title, string Description,
+    double Amount, string Currency, string RequestedBy,
+    int RequiredApprovals, List<string>? EligibleApprovers,
+    string? RelatedId, string? RelatedType, string? ExpiresAt);
+
+public record CrmApprovalDto(
+    string ApprovalId, string ContactId, string ApprovalType, string Title,
+    string Description, double Amount, string Currency, string RequestedBy,
+    int RequiredApprovals, List<string> EligibleApprovers, List<string> ApprovedBy,
+    string Status, string? RelatedId, string? RelatedType, string CreatedAt);
+
+public record CrmDlqStatsDto(int Total, int Active, int Replayed, int Purged);

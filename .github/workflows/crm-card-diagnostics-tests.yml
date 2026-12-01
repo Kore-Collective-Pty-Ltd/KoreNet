@@ -36,14 +36,15 @@ permissions:
 
 jobs:
   payslips:
-    # ubuntu-latest-labeled runners in this estate are self-hosted machines
-    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
-    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
-    # .github/runner-posture-exemptions.yml.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -57,14 +58,15 @@ jobs:
           if-no-files-found: error
 
   diagnostics:
-    # ubuntu-latest-labeled runners in this estate are self-hosted machines
-    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
-    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
-    # .github/runner-posture-exemptions.yml.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

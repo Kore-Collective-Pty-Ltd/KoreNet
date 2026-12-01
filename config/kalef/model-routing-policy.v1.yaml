@@ -1,0 +1,33 @@
+# K-ALEF model routing policy (Omega-50 §9).
+#
+# Hard constraints eliminate; soft dimensions score. Restricted data can
+# never route below its clearance level. Routing preserves tool permissions
+# and security boundaries — model choice never widens authority.
+schema: korenet/kalef-model-routing/v1
+hardConstraints:
+  - data_classification_within_model_clearance   # RESTRICTED_FINANCIAL/SOVEREIGN → sovereign-cleared models only
+  - jurisdiction_supported_by_model
+  - required_capabilities_present
+  - provider_available
+  - latency_within_budget                        # when maxLatencyClass given
+  - cost_within_budget                           # when maxCostPerKToken given
+scoringWeights:
+  model_performance: 0.5
+  latency: 0.2
+  cost: 0.1
+  status_bonus: { ACTIVE: 0.2, ELIGIBLE: 0.1, SHADOW: 0.0 }
+  drift_penalty: 0.3
+fallback: top-3 eligible models returned as fallbacks
+classificationOrder:
+  [PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED_FINANCIAL, SOVEREIGN]
+trainingGate:                        # §9 weight updates only when all hold
+  - model.trainingSupported
+  - model.providerAllowsTraining
+  - trainingDataAuthorised
+  - dataResidencySatisfied
+  - evaluationSuccessful
+  - requiredApprovalsGranted
+notes: >
+  Model routing preserves tool permissions and security boundaries;
+  restricted financial data is never transmitted to unauthorised
+  external providers.

@@ -1,0 +1,368 @@
+{
+ "Cyrus USD 9.5M": {
+  "uetr": "KORE-INT-UETR-60550234-202611071823336415",
+  "result": {
+   "correlationId": "67b10836-7c9f-4ae9-8f96-09fdd8f9797c",
+   "key": "KORE-INT-UETR-60550234-202611071823336415",
+   "resolvedUetr": "KORE-INT-UETR-60550234-202611071823336415",
+   "escrow": {
+    "EscrowId": "0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+    "Amount": "9500000.000000000000000000",
+    "Currency": "USD",
+    "Purpose": "GAB-CYRUS-USD-9.5M USD 9,500,000 -> Cyrus Technology (Pty) Ltd via GAB H2H (KORE-CYRUS-USD-9500000-20261102-01; GAB ledger GAB-LGR-CYRUS-USD-201516062407)",
+    "BeneficiaryAccountName": "Cyrus Technology (Pty) Ltd",
+    "BeneficiaryAccountNumber": "1053638477",
+    "BeneficiaryBankName": "Capitec Bank Limited",
+    "BeneficiaryRoutingNumber": "",
+    "EscrowContractHash": "0x34b122ae5ddfb0fda24021a84f5b264686fa26b35be33d4d45579d6f63f508f5",
+    "TreasuryHoldId": "HOLD-07112602/01140001-3488-8449-d63a-f99586aaf975-20261107182341",
+    "Uetr": "KORE-INT-UETR-60550234-202611071823336415",
+    "BankInstructionReference": "ESC-SETTLE-0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+    "ClientPortalRef": "PORTAL-07112602/01140001-3488-8449-d63a-f99586aaf975",
+    "FinalStatus": "SETTLED_INTERNAL",
+    "ErrorMessage": "",
+    "InitiatedAt": "2026-11-07T18:23:33.642035",
+    "CompletedAt": null,
+    "VaultDebitSucceeded": true,
+    "SwiftDispatchSucceeded": false,
+    "BankCreditConfirmed": false,
+    "TreasurySignerName": "OWNER OVERRIDE - Bryan Maiden (bryan@korenet.cloud)",
+    "TreasurySignature": "OWNER-OVERRIDE|2026-11-07T19:40:49.603422+00:00|0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845|bryan@korenet.cloud|RB-GAB-CYRUS-USD-9500000-001",
+    "TreasurySignedAt": "2026-11-07T19:40:49.603422",
+    "LegalSignerName": "Bryan Maiden",
+    "LegalSignature": "KZx1o1km5jMcKChnrmEWgLdmtj96MCZf78dsGgegLpE=",
+    "LegalSignedAt": "2026-11-07T19:40:47.717635",
+    "ComprehensivePdfPath": "/app/escrow_packs/COMPREHENSIVE_ESCROW_PACK_0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa_20261107_182345.pdf",
+    "CreatedAt": "2026-11-07T18:23:47.019763",
+    "UpdatedAt": "2026-11-07T19:40:58.005629"
+   },
+   "canonicalPayment": null,
+   "evidence": {
+    "bankAcks": [],
+    "inwardConfirmations": [],
+    "settlementConfirmations": [],
+    "statementEntries": []
+   },
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": true,
+    "canonicalReconciled": false
+   },
+   "evidenceErrors": [],
+   "escrowId": "0x85f97763afa43ed89f456ac5d573ab79dd29ab389a042499460eb6218194a845",
+   "reconciledBy": [
+    "escrowLock"
+   ],
+   "reconciled": true,
+   "evidenceState": "available"
+  }
+ },
+ "Khadija USD 7.78M": {
+  "uetr": "KORE-INT-UETR-10007A5C-202611092142113475",
+  "result": {
+   "correlationId": "cb714018-b730-4325-b1e8-7d0c434bc49b",
+   "key": "KORE-INT-UETR-10007A5C-202611092142113475",
+   "resolvedUetr": "KORE-INT-UETR-10007A5C-202611092142113475",
+   "escrow": {
+    "EscrowId": "0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa",
+    "Amount": "7777777.770000000000000000",
+    "Currency": "USD",
+    "Purpose": "KORE-EIB-KHADIJA-USD-7.7M",
+    "BeneficiaryAccountName": "Khadija Islam Trading L.L.C",
+    "BeneficiaryAccountNumber": "3708501517102",
+    "BeneficiaryBankName": "Emirates Islamic Bank PJSC",
+    "BeneficiaryRoutingNumber": "MEBLAEAD",
+    "EscrowContractHash": "0x77cff839956e7eb2f6d78871e70790d19aeef64b7eda9ab2caf17fbc5390cb03",
+    "TreasuryHoldId": "HOLD-09112602/01140001-3489-12ef-bbf6-1658cc2c3fe1-20261109214217",
+    "Uetr": "KORE-INT-UETR-10007A5C-202611092142113475",
+    "BankInstructionReference": "ESC-SETTLE-0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa",
+    "ClientPortalRef": "PORTAL-09112602/01140001-3489-12ef-bbf6-1658cc2c3fe1",
+    "FinalStatus": "SETTLED_INTERNAL",
+    "ErrorMessage": "",
+    "InitiatedAt": "2026-11-09T21:42:11.347906",
+    "CompletedAt": null,
+    "VaultDebitSucceeded": true,
+    "SwiftDispatchSucceeded": false,
+    "BankCreditConfirmed": false,
+    "TreasurySignerName": "OWNER OVERRIDE - Bryan Maiden (bryan@korenet.cloud)",
+    "TreasurySignature": "OWNER-OVERRIDE|2026-11-09T23:04:30.756772+00:00|0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa|bryan@korenet.cloud|BATCH-2026-11-09",
+    "TreasurySignedAt": "2026-11-09T23:04:30.756772",
+    "LegalSignerName": "Bryan Maiden",
+    "LegalSignature": "j1hxoDSygAox3vPCZyNgLTt7DEElOkQoao7nD37WVA4=",
+    "LegalSignedAt": "2026-11-09T21:47:41.201364",
+    "ComprehensivePdfPath": "/app/escrow_packs/COMPREHENSIVE_ESCROW_PACK_0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa_20261109_214222.pdf",
+    "CreatedAt": "2026-11-09T21:42:23.958138",
+    "UpdatedAt": "2026-11-09T23:08:39.227666"
+   },
+   "canonicalPayment": null,
+   "evidence": {
+    "bankAcks": [],
+    "inwardConfirmations": [],
+    "settlementConfirmations": [],
+    "statementEntries": []
+   },
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": true,
+    "canonicalReconciled": false
+   },
+   "evidenceErrors": [],
+   "escrowId": "0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa",
+   "reconciledBy": [
+    "escrowLock"
+   ],
+   "reconciled": true,
+   "evidenceState": "available"
+  }
+ },
+ "BW Maiden ZAR": {
+  "uetr": "KORE-INT-UETR-E166350F-202611092142462245",
+  "result": {
+   "correlationId": "7b3bd252-4347-495f-9ffa-71939f56039d",
+   "key": "KORE-INT-UETR-E166350F-202611092142462245",
+   "resolvedUetr": "KORE-INT-UETR-E166350F-202611092142462245",
+   "escrow": {
+    "EscrowId": "0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370",
+    "Amount": "7777777.770000000000000000",
+    "Currency": "ZAR",
+    "Purpose": "KORE-FNB-BWMAIDEN-ZAR-7.7M",
+    "BeneficiaryAccountName": "Bryan Wayne Maiden",
+    "BeneficiaryAccountNumber": "63143136273",
+    "BeneficiaryBankName": "First National Bank",
+    "BeneficiaryRoutingNumber": "FIRNZAJJ",
+    "EscrowContractHash": "0x195cbbe7433787db1d24d3ee4859b49ff8803f7bf9f63a093d444a94c9a1f012",
+    "TreasuryHoldId": "HOLD-09112602/01140001-348c-404c-815a-16b9da2f4932-20261109214251",
+    "Uetr": "KORE-INT-UETR-E166350F-202611092142462245",
+    "BankInstructionReference": "ESC-SETTLE-0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370",
+    "ClientPortalRef": "PORTAL-09112602/01140001-348c-404c-815a-16b9da2f4932",
+    "FinalStatus": "SETTLED_INTERNAL",
+    "ErrorMessage": "",
+    "InitiatedAt": "2026-11-09T21:42:46.224605",
+    "CompletedAt": null,
+    "VaultDebitSucceeded": true,
+    "SwiftDispatchSucceeded": false,
+    "BankCreditConfirmed": false,
+    "TreasurySignerName": "OWNER OVERRIDE - Bryan Maiden (bryan@korenet.cloud)",
+    "TreasurySignature": "OWNER-OVERRIDE|2026-11-09T23:04:30.756772+00:00|0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370|bryan@korenet.cloud|BATCH-2026-11-09",
+    "TreasurySignedAt": "2026-11-09T23:04:30.756772",
+    "LegalSignerName": "Bryan Maiden",
+    "LegalSignature": "6NkxoisHwlD8kyfs16qEKVBrJxb8K6AgyxajC7K1DSE=",
+    "LegalSignedAt": "2026-11-09T21:47:42.297064",
+    "ComprehensivePdfPath": "/app/escrow_packs/COMPREHENSIVE_ESCROW_PACK_0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa_20261109_214254.pdf",
+    "CreatedAt": "2026-11-09T21:42:54.894365",
+    "UpdatedAt": "2026-11-09T23:08:45.271303"
+   },
+   "canonicalPayment": null,
+   "evidence": {
+    "bankAcks": [],
+    "inwardConfirmations": [],
+    "settlementConfirmations": [],
+    "statementEntries": []
+   },
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": true,
+    "canonicalReconciled": false
+   },
+   "evidenceErrors": [],
+   "escrowId": "0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370",
+   "reconciledBy": [
+    "escrowLock"
+   ],
+   "reconciled": true,
+   "evidenceState": "available"
+  }
+ },
+ "KoreChain ZAR": {
+  "uetr": "KORE-INT-UETR-987124A2-202611092144346108",
+  "result": {
+   "correlationId": "ce840f78-dcf1-477a-9c3b-b2d2516e4af7",
+   "key": "KORE-INT-UETR-987124A2-202611092144346108",
+   "resolvedUetr": "KORE-INT-UETR-987124A2-202611092144346108",
+   "escrow": {
+    "EscrowId": "0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d",
+    "Amount": "7777777.770000000000000000",
+    "Currency": "ZAR",
+    "Purpose": "KORE-FNB-KORECHAIN-ZAR-7.7M",
+    "BeneficiaryAccountName": "Kore Chain Pty Ltd",
+    "BeneficiaryAccountNumber": "63193784006",
+    "BeneficiaryBankName": "First National Bank",
+    "BeneficiaryRoutingNumber": "FIRNZAJJ",
+    "EscrowContractHash": "0x3ebbc43e536a765056a3d3ae7483c4867bfd6d4910defaeb768d0211a43c8dbd",
+    "TreasuryHoldId": "HOLD-09112602/01140001-3487-521a-f276-85244813ca45-20261109214440",
+    "Uetr": "KORE-INT-UETR-987124A2-202611092144346108",
+    "BankInstructionReference": "ESC-SETTLE-0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d",
+    "ClientPortalRef": "PORTAL-09112602/01140001-3487-521a-f276-85244813ca45",
+    "FinalStatus": "SETTLED_INTERNAL",
+    "ErrorMessage": "",
+    "InitiatedAt": "2026-11-09T21:44:34.610852",
+    "CompletedAt": null,
+    "VaultDebitSucceeded": true,
+    "SwiftDispatchSucceeded": false,
+    "BankCreditConfirmed": false,
+    "TreasurySignerName": "OWNER OVERRIDE - Bryan Maiden (bryan@korenet.cloud)",
+    "TreasurySignature": "OWNER-OVERRIDE|2026-11-09T23:04:30.756772+00:00|0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d|bryan@korenet.cloud|BATCH-2026-11-09",
+    "TreasurySignedAt": "2026-11-09T23:04:30.756772",
+    "LegalSignerName": "Bryan Maiden",
+    "LegalSignature": "iszMrokHibiu9ZqWKEU+tOenCo9CjDJvGMGstO40z3U=",
+    "LegalSignedAt": "2026-11-09T21:47:43.342037",
+    "ComprehensivePdfPath": "/app/escrow_packs/COMPREHENSIVE_ESCROW_PACK_0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa_20261109_214443.pdf",
+    "CreatedAt": "2026-11-09T21:44:43.850024",
+    "UpdatedAt": "2026-11-09T23:08:51.206874"
+   },
+   "canonicalPayment": null,
+   "evidence": {
+    "bankAcks": [],
+    "inwardConfirmations": [],
+    "settlementConfirmations": [],
+    "statementEntries": []
+   },
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": true,
+    "canonicalReconciled": false
+   },
+   "evidenceErrors": [],
+   "escrowId": "0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d",
+   "reconciledBy": [
+    "escrowLock"
+   ],
+   "reconciled": true,
+   "evidenceState": "available"
+  }
+ },
+ "KoreCollect FNB ZAR": {
+  "uetr": "KORE-INT-UETR-86AF1D6E-202611092145065683",
+  "result": {
+   "correlationId": "053ca939-1c45-486a-a479-ae1a9f3f1611",
+   "key": "KORE-INT-UETR-86AF1D6E-202611092145065683",
+   "resolvedUetr": "KORE-INT-UETR-86AF1D6E-202611092145065683",
+   "escrow": {
+    "EscrowId": "0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64",
+    "Amount": "7777777.770000000000000000",
+    "Currency": "ZAR",
+    "Purpose": "KORE-FNB-KORECOLL-ZAR-7.7M",
+    "BeneficiaryAccountName": "Kore Collective Pty Ltd",
+    "BeneficiaryAccountNumber": "63193789155",
+    "BeneficiaryBankName": "First National Bank",
+    "BeneficiaryRoutingNumber": "FIRNZAJJ",
+    "EscrowContractHash": "0x3753691caed5d0de6f6fbea58f929f142a6bd1eba00c05d34dd79ecae2794a5d",
+    "TreasuryHoldId": "HOLD-09112602/01140001-3485-ae12-cdd6-3010d542a32a-20261109214511",
+    "Uetr": "KORE-INT-UETR-86AF1D6E-202611092145065683",
+    "BankInstructionReference": "ESC-SETTLE-0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64",
+    "ClientPortalRef": "PORTAL-09112602/01140001-3485-ae12-cdd6-3010d542a32a",
+    "FinalStatus": "SETTLED_INTERNAL",
+    "ErrorMessage": "",
+    "InitiatedAt": "2026-11-09T21:45:06.568397",
+    "CompletedAt": null,
+    "VaultDebitSucceeded": true,
+    "SwiftDispatchSucceeded": false,
+    "BankCreditConfirmed": false,
+    "TreasurySignerName": "OWNER OVERRIDE - Bryan Maiden (bryan@korenet.cloud)",
+    "TreasurySignature": "OWNER-OVERRIDE|2026-11-09T23:04:30.756772+00:00|0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64|bryan@korenet.cloud|BATCH-2026-11-09",
+    "TreasurySignedAt": "2026-11-09T23:04:30.756772",
+    "LegalSignerName": "Bryan Maiden",
+    "LegalSignature": "oUdLmcWlZHNSa1pu7TwEfUXafaldXqomxVusLJQacxE=",
+    "LegalSignedAt": "2026-11-09T21:47:44.375564",
+    "ComprehensivePdfPath": "/app/escrow_packs/COMPREHENSIVE_ESCROW_PACK_0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa_20261109_214513.pdf",
+    "CreatedAt": "2026-11-09T21:45:14.605014",
+    "UpdatedAt": "2026-11-09T23:08:57.230490"
+   },
+   "canonicalPayment": null,
+   "evidence": {
+    "bankAcks": [],
+    "inwardConfirmations": [],
+    "settlementConfirmations": [],
+    "statementEntries": []
+   },
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": true,
+    "canonicalReconciled": false
+   },
+   "evidenceErrors": [],
+   "escrowId": "0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64",
+   "reconciledBy": [
+    "escrowLock"
+   ],
+   "reconciled": true,
+   "evidenceState": "available"
+  }
+ },
+ "KoreCollect Capitec ZAR": {
+  "uetr": "KORE-INT-UETR-11EB55CD-202611092145417152",
+  "result": {
+   "correlationId": "f0fc6bdd-3de2-4031-9d68-50283f13d600",
+   "key": "KORE-INT-UETR-11EB55CD-202611092145417152",
+   "resolvedUetr": "KORE-INT-UETR-11EB55CD-202611092145417152",
+   "escrow": {
+    "EscrowId": "0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf",
+    "Amount": "7777777.770000000000000000",
+    "Currency": "ZAR",
+    "Purpose": "KORE-CABL-KORECOLL-ZAR-7.7M",
+    "BeneficiaryAccountName": "Kore Collective Pty Ltd",
+    "BeneficiaryAccountNumber": "1053597150",
+    "BeneficiaryBankName": "Capitec Bank",
+    "BeneficiaryRoutingNumber": "CABLZAJJ",
+    "EscrowContractHash": "0x1b427c598571b1c7e1cf0164c8315e3ec6e0217a19de41745cde422f27462857",
+    "TreasuryHoldId": "HOLD-09112602/01140001-3486-1087-2a60-77c6cbf30a3b-20261109214546",
+    "Uetr": "KORE-INT-UETR-11EB55CD-202611092145417152",
+    "BankInstructionReference": "ESC-SETTLE-0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf",
+    "ClientPortalRef": "PORTAL-09112602/01140001-3486-1087-2a60-77c6cbf30a3b",
+    "FinalStatus": "SETTLED_INTERNAL",
+    "ErrorMessage": "",
+    "InitiatedAt": "2026-11-09T21:45:41.715306",
+    "CompletedAt": null,
+    "VaultDebitSucceeded": true,
+    "SwiftDispatchSucceeded": false,
+    "BankCreditConfirmed": false,
+    "TreasurySignerName": "OWNER OVERRIDE - Bryan Maiden (bryan@korenet.cloud)",
+    "TreasurySignature": "OWNER-OVERRIDE|2026-11-09T23:04:30.756772+00:00|0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf|bryan@korenet.cloud|BATCH-2026-11-09",
+    "TreasurySignedAt": "2026-11-09T23:04:30.756772",
+    "LegalSignerName": "Bryan Maiden",
+    "LegalSignature": "vuqEE7RYl/OJdoU2zszKhJSIBrJWUUwowmUNf9QZbk4=",
+    "LegalSignedAt": "2026-11-09T21:47:45.426364",
+    "ComprehensivePdfPath": "/app/escrow_packs/COMPREHENSIVE_ESCROW_PACK_0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa_20261109_214549.pdf",
+    "CreatedAt": "2026-11-09T21:45:49.772944",
+    "UpdatedAt": "2026-11-09T23:09:03.443635"
+   },
+   "canonicalPayment": null,
+   "evidence": {
+    "bankAcks": [],
+    "inwardConfirmations": [],
+    "settlementConfirmations": [],
+    "statementEntries": []
+   },
+   "verdict": {
+    "bankAck": false,
+    "inwardConfirmation": false,
+    "settlementConfirmation": false,
+    "statementEntry": false,
+    "escrowLock": true,
+    "canonicalReconciled": false
+   },
+   "evidenceErrors": [],
+   "escrowId": "0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf",
+   "reconciledBy": [
+    "escrowLock"
+   ],
+   "reconciled": true,
+   "evidenceState": "available"
+  }
+ }
+}

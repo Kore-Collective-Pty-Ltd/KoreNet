@@ -39,14 +39,21 @@ def test_retired_runbook_handler_cannot_load(monkeypatch):
     assert "rb_koreone_chip_sql_sync_001" not in sys.modules
 
 
-def test_executor_keeps_retired_runbook_disabled_by_default():
+def test_executor_does_not_register_or_dispatch_retired_runbook():
     index = (ROOT / "Tools" / "runbook-executor" / "src" / "index.ts").read_text(
         encoding="utf-8"
     )
-    assert "parseBooleanEnv('RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC', true)" in index
+    registry = (
+        ROOT / "Tools" / "runbook-executor" / "src" / "scriptRunbookRegistry.ts"
+    ).read_text(encoding="utf-8")
+    assert "RB-KOREONE-CHIP-SQL-SYNC-001" not in index
+    assert "KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID" not in index
+    assert "rb_koreone_chip_sql_sync_001.py" not in index
     assert "parseBooleanEnv('RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC', false)" not in (
         index
     )
+    assert "RB-KOREONE-CHIP-SQL-SYNC-001" not in registry
+    assert "rb_koreone_chip_sql_sync_001.py" not in registry
 
 
 def test_candidate_image_excludes_retired_path_and_enables_only_successor():

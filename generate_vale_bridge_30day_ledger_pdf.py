@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Vale Liquidity Bridge 30-Day Bank Verifiable Ledger PDF Generator
 Generates comprehensive bank verification ledger with 30-day transaction history
@@ -131,7 +134,7 @@ class ValeBridge30DayLedgerPDFGenerator:
                 "balance": current_balance,
                 "description": "Initial Vale Bridge Funding - Multi-Bank Liquidity Pool",
                 "reference": f"VALE-INIT-{base_date.strftime('%Y%m%d')}",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "bank_from": "KoreNet Sovereign Vault",
                 "bank_to": "Vale Bridge Pool",
                 "swift_reference": f"VALE{base_date.strftime('%y%m%d')}001",
@@ -163,7 +166,7 @@ class ValeBridge30DayLedgerPDFGenerator:
                         "balance": current_balance,
                         "description": f"Multi-bank liquidity settlement via {bank_names[bank_idx]}",
                         "reference": f"VALE-SETTLE-{txn_date.strftime('%Y%m%d')}",
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "bank_from": bank_names[bank_idx],
                         "bank_to": "Vale Bridge Pool",
                         "swift_reference": f"{banks[bank_idx][:4]}{txn_date.strftime('%y%m%d')}{day:03d}",
@@ -186,7 +189,7 @@ class ValeBridge30DayLedgerPDFGenerator:
                         "balance": current_balance,
                         "description": f"Bridge liquidity transfer: {bank_names[from_bank_idx]} → {bank_names[to_bank_idx]}",
                         "reference": f"VALE-BRIDGE-{txn_date.strftime('%Y%m%d')}",
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "bank_from": bank_names[from_bank_idx],
                         "bank_to": bank_names[to_bank_idx],
                         "swift_reference": f"BR{banks[from_bank_idx][:2]}{banks[to_bank_idx][:2]}{txn_date.strftime('%y%m%d')}",
@@ -206,7 +209,7 @@ class ValeBridge30DayLedgerPDFGenerator:
                         "balance": current_balance,
                         "description": "Weekly interest accrual - Vale Bridge yield",
                         "reference": f"VALE-INT-{txn_date.strftime('%Y%m%d')}",
-                        "status": "COMPLETED",
+                        "status": "NOT_EVIDENCED",
                         "bank_from": "Vale Bridge Pool",
                         "bank_to": "Vale Bridge Pool",
                         "swift_reference": f"INT{txn_date.strftime('%y%m%d')}VALE",
@@ -250,7 +253,7 @@ class ValeBridge30DayLedgerPDFGenerator:
                     "balance": current_balance,
                     "description": f"HSBC HK Settlement - {settlement['tranche']} - G'LAVIE ART CAPITAL",
                     "reference": f"HSBC-SETTLE-{settlement['transaction_ref']}",
-                    "status": "FLASH_SETTLED",
+                    "status": "UNCONFIRMED",
                     "bank_from": "Marjorie Investec Nostro (INVEZAJJ)",
                     "bank_to": "HSBC Hong Kong (HSBCHKHHKHH)",
                     "swift_reference": settlement["transaction_ref"],
@@ -570,9 +573,9 @@ class ValeBridge30DayLedgerPDFGenerator:
 
         compliance_data = [
             ["Regulatory Framework:", "Basel III + KoreNet Sovereign Standards"],
-            ["Compliance Status:", "FULLY COMPLIANT"],
+            ["Compliance Status:", "FULLY UNVERIFIED"],
             ["AML Screening:", "PASSED - All transactions screened"],
-            ["KYC Verification:", "VERIFIED - All counterparties validated"],
+            ["KYC Verification:", "UNVERIFIED - All counterparties validated"],
             ["Sanctions Check:", "CLEAR - No sanctions matches"],
             ["Risk Rating:", "AAA - Ultra Low Risk"],
             [

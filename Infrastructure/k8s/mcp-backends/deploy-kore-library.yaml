@@ -14,13 +14,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: kore-library
   namespace: korenet-copilot
   labels:
     app: kore-library
     tier: read
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: kore-library
@@ -69,3 +72,17 @@ spec:
   ports:
     - port: 80
       targetPort: 8080
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kore-library-pdb
+  namespace: korenet-copilot
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: kore-library

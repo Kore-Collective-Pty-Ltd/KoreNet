@@ -33,7 +33,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-sql-connection
-                  key: ConnectionStrings__FabricSqlDb-Odbc
+                  key: KORENET_SQL_CONNECTION_STRING_ODBC
                   optional: false
             - name: KORENET_SQL_EXPECTED_DATABASE
               valueFrom:
@@ -53,11 +53,22 @@ spec:
                   name: korenet-prime-runtime
                   key: lick-key
                   optional: false
+          startupProbe:
+            httpGet: { path: /livez, port: 8080 }
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
           readinessProbe:
             httpGet: { path: /readyz, port: 8080 }
             initialDelaySeconds: 5
             periodSeconds: 15
             timeoutSeconds: 15
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /livez, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 5
             failureThreshold: 3
           volumeMounts:
             - name: prime-runtime-keyvault

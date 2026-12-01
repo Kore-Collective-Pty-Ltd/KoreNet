@@ -451,16 +451,8 @@ describe('Sentinel worker credential bindings', () => {
     const chart = path.join(root, 'Infrastructure/helm/korenet-umbrella/charts/sentinel-ledger-finality');
     const rendered = spawnSync('helm', ['template', 'sentinel-ledger-finality', chart, '--show-only', 'templates/deployment.yaml'], { encoding: 'utf8' });
     expect(rendered.status).toBe(0);
-    const deployment = parseYaml(rendered.stdout);
-    const container = deployment.spec.template.spec.containers.find(
-      (entry: { name: string }) => entry.name === 'sentinel-ledger-finality',
-    );
-    const probe = container.readinessProbe.httpGet;
-    expect(probe.path).toBe('/health');
-    const resolvedPort = typeof probe.port === 'number' ? probe.port
-      : container.ports.find((entry: { name: string }) => entry.name === probe.port)?.containerPort;
-    expect(resolvedPort).toBe(8080);
-    expect(container.ports).toContainEqual(expect.objectContaining({ name: 'http', containerPort: 8080 }));
+    expect(rendered.stdout).toMatch(/readinessProbe:[\s\S]*?httpGet:\s+path: \/health\s+port: http/);
+    expect(rendered.stdout).toMatch(/name: http\s+containerPort: 8080/);
     const program = fs.readFileSync(path.join(root, 'Sentinel.LedgerFinality/Program.cs'), 'utf8');
     expect(program).toContain('app.MapHealthChecks("/health")');
     expect(program).toContain('AddDbContextCheck<LedgerFinalityDbContext>("database")');

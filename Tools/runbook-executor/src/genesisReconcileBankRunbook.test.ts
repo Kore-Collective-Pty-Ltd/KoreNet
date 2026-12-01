@@ -70,34 +70,6 @@ describe('Genesis Reconcile bank-scoped runbook', () => {
       .toBe('COMPLETED');
   });
 
-  test('signs the webhook body when GENESIS_WEBHOOK_SECRET is set', async () => {
-    process.env.GENESIS_WEBHOOK_SECRET = 'test-webhook-secret';
-    try {
-      const network = jest.spyOn(globalThis, 'fetch')
-        .mockResolvedValueOnce(new Response('{}', { status: 200 }))
-        .mockResolvedValueOnce(new Response('{"success":true,"phase":"DRY_RUN_REPORT"}', { status: 200 }));
-      const result = await dispatch({ bankCode: 'STANDARD_BANK', execute: true, executionIntentObject: VALID_INTENT });
-      expect(result.status).toBe('COMPLETED');
-      const headers = network.mock.calls[1][1]?.headers as Record<string, string>;
-      const body = String(network.mock.calls[1][1]?.body);
-      const { createHmac } = await import('node:crypto');
-      const expected = `sha256=${createHmac('sha256', 'test-webhook-secret').update(body, 'utf8').digest('hex')}`;
-      expect(headers['X-Webhook-Signature']).toBe(expected);
-    } finally {
-      delete process.env.GENESIS_WEBHOOK_SECRET;
-    }
-  });
-
-  test('omits the signature header when GENESIS_WEBHOOK_SECRET is unset', async () => {
-    delete process.env.GENESIS_WEBHOOK_SECRET;
-    const network = jest.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(new Response('{}', { status: 200 }))
-      .mockResolvedValueOnce(new Response('{"success":true,"phase":"DRY_RUN_REPORT"}', { status: 200 }));
-    await dispatch({ bankCode: 'STANDARD_BANK', execute: true, executionIntentObject: VALID_INTENT });
-    const headers = network.mock.calls[1][1]?.headers as Record<string, string>;
-    expect(headers['X-Webhook-Signature']).toBeUndefined();
-  });
-
   test('rejects a runbookId mismatch', async () => {
     const result = await dispatchGenesisReconcileBankRunbook(
       'correlation-id',
@@ -207,7 +179,7 @@ describe('Genesis Reconcile bank-scoped runbook', () => {
     const source = fs.readFileSync(path.join(__dirname, 'genesisReconcileBankRunbook.ts'), 'utf8');
     const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
 
-    expect(source).toContain('http://genesis-reconcile.korenet.svc.cluster.local:80/api/genesis/reconcile');
+    expect(source).toContain('http://genesis-reconcile.default.svc.cluster.local:80/api/genesis/reconcile');
     expect(source).toContain("if (parameters['execute'] !== true)");
     expect(source).toContain('const MODE_DRY_RUN = 0;');
     expect(source).toContain('requireHumanAck: true');

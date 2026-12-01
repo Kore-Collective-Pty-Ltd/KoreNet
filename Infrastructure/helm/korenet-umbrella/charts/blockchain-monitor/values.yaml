@@ -300,25 +300,15 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
-  - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
 healthCheck:
   liveness:
-    path: /healthz
+    path: /health/live
     port: 8080
     initialDelaySeconds: 30
     periodSeconds: 30
     timeoutSeconds: 5
   readiness:
-    path: /healthz
+    path: /health/live
     port: 8080
     initialDelaySeconds: 10
     periodSeconds: 10

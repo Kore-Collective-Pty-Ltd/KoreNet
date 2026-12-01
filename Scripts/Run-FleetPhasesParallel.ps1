@@ -30,19 +30,26 @@ $jobs += Start-Job -Name 'Phase2-Identity' -ScriptBlock {
         & "$root/Scripts/provision_agent_identity.ps1" -DryRun
     } else {
         if ($execute) {
-            & "$root/Scripts/Start-FleetSaibParallel.ps1" -Workers $workers -PushKeyVault
+            & (Join-Path $root 'Scripts\Start-FleetSaibParallel.ps1') -Workers $workers -PushKeyVault -SkipMcpStart
         } else {
-            & "$root/Scripts/Start-FleetSaibParallel.ps1" -Workers $workers
+            & (Join-Path $root 'Scripts\Start-FleetSaibParallel.ps1') -Workers $workers -SkipMcpStart
         }
     }
 } -ArgumentList $RepoRoot, $IdentityWorkers, $DryRun, $ExecuteAll
 
 # Phase 4 - MCP fleet embed
 $jobs += Start-Job -Name 'Phase4-MCP' -ScriptBlock {
-    param($root)
+    param($root, $dry)
     Set-Location $root
-    & "$root/infra/mcp-watchdog/start-mcp-servers.ps1" -KillExisting
-} -ArgumentList $RepoRoot
+    if ($dry) {
+        Write-Output 'DryRun: MCP startup skipped'
+        return
+    }
+    & (Join-Path $root 'infra\mcp-watchdog\start-mcp-servers.ps1')
+    if ($LASTEXITCODE -ne 0) {
+        throw "MCP startup failed with exit code $LASTEXITCODE"
+    }
+} -ArgumentList $RepoRoot, $DryRun
 
 # Phase 5 - Channel registration (dry-run unless ExecuteAll)
 $jobs += Start-Job -Name 'Phase5-Channels' -ScriptBlock {

@@ -1,0 +1,41 @@
+{
+  "artifactType": "swift-rma-request-pack",
+  "preparedUtc": "2026-11-28",
+  "origin": "ACBOps / ACB.Module (L4-SETTLEMENT)",
+  "status": "PREPARED_AWAITING_OPERATOR_SUBMISSION",
+  "requester": {
+    "institution": "Mercantile Bank Limited",
+    "bic": "LISAZAJJ",
+    "branchCode": "450905",
+    "jurisdiction": "ZA",
+    "usettl": {
+      "bankNodeId": "mercantile",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-LISAZAJJ-KORE-ZA-001"
+    }
+  },
+  "counterparty": {
+    "institution": "South African Reserve Bank",
+    "bic": "SARBZAJP",
+    "jurisdiction": "ZA",
+    "usettl": {
+      "bankNodeId": "sarb",
+      "membership": "ADMITTED",
+      "pairingId": "BAP-SARBZAJP-KORE-ZA-001"
+    }
+  },
+  "request": {
+    "rmaDirection": "bidirectional",
+    "trafficClasses": ["FIN", "FINplus-ISO20022"],
+    "messageFamilies": ["cat1", "cat2", "cat9", "pacs", "camt"],
+    "credentialsExchange": "bilateral security officer certificate/DN exchange",
+    "usettlPairingRecognition": true
+  },
+  "operatorActions": [
+    "Submit RMA relationship request to SARBZAJP via LISAZAJJ SWIFT connectivity (Alliance/Lite2/provider portal)",
+    "Validate SARBZAJP against SWIFTRef before submission",
+    "Notify SARB NPSD bilaterally for reciprocal acceptance",
+    "Lodge RMA acceptance evidence against both USETTL pairing manifests"
+  ],
+  "provenance": "LOCAL_IMPLEMENTATION — documentary preparation only; no live SWIFT traffic generated from this workspace"
+}

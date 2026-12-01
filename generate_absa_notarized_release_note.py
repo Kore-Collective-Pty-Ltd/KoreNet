@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import json
 import datetime
 from reportlab.lib.pagesizes import A4
@@ -157,7 +160,7 @@ def generate_absa_notarized_release_note():
     story.append(Paragraph("SETTLEMENT AND PROCESSING DETAILS", header_style))
 
     settlement_data = [
-        ["Settlement Status:", "COMPLETED"],
+        ["Settlement Status:", "NOT_EVIDENCED"],
         ["Processing Method:", "Real-Time Settlement"],
         ["MT103 Reference:", "MT103-ABSA-2M-ZAR-" + timestamp],
         ["OTT Token:", "OTT-ABSA-" + timestamp[:8]],
@@ -167,7 +170,7 @@ def generate_absa_notarized_release_note():
             "Execution Timestamp:",
             datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
         ],
-        ["Trust Account Settlement:", "VERIFIED"],
+        ["Trust Account Settlement:", "UNVERIFIED"],
         ["Compliance Status:", "AML/KYC Verified"],
     ]
 

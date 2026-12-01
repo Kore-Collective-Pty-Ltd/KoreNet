@@ -22,5 +22,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.AzureSql\KoreNet.AzureSql.csproj" />
+    <ProjectReference Include="..\..\KoreNet.OmegaEngine\KoreNet.OmegaEngine.csproj" />
   </ItemGroup>
 </Project>

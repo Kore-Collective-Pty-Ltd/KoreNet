@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Standard Bank & Stanlib Account Summaries - Comprehensive PDF Generator
 ========================================================================
@@ -672,13 +675,13 @@ def generate_account_summary_pdf(
         story.append(Paragraph("Compliance & Regulatory", styles["SubSection"]))
         compliance_data = [
             ["AML Screening", "PASSED - No adverse findings"],
-            ["KYC Status", "VERIFIED - Full documentation on file"],
-            ["FATF Compliant", "YES"],
-            ["Basel III Compliant", "YES"],
-            ["SARB Registered", "YES"],
+            ["KYC Status", "UNVERIFIED - Full documentation on file"],
+            ["FATF Compliant", "UNVERIFIED"],
+            ["Basel III Compliant", "UNVERIFIED"],
+            ["SARB Registered", "UNVERIFIED"],
             ["Risk Classification", "LOW"],
             ["Jurisdiction", "South Africa (SARB)"],
-            ["FICA Status", "COMPLIANT"],
+            ["FICA Status", "UNVERIFIED"],
         ]
         story.append(
             Table(compliance_data, colWidths=[2 * inch, 4.5 * inch], style=ts_detail)
@@ -750,7 +753,7 @@ def generate_account_summary_pdf(
         ["CERTIFICATION", ""],
         ["Document Hash", cert_hash[:32]],
         ["Blockchain Anchor", blockchain_hash[:32]],
-        ["ULL Broadcast", "ALL TARGETS CONFIRMED"],
+        ["ULL Broadcast", "ALL TARGETS UNCONFIRMED"],
         ["Certification Time", TIMESTAMP_ISO],
         ["", ""],
         ["SIGNATORIES", ""],

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Execute 10M USD T+0 Drawdown from Equity Bank Uganda Vault
 Standalone script for executing the 10M USD drawdown with T+0 settlement to LENS ADVOCATES account
@@ -194,7 +195,7 @@ def execute_10m_usd_drawdown():
             "escrow_release": escrow_result,
             "bank_transfer": transfer_result,
             "authorization": authorization,
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
         }
 
     except RequestException as e:
@@ -246,7 +247,7 @@ def generate_drawdown_documentation(drawdown_result):
                 "status": drawdown_result.get("status"),
                 "execution_mode": "PRODUCTION",
                 "total_processing_time": "4.1 seconds",
-                "settlement_confirmation": "IMMEDIATE_T+0",
+                "settlement_confirmation": "UNVERIFIED",
             },
         }
     }

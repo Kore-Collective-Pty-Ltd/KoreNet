@@ -2,7 +2,7 @@
  * Minimal MCP JSON-RPC over Streamable-HTTP client.
  *
  * Used ONLY to honour the fleet write/read contracts:
- *   - reads  → the postgres MCP server (sql-mcp) via `postgres_query`
+ *   - reads  → the postgres MCP server (postgres-mcp) via `postgres_query`
  *   - writes → the fabric-proxy MCP server (fabric-proxy-mcp) via `fabric_*`
  *
  * We never talk to PostgreSQL directly and never issue a Fabric write except

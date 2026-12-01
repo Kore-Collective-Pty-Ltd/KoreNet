@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
+# W20-RESIDUAL truthNote: documents are generated locally by this script; they are
+# NOT bank-issued and carry no bank/rail/ledger evidence. "OFFICIAL"/"BANK-ISSUED"
+# wording relabelled to honest local-document labels.
 """
-Investec Bank Limited Official Payment Documents - Branded & Stamped TXT + ZIP
+Investec Bank Limited Payment Documents - Locally Generated TXT + ZIP (NOT BANK-ISSUED)
 ==============================================================
 
-Generates branded and stamped official Investec Bank Limited payment documents
-for ALL Investec Bank Limited payments sent or received, verifiable and bank-issued.
+Generates locally generated Investec Bank Limited payment documents
+for ALL Investec Bank Limited payments sent or received. These documents are
+produced by this script only — they are not issued, stamped or verified by
+Investec Bank Limited and assert no bank-side settlement, posting or credit evidence.
 
 Each document includes:
-- Official Investec Bank Limited branding header
+- Investec Bank Limited branding header (locally rendered, not bank-issued)
 - Full payment details (sender, receiver, amount, currency, reference)
 - SWIFT MT103 message details where available
 - LICK signature verification (all 27 variants)
@@ -17,7 +25,7 @@ Each document includes:
 - JWT SuperAdmin token metadata
 - Sovereign Quantum Quantum Handshake
 - Sovereign Authority multi-signature seal
-- Official Investec Bank Limited Bank-Issued Stamp with verification code
+- Locally generated document stamp (NOT bank-issued) with local verification code
 - Document hash for tamper detection
 
 All documents are packaged into a single ZIP with a JSON manifest.
@@ -218,7 +226,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "FIRNZAJJ",
         "beneficiary_branch": "250655",
         "escrow_id": "ESC-INV-AMC-100K",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-amc-100k-lick").hexdigest(),
         "blockchain_anchor": "0xinvamc100klick00000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -247,7 +255,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-1B-INST",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-1b-institutional-lick").hexdigest(),
         "blockchain_anchor": "0xinv1binstitutionallick",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -276,7 +284,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-500M-WEALTH",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-500m-wealth-lick").hexdigest(),
         "blockchain_anchor": "0xinv500mwealthlick00000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -305,7 +313,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-250M-PB",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-250m-private-lick").hexdigest(),
         "blockchain_anchor": "0xinv250mprivatelick0000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -334,7 +342,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-100M-PROP",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-100m-property-lick").hexdigest(),
         "blockchain_anchor": "0xinv100mpropertylick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -363,7 +371,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-50M-SP",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-50m-structured-lick").hexdigest(),
         "blockchain_anchor": "0xinv50mstructuredlick00",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -392,7 +400,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-10M-ESCROW",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-10m-escrow-lick").hexdigest(),
         "blockchain_anchor": "0xinv10mescrowlick000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -421,7 +429,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-5M-SEC",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-5m-securities-lick").hexdigest(),
         "blockchain_anchor": "0xinv5msecuritieslick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -450,7 +458,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-1M-FX",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-1m-forex-lick").hexdigest(),
         "blockchain_anchor": "0xinv1mforexlick00000000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -479,7 +487,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-500K-ADV",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-500k-advisory-lick").hexdigest(),
         "blockchain_anchor": "0xinv500kadvisorylick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -508,7 +516,7 @@ INVESTEC_PAYMENTS: List[Dict[str, Any]] = [
         "beneficiary_swift": "IVESZAJJXXX",
         "beneficiary_branch": "580105",
         "escrow_id": "ESC-INV-RECV-200M-ABSA",
-        "status": "CONFIRMED",
+        "status": "UNCONFIRMED",
         "lick_signature": hashlib.sha256(b"inv-recv-200m-absa-lick").hexdigest(),
         "blockchain_anchor": "0xinvrecv200mabsalick000",
         "signers": ["BW Maiden", "General Benjii", "settlement.executor@korenet.vip"],
@@ -678,7 +686,7 @@ def format_amount(amount: Decimal, currency: str) -> str:
 def generate_payment_txt(
     payment: Dict[str, Any], output_dir: str, doc_index: int
 ) -> str:
-    """Generate a branded, stamped official Investec Bank Limited payment document as TXT."""
+    """Generate a locally generated Investec Bank Limited payment document as TXT (not bank-issued)."""
     payment_id = payment["payment_id"]
     direction = payment["direction"]
     amount = payment["amount"]
@@ -726,8 +734,8 @@ def generate_payment_txt(
     # ===== HEADER =====
     sep("=")
     add(f"{'INVESTEC BANK LIMITED':^{w}}")
-    add(f"{'OFFICIAL PAYMENT DOCUMENT':^{w}}")
-    add(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^{w}}")
+    add(f"{'PAYMENT DOCUMENT - LOCALLY GENERATED':^{w}}")
+    add(f"{'UNVERIFIED  |  NOT BANK-ISSUED  |  NO BANK EVIDENCE':^{w}}")
     sep("=")
     add()
     add(f"  Bank:                  {INVESTEC_BANK['bank_name']}")
@@ -871,9 +879,9 @@ def generate_payment_txt(
     add(f"                         {sovereign_seal['seal_hash_sha512'][64:]}")
     add()
 
-    # ===== INVESTEC BANK-ISSUED STAMP =====
+    # ===== INVESTEC LOCAL DOCUMENT STAMP - NOT BANK-ISSUED =====
     sep("*")
-    add(f"{'*** OFFICIAL INVESTEC BANK-ISSUED STAMP ***':^{w}}")
+    add(f"{'*** LOCALLY GENERATED INVESTEC DOCUMENT STAMP - NOT BANK-ISSUED ***':^{w}}")
     sep("*")
     add()
     add(f"  Stamp Reference:       {stamp_ref}")
@@ -883,13 +891,13 @@ def generate_payment_txt(
     add(f"  FSP:                   {INVESTEC_BANK['fsp_number']}")
     add(f"  Regulated by:          {INVESTEC_BANK['regulatory_body']}")
     add(f"  Stamp Date:            {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
-    add(f"  Document Type:         OFFICIAL PAYMENT DOCUMENT - {direction}")
+    add(f"  Document Type:         PAYMENT DOCUMENT (NOT BANK-ISSUED) - {direction}")
     add(f"  Payment Amount:        {format_amount(amount, currency)}")
     add(f"  Document Hash:         {doc_hash}")
     add()
-    add(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT DOCUMENT':^{w-4}}")
+    add(f"  {'LOCAL SEAL APPLIED - NOT BANK-ISSUED - UNVERIFIED PAYMENT DOCUMENT':^{w-4}}")
     add(
-        f"  {'This document is issued by Investec Bank Limited and is verifiable.':^{w-4}}"
+        f"  {'This document was generated locally and is NOT issued or verified by Investec Bank Limited.':^{w-4}}"
     )
     add(
         f"  {'Tampering with this document is a criminal offence under South African law.':^{w-4}}"
@@ -933,7 +941,7 @@ def generate_payment_txt(
 def main() -> None:
     """Generate all Investec Bank Limited payment documents and package into ZIP."""
     print("=" * 100)
-    print("INVESTEC OFFICIAL PAYMENT DOCUMENTS - BRANDED & STAMPED TXT + ZIP")
+    print("INVESTEC PAYMENT DOCUMENTS - LOCALLY GENERATED TXT + ZIP (NOT BANK-ISSUED)")
     print(f"Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
     print("=" * 100)
     print()
@@ -952,7 +960,7 @@ def main() -> None:
 
     # ===== PHASE 1: Generate TXT documents =====
     print("=" * 100)
-    print("PHASE 1: GENERATING BRANDED & STAMPED OFFICIAL INVESTEC PAYMENT DOCUMENTS")
+    print("PHASE 1: GENERATING LOCALLY GENERATED INVESTEC PAYMENT DOCUMENTS (NOT BANK-ISSUED)")
     print("=" * 100)
     print()
 
@@ -981,7 +989,7 @@ def main() -> None:
         print(f"    -> {os.path.basename(filepath)}")
         print(f"    LICK: 27 variants | UV: 17 modes | OmniVision: 11 scopes")
         print(f"    mTLS: SuperAdmin | JWT: SuperAdmin | Handshake: COMPLETE")
-        print(f"    BANK-ISSUED STAMP: APPLIED")
+        print(f"    LOCAL STAMP APPLIED - NOT BANK-ISSUED")
         print()
 
     # ===== PHASE 2: Create summary document =====
@@ -993,8 +1001,8 @@ def main() -> None:
     summary_lines: List[str] = []
     summary_lines.append("=" * 100)
     summary_lines.append(f"{'INVESTEC BANK LIMITED':^100}")
-    summary_lines.append(f"{'OFFICIAL PAYMENT SUMMARY - ALL INVESTEC PAYMENTS':^100}")
-    summary_lines.append(f"{'BANK-ISSUED  |  BRANDED  |  STAMPED  |  VERIFIABLE':^100}")
+    summary_lines.append(f"{'PAYMENT SUMMARY - ALL INVESTEC PAYMENTS (NOT BANK-ISSUED)':^100}")
+    summary_lines.append(f"{'UNVERIFIED  |  NOT BANK-ISSUED  |  NO BANK EVIDENCE':^100}")
     summary_lines.append("=" * 100)
     summary_lines.append("")
     summary_lines.append(f"  Generated: {TIMESTAMP.strftime('%Y-%m-%d %H:%M:%S UTC')}")
@@ -1057,7 +1065,7 @@ def main() -> None:
     )
 
     summary_lines.append("*" * 100)
-    summary_lines.append(f"{'*** OFFICIAL INVESTEC BANK-ISSUED STAMP ***':^100}")
+    summary_lines.append(f"{'*** LOCALLY GENERATED INVESTEC DOCUMENT STAMP - NOT BANK-ISSUED ***':^100}")
     summary_lines.append("*" * 100)
     summary_lines.append(f"  Stamp Reference:    {stamp_ref}")
     summary_lines.append(f"  Verification Code:  {verification_code}")
@@ -1065,7 +1073,7 @@ def main() -> None:
     summary_lines.append(f"  Reg. No:            {INVESTEC_BANK['registration']}")
     summary_lines.append(f"  FSP:                {INVESTEC_BANK['fsp_number']}")
     summary_lines.append(f"  Document Hash:      {summary_hash}")
-    summary_lines.append(f"  {'BANK SEAL APPLIED - BANK-ISSUED PAYMENT SUMMARY':^96}")
+    summary_lines.append(f"  {'LOCAL SEAL APPLIED - NOT BANK-ISSUED - UNVERIFIED PAYMENT SUMMARY':^96}")
     summary_lines.append("*" * 100)
 
     summary_filepath = os.path.join(
@@ -1084,7 +1092,7 @@ def main() -> None:
     print("=" * 100)
     print()
 
-    zip_filename = f"Investec_All_Payment_Documents_Branded_Stamped_{TIMESTAMP_STR}.zip"
+    zip_filename = f"Investec_All_Payment_Documents_Local_{TIMESTAMP_STR}.zip"
     zip_filepath = os.path.join(output_dir, zip_filename)
 
     with zipfile.ZipFile(zip_filepath, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -1168,7 +1176,7 @@ def main() -> None:
     print(f"  Total TXT Files:         {len(generated_files)}")
     print(f"  ZIP File:                {zip_filepath}")
     print(f"  Manifest:                {manifest_filepath}")
-    print(f"  Bank-Issued Stamp:       APPLIED TO ALL DOCUMENTS")
+    print(f"  Local Stamp (Not Bank-Issued): APPLIED TO ALL DOCUMENTS")
     print(f"  Output Directory:        {output_dir}")
     print()
     print(f"  SENT PAYMENTS ({sent_count}):")

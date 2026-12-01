@@ -192,7 +192,7 @@ public class LiquidityCardService : ILiquidityCardService
         var card = await _dbContext.CardRecords.FirstOrDefaultAsync(c => c.Id == request.CardId);
         if (card == null) return new FundingResult(false, null, 0, "FAILED", null, "Card not found");
         var fundingId = _koreIdService.GenerateSpecialKoreId("FND", "FUND");
-        var transaction = new CardTransaction { Id = fundingId, CardId = request.CardId, VaultId = request.SourceId, TransactionType = "FUNDING", Amount = (double)request.Amount, Currency = card.Currency, Reference = request.Reference, SettlementType = "T0", SettlementStatus = "SETTLED", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "FUND", sourceType = request.SourceType, timestamp = DateTime.UtcNow }) };
+        var transaction = new CardTransaction { Id = fundingId, CardId = request.CardId, VaultId = request.SourceId, TransactionType = "FUNDING", Amount = (double)request.Amount, Currency = card.Currency, Reference = request.Reference, SettlementType = "T0", SettlementStatus = "INTERNAL_SETTLED", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "FUND", sourceType = request.SourceType, timestamp = DateTime.UtcNow }) };
         card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
@@ -219,7 +219,7 @@ public class LiquidityCardService : ILiquidityCardService
         var balanceInfo = await GetBalanceAsync(request.CardId);
         if (balanceInfo.Available < request.Amount) return new WithdrawResult(false, null, 0, "FAILED", "Insufficient balance");
         var withdrawalId = _koreIdService.GenerateSpecialKoreId("WTH", "WDRW");
-        var transaction = new CardTransaction { Id = withdrawalId, CardId = request.CardId, VaultId = request.DestinationId, TransactionType = "WITHDRAWAL", Amount = (double)request.Amount, Currency = card.Currency, SettlementType = "T0", SettlementStatus = "SETTLED", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "WITHDRAW", destinationType = request.DestinationType, timestamp = DateTime.UtcNow }) };
+        var transaction = new CardTransaction { Id = withdrawalId, CardId = request.CardId, VaultId = request.DestinationId, TransactionType = "WITHDRAWAL", Amount = (double)request.Amount, Currency = card.Currency, SettlementType = "T0", SettlementStatus = "INTERNAL_SETTLED", TransactionStatus = "APPROVED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "WITHDRAW", destinationType = request.DestinationType, timestamp = DateTime.UtcNow }) };
         card.UpdatedAt = DateTime.UtcNow;
         _dbContext.CardTransactions.Add(transaction);
         await _dbContext.SaveChangesAsync();
@@ -394,7 +394,7 @@ public class LiquidityCardService : ILiquidityCardService
         {
             card.UpdatedAt = DateTime.UtcNow;
         }
-        var redeemTx = new CardTransaction { Id = redemptionId, CardId = cardId, TransactionType = "REWARDS_REDEMPTION", Amount = (double)request.Points, Currency = card?.Currency ?? "ZAR", TransactionStatus = "APPROVED", SettlementStatus = "SETTLED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "REDEEM_REWARDS", points = request.Points, cashValue }) };
+        var redeemTx = new CardTransaction { Id = redemptionId, CardId = cardId, TransactionType = "REWARDS_REDEMPTION", Amount = (double)request.Points, Currency = card?.Currency ?? "ZAR", TransactionStatus = "APPROVED", SettlementStatus = "INTERNAL_SETTLED", CreatedAt = DateTime.UtcNow, SettledAt = DateTime.UtcNow, AuditTrail = JsonSerializer.Serialize(new { operation = "REDEEM_REWARDS", points = request.Points, cashValue }) };
         _dbContext.CardTransactions.Add(redeemTx);
         await _dbContext.SaveChangesAsync();
         await _auditTrail.LogAsync("RewardsRedeemed", new { cardId, redemptionId, points = request.Points, cashValue });

@@ -1,0 +1,225 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreVaultDAO.Module</name>
+    </assembly>
+    <members>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="T:KoreVaultDAO.Module.Services.IVaultDAOProposalService">
+            <summary>
+            DAO governance proposal management for KoreVaultDAO.
+            Supports on-chain and off-chain proposals with multi-sig execution gates.
+            </summary>
+        </member>
+        <member name="T:KoreVaultDAO.Module.Services.IVaultDAOTreasuryService">
+            <summary>
+            DAO treasury management — controls vault asset allocation via governance.
+            All treasury mutations require a passed, quorum-met proposal.
+            </summary>
+        </member>
+        <member name="T:KoreVaultDAO.Module.Services.IVaultDAOWeb3BridgeService">
+            <summary>
+            Web3 / on-chain integration — publishes DAO decisions to KoreChain and EVM chains.
+            </summary>
+        </member>
+        <member name="T:KoreVaultDAO.Module.KorevaultdaoReflection">
+            <summary>Holder for reflection information generated from Protos/korevaultdao.proto</summary>
+        </member>
+        <member name="P:KoreVaultDAO.Module.KorevaultdaoReflection.Descriptor">
+            <summary>File descriptor for Protos/korevaultdao.proto</summary>
+        </member>
+        <member name="F:KoreVaultDAO.Module.HealthResponse.IsHealthyFieldNumber">
+            <summary>Field number for the "is_healthy" field.</summary>
+        </member>
+        <member name="F:KoreVaultDAO.Module.HealthResponse.VersionFieldNumber">
+            <summary>Field number for the "version" field.</summary>
+        </member>
+        <member name="F:KoreVaultDAO.Module.HealthResponse.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="P:KoreVaultDAO.Module.KoreVaultDAOService.Descriptor">
+            <summary>Service descriptor</summary>
+        </member>
+        <member name="T:KoreVaultDAO.Module.KoreVaultDAOService.KoreVaultDAOServiceBase">
+            <summary>Base class for server-side implementations of KoreVaultDAOService</summary>
+        </member>
+        <member name="M:KoreVaultDAO.Module.KoreVaultDAOService.BindService(KoreVaultDAO.Module.KoreVaultDAOService.KoreVaultDAOServiceBase)">
+            <summary>Creates service definition that can be registered with a server</summary>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:KoreVaultDAO.Module.KoreVaultDAOService.BindService(Grpc.Core.ServiceBinderBase,KoreVaultDAO.Module.KoreVaultDAOService.KoreVaultDAOServiceBase)">
+            <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
+            Note: this method is part of an experimental API that can change or be removed without any prior notice.</summary>
+            <param name="serviceBinder">Service methods will be bound by calling <c>AddMethod</c> on this object.</param>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="T:Company.Protos.CommonMessagesReflection">
+            <summary>Holder for reflection information generated from Protos/common_messages.proto</summary>
+        </member>
+        <member name="P:Company.Protos.CommonMessagesReflection.Descriptor">
+            <summary>File descriptor for Protos/common_messages.proto</summary>
+        </member>
+        <member name="T:Company.Protos.AssetMetadata">
+            <summary>
+            Shared messages
+            </summary>
+        </member>
+        <member name="F:Company.Protos.AssetMetadata.NameFieldNumber">
+            <summary>Field number for the "name" field.</summary>
+        </member>
+        <member name="F:Company.Protos.AssetMetadata.DescriptionFieldNumber">
+            <summary>Field number for the "description" field.</summary>
+        </member>
+        <member name="F:Company.Protos.AssetMetadata.CategoryFieldNumber">
+            <summary>Field number for the "category" field.</summary>
+        </member>
+        <member name="F:Company.Protos.AssetMetadata.ValueUsdFieldNumber">
+            <summary>Field number for the "value_usd" field.</summary>
+        </member>
+        <member name="F:Company.Protos.QuantumPayload.DataFieldNumber">
+            <summary>Field number for the "data" field.</summary>
+        </member>
+        <member name="F:Company.Protos.QuantumPayload.EncodingFieldNumber">
+            <summary>Field number for the "encoding" field.</summary>
+        </member>
+        <member name="F:Company.Protos.SatelliteNodeInfo.NodeIdFieldNumber">
+            <summary>Field number for the "node_id" field.</summary>
+        </member>
+        <member name="F:Company.Protos.SatelliteNodeInfo.LocationFieldNumber">
+            <summary>Field number for the "location" field.</summary>
+        </member>
+        <member name="F:Company.Protos.SatelliteNodeInfo.StatusFieldNumber">
+            <summary>Field number for the "status" field.</summary>
+        </member>
+        <member name="F:Company.Protos.CrossChainToken.TokenIdFieldNumber">
+            <summary>Field number for the "token_id" field.</summary>
+        </member>
+        <member name="F:Company.Protos.CrossChainToken.SymbolFieldNumber">
+            <summary>Field number for the "symbol" field.</summary>
+        </member>
+        <member name="F:Company.Protos.CrossChainToken.DecimalsFieldNumber">
+            <summary>Field number for the "decimals" field.</summary>
+        </member>
+        <member name="F:Company.Protos.ChainIdentifier.ChainNameFieldNumber">
+            <summary>Field number for the "chain_name" field.</summary>
+        </member>
+        <member name="F:Company.Protos.ChainIdentifier.ChainIdFieldNumber">
+            <summary>Field number for the "chain_id" field.</summary>
+        </member>
+        <member name="F:Company.Protos.OracleResult.StatusFieldNumber">
+            <summary>Field number for the "status" field.</summary>
+        </member>
+        <member name="F:Company.Protos.OracleResult.DataFieldNumber">
+            <summary>Field number for the "data" field.</summary>
+        </member>
+        <member name="F:Company.Protos.DataSource.SourceNameFieldNumber">
+            <summary>Field number for the "source_name" field.</summary>
+        </member>
+        <member name="F:Company.Protos.DataSource.EndpointFieldNumber">
+            <summary>Field number for the "endpoint" field.</summary>
+        </member>
+        <member name="T:Kore.VaultDAO.AssetTokenizationReflection">
+            <summary>Holder for reflection information generated from Protos/asset_tokenization.proto</summary>
+        </member>
+        <member name="P:Kore.VaultDAO.AssetTokenizationReflection.Descriptor">
+            <summary>File descriptor for Protos/asset_tokenization.proto</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationRequest.AssetIdFieldNumber">
+            <summary>Field number for the "asset_id" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationRequest.OwnerIdFieldNumber">
+            <summary>Field number for the "owner_id" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationRequest.MetadataJsonFieldNumber">
+            <summary>Field number for the "metadata_json" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationRequest.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationRequest.AssetNameFieldNumber">
+            <summary>Field number for the "asset_name" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationRequest.AssetTypeFieldNumber">
+            <summary>Field number for the "asset_type" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationRequest.TotalSupplyFieldNumber">
+            <summary>Field number for the "total_supply" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationRequest.SymbolFieldNumber">
+            <summary>Field number for the "symbol" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationResponse.StatusFieldNumber">
+            <summary>Field number for the "status" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationResponse.TokenIdFieldNumber">
+            <summary>Field number for the "token_id" field.</summary>
+        </member>
+        <member name="F:Kore.VaultDAO.AssetTokenizationResponse.MessageFieldNumber">
+            <summary>Field number for the "message" field.</summary>
+        </member>
+        <member name="P:Kore.VaultDAO.AssetTokenizationService.Descriptor">
+            <summary>Service descriptor</summary>
+        </member>
+        <member name="T:Kore.VaultDAO.AssetTokenizationService.AssetTokenizationServiceBase">
+            <summary>Base class for server-side implementations of AssetTokenizationService</summary>
+        </member>
+        <member name="M:Kore.VaultDAO.AssetTokenizationService.BindService(Kore.VaultDAO.AssetTokenizationService.AssetTokenizationServiceBase)">
+            <summary>Creates service definition that can be registered with a server</summary>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:Kore.VaultDAO.AssetTokenizationService.BindService(Grpc.Core.ServiceBinderBase,Kore.VaultDAO.AssetTokenizationService.AssetTokenizationServiceBase)">
+            <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
+            Note: this method is part of an experimental API that can change or be removed without any prior notice.</summary>
+            <param name="serviceBinder">Service methods will be bound by calling <c>AddMethod</c> on this object.</param>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

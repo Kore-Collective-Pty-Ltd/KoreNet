@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github/workflows/korebank-payroll-images-build.yml"
 EXECUTOR = ROOT / "Tools/runbook-executor/src/index.ts"
 EXECUTOR_DOCKERFILE = ROOT / "Tools/runbook-executor/Dockerfile"
+PAYLOAD_MANIFEST = ROOT / "Tools/runbook-executor/runtime-payload-manifest.txt"
 
 
 def test_workflow_is_manual_build_only_and_sha_bound() -> None:
@@ -37,21 +38,68 @@ def test_workflow_builds_exactly_seven_approved_repositories() -> None:
         "uma",
     }
 
-    assert text.count("az acr build ") == 7
-    assert text.count("az acr repository show ") == 7
+    assert text.count("az acr build ") == 8
+    assert text.count("az acr repository show ") == 8
     for repository in expected:
         assert f'--image "{repository}:${{SOURCE_SHA}}"' in text
     assert "--build-arg PORTAL_VARIANT=kcm1" in text
 
 
+def test_banking_branch_builds_one_repository_then_exits() -> None:
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    inputs = workflow[True]["workflow_dispatch"]["inputs"]
+    assert inputs["imageScope"]["options"] == ["payroll", "banking"]
+    step = next(
+        item
+        for item in workflow["jobs"]["build-only"]["steps"]
+        if item.get("name") == "Build seven release images in ACR"
+    )
+    branch = (
+        step["run"]
+        .split('if [ "${IMAGE_SCOPE}" = "banking" ]; then', 1)[1]
+        .split("\nfi\n", 1)[0]
+    )
+    assert branch.count("az acr build ") == 1
+    assert '--image "korebank-portal:${SOURCE_SHA}"' in branch
+    assert "exit 0" in branch
+
+
+def test_runbook_scope_is_optional_and_requires_matching_intent() -> None:
+    spec = yaml.safe_load(
+        (ROOT / "config/runbooks/RB-KOREBANK-PAYROLL-IMAGES-BUILD-001.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert "imageScope" in spec["optionalParameters"]
+    assert spec["scope"]["imageScope"] == {
+        "default": "payroll",
+        "allowed": ["payroll", "banking"],
+        "bankingRepository": "korebank-portal",
+        "intentMustMatch": True,
+    }
+    assert spec["contract"]["pnrPreflightRequired"] is True
+    assert spec["contract"]["approvalEnvelopeRequired"] is True
+
+
 def test_treasury_build_includes_shared_guard_in_bounded_context() -> None:
     text = WORKFLOW.read_text(encoding="utf-8")
-    dockerfile = (ROOT / "services/treasury-dashboard/Dockerfile").read_text(encoding="utf-8")
+    dockerfile = (ROOT / "services/treasury-dashboard/Dockerfile").read_text(
+        encoding="utf-8"
+    )
     assert "WORKDIR /app/services/treasury-dashboard" in dockerfile
     assert "COPY services/treasury-dashboard/ ./" in dockerfile
-    assert "COPY services/shared/fabricated_write_guard.py /app/services/shared/" in dockerfile
-    assert 'cp services/shared/fabricated_write_guard.py "${treasury_context}/services/shared/"' in text
-    assert '--file "${treasury_context}/services/treasury-dashboard/Dockerfile" "${treasury_context}"' in text
+    assert (
+        "COPY services/shared/fabricated_write_guard.py /app/services/shared/"
+        in dockerfile
+    )
+    assert (
+        'cp services/shared/fabricated_write_guard.py "${treasury_context}/services/shared/"'
+        in text
+    )
+    assert (
+        '--file "${treasury_context}/services/treasury-dashboard/Dockerfile" "${treasury_context}"'
+        in text
+    )
 
 
 def test_receipt_contains_exact_rollout_keys_and_compiles() -> None:
@@ -101,13 +149,12 @@ def test_executor_packages_script_within_runtime_layer_budget() -> None:
         if line.startswith(("RUN ", "COPY ", "ADD "))
     ]
 
-    script_copy = (
-        "COPY Scripts/rb_korebank_payroll_images_build_001.py "
-        "./Scripts/rb_korebank_payroll_images_build_001.py"
+    manifest = PAYLOAD_MANIFEST.read_text(encoding="utf-8").splitlines()
+    script = "Scripts/rb_korebank_payroll_images_build_001.py"
+    assert f"{script}|{script}" in manifest
+    assert (
+        "COPY Tools/runbook-executor/runtime-payload-manifest.txt"
+        in stage_contents["payload-assembler"]
     )
-    assert any(
-        script_copy in content
-        and (stage == "runtime" or f"COPY --from={stage} /payload/ ./" in runtime)
-        for stage, content in stage_contents.items()
-    )
+    assert "COPY --from=payload-assembler /payload/ ./" in runtime
     assert len(runtime_layers) < 110

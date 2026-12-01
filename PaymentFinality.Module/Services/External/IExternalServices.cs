@@ -263,6 +263,40 @@ namespace PaymentFinality.Module.Services.External
         public string? Reason { get; set; }
         public bool NotifyCustomer { get; set; }
         public string? CustomerId { get; set; }
+
+        /// <summary>
+        /// Reference to the settlement/finality evidence backing this state
+        /// transition (e.g. settlement artifact ref, IMAD/OMAD, reconciliation
+        /// ref, evidence pack id). Callers should populate this from the
+        /// PaymentFinalityEntity record when one exists; it is published as
+        /// null when absent — never fabricated.
+        /// </summary>
+        public string? EvidenceReference { get; set; }
+
+        /// <summary>
+        /// Identifier of the finality vector/projection that produced this
+        /// transition, when the data model carries one. Null when absent.
+        /// </summary>
+        public string? FinalityVectorId { get; set; }
+
+        /// <summary>
+        /// Finality state recorded on the payment/finality record at the time
+        /// of the transition (e.g. CurrentState / ECONOMICALLY_FINAL). Null
+        /// when no record was loaded.
+        /// </summary>
+        public string? FinalityState { get; set; }
+
+        /// <summary>
+        /// Whether the underlying payment is a simulation. Null when the
+        /// record does not carry this flag — do not assume false.
+        /// </summary>
+        public bool? Simulation { get; set; }
+
+        /// <summary>
+        /// Whether the transition evidence has been verified. Null when the
+        /// record does not carry this flag — do not assume true.
+        /// </summary>
+        public bool? Verified { get; set; }
     }
 
     public class ComplianceAlertRequest

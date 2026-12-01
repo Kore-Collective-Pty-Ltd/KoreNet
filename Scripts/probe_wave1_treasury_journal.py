@@ -1,5 +1,21 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """Probe wave-1 BoFA treasury journal routes across public and in-cluster hosts."""
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 from __future__ import annotations
 
@@ -43,8 +59,8 @@ class ProbeLeg:
     url: str
     method: str = "POST"
     payload: Optional[Dict[str, Any]] = None
-    expect_status: str = "POSTED"
-    alt_status: str = "LOGGED"
+    expect_status: str = "NOT_POSTED"
+    alt_status: str = "UNCONFIRMED"
 
 
 LEGS = [
@@ -54,7 +70,7 @@ LEGS = [
             "WAVE1_PROBE_API_TREASURY",
             "https://api.korenet.cloud/api/v1/treasury/journal-entry",
         ),
-        expect_status="POSTED",
+        expect_status="NOT_POSTED",
     ),
     ProbeLeg(
         name="bankconnector-bofa-journal-entry",
@@ -62,7 +78,7 @@ LEGS = [
             "WAVE1_PROBE_BANKCONNECTOR",
             "https://bankconnector.korenet.cloud/api/v1/bofa/journal-entry",
         ),
-        expect_status="POSTED",
+        expect_status="NOT_POSTED",
     ),
     ProbeLeg(
         name="orchestrator-transfers-execute",
@@ -71,7 +87,7 @@ LEGS = [
             "https://orchestrator.korenet.cloud/api/v1/transfers/execute",
         ),
         payload=ORCHESTRATOR_PAYLOAD,
-        expect_status="POSTED",
+        expect_status="NOT_POSTED",
     ),
     ProbeLeg(
         name="api-treasury-journal-log",
@@ -79,8 +95,8 @@ LEGS = [
             "WAVE1_PROBE_JOURNAL_LOG",
             "https://api.korenet.cloud/api/treasury/journal/log",
         ),
-        payload=dict(PAYLOAD, status="LOGGED", type="INTERNAL_BANK_JOURNAL_ENTRY"),
-        expect_status="LOGGED",
+        payload=dict(PAYLOAD, status="UNCONFIRMED", type="INTERNAL_BANK_JOURNAL_ENTRY"),
+        expect_status="UNCONFIRMED",
     ),
 ]
 

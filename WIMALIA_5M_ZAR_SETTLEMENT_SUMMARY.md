@@ -187,7 +187,8 @@ Reusable settlement script:
 
 ---
 
-**Document Generated**: 2025-10-03 00:11:07 UTC
-**System**: KoreNet Comprehensive Auto Settlement System
-**Workflow Version**: v1.0
+**Document Generated**: 2025-10-03 00:11:07 UTC  
+**System**: KoreNet Comprehensive Auto Settlement System  
+**Workflow Version**: v1.0  
 **Classification**: CONFIDENTIAL - FLASH SETTLEMENT T+0
+

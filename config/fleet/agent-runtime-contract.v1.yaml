@@ -149,29 +149,15 @@ candidateAgents:
     runtimeClass: shared-agent-runtime
     moduleOwnership: none
     controlPlaneOwnership: none
-  - slug: omegafinal-certification-authority
-    displayName: OMEGAFINAL Certification Authority
-    lifecycle: candidate
-    identityProvisioned: false
-    runtimeClass: shared-agent-runtime
-    moduleOwnership: none
-    controlPlaneOwnership: none
-  - slug: omegafinal-librarian
-    displayName: OMEGAFINAL Librarian
-    lifecycle: candidate
-    identityProvisioned: false
-    runtimeClass: shared-agent-runtime
-    moduleOwnership: none
-    controlPlaneOwnership: none
-  - slug: omegafinal-training-director
-    displayName: OMEGAFINAL Training Director
-    lifecycle: candidate
-    identityProvisioned: false
-    runtimeClass: shared-agent-runtime
-    moduleOwnership: none
-    controlPlaneOwnership: none
   - slug: smart-contract-auditor
     displayName: Smart Contract Auditor
+    lifecycle: candidate
+    identityProvisioned: false
+    runtimeClass: shared-agent-runtime
+    moduleOwnership: none
+    controlPlaneOwnership: none
+  - slug: kalef
+    displayName: K-ALEF
     lifecycle: candidate
     identityProvisioned: false
     runtimeClass: shared-agent-runtime

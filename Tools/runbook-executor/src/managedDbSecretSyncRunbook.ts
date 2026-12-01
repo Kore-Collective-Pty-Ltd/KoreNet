@@ -21,8 +21,8 @@ export const MANAGED_DB_SECRET_SYNC_METADATA = Object.freeze({
   aliases: Object.freeze([
     'DATABASE_CONNECTION_STRING',
     'database-connection-string',
-    'KORENET_SQL_CONNECTION_STRING',
-    'sql-connection-string',
+    'KORENET_PG_CONNECTION_STRING',
+    'postgres-connection-string',
   ]),
 });
 

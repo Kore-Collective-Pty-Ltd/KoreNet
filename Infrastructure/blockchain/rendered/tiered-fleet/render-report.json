@@ -1,29 +1,29 @@
 {
   "status": "READY_FOR_GOVERNED_ROLLOUT",
   "mode": "RENDER_ONLY",
-  "outputDirectory": "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet",
-  "declaredMainnets": 109,
+  "outputDirectory": "C:\\Users\\BryanMaiden\\KoreNet-src\\Infrastructure\\blockchain\\rendered\\tiered-fleet",
+  "declaredMainnets": 110,
   "tierSizes": {
     "tier1": 10,
     "tier2": 30,
-    "tier3": 69
+    "tier3": 70
   },
-  "validatorReplicas": 427,
+  "validatorReplicas": 430,
   "validatorReplicasByRegion": {
-    "eastus2": 159,
-    "japaneast": 149,
-    "australiaeast": 119
+    "eastus2": 160,
+    "japaneast": 150,
+    "australiaeast": 120
   },
-  "coreNodes": 477,
+  "coreNodes": 480,
   "coreNodesByRegion": {
-    "eastus2": 159,
-    "japaneast": 159,
-    "australiaeast": 159
+    "eastus2": 160,
+    "japaneast": 160,
+    "australiaeast": 160
   },
   "coreStorageTiBByRegion": {
-    "eastus2": 348,
-    "japaneast": 348,
-    "australiaeast": 348
+    "eastus2": 349,
+    "japaneast": 349,
+    "australiaeast": 349
   },
   "tier1SigningPosture": "DISABLED_PENDING_MANDATORY_GATES",
   "gateReference": "config/blockchain/supersonic-validator-fleet.v1.yaml",
@@ -32,12 +32,12 @@
     "hyperledger_besu": "ADAPTER_REQUIRED_UNVERIFIED"
   },
   "manifests": [
-    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\validators-eastus2.yaml",
-    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\validators-japaneast.yaml",
-    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\validators-australiaeast.yaml",
-    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\core-eastus2.yaml",
-    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\core-japaneast.yaml",
-    "C:\\Code\\KoreNetFinal\\KoreNet\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\tiered-fleet\\core-australiaeast.yaml"
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\validators-eastus2.yaml",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\validators-japaneast.yaml",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\validators-australiaeast.yaml",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\core-eastus2.yaml",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\core-japaneast.yaml",
+    "C:\\Users\\BryanMaiden\\KoreNet-src\\Infrastructure\\blockchain\\rendered\\tiered-fleet\\core-australiaeast.yaml"
   ],
   "blockers": []
 }

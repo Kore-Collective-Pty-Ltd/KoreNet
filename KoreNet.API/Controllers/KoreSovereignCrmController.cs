@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/crm")]
-    [AllowAnonymous]
+    [Authorize]
     public class KoreSovereignCrmController : ControllerBase
     {
         private readonly ILogger<KoreSovereignCrmController> _logger;
@@ -1410,17 +1410,7 @@ namespace KoreNet.API.Controllers
         [HttpGet("health")]
         public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
         [HttpGet("metrics")]
-        public IActionResult Metrics() => Ok(new
-        {
-            service        = "KoreSovereignCRM",
-            contacts       = 0,
-            accounts       = 0,
-            leads          = 0,
-            opportunities  = 0,
-            agents         = 0,
-            activities     = 0,
-            timestamp      = DateTime.UtcNow
-        });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "KoreSovereignCRM");
     }
 
     // ════════════════════════════════════════════════════════════════════════════

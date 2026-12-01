@@ -73,8 +73,13 @@ class _NonceCache:
 class TrustEngine:
     """Holds signing material and implements the trust primitives."""
 
-    def __init__(self, signing_key: bytes, lick_key: bytes,
-                 default_ttl: int = 3600, lick_skew: int = 300) -> None:
+    def __init__(
+        self,
+        signing_key: bytes,
+        lick_key: bytes,
+        default_ttl: int = 3600,
+        lick_skew: int = 300,
+    ) -> None:
         if not signing_key or not lick_key:
             raise TrustError("signing material is required (fail-closed)")
         self._sk = signing_key
@@ -84,8 +89,9 @@ class TrustEngine:
         self._nonces = _NonceCache()
 
     # -- KoreID auth tokens --------------------------------------------------
-    def mint_koreid(self, subject: str, tier: int, scope: List[str],
-                    ttl: Optional[int] = None) -> str:
+    def mint_koreid(
+        self, subject: str, tier: int, scope: List[str], ttl: Optional[int] = None
+    ) -> str:
         if not subject:
             raise TrustError("subject is required")
         if tier not in (0, 1, 2):
@@ -101,7 +107,9 @@ class TrustEngine:
             "iss": "korenet-prime",
         }
         payload = _b64u(_canonical(claims))
-        sig = _b64u(hmac.new(self._sk, payload.encode("ascii"), hashlib.sha256).digest())
+        sig = _b64u(
+            hmac.new(self._sk, payload.encode("ascii"), hashlib.sha256).digest()
+        )
         return f"{_KID_PREFIX}.{payload}.{sig}"
 
     def verify_koreid(self, token: str) -> Dict[str, Any]:
@@ -122,8 +130,13 @@ class TrustEngine:
         return claims
 
     # -- Verifiable credentials ---------------------------------------------
-    def issue_credential(self, issuer: str, subject: str,
-                         claims: Dict[str, Any], ttl: Optional[int] = None) -> Dict[str, Any]:
+    def issue_credential(
+        self,
+        issuer: str,
+        subject: str,
+        claims: Dict[str, Any],
+        ttl: Optional[int] = None,
+    ) -> Dict[str, Any]:
         if not issuer or not subject:
             raise TrustError("issuer and subject are required")
         now = int(time.time())
@@ -153,9 +166,14 @@ class TrustEngine:
         return body
 
     # -- LICK request signing (AGENTS.md contract) --------------------------
-    def lick_sign(self, method: str, path: str, body: str,
-                  timestamp: Optional[int] = None,
-                  nonce: Optional[str] = None) -> Dict[str, str]:
+    def lick_sign(
+        self,
+        method: str,
+        path: str,
+        body: str,
+        timestamp: Optional[int] = None,
+        nonce: Optional[str] = None,
+    ) -> Dict[str, str]:
         ts = timestamp if timestamp is not None else int(time.time())
         nc = nonce or secrets.token_hex(16)
         message = f"{method.upper()}\n{path}\n{ts}\n{nc}\n{body}".encode("utf-8")
@@ -166,8 +184,15 @@ class TrustEngine:
             "X-Kore-LICK-Nonce": nc,
         }
 
-    def lick_verify(self, method: str, path: str, body: str,
-                    signature: str, timestamp: str, nonce: str) -> bool:
+    def lick_verify(
+        self,
+        method: str,
+        path: str,
+        body: str,
+        signature: str,
+        timestamp: str,
+        nonce: str,
+    ) -> bool:
         try:
             ts = int(timestamp)
         except (TypeError, ValueError) as exc:
@@ -243,17 +268,36 @@ def _load_key(env_name: str) -> Tuple[bytes, bool]:
     raw = os.getenv(env_name, "").strip()
     if raw:
         return raw.encode("utf-8"), False
+    if os.getenv("KORENET_TRUST_REQUIRE_CONFIGURED", "").strip().lower() == "true":
+        raise TrustError(f"{env_name} is required by the production trust policy")
     return secrets.token_bytes(32), True
 
 
 def get_engine() -> Tuple[TrustEngine, bool]:
     """Return the process TrustEngine and whether it uses ephemeral keys."""
     global _engine, _ephemeral
+    if (
+        _engine is not None
+        and _ephemeral
+        and os.getenv("KORENET_TRUST_REQUIRE_CONFIGURED", "").strip().lower() == "true"
+    ):
+        raise TrustError("Cached ephemeral trust keys are forbidden in production")
     if _engine is None:
         with _engine_lock:
             if _engine is None:
-                sk, sk_eph = _load_key("KORENET_SIGNING_KEY")
                 lk, lk_eph = _load_key("KORENET_LICK_KEY")
+                derivation = os.getenv("KORENET_SIGNING_KEY_DERIVATION", "").strip()
+                if derivation:
+                    if derivation != "lick-domain-v1" or lk_eph or len(lk) < 32:
+                        raise TrustError(
+                            "Configured trust derivation requires the approved mode and a stable 256-bit master"
+                        )
+                    sk = hmac.new(
+                        lk, b"korenet-prime:koreid-signing:v1", hashlib.sha256
+                    ).digest()
+                    sk_eph = False
+                else:
+                    sk, sk_eph = _load_key("KORENET_SIGNING_KEY")
                 _ephemeral = sk_eph or lk_eph
                 _engine = TrustEngine(signing_key=sk, lick_key=lk)
     return _engine, _ephemeral

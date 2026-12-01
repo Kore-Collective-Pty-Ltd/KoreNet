@@ -58,6 +58,8 @@ namespace KoreNet.API.Controllers
 
     [Route("api/v1/transfer")]
 
+    [Authorize]
+
     public partial class KoreTransferController : ControllerBase
 
     {
@@ -148,7 +150,7 @@ namespace KoreNet.API.Controllers
 
             var koreId = $"KORE-{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..12].ToUpper()}";
 
-            var uetr = $"KORE-INT-UETR-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
+            var uetr = Guid.NewGuid().ToString("D");
 
             var pid = $"PID-{DateTime.UtcNow:yyyyMMddHHmmss}-{transferId[^8..]}";
 
@@ -850,9 +852,9 @@ namespace KoreNet.API.Controllers
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 

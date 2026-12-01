@@ -295,6 +295,21 @@ public class AcceptanceTests : IClassFixture<KsscpFixture>
     }
 
     [Fact]
+    public async Task Returned_evidence_cannot_mutate_stored_chain()
+    {
+        var graph = _f.Get<IFinalityEvidenceGraph>();
+        var corr = KsscpFixture.Correlation();
+        var koreId = $"KORE-{Guid.NewGuid():N}";
+        var item = await graph.AppendAsync(KsscpFixture.Evidence(koreId,
+            TruthDimension.RailTransport, EvidenceClass.H), corr);
+        item.EvidenceHash = "caller-mutation";
+        var snapshot = await graph.GetChainAsync(koreId);
+        snapshot[0].PreviousEvidenceHash = "caller-mutation";
+        (await graph.VerifyChainAsync(koreId)).Should().BeTrue();
+        (await graph.GetChainAsync(koreId))[0].PreviousEvidenceHash.Should().Be("GENESIS");
+    }
+
+    [Fact]
     public async Task Internal_evidence_alone_never_produces_finality()
     {
         var graph = _f.Get<IFinalityEvidenceGraph>();

@@ -1,0 +1,102 @@
+{
+ "khadija-eib": {
+  "escrowId": "0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa",
+  "treasury": {
+   "httpStatus": 400,
+   "success": null,
+   "error": "{\"error\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\",\"result\":{\"success\":false,\"escrowId\":\"0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa\",\"signerName\":\"Bryan Maiden\",\"signerRole\":\"Treasury_Signer\",\"signature\":\"\",\"signedAt\":\"2026-11-09T21:47:41.149488Z\",\"autoApproved\":false,\"errorMessage\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\"}}"
+  },
+  "legal": {
+   "httpStatus": 200,
+   "success": true,
+   "error": null
+  },
+  "dispatch": {
+   "httpStatus": 500,
+   "dispatched": null,
+   "skipped": null,
+   "reason": null,
+   "error": "{\"error\":\"Settlement leg dispatch failed: settlement '0x2b0250dd80e8a2ea889633dfcd37609c5deb559819805a035e79c06d38cf22aa' lacks dual sign-off \u2014 the leg must not fire unsigned\"}"
+  }
+ },
+ "bw-maiden-fnb": {
+  "escrowId": "0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370",
+  "treasury": {
+   "httpStatus": 400,
+   "success": null,
+   "error": "{\"error\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\",\"result\":{\"success\":false,\"escrowId\":\"0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370\",\"signerName\":\"Bryan Maiden\",\"signerRole\":\"Treasury_Signer\",\"signature\":\"\",\"signedAt\":\"2026-11-09T21:47:42.2332225Z\",\"autoApproved\":false,\"errorMessage\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\"}}"
+  },
+  "legal": {
+   "httpStatus": 200,
+   "success": true,
+   "error": null
+  },
+  "dispatch": {
+   "httpStatus": 500,
+   "dispatched": null,
+   "skipped": null,
+   "reason": null,
+   "error": "{\"error\":\"Settlement leg dispatch failed: settlement '0xe3db1e0cc471ee07fbbc202bd01ace155c8a011507f01a3f6d026724a28e3370' lacks dual sign-off \u2014 the leg must not fire unsigned\"}"
+  }
+ },
+ "korechain-fnb": {
+  "escrowId": "0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d",
+  "treasury": {
+   "httpStatus": 400,
+   "success": null,
+   "error": "{\"error\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\",\"result\":{\"success\":false,\"escrowId\":\"0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d\",\"signerName\":\"Bryan Maiden\",\"signerRole\":\"Treasury_Signer\",\"signature\":\"\",\"signedAt\":\"2026-11-09T21:47:43.2895424Z\",\"autoApproved\":false,\"errorMessage\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\"}}"
+  },
+  "legal": {
+   "httpStatus": 200,
+   "success": true,
+   "error": null
+  },
+  "dispatch": {
+   "httpStatus": 500,
+   "dispatched": null,
+   "skipped": null,
+   "reason": null,
+   "error": "{\"error\":\"Settlement leg dispatch failed: settlement '0x593fe7ae16238d575f5598896ea6aced8c9df953519a243575ca38ad5f9cc81d' lacks dual sign-off \u2014 the leg must not fire unsigned\"}"
+  }
+ },
+ "korecoll-fnb": {
+  "escrowId": "0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64",
+  "treasury": {
+   "httpStatus": 400,
+   "success": null,
+   "error": "{\"error\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\",\"result\":{\"success\":false,\"escrowId\":\"0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64\",\"signerName\":\"Bryan Maiden\",\"signerRole\":\"Treasury_Signer\",\"signature\":\"\",\"signedAt\":\"2026-11-09T21:47:44.3248117Z\",\"autoApproved\":false,\"errorMessage\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\"}}"
+  },
+  "legal": {
+   "httpStatus": 200,
+   "success": true,
+   "error": null
+  },
+  "dispatch": {
+   "httpStatus": 500,
+   "dispatched": null,
+   "skipped": null,
+   "reason": null,
+   "error": "{\"error\":\"Settlement leg dispatch failed: settlement '0xfec5f05cfd885852c09e47dc9509c004130ca79ea1484bf11fab58d9ed51ad64' lacks dual sign-off \u2014 the leg must not fire unsigned\"}"
+  }
+ },
+ "korecoll-capitec": {
+  "escrowId": "0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf",
+  "treasury": {
+   "httpStatus": 400,
+   "success": null,
+   "error": "{\"error\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\",\"result\":{\"success\":false,\"escrowId\":\"0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf\",\"signerName\":\"Bryan Maiden\",\"signerRole\":\"Treasury_Signer\",\"signature\":\"\",\"signedAt\":\"2026-11-09T21:47:45.3766803Z\",\"autoApproved\":false,\"errorMessage\":\"FAILED: Signer role mismatch: roster designates 'Legal_Signer' for bryan@korenet.cloud.\"}}"
+  },
+  "legal": {
+   "httpStatus": 200,
+   "success": true,
+   "error": null
+  },
+  "dispatch": {
+   "httpStatus": 500,
+   "dispatched": null,
+   "skipped": null,
+   "reason": null,
+   "error": "{\"error\":\"Settlement leg dispatch failed: settlement '0xb78e1d8a621ad33d4516ca7e30c6156a27165b547e333646babf7c0150a3b2cf' lacks dual sign-off \u2014 the leg must not fire unsigned\"}"
+  }
+ }
+}

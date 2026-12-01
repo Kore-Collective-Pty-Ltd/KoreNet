@@ -21,17 +21,6 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ISSUE_DATE = "2026-08-27"
 OUTPUT_DIR = REPO_ROOT / "deliverables" / "sa-bank-master-sovereign-proposals" / ISSUE_DATE
-
-
-def issue_compact(issue_date: str) -> str:
-    return issue_date.replace("-", "")
-
-
-def issue_prepared(issue_date: str) -> str:
-    from datetime import date
-
-    prepared = date.fromisoformat(issue_date).strftime("%d %B %Y")
-    return prepared.lstrip("0")
 ACCOUNT_SOURCE = (
     REPO_ROOT
     / "deliverables"
@@ -39,7 +28,7 @@ ACCOUNT_SOURCE = (
     / "2026-08-26"
     / "korenet-nostro-vostro-accounts-20260826.csv"
 )
-CREST_SOURCE = REPO_ROOT / "assets" / "branding" / "korenation" / "korenation-crest-alpha.png"
+CREST_SOURCE = REPO_ROOT / ".artifacts" / "afra-site" / "wwwroot" / "images" / "korenation-crest.png"
 
 SHARED_EGRESS = (
     "48.216.145.180",
@@ -70,11 +59,6 @@ class BankEdition:
     specific_request: str
     master_sovereign: bool = False
     relationship_label: str = "Institutional Banking"
-    primary_currency: str = "ZAR"
-    investment_section: str = ""
-    cover_tag: str | None = None
-    extra_formal_requests: tuple[str, ...] = ()
-    extra_response_items: tuple[str, ...] = ()
 
 
 BANKS: dict[str, BankEdition] = {
@@ -183,85 +167,6 @@ BANKS: dict[str, BankEdition] = {
         "Digital-bank account, payment, card, collections and statement services with a bank-confirmed business-product and eligibility path.",
         relationship_label="Digital Banking",
     ),
-    "sbs-eswatini": BankEdition(
-        slug="sbs-eswatini",
-        legal_name="SBS Bank Eswatini (formerly Swaziland Building Society)",
-        display_name="SBS Bank Eswatini",
-        bic="SBSWSZMB",
-        branch="PENDING",
-        account_aliases=("SBS Bank Eswatini", "SBS Bank", "Swaziland Building Society"),
-        channels=("API", "Host-to-Host", "Managed File Transfer", "Bank Portal"),
-        gateway="sbs.edge.korenet.cloud",
-        dedicated_ip=None,
-        namespace="bank-sbswszmb",
-        connector=None,
-        api_base=None,
-        auth_url=None,
-        credential_refs=("SBS Bank-issued credentials", "mTLS certificate", "SFTP/PGP keys"),
-        specific_request=(
-            "Strategic investment participation in SBS Bank Eswatini alongside a controlled, "
-            "prefunded institutional relationship covering SZL and ZAR transaction banking, "
-            "payments, bond-call cover, statements and exact reconciliation."
-        ),
-        master_sovereign=True,
-        relationship_label="Investment & Institutional Banking",
-        primary_currency="SZL",
-        cover_tag="INVESTMENT PARTNER",
-        investment_section="""### Proposed investment in the Bank
-
-KCPL proposes to evaluate an investment in SBS Bank Eswatini — a newly licensed,
-medium-sized commercial bank converted from the Swaziland Building Society — by way of
-equity participation and/or a qualifying capital instrument, on terms to be set out in a
-definitive subscription or investment agreement. Any investment remains subject to:
-
-- Central Bank of Eswatini (CBE) approval of the shareholding, and beneficial-ownership and fit-and-proper requirements of the CBE and Financial Services Regulatory Authority (FSRA);
-- KCPL board approval and the Bank's board and shareholder approvals;
-- completion of KCPL due diligence on the Bank's licence conditions, capital adequacy, audited financials, conversion instruments and legacy building-society obligations; and
-- executed subscription, shareholder and regulatory documentation.
-
-This proposal requests information; it does not commit KCPL to subscribe, and it grants
-the Bank no authority to allot shares or record an investment.
-
-### Held funds against payment and bond-call obligations
-
-KCPL proposes to hold dedicated funds at the Bank covering:
-
-- approved payment obligations (the prefunded operational amount **F** above); and
-- bond calls — calls under performance, guarantee, mortgage-bond or other bond-backed obligations issued or administered by the Bank — each evidenced by a Bank-authenticated call notice.
-
-Held cover funds remain deposits on the Bank's core ledger, remain visible on
-MT940/camt.053 statements, and may be released only against an authenticated call
-document within the executed mandate and authenticated human maker-checker release. No
-agent, adapter or automated process may release held funds. Unreleased cover remains
-KCPL funds subject to the executed deposit, set-off and insolvency terms.
-
-### Information and permissions required — investment and held funds
-
-| Item | Required from / approval |
-| --- | --- |
-| Licence conditions, conversion certificate and public-company registration | Bank / CBE / FSRA |
-| Audited financials, capital adequacy, share register and shareholder approvals | Bank |
-| Shareholding limits, beneficial-ownership and fit-and-proper criteria | CBE / FSRA |
-| Subscription/investment process, instrument terms and allotment timetable | Bank / counsel |
-| Bond and guarantee call standards, call-notice format and authentication | Bank |
-| Deposit, set-off, lien, insolvency and depositor-protection terms | Bank / counsel |
-| Hold-and-release mandate: authorised signatories, maker-checker, limits, call verification | Bank / KCPL |
-| KCPL board resolution authorising the investment and funding | KCPL |
-
-No investment entry, allotment or hold-release is effective until executed by authorised
-humans and evidenced on Bank-issued records.
-""",
-        extra_formal_requests=(
-            "Confirm licence status and conditions with the Central Bank of Eswatini and FSRA, including the building-society conversion.",
-            "Provide the investment/subscription process, share register, shareholding limits and required regulatory approvals.",
-            "Define the bond-call/guarantee-call process, call-notice format, authentication and held-funds mandate.",
-        ),
-        extra_response_items=(
-            "Licence/conversion status and regulator approvals",
-            "Investment/subscription terms and process",
-            "Bond-call and held-funds mandate terms",
-        ),
-    ),
 }
 
 
@@ -291,15 +196,14 @@ def _account_rows(bank: BankEdition) -> list[dict[str, str]]:
 
 def _prepared_crest(destination: Path) -> None:
     with Image.open(CREST_SOURCE).convert("RGBA") as crest:
-        if crest.size != (640, 640):
-            crest = crest.crop((20, 145, 490, 715))
-            pixels = [
-                (red, green, blue, 0)
-                if red > 248 and green > 248 and blue > 248
-                else (red, green, blue, alpha)
-                for red, green, blue, alpha in crest.get_flattened_data()
-            ]
-            crest.putdata(pixels)
+        crest = crest.crop((20, 145, 490, 715))
+        pixels = [
+            (red, green, blue, 0)
+            if red > 248 and green > 248 and blue > 248
+            else (red, green, blue, alpha)
+            for red, green, blue, alpha in crest.get_flattened_data()
+        ]
+        crest.putdata(pixels)
         square = Image.new("RGBA", (640, 640), (0, 0, 0, 0))
         crest.thumbnail((580, 580), Image.Resampling.LANCZOS)
         square.alpha_composite(crest, ((640 - crest.width) // 2, (640 - crest.height) // 2))
@@ -363,15 +267,13 @@ Bank-issued allowlist reference.
 """
 
 
-def build_markdown(bank: BankEdition, compact: str, prepared: str) -> str:
+def build_markdown(bank: BankEdition) -> str:
     rows = _account_rows(bank)
     edition = "MASTER SOVEREIGN EDITION" if bank.master_sovereign else "MASTER INSTITUTIONAL EDITION"
     connector = f"`{bank.connector}`" if bank.connector else "No approved connector path recorded"
     api = f"`{bank.api_base}`" if bank.api_base else "Bank-confirmed endpoint required"
     auth = f"`{bank.auth_url}`" if bank.auth_url else "Bank-confirmed endpoint required"
     credentials = "\n".join(f"- {item}" for item in bank.credential_refs)
-    formal_requests = "\n".join(f"- {item}" for item in bank.extra_formal_requests)
-    response_items = "".join(f"| {item} | |\n" for item in bank.extra_response_items)
     return f"""# KoreNation {bank.display_name} Master-Sovereign Proposal & Integration Atlas
 
 > A bespoke proposal for {bank.display_name}: commercial model, accounts, topology,
@@ -379,8 +281,8 @@ def build_markdown(bank: BankEdition, compact: str, prepared: str) -> str:
 > permission and KoreNet evidence-assessment certificate in one review document.
 
 **Edition:** {edition}  
-**Document reference:** KRN-{bank.slug.upper()}-MS-PROPOSAL-{compact}-001  
-**Prepared:** {prepared}  
+**Document reference:** KRN-{bank.slug.upper()}-MS-PROPOSAL-20260827-001  
+**Prepared:** 27 August 2026  
 **Proponent:** Kore Collective (Pty) Ltd, registration 2020/118214/07  
 **Bank:** {bank.legal_name}  
 **BIC:** `{bank.bic}`  
@@ -425,12 +327,11 @@ position reconciles exactly.
 facility must state pricing basis, tenor, repayment, security, priority, set-off,
 prudential, accounting and tax treatment. This proposal grants no drawdown authority.
 
-{bank.investment_section}
 ## 2. Requested account and product structure
 
 | Requested account/product | Purpose |
 | --- | --- |
-| Primary {bank.primary_currency} corporate transactional | Receipts, approved payments, fees and statements |
+| Primary ZAR corporate transactional | Receipts, approved payments, fees and statements |
 | Operational prefunding | Maintain F for approved use |
 | Bank allocation | Separately identify the Bank's agreed allocation |
 | Kore allocation | Separately identify Kore's allocation |
@@ -526,7 +427,6 @@ No live issuance is represented or authorized by this proposal.
 - Supply KYC/FICA, beneficial ownership, board resolution and signatory requirements.
 - Review the 130% funding waterfall, optional drawdown and subledger permission.
 - Provide pricing, limits, cut-offs, value dates, mandates, set-off, custody and insolvency terms.
-{formal_requests}
 
 ### Technical and security
 
@@ -615,11 +515,11 @@ This sample grants no authority until finalized and signed by required authorize
 | ACK/statement specifications | |
 | Card capability | |
 | Subledger review | |
-{response_items}| UAT and production approvers | |
+| UAT and production approvers | |
 
 ## 14. KoreNet evidence-assessment certificate
 
-**Certificate:** `KRN-{bank.slug.upper()}-INTEGRATION-ASSESSMENT-{compact}-001`  
+**Certificate:** `KRN-{bank.slug.upper()}-INTEGRATION-ASSESSMENT-20260827-001`  
 **Issuer:** Kore Collective (Pty) Ltd / KoreNet  
 **Subject:** {bank.display_name} proposal and integration evidence surface  
 **Classification:** KoreNet evidence assessment; not Bank-issued
@@ -650,14 +550,11 @@ UAT certification, mandates and approvals are supplied and independently validat
 """
 
 
-def render_bank(bank: BankEdition, output_dir: Path, issue_date: str) -> tuple[Path, Path]:
+def render_bank(bank: BankEdition, output_dir: Path) -> tuple[Path, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
-    compact = issue_compact(issue_date)
-    markdown_path = output_dir / f"KORENATION_{bank.slug.upper()}_MASTER_SOVEREIGN_PROPOSAL_{compact}.md"
+    markdown_path = output_dir / f"KORENATION_{bank.slug.upper()}_MASTER_SOVEREIGN_PROPOSAL_20260827.md"
     pdf_path = markdown_path.with_suffix(".pdf")
-    markdown_path.write_text(
-        build_markdown(bank, compact, issue_prepared(issue_date)), encoding="utf-8"
-    )
+    markdown_path.write_text(build_markdown(bank), encoding="utf-8")
     blocks = branding.parse_markdown(markdown_path)
     if not blocks or blocks[0].kind != "h":
         raise ValueError(f"Missing title for {bank.slug}")
@@ -669,9 +566,11 @@ def render_bank(bank: BankEdition, output_dir: Path, issue_date: str) -> tuple[P
         branding.CONFIDENTIAL_NOTE = (
             f"CONFIDENTIAL — {bank.display_name} proposal — No authority conferred."
         )
-        tier = "MASTER SOVEREIGN" if bank.master_sovereign else "MASTER INSTITUTIONAL"
-        tag = f" • {bank.cover_tag}" if bank.cover_tag else ""
-        cover_kind = f"{tier}{tag} • PROPOSAL & INTEGRATION ATLAS"
+        cover_kind = (
+            "MASTER SOVEREIGN • PRIVATE BANK • PROPOSAL & INTEGRATION ATLAS"
+            if bank.master_sovereign
+            else "MASTER INSTITUTIONAL • PROPOSAL & INTEGRATION ATLAS"
+        )
         branding.render_pdf(
             blocks[1:],
             pdf_path,
@@ -682,17 +581,15 @@ def render_bank(bank: BankEdition, output_dir: Path, issue_date: str) -> tuple[P
     return markdown_path, pdf_path
 
 
-def assemble_delivery_pack(
-    rendered: list[tuple[BankEdition, Path]], issue_date: str
-) -> tuple[Path, Path]:
-    pack_dir = REPO_ROOT / "deliverables" / f"FINAL_SA_BANK_MASTER_SOVEREIGN_PACK_{issue_date}"
+def assemble_delivery_pack(rendered: list[tuple[BankEdition, Path]]) -> tuple[Path, Path]:
+    pack_dir = REPO_ROOT / "deliverables" / f"FINAL_SA_BANK_MASTER_SOVEREIGN_PACK_{ISSUE_DATE}"
     if pack_dir.exists():
         shutil.rmtree(pack_dir)
     pack_dir.mkdir(parents=True)
 
     manifest = {
         "schema": "korenation.sa-bank-master-sovereign-pack/v1",
-        "issueDate": issue_date,
+        "issueDate": ISSUE_DATE,
         "publisher": "Kore Collective (Pty) Ltd",
         "accountSource": str(ACCOUNT_SOURCE.relative_to(REPO_ROOT)).replace("\\", "/"),
         "accountSourceSha256": _source_hash(),
@@ -728,20 +625,16 @@ def assemble_delivery_pack(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bank", choices=[*BANKS, "all"], default="all")
-    parser.add_argument("--issue-date", default=ISSUE_DATE)
-    parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT_DIR)
     args = parser.parse_args()
-    output_dir = args.output_dir or (
-        REPO_ROOT / "deliverables" / "sa-bank-master-sovereign-proposals" / args.issue_date
-    )
     selected = BANKS.values() if args.bank == "all" else (BANKS[args.bank],)
     rendered: list[tuple[BankEdition, Path]] = []
     for bank in selected:
-        markdown, pdf = render_bank(bank, output_dir / bank.slug, args.issue_date)
+        markdown, pdf = render_bank(bank, args.output_dir / bank.slug)
         rendered.append((bank, pdf))
         print(f"{bank.slug}: {markdown} | {pdf}")
     if args.bank == "all":
-        pack_dir, zip_path = assemble_delivery_pack(rendered, args.issue_date)
+        pack_dir, zip_path = assemble_delivery_pack(rendered)
         print(f"delivery-pack: {pack_dir}")
         print(f"delivery-zip: {zip_path}")
     return 0

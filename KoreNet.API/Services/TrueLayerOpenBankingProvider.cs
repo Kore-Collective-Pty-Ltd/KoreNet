@@ -2,7 +2,7 @@
 using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
-using KoreNet.API.Models.OpenBanking;
+using Fabric.Data.Data.Models;
 using System.Security.Cryptography;
 
 namespace KoreNet.API.Services
@@ -129,7 +129,7 @@ namespace KoreNet.API.Services
             }
         }
 
-        public async Task<IEnumerable<Models.OpenBanking.LinkedBankAccount>> FetchAccountsAsync(string accessToken)
+        public async Task<IEnumerable<OpenBankingLinkedAccount>> FetchAccountsAsync(string accessToken)
         {
             EnsureConfigured();
 
@@ -144,16 +144,16 @@ namespace KoreNet.API.Services
                 if (!response.IsSuccessStatusCode)
                 {
                     _logger.LogError("TrueLayer fetch accounts failed: {StatusCode} - {Response}", response.StatusCode, responseContent);
-                    return Array.Empty<Models.OpenBanking.LinkedBankAccount>(); // Production: empty array return
+                    return Array.Empty<OpenBankingLinkedAccount>(); // Production: empty array return
                 }
 
                 var accountsResponse = JsonSerializer.Deserialize<JsonElement>(responseContent);
                 var results = accountsResponse.GetProperty("results");
 
-                var accounts = new List<Models.OpenBanking.LinkedBankAccount>();
+                var accounts = new List<OpenBankingLinkedAccount>();
                 foreach (var account in results.EnumerateArray())
                 {
-                    accounts.Add(new Models.OpenBanking.LinkedBankAccount
+                    accounts.Add(new OpenBankingLinkedAccount
                     {
                         ProviderAccountId = account.GetProperty("account_id").GetString() ?? "",
                         Provider = "TrueLayer",
@@ -173,7 +173,7 @@ namespace KoreNet.API.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching accounts from TrueLayer");
-                return Array.Empty<Models.OpenBanking.LinkedBankAccount>(); // Production: empty array return
+                return Array.Empty<OpenBankingLinkedAccount>(); // Production: empty array return
             }
         }
 

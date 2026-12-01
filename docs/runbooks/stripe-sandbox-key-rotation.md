@@ -53,6 +53,11 @@ Fix = replace the `STRIPE-API-KEY-SANDBOX` value with a fresh, valid Stripe **te
 
 ## 3. Obtain the new key (Stripe dashboard)
 
+*(mandatory: third-party credential custody — Stripe test keys must never transit
+an agent, chat, file, or CI path; role: operator with Stripe dashboard access;
+resume automation: none under current doctrine — a Stripe key-roll API call would
+still place the secret in an agent-reachable credential path.)*
+
 1. Sign in to the Stripe dashboard and switch to **Test mode** (sandbox account).
 2. Developers → **API keys** → **Secret key**. Either reveal the current test secret key, or **Roll**
    it to mint a new one (`sk_test_…`).
@@ -110,6 +115,13 @@ az keyvault secret show --vault-name koreconfigsa -n STRIPE-API-KEY-SANDBOX `
 The injector is idempotent (it updates existing webhook endpoints). Run one manual job and confirm the
 sandbox environment now succeeds.
 
+*(automation-gap: this verification job could be replaced by a governed
+`runbooks_execute` entry that creates the verification Job and asserts the
+`[SANDBOX]` success lines — blocked on a registered runbook ID + packaged spec
+for `RB-STRIPE-WEBHOOK-VERIFY-001` in the runbook-executor catalog. Until then
+the manual `kubectl create job` below is the verification path. The scheduled
+CronJob run (`0 */6 * * *`) also validates the key passively within 6h.)*
+
 ```powershell
 $env:PATH="$env:USERPROFILE\.azure-kubelogin;$env:USERPROFILE\.azure-kubectl;"+$env:PATH
 $n='korenet-akskoreneet-stripe-webhook-injector'
@@ -166,3 +178,6 @@ There is no destructive change to roll back — this only replaces a secret valu
 - This is a sandbox/test-only rotation → LOW severity, no payment or settlement state is affected.
 - If the write or verification fails, publish an infrastructure event to `korenet-infrastructure-errors`
   (or `korenet-vault-errors` for an auth/RBAC failure) with a `correlationId`, and escalate.
+  *(automation-gap: this manual publish could be emitted by a rotation wrapper
+  script — blocked on an operator-side script that wraps §4–§5 and posts to the
+  EventBus publisher; until then the operator publishes the event as above.)*

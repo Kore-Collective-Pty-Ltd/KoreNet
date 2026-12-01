@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 using System.Security.Cryptography;
 
@@ -23,7 +24,7 @@ namespace PaymentFinality.Module.Services
     /// </summary>
     public class BookingClassificationService : IBookingClassificationService
     {
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly ILogger<BookingClassificationService> _logger;
 
         // GL Account mappings per booking class
@@ -57,7 +58,7 @@ namespace PaymentFinality.Module.Services
         };
 
         public BookingClassificationService(
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             ILogger<BookingClassificationService> logger)
         {
             _dbContext = dbContext;

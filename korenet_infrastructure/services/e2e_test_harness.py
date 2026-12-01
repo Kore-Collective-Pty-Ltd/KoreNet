@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet End-to-End Payment Test Harness
 
@@ -87,7 +92,7 @@ class TestScenario:
     name: str = ""
     description: str = ""
     payment_data: Dict[str, Any] = field(default_factory=dict)
-    expected_status: str = "COMPLETED"
+    expected_status: str = "NOT_EVIDENCED"
     expected_steps_completed: int = 13
     inject_failure_at: str = ""
     skip_steps: List[str] = field(default_factory=list)
@@ -150,7 +155,7 @@ DEFAULT_SCENARIOS = [
             "beneficiary_name": "Capiteus Pty Ltd",
             "receiver_bic": "CABLZAJJ",
         },
-        expected_status="COMPLETED",
+        expected_status = "NOT_EVIDENCED",
         expected_steps_completed=13,
         tags=["happy_path", "domestic", "zar"],
     ),
@@ -165,7 +170,7 @@ DEFAULT_SCENARIOS = [
             "beneficiary_name": "Supplier Inc",
             "receiver_bic": "ABSAZAJJ",
         },
-        expected_status="COMPLETED",
+        expected_status = "NOT_EVIDENCED",
         expected_steps_completed=13,
         tags=["high_value", "compliance"],
     ),
@@ -180,7 +185,7 @@ DEFAULT_SCENARIOS = [
             "beneficiary_name": "SA Imports Ltd",
             "receiver_bic": "NEDSZAJJ",
         },
-        expected_status="COMPLETED",
+        expected_status = "NOT_EVIDENCED",
         expected_steps_completed=13,
         tags=["cross_border", "fx", "usd"],
     ),
@@ -225,7 +230,7 @@ DEFAULT_SCENARIOS = [
             "beneficiary_name": "Treasury Account",
             "receiver_bic": "SBZAZAJJ",
         },
-        expected_status="COMPLETED",
+        expected_status = "NOT_EVIDENCED",
         expected_steps_completed=12,
         skip_steps=["WEBHOOK_DISPATCH"],
         tags=["skip_steps", "internal"],

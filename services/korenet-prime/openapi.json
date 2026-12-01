@@ -5,6 +5,83 @@
     "version": "1.2.0"
   },
   "paths": {
+    "/readyz": {
+      "get": {
+        "summary": "Readyz",
+        "operationId": "primeGetReadiness",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required production dependencies unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-ms-visibility": "internal"
+      }
+    },
+    "/livez": {
+      "get": {
+        "summary": "Livez",
+        "description": "Liveness is independent of credentials, queues and durable backends.",
+        "operationId": "livez_livez_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Livez Livez Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Health",
@@ -141,6 +218,64 @@
                 "schema": {
                   "type": "object",
                   "title": "Response Orchestrate Api V1 Orchestrate Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orchestrate/dispatch": {
+      "post": {
+        "summary": "Orchestrate Dispatch",
+        "description": "Stage a non-Tier-2 engineering plan as a durable omegaprime mission.\n\nFail-closed in both directions: any Tier-2 marker in the objective or a\nstep refuses the whole dispatch (gated runbook path instead), and an\nunconfigured bridge returns 503 rather than silently degrading to a shadow\nplan. The mission is registered, validated and staged to\nAWAITING_APPROVAL \u2014 this service never approves and never dispatches\nkernel work items; an authorised approver grants approval on the\nomegaprime approval inbox before any execution path opens.",
+        "operationId": "orchestrate_dispatch_api_v1_orchestrate_dispatch_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DurableDispatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Orchestrate Dispatch Api V1 Orchestrate Dispatch Post"
                 }
               }
             }
@@ -1984,6 +2119,77 @@
         ],
         "title": "DiagnosticsSample"
       },
+      "DurableDispatchRequest": {
+        "properties": {
+          "objective": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Objective"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "missionType": {
+            "type": "string",
+            "title": "Missiontype",
+            "default": "engineering"
+          },
+          "assignedAgent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignedagent"
+          },
+          "assignedFleet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignedfleet"
+          },
+          "requestedBy": {
+            "type": "string",
+            "title": "Requestedby",
+            "default": "korenet-prime"
+          },
+          "accountableOwner": {
+            "type": "string",
+            "title": "Accountableowner",
+            "default": "BENJII-PRIME"
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Priority",
+            "default": 50
+          },
+          "riskClassification": {
+            "type": "string",
+            "title": "Riskclassification",
+            "default": "LOW"
+          }
+        },
+        "type": "object",
+        "required": [
+          "objective"
+        ],
+        "title": "DurableDispatchRequest",
+        "description": "OmegaPrime Wave 002: stage a non-Tier-2 engineering plan as a durable\nomegaprime mission (registered \u2192 validated \u2192 AWAITING_APPROVAL). Never\napproves, never dispatches kernel work \u2014 approval stays a recorded\nauthorised act on the omegaprime side."
+      },
       "ForecastRequest": {
         "properties": {
           "metric": {
@@ -2491,6 +2697,42 @@
           "severity"
         ],
         "title": "RcaSignal"
+      },
+      "ReadinessResponse": {
+        "properties": {
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "checks": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Checks"
+          },
+          "correlationId": {
+            "type": "string",
+            "title": "Correlationid"
+          },
+          "timestampUtc": {
+            "type": "string",
+            "title": "Timestamputc"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service",
+          "ready",
+          "checks",
+          "correlationId",
+          "timestampUtc"
+        ],
+        "title": "ReadinessResponse"
       },
       "RiskScore": {
         "properties": {

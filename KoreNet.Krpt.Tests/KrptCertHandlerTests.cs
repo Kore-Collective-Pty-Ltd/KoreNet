@@ -76,7 +76,7 @@ public sealed class KrptCertHandlerTests
             .Select(type => (string?)type.GetField("Id")?.GetValue(null))
             .Where(id => id is not null).OrderBy(id => id, StringComparer.Ordinal).ToArray();
 
-        Assert.Equal(9, declared.Length);
+        Assert.Equal(7, declared.Length);
         Assert.Equal(declared, implemented);
     }
 

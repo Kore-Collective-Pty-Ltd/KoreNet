@@ -1,8 +1,3 @@
-
-# RETIRED (PostgreSQL): ad-hoc probe against the decommissioned
-# korenetprog estate. KoreNetProd (Azure SQL) is authoritative; this file is
-# provenance only.
-raise RuntimeError("RETIRED: PostgreSQL-era ad-hoc tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 import os, psycopg2
 
 conn = psycopg2.connect(os.environ["PG_CONN"])

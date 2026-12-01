@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 """Inspector Gadget court-submittable forensic audit — KoreNation branded."""
 
 from __future__ import annotations
@@ -303,7 +307,7 @@ def _forensic_findings(case: ForensicCase) -> List[Dict[str, str]]:
         },
         {
             "category": "Funds Visibility (APO Pipeline)",
-            "finding": "SPENDABLE",
+            "finding": "NOT_EVIDENCED",
             "detail": "POP and deposit slip confirm beneficiary credit ZAR 29,900,000.00; APO pipeline VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE.",
             "evidence": "EVD-001, EVD-002",
         },

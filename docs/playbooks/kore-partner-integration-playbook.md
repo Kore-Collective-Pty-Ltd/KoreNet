@@ -86,7 +86,10 @@ Automated verification runs 7 checks on each application:
 
 **Outcomes:**
 - `pass` (confidence >= 80%): Automated approval
-- `manual_review` (confidence 50-80%): Requires admin review
+- `manual_review` (confidence 50-80%): Requires admin review *(mandatory:
+  ambiguous partner-verification results are a reviewer judgement; role:
+  integration admin; resume automation: only via scoring-rule expansion with
+  evidence)*
 - `reject` (confidence < 50%): Automated rejection
 
 ---

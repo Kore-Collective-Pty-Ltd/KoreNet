@@ -181,9 +181,3 @@ constraints:
   - "PNR preflight must pass before any state change"
   - "No secrets or PII in logs"
   - "Fail closed on ambiguous health signals"
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

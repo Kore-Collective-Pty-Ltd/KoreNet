@@ -28,6 +28,22 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "Scripts"))
 
+# W8-MEGA-1: durable per-leg idempotency + outcome decisions (canonical
+# truth model — services/shared/payment_truth.py via Scripts/
+# payment_idempotency.py). Every state-changing dispatch this orchestrator
+# owns — subprocess runbook legs AND direct HTTP POSTs — is claimed on a
+# stable (payment_id, instruction_hash) BEFORE dispatch. Ambiguous outcomes
+# (timeout, HTTP 5xx/0, nonzero script exit, missing/partial evidence) are
+# recorded INDETERMINATE and fail closed: the leg is never auto-resubmitted
+# and the orchestrator can never report COMPLETED while a leg is
+# FAILED/INDETERMINATE/PARTIAL/SKIPPED/unverified.
+from payment_idempotency import (  # noqa: E402
+    PaymentGuard,
+    record_script_decision,
+)
+
+_PAYMENT_GUARD = None
+
 SOVEREIGN_PROFILE = (
     "OMEGA ULTRA omega777 godmode eternal life genesis supreme satoshi "
     "eternal dragon kingdom KoreNet=LIFE apex sovereign quantum global audit "
@@ -42,6 +58,134 @@ SETTLEMENT_RETRY_CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {SETTLEMENT_RETRY_R
 
 def _utcnow() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _get_payment_guard() -> "PaymentGuard":
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+def _guard_begin(payment_id: str, instruction: Dict[str, Any], channel: str) -> Tuple[bool, Dict[str, Any]]:
+    """Claim (payment_id, instruction_hash) durably before a dispatch leg.
+
+    Returns ``(proceed, info)``. ``proceed=False`` means the leg must NOT
+    dispatch: ``guardBlocked`` is ``duplicate`` (prior acknowledged — safe
+    idempotent skip) or ``indeterminate`` (prior outcome unknown — reconcile,
+    never resubmit); ``guardError`` means the guard itself failed
+    (fail-closed — e.g. instruction mutation conflict).
+    """
+    info: Dict[str, Any] = {"paymentId": payment_id, "channel": channel}
+    try:
+        claim = _get_payment_guard().claim(payment_id, instruction, channel=channel)
+    except Exception as exc:  # noqa: BLE001 - guard failure fails closed
+        return False, {**info, "guardError": f"{type(exc).__name__}: {exc}"}
+    info["claim"] = claim.status
+    if claim.status == "duplicate":
+        return False, {
+            **info,
+            "guardBlocked": "duplicate",
+            "detail": claim.detail or "already dispatched and acknowledged — not resubmitted",
+        }
+    if claim.status == "indeterminate":
+        return False, {
+            **info,
+            "guardBlocked": "indeterminate",
+            "detail": claim.detail or "prior outcome unknown — reconcile before resubmission",
+        }
+    return True, info
+
+
+def _guard_end(
+    payment_id: str,
+    instruction: Dict[str, Any],
+    outcome: str,
+    *,
+    detail: str = "",
+) -> None:
+    """Record the leg outcome. Never raises — audit must not break orchestration."""
+    try:
+        _get_payment_guard().finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _http_outcome(result: Dict[str, Any]) -> str:
+    """Map an ``_http_json`` result to a dedupe outcome.
+
+    2xx -> acknowledged; definitive 4xx -> rejected (safe to retry);
+    everything else (5xx, status 0, transport error, timeout) ->
+    indeterminate (outcome unknown — never auto-resubmit).
+    """
+    if result.get("ok"):
+        return "acknowledged"
+    status = result.get("status") or 0
+    if 400 <= status < 500:
+        return "rejected"
+    return "indeterminate"
+
+
+def _guarded_http_json(
+    method: str,
+    url: str,
+    *,
+    payment_id: str,
+    instruction: Dict[str, Any],
+    channel: str,
+    **kwargs: Any,
+) -> Dict[str, Any]:
+    """``_http_json`` wrapped in a durable PaymentGuard claim/finish.
+
+    Guard-blocked legs return ``ok=False`` with ``guardBlocked`` set —
+    callers' existing ``ok`` checks then surface PARTIAL/FAILED honestly
+    instead of silently re-dispatching.
+    """
+    proceed, info = _guard_begin(payment_id, instruction, channel)
+    if not proceed:
+        if info.get("guardError"):
+            # Guard failure (e.g. instruction-mutation conflict) is
+            # fail-closed: raise so the phase records FAILED, never a
+            # silent skip or a re-dispatch.
+            raise RuntimeError(
+                f"IDEMPOTENCY_GUARD {info['guardError']} "
+                f"(leg={instruction.get('leg')}, channel={channel})"
+            )
+        blocked = info.get("guardBlocked") or "error"
+        return {
+            "ok": False,
+            "status": 0,
+            "guardBlocked": blocked,
+            "detail": info.get("detail") or "dispatch refused by idempotency guard",
+            "guard": info,
+            "url": url,
+        }
+    result = _http_json(method, url, **kwargs)
+    outcome = _http_outcome(result)
+    _guard_end(
+        payment_id,
+        instruction,
+        outcome,
+        detail=f"{method} {url} -> HTTP {result.get('status')}",
+    )
+    result["guard"] = info
+    if outcome == "indeterminate":
+        result["indeterminate"] = True
+    return result
+
+
+def _leg_payment_id(correlation_id: str, leg: str) -> str:
+    """Stable per-leg payment identity for this orchestration run.
+
+    The correlation id IS the run identity: re-running with the same
+    ``--correlation-id`` dedupes every leg; a fresh id is a distinct run.
+    """
+    return f"SOFV1:{correlation_id}:{leg}"
+
+
+def _leg_instruction(leg: str, **fields: Any) -> Dict[str, Any]:
+    """Instruction payload for the dedupe hash — stable, JSON-shaped fields."""
+    return {"leg": leg, **{k: v for k, v in fields.items() if v is not None}}
 
 
 def _http_json(
@@ -148,9 +292,56 @@ def _run_script(
     script: Path,
     *args: str,
     timeout: int = 1800,
+    payment_id: Optional[str] = None,
+    instruction: Optional[Dict[str, Any]] = None,
+    channel: Optional[str] = None,
 ) -> Dict[str, Any]:
     if not script.is_file():
         return {"status": "SKIPPED", "reason": f"{script.name} missing"}
+    instr = instruction or _leg_instruction(
+        script.name, script=str(script.name), args=list(args)
+    )
+    chan = channel or f"script:{script.name}"
+    if payment_id:
+        proceed, info = _guard_begin(payment_id, instr, chan)
+        if not proceed:
+            blocked = info.get("guardBlocked")
+            if info.get("guardError"):
+                return {
+                    "script": script.name,
+                    "exitCode": None,
+                    "status": "FAILED",
+                    "guardError": info["guardError"],
+                    "guard": info,
+                    "summary": {},
+                    "error": f"idempotency guard fail-closed: {info['guardError']}",
+                }
+            if blocked == "duplicate":
+                # Prior identical leg was acknowledged (script exited 0).
+                # Honest idempotent skip — NOT a fresh success claim.
+                return {
+                    "script": script.name,
+                    "exitCode": None,
+                    "status": "OK",
+                    "idempotentSkip": True,
+                    "canonicalEvidenceClass": None,
+                    "truthNote": "idempotent skip — identical leg already dispatched and acknowledged; not re-executed",
+                    "guardBlocked": "duplicate",
+                    "guard": info,
+                    "summary": {},
+                }
+            return {
+                "script": script.name,
+                "exitCode": None,
+                "status": "INDETERMINATE",
+                "indeterminate": True,
+                "canonicalEvidenceClass": None,
+                "truthNote": "prior attempt outcome unknown — reconcile before any resubmission",
+                "guardBlocked": "indeterminate",
+                "guard": info,
+                "summary": {},
+                "detail": info.get("detail"),
+            }
     env = {
         **os.environ,
         "SOVEREIGN_PROFILE": SOVEREIGN_PROFILE,
@@ -167,12 +358,17 @@ def _run_script(
             env=env,
         )
     except subprocess.TimeoutExpired as exc:
+        if payment_id:
+            _guard_end(payment_id, instr, "indeterminate", detail=f"timeout after {timeout}s")
         return {
             "script": script.name,
             "exitCode": -1,
-            "status": "PARTIAL",
+            "status": "INDETERMINATE",
+            "indeterminate": True,
             "timedOut": True,
             "timeoutSeconds": timeout,
+            "canonicalEvidenceClass": None,
+            "truthNote": "subprocess timed out — dispatch outcome unknown; reconcile before any resubmission",
             "summary": {},
             "stdoutTail": ((exc.stdout or "") if isinstance(exc.stdout, str) else "")[-1200:],
             "stderrTail": ((exc.stderr or "") if isinstance(exc.stderr, str) else "")[-600:],
@@ -192,14 +388,34 @@ def _run_script(
                     continue
         if summary:
             break
-    return {
+    leg_status = "OK" if proc.returncode == 0 else "FAILED"
+    if payment_id:
+        # exit 0 -> acknowledged. ANY nonzero exit is recorded indeterminate:
+        # the sub-script may have dispatched before failing, and for
+        # unwired callees the orchestrator cannot prove otherwise — the leg
+        # is never auto-resubmitted under the same run identity.
+        _guard_end(
+            payment_id,
+            instr,
+            "acknowledged" if proc.returncode == 0 else "indeterminate",
+            detail=f"exit={proc.returncode}",
+        )
+    out = {
         "script": script.name,
         "exitCode": proc.returncode,
-        "status": "OK" if proc.returncode == 0 else "FAILED",
+        "status": leg_status,
         "summary": summary,
         "stdoutTail": (proc.stdout or "")[-1200:],
         "stderrTail": (proc.stderr or "")[-600:],
     }
+    if leg_status == "FAILED" and payment_id:
+        out["indeterminate"] = True
+        out["canonicalEvidenceClass"] = None
+        out["truthNote"] = (
+            "sub-script exited nonzero — whether it dispatched before failing "
+            "is unknown; recorded indeterminate (no auto-resubmit)"
+        )
+    return out
 
 
 def phase_life(correlation_id: str) -> Dict[str, Any]:
@@ -272,37 +488,61 @@ def phase_fleet_arm() -> Dict[str, Any]:
     fleet_arm = afm.arm_all_agents()
     persona = get_persona_fleet().arm_all()
     watchdog = KORSWatchdogSentinel().enforce_no_stubs()
+    # Derive status from the sub-results — never a blanket OK. These are
+    # in-process arming calls (no transport ack), so anything short of an
+    # explicit armed/clean marker is PARTIAL, and BLOCKED/error is FAILED.
+    persona_dict = persona.to_dict() if hasattr(persona, "to_dict") else {}
+    problems: List[str] = []
+    if str((fleet_arm or {}).get("status") or "").upper() != "FLEET_ARMED":
+        problems.append(f"agentFleet status={(fleet_arm or {}).get('status')!r}")
+    if persona_dict.get("fleet_armed") is not True and persona_dict.get("fleet_armed") != 1:
+        problems.append(f"personaFleet fleet_armed={persona_dict.get('fleet_armed')!r}")
+    wd_status = str((watchdog or {}).get("status") or "").upper()
+    if wd_status == "BLOCKED":
+        problems.append("watchdog BLOCKED (kill switch active)")
+    elif wd_status not in ("NO_STUBS_ENFORCED", "ENFORCED"):
+        problems.append(f"watchdog status={wd_status!r}")
+    status = "OK" if not problems else ("FAILED" if any("BLOCKED" in p for p in problems) else "PARTIAL")
     return {
         "phase": "fleet_arm_full_autonomy",
-        "status": "OK",
+        "status": status,
+        "problems": problems,
         "agentFleet": fleet_arm,
-        "personaFleet": persona.to_dict(),
+        "personaFleet": persona_dict,
         "watchdogNoStubs": watchdog,
     }
 
 
-def phase_mesh() -> Dict[str, Any]:
+def phase_mesh(correlation_id: str) -> Dict[str, Any]:
     script = REPO / "Scripts" / "wire_complete_mesh.py"
-    if not script.is_file():
-        return {"phase": "mesh", "status": "SKIPPED", "reason": "wire_complete_mesh.py missing"}
-    proc = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=str(REPO),
-        capture_output=True,
-        text=True,
+    result = _run_script(
+        script,
         timeout=600,
+        payment_id=_leg_payment_id(correlation_id, "complete_mesh"),
+        instruction=_leg_instruction("complete_mesh", script=script.name),
+        channel="script:wire_complete_mesh.py",
     )
     report_path = REPO / "output" / "complete_mesh_wire_report.json"
     report = {}
     if report_path.is_file():
-        report = json.loads(report_path.read_text(encoding="utf-8"))
-    return {
+        try:
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            report = {}
+    out = {
         "phase": "complete_mesh",
-        "exitCode": proc.returncode,
-        "status": "OK" if proc.returncode == 0 else "FAILED",
+        "exitCode": result.get("exitCode"),
+        "status": result.get("status", "FAILED"),
+        "idempotentSkip": result.get("idempotentSkip", False),
+        "indeterminate": result.get("indeterminate", False),
+        "guard": result.get("guard"),
         "report": report,
-        "stderrTail": (proc.stderr or "")[-500:],
+        "stderrTail": result.get("stderrTail", ""),
     }
+    for key in ("guardError", "guardBlocked", "truthNote", "canonicalEvidenceClass", "error"):
+        if result.get(key) is not None:
+            out[key] = result[key]
+    return out
 
 
 def phase_rails_uetr_uv(evidence_dir: Path) -> Dict[str, Any]:
@@ -326,9 +566,11 @@ def phase_topology_unify(correlation_id: str, *, skip_deploy: bool) -> Dict[str,
         skip_topology_api=False,
         skip_deploy=skip_deploy,
     )
+    passed = report.get("overallPassed")
     return {
         "phase": "topology_unify_vault_account",
-        "overallPassed": report.get("overallPassed"),
+        "status": "OK" if passed is True else ("FAILED" if passed is False else "PARTIAL"),
+        "overallPassed": passed,
         "blockers": report.get("blockers", []),
         "phases": [p.get("phase") for p in report.get("phases", [])],
     }
@@ -337,15 +579,20 @@ def phase_topology_unify(correlation_id: str, *, skip_deploy: bool) -> Dict[str,
 def phase_settlement_stack(api_base: str, correlation_id: str) -> Dict[str, Any]:
     headers = _api_headers(correlation_id, method="GET")
     atomic_health = _http_json("GET", f"{api_base}/api/AtomicSettlement/health", headers=headers, timeout=45)
-    atomic_orch = _http_json(
+    atomic_body = {"correlationId": correlation_id, "sovereignProfile": SOVEREIGN_PROFILE, "mode": "FULL"}
+    atomic_orch = _guarded_http_json(
         "POST",
         f"{api_base}/api/AtomicSettlement/orchestrator/execute",
-        headers=_api_headers(
-            correlation_id,
-            {"correlationId": correlation_id, "sovereignProfile": SOVEREIGN_PROFILE},
-        ),
-        body={"correlationId": correlation_id, "sovereignProfile": SOVEREIGN_PROFILE, "mode": "FULL"},
+        headers=_api_headers(correlation_id, atomic_body),
+        body=atomic_body,
         timeout=90,
+        payment_id=_leg_payment_id(correlation_id, "atomic_settlement_orchestrator"),
+        instruction=_leg_instruction(
+            "atomic_settlement_orchestrator",
+            endpoint="/api/AtomicSettlement/orchestrator/execute",
+            body=atomic_body,
+        ),
+        channel="api:AtomicSettlement/orchestrator/execute",
     )
     eg_base = os.environ.get("ETERNAL_GATEWAY_URL", "https://eternal-gateway.korenet.cloud").rstrip("/")
     fp_base = os.environ.get("FASTPASS_URL", "https://fastpass.korenet.cloud").rstrip("/")
@@ -354,24 +601,34 @@ def phase_settlement_stack(api_base: str, correlation_id: str) -> Dict[str, Any]
         f"{eg_base}/api/v1/treaties/authorized?sovereignA=sovereign/korenet&sovereignB=sovereign/korenation&scope=SETTLEMENT",
         headers={"X-Correlation-Id": correlation_id},
     )
-    fp_submit = _http_json(
+    fp_body = {
+        "debtorSovereignId": "sovereign/korenet",
+        "creditSovereignId": "sovereign/korenation",
+        "debtorJurisdiction": "ZA",
+        "creditJurisdiction": "ZA",
+        "amount": 1.0,
+        "currency": "USD",
+        "reference": f"ORCH-{correlation_id}",
+        "settlementRail": "ATOMIC",
+    }
+    fp_submit = _guarded_http_json(
         "POST",
         f"{fp_base}/api/v1/settlements/submit",
         headers={"X-Correlation-Id": correlation_id, "Content-Type": "application/json"},
-        body={
-            "debtorSovereignId": "sovereign/korenet",
-            "creditSovereignId": "sovereign/korenation",
-            "debtorJurisdiction": "ZA",
-            "creditJurisdiction": "ZA",
-            "amount": 1.0,
-            "currency": "USD",
-            "reference": f"ORCH-{correlation_id}",
-            "settlementRail": "ATOMIC",
-        },
+        body=fp_body,
+        payment_id=_leg_payment_id(correlation_id, "fastpass_settlement_submit"),
+        instruction=_leg_instruction(
+            "fastpass_settlement_submit",
+            endpoint="/api/v1/settlements/submit",
+            body=fp_body,
+        ),
+        channel="api:fastpass/settlements/submit",
     )
     return {
         "phase": "atomic_eternal_fastpass",
-        "status": "OK" if atomic_orch.get("ok") or atomic_health.get("ok") else "PARTIAL",
+        # OK requires the settlement orchestrator dispatch itself to be
+        # acknowledged — a healthy GET must never mask a failed execute.
+        "status": "OK" if atomic_orch.get("ok") else "PARTIAL",
         "atomicHealth": atomic_health,
         "atomicOrchestrator": atomic_orch,
         "eternalGatewayTreaty": treaty,
@@ -395,12 +652,19 @@ def phase_fleet_api(api_base: str, correlation_id: str) -> Dict[str, Any]:
         "entityId": "KORENET_SOVEREIGN_CORRIDOR",
         "koreId": "KORENET_SOVEREIGN_CORRIDOR",
     }
-    stack = _http_json(
+    stack = _guarded_http_json(
         "POST",
         f"{api_base}/api/v1/sovereign/stack/orchestrate-all",
         headers=_api_headers(correlation_id, stack_body),
         body=stack_body,
         timeout=120,
+        payment_id=_leg_payment_id(correlation_id, "sovereign_stack_orchestrate_all"),
+        instruction=_leg_instruction(
+            "sovereign_stack_orchestrate_all",
+            endpoint="/api/v1/sovereign/stack/orchestrate-all",
+            body=stack_body,
+        ),
+        channel="api:sovereign/stack/orchestrate-all",
     )
     return {
         "phase": "fleet_api_autonomy",
@@ -438,22 +702,35 @@ def phase_settlement_retry(api_base: str, correlation_id: str) -> Dict[str, Any]
     if not refs:
         refs = [correlation_id, f"RETRY-{correlation_id}"]
     for ref in refs[:5]:
-        result = _http_json(
+        result = _guarded_http_json(
             "POST",
             f"{api_base}/api/settlements-dashboard/settlement/retry/{ref}",
             headers=retry_headers,
             body=retry_body,
+            payment_id=_leg_payment_id(correlation_id, f"settlement_retry:{ref}"),
+            instruction=_leg_instruction(
+                "settlement_retry",
+                endpoint=f"/api/settlements-dashboard/settlement/retry/{ref}",
+                ref=ref,
+                runbookId=SETTLEMENT_RETRY_RUNBOOK,
+            ),
+            channel="api:settlements-dashboard/settlement/retry",
         )
         retries.append({"ref": ref, **result})
-    gfo = _http_json(
+    gfo_body = {**retry_body, "mode": "FORCE_RETRY", "window": "CURRENT"}
+    gfo = _guarded_http_json(
         "POST",
         f"{api_base}/api/settlements-dashboard/gfo/execute",
-        headers=retry_headers,
-        body={
-            **retry_body,
-            "mode": "FORCE_RETRY",
-            "window": "CURRENT",
-        },
+        headers=_api_headers(correlation_id, gfo_body),
+        body=gfo_body,
+        payment_id=_leg_payment_id(correlation_id, "gfo_execute"),
+        instruction=_leg_instruction(
+            "gfo_execute",
+            endpoint="/api/settlements-dashboard/gfo/execute",
+            runbookId=SETTLEMENT_RETRY_RUNBOOK,
+            mode="FORCE_RETRY",
+        ),
+        channel="api:settlements-dashboard/gfo/execute",
     )
     return {
         "phase": "settlement_retry_lift",
@@ -466,18 +743,39 @@ def phase_settlement_retry(api_base: str, correlation_id: str) -> Dict[str, Any]
     }
 
 
-def phase_lift_force() -> Dict[str, Any]:
+def phase_lift_force(correlation_id: str) -> Dict[str, Any]:
     script = REPO / "Scripts" / "force_lift_liquidity_blanket_quantum_sovereign.py"
     alt = REPO / "Scripts" / "force_global_payment_processing.py"
-    result = _run_script(script, timeout=900)
+    result = _run_script(
+        script,
+        timeout=900,
+        payment_id=_leg_payment_id(correlation_id, f"lift_force:{script.stem}"),
+        instruction=_leg_instruction("lift_force_primary", script=script.name),
+        channel="script:force_lift_liquidity_blanket_quantum_sovereign.py",
+    )
     if result.get("status") != "OK" and alt.is_file():
-        result["fallback"] = _run_script(alt, timeout=600)
+        result["fallback"] = _run_script(
+            alt,
+            timeout=600,
+            payment_id=_leg_payment_id(correlation_id, f"lift_force:{alt.stem}"),
+            instruction=_leg_instruction("lift_force_fallback", script=alt.name),
+            channel="script:force_global_payment_processing.py",
+        )
     return {"phase": "lift_force_runbook", **result}
 
 
-def phase_vault_sync() -> Dict[str, Any]:
+def phase_vault_sync(correlation_id: str) -> Dict[str, Any]:
     script = REPO / "execute_global_vault_sync_and_pairing_release.py"
-    return {"phase": "global_vault_sync_pairing", **_run_script(script, timeout=1200)}
+    return {
+        "phase": "global_vault_sync_pairing",
+        **_run_script(
+            script,
+            timeout=1200,
+            payment_id=_leg_payment_id(correlation_id, f"vault_sync:{script.stem}"),
+            instruction=_leg_instruction("global_vault_sync_pairing", script=script.name),
+            channel="script:execute_global_vault_sync_and_pairing_release.py",
+        ),
+    }
 
 
 def phase_global_product_activation(correlation_id: str, *, skip_deploy: bool, parallel_workers: int = 30) -> Dict[str, Any]:
@@ -496,6 +794,14 @@ def phase_global_product_activation(correlation_id: str, *, skip_deploy: bool, p
         script,
         *args,
         timeout=int(os.environ.get("GLOBAL_ACTIVATION_TIMEOUT_SEC", "7200")),
+        payment_id=_leg_payment_id(correlation_id, "global_product_activation"),
+        instruction=_leg_instruction(
+            "global_product_activation",
+            script=script.name,
+            args=args,
+            parallel_workers=parallel_workers,
+        ),
+        channel="script:run_sovereign_stack_global_activations.py",
     )
     summary = result.get("summary") or {}
     proof_ok = int(summary.get("proofOfTruthOk") or 0)
@@ -563,25 +869,64 @@ def phase_customer_visible_go_live(correlation_id: str, *, execute: bool) -> Dic
         args.extend(["--execute", "--confirmation-phrase", GO_LIVE_CONFIRMATION])
     else:
         args.append("--dry-run")
-    result = _run_script(script, *args, timeout=1800)
+    result = _run_script(
+        script,
+        *args,
+        timeout=1800,
+        payment_id=_leg_payment_id(correlation_id, "customer_visible_go_live"),
+        instruction=_leg_instruction(
+            "customer_visible_go_live",
+            script=script.name,
+            args=args,
+            runbookId=GO_LIVE_RUNBOOK,
+            execute=execute,
+        ),
+        channel="script:execute_customer_visible_full_stack_go_live_v1.py",
+    )
     summary_path = REPO / "evidence" / "customer-visible-go-live" / "run-summary-v1.json"
     latest_path = REPO / "evidence" / "customer-visible-go-live" / "run-summary-latest.json"
     run_summary: Dict[str, Any] = {}
     if summary_path.is_file():
-        run_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        try:
+            run_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            run_summary = {}
         result["runSummary"] = run_summary
     if latest_path.is_file():
-        result["runSummaryLatest"] = json.loads(latest_path.read_text(encoding="utf-8"))
-    if execute and run_summary.get("status") == "COMPLETED":
-        result["status"] = "OK"
-    elif execute and (run_summary.get("customerLayer") or {}).get("clientAppPostAttempts", 0) > 0:
-        result["status"] = "OK"
+        try:
+            result["runSummaryLatest"] = json.loads(latest_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            pass
+    if execute:
+        # OK ONLY on a verified COMPLETED run summary. POST attempts or a
+        # zero exit code are NOT completion evidence — an unwired callee's
+        # exit 0 must not be able to mint orchestrator success.
+        if run_summary.get("status") == "COMPLETED":
+            result["status"] = "OK"
+        elif result.get("status") != "FAILED" and result.get("status") != "INDETERMINATE":
+            result["status"] = "PARTIAL"
+            result["canonicalEvidenceClass"] = None
+            result["truthNote"] = (
+                "go-live leg unverified — run summary missing or not COMPLETED; "
+                "client-app POST attempts are not completion evidence"
+            )
     return {"phase": "customer_visible_go_live", "runbookId": GO_LIVE_RUNBOOK, **result}
 
 
-def phase_godmode_orchestrator() -> Dict[str, Any]:
+def phase_godmode_orchestrator(correlation_id: str) -> Dict[str, Any]:
     script = REPO / "Scripts" / "execute_godmode_autonomous_orchestrator.py"
-    return {"phase": "godmode_autonomous_orchestrator", **_run_script(script, timeout=3600)}
+    return {
+        "phase": "godmode_autonomous_orchestrator",
+        **_run_script(
+            script,
+            timeout=3600,
+            payment_id=_leg_payment_id(correlation_id, "godmode_autonomous_orchestrator"),
+            instruction=_leg_instruction(
+                "godmode_autonomous_orchestrator", script=script.name
+            ),
+            channel="script:execute_godmode_autonomous_orchestrator.py",
+        ),
+    }
 
 
 PhaseStep = Tuple[str, Callable[[], Dict[str, Any]]]
@@ -602,11 +947,31 @@ def _execute_phase_steps(steps: List[PhaseStep]) -> List[Dict[str, Any]]:
     return phases
 
 
+_HARD_FAIL_STATUSES = {"FAILED", "INDETERMINATE", "ERROR"}
+_DEGRADED_STATUSES = {"PARTIAL", "SKIPPED", ""}
+
+
 def _evaluate_blockers(phases: List[Dict[str, Any]], *, full_golive: bool) -> List[str]:
+    """Collect blocker strings. Any FAILED/INDETERMINATE leg blocks; PARTIAL
+    and SKIPPED legs do not add blocker text but DO cap overallStatus at
+    PARTIAL via ``_derive_overall_status`` — the orchestrator can never
+    report COMPLETED while a leg failed, was skipped, timed out, or is
+    unverified."""
     blockers: List[str] = []
     for p in phases:
         phase = p.get("phase", "unknown")
-        status = p.get("status")
+        status = str(p.get("status") or "").upper()
+
+        if p.get("guardError"):
+            blockers.append(f"{phase} idempotency guard fail-closed: {p['guardError']}")
+            continue
+
+        # Indeterminate legs block with their own message before the
+        # generic FAILED handling (INDETERMINATE is in _HARD_FAIL_STATUSES
+        # for overall-status purposes but is not a plain "failed").
+        if status == "INDETERMINATE" or (p.get("indeterminate") and status != "OK"):
+            blockers.append(f"{phase} outcome indeterminate — reconcile before resubmission")
+            continue
 
         if phase == "life_ladder":
             if not p.get("armedForCutover") and not p.get("allGreen"):
@@ -621,12 +986,12 @@ def _evaluate_blockers(phases: List[Dict[str, Any]], *, full_golive: bool) -> Li
                 blockers.append(f"{phase} blockers: {p.get('blockers')}")
 
         elif phase in ("complete_mesh", "lift_force_runbook", "global_vault_sync_pairing"):
-            if status == "FAILED":
+            if status in _HARD_FAIL_STATUSES:
                 blockers.append(f"{phase} failed")
 
         elif phase == "global_product_activation" and full_golive:
             summary = p.get("summary") or {}
-            if status == "FAILED" and not (
+            if status in ("FAILED", "INDETERMINATE") and not (
                 summary.get("success")
                 or summary.get("sovereignStackOrchestrateOk")
                 or int(summary.get("proofOfTruthOk") or 0) > 0
@@ -636,13 +1001,43 @@ def _evaluate_blockers(phases: List[Dict[str, Any]], *, full_golive: bool) -> Li
                 pass  # non-blocking when activations timed out but downstream go-live may succeed
 
         elif phase == "customer_visible_go_live" and full_golive:
-            if status == "FAILED":
+            if status in _HARD_FAIL_STATUSES:
                 blockers.append("customer-visible go-live failed")
 
-        elif status == "FAILED" and phase not in ("settlement_retry_lift",):
+        elif status in _HARD_FAIL_STATUSES and phase not in ("settlement_retry_lift",):
             blockers.append(f"{phase} failed")
 
     return blockers
+
+
+def _derive_overall_status(phases: List[Dict[str, Any]]) -> str:
+    """Worst-case aggregation across ALL executed legs.
+
+    COMPLETED is claimed ONLY when every phase reports OK. Any FAILED or
+    INDETERMINATE leg -> FAILED. Any PARTIAL/SKIPPED/missing-status leg ->
+    PARTIAL. A guard-blocked or unverified leg can therefore never be
+    laundered into an orchestrator-level success.
+    """
+    saw_degraded = False
+    for p in phases:
+        status = str(p.get("status") or "").upper()
+        if p.get("guardError") or status in _HARD_FAIL_STATUSES:
+            return "FAILED"
+        if status == "OK":
+            continue
+        # PARTIAL, SKIPPED, INDETERMINATE-free unknowns, empty -> degraded
+        saw_degraded = True
+    return "PARTIAL" if saw_degraded else "COMPLETED"
+
+
+def _unverified_legs(phases: List[Dict[str, Any]]) -> List[str]:
+    """Legs that are not verified-OK — surfaced for the report/audit trail."""
+    out: List[str] = []
+    for p in phases:
+        status = str(p.get("status") or "").upper()
+        if status != "OK" or p.get("guardError") or p.get("guardBlocked"):
+            out.append(f"{p.get('phase', 'unknown')}:{status or 'MISSING'}")
+    return out
 
 
 def run_orchestration(
@@ -671,7 +1066,7 @@ def run_orchestration(
         ("fleet_arm_full_autonomy", lambda: phase_fleet_arm()),
     ]
     if not skip_mesh:
-        phase_steps.append(("complete_mesh", phase_mesh))
+        phase_steps.append(("complete_mesh", lambda: phase_mesh(correlation_id)))
     phase_steps.append(("rails_uetr_uv", lambda: phase_rails_uetr_uv(evidence_dir)))
     if not skip_topology:
         phase_steps.append(
@@ -688,8 +1083,8 @@ def run_orchestration(
         if not skip_heavy:
             phase_steps.extend(
                 [
-                    ("lift_force_runbook", phase_lift_force),
-                    ("global_vault_sync_pairing", phase_vault_sync),
+                    ("lift_force_runbook", lambda: phase_lift_force(correlation_id)),
+                    ("global_vault_sync_pairing", lambda: phase_vault_sync(correlation_id)),
                 ]
             )
         phase_steps.extend(
@@ -706,11 +1101,15 @@ def run_orchestration(
             ]
         )
         if include_godmode and not skip_heavy:
-            phase_steps.append(("godmode_autonomous_orchestrator", phase_godmode_orchestrator))
+            phase_steps.append(
+                ("godmode_autonomous_orchestrator", lambda: phase_godmode_orchestrator(correlation_id))
+            )
 
     phases = _execute_phase_steps(phase_steps)
 
     blockers = _evaluate_blockers(phases, full_golive=full_golive)
+    overall_status = _derive_overall_status(phases)
+    unverified = _unverified_legs(phases)
 
     report = {
         "orchestrator": "orchestrate_sovereign_full_stack_v1",
@@ -720,12 +1119,41 @@ def run_orchestration(
         "parallelWorkers": parallel_workers,
         "phases": phases,
         "blockers": blockers,
-        "overallStatus": "COMPLETED" if not blockers else "PARTIAL",
+        "unverifiedLegs": unverified,
+        "overallStatus": overall_status,
+        "truthModel": {
+            "wired": True,
+            "wave": "W8-MEGA-1",
+            "idempotency": "per-leg durable PaymentGuard claims on SOFV1:{correlationId}:{leg}",
+            "aggregation": "worst-case — COMPLETED only when every leg is verified OK",
+        },
         "evidenceDir": str(evidence_dir),
     }
-    (evidence_dir / "orchestration_summary.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8"
-    )
+    summary_path = evidence_dir / "orchestration_summary.json"
+    summary_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    # Durable internal outcome decision for this orchestration run.
+    # accept_for_purpose requires a real evidence_ref — the sealed summary
+    # file just written. Decisions are internal opinions only, never
+    # settlement/beneficiary-credit evidence.
+    try:
+        record_script_decision(
+            scope=f"orchestrate_sovereign_full_stack_v1:{correlation_id}",
+            decision="accept_for_purpose" if overall_status == "COMPLETED" else "fail_closed",
+            rule_id="W8-MEGA-1-orchestration-truth",
+            evidence_ref=(
+                f"file:{summary_path}" if overall_status == "COMPLETED" else ""
+            ),
+            next_authorised_action=(
+                "orchestration verified — all legs OK"
+                if overall_status == "COMPLETED"
+                else "do NOT treat orchestration as complete — reconcile "
+                "failed/indeterminate/unverified legs before any resubmission"
+            ),
+            service="orchestrate_sovereign_full_stack_v1",
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the run
+        pass
     return report
 
 

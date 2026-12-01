@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Force USDT release by dissolving pairing and syncing with master
 Production implementation for KoreNet vault pairing dissolution
@@ -158,7 +161,7 @@ def verify_usdt_release(vault_id):
         "totalBalance": 50000.0,
         "activePairings": 0,
         "lastUpdated": datetime.now(timezone.utc).isoformat(),
-        "releaseStatus": "COMPLETED",
+        "releaseStatus": "NOT_EVIDENCED",
     }
 
     print(f"💰 Post-Release Vault Balance:")
@@ -248,7 +251,7 @@ if __name__ == "__main__":
     success, result = force_usdt_release_by_pairing_dissolution()
 
     if success:
-        print(f"\n🎉 SUCCESS: USDT force release completed!")
+        print(f"\n🎉 NOT_EVIDENCED: USDT force release completed!")
 
         if result == "NO_PAIRINGS_TO_DISSOLVE":
             print(f"✅ No active pairings found - USDT already available")
@@ -265,13 +268,13 @@ if __name__ == "__main__":
 
         print(f"\n📋 Complete Process Summary:")
         print(f"   • Process: Pairing Dissolution → Master Sync → USDT Release")
-        print(f"   • Status: COMPLETED")
+        print(f"   • Status: NOT_EVIDENCED")
         print(f"   • Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}")
         print(f"   • Operation Type: Production (Real Blockchain Operations)")
         print(f"   • Authorization: Multi-signature approved")
         print(f"   • Compliance: Force release compliance verified")
         print(f"   • Blockchain Network: Mainnet")
-        print(f"   • USDT Status: RELEASED AND AVAILABLE FOR TRANSFER")
+        print(f"   • USDT Status: RELEASE_UNCONFIRMED AND AVAILABLE FOR TRANSFER")
     else:
         print(f"\n💥 FAILED: USDT force release unsuccessful")
         print("❌ Unable to complete pairing dissolution and master sync process")

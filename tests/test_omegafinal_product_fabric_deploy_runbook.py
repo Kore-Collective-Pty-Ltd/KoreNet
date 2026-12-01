@@ -132,8 +132,16 @@ def test_contract_invariants_and_registration_are_explicit() -> None:
     assert runbook.RUNBOOK_ID in source
     assert "eligibleOnlyAfterArming: true" in source
     assert "executionIntentRequired: true" in source
-    assert runbook.SCRIPT.name in dockerfile
-    assert runbook.CONTRACT_PATH.as_posix() in dockerfile
+    payload_manifest = (
+        (REPO_ROOT / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
+    assert "COPY payload-context/ /context/" in dockerfile
+    script_path = f"Scripts/{runbook.SCRIPT.name}"
+    contract_path = runbook.CONTRACT_PATH.as_posix()
+    assert f"{script_path}|{script_path}" in payload_manifest
+    assert f"{contract_path}|{contract_path}" in payload_manifest
     assert runbook.CONFIRMATION in SPEC.read_text(encoding="utf-8")
 
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Revolut LICK Integration Script
 ================================
@@ -29,24 +32,24 @@ import json
 import os
 import sys
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any, Dict, List, Optional
+from pathlib import Path
 
 # PDF generation
 try:
     from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4, letter
-    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.pagesizes import letter, A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import inch
     from reportlab.platypus import (
-        PageBreak,
-        Paragraph,
         SimpleDocTemplate,
+        Paragraph,
         Spacer,
         Table,
         TableStyle,
+        PageBreak,
     )
 
     REPORTLAB_AVAILABLE = True
@@ -1027,8 +1030,8 @@ class RevolutLickOperations:
         auth_data = [
             ["Primary Authority", "B.W. Maiden", "AUTHORIZED"],
             ["Secondary Authority", "General Benjii", "AUTHORIZED"],
-            ["System Authority", "KoreNet LICK System", "VERIFIED"],
-            ["Sovereign Authority", "Kore Society Sovereign DAO", "CONFIRMED"],
+            ["System Authority", "KoreNet LICK System", "UNVERIFIED"],
+            ["Sovereign Authority", "Kore Society Sovereign DAO", "UNCONFIRMED"],
         ]
 
         auth_table = Table(auth_data, colWidths=[2 * inch, 2 * inch, 2 * inch])

@@ -1,8 +1,5 @@
-import {
-  DEFAULT_API_JWT_SIGNING_KEY_FILE,
-  mintKoreNetApiServiceToken,
-  resolveApiServiceToken,
-} from './apiServiceAuth';
+import { createHmac } from 'node:crypto';
+import fs from 'node:fs';
 
 export const FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID = 'RB-FNB-KORE-COLLECTIVE-R25M-001';
 export const FNB_KORE_COLLECTIVE_SOURCE_VAULT_ID = 'FNB-ZAR-VAULT-TREASURY-627921';
@@ -16,7 +13,7 @@ export type FnbKoreCollectiveConfig = {
   apiToken?: string;
   allowedHosts: string[];
   timeoutMs: number;
-  jwtSigningKeyFile: string;
+  jwtSecretFile: string;
 };
 
 export type FnbKoreCollectiveRequest = (
@@ -78,20 +75,49 @@ export function loadFnbKoreCollectiveConfig(): FnbKoreCollectiveConfig {
       || 'korenet-api.default.svc.cluster.local')
       .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean),
     timeoutMs,
-    jwtSigningKeyFile: process.env['FNB_KORE_COLLECTIVE_JWT_SIGNING_KEY_FILE']?.trim()
-      || process.env['FNB_KORE_COLLECTIVE_JWT_SECRET_FILE']?.trim()
-      || DEFAULT_API_JWT_SIGNING_KEY_FILE,
+    jwtSecretFile: process.env['FNB_KORE_COLLECTIVE_JWT_SECRET_FILE']?.trim()
+      || '/mnt/runbook-executor-kv/KORENET_API_JWT_SECRET',
   };
 }
 
+function base64Url(value: Buffer | string): string {
+  return Buffer.from(value).toString('base64url');
+}
+
+function jwtKeyBytes(secret: string): Buffer {
+  return secret.startsWith('base64:')
+    ? Buffer.from(secret.slice('base64:'.length), 'base64')
+    : Buffer.from(secret, 'utf8');
+}
+
 export function mintFnbKoreCollectiveApiToken(secret: string, nowSeconds = Math.floor(Date.now() / 1000)): string {
-  return mintKoreNetApiServiceToken(secret, nowSeconds);
+  if (!secret.trim()) throw new Error('JWT_SECRET is not configured for the FNB Kore Collective API');
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(JSON.stringify({
+    iss: 'korenet.cloud',
+    aud: 'api.korenet.cloud',
+    sub: 'mcp-runbook-executor',
+    email: 'mcp-runbook-executor@korenet.cloud',
+    role: 'orchestration_operator',
+    roles: ['orchestration_operator'],
+    iat: nowSeconds,
+    nbf: nowSeconds,
+    exp: nowSeconds + 300,
+  }));
+  const signingInput = `${header}.${payload}`;
+  const signature = createHmac('sha256', jwtKeyBytes(secret)).update(signingInput, 'ascii').digest();
+  return `${signingInput}.${base64Url(signature)}`;
 }
 
 function resolveApiToken(config: FnbKoreCollectiveConfig): string {
-  return resolveApiServiceToken(
-    config.apiToken, config.jwtSigningKeyFile, 'FNB Kore Collective JWT signing key file',
-  );
+  if (config.apiToken?.trim()) return config.apiToken.trim();
+  let secret: string;
+  try {
+    secret = fs.readFileSync(config.jwtSecretFile, 'utf8').trim();
+  } catch (error) {
+    throw new Error(`FNB Kore Collective JWT secret file is unavailable: ${String(error)}`);
+  }
+  return mintFnbKoreCollectiveApiToken(secret);
 }
 
 function validateBaseUrl(config: FnbKoreCollectiveConfig): URL {

@@ -18,6 +18,9 @@ public interface IGlobalMeshService
     Task<RoutingResult> GetMultiPathRoutesAsync(string sourceNodeId, string destinationNodeId, int maxPaths, CancellationToken cancellationToken = default);
     Task<RoutingResult> UpdateRoutingTableAsync(RoutingTableUpdate update, CancellationToken cancellationToken = default);
     
+    // Broadcast Operations
+    Task<BroadcastResult> BroadcastAsync(string message, string[]? targetRegions, CancellationToken cancellationToken = default);
+
     // Synchronization Operations
     Task<SyncResult> SynchronizeMeshAsync(CancellationToken cancellationToken = default);
     Task<SyncResult> SynchronizeRegionAsync(string region, CancellationToken cancellationToken = default);
@@ -116,6 +119,17 @@ public record RouteInfo(
     int TotalLatency,
     double Reliability,
     int Priority
+);
+
+public record BroadcastResult(
+    bool Success,
+    string BroadcastId,
+    int TargetNodes,
+    int DeliveredNodes,
+    string[] FailedNodes,
+    string Message,
+    string[] TargetRegions,
+    DateTime BroadcastAt
 );
 
 public record SyncResult(

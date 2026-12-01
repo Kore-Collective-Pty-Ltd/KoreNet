@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive PDF KIP Pack Generator for Vale EUR Transfers
 ============================================================
@@ -187,7 +190,7 @@ def generate_kip_pack(transfer: Dict[str, Any], output_filename: str) -> str:
         ["Purpose:", transfer["purpose"]],
         ["Settlement Type:", "E2E (End-to-End)"],
         ["Settlement Method:", "T+0"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Timestamp:", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")]
     ]
     
@@ -307,7 +310,7 @@ def generate_kip_pack(transfer: Dict[str, Any], output_filename: str) -> str:
     escrow_data = [
         ["Escrow ID:", transfer["escrow_id"]],
         ["Escrow Type:", "E2E_SETTLEMENT"],
-        ["Status:", "FUNDED -> RELEASED -> SETTLED"],
+        ["Status:", "FUNDED -> RELEASE_UNCONFIRMED -> UNCONFIRMED"],
         ["Amount:", transfer["formatted_amount"]],
         ["Release Type:", "AUTOMATIC"],
         ["Settlement Type:", "T+0"]
@@ -333,8 +336,8 @@ def generate_kip_pack(transfer: Dict[str, Any], output_filename: str) -> str:
         ["Settlement ID:", transfer["settlement_id"]],
         ["Settlement Type:", "E2E (End-to-End)"],
         ["Settlement Method:", "T+0 (Same Day)"],
-        ["Debit Status:", "COMPLETED"],
-        ["Credit Status:", "COMPLETED"],
+        ["Debit Status:", "NOT_EVIDENCED"],
+        ["Credit Status:", "NOT_EVIDENCED"],
         ["Reconciled:", "YES"]
     ]
     
@@ -357,11 +360,11 @@ def generate_kip_pack(transfer: Dict[str, Any], output_filename: str) -> str:
     story.append(Spacer(1, 10))
     
     compliance_data = [
-        ["AML/KYC Status:", "VERIFIED"],
-        ["Sanctions Screening:", "CLEARED"],
+        ["AML/KYC Status:", "UNVERIFIED"],
+        ["Sanctions Screening:", "UNVERIFIED"],
         ["Risk Classification:", "INTERNATIONAL"],
-        ["FATF Compliance:", "COMPLIANT"],
-        ["PEP Screening:", "CLEARED"],
+        ["FATF Compliance:", "UNVERIFIED"],
+        ["PEP Screening:", "UNVERIFIED"],
         ["Transaction Monitoring:", "PASSED"]
     ]
     

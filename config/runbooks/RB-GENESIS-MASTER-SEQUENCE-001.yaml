@@ -83,7 +83,7 @@ spec:
     - SARB_ATTESTATION
     - INVESTEC_NOSTRO_ATTESTATION
     - M1_BURN_7_KUSDV2
-    burnPolicy: 1:1 supply-neutral contract-enforced (burnCreditBps=10000)
+    burnPolicy: 0.5:1 contract-enforced (burnCreditBps=5000)
   - order: 7
     runbook: RB-BLOCK07-CANONICAL-VERIFY-001
     action: VERIFY_BLOCK07_CANONICAL
@@ -119,9 +119,3 @@ spec:
     stage failure halts the sequence; only the kill switch can halt unconditionally.
     Resumption requires the same evidence chain.
   status: SPEC_LOCKED
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

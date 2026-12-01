@@ -63,7 +63,10 @@ builder.Services.AddHttpClient<ILinearTicketService, LinearTicketService>(client
 builder.Services.AddSingleton<SentinelCardAuditPublisher>();
 builder.Services.AddSingleton<NcdCardInvokeHandler>();
 builder.Services.AddSingleton<TeamsApprovalInvokeHandler>();
+builder.Services.AddSingleton<TeamsRelease777InvokeHandler>();
 builder.Services.AddHttpClient("TeamsApprovalBridge", client => client.Timeout = TimeSpan.FromSeconds(20))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHttpClient("TeamsRelease777", client => client.Timeout = TimeSpan.FromSeconds(20))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 // KoreOps Comms secured inbound webhook: LICK (HMAC) + JWT (HS256) + mTLS
@@ -90,7 +93,7 @@ builder.Services.AddHttpClient("anthropic");
 // Primary conversational model: Claude Opus 5 via the Anthropic Messages API when the
 // Azure Anthropic endpoint + key are configured, with automatic per-message fallback to
 // gpt-5.4-pro (Responses API, KoreHubServices) on any Opus failure. If Anthropic isn't
-// configured at all, fall back to the OpenAI/Foundry Assistants path (per-persona gpt-4.1).
+// configured at all, use the Responses API path alone (the Assistants API is retired: 410).
 var anthropicConfigured =
     !string.IsNullOrEmpty(builder.Configuration["AzureAnthropic__Endpoint"]
         ?? builder.Configuration["AzureAnthropic:Endpoint"]
@@ -105,7 +108,7 @@ if (anthropicConfigured)
     builder.Services.AddSingleton<IConversationalAIService, PrimaryOpusWithGptFallbackConversationalService>();
 }
 else
-    builder.Services.AddSingleton<IConversationalAIService, FoundryAssistantsConversationalService>();
+    builder.Services.AddSingleton<IConversationalAIService, GptResponsesFallbackService>();
 builder.Services.AddTransient<IBot, KoreNetTeamsBotWithMemory>();
 
 
@@ -583,3 +586,4 @@ record NotificationRequest(string Message, string? Title, string Level);
 /// <param name="Title">Optional card title; defaults to the persona's display name.</param>
 record ProactiveMessageRequest(string ConversationId, string? BotAppId, string Message, string? Title);
 record ChannelProactiveRequest(string? ChannelId, string? TeamId, string? BotAppId, string? Text, string? Message, string? Title, string? Severity, string? CorrelationId, object? AdaptiveCard);
+

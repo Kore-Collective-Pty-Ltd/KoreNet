@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF documentation for $100M USD Force Settlement with MT199 Nudge
 """
@@ -257,7 +260,7 @@ def generate_force_settlement_pdf():
             ["Analysis Type", "DEEP_COMPLIANCE_MONITORING"],
             ["Monitoring Scope", f"Level {level} Regulatory Oversight"],
             ["Compliance Check", f"AML/KYC verification - Level {level}"],
-            ["Sanctions Screening", "CLEARED"],
+            ["Sanctions Screening", "UNVERIFIED"],
             ["Risk Classification", "AUTHORIZED_EMERGENCY_OVERRIDE"],
         ]
 
@@ -486,9 +489,9 @@ def generate_force_settlement_pdf():
         ["Compliance Officer", "BRYAN MAIDEN"],
         ["KYC Status (Debtor)", "VERIFIED_INSTITUTIONAL"],
         ["KYC Status (Creditor)", "PENDING_BLOCHK_VERIFICATION"],
-        ["OFAC Screening", "CLEARED"],
-        ["EU Sanctions", "CLEARED"],
-        ["UN Sanctions", "CLEARED"],
+        ["OFAC Screening", "UNVERIFIED"],
+        ["EU Sanctions", "UNVERIFIED"],
+        ["UN Sanctions", "UNVERIFIED"],
         ["Overall Risk Rating", "AUTHORIZED_FORCE_SETTLEMENT"],
     ]
 

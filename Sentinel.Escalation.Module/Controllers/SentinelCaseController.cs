@@ -3,7 +3,7 @@ using KoreNet.Sentinel.Contracts.Enums;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Escalation.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Escalation.Module.Services;
 using System.Text.Json;
 
@@ -18,13 +18,13 @@ namespace Sentinel.Escalation.Module.Controllers;
 public class SentinelCaseController : ControllerBase
 {
     private readonly ILogger<SentinelCaseController> _logger;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly IArtifactStorageService _storageService;
     private readonly TimeSpan _signedUrlExpiry = TimeSpan.FromMinutes(15);
 
     public SentinelCaseController(
         ILogger<SentinelCaseController> logger,
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         IArtifactStorageService storageService)
     {
         _logger = logger;
@@ -44,7 +44,7 @@ public class SentinelCaseController : ControllerBase
     {
         _logger.LogInformation("Getting case: {KoreId}", koreId);
 
-        var caseEntity = await _dbContext.Cases
+        var caseEntity = await _dbContext.SentinelCases
             .FirstOrDefaultAsync(c => c.KoreId == koreId, cancellationToken);
 
         if (caseEntity == null)

@@ -1,3 +1,9 @@
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, scaffold
+# stubs NOT_EVIDENCED, and outbound-payload/evidence-gated literals left
+# intact. Same-file status consumers updated atomically; labels assert
+# local completion or unconfirmed rail state only.
 """Operational evidence pack endpoints - live generators, no REGISTERED stubs."""
 
 from __future__ import annotations
@@ -63,7 +69,7 @@ def _schedule(background: BackgroundTasks, job_id: str, runner) -> Dict[str, Any
 
     def _wrap() -> None:
         try:
-            _JOBS[job_id] = {"jobId": job_id, "status": "COMPLETED", "result": runner()}
+            _JOBS[job_id] = {"jobId": job_id, "status": "COMPLETED_LOCAL", "result": runner()}
         except Exception as exc:  # noqa: BLE001
             _JOBS[job_id] = {"jobId": job_id, "status": "FAILED", "error": str(exc)}
 

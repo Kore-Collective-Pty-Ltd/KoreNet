@@ -1,0 +1,455 @@
+{
+  "retrieval_id": "NCD-RETRIEVE-20260202001748-08208B15",
+  "retrieval_timestamp": "2026-02-02T00:17:48.976522+00:00",
+  "ncd_details": {
+    "ncd_id": "NCD-ABSA-KENYA-20260202000925-4380357B",
+    "kore_id": "KORE-F8134A14F4C7",
+    "isin": "KEB9181CAFE8",
+    "coreledger_isin": "CLBK20260202CE7148",
+    "instrument_type": "NCD",
+    "ncd_type": "BANK_ISSUED_IMMEDIATELY_CALLABLE",
+    "principal": {
+      "amount": 38000000,
+      "currency": "USD",
+      "amount_in_words": "Thirty-Eight Million United States Dollars"
+    },
+    "issuer": {
+      "legal_name": "ABSA Bank Kenya Plc",
+      "company_name": "ABSA Bank Kenya Plc",
+      "registration_number": "C.12/2017",
+      "address": "ABSA Towers, Loita Street, P.O. Box 30120-00100, Nairobi, Kenya",
+      "swift_bic": "BARCKENX",
+      "lei": "ABSAKENYA001LEI0001",
+      "sector": "Banking & Financial Services",
+      "country": "KE",
+      "jurisdiction": "Republic of Kenya",
+      "issuer_type": "BANK",
+      "website": "https://www.absabank.co.ke",
+      "regulatory_authority": "Central Bank of Kenya",
+      "fsp_license": "CBK/NBC/001"
+    },
+    "holder": {
+      "name": "MESHACK ODUNGA",
+      "registration_number": "2020/118214/07",
+      "address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685, South Africa",
+      "swift": "KORECOZA",
+      "lei": "KORECOLLECTIVE001LEI"
+    },
+    "dates": {
+      "issue_date": "2026-02-02",
+      "maturity_date": "2027-02-02",
+      "term_days": 365
+    },
+    "interest": {
+      "rate": 0.0,
+      "type": "ZERO_COUPON",
+      "day_count_convention": "ACT/365"
+    },
+    "call_provisions": {
+      "immediately_callable": true,
+      "call_notice_period_days": 0,
+      "call_premium": 0.0
+    },
+    "clearstream": {
+      "registration": true,
+      "depository": "Clearstream Banking S.A.",
+      "depository_code": "CEDELULLXXX",
+      "deposit_reference": "CLR-ABSA-KE-20260202",
+      "csd_reference": "CSD-80E6ED64",
+      "participant_id": "PART-A3A15A",
+      "registration_id": "ISIN-REG-CA60DED199B6",
+      "registration_timestamp": "2026-02-02T00:09:25.322415+00:00",
+      "status": "REGISTERED"
+    },
+    "balance_sheet": {
+      "recognition": "LIABILITY",
+      "classification": "CURRENT_LIABILITY",
+      "account_code": "NCD-PAYABLE-USD",
+      "ledger_entry": {
+        "debit": {
+          "account": "CASH_USD",
+          "amount": 38000000
+        },
+        "credit": {
+          "account": "NCD_PAYABLE_USD",
+          "amount": 38000000
+        }
+      },
+      "recognition_date": "2026-02-02"
+    },
+    "governing_law": "England and Wales",
+    "status": "ISSUED"
+  },
+  "lick_authentication": {
+    "total_variants": 7,
+    "all_validated": true,
+    "variants": {
+      "classic": {
+        "signature_id": "LICK-RETRIEVE-CLASSIC-6E00AB474B2F480F",
+        "operation": "RETRIEVE",
+        "nonce": "6E00AB474B2F480F",
+        "timestamp": 1769991468,
+        "timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "signature": "e60c8a76cfacd5542f62aa7c7952c058b1e0d14533d2157f03581748ef67a5ff",
+        "validated": true,
+        "auth_variant": "classic",
+        "verification_hash": "15a988f4aa6bea26306a9efd6dee9d33",
+        "status": "AUTHENTICATED"
+      },
+      "omegaCelestialSovereign0": {
+        "signature_id": "LICK-RETRIEVE-OMEGACELESTIALSOVEREIGN0-170A98251D504C20",
+        "operation": "RETRIEVE",
+        "nonce": "170A98251D504C20",
+        "timestamp": 1769991468,
+        "timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "signature": "f080469ad05233cd59457a38007de25f9f1652daf4871ba0e84a63adcd8af9e7",
+        "validated": true,
+        "auth_variant": "omegaCelestialSovereign0",
+        "verification_hash": "d9e94a9a15d4eb45e1a12f8c3f3a7b25",
+        "status": "AUTHENTICATED"
+      },
+      "alphaQuantumSecure1": {
+        "signature_id": "LICK-RETRIEVE-ALPHAQUANTUMSECURE1-0F09FF306A484E3A",
+        "operation": "RETRIEVE",
+        "nonce": "0F09FF306A484E3A",
+        "timestamp": 1769991468,
+        "timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "signature": "27351a60bf703e760d313700b3f40b42f2a97e4612fa5de817b57d2f80ad5439",
+        "validated": true,
+        "auth_variant": "alphaQuantumSecure1",
+        "verification_hash": "684a8b963aee20325324ef34203703ae",
+        "status": "AUTHENTICATED"
+      },
+      "betaInfinityTrust2": {
+        "signature_id": "LICK-RETRIEVE-BETAINFINITYTRUST2-7DA68E6F790A4834",
+        "operation": "RETRIEVE",
+        "nonce": "7DA68E6F790A4834",
+        "timestamp": 1769991468,
+        "timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "signature": "a681bfe9167ab2a532c912b12e59e4da58960e62339d8d4967135d58ac629a20",
+        "validated": true,
+        "auth_variant": "betaInfinityTrust2",
+        "verification_hash": "669b6e72693eb9507cad874a46038587",
+        "status": "AUTHENTICATED"
+      },
+      "gammaUniversalAuth3": {
+        "signature_id": "LICK-RETRIEVE-GAMMAUNIVERSALAUTH3-578D16FFCCAE47CF",
+        "operation": "RETRIEVE",
+        "nonce": "578D16FFCCAE47CF",
+        "timestamp": 1769991468,
+        "timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "signature": "1dc12a49365ef4661aa7fbaebf9df8468e24b838cdadecfa8c71a8ee7203283b",
+        "validated": true,
+        "auth_variant": "gammaUniversalAuth3",
+        "verification_hash": "900f5385942b6fa8ce3d2f485994194a",
+        "status": "AUTHENTICATED"
+      },
+      "deltaCosmicVerify4": {
+        "signature_id": "LICK-RETRIEVE-DELTACOSMICVERIFY4-93574FF6FDA44A23",
+        "operation": "RETRIEVE",
+        "nonce": "93574FF6FDA44A23",
+        "timestamp": 1769991468,
+        "timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "signature": "7e3475fa1cdd227a5ddfb35c0ec278af9ebc75b101561524be2fc6e27c34f1dc",
+        "validated": true,
+        "auth_variant": "deltaCosmicVerify4",
+        "verification_hash": "1e9a949099da74d44b64179bf7e2714d",
+        "status": "AUTHENTICATED"
+      },
+      "epsilonStellarSign5": {
+        "signature_id": "LICK-RETRIEVE-EPSILONSTELLARSIGN5-85D58FBA3AD34E15",
+        "operation": "RETRIEVE",
+        "nonce": "85D58FBA3AD34E15",
+        "timestamp": 1769991468,
+        "timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "signature": "80a6c572774b5f29a3d5eaea3325f3a797949723651b31692200bbc076c102d5",
+        "validated": true,
+        "auth_variant": "epsilonStellarSign5",
+        "verification_hash": "e6077da0d3754d9b50ea6babadfeeeca",
+        "status": "AUTHENTICATED"
+      }
+    }
+  },
+  "uv_visibility": {
+    "total_modes": 4,
+    "all_retrieved": true,
+    "modes": {
+      "UV_STANDARD": {
+        "variant_id": "UV-RETRIEVE-UV_STANDARD-091BC571",
+        "operation": "RETRIEVE",
+        "visibility_level": "STANDARD",
+        "access_scope": "AUTHORIZED_PARTIES",
+        "isin": "KEB9181CAFE8",
+        "ncd_id": "NCD-ABSA-KENYA-20260202000925-4380357B",
+        "retrieval_timestamp": 1769991468,
+        "retrieval_timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "verification_hash": "4a7f15358a09a4e84569d2701e19c284",
+        "status": "RETRIEVED",
+        "data_integrity": "VERIFIED"
+      },
+      "UV_ENHANCED": {
+        "variant_id": "UV-RETRIEVE-UV_ENHANCED-4DC23982",
+        "operation": "RETRIEVE",
+        "visibility_level": "ENHANCED",
+        "access_scope": "REGULATORY_COMPLIANT",
+        "isin": "KEB9181CAFE8",
+        "ncd_id": "NCD-ABSA-KENYA-20260202000925-4380357B",
+        "retrieval_timestamp": 1769991468,
+        "retrieval_timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "verification_hash": "3bda5fc8bc6bc14b4ae7ff6324ae343d",
+        "status": "RETRIEVED",
+        "data_integrity": "VERIFIED"
+      },
+      "UV_OMNIVISION": {
+        "variant_id": "UV-RETRIEVE-UV_OMNIVISION-384AD936",
+        "operation": "RETRIEVE",
+        "visibility_level": "OMNIVISION",
+        "access_scope": "FULL_TRANSPARENCY",
+        "isin": "KEB9181CAFE8",
+        "ncd_id": "NCD-ABSA-KENYA-20260202000925-4380357B",
+        "retrieval_timestamp": 1769991468,
+        "retrieval_timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "verification_hash": "bf2b24fdd376d9fd7e582c8bce8fc444",
+        "status": "RETRIEVED",
+        "data_integrity": "VERIFIED"
+      },
+      "UV_SOVEREIGN": {
+        "variant_id": "UV-RETRIEVE-UV_SOVEREIGN-7E915A4F",
+        "operation": "RETRIEVE",
+        "visibility_level": "SOVEREIGN",
+        "access_scope": "SOVEREIGN_AUTHORITY",
+        "isin": "KEB9181CAFE8",
+        "ncd_id": "NCD-ABSA-KENYA-20260202000925-4380357B",
+        "retrieval_timestamp": 1769991468,
+        "retrieval_timestamp_iso": "2026-02-02T00:17:48+00:00",
+        "verification_hash": "49924a010d23e40fb4a0b07df2db92db",
+        "status": "RETRIEVED",
+        "data_integrity": "VERIFIED"
+      }
+    }
+  },
+  "openbanking_retrieval": {
+    "retrieval_id": "OB-RETRIEVE-F5E46E8BA8AD",
+    "openbanking_id": "OB-FFF090530670",
+    "consent_id": "CONSENT-B35DC77C",
+    "api_version": "3.1.10",
+    "provider": "TrueLayer",
+    "operation": "NCD_RETRIEVAL",
+    "isin": "KEB9181CAFE8",
+    "ncd_id": "NCD-ABSA-KENYA-20260202000925-4380357B",
+    "principal": {
+      "amount": 38000000,
+      "currency": "USD",
+      "amount_in_words": "Thirty-Eight Million United States Dollars"
+    },
+    "issuer": "ABSA Bank Kenya Plc",
+    "holder": "MESHACK ODUNGA",
+    "retrieval_timestamp": "2026-02-02T00:17:48.976823+00:00",
+    "account_links": {
+      "absa_kenya": {
+        "account_id": "ABSA-KE-A52148EE",
+        "account_type": "TREASURY",
+        "currency": "USD",
+        "status": "LINKED"
+      },
+      "kore_collective": {
+        "account_id": "KORE-28F85366",
+        "account_type": "CORPORATE",
+        "currency": "USD",
+        "status": "LINKED"
+      }
+    },
+    "permissions_used": [
+      "ReadAccountsBasic",
+      "ReadAccountsDetail",
+      "ReadBalances",
+      "ReadTransactionsDetail"
+    ],
+    "verification_hash": "89d115c3addc4f5c1528065736dee57f",
+    "status": "RETRIEVED",
+    "data_integrity": "VERIFIED",
+    "compliance_status": "COMPLIANT"
+  },
+  "original_lick_signatures": {
+    "classic": {
+      "signature_id": "LICK-CLASSIC-E60A8756563D4E82",
+      "nonce": "E60A8756563D4E82",
+      "timestamp": 1769990965,
+      "signature": "ee9daac0b4f2ae103b93839261c34052f687296e9400938aadb57fe42581f311",
+      "classic": "ee9daac0b4f2ae103b93839261c34052f687296e9400938aadb57fe42581f311",
+      "validated": true,
+      "auth_variant": "classic",
+      "verification_hash": "0b7c9e41e5e21b423cf4880cbe7b6553"
+    },
+    "omegaCelestialSovereign0": {
+      "signature_id": "LICK-OMEGACELESTIALSOVEREIGN0-B662B5BE28CF4CD7",
+      "nonce": "B662B5BE28CF4CD7",
+      "timestamp": 1769990965,
+      "signature": "2a22f16b9486b5910ee96b3e6994f3434c3391866ef76a790e1b229ea827d827",
+      "classic": "2a22f16b9486b5910ee96b3e6994f3434c3391866ef76a790e1b229ea827d827",
+      "validated": true,
+      "auth_variant": "omegaCelestialSovereign0",
+      "verification_hash": "7d7bf7dd2f8207dc771c7773f115e7c2"
+    },
+    "alphaQuantumSecure1": {
+      "signature_id": "LICK-ALPHAQUANTUMSECURE1-CBEF8B82CB6D444D",
+      "nonce": "CBEF8B82CB6D444D",
+      "timestamp": 1769990965,
+      "signature": "790234f075b2adbc6da9431838dced4a047773bdfd76ae88b9a86e49fc01a07f",
+      "classic": "790234f075b2adbc6da9431838dced4a047773bdfd76ae88b9a86e49fc01a07f",
+      "validated": true,
+      "auth_variant": "alphaQuantumSecure1",
+      "verification_hash": "c9487a02ab50e1ce78e8a8fd29fa0012"
+    },
+    "betaInfinityTrust2": {
+      "signature_id": "LICK-BETAINFINITYTRUST2-B87E7703E0234A4C",
+      "nonce": "B87E7703E0234A4C",
+      "timestamp": 1769990965,
+      "signature": "0877812fba6912e13e133d157299b286e0bdb7cd2565882ce28a347796c81bb4",
+      "classic": "0877812fba6912e13e133d157299b286e0bdb7cd2565882ce28a347796c81bb4",
+      "validated": true,
+      "auth_variant": "betaInfinityTrust2",
+      "verification_hash": "45b35d05b1010c7a6854074a9f56cb2c"
+    },
+    "gammaUniversalAuth3": {
+      "signature_id": "LICK-GAMMAUNIVERSALAUTH3-03C0ABF4B2194B01",
+      "nonce": "03C0ABF4B2194B01",
+      "timestamp": 1769990965,
+      "signature": "11583b440d477a16ef7462e9f6f1dfe1bbdca672b94cc5d32718c8df52363ed7",
+      "classic": "11583b440d477a16ef7462e9f6f1dfe1bbdca672b94cc5d32718c8df52363ed7",
+      "validated": true,
+      "auth_variant": "gammaUniversalAuth3",
+      "verification_hash": "f2b10fb54faf5f31aab79ca9b48cf705"
+    },
+    "deltaCosmicVerify4": {
+      "signature_id": "LICK-DELTACOSMICVERIFY4-9690752BBEC14C12",
+      "nonce": "9690752BBEC14C12",
+      "timestamp": 1769990965,
+      "signature": "e02991b0c64eb732289d7e936fc6d29f3a0770b96f917ddcc29f639e247ef964",
+      "classic": "e02991b0c64eb732289d7e936fc6d29f3a0770b96f917ddcc29f639e247ef964",
+      "validated": true,
+      "auth_variant": "deltaCosmicVerify4",
+      "verification_hash": "a570760a06c4aab6d5a52776ba4295cd"
+    },
+    "epsilonStellarSign5": {
+      "signature_id": "LICK-EPSILONSTELLARSIGN5-C8E86565BAB84B4E",
+      "nonce": "C8E86565BAB84B4E",
+      "timestamp": 1769990965,
+      "signature": "0903c4bc501b8ede6e8443b53e57abb544e5d41929e7e4d604e178506ff93176",
+      "classic": "0903c4bc501b8ede6e8443b53e57abb544e5d41929e7e4d604e178506ff93176",
+      "validated": true,
+      "auth_variant": "epsilonStellarSign5",
+      "verification_hash": "b9ab8ecd79a376195f0290d3b899bb50"
+    }
+  },
+  "original_uv_variants": {
+    "UV_STANDARD": {
+      "variant_id": "UV-STD-7CBFBB57",
+      "visibility_level": "STANDARD",
+      "access_scope": "AUTHORIZED_PARTIES",
+      "verification_hash": "6385e5694b6ed6c1b4ee2a6371f33d2d",
+      "timestamp": 1769990965
+    },
+    "UV_ENHANCED": {
+      "variant_id": "UV-ENH-BC1E6F49",
+      "visibility_level": "ENHANCED",
+      "access_scope": "REGULATORY_COMPLIANT",
+      "verification_hash": "39ce3cd9f40e5d6f9fd88c08633f66bc",
+      "timestamp": 1769990965
+    },
+    "UV_OMNIVISION": {
+      "variant_id": "UV-OMNI-EF68C110",
+      "visibility_level": "OMNIVISION",
+      "access_scope": "FULL_TRANSPARENCY",
+      "verification_hash": "439a0d88b35c9f1e70f8a34108ac6cfa",
+      "timestamp": 1769990965
+    },
+    "UV_SOVEREIGN": {
+      "variant_id": "UV-SOV-7E509081",
+      "visibility_level": "SOVEREIGN",
+      "access_scope": "SOVEREIGN_AUTHORITY",
+      "verification_hash": "65dafce856dfb33b945b2e4abcabeb2a",
+      "timestamp": 1769990965
+    }
+  },
+  "original_openbanking": {
+    "openbanking_id": "OB-FFF090530670",
+    "consent_id": "CONSENT-B35DC77C",
+    "api_version": "3.1.10",
+    "provider": "TrueLayer",
+    "status": "ACTIVE",
+    "permissions": [
+      "ReadAccountsBasic",
+      "ReadAccountsDetail",
+      "ReadBalances",
+      "ReadTransactionsBasic",
+      "ReadTransactionsDetail",
+      "ReadTransactionsCredits",
+      "ReadTransactionsDebits"
+    ],
+    "account_links": {
+      "absa_kenya": {
+        "account_id": "ABSA-KE-A52148EE",
+        "account_type": "TREASURY",
+        "currency": "USD",
+        "status": "LINKED"
+      },
+      "kore_collective": {
+        "account_id": "KORE-28F85366",
+        "account_type": "CORPORATE",
+        "currency": "USD",
+        "status": "LINKED"
+      }
+    },
+    "created_at": "2026-02-02T00:09:25.322704+00:00",
+    "expires_at": "2026-05-03T00:09:25.322704+00:00",
+    "verification_hash": "163843d3a0358b508568fb320b20b4f5"
+  },
+  "blockchain_anchor": "23bd6fbfa040a9d5e275d1d5132b6c00facdf68a3c24e9f4fd2b452fe26acb10",
+  "retrieval_verification": {
+    "data_integrity": "VERIFIED",
+    "signature_match": "CONFIRMED",
+    "blockchain_anchor_valid": true,
+    "clearstream_status": "REGISTERED",
+    "isin_registry_status": "ACTIVE"
+  },
+  "retrieval_status": "COMPLETE",
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.155295+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.155304+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.155307+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.155310+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.155310+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.155310+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.155310+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.155310+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.155310+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.155310+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

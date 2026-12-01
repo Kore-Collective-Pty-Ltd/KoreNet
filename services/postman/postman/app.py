@@ -228,6 +228,12 @@ async def deliver(request: Request) -> JSONResponse:
 
     try:
         record = await _deliver(envelope)
+    except kv.PostboxConflict as exc:
+        # Same instruction id, mutated payload — fail closed, never overwrite.
+        _state.deliveries_failed += 1
+        _state.last_error = str(exc)
+        logger.error("postbox conflict refused: %s", exc)
+        return JSONResponse({"delivered": False, "conflict": True, "error": str(exc)}, 409)
     except kv.PostboxUnavailable as exc:
         _state.deliveries_failed += 1
         _state.last_error = str(exc)

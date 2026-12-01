@@ -1,33 +1,32 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
-using System;
 using System.Security.Cryptography;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace PaymentFinality.Module.Services
 {
     /// <summary>
     /// Posting Sentinel Service Implementation.
-    /// 
+    ///
     /// Version 7.7.7 - Production Ready
-    
-    /// 
+
+    ///
     /// Continuously monitors:
     /// - MT910 / MT950
     /// - Core banking GL credits
     /// - Customer sub-ledger updates
-    /// 
+    ///
     /// If posting not confirmed within SLA:
     /// - Auto-escalate to treasury + ops via real IEscalationService
     /// - Freeze customer-facing status via real ICustomerPortalService
     /// - Generate audit log entry
     /// - Send notifications via Azure Service Bus
-    /// 
+    ///
     /// Integrates with:
     /// - IEscalationService for 6-tier escalation
     /// - IFinalityNotificationService for alerts
@@ -38,7 +37,7 @@ namespace PaymentFinality.Module.Services
     public class PostingSentinelService : IPostingSentinelService
     {
         private readonly PaymentFinalityDbContext _dbContext;
-        private readonly IServiceProvider _serviceProvider;
+        private readonly Lazy<IPaymentFinalityService> _paymentFinalityService;
         private readonly ILogger<PostingSentinelService> _logger;
         private readonly IEscalationService _escalationService;
         private readonly IFinalityNotificationService _notificationService;
@@ -53,7 +52,10 @@ namespace PaymentFinality.Module.Services
             ICustomerPortalService customerPortalService)
         {
             _dbContext = dbContext;
-            _serviceProvider = serviceProvider;
+            // Lazy resolution breaks the DI cycle:
+            // PaymentFinalityService -> IPostingSentinelService -> IPaymentFinalityService
+            _paymentFinalityService = new Lazy<IPaymentFinalityService>(
+                () => serviceProvider.GetRequiredService<IPaymentFinalityService>());
             _logger = logger;
             _escalationService = escalationService;
             _notificationService = notificationService;
@@ -83,6 +85,14 @@ namespace PaymentFinality.Module.Services
                 SentinelType = SentinelTypes.POSTING,
                 ConfirmationReceived = payment.GLPosted && payment.SubledgerPosted
             };
+
+            // Terminal rows are the honest record of non-settlement — they are
+            // never re-monitored and never escalated as breaches.
+            if (PaymentFinalityStates.IsTerminalState(payment.CurrentState))
+            {
+                _logger.LogDebug("Payment {KoreId} is in terminal state {State}; skipping posting monitoring", koreId, payment.CurrentState);
+                return result;
+            }
 
             // Check if both GL and sub-ledger are posted
             if (payment.GLPosted && payment.SubledgerPosted)
@@ -209,7 +219,7 @@ namespace PaymentFinality.Module.Services
                     }
                 };
 
-                return await _serviceProvider.GetRequiredService<IPaymentFinalityService>().RecordGLPostingAsync(message.KoreId, eventData, cancellationToken);
+                return await _paymentFinalityService.Value.RecordGLPostingAsync(message.KoreId, eventData, cancellationToken);
             }
             else if (message.PostingType == "SUBLEDGER")
             {
@@ -228,7 +238,7 @@ namespace PaymentFinality.Module.Services
                     }
                 };
 
-                return await _serviceProvider.GetRequiredService<IPaymentFinalityService>().RecordSubledgerPostingAsync(message.KoreId, eventData, cancellationToken);
+                return await _paymentFinalityService.Value.RecordSubledgerPostingAsync(message.KoreId, eventData, cancellationToken);
             }
 
             return new PaymentFinalityResult
@@ -239,7 +249,7 @@ namespace PaymentFinality.Module.Services
             };
         }
 
-        public async Task<SentinelAlertEntity> EscalatePostingBreachAsync(string koreId, PostingBreachType breachType, CancellationToken cancellationToken = default)
+        public async Task<FinalitySentinelAlertEntity> EscalatePostingBreachAsync(string koreId, PostingBreachType breachType, CancellationToken cancellationToken = default)
         {
             var payment = await _dbContext.PaymentFinalities
                 .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken)
@@ -259,7 +269,7 @@ namespace PaymentFinality.Module.Services
                 : 0;
 
             var escalationLevel = DetermineEscalationLevel(slaBreachMinutes);
-            var escalationTarget = EscalationTargets.GetTargetForLevel(escalationLevel);
+            var escalationTarget = FinalityEscalationTargets.GetTargetForLevel(escalationLevel);
 
             var alertType = breachType switch
             {
@@ -275,7 +285,17 @@ namespace PaymentFinality.Module.Services
                 _ => PaymentFinalityStates.GL_POSTED
             };
 
-            var alert = new SentinelAlertEntity
+            var activeAlert = await SentinelAlertDedup.FindActiveAlertAsync(
+                _dbContext, koreId, SentinelTypes.POSTING, alertType, escalationLevel, cancellationToken);
+            if (activeAlert != null)
+            {
+                _logger.LogInformation(
+                    "Posting SLA breach for {KoreId} already covered by active alert {AlertId} at tier {Tier}; not re-escalating. correlationId={CorrelationId}",
+                    koreId, activeAlert.Id, activeAlert.EscalationLevel, activeAlert.CorrelationId);
+                return activeAlert;
+            }
+
+            var alert = new FinalitySentinelAlertEntity
             {
                 Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
@@ -283,7 +303,7 @@ namespace PaymentFinality.Module.Services
                 CorrelationId = payment.CorrelationId,
                 SentinelType = SentinelTypes.POSTING,
                 AlertType = alertType,
-                Severity = escalationLevel >= 3 ? Entities.AlertSeverity.CRITICAL : Entities.AlertSeverity.HIGH,
+                Severity = escalationLevel >= 3 ? FinalityAlertSeverity.CRITICAL : FinalityAlertSeverity.HIGH,
                 Title = $"Posting SLA Breach ({breachType}): {koreId}",
                 Description = $"{breachType} not confirmed within SLA. Payment has been waiting for {slaBreachMinutes} minutes past deadline.",
                 ExpectedState = expectedState,
@@ -323,12 +343,14 @@ namespace PaymentFinality.Module.Services
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
+            var escalationDelivered = true;
+
             // Real escalation via IEscalationService - no mocks, no stubs
             try
             {
                 // Parse KoreId to Guid for escalation service
                 Guid.TryParse(koreId.Replace("KORE-", ""), out var koreIdGuid);
-                
+
                 await _escalationService.EscalateAsync(new EscalationServiceRequest
                 {
                     TriggerId = alert.OpsIncidentId,
@@ -356,6 +378,7 @@ namespace PaymentFinality.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send escalation via IEscalationService for {KoreId}", koreId);
+                escalationDelivered = false;
             }
 
             // Real notification via Azure Service Bus - no mocks, no stubs
@@ -378,6 +401,7 @@ namespace PaymentFinality.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send notification via Azure Service Bus for {KoreId}", koreId);
+                escalationDelivered = false;
             }
 
             // Real customer status freeze via ICustomerPortalService - no mocks, no stubs
@@ -395,10 +419,17 @@ namespace PaymentFinality.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to freeze customer status via ICustomerPortalService for {KoreId}", koreId);
+                escalationDelivered = false;
             }
 
             _logger.LogWarning("Posting SLA breach escalated for {KoreId}. Type: {BreachType}, Level: {Level}, Target: {Target}",
                 koreId, breachType, escalationLevel, escalationTarget);
+
+            if (escalationDelivered)
+            {
+                alert.EscalatedAt = DateTime.UtcNow;
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
 
             return alert;
         }

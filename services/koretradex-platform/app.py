@@ -25,6 +25,21 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: the
+# propose-payment/propose-finance/propose-settlement transitions are internal
+# outcomes that advance workflow — each is preceded by a durable
+# InternalOutcomeDecision. These services NEVER hold settlement evidence:
+# payment-adjacent responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from domain import (  # noqa: E402
     CounterpartyProfile,
     Invoice,
@@ -60,6 +75,42 @@ _publisher = EventPublisher()
 _lcs = Repository(_store, _publisher, LetterOfCredit.rehydrate)
 _invoices = Repository(_store, _publisher, Invoice.rehydrate)
 _counterparties = Repository(_store, _publisher, CounterpartyProfile.rehydrate)
+
+# Durable internal-outcome decisions (KORETRADEX_PLATFORM_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KORETRADEX_PLATFORM_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:koretradex-platform",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -355,8 +406,17 @@ def propose_lc_payment(lc_id: str, x_correlation_id: Optional[str] = Header(None
         v = lc.version
         evt = lc.propose_payment(runbook_id=LC_PAYMENT_RUNBOOK, correlation_id=cid)
         _lcs.append(lc.aggregate_id, [evt], v)
+        _record_decision(
+            scope=f"koretradex-platform:lc:{lc_id}",
+            decision="accept_for_purpose",
+            rule_id="tradex.propose-lc-payment",
+            evidence_ref=LC_PAYMENT_RUNBOOK,
+            next_action="gated runbook-executor confirms runbook before payment",
+        )
         return {"correlationId": cid, "letterOfCredit": lc.snapshot(),
                 "executionMode": "propose-only",
+                "canonicalEvidenceClass": None,
+                "truthNote": "internal proposal only — no settlement evidence class is asserted",
                 "gatedExecution": _gate(LC_PAYMENT_RUNBOOK,
                     "Beneficiary payment on a compliant credit is executed by the gated "
                     "runbook-executor with PNR preflight. This service only proposes.")}
@@ -446,8 +506,17 @@ def propose_invoice_finance(invoice_id: str, req: FinanceReq,
             discount_rate_bps=req.discount_rate_bps, day_count=req.day_count,
             runbook_id=INVOICE_FINANCE_RUNBOOK, correlation_id=cid)
         _invoices.append(inv.aggregate_id, [evt], v)
+        _record_decision(
+            scope=f"koretradex-platform:invoice:{invoice_id}",
+            decision="accept_for_purpose",
+            rule_id="tradex.propose-invoice-finance",
+            evidence_ref=INVOICE_FINANCE_RUNBOOK,
+            next_action="gated runbook-executor confirms runbook before disbursement",
+        )
         return {"correlationId": cid, "invoice": inv.snapshot(), "quote": evt.quote,
                 "executionMode": "propose-only",
+                "canonicalEvidenceClass": None,
+                "truthNote": "internal proposal only — no settlement evidence class is asserted",
                 "gatedExecution": _gate(INVOICE_FINANCE_RUNBOOK,
                     "Disbursement of the advance is executed by the gated runbook-executor "
                     "with PNR preflight. This service only proposes.")}
@@ -463,7 +532,16 @@ def propose_invoice_settlement(invoice_id: str, x_correlation_id: Optional[str] 
         v = inv.version
         evt = inv.propose_settlement(runbook_id=INVOICE_SETTLE_RUNBOOK, correlation_id=cid)
         _invoices.append(inv.aggregate_id, [evt], v)
+        _record_decision(
+            scope=f"koretradex-platform:invoice:{invoice_id}",
+            decision="accept_for_purpose",
+            rule_id="tradex.propose-invoice-settlement",
+            evidence_ref=INVOICE_SETTLE_RUNBOOK,
+            next_action="gated runbook-executor confirms runbook before settlement",
+        )
         return {"correlationId": cid, "invoice": inv.snapshot(), "executionMode": "propose-only",
+                "canonicalEvidenceClass": None,
+                "truthNote": "internal proposal only — no settlement evidence class is asserted",
                 "gatedExecution": _gate(INVOICE_SETTLE_RUNBOOK,
                     "Debtor settlement at maturity is executed by the gated runbook-executor "
                     "with PNR preflight. This service only proposes.")}

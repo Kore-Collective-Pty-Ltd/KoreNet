@@ -61,7 +61,7 @@ describe('Ledger freeze governed registration', () => {
     expect(digest).toBe('4963191ae5ffc96732031273f267080154fd9ba365dcc9a2254fa0fde32746fb');
     expect(spec).toContain(`const: ${digest}`);
     expect(spec).toContain(`const: ${ledgerFreezeMigrationSchema.shape.database.value}`);
-    expect(spec).toContain('provider: SQLServer');
+    expect(spec).toContain('provider: AzureSQL');
     expect(spec).toContain('enablementDeployed: false');
     expect(spec).toContain('liveRegistrationVerified: false');
     expect(spec).toContain('migrationApplied: false');

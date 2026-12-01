@@ -1,7 +1,7 @@
 /**
  * MCP clients — the ONLY sanctioned data paths.
  *
- *  - PostgresMcpReadClient: read-only SELECT via sql-mcp. No DDL/DML.
+ *  - PostgresMcpReadClient: read-only SELECT via postgres-mcp. No DDL/DML.
  *  - FabricProxyWriteClient: ALL writes via fabric-proxy-mcp, LICK-sealed,
  *    fail-closed for required writes.
  *
@@ -74,7 +74,7 @@ export class PostgresMcpReadClient implements McpReadPort {
   ): Promise<readonly T[]> {
     // Fail-closed: the read client refuses anything that is not a pure SELECT.
     if (WRITE_ONLY_REJECT.test(sql)) {
-      throw new Error("sql-mcp read client rejects non-SELECT statements");
+      throw new Error("postgres-mcp read client rejects non-SELECT statements");
     }
     const result = await mcpCall(this.cfg, ctx, "postgres.query", {
       sql,

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Citibank Corporate Account Internet & Mobile Banking Registration
 Links to existing Kore Collective corporate account with LICK authentication
@@ -135,7 +138,7 @@ def generate_lick_authentication():
         "lick_signature": lick_signature,
         "lick_timestamp": timestamp.isoformat(),
         "lick_authority": "KoreNet Sovereign Authority",
-        "lick_verification": "VERIFIED",
+        "lick_verification": "UNVERIFIED",
         "auto_approval": True,
         "bypass_manual_signature": True
     }

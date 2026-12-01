@@ -1,0 +1,26 @@
+{{- /* HELM-SCALE: PodDisruptionBudgets — approved floor 2 per connector,
+       minAvailable 1 keeps service live through drains/rollouts.
+       NOTE: `achProcessor` has values but no deployment template — tracked in
+       docs/omega-master-directive/fleet/HELM-SCALE.md. */ -}}
+{{- range $svc := list "s2siban" "swift-gateway" "rtgs-connector" }}
+---
+{{- $key := ternary "s2siban" (ternary "swiftGateway" "rtgsConnector" (eq $svc "swift-gateway")) (eq $svc "s2siban") -}}
+{{- if (index $.Values $key).enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $.Release.Name }}-{{ $svc }}
+  labels:
+    {{- include "bank-overlays.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $svc }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: {{ (index $.Values $key).pdbMinAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app: {{ $.Release.Name }}-{{ $svc }}
+      {{- include "bank-overlays.selectorLabels" $ | nindent 6 }}
+{{- end }}
+{{- end }}

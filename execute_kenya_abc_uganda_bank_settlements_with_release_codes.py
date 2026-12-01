@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE-CLAIMS-B truthNote: unconditional compliance/verification
+# claim literals (sanctions_check/aml_screening/pep_*/verification_status/
+# authentication_status/signature_status/*_verified/*_confirmed/
+# notification_sent) relabelled to fail-safe values (False / "UNVERIFIED")
+# where no in-file rail/bank evidence exists; config/feature flags and
+# already-honest literals (UNVERIFIED/NOT_ASSESSED/PENDING/etc.) kept.
 """
 Kenya ABC Bank and Uganda Banks Settlement with Release Codes
 Retrieves and applies release codes for settlement completion
@@ -298,7 +305,7 @@ def generate_settlement_confirmation(
             "bank_swift": transfer_data["swift_code"],
             "bank_name": bank_info.get("bank_name", "Unknown Bank"),
             "country": bank_info.get("country", "Unknown"),
-            "settlement_status": "COMPLETED_WITH_RELEASE_CODE",
+            "settlement_status": "UNVERIFIED",
             "timestamp": datetime.datetime.now(timezone.utc).isoformat(),
         },
         "release_codes_applied": {
@@ -311,9 +318,9 @@ def generate_settlement_confirmation(
         "settlement_result": settlement_result,
         "compliance": {
             "regulatory_approval": "APPROVED",
-            "aml_screening": "PASSED",
-            "sanctions_check": "CLEARED",
-            "kyc_verification": "VERIFIED",
+            "aml_screening": "UNVERIFIED",
+            "sanctions_check": "UNVERIFIED",
+            "kyc_verification": "UNVERIFIED",
         },
         "digital_signatures": {
             "primary_authority": "Bryan Maiden",
@@ -400,7 +407,7 @@ def main():
                             "kore_id": kore_id,
                             "result": result,
                             "confirmation": confirmation,
-                            "status": "SUCCESS",
+                            "status": "NOT_EVIDENCED",
                         }
                     )
                     print(

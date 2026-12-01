@@ -126,7 +126,7 @@ spec:
             - { name: NODE_KOREID, value: "__UNIVERSAL_NODE_KOREID__" }
             - { name: POD_NAME, valueFrom: { fieldRef: { fieldPath: metadata.name } } }
             - { name: UNIVERSAL_DATA_PATH, value: /var/lib/universal }
-            - { name: MAINNET_CATALOG_PATH, value: /etc/universal/mainnets-109.yaml }
+            - { name: MAINNET_CATALOG_PATH, value: /etc/universal/mainnets-110.yaml }
             - { name: WORKFLOW_ENGINE_ENDPOINT, value: "__WORKFLOW_ENGINE_ENDPOINT__" }
             - { name: SERVICE_BUS_NAMESPACE_FQDN, value: "__SERVICE_BUS_NAMESPACE_FQDN__" }
             - { name: KoreNet__EventHub__Enabled, value: "true" }
@@ -141,7 +141,7 @@ spec:
             - { name: MAINNET_ATTACHMENT_MODE, value: "TRANSPORT_VERIFIED_ADAPTER_REQUIRED" }
           volumeMounts:
             - { name: runtime-config, mountPath: /etc/universal/topology.yaml, subPath: topology.yaml, readOnly: true }
-            - { name: mainnet-catalog, mountPath: /etc/universal/mainnets-109.yaml, subPath: mainnets-109.yaml, readOnly: true }
+            - { name: mainnet-catalog, mountPath: /etc/universal/mainnets-110.yaml, subPath: mainnets-110.yaml, readOnly: true }
             - { name: data, mountPath: /var/lib/universal }
             - { name: tmp, mountPath: /tmp }
           resources:

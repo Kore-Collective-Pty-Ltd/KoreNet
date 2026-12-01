@@ -13,7 +13,7 @@ namespace KoreNet.API.Controllers
     /// Sentinel Graph Intelligence Controller — transaction network analysis with sovereign-stack passport.
     /// </summary>
     [ApiController]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class SentinelGraphIntelligenceController : ControllerBase
     {
         private readonly ILogger<SentinelGraphIntelligenceController> _logger;

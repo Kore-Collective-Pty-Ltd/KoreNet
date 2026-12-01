@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd - Comprehensive Documentation Generator
 ===============================================================
@@ -464,7 +467,7 @@ def generate_proof_of_payment():
         ["Value Date:", datetime.now(timezone.utc).strftime('%d %B %Y')],
         ["Transaction Type:", "Vault to Account Transfer"],
         ["Settlement Mode:", "T+0 (Immediate)"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
     ]
     
     txn_table = Table(txn_data, colWidths=[2*inch, 4*inch])
@@ -555,9 +558,9 @@ def generate_proof_of_payment():
     compliance_data = [
         ["Check", "Status", "Reference"],
         ["AML Screening", "PASSED", f"AML-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
-        ["KYC Verification", "VERIFIED", f"KYC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
-        ["Sanctions Check", "CLEARED", f"OFAC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
-        ["FATF Travel Rule", "COMPLIANT", f"FATF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
+        ["KYC Verification", "UNVERIFIED", f"KYC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
+        ["Sanctions Check", "UNVERIFIED", f"OFAC-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
+        ["FATF Travel Rule", "UNVERIFIED", f"FATF-{datetime.now(timezone.utc).strftime('%Y%m%d')}-001"],
     ]
     
     compliance_table = Table(compliance_data, colWidths=[2*inch, 2*inch, 2.5*inch])

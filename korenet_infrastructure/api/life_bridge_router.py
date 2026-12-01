@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """FastAPI ingress for the KoreChain?Ethereum L.I.F.E. Bridge.
 
 Every value-bearing route is authenticated (JWT/LICK via the shared auth
@@ -122,7 +127,7 @@ def transfer_status(transfer_id: str) -> JSONResponse:
     compensated = any(
         "bridge.compensated" == (m.get("eventType") or "") for m in matched
     )
-    status = "SETTLED" if settled else ("COMPENSATED" if compensated else "IN_PROGRESS")
+    status = "UNCONFIRMED" if settled else ("COMPENSATED" if compensated else "IN_PROGRESS")
     return _signed(
         {
             "success": True,

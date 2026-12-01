@@ -1,4 +1,5 @@
 ﻿using System;
+using Fabric.Data.Data;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -21,14 +22,14 @@ namespace PaymentFinality.Module.Services.External
     public class GLBalanceService : IGLBalanceService, IDisposable
     {
         private readonly ILogger<GLBalanceService> _logger;
-        private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly string _treasuryEndpoint;
         private readonly GrpcChannel? _grpcChannel;
         private readonly HttpClient? _httpClient;
 
         public GLBalanceService(
             ILogger<GLBalanceService> logger,
-            PaymentFinalityDbContext dbContext,
+            FabricDbContext dbContext,
             string treasuryEndpoint = "https://treasury.korenet.cloud:443")
         {
             _logger = logger;
@@ -89,7 +90,7 @@ namespace PaymentFinality.Module.Services.External
             try
             {
                 // Query reconciliation records for GL balance data
-                var latestReconciliation = await _dbContext.ReconciliationRecords
+                var latestReconciliation = await _dbContext.FinalityReconciliationRecords
                     .Where(r => r.GLAccountRef == request.GLAccount)
                     .OrderByDescending(r => r.GLBalanceAt)
                     .FirstOrDefaultAsync(ct);
@@ -149,7 +150,7 @@ namespace PaymentFinality.Module.Services.External
             var now = DateTime.UtcNow;
 
             // Query reconciliation records for the GL account
-            var reconciliationRecord = await _dbContext.ReconciliationRecords
+            var reconciliationRecord = await _dbContext.FinalityReconciliationRecords
                 .Where(r => r.GLAccountRef == request.GLAccount)
                 .OrderByDescending(r => r.CreatedAt)
                 .FirstOrDefaultAsync(ct);
@@ -299,7 +300,7 @@ namespace PaymentFinality.Module.Services.External
                 var balance = await GetGLBalanceAsync(balanceRequest, ct);
 
                 // Get subledger count and total from reconciliation records
-                var reconciliation = await _dbContext.ReconciliationRecords
+                var reconciliation = await _dbContext.FinalityReconciliationRecords
                     .Where(r => r.GLAccountRef == glAccount)
                     .OrderByDescending(r => r.CreatedAt)
                     .FirstOrDefaultAsync(ct);
