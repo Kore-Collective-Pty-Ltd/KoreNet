@@ -14,7 +14,7 @@ HMAC secret `JWT-SECRET-KEY` in Key Vault `koreconfigsa`. The control-plane Conf
 **Non-negotiables enforced in every design below:** Benjii Prime is the orchestrator; discovery via
 `queryFleet`; delegation via `routeToAgent`; `getAgentStatus` **before** `routeToAgent`; `correlationId`
 on every request/response and `causationId` when caused; all failures publish an error event
-(fail-closed); reads via `postgres-mcp` only; writes via `fabric-proxy-mcp` only, LICK-signed;
+(fail-closed); reads via `sql-mcp` (Azure SQL) only; writes via `fabric-proxy-mcp` only, LICK-signed;
 event-driven flows; JWT on all APIs/MCP/Graph; LICK (HMAC-SHA256) on all state changes; Graph for
 outbound Teams; Teams bot endpoint inbound; EventBus (Service Bus) is the backbone; Event Grid for
 domain events; Event Hub for telemetry; GitHub Actions on self-hosted runners; VectorMesh unified
@@ -577,7 +577,7 @@ Each item lists the 17 required fields compactly. "Emits/Consumes" reference `Ev
 - Gap solved: implicit state in memory.
 - Dependencies: 21,37.
 - Complexity: H · Priority: P1.
-- Plan: `StateMachine<S,E>`; guard transitions; persist to postgres-read/fabric-write; illegal transition
+- Plan: `StateMachine<S,E>`; guard transitions; persist to sql-read/fabric-write; illegal transition
   fails closed.
 - Interfaces: `WorkflowStateMachine.transition(ctx, event)`.
 - Events: `workflow.state.changed`.
@@ -903,8 +903,8 @@ Each item lists the 17 required fields compactly. "Emits/Consumes" reference `Ev
 - Rollout: enforce lint; migrate exemptions.
 - Risks: permanent exemption drift → hard expiry + alert.
 
-**47. MCP client SDK (postgres + fabric)** — *Status: IMPL* (`src/infrastructure/mcpClients.ts`)
-- Why: typed, correlated clients — reads via postgres-mcp, writes via fabric-proxy-mcp only.
+**47. MCP client SDK (sql + fabric)** — *Status: IMPL* (`src/infrastructure/mcpClients.ts`)
+- Why: typed, correlated clients — reads via sql-mcp, writes via fabric-proxy-mcp only.
 - Business impact: enforces the read/write boundary.
 - Technical objective: `McpReadPort`/`FabricWritePort` impls with JWT + correlation headers.
 - Gap solved: direct DB access.
@@ -989,10 +989,10 @@ Each item lists the 17 required fields compactly. "Emits/Consumes" reference `Ev
 └──────────────────────────────────────────────────────────────────────┘
         │ reads (SELECT)             │ writes (signed)         │ outbound
         ▼                            ▼                         ▼
-   postgres-mcp                 fabric-proxy-mcp          Microsoft Graph
+   sql-mcp                      fabric-proxy-mcp          Microsoft Graph
         │                            │                         │
         ▼                            ▼                         ▼
-   PostgreSQL (RO)          Fabric write plane           Teams channels
+   Azure SQL (RO)           Fabric write plane           Teams channels
 ```
 
 ### Runtime architecture
@@ -1262,20 +1262,20 @@ export class ErrorPublisher implements ErrorPublisherPort {
 }
 ```
 
-### TelemetryPublisher / AuditPublisher / PostgresMcpReadClient / FabricProxyWriteClient
+### TelemetryPublisher / AuditPublisher / SqlMcpReadClient / FabricProxyWriteClient
 ```ts
 // src/infrastructure/mcpClients.ts (canonical shapes)
 import type { CorrelationContext } from "../core/contracts/correlation";
 import type { LickSeal } from "../core/contracts/events";
 import type { McpReadPort, FabricWritePort } from "../core/ports";
 
-export class PostgresMcpReadClient implements McpReadPort {
+export class SqlMcpReadClient implements McpReadPort {
   constructor(private readonly call: (m: string, a: unknown, ctx: CorrelationContext) => Promise<any>) {}
   async query<T>(ctx: CorrelationContext, sql: string, params: readonly unknown[] = []): Promise<readonly T[]> {
-    if (!/^\s*select/i.test(sql)) throw new Error("READ_ONLY_VIOLATION"); // SELECT-only, parameterized
-    return this.call("postgres.query", { sql, params }, ctx);
+    if (!/^\s*(select|with)\b/i.test(sql)) throw new Error("READ_ONLY_VIOLATION"); // SELECT-only, parameterized
+    return this.call("sql.query", { sql, params, correlationId: ctx.correlationId }, ctx);
   }
-  async listTables(ctx: CorrelationContext, schema: string) { return this.call("postgres.listTables", { schema }, ctx); }
+  async listTables(ctx: CorrelationContext, schema: string) { return this.call("sql.listTables", { schema, correlationId: ctx.correlationId }, ctx); }
 }
 
 export class FabricProxyWriteClient implements FabricWritePort {
@@ -1539,7 +1539,7 @@ export class HumanOverrideService {
   fail-closed on every governance gate (auth/seal/authority/policy/staleness/idempotency).
 - **Contract**: envelope ↔ schema registry parity (`EventTypes` all have Zod schemas); MCP request/
   response shapes; Graph card shape; command schemas.
-- **Integration**: real Service Bus emulator, postgres-mcp, fabric-proxy-mcp, Graph (test tenant), KV.
+- **Integration**: real Service Bus emulator, sql-mcp, fabric-proxy-mcp, Graph (test tenant), KV.
 - **E2E**: HTTP command → router → route → agent (sim) → completed; approval flow via Graph card.
 - **Replay/resilience**: DLQ replay idempotency; retry/backoff; breaker trip/reset.
 - **Chaos/fault injection**: `FleetSimulationHarness` fault modes drive routing/failover/breaker;
@@ -1618,7 +1618,7 @@ export class HumanOverrideService {
    shadow mode (log decision delta, don't enforce). (#4)
 3. Add `SchemaRegistry.validate` call on the publish path of `ServiceBusEventBus`; add a CI contract
    test asserting every `EventTypes` value has a Zod schema. (#22)
-4. Enforce SELECT-only + parameterized in `PostgresMcpReadClient` and seal-required in
+4. Enforce SELECT-only + parameterized in `SqlMcpReadClient` and seal-required in
    `FabricProxyWriteClient`; add a CI grep lint forbidding any other data/write client import. (#47, #36)
 5. Add a LICK nonce replay store (Azure Table `RunbookApprovalNonces` pattern) to `LickSigner.verify`;
    reject replayed nonce + stale timestamp; unit tests. (#32)

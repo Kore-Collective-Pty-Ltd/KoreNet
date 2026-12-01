@@ -3797,6 +3797,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY Scripts/rb_mcp_bob_first_deploy_001.py ./Scripts/rb_mcp_bob_first_deploy_001.py
 # COPY Scripts/rb_mcp_fleet_digest_rollout_001.py ./Scripts/rb_mcp_fleet_digest_rollout_001.py
 # COPY Scripts/rb_mcp_golive_preflight_config_repair_001.py ./Scripts/rb_mcp_golive_preflight_config_repair_001.py
+# COPY Scripts/rb_mcp_postgres_ingress_repoint_001.py ./Scripts/rb_mcp_postgres_ingress_repoint_001.py
 # COPY Scripts/rb_mcp_redis_rollout_001.py ./Scripts/rb_mcp_redis_rollout_001.py
 # COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
 # COPY Scripts/rb_missing_image_remediation_001.py ./Scripts/rb_missing_image_remediation_001.py
@@ -4395,6 +4396,7 @@ RUN mkdir -p /payload && while IFS='|' read -r src dst; do if [ -f "/context/$sr
 # COPY config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-MCP-GITHUB-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-GITHUB-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-MCP-GOLIVE-SCOPE-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-GOLIVE-SCOPE-ROLLOUT-001.yaml
+# COPY config/runbooks/RB-MCP-POSTGRES-INGRESS-REPOINT-001.yaml ./config/runbooks/RB-MCP-POSTGRES-INGRESS-REPOINT-001.yaml
 # COPY config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-SETTLEMENT-ROLLOUT-001.yaml
 # COPY config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-VERIFICATION-ROLLOUT-001.yaml
