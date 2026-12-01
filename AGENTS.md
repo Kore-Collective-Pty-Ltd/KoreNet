@@ -349,12 +349,12 @@ READ  : koreoracle_verifyDataIntegrity  (LICK signature verification)
 READ  : koreoracle_getDataProvenance    (source → ULL anchor → ledger proof)
 READ  : koreoracle_getHealth
 
-# PostgreSQL MCP (read-only) — schema discovery and parameterized SELECT queries via Workload Identity.
-# No DDL, DML, or stored-procedure execution. All queries go through the postgres-mcp server.
-READ  : postgres.query          (read-only SELECT; no DDL/DML/stored-procedure execution)
-READ  : postgres.listSchemas    (schema enumeration)
-READ  : postgres.listTables     (table enumeration within a schema)
-READ  : postgres.describeTable  (column and index metadata)
+# Azure SQL MCP (read-only, KoreNetProd) — schema discovery and parameterized SELECT queries via Workload Identity.
+# No DDL, DML, or stored-procedure execution. All queries go through the sql-mcp server (PostgreSQL retired, epic #7978).
+READ  : sql.query               (read-only SELECT; no DDL/DML/stored-procedure execution)
+READ  : sql.listSchemas         (schema enumeration)
+READ  : sql.listTables          (table enumeration within a schema)
+READ  : sql.describeTable       (column and index metadata)
 
 READ  : github_getRepo                  (App-installation token; only authorized agents)
 READ  : github_listPullRequests         (App-installation token; only authorized agents)
