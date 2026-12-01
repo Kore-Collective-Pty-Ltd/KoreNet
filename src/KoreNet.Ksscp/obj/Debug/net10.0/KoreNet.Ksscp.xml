@@ -1,0 +1,988 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>KoreNet.Ksscp</name>
+    </assembly>
+    <members>
+        <member name="T:KoreNet.Ksscp.Delegation.IMultiPartyTrustedDelegateFramework">
+            <summary>
+            Spec §5 — KoreNation may be trusted by many parties simultaneously, but every
+            delegation is independent. The framework NEVER infers: "party A delegated X,
+            therefore party B delegated X."
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Delegation.IMultiPartyTrustedDelegateFramework.IsDelegatedAsync(System.String,System.String,System.String,System.String,System.DateTimeOffset,System.Threading.CancellationToken)">
+            <summary>
+            True only if THIS delegator delegated THIS operation in THIS scope to THIS
+            delegate, the delegation is effective, and its parent mandate is effective.
+            Delegator identity is always checked — never inferred across parties.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.DependencyInjection.AddKoreNetKsscp(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Registers the KSSCP constitutional core. The caller MUST register an
+            <see cref="T:KoreNet.Ksscp.Events.IKsscpEventSink"/> first — bridged to EventBus/Service Bus in hosts —
+            because the control plane fails closed rather than operating silently.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.DependencyInjection.AddKoreNetKsscp(Microsoft.Extensions.DependencyInjection.IServiceCollection,KoreNet.Ksscp.Persistence.IKsscpRegistryFactory)">
+            <summary>
+            Registers KSSCP with a chosen registry backing store — e.g.
+            <c>new JsonFileKsscpRegistryFactory(dir)</c> for node-local durability or
+            <c>new MssqlKsscpRegistryFactory(connStr)</c> for fleet persistence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.AuthorityInstrumentKind">
+            <summary>Spec §18 — kinds of machine-readable authority the KSSCP may issue or verify.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.AuthorityLayer">
+            <summary>
+            Spec §10 — the four distinct authority layers. ExecutionAuthority always stays with
+            whichever authorised institution actually controls the account, ledger, rail or node.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.Mandate">
+            <summary>
+            A mandate: an explicit grant of authority from a participant. Every mandate is
+            per-party — a mandate from party A never implies anything about party B.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.DelegationRecord">
+            <summary>
+            A delegation: the operational act of entrusting a defined function to KoreNation /
+            KSSCP or a node. Signed, versioned, scope-limited, revocable, auditable, time-bound.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.DelegationRecord.MandateId">
+            <summary>The mandate that authorises this delegation. Never null.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.CountrySovereigntyBoundary">
+            <summary>
+            Spec §15 — the sovereignty boundary of a participating state. The KSSCP must not
+            cross a reserved power, ever. A power not explicitly delegated remains reserved.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.CountrySovereigntyBoundary.ReservedPowers">
+            <summary>Powers the country reserves absolutely. Never crossable.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.CountrySovereigntyBoundary.DelegatedPowers">
+            <summary>Powers the country has explicitly delegated to the ecosystem.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.CountrySovereigntyBoundary.NonDelegatedPowers">
+            <summary>Powers explicitly recorded as never delegated.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.CountrySovereigntyBoundary.PermittedInfrastructureFunctions">
+            <summary>Infrastructure functions KoreNation/KSSCP may perform for this country.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Domain.CountrySovereigntyBoundary.Permits(System.String)">
+            <summary>
+            A requested power is within the boundary only if it is delegated AND not reserved
+            AND not recorded as non-delegated. Unlisted powers are treated as reserved —
+            fail-closed, never assumed.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.KingdomAuthorityBoundary">
+            <summary>
+            Spec §16 — the authority boundary of a participating kingdom or traditional
+            authority. Kingdom participation must never erase or subordinate legitimate
+            traditional structures.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.KingdomAuthorityBoundary.ProtectedFunctions">
+            <summary>Functions protected from any external action — not crossable.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Domain.KingdomAuthorityBoundary.Permits(System.String)">
+            <summary>Fail-closed: a function is permitted only if delegated and not protected.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.CanonicalTransactionIdentity">
+            <summary>
+            Spec §37 — the canonical transaction identity correlating every identifier a
+            payment acquires across rails, ledgers and transports.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Domain.CanonicalTransactionIdentity.AllIds">
+            <summary>All identifiers this identity is known by — for correlation indexing.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.ProofOfDispatch">
+            <summary>Spec §24 — every dispatched instruction creates a ProofOfDispatch.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.DeliveryEvidenceSource">
+            <summary>Spec §25 — evidence kinds that can prove delivery. Never posting.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.ProofOfDelivery">
+            <summary>Spec §25 — ProofOfDelivery. Delivery NEVER equals posting.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.ConsumptionLevel">
+            <summary>
+            Spec §26 — consumption levels, distinct from delivery. VIEWED may only be recorded
+            with authorised-user evidence; it is never fabricated.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.ConsumptionEvidence.EvidenceReference">
+            <summary>
+            For <see cref="F:KoreNet.Ksscp.Domain.ConsumptionLevel.ViewedByAuthorisedUser"/> this MUST be a
+            verifiable reference (session/audit id) — the service rejects the level without it.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.OmegaFinalityState">
+            <summary>
+            Spec §35 — the finality state machine. States are claimed only on evidence:
+            SETTLED ≈ POSTED ≈ RECONCILED ≈ FINAL ≈ TRUTH are brought together but never
+            asserted equal without evidence (§34).
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.EvidenceClass">
+            <summary>
+            Spec §45 — evidence authority classes. Higher-letter classes are ecosystem-internal;
+            they can strengthen a chain but can never invent external financial reality.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.EvidenceClass.A">
+            <summary>Legally authoritative settlement evidence (RTGS/central bank/settlement system).</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.EvidenceClass.B">
+            <summary>Destination core ledger.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.EvidenceClass.C">
+            <summary>Independent account statement.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.EvidenceClass.D">
+            <summary>Correspondent / nostro evidence.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.EvidenceClass.E">
+            <summary>Settlement infrastructure evidence.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.EvidenceClass.F">
+            <summary>Authenticated Bank Node observation.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.EvidenceClass.G">
+            <summary>Payment-hub status.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.EvidenceClass.H">
+            <summary>KoreNet internal evidence — corroborating only, never sufficient for finality.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.TruthDimension">
+            <summary>The truth dimension an evidence item speaks to.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.FinalityEvidence">
+            <summary>
+            Spec §36 — an append-only evidence record in the FinalityEvidenceGraph.
+            Hash-chained via <see cref="P:KoreNet.Ksscp.Domain.FinalityEvidence.PreviousEvidenceHash"/>.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.FinalityEvidence.IsExternal">
+            <summary>External evidence is anything not produced inside KoreNet (classes A–F).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.FinalityCertificate">
+            <summary>
+            Spec §47 — the finality certificate. The KoreNation Trust Anchor attests to the
+            integrity of the evidence framework — it does NOT substitute for the underlying
+            financial evidence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.MessageClass">
+            <summary>
+            Spec §27 — message classification. Ops and treasury channels are hard-isolated;
+            classification is mandatory, never inferred.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.MonetaryLayerEnvelope">
+            <summary>
+            Spec §23 — the neutral financial communication envelope. It is a communication
+            abstraction, not a monetary instrument: nothing in this envelope confers currency
+            status, settlement authority, or legal tender designation on its payload.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.NodeKind.BankAgentNode">
+            <summary>Spec §19 — DelegatedInstitutionalProxy acting for a bank within bank-authorised scope.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.NodeKind.BankEdgeNode">
+            <summary>Bank-side edge node.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Domain.NodeKind.KoreEdgeNode">
+            <summary>Spec §20 — KoreInstitutionalProxy representing KoreNation/KoreNet only within valid delegation.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.NodeIdentity">
+            <summary>
+            A registered node. Identity is certificate-bound; secrets are never inline —
+            <see cref="P:KoreNet.Ksscp.Domain.NodeIdentity.KeyVaultReference"/> names the secret location, never its value.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.NodeIdentity.KeyVaultReference">
+            <summary>Key Vault / Managed HSM reference (URI), never the secret itself.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.NodeIdentity.WorkloadIdentity">
+            <summary>Managed / workload identity bound to this node.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.NodePairingIdentity">
+            <summary>Spec §21 — the trusted pairing between a bank node and a Kore edge node.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.BankOnboardingRequest">
+            <summary>Spec §32 — everything a bank node bootstrap requires before activation.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.BankOnboardingRequest.ApNumber">
+            <summary>AP / member number issued to the institution.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.BankOnboardingRequest.MandateId">
+            <summary>The mandate under which the bank delegates node operations.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.BankOnboardingRequest.BankConsentReference">
+            <summary>Explicit bank consent reference (signed consent artifact id).</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.BankOnboardingRequest.RequestedCapabilities">
+            <summary>Desired capabilities — granted only as delegated.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.BankOnboardingRequest.EdgeNodeId">
+            <summary>Edge node this bank node pairs with.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.PipelineStageResult">
+            <summary>Result of one bootstrap/whitelist pipeline stage.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.OnboardingResult">
+            <summary>Spec §31/§32 — the outcome of whitelist automation or bank bootstrap.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.OnboardingResult.FailedAtStage">
+            <summary>The stage at which the pipeline failed closed, if any.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.ParticipantKind">
+            <summary>
+            Every kind of participant the ecosystem may host. KoreNation itself is not a
+            participant above these — it is the trust anchor and neutral delegate between them.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.Participant">
+            <summary>A registered sovereign or autonomous participant in the KSSCP.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.Participant.Jurisdiction">
+            <summary>ISO jurisdiction / legal seat. Never inferred.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.Participant.ApNumbers">
+            <summary>AP / participant numbers held by this participant.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.StakeholderGroup">
+            <summary>Spec §7 — stakeholder groups whose interests policy must account for.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.StakeholderInterest">
+            <summary>A registered material interest of a stakeholder.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.StakeholderInterest.PolicyDomain">
+            <summary>The policy domain this interest applies to (e.g. "settlement", "data-protection").</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.StakeholderInterest.Claim">
+            <summary>The interest itself, expressed as a verifiable claim.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.StakeholderInterest.Polarity">
+            <summary>Support or Oppose — opposing positions in the same domain are conflicts.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.InterestConflict">
+            <summary>
+            A material conflict between stakeholder interests. Conflicts are surfaced, never
+            silently resolved — the registry does not pick winners.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.TrustMechanism">
+            <summary>Spec §29 — supported cross-tenant trust mechanisms.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Domain.TenantTrustRelationship">
+            <summary>
+            Spec §29/§30 — an explicit cross-tenant trust relationship. Trust is
+            institution-specific, tenant-specific, node-specific, workload-specific,
+            scope-specific, revocable and auditable. Shared trust never implies shared
+            sovereignty — every tenant retains a local veto.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.TenantTrustRelationship.MandateId">
+            <summary>Mandate + delegation under which this trust was established. Mandatory.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Domain.TenantTrustRelationship.VetoedBy">
+            <summary>Tenants that have exercised their local veto. A vetoed relationship is suspended.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Events.KrptEvents">
+            <summary>
+            Canonical KRPT event type names for the KSSCP domain (spec §48).
+            Names are uppercase per config/krpt/canonical-trigger-catalog.schema.json.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Events.KrptEvents.TruthEvidenceAppended">
+            <summary>Finality evidence appended to the evidence graph.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Events.KrptEvents.TruthContradictionDetected">
+            <summary>A contradiction between evidence items was detected.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Events.KrptEvents.TruthFinalityCertificateIssued">
+            <summary>A finality certificate was issued.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Events.KsscpEvent">
+            <summary>
+            A KSSCP event. Every guardrail decision, handshake result, registry mutation and
+            finality verdict emits one of these — nothing in the control plane is silent.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Events.IKsscpEventSink">
+            <summary>
+            Sink for KSSCP events. The host bridges this to Service Bus / EventBus and Teams
+            routing; tests use <see cref="T:KoreNet.Ksscp.Events.InMemoryKsscpEventSink"/>. Construction of a KSSCP
+            engine without a sink is rejected — silent operation is not permitted.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Events.InMemoryKsscpEventSink">
+            <summary>In-memory sink for tests and local diagnostics.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Events.ServiceBusKsscpEventSink">
+            <summary>
+            Production event sink — publishes every KSSCP event onto a Service Bus topic
+            (the ksscp-events topic the finality-monitor Logic App and Sentinel consume).
+            Serialises the full event envelope; event type and correlation travel as
+            application properties so subscribers can filter without deserialising.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedSweepResult">
+            <summary>Outcome of one feed sweep.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.DirectoryStatementFeedSource">
+            <summary>
+            Spec §39/§44 feed wiring — watches a bank statement drop directory (the SFTP
+            landing zone the edge collector populates), parses each file by extension
+            (.mta/.sta/.940 → MT940; .xml → camt.052-054), submits every entry through
+            <see cref="T:KoreNet.Ksscp.Feeds.ITruthFeedService"/> into the given truth adapter, then archives the
+            file. A file that cannot be parsed is moved to a <c>failed/</c> subdirectory —
+            never silently dropped, never partially counted.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedBinding">
+            <summary>One bank's truth-feed binding (from feeds.v1.json).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedChannelBinding">
+            <summary>A channel inside a binding — endpoint material resolves from env at sweep time.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedBindingCatalog">
+            <summary>The feeds.v1.json document.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Feeds.FeedBindingCatalog.Load(System.String)">
+            <summary>Loads the catalog; absent/invalid file returns an empty catalog, never throws.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedBindingState">
+            <summary>Runtime resolution state of one binding.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Feeds.FeedBindingState.Active">
+            <summary>All required env material present — feed is sweepable.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Feeds.FeedBindingState.PendingEndpoint">
+            <summary>Binding declared but endpoint env vars not provisioned yet.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Feeds.FeedBindingState.Disabled">
+            <summary>Binding explicitly disabled in config.</summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Feeds.FeedBindingState.UnsupportedChannel">
+            <summary>Channel type not supported by this host.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.ResolvedFeedBinding">
+            <summary>Resolved view of a binding + channel for the command center / sweep.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedBindingResolver">
+            <summary>
+            Resolves catalog bindings against the process environment. Endpoint material
+            (host, user, key path, dirs) comes exclusively from the env vars named in the
+            binding — credentials are never in the catalog itself.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.BindingSweepResult">
+            <summary>Per-binding sweep outcome — a skipped binding is reported, never silent.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedSweepReport">
+            <summary>Fleet-wide feed sweep report.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedSweepOrchestrator">
+            <summary>
+            Spec §38–44 fleet feed runner — sweeps every provisioned feed binding from
+            <c>feeds.v1.json</c> into the truth adapters. Bindings whose endpoint env
+            material is absent are reported <see cref="F:KoreNet.Ksscp.Feeds.FeedBindingState.PendingEndpoint"/>,
+            not swept and not errored. A binding that resolves is swept fail-closed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Feeds.FeedSweepOrchestrator.Inventory">
+            <summary>Resolution state of every binding/channel, without sweeping.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Feeds.FeedSweepOrchestrator.RunSftpAsync(KoreNet.Ksscp.Feeds.SftpFeedConfig,KoreNet.Ksscp.Finality.TruthAdapterBase,KoreNet.Ksscp.Feeds.TruthFeedContext,System.String,System.Threading.CancellationToken)">
+            <summary>
+            SFTP channels run on a dedicated client per binding — one bank's endpoint
+            failure cannot starve the others.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.SftpFeedConfig">
+            <summary>Configuration for one bank statement SFTP landing zone.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Feeds.SftpFeedConfig.Host">
+            <summary>SFTP host. Must be the bank's host — self-referential KoreNet hosts are refused.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Feeds.SftpFeedConfig.PrivateKeyPath">
+            <summary>Path to the PEM/OpenSSH private key used for authentication. Never inline the key.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Feeds.SftpFeedConfig.RemoteWatchDirectory">
+            <summary>Remote directory holding newly delivered statement files.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Feeds.SftpFeedConfig.HostKeyFingerprintSha256">
+            <summary>
+            Expected SHA-256 host-key fingerprint (base64, no colons). When set, a
+            mismatched host key aborts the sweep — the feed fails closed rather than
+            trusting a substituted endpoint.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Feeds.SftpFeedConfig.BankId">
+            <summary>Bank identifier stamped on every emitted observation.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.SftpStatementFeedSource">
+            <summary>
+            Spec §38–43 feed wiring for bank-managed SFTP channels — pulls statement files
+            (MT940 / camt.052–054) from a remote drop directory, parses and submits each
+            entry through <see cref="T:KoreNet.Ksscp.Feeds.ITruthFeedService"/> into the given truth adapter,
+            then moves the remote file to a sibling <c>archive/</c> directory. Unparseable
+            files land in <c>failed/</c>; nothing is silently dropped. This is a
+            read/transport path only — it never issues bank instructions.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Feeds.SftpStatementFeedSource.#ctor(KoreNet.Ksscp.Feeds.SftpFeedConfig,KoreNet.Ksscp.Finality.TruthAdapterBase,KoreNet.Ksscp.Feeds.ITruthFeedService,KoreNet.Ksscp.Feeds.TruthFeedContext)">
+            <summary>Production path — builds and owns a pinned SftpClient.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Feeds.SftpStatementFeedSource.#ctor(KoreNet.Ksscp.Feeds.SftpFeedConfig,KoreNet.Ksscp.Feeds.ISftpFileSystem,KoreNet.Ksscp.Finality.TruthAdapterBase,KoreNet.Ksscp.Feeds.ITruthFeedService,KoreNet.Ksscp.Feeds.TruthFeedContext)">
+            <summary>Test/di path — caller supplies the filesystem (e.g. a fake).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.ISftpFileSystem">
+            <summary>Narrow remote-filesystem seam the feed source consumes.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Feeds.ISftpFileSystem.ListFileNames(System.String)">
+            <summary>Regular-file names directly inside <paramref name="directory"/> — directories excluded.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.SftpClientAdapter">
+            <summary>SSH.NET-backed <see cref="T:KoreNet.Ksscp.Feeds.ISftpFileSystem"/>.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.StatementEntry">
+            <summary>A normalised statement/journal line — the atom a truth feed emits.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.Mt940StatementParser">
+            <summary>
+            MT940 customer statement parser (spec §39 statement feeds). Parses the
+            structured tag stream — :20: transaction reference, :25: account, :28C:
+            statement number, :60F:/:60M: opening balance, repeated :61:/:86: entries,
+            :62F:/:62M:/:64: closing. Incomplete tag sets throw — a malformed statement
+            is never silently normalised.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Feeds.Mt940StatementParser.ExtractTags(System.String)">
+            <summary>Splits the tag stream into an ordered (tag, content) list — MT940 semantics depend on tag order (:86: attaches to the preceding :61:).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.CamtStatementParser">
+            <summary>
+            camt.052/053/054 parser — namespace-agnostic (matches on LocalName so any
+            ISO 20022 message variant parses). Extracts Ntry-level entries with the
+            references that matter for truth: NtryRef, AcctSvcrRef, EndToEndId, UETR.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.TruthFeedContext">
+            <summary>Context the feed needs to attribute an observation correctly.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Feeds.TruthFeedContext.SignerIdentity">
+            <summary>Sender/institution signature material identifier — never the secret.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.FeedSubmissionResult">
+            <summary>Outcome per entry — correlated or parked as uncorrelated.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Feeds.ITruthFeedService">
+            <summary>
+            Spec §38–43 feed bindings — the live-feed side of the truth adapters. Parses a
+            statement/journal feed, correlates each entry to a canonical transaction
+            identity (UETR → end-to-end → instruction → journal reference order), and
+            submits only entries that resolve to a known KoreId. Uncorrelated entries are
+            returned, never guessed.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Feeds.TruthFeedService.ResolveKoreIdAsync(KoreNet.Ksscp.Feeds.StatementEntry,System.Threading.CancellationToken)">
+            <summary>Correlation order: UETR → EndToEndId → bank reference → reference.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.ICanonicalTransactionIdentityService">
+            <summary>
+            Spec §37 — correlates every identifier a payment acquires (KoreId, UETR,
+            end-to-end id, instruction id, clearing/settlement/RTGS references, journal and
+            posting ids, ledger ids, DLT tx, Service Bus / Event Grid / Event Hub / Logic App
+            references) into one canonical identity.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Finality.ICanonicalTransactionIdentityService.AmendAsync(System.String,System.Func{KoreNet.Ksscp.Domain.CanonicalTransactionIdentity,KoreNet.Ksscp.Domain.CanonicalTransactionIdentity},System.String,System.Threading.CancellationToken)">
+            <summary>Attach additional identifiers discovered downstream to the same KoreId.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Finality.ICanonicalTransactionIdentityService.CorrelateAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Resolve ANY known identifier to its canonical identity.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.EvidenceContradiction">
+            <summary>A contradiction between evidence items — blocks finality (spec §46).</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Finality.IEvidenceContradictionDetector.DetectAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Detects contradictions in a KoreId's evidence chain: same dimension asserted
+            Confirmed by one source and Contradicted by another, or internal (G/H) finality
+            claims disputed by higher-authority external evidence.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.IFinalityCertificateService">
+            <summary>
+            Spec §47 — issues FinalityCertificates. Fails closed unless the consensus engine
+            finds IRREVOCABLY_FINAL. The Trust Anchor attests the integrity of the evidence
+            framework — never the underlying financial fact.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Finality.FinalityCertificateService.MerkleRoot(System.Collections.Generic.IReadOnlyList{System.String})">
+            <summary>Binary Merkle root over evidence hashes (SHA-256, pairwise).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.FinalityVerdict">
+            <summary>The consensus verdict for a KoreId — never stronger than the evidence.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Finality.FinalityVerdict.EligibleState">
+            <summary>The highest state the evidence objectively supports.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Finality.FinalityVerdict.MissingDimensions">
+            <summary>Dimensions with no confirming evidence.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Finality.FinalityVerdict.Contradictions">
+            <summary>Contradictions blocking finality.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Finality.FinalityVerdict.DeliveryWithoutPosting">
+            <summary>True when delivery/transport evidence exists but no ledger posting (§25: delivery never equals posting).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.IFinalityConsensusEngine">
+            <summary>
+            Spec §45 — multi-source finality consensus. Evidence classes A–F are external and
+            can establish financial truth; G (payment hub) corroborates transport; H (KoreNet
+            internal) corroborates but can never alone establish finality. Contradictions
+            block. Absence of evidence yields a lower state — never a fabricated claim.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Finality.FinalityConsensusEngine.RequiredForFinality">
+            <summary>Dimensions required before a payment may be IRREVOCABLY_FINAL.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.IFinalityEvidenceGraph">
+            <summary>
+            Spec §36 — append-only evidence graph. Every record is hash-chained to its
+            predecessor per KoreId: PreviousEvidenceHash → EvidenceHash. Records are never
+            mutated or deleted; contradiction is expressed by appending new evidence, never
+            by rewriting history.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Finality.IFinalityEvidenceGraph.ListKoreIdsAsync(System.Threading.CancellationToken)">
+            <summary>All KoreIds with at least one evidence item — for status aggregation.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Finality.IFinalityEvidenceGraph.VerifyChainAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Verifies hash-chain integrity for a KoreId. False if any link is broken.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.ReconciliationPathReport">
+            <summary>Spec §44 — one reconciliation path's evidence status.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.IMultiPathReconciliationEngine">
+            <summary>
+            Spec §44 — evaluates each reconciliation path against the evidence graph.
+            A path is evidenced only when both its endpoints have confirming evidence;
+            "Everything → Finality" delegates to the consensus engine.
+            </summary>
+        </member>
+        <member name="F:KoreNet.Ksscp.Finality.MultiPathReconciliationEngine.Paths">
+            <summary>The nine canonical paths, each expressed as the dimensions that must both be evidenced.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.TruthObservation">
+            <summary>A normalised observation from an external truth source.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.TruthAdapterBase">
+            <summary>
+            Shared observation → evidence normaliser (spec §38–44). Each adapter fixes the
+            truth dimension; the source sets the authority class. No adapter may claim a
+            higher class than its source warrants.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Finality.TruthAdapterBase.Dimension">
+            <summary>The truth dimension this adapter emits evidence for.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.SourceFundsProofService">
+            <summary>§38 — source-of-funds truth: bank balance, vault, ledger, CSD, custody, DLT, reserve, nostro, statement.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.LedgerTruthService">
+            <summary>§39 — ledger truth: core ledger API, CDC, journal, statement feeds (MT940/942, camt.052-054, BAI2).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.BeneficiaryCreditProofService">
+            <summary>§40 — beneficiary credit truth: beneficiary ledger, statement, open banking, ERP, cash-management.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.SettlementTruthService">
+            <summary>§41 — settlement truth: RTGS, central-bank settlement, clearing, CSD, DLT. No KoreNet component may claim central-bank settlement without authorised evidence — class is caller-supplied and audited.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.NostroTruthService">
+            <summary>§42 — nostro truth: instruction + internal nostro ledger + correspondent evidence + settlement evidence.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Finality.SuspenseLedgerService">
+            <summary>
+            §43 — suspense truth. A suspense/repair/hold item is recorded as a Contradicted
+            observation on SuspenseClear (blocking finality) plus KRPT.PAYMENT.SUSPENSE_DETECTED.
+            Clearance records a Confirmed observation. Suspense is never beneficiary credit.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Monetary.InstitutionalChannel">
+            <summary>Spec §27 — the two hard-isolated institutional channels.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Monetary.IInstitutionalChannelAuthorizer">
+            <summary>
+            Spec §27 — hard isolation between InstitutionalOpsChannel and
+            InstitutionalTreasuryChannel. A treasury-class message on the ops channel is
+            denied outright; both directions require the pairing's communication scope.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Monetary.IDeliveryEvidenceService">
+            <summary>
+            Spec §25/§26 — delivery and consumption evidence. Delivery never equals posting;
+            viewing is only ever recorded with authorised-user evidence.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Monetary.IDeliveryEvidenceService.RecordConsumptionAsync(System.String,KoreNet.Ksscp.Domain.ConsumptionLevel,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Records consumption. <see cref="F:KoreNet.Ksscp.Domain.ConsumptionLevel.ViewedByAuthorisedUser"/>
+            requires a verifiable evidence reference — it is rejected without one.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Monetary.TransportReceipt">
+            <summary>Result of a transport send — the receipt that becomes ProofOfDispatch.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Monetary.IMonetaryTransport">
+            <summary>
+            A transport the monetary layer can dispatch over (spec §23/§24 — send-first
+            interoperability over existing authorised channels). Implementations are bound
+            per environment: Service Bus, API, gRPC, Event Grid, Event Hubs, SignalR, Graph,
+            webhooks, ISO gateway, SFTP.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Monetary.IMonetaryLayerRouter">
+            <summary>
+            Spec §23/§24 — routes a MonetaryLayerEnvelope to the best authorised transport
+            and produces ProofOfDispatch. Dispatch is only ever attempted inside a valid
+            mandate + delegation; a dispatch failure emits KRPT.COMMS.FAILED.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Onboarding.NodeCapabilities">
+            <summary>Spec §33 — capabilities discoverable on a node (delegated subset only).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Onboarding.INodeCapabilityDiscovery">
+            <summary>
+            Spec §33 — discovers the capabilities a node is actually permitted to use:
+            the intersection of what it declares and what its delegation grants.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Onboarding.IBankNodeBootstrap">
+            <summary>
+            Spec §32 — bank node bootstrap: identity + AP + certificate + mandate + explicit
+            consent → node registration → capability discovery → trusted pairing →
+            authorised allowlisting → operational connectivity (quantum handshake).
+            Fails closed at the first failed stage.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Onboarding.PairingEvaluation">
+            <summary>The outcome of evaluating a request claim against a pairing manifest.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Onboarding.ManifestPairingEvaluator">
+            <summary>
+            Evaluates request claims against a <see cref="T:KoreNet.Ksscp.Onboarding.PairingManifest"/> — the same
+            fail-closed semantics as the Python <c>pairing.py</c> guard in bank-agent-node
+            and edge-gateway, shared by .NET hosts and the KSSCP sidecar (spec §19–21,
+            §27–30).
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Onboarding.ManifestPairingEvaluator.Check(KoreNet.Ksscp.Onboarding.PairingManifest,System.Boolean,System.String,System.String,System.String,System.String,System.Nullable{System.DateTimeOffset})">
+            <summary>
+            Evaluate a claim. <paramref name="manifestInvalid"/> is true when a manifest
+            was configured but could not be parsed — every trusted claim then denies.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Onboarding.PairingManifest">
+            <summary>
+            Spec §21/§32 — the deployable artifact of a trusted pairing. Serialised to the
+            node's mount path and consumed by the pairing guard in bank-agent-node /
+            edge-gateway. Identity and scope only — never credentials.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Persistence.CosmosKsscpRegistry`1">
+            <summary>
+            Cosmos-backed <see cref="T:KoreNet.Ksscp.Registry.IKsscpRegistry`1"/>. One container partitioned on
+            <c>/registry</c>; each record is an item <c>{ id, registry, payload }</c> —
+            typed and generic registries share the same document shape.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Persistence.CosmosKsscpRegistryFactory">
+            <summary>Fleet persistence via Cosmos DB — same factory contract.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Persistence.JsonFileKsscpRegistry`1">
+            <summary>
+            Durable <see cref="T:KoreNet.Ksscp.Registry.IKsscpRegistry`1"/> backed by a single JSON file per
+            registry (one record per line is unnecessary — a snapshot document is written
+            atomically via temp-file + replace). Suitable for node-local persistence and
+            dev/test hosts; production fleet hosts should use MssqlKsscpRegistry.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Persistence.JsonFileKsscpRegistry`1.#ctor(System.String,System.String,KoreNet.Ksscp.Events.IKsscpEventSink,System.String)">
+            <param name="directory">Directory holding one <c>{name}.json</c> file per registry.</param>
+        </member>
+        <member name="T:KoreNet.Ksscp.Persistence.KsscpJson">
+            <summary>
+            Shared JSON options for KSSCP persistence and manifest exchange. Domain
+            records expose <see cref="T:System.Collections.Generic.IReadOnlySet`1"/> which System.Text.Json cannot
+            materialise — this converter round-trips them through <see cref="T:System.Collections.Generic.HashSet`1"/>.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Persistence.IKsscpRegistryFactory">
+            <summary>
+            Factory for registry instances — hosts choose the backing store at startup;
+            every service consumes the same <see cref="T:KoreNet.Ksscp.Registry.IKsscpRegistry`1"/> contract.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Persistence.InMemoryKsscpRegistryFactory">
+            <summary>Default — in-memory registries (tests, dev hosts).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Persistence.JsonFileKsscpRegistryFactory">
+            <summary>Node-local durable persistence — one JSON snapshot file per registry.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Policy.DenialCodes">
+            <summary>Denial codes returned by the constitutional guardrail (§56 acceptance codes).</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Policy.PolicyEvaluationRequest">
+            <summary>
+            A policy or action presented for constitutional evaluation (spec §2). Every KSSCP
+            policy, mandate, delegation, settlement policy, treasury policy, node policy and
+            trust relationship is evaluated as one of these.
+            </summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.PolicyKind">
+            <summary>policy | mandate | delegation | settlement | treasury | node | trust</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.RequestedBy">
+            <summary>Who is asking — a participant id, or "KORENATION"/"KSSCP".</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.RequestedPowers">
+            <summary>Powers this policy would exercise.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.RequestedFunctions">
+            <summary>Functions this policy would perform (kingdom boundary dimension).</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.RequestedOperations">
+            <summary>Operations the policy requests (checked against delegation scopes).</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.ClaimsLegalTender">
+            <summary>Claims made by the policy/instrument content.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.ClaimsOverrideOfHigherAuthority">
+            <summary>True if the policy purports to bind or override a higher authority.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.FavoursOneParty">
+            <summary>True if the policy favours a specific party's interest over others without mandate.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.CompelsInstitution">
+            <summary>True if the policy compels an institution to act without its own lawful authority.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.MandateId">
+            <summary>Delegation claimed to authorise this policy, if any.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PolicyEvaluationRequest.HasCompetentCurrencyDelegation">
+            <summary>
+            True when a competent authority (central bank / treasury / regulator) has delegated
+            a monetary-authority function that explicitly covers a currency-related claim.
+            This is the only path on which currency-adjacent claims may pass §4.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Policy.IKoreNationConstitutionalGuardrail">
+            <summary>
+            Spec §2 — the KoreNation constitutional guardrail. Every KSSCP policy, mandate,
+            delegation, settlement policy, treasury policy, node policy and trust relationship
+            is evaluated against it. No policy may deploy where it violates a guardrail.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Policy.IKoreNationConstitutionalGuardrail.EvaluateAsync(KoreNet.Ksscp.Policy.PolicyEvaluationRequest,KoreNet.Ksscp.Policy.PeopleInterestContext,System.Threading.CancellationToken)">
+            <summary>Full evaluation. Emits KRPT.CONSTITUTION.POLICY_VALIDATED or POLICY_REJECTED.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Policy.PeopleInterestPrinciple">
+            <summary>
+            Spec §17 — the safeguard principles a policy is evaluated against. A safeguard and
+            evidence layer — never a pretext to override lawful institutions.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Policy.PeopleInterestContext">
+            <summary>How a policy measures against each safeguard principle.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PeopleInterestContext.Satisfied">
+            <summary>Principles the policy demonstrably satisfies.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PeopleInterestContext.Violated">
+            <summary>Principles the policy demonstrably violates.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Policy.PeopleInterestContext.Unknown">
+            <summary>Principles with no evidence either way — surfaced, never assumed.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Policy.IPeopleInterestSafeguard.Evaluate(KoreNet.Ksscp.Policy.PeopleInterestContext)">
+            <summary>
+            Fails only on demonstrated violations. Unevidenced principles are reported in
+            the assessment — they do not silently pass.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Policy.AuthorityPrecedence">
+             <summary>
+             Spec §3 — the non-override hierarchy. Infrastructure policy sits at the bottom;
+             it can never silently invert this order.
+            
+               Applicable law
+                 → legitimate national sovereign authority
+                   → regulator / central bank / competent authority
+                     → participating institution's lawful authority
+                       → contractual and delegated authority
+                         → KoreNation / KSSCP infrastructure policy
+             </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Policy.ISovereignNonOverridePolicy.Evaluate(KoreNet.Ksscp.Policy.AuthorityPrecedence,KoreNet.Ksscp.Policy.AuthorityPrecedence,System.Boolean)">
+            <summary>
+            Whether <paramref name="claimant"/> may bind or constrain <paramref name="target"/>.
+            A claimant may bind a target at a LOWER precedence level only via a valid
+            delegation covering that act. A claimant may NEVER bind a target at a HIGHER
+            precedence level — that would be an override.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Registry.RegistryRecord">
+            <summary>A registry record with no bespoke domain model yet — id + JSON payload.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Registry.IKsscpRegistry`1">
+            <summary>A KSSCP registry: append, look up, list, revoke. Writes emit events.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Registry.KsscpRegistries">
+            <summary>
+            Spec §11 — the KSSCP registry set. Typed registries where a domain model exists,
+            generic registries otherwise. All fail-closed: absence of a record means absence
+            of authority.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Registry.KsscpRegistries.Generic(System.String)">
+            <summary>Generic registries from spec §11 that have no bespoke model.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Services.IStakeholderInterestService">
+            <summary>
+            Spec §7 — detects material conflicts between stakeholder interests. Conflicts are
+            surfaced to governance — the service never silently selects a winner.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Services.IStakeholderInterestService.DetectConflictsAsync(System.Threading.CancellationToken)">
+            <summary>All material conflicts among active interests, across all domains.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Services.IStakeholderInterestService.DetectConflictsAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Conflicts material to a specific policy domain.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Security.IKoreSecurityAbstractionLayer">
+            <summary>
+            Spec §28 — the security abstraction layer. Every capability check resolves the
+            node's pairing, its delegation and its certificate. Absence of scope means denied.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Security.KoreSecurityAbstractionLayer.AllowedAsync(System.String,System.String,System.Func{KoreNet.Ksscp.Domain.NodePairingIdentity,System.Collections.Generic.IReadOnlySet{System.String}},System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Core check: node exists, unrevoked, pairing effective, operation in the
+            pairing's allowed set and covered by the backing delegation.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Status.FinalityStatusRow">
+            <summary>One evidence chain's current finality verdict, for the command center.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Status.KsscpStatusSnapshot">
+            <summary>Aggregated control-plane health — what the command center renders.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Status.IKsscpCommandCenter">
+            <summary>
+            Spec §54 — the command-center aggregation surface. Reads live registry and
+            evidence-graph state; reports what IS true, never what should be true.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Transports.AzureServiceBusSender">
+            <summary>
+            Production <see cref="T:KoreNet.Ksscp.Transports.IServiceBusMessageSender"/> over Azure.Messaging.ServiceBus.
+            The sender is created by the host (queue/topic + credential from configuration
+            or Managed Identity); this adapter never holds secrets.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Transports.IServiceBusMessageSender">
+            <summary>
+            Minimal sender surface so the transport is testable; the production binding is
+            <see cref="T:KoreNet.Ksscp.Transports.AzureServiceBusSender"/> over Azure.Messaging.ServiceBus.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Transports.IServiceBusMessageSender.SendAsync(System.String,System.Collections.Generic.IDictionary{System.String,System.Object},System.Threading.CancellationToken)">
+            <summary>Returns the broker-assigned sequence/receipt for the accepted message.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Transports.ServiceBusMonetaryTransport">
+            <summary>
+            Spec §23/§24 — dispatches a MonetaryLayerEnvelope onto an Azure Service Bus
+            queue/topic. The envelope JSON travels intact; authority fields and the payload
+            hash travel as application properties so the receiver can pre-filter without
+            deserialising.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Transports.WebhookMonetaryTransport">
+            <summary>
+            Spec §23/§24 — dispatches a MonetaryLayerEnvelope over a mutually authenticated
+            HTTPS webhook, HMAC-SHA256 signed under the same contract the ingestor webhooks
+            use (X-Kore-Signature / X-Kore-Timestamp). The signing key arrives from Key
+            Vault / Workload Identity at the host boundary — never inline in config.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Trust.ICrossTenantTrustFabric">
+            <summary>
+            Spec §29/§30 — the federated cross-tenant trust fabric. Trust is explicit,
+            scoped, revocable and auditable; every tenant retains a local veto. Shared
+            trust never implies shared sovereignty.
+            </summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Trust.ICrossTenantTrustFabric.ExerciseLocalVetoAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Either tenant may veto — the relationship is suspended immediately.</summary>
+        </member>
+        <member name="M:KoreNet.Ksscp.Trust.ICrossTenantTrustFabric.IsTrustedAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>True only if an effective relationship covers this exact scope.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Trust.HandshakeResult">
+            <summary>Spec §22 — handshake outcomes. TRUSTED_WITH_LIMITATIONS scopes to granted ops.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Trust.HandshakeContext">
+            <summary>Everything the institutional handshake validates (spec §22).</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Trust.HandshakeContext.ApNumber">
+            <summary>AP/member number presented by the peer.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Trust.HandshakeContext.TargetCountryId">
+            <summary>Country whose sovereignty boundary applies, if the request touches one.</summary>
+        </member>
+        <member name="P:KoreNet.Ksscp.Trust.HandshakeVerdict.GrantedOperations">
+            <summary>On TRUSTED_WITH_LIMITATIONS — the operations actually permitted.</summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Trust.IKoreQuantumHandshake">
+            <summary>
+            Spec §22 — the Kore Quantum Handshake: the cryptographic institutional handshake.
+            NOTE: named "Quantum" per the constitution; this validates institutional trust.
+            It does not itself provide post-quantum cryptography unless PQ primitives are
+            configured in the certificate layer beneath it.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Trust.TrustAnchorAnswer">
+            <summary>
+            Spec §14 — the Trust Anchor's answer to its eight questions about an actor.
+            Every field is evidence-backed: absent records produce explicit negatives,
+            never assumptions.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Trust.IKoreTrustAnchor">
+            <summary>
+            Spec §14 — the KoreNation Trust Anchor. The single point that resolves identity,
+            mandate and delegation into a verifiable answer about what an actor may do.
+            </summary>
+        </member>
+        <member name="T:KoreNet.Ksscp.Trust.IWhitelistAutomationService">
+            <summary>
+            Spec §31 — the automated whitelisting workflow. Every step is validated in order;
+            any failure fails closed and stops the pipeline. No trust relationship may
+            silently bypass a participant's own security controls.
+            </summary>
+        </member>
+    </members>
+</doc>

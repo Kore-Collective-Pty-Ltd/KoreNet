@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>PayLocksX.Module</name>
+    </assembly>
+    <members>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="T:PayLocksX.Module.Services.IPayLocksXUetrSearchService">
+            <summary>
+            UETR Search extension for PayLocksX - SearchByUetr is a compulsory function
+            Wired to EventBus, Graph API, and Transaction Store
+            </summary>
+        </member>
+        <member name="M:PayLocksX.Module.Services.IPayLocksXUetrSearchService.SearchByUetrAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Search by UETR across PayLocksX service with EventBus + Graph API + Transaction Store integration
+            </summary>
+        </member>
+        <member name="M:PayLocksX.Module.Services.IPayLocksXUetrSearchService.SearchByKoreIdAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Search by KoreID with full cross-service integration
+            </summary>
+        </member>
+        <member name="M:PayLocksX.Module.Services.IPayLocksXUetrSearchService.BatchSearchByUetrAsync(System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Batch UETR search across PayLocksX and all integrated services
+            </summary>
+        </member>
+        <member name="M:PayLocksX.Module.Services.IPayLocksXUetrSearchService.GetUetrSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get UETR sync status for PayLocksX
+            </summary>
+        </member>
+        <member name="M:PayLocksX.Module.Services.IPayLocksXUetrSearchService.GetUvSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get UV sync status for PayLocksX
+            </summary>
+        </member>
+        <member name="M:PayLocksX.Module.Services.IPayLocksXUetrSearchService.GetRailSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get rail sync status for PayLocksX
+            </summary>
+        </member>
+        <member name="M:PayLocksX.Module.Services.IPayLocksXUetrSearchService.GetLedgerSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get ledger sync status for PayLocksX
+            </summary>
+        </member>
+        <member name="M:PayLocksX.Module.Services.IPayLocksXUetrSearchService.ValidateTopologySyncAsync(System.Threading.CancellationToken)">
+            <summary>
+            Validate topology sync across PayLocksX
+            </summary>
+        </member>
+        <member name="T:PayLocksX.Module.Services.PayLocksXService">
+             <summary>
+             PRODUCTION PayLocksX payment-lock service.
+            
+             Persistence: FabricDbContext (PayLockXLocks / PayLockXApprovals /
+             PayLockXDisputes / PayLockXAuditEvents). Every state transition is written
+             in the same unit of work as its audit event.
+            
+             Signature verification: every mutating operation requires a LICK
+             signature validated through <see cref="T:Common.Fabric.Services.IUniversalLickService"/>
+             (HMAC-SHA256 with optional RS256 dual-verify, keys resolved from
+             environment / Azure Key Vault). Verification is fail-closed: an
+             unverifiable or absent signature rejects the operation.
+            
+             Signed payload convention (canonical, pipe-delimited, UTF-8):
+               paylockx.lock.create|{owner}|{beneficiary}|{amount}|{currency}|{chain}|{expiresAt:O}|{correlationId}
+               paylockx.lock.update|{lockId}|{releaseCondition}|{approversCsv}|{reason}
+               paylockx.lock.extend|{lockId}|{additionalHours}
+               paylockx.lock.release|{lockId}|{correlationId}
+               paylockx.lock.refund|{lockId}
+               paylockx.lock.force|{lockId}|{reason}
+               paylockx.lock.approve|{lockId}|{approverAddress}
+               paylockx.dispute.raise|{lockId}|{disputant}|{reason}
+               paylockx.dispute.resolve|{lockId}|{outcome}|{resolution}
+               paylockx.escrow.link|{lockId}|{escrowId}
+               paylockx.escrow.settle|{lockId}|{escrowId}
+             The signer id is the acting address (owner / beneficiary / approver /
+             disputant); authority and arbiter operations use the fixed signer ids
+             "PayLocksX-Authority" and "PayLocksX-Arbiter".
+             </summary>
+        </member>
+        <member name="T:PayLocksX.Module.Services.PayLocksXUetrSearchService">
+            <summary>
+            PRODUCTION PayLocksX UETR Search Service
+            Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+            No stubs, no simulations, no fallbacks
+            </summary>
+        </member>
+    </members>
+</doc>
