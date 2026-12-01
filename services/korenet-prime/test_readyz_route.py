@@ -95,7 +95,7 @@ def test_database_probe_never_initializes_schema_and_closes_connection(monkeypat
     monkeypatch.setenv("KORENET_SQL_EXPECTED_DATABASE", "approved")
     assert db.check_connection() is True
     driver.connect.assert_called_once_with(
-        "offline-not-real-credentials", autocommit=True, timeout=10
+        "offline-not-real-credentials", autocommit=True, timeout=db._CONNECT_TIMEOUT
     )
     connection.execute.assert_called_once_with("SELECT DB_NAME()")
     connection.close.assert_called_once()
