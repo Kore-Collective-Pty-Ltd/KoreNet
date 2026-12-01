@@ -14,5 +14,6 @@ namespace Fabric.Data.Data
         public DbSet<LiquidityActionEntity> AlieActions { get; set; }
         public DbSet<LiquidityReportEntity> AlieReports { get; set; }
         public DbSet<AlieReportSubscriptionEntity> AlieSubscriptions { get; set; }
+        public DbSet<LiquidityObjectiveEntity> AlieObjectives { get; set; }
     }
 }
