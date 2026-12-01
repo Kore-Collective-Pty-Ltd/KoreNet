@@ -1,0 +1,684 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>MSTeamsNotification.Module</name>
+    </assembly>
+    <members>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="T:ProactiveMessageRequest">
+            <summary>
+            Request body for POST /api/proactive — sends a bot-initiated message into an existing conversation.
+            </summary>
+            <param name="ConversationId">
+            The Teams conversation ID (from <c>turnContext.Activity.Conversation.Id</c>) captured when the
+            user first messaged the bot. Stored in Redis by <see cref="T:MSTeamsNotification.Module.Services.ConversationReferenceStore"/>.
+            </param>
+            <param name="BotAppId">
+            The Azure AD app ID of the bot persona to send as (e.g. <c>4e87a6ca-db47-4fbe-ad55-f8633d2c1823</c>
+            for General Benjii). Optional — falls back to the app ID recorded in the stored conversation reference.
+            </param>
+            <param name="Message">The message body to send.</param>
+            <param name="Title">Optional card title; defaults to the persona's display name.</param>
+        </member>
+        <member name="M:ProactiveMessageRequest.#ctor(System.String,System.String,System.String,System.String)">
+            <summary>
+            Request body for POST /api/proactive — sends a bot-initiated message into an existing conversation.
+            </summary>
+            <param name="ConversationId">
+            The Teams conversation ID (from <c>turnContext.Activity.Conversation.Id</c>) captured when the
+            user first messaged the bot. Stored in Redis by <see cref="T:MSTeamsNotification.Module.Services.ConversationReferenceStore"/>.
+            </param>
+            <param name="BotAppId">
+            The Azure AD app ID of the bot persona to send as (e.g. <c>4e87a6ca-db47-4fbe-ad55-f8633d2c1823</c>
+            for General Benjii). Optional — falls back to the app ID recorded in the stored conversation reference.
+            </param>
+            <param name="Message">The message body to send.</param>
+            <param name="Title">Optional card title; defaults to the persona's display name.</param>
+        </member>
+        <member name="P:ProactiveMessageRequest.ConversationId">
+            <summary>
+            The Teams conversation ID (from <c>turnContext.Activity.Conversation.Id</c>) captured when the
+            user first messaged the bot. Stored in Redis by <see cref="T:MSTeamsNotification.Module.Services.ConversationReferenceStore"/>.
+            </summary>
+        </member>
+        <member name="P:ProactiveMessageRequest.BotAppId">
+            <summary>
+            The Azure AD app ID of the bot persona to send as (e.g. <c>4e87a6ca-db47-4fbe-ad55-f8633d2c1823</c>
+            for General Benjii). Optional — falls back to the app ID recorded in the stored conversation reference.
+            </summary>
+        </member>
+        <member name="P:ProactiveMessageRequest.Message">
+            <summary>The message body to send.</summary>
+        </member>
+        <member name="P:ProactiveMessageRequest.Title">
+            <summary>Optional card title; defaults to the persona's display name.</summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.AnthropicConversationalService">
+             <summary>
+             Conversational AI service backed by Claude Opus 5 on Azure AI Foundry, served via the
+             Anthropic Messages API (POST {endpoint}/anthropic/v1/messages). Claude models do NOT support
+             the OpenAI Assistants API, so this service uses the native Messages format with
+             Redis-backed multi-turn history (IConversationMemoryService), keeping each persona's system
+             prompt server-independent. This is the PRIMARY conversational path; on failure the caller
+             (<see cref="T:MSTeamsNotification.Module.Services.PrimaryOpusWithGptFallbackConversationalService"/>) falls back to gpt-5.4-pro via
+             <see cref="T:MSTeamsNotification.Module.Services.GptResponsesFallbackService"/>.
+            
+             Config (never inline — Key Vault / k8s secret injected):
+               AzureAnthropic__Endpoint          e.g. https://bryan-1778-resource.cognitiveservices.azure.com
+               AzureAnthropic__ApiKey            data-plane key (x-api-key)
+               AzureAnthropic__Model             deployment/model name (default: claude-opus-5)
+               AzureAnthropic__AnthropicVersion  anthropic-version header (default: 2023-06-01)
+               AzureAnthropic__MaxTokens         max output tokens (default: 1500)
+             </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.AnthropicConversationalService.TryGetOpusResponseAsync(MSTeamsNotification.Module.Services.AgentPersona,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Same call as <see cref="M:MSTeamsNotification.Module.Services.AnthropicConversationalService.GetResponseAsync(MSTeamsNotification.Module.Services.AgentPersona,System.String,System.String,System.String,System.Threading.CancellationToken)"/> but
+            reports success/failure instead of collapsing failure into a user-facing message, so a caller
+            (e.g. a primary/fallback composite service) can decide what to do next.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.IConversationalAIService">
+            <summary>
+            Provides conversational AI capabilities for all 16 agent personas using Azure OpenAI GPT-5.4.
+            Each persona gets a tailored system prompt based on their role and expertise.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.IConversationalAIService.ResetConversationAsync(System.String,MSTeamsNotification.Module.Services.AgentPersona,System.Threading.CancellationToken)">
+            <summary>Clears the server-side thread / local history for this conversation so the agent starts fresh.</summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.ConversationalAIServiceWithMemory">
+            <summary>
+            Enhanced conversational AI service with full conversation memory support.
+            Maintains conversation history per thread for seamless multi-turn dialogues.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.ModelFailureCategory">
+            <summary>Classification of a conversational-model failure, used to pick the EventBus topic and severity.</summary>
+        </member>
+        <member name="F:MSTeamsNotification.Module.Services.ModelFailureCategory.NotConfigured">
+            <summary>Endpoint/key not configured — deployment/config defect.</summary>
+        </member>
+        <member name="F:MSTeamsNotification.Module.Services.ModelFailureCategory.Auth">
+            <summary>401/403 — bad or revoked key, disabled subscription.</summary>
+        </member>
+        <member name="F:MSTeamsNotification.Module.Services.ModelFailureCategory.Transient">
+            <summary>408/429/5xx or network/timeout — retryable upstream condition.</summary>
+        </member>
+        <member name="F:MSTeamsNotification.Module.Services.ModelFailureCategory.Request">
+            <summary>4xx that is not auth (e.g. unsupported parameter, bad deployment name).</summary>
+        </member>
+        <member name="F:MSTeamsNotification.Module.Services.ModelFailureCategory.EmptyContent">
+            <summary>2xx but no usable content returned.</summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.ModelFailure">
+            <summary>A single conversational-model failure with enough detail to route and triage it.</summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.ModelFailure.#ctor(MSTeamsNotification.Module.Services.ModelFailureCategory,System.String,System.String,System.Nullable{System.Int32})">
+            <summary>A single conversational-model failure with enough detail to route and triage it.</summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.IConversationalModelErrorPublisher">
+            <summary>
+            Publishes conversational-model failures to the KoreNet EventBus so no model outage is silent
+            (doctrine: every caught error is logged AND published to its mapped Service Bus topic).
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.ServiceBusConversationalModelErrorPublisher">
+             <summary>
+             Service Bus-backed implementation. Constructed through <see cref="T:Common.Fabric.Messaging.ServiceBusClientFactory"/>
+             (Workload Identity first, connection-string fallback). Fail-open by design: publishing is
+             best-effort and never breaks the user-facing chat turn — a publish failure is logged, not thrown.
+            
+             Config (never inline — Key Vault / k8s secret injected):
+               Fleet:ServiceBusNamespaceFqdn / SERVICE_BUS_NAMESPACE_FQDN   preferred (Workload Identity)
+               Fleet:ServiceBusConnectionString / ServiceBus:ConnectionString  fallback
+               Conversational:ErrorBusEnabled    set false to disable publication (default true)
+             </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.IConversationMemoryService">
+            <summary>
+            Manages conversation history for each Teams conversation thread.
+            Redis-backed for persistence across pod restarts and multi-replica deployments.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.IConversationReferenceStore">
+            <summary>
+            Persists Bot Framework <see cref="T:Microsoft.Bot.Schema.ConversationReference"/> objects to Redis so that any
+            service in the cluster can send a proactive message into a Teams conversation that was
+            previously established by an inbound message.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.IConversationReferenceStore.SaveAsync(System.String,System.String,Microsoft.Bot.Schema.ConversationReference,System.Threading.CancellationToken)">
+            <summary>Saves (or refreshes) the conversation reference for this conversation.</summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.IConversationReferenceStore.GetAsync(System.String,System.Threading.CancellationToken)">
+            <summary>Retrieves the conversation reference, or null if not yet cached.</summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.FleetHeartbeatReporterService">
+            <summary>
+            Publishes periodic heartbeats for all configured bot personas:
+              1. POST <c>/api/v1/fleet/agents/{agentId}/heartbeat</c> on the
+                 KoreNet API (legacy HTTP path).
+              2. (Slice F) Publish a JSON envelope with subject
+                 <c>agent.heartbeat</c> to the <c>sentinel-events</c> Service Bus
+                 topic so consumers across the fleet can observe liveness without
+                 requiring HTTP connectivity to the API.
+            Bus publication is best-effort and never disables the HTTP path.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.GptResponsesFallbackService">
+             <summary>
+             Fallback conversational path used when the primary Opus (Anthropic) model is unavailable.
+             Calls gpt-5.4-pro on Azure AI Foundry via the Responses API (POST {endpoint}/openai/responses),
+             the only surface this reasoning-tier model supports — it rejects both Chat Completions and the
+             Assistants API. Shares the same Redis-backed <see cref="T:MSTeamsNotification.Module.Services.IConversationMemoryService"/> history as
+             <see cref="T:MSTeamsNotification.Module.Services.AnthropicConversationalService"/> so a mid-conversation fallback stays coherent.
+            
+             Config (never inline — Key Vault / k8s secret injected):
+               AzureOpenAI__Endpoint                 e.g. https://korehubservices.cognitiveservices.azure.com
+               AzureOpenAI__ApiKey                   data-plane key (api-key header)
+               AzureOpenAI__FallbackResponsesModel   deployment name (default: gpt-5.4-pro)
+               AzureOpenAI__ResponsesApiVersion      api-version (default: 2025-03-01-preview; Responses API
+                                                     requires 2025-03-01-preview or later)
+               AzureAI__ProjectEndpoint              Foundry project endpoint. When set and the persona has a
+                                                     Foundry agent (foundry-agents.json), the call goes to that
+                                                     agent via agent_reference with an Entra token (workload
+                                                     identity). Any agent failure falls back to the model path.
+             </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.GptResponsesFallbackService.TryFoundryAgentAsync(MSTeamsNotification.Module.Services.AgentPersona,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Calls the persona's Foundry prompt agent. Returns null when no agent applies or the call
+            fails, so the caller falls back to the plain Responses API path.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.GraphTeamsThreadReplyService">
+             <summary>
+             Microsoft Graph-backed implementation of
+             <see cref="T:MSTeamsNotification.Module.Services.ITeamsThreadReplyService"/>. Uses a client-credentials flow
+             (<c>ClientSecretCredential</c>) to obtain an application token against
+             the <c>https://graph.microsoft.com/.default</c> scope, then POSTs the
+             reply to <c>/teams/{teamId}/channels/{channelId}/messages/{messageId}/replies</c>.
+            
+             Configuration is read in this order (first non-empty wins):
+             <list type="number">
+             <item>Environment: <c>TEAMS_GRAPH_TENANT_ID</c> /
+             <c>TEAMS_GRAPH_CLIENT_ID</c> / <c>TEAMS_GRAPH_CLIENT_SECRET</c>.</item>
+             <item><c>appsettings</c> section <c>Teams:Graph:TenantId</c> /
+             <c>:ClientId</c> / <c>:ClientSecret</c>.</item>
+             <item>Generic fallback <c>AzureAd:TenantId</c> /
+             <c>AzureAd:ClientId</c> / <c>AzureAd:ClientSecret</c> so existing bot
+             credentials can be reused when operating in the same Entra app
+             registration.</item>
+             </list>
+            
+             If any of the three values are missing, the service fails closed with a
+             warning — it does not attempt anonymous calls. The bot app must declare
+             <c>ChannelMessage.Send.Group</c> (application RSC) in its Teams manifest and
+             be installed in the target team so Graph accepts app-only channel replies.
+             </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.GraphTeamsThreadReplyService.PostReplyAsync(System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.IKoreOpsCommsNotifier">
+            <summary>
+            Outbound notifier for KoreOps operational communications. Posts new
+            Adaptive Card activities to a Teams channel using a configured Bot
+            Framework identity. This is distinct from
+            <see cref="T:MSTeamsNotification.Module.Services.ITeamsThreadReplyService"/>, which posts HTML replies into an
+            existing thread.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.IKoreOpsCommsNotifier.SendAdaptiveCardToChannelAsync(System.String,System.String,System.Object,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Posts an Adaptive Card (supplied as a serializable object graph) to the
+            given channel as a new root message.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.IKoreOpsCommsNotifier.SendAdaptiveCardJsonToChannelAsync(System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Posts an Adaptive Card (supplied as raw JSON) to the given channel as a
+            new root message. The JSON must be a single Adaptive Card object.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult">
+            <summary>
+            Result of a KoreOps Comms channel post. <see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.Sent"/> is the single
+            source of truth for success; <see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.MessageId"/> is the Connector activity
+            id when known, and <see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.Detail"/> carries the failure reason on a
+            non-success outcome.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.#ctor(System.Boolean,System.Int32,System.String,System.String)">
+            <summary>
+            Result of a KoreOps Comms channel post. <see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.Sent"/> is the single
+            source of truth for success; <see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.MessageId"/> is the Connector activity
+            id when known, and <see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.Detail"/> carries the failure reason on a
+            non-success outcome.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.ITeamsThreadReplyService">
+             <summary>
+             Posts a reply into an existing Microsoft Teams channel thread via the
+             Microsoft Graph API
+             (<c>POST /teams/{team-id}/channels/{channel-id}/messages/{message-id}/replies</c>),
+             so webhook-triggered lifecycle updates for a Linear-backed NCD issuance
+             ticket land as a threaded reply to the original adaptive card rather
+             than as a new top-level channel message.
+            
+             This is distinct from <see cref="T:MSTeamsNotification.Module.Services.ITeamsNotificationService"/> which
+             drives outbound webhook-based notifications. Replies use a client-credentials
+             Graph token plus per-team RSC <c>ChannelMessage.Send.Group</c> (declared in
+             the Teams app manifest; consented when the bot is installed in the team).
+             Entra delegated <c>ChannelMessage.Send</c> is not used on this path. Requires a
+             known <c>TeamId</c> / <c>ChannelId</c> / <c>RootMessageId</c> tuple, which
+             <see cref="T:Common.Fabric.Tickets.TeamsThreadReference"/> carries through
+             from the original bot invocation.
+             </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.ITeamsThreadReplyService.PostReplyAsync(System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Post an HTML-formatted reply into the supplied Teams thread.
+            </summary>
+            <param name="teamId">Microsoft Teams team (group) id.</param>
+            <param name="channelId">
+            Teams channel id (the <c>19:...@thread.tacv2</c> form).
+            </param>
+            <param name="rootMessageId">
+            Id of the message that anchors the thread — replies are posted to
+            <c>/messages/{rootMessageId}/replies</c>.
+            </param>
+            <param name="title">
+            Short bold heading prepended to the reply body (e.g. the
+            <c>Linear update: KOR-42</c> summary line).
+            </param>
+            <param name="body">Markdown / plain text body of the reply.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+            <returns><c>true</c> if the reply was accepted by Graph; <c>false</c>
+            on configuration gaps, auth failure, or non-2xx responses (logged).
+            </returns>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreNetMessageFactory">
+             <summary>
+             Central factory for every outbound Teams message so that plain text and
+             Adaptive Card payloads use ONE consistent, schema-valid envelope.
+            
+             Rules enforced here (previously duplicated and inconsistent across the
+             module — some cards were v1.4 with no <c>$schema</c> and no fallback, which
+             renders as "incompatible card" on clients that cannot handle the version):
+             <list type="bullet">
+               <item>Every Adaptive Card declares <c>$schema</c> and a single pinned
+               <c>version</c> (<see cref="F:MSTeamsNotification.Module.Services.KoreNetMessageFactory.AdaptiveCardVersion"/>).</item>
+               <item>Every Adaptive Card carries a top-level <c>fallbackText</c> — the
+               Adaptive Card schema's own plain-text fallback used when the client cannot
+               render the card version.</item>
+               <item>Every card-bearing activity ALSO sets <see cref="P:Microsoft.Bot.Schema.IMessageActivity.Summary"/>
+               to the plain-text representation, so notifications / accessibility / non-card
+               surfaces always have readable text (never a bare "incompatible card").</item>
+               <item>Cards request <c>msteams.width = Full</c> for consistent layout.</item>
+             </list>
+             </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetMessageFactory.Text(System.String)">
+            <summary>Build a schema-valid plain-text activity (text + speak).</summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetMessageFactory.CardAttachment(System.Object)">
+            <summary>
+            Wrap a raw Adaptive Card content object into a Bot Framework attachment.
+            Prefer <see cref="M:MSTeamsNotification.Module.Services.KoreNetMessageFactory.BuildCard(System.String,System.String,System.String)"/> for the standard title/body layout; use
+            this only when a caller has already produced a schema-valid card object.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetMessageFactory.BuildCard(System.String,System.String,System.String)">
+            <summary>
+            Produce the standard KoreNet title/body Adaptive Card as a schema-valid
+            content object (includes <c>$schema</c>, pinned version, <c>fallbackText</c>,
+            and <c>msteams.width</c>).
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetMessageFactory.Card(System.String,System.String,System.String)">
+            <summary>
+            Build a standard KoreNet Adaptive Card activity with a plain-text fallback
+            set on <see cref="P:Microsoft.Bot.Schema.IMessageActivity.Summary"/>.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetMessageFactory.CardFromContent(System.Object,System.String)">
+            <summary>
+            Wrap a pre-built Adaptive Card content object into an activity, attaching a
+            plain-text fallback via <see cref="P:Microsoft.Bot.Schema.IMessageActivity.Summary"/>.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetTeamsBot.OnInvokeActivityAsync(Microsoft.Bot.Builder.ITurnContext{Microsoft.Bot.Schema.IInvokeActivity},System.Threading.CancellationToken)">
+            <summary>
+            Routes adaptive-card <c>Action.Execute</c> invokes
+            (delivered by Teams as <c>adaptiveCard/action</c> invoke activities)
+            through <see cref="T:MSTeamsNotification.Module.Services.NcdCardInvokeHandler"/> so the NCD issuance
+            <c>Log call with GBCC/Ops/Treasury Ops</c> buttons reach the Linear
+            ticket service and reply into the same Teams thread.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetTeamsBot.ResolvePersona(Microsoft.Bot.Builder.ITurnContext)">
+            <summary>
+            Resolves the persona for the current turn context based on the bot's app ID from claims.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreNetTeamsBotWithMemory">
+            <summary>
+            KoreNet Teams Bot with full conversation memory support.
+            Maintains conversation context across messages for seamless multi-turn dialogues with all 16 agent personas.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetTeamsBotWithMemory.OnInvokeActivityAsync(Microsoft.Bot.Builder.ITurnContext{Microsoft.Bot.Schema.IInvokeActivity},System.Threading.CancellationToken)">
+            <summary>
+            Routes adaptive-card <c>Action.Execute</c> invokes from
+            <see cref="T:MSTeamsNotification.Module.Services.NcdIssuanceCardBuilder"/> through the shared
+            <see cref="T:MSTeamsNotification.Module.Services.NcdCardInvokeHandler"/>. Without this override the
+            <c>Log call with GBCC/Ops/Treasury Ops</c> buttons would silently
+            no-op whenever this memory-enabled bot is the registered IBot.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetTeamsBotWithMemory.HandleMemoryCommandAsync(System.String,System.String,MSTeamsNotification.Module.Services.AgentPersona,System.Threading.CancellationToken)">
+            <summary>
+            Handles memory management commands (stats, clear, etc.)
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetTeamsBotWithMemory.ResolvePersona(Microsoft.Bot.Builder.ITurnContext)">
+            <summary>
+            Resolves the persona for the current turn context based on the bot's app ID from claims.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreNetTeamsBotWithMemory.ResolveBotAppId(Microsoft.Bot.Builder.ITurnContext)">
+            <summary>
+            Extracts the bot's Azure AD app ID from the turn context's claims identity.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreOpsCommsChannelTarget">
+            <summary>A single Teams channel target for a KoreOps Comms fan-out.</summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreOpsCommsChannelTarget.#ctor(System.String,System.String)">
+            <summary>A single Teams channel target for a KoreOps Comms fan-out.</summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreOpsCommsWebhookRequest">
+            <summary>
+            Inbound webhook payload. Supply the Adaptive Card either as a JSON object
+            (<see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsWebhookRequest.Card"/>) or a raw JSON string (<see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsWebhookRequest.CardJson"/>). Targets
+            may be given explicitly, by named <see cref="P:MSTeamsNotification.Module.Services.KoreOpsCommsWebhookRequest.Group"/>, or omitted to fall
+            back to the configured default channel.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreOpsCommsFanOutItem">
+            <summary>Per-target outcome returned from a fan-out.</summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreOpsCommsFanOutItem.#ctor(System.String,System.String,System.Boolean,System.Int32,System.String,System.String)">
+            <summary>Per-target outcome returned from a fan-out.</summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreOpsCommsFanOutResolver">
+            <summary>
+            Resolves the effective set of Teams channel targets for a fan-out from the
+            request plus configuration. Named groups are read from config
+            <c>KoreOpsComms:FanOut:Groups:{group}</c> (a JSON array of
+            <c>{ "teamId": "..", "channelId": ".." }</c>) or env
+            <c>KOREOPS_COMMS_FANOUT_{GROUP}</c>. When neither explicit targets nor a
+            group is supplied, the configured default channel is used.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreOpsCommsNotifier">
+             <summary>
+             Bot Framework Connector implementation of <see cref="T:MSTeamsNotification.Module.Services.IKoreOpsCommsNotifier"/>.
+            
+             Acquires an application token via a client-credentials flow
+             (<c>ClientSecretCredential</c>) against the Bot Framework tenant and POSTs
+             a proactive Adaptive Card activity to the Teams channel conversation.
+            
+             Credentials resolve from the dedicated dispatcher configuration:
+             <list type="number">
+             <item><c>TeamsEventBus:BotAppId</c>.</item>
+             <item><c>TeamsEventBus:BotAppPassword</c>.</item>
+             <item><c>TeamsEventBus:BotServiceUrl</c>.</item>
+             </list>
+            
+             Fails closed (returns a <see cref="M:MSTeamsNotification.Module.Services.KoreOpsCommsSendResult.Failure(System.Int32,System.String)"/>, never
+             throws) when credentials are missing or Connector rejects the call. Every
+             successful post is mirrored to Sentinel via
+             <see cref="T:MSTeamsNotification.Module.Services.SentinelCardAuditPublisher"/> (best-effort).
+             </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreOpsCommsNotifier.SendAdaptiveCardToChannelAsync(System.String,System.String,System.Object,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.KoreOpsCommsNotifier.SendAdaptiveCardJsonToChannelAsync(System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.KoreOpsCommsWebhookSecurity">
+            <summary>
+            Fail-closed security gate for the KoreOps Comms inbound webhook. Enforces
+            the three controls the uniform agent identity posture assigns to KoreOps
+            Comms, in order:
+            <list type="number">
+            <item><b>mTLS</b> — a verified client certificate, either presented on the
+            TLS connection or attested by the ingress via a verify header (nginx
+            <c>ssl-client-verify: SUCCESS</c> / <c>X-Forwarded-Client-Cert</c>). When
+            a thumbprint allow-list is configured the presented cert must match.</item>
+            <item><b>JWT</b> — an <c>Authorization: Bearer</c> HS256 token whose
+            signature, expiry, issuer and audience validate against the KoreNet JWT
+            key.</item>
+            <item><b>LICK</b> — an HMAC-SHA256 request signature (<c>x-lick-sig</c> +
+            <c>x-lick-ts</c>) over the raw body, verified by <see cref="T:Common.Fabric.Security.ILickSigner"/>.</item>
+            </list>
+            Any missing or invalid control rejects the request; controls are never
+            skipped silently. mTLS and JWT/LICK requirement can each be relaxed via
+            config for environments where a control is enforced upstream, but the
+            default is all-on.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.WebhookAuthResult">
+            <summary>Outcome of the KoreOps Comms webhook security gate.</summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.WebhookAuthResult.#ctor(System.Boolean,System.Int32,System.String,System.String)">
+            <summary>Outcome of the KoreOps Comms webhook security gate.</summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.MultiBotAuthentication">
+            <summary>
+            Custom BotFrameworkAuthentication that supports multiple bot identities.
+            Each bot agent has its own Azure AD app registration with unique credentials.
+            Incoming requests are routed to the correct authentication context based on JWT audience.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.MultiBotAuthentication.IsRegisteredBot(System.String)">
+            <summary>
+            Returns true if the given app ID is registered as a valid bot.
+            </summary>
+        </member>
+        <member name="P:MSTeamsNotification.Module.Services.MultiBotAuthentication.RegisteredBotIds">
+            <summary>
+            Gets all registered bot app IDs.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.NcdCardInvokeHandler">
+             <summary>
+             Shared handler for the <c>ncd.logCall</c> adaptive-card invoke raised
+             by the cards built by <see cref="T:MSTeamsNotification.Module.Services.NcdIssuanceCardBuilder"/>.
+            
+             Extracted into its own class so every IBot implementation the module
+             ships (<see cref="T:MSTeamsNotification.Module.Services.KoreNetTeamsBot"/>, <see cref="T:MSTeamsNotification.Module.Services.KoreNetTeamsBotWithMemory"/>,
+             etc.) routes the same way — the card's <c>Action.Execute</c> verb must
+             reach <see cref="M:MSTeamsNotification.Module.Services.NcdCardInvokeHandler.CreateTicketAsync(Microsoft.Bot.Builder.ITurnContext{Microsoft.Bot.Schema.IInvokeActivity},Newtonsoft.Json.Linq.JObject,System.Threading.CancellationToken)"/> whichever bot is registered as
+             the active <see cref="T:Microsoft.Bot.Builder.IBot"/> at runtime.
+             </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.NcdCardInvokeHandler.TryHandleAsync(Microsoft.Bot.Builder.ITurnContext{Microsoft.Bot.Schema.IInvokeActivity},System.Threading.CancellationToken)">
+            <summary>
+            Try to handle the current turn as an <c>ncd.logCall</c> adaptive card
+            invoke. Returns <c>null</c> if the activity is not one we recognise,
+            in which case the caller should delegate to the base handler.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.NcdIssuanceCardBuilder">
+             <summary>
+             Builds an Adaptive Card rendering of an <see cref="T:Common.Fabric.Tickets.NcdIssuanceEvent"/> for
+             the GBCC / Ops / Treasury Ops Teams channels. The card exposes three
+             <c>Action.Execute</c> buttons (Universal Action Model, verb
+             <c>ncd.logCall</c>) — "Log call with GBCC", "Log call with Ops", "Log
+             call with Treasury Ops" — each carrying the correlation id and target
+             team so the bot's invoke handler (<see cref="T:MSTeamsNotification.Module.Services.NcdCardInvokeHandler"/>)
+             can route the click to
+             <see cref="M:Common.Fabric.Tickets.ILinearTicketService.CreateNcdIssuanceTicketAsync(Common.Fabric.Tickets.LinearTicketRequest,System.Threading.CancellationToken)"/>.
+             Action.Execute (not Action.Submit) is used because only the former
+             arrives as an <c>adaptiveCard/action</c> invoke activity the bot's
+             <c>OnInvokeActivityAsync</c> override receives; Action.Submit would
+             arrive as a message activity with the data in Activity.Value, which
+             the router does not see.
+            
+             The builder does not send the card — callers use
+             <see cref="M:MSTeamsNotification.Module.Services.ITeamsNotificationService.SendAdaptiveCardAsync(MSTeamsNotification.Module.Services.AdaptiveCardNotification)"/> so that
+             existing channel resolution, retry, and fallback policy continues to
+             apply uniformly.
+             </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.NcdIssuanceCardBuilder.BuildCardJson(Common.Fabric.Tickets.NcdIssuanceEvent)">
+            <summary>
+            Produce an Adaptive Card JSON string for the supplied NCD issuance event.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.NcdIssuanceCardBuilder.BuildFallbackText(Common.Fabric.Tickets.NcdIssuanceEvent)">
+            <summary>
+            A short single-line summary suitable for channel notification text
+            (falls back to when adaptive cards aren't rendered by the client).
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.PersonaRouter">
+            <summary>
+            Routes incoming bot messages to the appropriate persona based on the bot's Azure AD app ID.
+            Each persona has its own identity, greeting, and command set.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.PersonaRouter.GetPersona(System.String)">
+            <summary>
+            Gets the persona for the given bot app ID, or the default ops bot persona.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.PersonaRouter.HasPersona(System.String)">
+            <summary>
+            Returns true if a persona exists for the given app ID.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.PersonaRouter.ResolveAssistantId(System.String)">
+            <summary>
+            Resolve the Foundry assistant id for a bot app id: generated per-agent
+            map first, then the static seed map, then the shared default. Guarantees
+            a non-empty assistant id for every agent.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.PersonaRouter.RegisterMissingFromFleetRegistry">
+            <summary>
+            Registers generic personas for any production fleet agent not yet in the router.
+            Reads MSTeamsNotification.Module/fleet-registry.json generated by Build-AgentManifests.ps1.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.AgentPersona">
+            <summary>
+            Represents an agent persona with its identity, greeting, and capabilities.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.AgentPersona.#ctor(System.String,System.String,System.String,System.String,MSTeamsNotification.Module.Services.PersonaCommand[],System.String,System.String)">
+            <summary>
+            Represents an agent persona with its identity, greeting, and capabilities.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.PersonaCommand">
+            <summary>
+            Represents a command that a persona can handle.
+            </summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.PersonaCommand.#ctor(System.String,System.String)">
+            <summary>
+            Represents a command that a persona can handle.
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.PrimaryOpusWithGptFallbackConversationalService">
+            <summary>
+            Primary/fallback composite: tries Claude Opus 5 via <see cref="T:MSTeamsNotification.Module.Services.AnthropicConversationalService"/>
+            first; on any failure (unconfigured, transient error, non-2xx, empty content) transparently
+            retries the same turn through <see cref="T:MSTeamsNotification.Module.Services.GptResponsesFallbackService"/> (gpt-5.4-pro, Responses API).
+            The fallback is per-message — callers never see the failure, only which model ultimately answered
+            (logged, never surfaced to the user).
+            </summary>
+        </member>
+        <member name="T:MSTeamsNotification.Module.Services.SentinelCardAuditPublisher">
+             <summary>
+             Emits an audit envelope to the <c>sentinel-events</c> Service Bus topic
+             every time a KoreNet Teams Adaptive Card action is invoked, so Sentinel
+             (and any other <c>sentinel-events</c> consumer) has a tamper-evident record
+             of who executed which card verb, on which record/correlation, and in which
+             team/channel — the "Adaptive Cards with Sentinel wiring" surface.
+            
+             Publication is <b>best-effort</b>: a bus outage or missing configuration
+             never blocks the card invoke from completing. Mirrors the bus wiring in
+             <see cref="T:MSTeamsNotification.Module.Services.FleetHeartbeatReporterService"/> (same topic, same
+             <see cref="T:Common.Fabric.Messaging.ServiceBusClientFactory"/> — Workload-Identity first, then a
+             managed connection-string fallback).
+             </summary>
+        </member>
+        <member name="F:MSTeamsNotification.Module.Services.SentinelCardAuditPublisher.EventSubject">
+            <summary>Service Bus subject applied to every card-action audit event.</summary>
+        </member>
+        <member name="M:MSTeamsNotification.Module.Services.SentinelCardAuditPublisher.PublishCardActionAsync(System.String,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},System.Threading.CancellationToken)">
+            <summary>
+            Publish a <c>teams.card.action</c> audit event describing an invoked
+            Adaptive Card action. Never throws — failures are logged and swallowed.
+            </summary>
+            <param name="actionKind">The card verb (e.g. <c>ncd.logCall</c>).</param>
+            <param name="correlationId">Correlation id carried on the card, if any.</param>
+            <param name="context">Free-form card context (team, recordId, mode, …).</param>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>
