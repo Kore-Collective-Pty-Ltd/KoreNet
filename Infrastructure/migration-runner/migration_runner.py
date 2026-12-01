@@ -116,6 +116,7 @@ GENERATED_MIGRATIONS_CONTAINER = os.getenv("MIGRATION_ARTIFACT_CONTAINER", "").s
 # Auto-scaffolding is opt-in, not default: model drift can scaffold very large
 # destructive migrations (drops/rebuilds) that require explicit human review.
 MIGRATION_AUTO_ADD = os.getenv("MIGRATION_AUTO_ADD", "false").lower() == "true"
+
 STORAGE_CONNECTION_STRING = (
     os.getenv("Azure__Storage__ConnectionString")
     or os.getenv("STORAGE_CONNECTION_STRING")
@@ -1011,6 +1012,7 @@ def _blob_container():
                 timeout=300,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+
             )
             from azure.storage.blob import BlobServiceClient
         except Exception:
@@ -1060,6 +1062,7 @@ def hydrate_generated_migrations(logger) -> int:
         mdir = _project_migrations_dir(proj_path)
         for blob in blobs:
             rel = blob.name[len(prefix) :]
+
             if not rel or rel.startswith(".."):
                 continue
             dest = os.path.join(mdir, rel.replace("/", os.sep))
@@ -1654,6 +1657,7 @@ def _generate_ef_idempotent_script(
             pass
 
 
+
 def execute_ef_migrations(
     conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
@@ -1829,6 +1833,7 @@ def execute_ef_migrations(
                         "idempotent script generation failed ---"
                     )
 
+
             # PendingModelChangesWarning: the model drifted from the snapshot.
             # Scaffold a migration, retry update once, then persist the
             # generated files to blob so the next run hydrates them.
@@ -1859,6 +1864,7 @@ def execute_ef_migrations(
                     context,
                     "--output-dir",
                     out_dir,
+
                 ]
                 add_proc = subprocess.run(
                     add_cmd, capture_output=True, text=True, timeout=1200, env=env
@@ -1874,6 +1880,7 @@ def execute_ef_migrations(
                         context,
                         add_proc.returncode,
                         add_output[-400:],
+
                     )
                 else:
                     retry = subprocess.run(
@@ -1894,6 +1901,7 @@ def execute_ef_migrations(
                             context,
                             mig_name,
                             uploaded,
+
                         )
                         summary_lines.append(
                             f"  OK    {context} (auto-migration {mig_name}, {uploaded} files persisted)"
@@ -1905,6 +1913,7 @@ def execute_ef_migrations(
                         context,
                         retry.returncode,
                         retry_output[-400:],
+
                     )
 
             if proc.returncode == 0:
