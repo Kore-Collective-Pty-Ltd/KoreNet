@@ -1,0 +1,34 @@
+{
+  "_collectedBy": "devin-agent",
+  "_collectedAt": "2026-12-01",
+  "_note": "Supplements the 2026-11-20 sweep. Only real measurements recorded; absent records stay NOT_MEASURED.",
+  "checks": {
+    "NO_SILENT_EVENT_FAILURES": {
+      "status": "FAIL",
+      "source": "live:az servicebus subscription show (census across topics)",
+      "detail": "DLQ census 2026-12-01: korenet-payment-errors dlq=1865/1892 (mcp-eventbus/mcp-korenet) is the dominant poison queue; infrastructure-events dlq=92-93 active~127k; settlement-events dlq=2 active~42k; ledger-events dlq=4; settlement-errors clean. Failures are visible in DLQ but unresolved."
+    },
+    "ACTOR_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "code:KoreNet.API/Services/Events/ServiceBusEventPublisher.cs + live peek",
+      "detail": "Envelope fix committed (31c9c80023): actorId now propagated from payload actorId/actor/source or KORE_ACTOR_ID env, stamped as broker application property. Still FAIL until the fixed build is deployed and re-measured."
+    },
+    "AUDIT_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "code:ServiceBusEventPublisher.cs (31c9c80023)",
+      "detail": "auditId now propagated from payload or generated as aud-<guid> envelope property. Awaiting deployment + re-measurement."
+    },
+    "RECEIPT_ID_PRESENT": {
+      "status": "FAIL",
+      "source": "code:ServiceBusEventPublisher.cs (31c9c80023)",
+      "detail": "receiptId now propagated from payload or generated as rcp-<guid> envelope property. Awaiting deployment + re-measurement."
+    }
+  },
+  "structuralFindings": {
+    "kcm2Routing": {
+      "finding": "kcm2.korenet.cloud ingress (ns default, name korenet-kcm2) routes to service cardportal:8080 -- the same backend as card.korenet.cloud. No kcm2 deployment exists in any namespace.",
+      "healthResponse": "{\"status\":\"healthy\",\"module\":\"CardManagementPortal\",\"version\":\"7.7.7\"}",
+      "implication": "KCM2 'reconciliation and oversight' surface is served by the card portal app. If KCM2 must be a distinct surface, a kcm2 deployment + ingress backend change is required. Owner decision."
+    }
+  }
+}
