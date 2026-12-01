@@ -160,25 +160,36 @@ def force_post_to_core(
             if claim.status == "indeterminate":
                 return {
                     "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
-                             "attempt outcome unknown — reconcile, never auto-resubmit"
+                    "attempt outcome unknown — reconcile, never auto-resubmit"
                 }
         try:
             r = requests.post(endpoint, json=payload, headers=headers, timeout=timeout)
         except Exception:
             if guard is not None and claim is not None:
                 try:
-                    guard.finish(payment_id, instruction, "indeterminate",
-                                 detail="transport exception — outcome unknown")
+                    guard.finish(
+                        payment_id,
+                        instruction,
+                        "indeterminate",
+                        detail="transport exception — outcome unknown",
+                    )
                 except Exception:
                     pass
             raise
         if guard is not None and claim is not None:
             try:
                 guard.finish(
-                    payment_id, instruction,
-                    "acknowledged" if 200 <= r.status_code < 300
-                    else "rejected" if 400 <= r.status_code < 500
-                    else "indeterminate",
+                    payment_id,
+                    instruction,
+                    (
+                        "acknowledged"
+                        if 200 <= r.status_code < 300
+                        else (
+                            "rejected"
+                            if 400 <= r.status_code < 500
+                            else "indeterminate"
+                        )
+                    ),
                     detail=f"HTTP {r.status_code}",
                 )
             except Exception:
