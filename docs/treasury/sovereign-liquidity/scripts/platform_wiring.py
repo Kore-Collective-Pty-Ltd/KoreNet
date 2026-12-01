@@ -13,7 +13,10 @@ from pathlib import Path
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[4]
-EVIDENCE = REPO / "evidence" / "sovereign-liquidity"
+EVIDENCE = (
+    Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "") or (REPO / "evidence"))
+    / "sovereign-liquidity"
+)
 FLEET_INVENTORY = REPO / "config" / "fleet" / "service-inventory.option3.yaml"
 AGENT_ID = "sovereign-liquidity-production-deploy"
 SENTINEL_TOPIC = "sentinel-events"
