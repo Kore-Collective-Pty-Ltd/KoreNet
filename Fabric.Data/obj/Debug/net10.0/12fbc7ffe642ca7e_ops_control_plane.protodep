@@ -1,2 +1,0 @@
-obj\Debug\net10.0\Protos/OpsControlPlane.cs \
-obj\Debug\net10.0\Protos/OpsControlPlaneGrpc.cs: Protos/ops_control_plane.proto
