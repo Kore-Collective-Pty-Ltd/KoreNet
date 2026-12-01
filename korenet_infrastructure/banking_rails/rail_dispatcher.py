@@ -1091,6 +1091,16 @@ class RailDispatcher:
             bic: connector.health_check() for bic, connector in self._connectors.items()
         }
 
+    def connector_objects(self) -> Dict[str, BankingRailConnector]:
+        """Return registered connector objects for read-only evidence probing.
+
+        The returned mapping is a shallow copy so callers cannot mutate the
+        dispatcher registry itself. Connector objects remain the live objects;
+        evidence probes read configuration/identity fields but must not invoke
+        payment submission methods.
+        """
+        return dict(self._connectors)
+
     def get_dispatch_history(self) -> List[Dict[str, Any]]:
         """Get dispatch history."""
         return list(self._dispatch_history)

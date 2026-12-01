@@ -2539,6 +2539,12 @@ def create_app(
     )
     from korenet_infrastructure.api.kcm1_go_live_router import kcm1_go_live_router
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+    from korenet_infrastructure.api.rails_router import (
+        rail_evidence_router,
+        rails_router,
+        swift_pacs_router,
+        transfer_router,
+    )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
     from korenet_infrastructure.api.vector_zulu_proxy_router import (
         vector_zulu_proxy_router,
@@ -2547,6 +2553,22 @@ def create_app(
     app.include_router(
         orchestrator_router,
         dependencies=[Depends(auth_mw.require_auth)],
+    )
+    # Banking rails are mounted here, not only on the edge gateway, because
+    # api.korenet.cloud ingress sends /api/v1/rails, /api/v1/swift-pacs and
+    # /api/Transfer directly to this service.
+    app.include_router(rail_evidence_router, dependencies=[Depends(auth_mw.require_auth)])
+    app.include_router(
+        rails_router,
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+    )
+    app.include_router(
+        swift_pacs_router,
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+    )
+    app.include_router(
+        transfer_router,
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
     )
     app.include_router(kcm1_go_live_router)
     app.include_router(bank_connector_router)
@@ -3368,41 +3390,9 @@ def create_app(
             "history": [r.to_dict() for r in bic_validator.validation_history],
         }
 
-    # ── Rail dispatcher endpoints ────────────────────────────────
-
-    @app.get(
-        "/api/v1/rails/health",
-        tags=["Banking Rails"],
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    def rails_health() -> Dict[str, Any]:
-        """Get health status of all banking rail connectors."""
-        if not rail_dispatcher:
-            return {"status": "DISABLED", "message": "Rail dispatcher not enabled"}
-        return rail_dispatcher.health_check()
-
-    @app.get(
-        "/api/v1/rails/connectors",
-        tags=["Banking Rails"],
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    def rails_connectors() -> Dict[str, Any]:
-        """List all registered banking rail connectors."""
-        if not rail_dispatcher:
-            return {"connectors": {}}
-        return {"connectors": rail_dispatcher.list_connectors()}
-
-    @app.get(
-        "/api/v1/rails/history",
-        tags=["Banking Rails"],
-        dependencies=[Depends(auth_mw.require_auth)],
-    )
-    def rails_dispatch_history() -> Dict[str, Any]:
-        """Get payment dispatch history."""
-        if not rail_dispatcher:
-            return {"history": []}
-        history = rail_dispatcher.get_dispatch_history()
-        return {"total": len(history), "history": history}
+    # Rail dispatcher endpoints are mounted once from rails_router during
+    # router registration above. Keeping them in one router prevents the edge
+    # gateway and this infrastructure service from diverging.
 
     # ── System health ────────────────────────────────────────────
 

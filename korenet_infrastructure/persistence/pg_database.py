@@ -1485,6 +1485,45 @@ class KoreNetPGDatabase:
             )
         return metric_id
 
+    def get_monitoring_metrics(
+        self,
+        metric_type: Optional[str] = None,
+        limit: int = 100,
+    ) -> List[Dict[str, Any]]:
+        """Read monitoring metrics newest-first, decoding the JSON data payload."""
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                if metric_type:
+                    cur.execute(
+                        "SELECT * FROM monitoring_metrics WHERE metric_type = %s ORDER BY recorded_at DESC LIMIT %s",
+                        (metric_type, limit),
+                    )
+                else:
+                    cur.execute(
+                        "SELECT * FROM monitoring_metrics ORDER BY recorded_at DESC LIMIT %s",
+                        (limit,),
+                    )
+                columns = [desc[0] for desc in cur.description]
+                rows = [dict(zip(columns, row)) for row in cur.fetchall()]
+        else:
+            rows = list(self._mem.monitoring_metrics)
+            if metric_type:
+                rows = [r for r in rows if r.get("metric_type") == metric_type]
+            rows.sort(key=lambda x: x.get("recorded_at", ""), reverse=True)
+            rows = rows[:limit]
+        decoded: List[Dict[str, Any]] = []
+        for row in rows:
+            item = dict(row)
+            data = item.get("data")
+            if isinstance(data, str):
+                try:
+                    item["data"] = json.loads(data)
+                except (TypeError, ValueError):
+                    pass
+            decoded.append(item)
+        return decoded
+
     # Feature 2: FX settlement persistence
     def save_fx_settlement(
         self, settlement_id: str, settlement_data: Dict[str, Any]

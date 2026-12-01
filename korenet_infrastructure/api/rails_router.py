@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import logging
 import uuid
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict, Field
 
 from korenet_infrastructure.banking_rails.base import (
     BankingRailType,
@@ -15,11 +15,13 @@ from korenet_infrastructure.banking_rails.base import (
     PaymentStatus,
 )
 from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher, SA_BANK_REGISTRY
+from korenet_infrastructure.banking_rails.rail_evidence import RailEvidenceService
 from korenet_infrastructure.uetr import canonical_uetr
 
 logger = logging.getLogger("KoreNet.RailsRouter")
 
 rails_router = APIRouter(prefix="/api/v1/rails", tags=["Banking Rails"])
+rail_evidence_router = APIRouter(prefix="/api/v1/rails", tags=["Rail Evidence Health"])
 swift_pacs_router = APIRouter(prefix="/api/v1/swift-pacs", tags=["SWIFT PACS"])
 transfer_router = APIRouter(prefix="/api/Transfer", tags=["Transfer Compat"])
 
@@ -34,6 +36,59 @@ _SUCCESS_STATUSES = {
 
 def _rail_dispatcher(request: Request) -> Optional[RailDispatcher]:
     return getattr(request.app.state, "rail_dispatcher", None)
+
+
+def _evidence_database() -> Any:
+    """Select the real configured persistence backend for rail evidence.
+
+    Production currently uses Azure SQL even though legacy environment variable
+    names sometimes retain ``PG`` for compatibility. Detect that explicitly so
+    evidence is persisted to the real database rather than attempting to parse
+    a SQL Server connection string as PostgreSQL.
+    """
+    import os
+
+    pg_like = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    sql_like = os.environ.get("KORENET_SQL_CONNECTION_STRING", "")
+    provider = (
+        os.environ.get("KORE_DB_PROVIDER")
+        or os.environ.get("FABRIC_DB_PROVIDER")
+        or ""
+    ).strip().lower()
+    sql_server_connstring = "database.windows.net" in pg_like.lower() or "authentication=" in pg_like.lower()
+    if sql_like and (provider == "sqlserver" or sql_server_connstring):
+        from korenet_infrastructure.persistence.rail_evidence_store import RailEvidenceSqlStore
+
+        return RailEvidenceSqlStore(schema="monitoring")
+
+    from korenet_infrastructure.persistence import get_database
+
+    return get_database(module="monitoring")
+
+
+def _rail_evidence_service(
+    request: Request,
+    dispatcher: Optional[RailDispatcher],
+) -> RailEvidenceService:
+    """Return the app-scoped evidence service bound to the live dispatcher."""
+    service = getattr(request.app.state, "rail_evidence_service", None)
+    connectors = dispatcher.connector_objects() if dispatcher is not None else {}
+    if service is None:
+        service = RailEvidenceService(
+            connectors,
+            database=_evidence_database(),
+        )
+        request.app.state.rail_evidence_service = service
+    else:
+        service.set_connectors(connectors)
+    return service
+
+
+class RailEvidenceProbeRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    bics: Optional[List[str]] = Field(default=None, max_length=400)
+    includeRoundTrip: bool = False
 
 
 class RtgsPaymentRequest(BaseModel):
@@ -208,6 +263,104 @@ def rails_dispatch_history(
         return {"history": []}
     history = dispatcher.get_dispatch_history()
     return {"total": len(history), "history": history}
+
+
+@rail_evidence_router.get("/evidence-health")
+def rail_evidence_health(
+    request: Request,
+    refresh: bool = Query(False, description="Run live non-financial probes before responding"),
+    bic: Optional[str] = Query(None, description="Optional BIC filter"),
+    include_round_trip: bool = Query(False, description="Enable configured valueless technical round-trip probes"),
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Evidence-based rail health built from transport/auth/application/round-trip proof.
+
+    Unlike ``/health``, this endpoint does not treat cached connector flags or
+    KoreNet self-health as rail evidence. Refresh probes are non-financial:
+    they may resolve DNS, open TCP/TLS sessions, request OAuth tokens, read
+    readiness endpoints, and invoke explicitly configured zero-value technical
+    probes. They never submit payment instructions.
+    """
+    if dispatcher is None:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": "RAIL_DISPATCHER_DISABLED", "message": "Rail dispatcher not enabled"},
+        )
+    service = _rail_evidence_service(request, dispatcher)
+    bics = [bic.upper()] if bic else None
+    return service.summary(
+        refresh=refresh,
+        bics=bics,
+        include_round_trip=include_round_trip,
+    )
+
+
+@rail_evidence_router.post("/evidence-health/probe")
+def rail_evidence_probe(
+    request: Request,
+    body: RailEvidenceProbeRequest,
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Run explicit live evidence probes for all or selected rail connectors."""
+    if dispatcher is None:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": "RAIL_DISPATCHER_DISABLED", "message": "Rail dispatcher not enabled"},
+        )
+    service = _rail_evidence_service(request, dispatcher)
+    bics = [item.upper() for item in body.bics] if body.bics else None
+    if bics:
+        missing = [item for item in bics if item not in dispatcher.connector_objects()]
+        if missing:
+            raise HTTPException(
+                status_code=404,
+                detail={"error": "RAIL_CONNECTOR_NOT_FOUND", "bics": missing},
+            )
+    return service.probe_many(bics, include_round_trip=body.includeRoundTrip)
+
+
+@rail_evidence_router.get("/evidence-health/{bic}")
+def rail_evidence_for_bic(
+    request: Request,
+    bic: str,
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Return latest persisted evidence for one bank connector."""
+    if dispatcher is None:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": "RAIL_DISPATCHER_DISABLED", "message": "Rail dispatcher not enabled"},
+        )
+    service = _rail_evidence_service(request, dispatcher)
+    evidence = service.latest(bic.upper())
+    if evidence is None:
+        raise HTTPException(
+            status_code=404,
+            detail={"error": "RAIL_EVIDENCE_NOT_FOUND", "bankBic": bic.upper()},
+        )
+    return evidence
+
+
+@rail_evidence_router.get("/evidence-health/{bic}/history")
+def rail_evidence_history_for_bic(
+    request: Request,
+    bic: str,
+    limit: int = Query(20, ge=1, le=200),
+    dispatcher: Optional[RailDispatcher] = Depends(_rail_dispatcher),
+) -> Dict[str, Any]:
+    """Return immutable evidence history for one bank connector."""
+    if dispatcher is None:
+        raise HTTPException(
+            status_code=503,
+            detail={"error": "RAIL_DISPATCHER_DISABLED", "message": "Rail dispatcher not enabled"},
+        )
+    service = _rail_evidence_service(request, dispatcher)
+    history = service.history(bic.upper(), limit=limit)
+    return {
+        "bankBic": bic.upper(),
+        "total": len(history),
+        "history": history,
+    }
 
 
 @rails_router.post("/rtgs")

@@ -17,6 +17,7 @@ Kill-switch: FNB-KILL-OVERRIDE-OMEGA
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import json
 import logging
@@ -561,6 +562,64 @@ class FNBConnector(BankingRailConnector):
             },
         )
         return response
+
+    def technical_probe(self, access_token: str = "") -> Dict[str, Any]:
+        """
+        Execute a non-financial authenticated FNB API round trip.
+
+        Queries the transfer-status resource with a deliberately non-existent
+        probe transfer ID. No payment or ledger mutation is attempted. A
+        structured 404/validation response is a negative acknowledgement, but
+        it still proves that the external authenticated application endpoint
+        received and processed the exact read-only request.
+        """
+        probe_id = f"RHP-{uuid.uuid4().hex.upper()[:20]}"
+        token = access_token or ""
+        if not token and self._oauth_token and self._oauth_token != "SOVEREIGN_OVERRIDE":
+            token = self._oauth_token
+        if not token:
+            if not self._client_id or not self._client_secret:
+                raise ConnectionError("technical probe requires FNB OAuth credentials")
+            self._authenticate()
+            token = self._oauth_token or ""
+        if not token or token == "SOVEREIGN_OVERRIDE":
+            raise PermissionError("technical probe requires a live FNB OAuth token")
+
+        endpoint = f"{FNB_API_BASE}/transfers/{probe_id}"
+        result = self._http_get(endpoint, token=token)
+        status_code = int(result.get("status_code", 0) or 0)
+        body = result.get("body", {})
+        if not isinstance(body, dict):
+            body = {"raw": str(body)}
+
+        if status_code in {401, 403}:
+            raise PermissionError("technical probe authentication rejected by FNB")
+        if status_code not in {200, 400, 404, 409, 422}:
+            raise ConnectionError(
+                f"technical probe endpoint returned HTTP {status_code} from FNB"
+            )
+
+        ack = (
+            body.get("acknowledgementId")
+            or body.get("acknowledgement_id")
+            or body.get("correlationId")
+            or body.get("correlation_id")
+            or body.get("transferId")
+            or body.get("transfer_id")
+            or probe_id
+        )
+        body_hash = hashlib.sha256(
+            json.dumps(body, sort_keys=True, separators=(",", ":"), default=str).encode()
+        ).hexdigest()
+        return {
+            "probeId": probe_id,
+            "endpoint": endpoint,
+            "acknowledgementId": str(ack),
+            "technicalStatus": "TECHNICAL_ACCEPTED",
+            "httpStatus": status_code,
+            "negativeAcknowledgement": status_code != 200,
+            "responseHash": body_hash,
+        }
 
     def get_payment_status(self, rail_payment_id: str) -> PaymentResponse:
         """Poll payment status from FNB API."""
