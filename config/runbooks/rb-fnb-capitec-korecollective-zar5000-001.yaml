@@ -1,4 +1,4 @@
-# Runbook — FNB treasury 62890547123 -> Capitec Kore Collective 1053597150
+# Runbook — FNB treasury 62792142095 -> Capitec Kore Collective 1053597150
 # Owner instruction 2026-11-05 (payment: ZAR 5,000.00 T+0 to Kore Collective
 # Pty Ltd, Capitec Business); owner directive 2026-11-06: source bound to the
 # FNB sovereign treasury account — supersedes the Vale Liquidity Bridge draft
@@ -13,7 +13,7 @@
 runbookId: RB-FNB-CAPITEC-KORECOLLECTIVE-ZAR5000-001
 version: "1.0.0"
 status: ACTIVE
-title: FNB Treasury 62890547123 to Capitec Kore Collective ZAR 5,000.00 via KoreNet cheque
+title: FNB Treasury 62792142095 to Capitec Kore Collective ZAR 5,000.00 via KoreNet cheque
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-CAPITEC-KORECOLLECTIVE-ZAR5000-001"
 
@@ -34,8 +34,8 @@ contract:
 scope:
   sourceVaultId: FIRNZAJJ_CORRIDOR
   sourcePairingId: PAIR-OMG777-FNB-NOSTRO-001
-  sourceTreasuryAccountId: SOV-FIRNZAJJ-62890547123
-  sourceNostroAccount: "62890547123"
+  sourceTreasuryAccountId: SOV-FIRNZAJJ-62792142095
+  sourceNostroAccount: "62792142095"
   sourceBankBic: FIRNZAJJ
   beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
   beneficiaryName: Kore Collective Pty Ltd
@@ -135,7 +135,7 @@ manualSettlement:
   requiresDualApproval: true
   recordEndpoint: /api/v1/fnb/iso20022/inbound/pacs002
   requiredEvidence:
-    - FNB debit advice or statement line on account 62890547123 (cheque presented)
+    - FNB debit advice or statement line on account 62792142095 (cheque presented)
     - Capitec credit advice or statement line on account 1053597150
     - KoreNet cheque serial or UETR issued for the instrument
   ledgerEffect:
@@ -152,7 +152,7 @@ acceptance:
 
 evidenceContract:
   submittedStatusRequires: KoreNet cheque issuance record with serial/UETR
-  debitStatusRequires: FNB statement line or debit advice on 62890547123 (cheque presented)
+  debitStatusRequires: FNB statement line or debit advice on 62792142095 (cheque presented)
   creditStatusRequires: Capitec credit advice or statement line
   ambiguousStatus: UNKNOWN
   accountMasking: LAST_FOUR_ONLY
