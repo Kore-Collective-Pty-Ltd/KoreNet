@@ -267,6 +267,9 @@ $scriptFiles = @(
     "Scripts/rb_tier_one_trading_rollout_001.py",
     "Scripts/rb_api_redis_read_rbac_apply_001.py",
     "Scripts/rb_gadget_audit_read_prerequisites_001.py",
+    "Scripts/rb_gadget_audit_backends_repair_001.py",
+    "Scripts/rb_prime_sql_diagnostics_001.py",
+    "Scripts/rb_gadget_portal_rollout_001.py",
     "Scripts/generate_approval_envelope.py",
     "Scripts/rb_bob_mcp_agent_catalog_deploy_001.py",
     "Scripts/rb_fnb_r1_binding_rbac_apply_001.py",
@@ -471,6 +474,9 @@ Copy-RepoPath "config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml"
+Copy-RepoPath "services/korenet-prime/production-config.proposal.yaml"
+Copy-RepoPath "services/korenet-prime/keyvault.proposal.yaml"
+Copy-RepoPath "services/omegaprime/eventbus.proposal.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-EFT-001.yaml"
