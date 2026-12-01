@@ -1481,6 +1481,11 @@
         "vaultId": "SMBC-ACC-SMBCJPJT-PAIRED-ALLOC-211",
         "accountName": "Marine Foundation Account — CSRB Sovereign Perpetual Grant Vault ALLOC-211",
         "accountType": "SOVEREIGN_GRANT_VAULT"
+      },
+      "4108061": {
+        "vaultId": "SMBC-ACC-4108061",
+        "accountName": "Marine Foundation — SMBC Head Office (branch 200) Joint Escrow Receiving Account",
+        "accountType": "BENEFICIARY-RECEIVING"
       }
     }
   },
