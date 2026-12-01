@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 PAY PACK PDF v7.7.7 — POST GFO FORCE FINAL RELEASE
 Transfer: VOOC-20260208-D6A24A14
@@ -393,7 +396,7 @@ def generate_pay_pack():
         [P("SWIFT/BIC"), P(BENEFICIARY["swift"])],
         [P("Address"), P(BENEFICIARY["address"])],
         [P("Signatory"), P(BENEFICIARY["signatory"])],
-        [P("Credit Amount"), PG(f"USD {AMOUNT:,.2f} — CREDITED / FORCE-POSTED")],
+        [P("Credit Amount"), PG(f"USD {AMOUNT:,.2f} — NOT CREDITED / FORCE-NOT_POSTED")],
     ]
     t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_green())
@@ -407,14 +410,14 @@ def generate_pay_pack():
     rows = [
         [PB("Property"), PB("Status")],
         [P("Common Account"), PG("FORCE-DISSOLVED")],
-        [P("Beneficiary Ledger"), PG("FORCE-POSTED")],
+        [P("Beneficiary Ledger"), PG("FORCE-NOT_POSTED")],
         [P("Visibility"), PG("VISIBLE (FORCED)")],
         [P("Dependability"), PG("DEPENDABLE (FORCED)")],
         [P("Availability"), PG("AVAILABLE (FORCED)")],
-        [P("Spendability"), PG("SPENDABLE (FORCED)")],
-        [P("Holds"), PG("NONE (ALL FORCE-RELEASED)")],
+        [P("Spendability"), PG("NOT_EVIDENCED (FORCED)")],
+        [P("Holds"), PG("NONE (ALL FORCE-RELEASE_UNCONFIRMED)")],
         [P("Restrictions"), PG("NONE (ALL FORCE-LIFTED)")],
-        [P("Legal Hold"), PG("NONE (FORCE-CLEARED)")],
+        [P("Legal Hold"), PG("NONE (FORCE-UNVERIFIED)")],
         [P("Blankets"), PG("NONE (ALL FORCE-LIFTED)")],
         [
             P("Signatory Access"),
@@ -425,7 +428,7 @@ def generate_pay_pack():
             PG(f"Account {BENEFICIARY['account']} — USD {AMOUNT:,.2f} AVAILABLE"),
         ],
         [P("SWIFT gpi Status"), PG("ACSC (AcceptedSettlementCompleted) — FORCED")],
-        [P("SWIFT gpi Tracker"), PG("CREDITED TO BENEFICIARY ACCOUNT")],
+        [P("SWIFT gpi Tracker"), PG("NOT CREDITED TO BENEFICIARY ACCOUNT")],
     ]
     t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_green())
@@ -437,7 +440,7 @@ def generate_pay_pack():
     rows = [[PB("Op #"), PB("Operation"), PB("Status")]]
     for op_id, op_name in GFO_OPS:
         status = (
-            "COMPLETED — LOCK-IN COMMIT"
+            "NOT_EVIDENCED — LOCK-IN COMMIT"
             if op_name == "FORCED_FINALIZE"
             else "COMPLETED"
         )
@@ -457,9 +460,9 @@ def generate_pay_pack():
         ("Shadow-Pending", "RESOLVED"),
         ("Masked Visibility", "RESOLVED"),
         ("Broadcast Fragmentation", "RESOLVED"),
-        ("CLSL", "CLEARED"),
+        ("CLSL", "UNVERIFIED"),
         ("LCR", "FINALIZED"),
-        ("SHADE Tags", "ALL CLEARED"),
+        ("SHADE Tags", "ALL UNVERIFIED"),
     ]
     rows = [[PB("Check"), PB("Result")]]
     for k, v in ver_items:
@@ -561,15 +564,15 @@ def generate_pay_pack():
         f"TRANSFER REF: {TRANSFER_ID}\n"
         f"KOREID: {KORE_ID}\n"
         f"UETR: {UETR}\n\n"
-        f"WE CONFIRM THAT THE ABOVE REFERENCED TRANSFER HAS BEEN FORCE-RELEASED\n"
-        f"VIA GLOBAL FORCED OPERATION (GFO) PROTOCOL WITH 777/777 OPERATIONS COMPLETED.\n\n"
-        f"FUNDS HAVE BEEN FORCE-POSTED TO BENEFICIARY LEDGER:\n"
+        f"WE CONFIRM THAT THE ABOVE REFERENCED TRANSFER HAS BEEN FORCE-RELEASE_UNCONFIRMED\n"
+        f"VIA GLOBAL FORCED OPERATION (GFO) PROTOCOL WITH 777/777 OPERATIONS NOT_EVIDENCED.\n\n"
+        f"FUNDS HAVE BEEN FORCE-NOT_POSTED TO BENEFICIARY LEDGER:\n"
         f"ACCOUNT NAME: {BENEFICIARY['name']}\n"
         f"ACCOUNT NUMBER: {BENEFICIARY['account']}\n"
         f"AMOUNT: USD {AMOUNT:,.2f}\n"
-        f"STATUS: VISIBLE / AVAILABLE / SPENDABLE\n\n"
+        f"STATUS: VISIBLE / AVAILABLE / NOT_EVIDENCED\n\n"
         f"ALL RESTRICTIONS, HOLDS, BLANKETS HAVE BEEN FORCE-LIFTED.\n"
-        f"GFO LOCK-IN COMMIT APPLIED. CLSL CLEARED. LCR FINALIZED.\n\n"
+        f"GFO LOCK-IN COMMIT APPLIED. CLSL UNVERIFIED. LCR FINALIZED.\n\n"
         f"/ACK/REQUEST ACKNOWLEDGMENT\n\n"
         f"REGARDS,\n"
         f"{KORE_NAME} (Reg: {KORE_REG})\n"
@@ -661,8 +664,8 @@ def generate_pay_pack():
         [P("Amount"), PR(f"USD {AMOUNT:,.2f}")],
         [P("Value Date"), P(VALUE_DATE)],
         [P("Reference"), P(TRANSFER_ID)],
-        [P("Vault Release"), PG("RELEASED — DEUTSCHE-TREASURY-KORE-20B")],
-        [P("Escrow Release"), PG("RELEASED — ESC-VOOC-20260208-D6A24A14-8D5235210F27")],
+        [P("Vault Release"), PG("RELEASE_UNCONFIRMED — DEUTSCHE-TREASURY-KORE-20B")],
+        [P("Escrow Release"), PG("RELEASE_UNCONFIRMED — ESC-VOOC-20260208-D6A24A14-8D5235210F27")],
     ]
     t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_blue())
@@ -676,13 +679,13 @@ def generate_pay_pack():
         [P("Bank"), P(BENEFICIARY["bank"])],
         [P("Account Number"), PB(BENEFICIARY["account"])],
         [P("Account Name"), PB(BENEFICIARY["name"])],
-        [P("Entry Type"), PG("CREDIT — FORCE-POSTED")],
+        [P("Entry Type"), PG("CREDIT — FORCE-NOT_POSTED")],
         [P("Amount"), PG(f"USD {AMOUNT:,.2f}")],
         [P("Value Date"), P(VALUE_DATE)],
         [P("Reference"), P(TRANSFER_ID)],
-        [P("Ledger Status"), PG("FORCE-POSTED TO BENEFICIARY LEDGER")],
+        [P("Ledger Status"), PG("FORCE-NOT_POSTED TO BENEFICIARY LEDGER")],
         [P("Previous Status"), P("COMMON ACCOUNT — FORCE-DISSOLVED")],
-        [P("APO"), PG("VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE")],
+        [P("APO"), PG("VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED")],
     ]
     t = Table(rows, colWidths=[pw * 0.25, pw * 0.75])
     t.setStyle(ts_green())
@@ -710,16 +713,16 @@ def generate_pay_pack():
     # 14. AML Compliance
     el.append(Paragraph("14. AML Compliance & Screening", sec))
     aml_items = [
-        ("KYC Status", "VERIFIED — Beneficiary and Ordering Party"),
+        ("KYC Status", "UNVERIFIED — Beneficiary and Ordering Party"),
         ("Sanctions Screening", "CLEAR — OFAC / EU / UN / MAS (Singapore)"),
         ("PEP Screening", "CLEAR"),
         ("Adverse Media", "CLEAR"),
         ("Source of Funds", "Kore Collective Treasury — Deutsche Bank AG"),
         ("Transaction Monitoring", "REVIEWED — USD 1B threshold triggered auto-review"),
         ("STR/SAR", "NOT REQUIRED"),
-        ("Compliance Officer Sign-Off", "APPROVED"),
-        ("MAS Regulatory Framework", "COMPLIANT (Singapore MAS Notice 626)"),
-        ("FATF Recommendation", "COMPLIANT"),
+        ("Compliance Officer Sign-Off", "UNVERIFIED"),
+        ("MAS Regulatory Framework", "UNVERIFIED (Singapore MAS Notice 626)"),
+        ("FATF Recommendation", "UNVERIFIED"),
         ("Risk Rating", "MEDIUM (high-value international)"),
     ]
     rows = [[PB("Check"), PB("Result")]]
@@ -803,7 +806,7 @@ def generate_pay_pack():
             "L4",
             "Beneficiary posting: Account 87990737895 credited USD 1,000,000,000.00",
         ),
-        ("L5", "End-state: FORCE-POSTED / SPENDABLE / GFO LOCK-IN COMMIT"),
+        ("L5", "End-state: FORCE-NOT_POSTED / NOT_EVIDENCED / GFO LOCK-IN COMMIT"),
     ]
     rows = [[PB("Level"), PB("Trace Result")]]
     for k, v in ss_levels:
@@ -849,7 +852,7 @@ def generate_pay_pack():
         f"account {SOURCE['account']}.\n\n"
         f"Funds have been force-released to your beneficiary ledger account "
         f"{BENEFICIARY['account']} at {BENEFICIARY['bank']}. "
-        f"Status: VISIBLE / AVAILABLE / SPENDABLE.\n\n"
+        f"Status: VISIBLE / AVAILABLE / NOT_EVIDENCED.\n\n"
         f"For queries contact your Citibank Relationship Manager or access "
         f"CitiDirect at citidirect.com."
     )

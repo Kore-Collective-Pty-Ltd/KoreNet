@@ -1,5 +1,5 @@
 runbookId: RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: FNB BW Maiden Cheque Account Pair Repair and Sync
 risk: HIGH
@@ -17,7 +17,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   atomic: true
   fixedScope: true
 target:

@@ -19,7 +19,8 @@ namespace Common.Fabric.Audit
         public SqlAuditPersistence(IConfiguration configuration,
                                    ILogger<SqlAuditPersistence> logger)
         {
-            _connectionString = configuration.GetConnectionString("FabricDb")
+            _connectionString = configuration.GetConnectionString("FabricSqlDb")
+                ?? configuration.GetConnectionString("FabricDb")
                 ?? throw new InvalidOperationException(
                     "ConnectionStrings:FabricDb is required for audit persistence.");
             _logger = logger;

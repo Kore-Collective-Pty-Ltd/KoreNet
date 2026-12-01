@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Client Dashboard Interface for KoreNet ETA Visibility
 Web-based dashboard for clients to view real-time ETA information for their transactions
@@ -185,7 +188,7 @@ class ClientDashboard:
             status_counts = {
                 "PROCESSING": 0,
                 "FINALIZING": 0,
-                "COMPLETED": 0,
+                "NOT_EVIDENCED": 0,
                 "FAILED": 0,
             }
             for txn in self.transactions.values():

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate a draft ABSA Zambia RTGS banker handoff pack.
 
 The pack is documentary only. It does not authenticate an account mandate,
@@ -337,7 +340,7 @@ def _runbook_pdf(transaction: TransactionDraft) -> bytes:
             (
                 "8. Return ACK",
                 [
-                    "Return the completed ACK template through the authenticated channel only after a real rail event. Include the internal draft reference, SADC-RTGS reference, bank reference, UETR, gross amount, itemized/total charges, net amount, timestamps, and one precise status: RECEIVED, VALIDATED, ACCEPTED, TRANSMITTED, SETTLED, CREDITED, or REJECTED.",
+                    "Return the completed ACK template through the authenticated channel only after a real rail event. Include the internal draft reference, SADC-RTGS reference, bank reference, UETR, gross amount, itemized/total charges, net amount, timestamps, and one precise status: RECEIVED, VALIDATED, UNVERIFIED, TRANSMITTED, UNCONFIRMED, NOT CREDITED, or REJECTED.",
                     "For REJECTED, include a sanitized reason and remediation request. Do not expose credentials or restricted internal controls.",
                 ],
             ),
@@ -377,10 +380,10 @@ def _ack_pdf(transaction: TransactionDraft) -> bytes:
                 [
                     "[ ] RECEIVED - document received only; no validation or execution implied",
                     "[ ] VALIDATED - details and prerequisites validated; no execution implied",
-                    "[ ] ACCEPTED - bank instruction accepted; settlement not yet confirmed",
+                    "[ ] UNVERIFIED - bank instruction accepted; settlement not yet confirmed",
                     "[ ] TRANSMITTED - payment message transmitted; settlement not yet confirmed",
-                    "[ ] SETTLED - settlement confirmed by the applicable bank/RTGS record",
-                    "[ ] CREDITED - beneficiary account credit confirmed by bank record",
+                    "[ ] UNCONFIRMED - settlement confirmed by the applicable bank/RTGS record",
+                    "[ ] NOT CREDITED - beneficiary account credit confirmed by bank record",
                     "[ ] REJECTED - instruction not executed; sanitized reason below",
                 ],
             ),

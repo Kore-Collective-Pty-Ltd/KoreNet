@@ -3,7 +3,7 @@ name: Topology Agent
 description: Fleet, service, gateway, control-plane, and route-graph awareness agent for KoreNet.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'control-plane-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'knowledge-graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'presence-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
+tools: ['agent', 'bob-mcp/*', 'browser', 'control-plane-mcp/*', 'edit', 'eventbus-mcp/*', 'eventbus-mcp/eventbus_peek', 'eventbus-mcp/eventbus_publish', 'execute', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'graph-mcp/msgraph_listSubscriptions', 'graph-mcp/msgraph_postTeamsMessage', 'knowledge-graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'memory-mcp/*', 'presence-mcp/*', 'read', 'runbook-mcp/*', 'search', 'sequential-thinking/*', 'todo', 'verification-mcp/*', 'vscode', 'web']
 ---
 <!-- korenet:governance:v777 -->
 

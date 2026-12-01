@@ -1,9 +1,10 @@
 name: Cancel Closed PR Runs
 
-# When a pull request closes (merged or abandoned), every run still queued or
-# executing for its head branch is obsolete: merged code is re-validated by the
-# push to main, and abandoned code never ships. Those runs otherwise hold the
-# shared runner pool for hours (2026-10-24: 74 queued, most for merged PRs).
+# When a pull request closes, obsolete runs otherwise hold the shared runner
+# pool for hours. Abandoned PR runs can be cancelled. For a merged PR, retain
+# the general CI workflow: ci.yml deliberately has no push-to-main trigger,
+# so cancelling it at merge can erase the only full Python test receipt.
+# This is verification only; no production deploy trigger is changed.
 #
 # Scope is deliberately narrow: only runs whose head branch is the closed PR's
 # own branch in this repository. Runs on main or any other branch are never
@@ -66,10 +67,13 @@ jobs:
             ids=$(gh api --method GET --paginate \
               "repos/${GH_REPO}/actions/runs" \
               -f branch="$HEAD_REF" -f status="$status" -F per_page=100 \
-              --jq ".workflow_runs[]
+              --jq '.workflow_runs[]
                     | select(.head_branch == env.HEAD_REF)
                     | select(.id != (env.CURRENT_RUN_ID | tonumber))
-                    | .id")
+                    | select(env.PR_MERGED != "true" or
+                        ((.path // "" | split("@")[0]) != ".github/workflows/ci.yml"
+                        and .name != "CI"))
+                    | .id')
             for id in $ids; do
               if gh api --method POST "repos/${GH_REPO}/actions/runs/${id}/cancel" >/dev/null 2>&1; then
                 cancelled=$((cancelled + 1))

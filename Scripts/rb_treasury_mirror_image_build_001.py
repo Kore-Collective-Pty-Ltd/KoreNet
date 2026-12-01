@@ -56,31 +56,14 @@ def workflow_title(source_sha: str, correlation_id: str) -> str:
 
 
 def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
-    response = governed.github_json(
-        "GET",
-        f"/repos/{governed.GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts",
+    archive_url = governed.wait_for_run_artifact_url(
         token,
+        run_id,
+        f"treasury-mirror-image-build-receipt-{correlation_id}",
+        "Build workflow receipt artifact is missing",
     )
-    artifacts = response.get("artifacts") if isinstance(response, dict) else None
-    if not isinstance(artifacts, list):
-        raise governed.RunbookError(
-            "GitHub workflow-artifacts response was malformed", 14
-        )
-    expected_name = f"treasury-mirror-image-build-receipt-{correlation_id}"
-    artifact = next(
-        (
-            item
-            for item in artifacts
-            if isinstance(item, dict)
-            and item.get("name") == expected_name
-            and item.get("expired") is False
-        ),
-        None,
-    )
-    if artifact is None or not isinstance(artifact.get("archive_download_url"), str):
-        raise governed.RunbookError("Build workflow receipt artifact is missing", 14)
     _, archive = governed.github_request(
-        "GET", artifact["archive_download_url"], token, expected_statuses=(200,)
+        "GET", archive_url, token, expected_statuses=(200,)
     )
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:

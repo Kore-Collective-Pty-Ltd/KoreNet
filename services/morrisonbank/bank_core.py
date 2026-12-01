@@ -798,7 +798,11 @@ class Bank:
             )
             return {
                 "reference": reference,
-                "status": "completed",
+                # Funds settled to the internal treasury account only — the
+                # payee has NOT been credited. This is an intermediate
+                # outcome, not payment completion.
+                "status": "internal_settlement_pending_payee_credit",
+                "beneficiary_credit": "NOT_EVIDENCED",
                 "transaction": txn.public(),
                 "account": src.public(),
                 "payee": payee.public(),

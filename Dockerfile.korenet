@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 WORKDIR /app
 EXPOSE 80
 EXPOSE 443
@@ -22,7 +22,7 @@ COPY Fabric.Data/. Fabric.Data/
 WORKDIR "/src/Common.Fabric"
 RUN dotnet build "Common.Fabric.csproj" -c Release -o /app/build
 
-# Build Fabric.Data  
+# Build Fabric.Data
 WORKDIR "/src/Fabric.Data"
 RUN dotnet build "Fabric.Data.csproj" -c Release -o /app/build
 

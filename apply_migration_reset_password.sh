@@ -28,5 +28,7 @@ az postgres flexible-server update \
 # If that worked, try to connect
 echo ""
 echo "Attempting to connect with new password..."
-PGPASSWORD="$NEW_PASSWORD" psql -h korenetprog.postgres.database.azure.com -U bryanadmin -d korenet_fabric -c "SELECT 1" 2>&1 || echo "Connection failed"
+# W26 credential scrub: admin username must come from env — no hardcoded fallback.
+PGUSER="${KORENET_PG_USER:?KORENET_PG_USER env var is required (W26 — no hardcoded fallback)}"
+PGPASSWORD="$NEW_PASSWORD" psql -h korenetprog.postgres.database.azure.com -U "$PGUSER" -d korenet_fabric -c "SELECT 1" 2>&1 || echo "Connection failed"
 

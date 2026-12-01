@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """
 KoreNet ABSA Payment Settlement Document Archive Generator v7.7.7
 ==================================================================
@@ -87,7 +92,7 @@ ENTITY_ID = "2020/118214/07"
 API_BASE = os.getenv("KORENET_API_URL", "http://localhost:18000")
 ABSA_API_BASE = os.getenv("ABSA_API_BASE", "https://api.absa.africa")
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-jwt-secret")
-LICK_HMAC_KEY = os.getenv("UNIVERSAL_LICK_HMAC_KEY") or os.getenv("KORE_LICK_HMAC_KEY", "dev-lick-key")
+LICK_HMAC_KEY = os.getenv("UNIVERSAL_LICK_HMAC_KEY") or os.environ["KORE_LICK_HMAC_KEY"]
 
 ARCHIVE_ROOT = Path("artifacts/paypack_and_finality_777/ABSA_ARCHIVE_15M")
 ARCHIVE_ROOT.mkdir(parents=True, exist_ok=True)
@@ -357,7 +362,7 @@ def extract_payment_from_json(item: Dict[str, Any], source_file: str) -> Optiona
         currency = str(_pick('currency', 'ccy', 'curr', default="ZAR"))
         
         settlement_date = str(_pick('settlement_date', 'date', 'value_date', 'timestamp', default=END_DATE.date().isoformat()))
-        status = str(_pick('status', 'state', default="SETTLED"))
+        status = str(_pick('status', 'state', default="UNCONFIRMED"))
         
         reference = str(_pick('reference', 'transaction_reference', 'name', 'payment_reference', default=""))
         uetr = str(_pick('uetr', 'e2e_reference', 'end_to_end_id', default=f"UETR-{uuid.uuid4().hex[:8].upper()}"))
@@ -454,7 +459,7 @@ def query_absa_payments_from_crm() -> List[PaymentRecord]:
             'start_date': START_DATE.isoformat(),
             'end_date': END_DATE.isoformat(),
             'beneficiary_bic': ABSA_BENEFICIARY['swift'],
-            'status': 'SETTLED,FINAL_IRREVOCABLE',
+            'status': 'UNCONFIRMED,FINAL_IRREVOCABLE',
             'limit': 500
         }
         
@@ -498,7 +503,7 @@ def query_absa_payments_from_ledger() -> List[PaymentRecord]:
             'start_date': START_DATE.isoformat(),
             'end_date': END_DATE.isoformat(),
             'beneficiary_bic': ABSA_BENEFICIARY['swift'],
-            'status_filter': ['SETTLED', 'FINAL_IRREVOCABLE'],
+            'status_filter': ['UNCONFIRMED', 'FINAL_IRREVOCABLE'],
             'return_count': 500
         }
         

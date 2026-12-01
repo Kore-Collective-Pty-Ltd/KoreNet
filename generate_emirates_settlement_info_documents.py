@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Settlement Information Documents for Emirates Payments
 
@@ -178,15 +181,15 @@ class EmiratesSettlementInfoGenerator:
 
         workflow_steps = [
             ["Step", "Description", "Status"],
-            ["1", "Vault Creation & Fund Allocation", "✓ COMPLETED"],
-            ["2", "Entry-to-Entry Settlement Processing", "✓ COMPLETED"],
-            ["3", "KoreLedger Reconciliation", "✓ COMPLETED"],
-            ["4", "Release Workflow Execution", "✓ COMPLETED"],
-            ["5", "ULL Broadcasting to Systems", "✓ COMPLETED"],
-            ["6", "Bank Marking & Settlement", "✓ COMPLETED"],
-            ["7", "KIP Documentation Generation", "✓ COMPLETED"],
-            ["8", "Final Settlement Confirmation", "✓ COMPLETED"],
-            ["9", "Blockchain Anchoring", "✓ COMPLETED"],
+            ["1", "Vault Creation & Fund Allocation", "✓ NOT_EVIDENCED"],
+            ["2", "Entry-to-Entry Settlement Processing", "✓ NOT_EVIDENCED"],
+            ["3", "KoreLedger Reconciliation", "✓ NOT_EVIDENCED"],
+            ["4", "Release Workflow Execution", "✓ NOT_EVIDENCED"],
+            ["5", "ULL Broadcasting to Systems", "✓ NOT_EVIDENCED"],
+            ["6", "Bank Marking & Settlement", "✓ NOT_EVIDENCED"],
+            ["7", "KIP Documentation Generation", "✓ NOT_EVIDENCED"],
+            ["8", "Final Settlement Confirmation", "✓ NOT_EVIDENCED"],
+            ["9", "Blockchain Anchoring", "✓ NOT_EVIDENCED"],
         ]
 
         workflow_table = Table(

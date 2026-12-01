@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive NCD PDF for a specific holder
 Includes: Term Sheet, Certificate, Clearstream Registration Details with Screenshot
@@ -608,7 +611,7 @@ This Certificate constitutes a senior, unsecured, unsubordinated deposit obligat
     pdf.set_x(15)
     pdf.cell(0, 5, "Network: Ethereum Mainnet", new_x="LMARGIN", new_y="NEXT")
     pdf.set_x(15)
-    pdf.cell(0, 5, "Status: VERIFIED & LISTED ON CLEARSTREAM", new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(0, 5, "Status: UNVERIFIED & LISTED ON CLEARSTREAM", new_x="LMARGIN", new_y="NEXT")
     
     pdf.ln(20)
     pdf.set_font("Helvetica", "I", 8)

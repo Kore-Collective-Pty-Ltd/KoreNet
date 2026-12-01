@@ -35,4 +35,16 @@ describe('runbooks_execute input schema', () => {
       },
     })).toMatchObject({ success: true });
   });
+
+  it('keeps checkerApprovalEnvelope so dual-approval runbooks can be verified', () => {
+    const envelope = {
+      version: 1 as const, algorithm: 'RS256' as const, authorityId: 'checker', authorityRole: 'treasury-checker',
+      sourceChannel: 'registered-approval-channel', runbookId: baseInput.runbookId,
+      correlationId: baseInput.correlationId, parametersSha256: 'b'.repeat(64), nonce: 'n'.repeat(24),
+      issuedAt: '2026-11-22T20:00:00Z', expiresAt: '2026-11-22T20:05:00Z', signature: 'sig',
+    };
+    const parsed = schema.safeParse({ ...baseInput, approvalEnvelope: { ...envelope, authorityId: 'maker' }, checkerApprovalEnvelope: envelope });
+    expect(parsed.success).toBe(true);
+    expect(parsed.success && parsed.data.checkerApprovalEnvelope?.authorityId).toBe('checker');
+  });
 });

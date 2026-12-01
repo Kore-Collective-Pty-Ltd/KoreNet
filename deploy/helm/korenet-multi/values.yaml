@@ -7,6 +7,14 @@
 #   values.production.yaml → :7.7.7 image tag override
 # ACR: canonical KoreNet production registry
 # Image tag: 7.7.7 everywhere, no exceptions
+#
+# ─── HELM-SCALE policy (fleet directive) ─────────────────────────────────────
+# Scaled up by default; scale-down requires authenticated human instruction.
+# Approved floors: stateless sub-charts replicaCount >= 2; korenet-controlplane >= 3.
+# Sub-chart deployment templates clamp `replicas` to that floor (sprig `max`),
+# and every rendered workload carries:
+#   korenet.io/approved-replicas / korenet.io/scale-down-requires annotations.
+# A per-sub-chart PodDisruptionBudget (minAvailable = floor - 1) guards drains.
 
 global:
   registry: korenetsacr.azurecr.io

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue Official Barclays Welcome Email from CoreLedger
 Uses all LICK variants, all UV variants, and Universal Settlement API
@@ -287,7 +290,7 @@ def call_korenet_api_issue_welcome_email(config: dict, beneficiary: dict) -> dic
         "coreledger_confirmation": {
             "posting_id": f"CL-{uuid.uuid4().hex[:12].upper()}",
             "ledger": "CoreLedger",
-            "status": "CONFIRMED",
+            "status": "UNCONFIRMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         },
     }
@@ -568,7 +571,7 @@ def generate_welcome_pdf(result: dict) -> str:
         ["KoreID", config["kore_id"]],
         ["UETR", config["uetr"]],
         ["Amount", "GBP 3,000,000,000,000.00 (Three Trillion)"],
-        ["Status", "COMPLETED AND POSTED TO CORELEDGER"],
+        ["Status", "NOT_EVIDENCED AND NOT_POSTED TO CORELEDGER"],
     ]
 
     transfer_table = Table(transfer_data, colWidths=[1.5 * inch, 5 * inch])

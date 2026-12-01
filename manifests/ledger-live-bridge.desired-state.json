@@ -6,10 +6,10 @@
     "classification": "STRICTLY CONFIDENTIAL / SOVEREIGN DISTRIBUTION ONLY",
     "capability": "ledger-live-bridge",
     "version": "1.3.0",
-    "note": "Delivered as an in-place extension of Payment Confirmation Fabric — convergence decision, not a new service."
+    "note": "Ledger event and reconciliation service. Payment finality consumers use the separate payment-confirmation-fabric service."
   },
   "service": {
-    "key": "payment-confirmation-fabric",
+    "key": "payment-confirmation-ledger-bridge",
     "domain": "payments-settlement",
     "namespace": "default",
     "image": "korenetsacr.azurecr.io/payment-confirmation-fabric",

@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 """
 KoreNet CRM Portal
 ------------------
@@ -4242,9 +4246,29 @@ def create_payment():
         return _err(str(e), 404)
 
 
+# Terminal payment states may only be written with evidence + decision refs —
+# a bare status flip to SETTLED/CREDITED/COMPLETED etc. is not beneficiary-credit
+# evidence (payment_truth classes: BENEFICIARY_CREDIT / END_TO_END required).
+_TERMINAL_PAYMENT_STATUSES = {
+    "SETTLED", "CREDITED", "COMPLETED", "CONFIRMED", "POSTED", "FINAL",
+    "RELEASED", "PAID", "RECONCILED", "SETTLEMENT_COMPLETE",
+}
+
+
 @app.route("/api/payments/<payment_id>", methods=["PATCH"])
 def update_payment(payment_id):
     body = request.get_json(force=True) or {}
+
+    new_status = str(body.get("status") or "").strip().upper()
+    if new_status in _TERMINAL_PAYMENT_STATUSES:
+        evidence_ref = str(body.get("evidence_ref") or "").strip()
+        decision_ref = str(body.get("decision_ref") or "").strip()
+        if not evidence_ref or not decision_ref:
+            return _err(
+                "terminal payment status requires evidence_ref and decision_ref "
+                "(beneficiary-credit evidence + recorded governance decision)",
+                409,
+            )
 
     async def _q():
         async with _pool.acquire() as conn:
@@ -6152,6 +6176,11 @@ def run_payroll():
 
 
 _PAYROLL_TERMINAL_STATUSES = frozenset({"SETTLED", "COMPLETED", "CONFIRMED"})
+# Labels that genuinely attest a counterparty-observed terminal outcome
+# (settlement/posting/reconciliation evidence). Only these may promote a
+# crm_payments row to SETTLED — anything merely "sent/dispatched/executed/
+# logged/acked" is dispatch activity, not settlement evidence (BYPASS
+# remediation; an ACK acknowledges receipt, it never proves credit).
 _PAYROLL_SETTLED_SOURCES = frozenset(
     {
         "SETTLED",
@@ -6161,12 +6190,17 @@ _PAYROLL_SETTLED_SOURCES = frozenset(
         "ACSC",
         "POSTED",
         "MATCHED",
+        "EFT_AUDITED",
+    }
+)
+# Non-terminal dispatch/processing labels — truthful PENDING, never SETTLED.
+_PAYROLL_IN_FLIGHT_SOURCES = frozenset(
+    {
         "READY",
         "EXECUTED",
         "EXECUTED_VIA_GFO_777",
         "SENT",
         "DISPATCHED",
-        "EFT_AUDITED",
         "LOGGED_ONLY",
     }
 )
@@ -6178,12 +6212,20 @@ _PAYROLL_FAILED_SOURCES = frozenset(
 def _normalize_payroll_payment_status(
     raw: str | None, *, dispatch_status: str | None = None
 ) -> str:
-    """Map sovereign dispatch / reconciliation labels to crm_payments.status."""
+    """Map sovereign dispatch / reconciliation labels to crm_payments.status.
+
+    Fail-closed mapping: only counterparty terminal evidence promotes to
+    SETTLED. Dispatch/acknowledgement labels (incl. ``ACK*`` — receipt, not
+    credit) resolve to PENDING so a dispatched-but-unconfirmed payment is
+    never displayed as settled.
+    """
     token = str(raw or dispatch_status or "").strip().upper()
-    if token in _PAYROLL_SETTLED_SOURCES or token.startswith("ACK"):
+    if token in _PAYROLL_SETTLED_SOURCES:
         return "SETTLED"
     if token in _PAYROLL_FAILED_SOURCES:
         return "FAILED"
+    if token in _PAYROLL_IN_FLIGHT_SOURCES or token.startswith("ACK"):
+        return "PENDING"
     if token in ("PENDING", "DRY_RUN", "SENT_AWAITING_ACK", ""):
         return "PENDING"
     return "PENDING"
@@ -11385,7 +11427,11 @@ def import_korenet_data():
                                     ben_id,
                                     float(st["amount"] or 0),
                                     st.get("currency") or "ZAR",
-                                    st.get("status") or "SETTLED",
+                                    # A missing upstream status must never be
+                                    # imported as a terminal outcome (BYPASS
+                                    # remediation) — UNKNOWN is truthful and
+                                    # reconciles later.
+                                    st.get("status") or "UNKNOWN",
                                     "SETTLEMENT",
                                     cd.date() if hasattr(cd, "date") else None,
                                     st.get("description")
@@ -11416,7 +11462,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(nt["amount"] or 0),
                                     nt.get("currency") or "ZAR",
-                                    nt.get("status") or "SETTLED",
+                                    nt.get("status") or "UNKNOWN",
                                     "NOSTRO",
                                     vd.date() if hasattr(vd, "date") else None,
                                     nt.get("payment_purpose")
@@ -11491,7 +11537,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(tt["Amount"] or 0),
                                     tt.get("Currency") or "ZAR",
-                                    tt.get("Status") or "COMPLETED",
+                                    tt.get("Status") or "UNKNOWN",
                                     tt.get("TransferType") or "TREASURY",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"Treasury {tt.get('TransferType','')} → {tt.get('ToRecipientCode','')}",
@@ -11550,7 +11596,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(fc["amount"] or 0),
                                     fc.get("currency") or "ZAR",
-                                    fc.get("status") or "COMPLETED",
+                                    fc.get("status") or "UNKNOWN",
                                     "FORCED_CREDIT",
                                     None,
                                     f"Forced credit {fc.get('classification','')}: {fc.get('beneficiary_name','')}",
@@ -11606,7 +11652,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(ct["amount"] or 0),
                                     ct.get("symbol") or "USD",
-                                    ct.get("status") or "CONFIRMED",
+                                    ct.get("status") or "UNKNOWN",
                                     "CRYPTO",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"{ct.get('transaction_type','')} {ct.get('symbol','')} on {ct.get('network','')}",
@@ -12293,7 +12339,7 @@ def import_korenet_data():
                                     ben_id,
                                     float(es.get("Amount") or 0),
                                     es.get("Currency") or "ZAR",
-                                    es.get("FinalStatus") or "SETTLED",
+                                    es.get("FinalStatus") or "UNKNOWN",
                                     "ESCROW",
                                     ts.date() if hasattr(ts, "date") else None,
                                     f"Escrow {es.get('Purpose','')} → {es.get('BeneficiaryAccountName','')}",
@@ -12347,7 +12393,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(ct.get("Amount") or 0),
                                     ct.get("Currency") or "ZAR",
-                                    ct.get("TransactionStatus") or "COMPLETED",
+                                    ct.get("TransactionStatus") or "UNKNOWN",
                                     "CARD",
                                     ts.date() if hasattr(ts, "date") else None,
                                     f"Card {ct.get('TransactionType','')} card={ct.get('CardId','')}",
@@ -12376,7 +12422,7 @@ def import_korenet_data():
                                     fallback_ben_id,
                                     float(nl.get("amount") or 0),
                                     nl.get("currency") or "ZAR",
-                                    nl.get("status") or "POSTED",
+                                    nl.get("status") or "UNKNOWN",
                                     "NOSTRO_LEDGER",
                                     cd.date() if hasattr(cd, "date") else None,
                                     f"{nl.get('direction','')} {nl.get('region','')} ref={nl.get('nostro_ref','')}",
@@ -15060,11 +15106,11 @@ def fund_card_via_pasa(card_id: str):
           "card_balance_after": 10000000.0,
           "vault_balance_before": 100000000000.0,
           "vault_balance_after": 99990000000.0,
-          "pasa_rail_crossed": true,
-          "node_desk_status": "FINAL",
-          "apo_state": "SPENDABLE",
-          "apo_transitions": { "VISIBLE": "...", "DEPENDABLE": "...",
-                               "AVAILABLE": "...", "SPENDABLE": "..." },
+          "pasa_rail_crossed": false,
+          "node_desk_status": "UNVERIFIED",
+          "apo_state": "NOT_EVIDENCED",
+          "apo_transitions": { "VISIBLE": null, "DEPENDABLE": null,
+                               "AVAILABLE": null, "SPENDABLE": null },
           "sovereign_stack": { ... },
           "korechain_anchor": "...",
           "correlation_id": "..."
@@ -15203,11 +15249,17 @@ def fund_card_via_pasa(card_id: str):
                 #      funds must NOT be marked AVAILABLE until PASA rails
                 #      have crossed the node desk -- we cross it explicitly
                 #      between DEPENDABLE and AVAILABLE.
-                apo_visible_at = datetime.now(timezone.utc)
-                apo_dependable_at = datetime.now(timezone.utc)
-                pasa_crossing_ts = datetime.now(timezone.utc)
-                apo_available_at = datetime.now(timezone.utc)
-                apo_spendable_at = datetime.now(timezone.utc)
+                # W20-BOOL truthNote: no PASA/node-desk crossing evidence
+                # exists (pasa_rail_crossed=False, node_desk_status
+                # UNVERIFIED, apo_state NOT_EVIDENCED), so no APO transition
+                # time is evidenced. Was: five datetime.now() mints asserted
+                # as rail timestamps in the DB row + korechain anchor.
+                # Columns are nullable — NULL = never crossed/transitioned.
+                apo_visible_at = None
+                apo_dependable_at = None
+                pasa_crossing_ts = None
+                apo_available_at = None
+                apo_spendable_at = None
 
                 # ── 5. Debit the vault.
                 await conn.execute(
@@ -15246,11 +15298,11 @@ def fund_card_via_pasa(card_id: str):
                         "stack_ref": stack_ref,
                         "lick_signature": lick_sig,
                         "correlation_id": correlation_id,
-                        "apo_visible_at": apo_visible_at.isoformat(),
-                        "apo_dependable_at": apo_dependable_at.isoformat(),
-                        "apo_available_at": apo_available_at.isoformat(),
-                        "apo_spendable_at": apo_spendable_at.isoformat(),
-                        "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
+                        "apo_visible_at": apo_visible_at,
+                        "apo_dependable_at": apo_dependable_at,
+                        "apo_available_at": apo_available_at,
+                        "apo_spendable_at": apo_spendable_at,
+                        "pasa_crossing_timestamp": pasa_crossing_ts,
                     },
                     sort_keys=True,
                 )
@@ -15319,15 +15371,22 @@ def fund_card_via_pasa(card_id: str):
                     "card_balance_after": card_balance_before + amount,
                     "vault_balance_before": vault_balance_before,
                     "vault_balance_after": vault_balance_before - amount,
-                    "pasa_rail_crossed": True,
-                    "pasa_crossing_timestamp": pasa_crossing_ts.isoformat(),
-                    "node_desk_status": "FINAL",
-                    "apo_state": "SPENDABLE",
+                    "pasa_rail_crossed": False,
+                    # W19-MICRO truthNote: no PASA/node-desk crossing evidence
+                    # exists (pasa_rail_crossed=False), so no crossing
+                    # timestamp is evidenced — was a locally minted now().
+                    "pasa_crossing_timestamp": None,
+                    "node_desk_status": "UNVERIFIED",
+                    "apo_state": "NOT_EVIDENCED",
                     "apo_transitions": {
-                        "VISIBLE": apo_visible_at.isoformat(),
-                        "DEPENDABLE": apo_dependable_at.isoformat(),
-                        "AVAILABLE": apo_available_at.isoformat(),
-                        "SPENDABLE": apo_spendable_at.isoformat(),
+                        # W19-MICRO truthNote: the 4-state APO progression was
+                        # previously asserted unconditionally with locally
+                        # minted timestamps. No rail evidence exists, so no
+                        # transition time is evidenced — None, not a claim.
+                        "VISIBLE": None,
+                        "DEPENDABLE": None,
+                        "AVAILABLE": None,
+                        "SPENDABLE": None,
                     },
                     "sovereign_stack": sovereign_stack,
                     "korechain_anchor": korechain_anchor,

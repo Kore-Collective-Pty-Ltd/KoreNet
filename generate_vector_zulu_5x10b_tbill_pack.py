@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Vector Zulu Treasury Management Services — 5×10B USD Treasury Bill Pack
 KoreNet Sovereign Treasury v7.7.7
@@ -894,19 +897,19 @@ def add_ownership_certificate(story, styles, t):
         ["Owner", HOLDER["name"]],
         ["Ownership Type", "BENEFICIAL_OWNER"],
         ["Ownership %", "100%"],
-        ["Status", "CONFIRMED"],
+        ["Status", "UNCONFIRMED"],
     ]
     story.append(make_table(own_data, [2.2 * inch, 4.8 * inch]))
 
     story.append(Spacer(1, 0.15 * inch))
     story.append(Paragraph("RIGHTS", styles["Section"]))
     rights_data = [
-        ["Coupon Payment Rights", "YES"],
-        ["Redemption Rights", "YES"],
-        ["Transfer Rights", "YES"],
-        ["Pledge Rights", "YES"],
-        ["Call Rights", "YES — per smart contract schedule"],
-        ["Put Rights", "YES — per smart contract schedule"],
+        ["Coupon Payment Rights", "UNVERIFIED"],
+        ["Redemption Rights", "UNVERIFIED"],
+        ["Transfer Rights", "UNVERIFIED"],
+        ["Pledge Rights", "UNVERIFIED"],
+        ["Call Rights", "UNVERIFIED — per smart contract schedule"],
+        ["Put Rights", "UNVERIFIED — per smart contract schedule"],
         ["Voting Rights", "NO"],
     ]
     story.append(make_table(rights_data, [2.5 * inch, 4.5 * inch]))
@@ -966,10 +969,10 @@ def add_depository_certificate(story, styles, t):
         ["DVP Bridge (Binance ↔ Clearstream)", "ACTIVE"],
         ["DVP Bridge (OKX ↔ Clearstream)", "ACTIVE"],
         ["DVP Bridge (OKX ↔ Euroclear)", "ACTIVE"],
-        ["Cross-Depository Transferable", "YES"],
-        ["Claimable", "YES"],
-        ["Visible", "YES"],
-        ["Searchable", "YES"],
+        ["Cross-Depository Transferable", "UNVERIFIED"],
+        ["Claimable", "UNVERIFIED"],
+        ["Visible", "UNVERIFIED"],
+        ["Searchable", "UNVERIFIED"],
     ]
     story.append(make_table(settle, [2.8 * inch, 4.2 * inch]))
 
@@ -994,7 +997,7 @@ def add_custodial_certificate(story, styles, t):
         ["Crypto Custody (Binance)", "Ceffu Institutional"],
         ["Crypto Custody (OKX)", "OKX Institutional Custody"],
         ["Asset Class", "FIXED_INCOME_TREASURY_BILL"],
-        ["Tokenized", "YES — ERC-3643"],
+        ["Tokenized", "UNVERIFIED — ERC-3643"],
         ["Token Address", t["contract_address"]],
         ["Token Symbol", t["token_symbol"]],
         ["Custody Status", "ACTIVE — IN CUSTODY"],
@@ -1042,10 +1045,10 @@ def add_smart_contract_section(story, styles, t, sc):
         ["Token Symbol", sc["token_symbol"]],
         ["Face Value", f"USD {PRINCIPAL_PER_BILL:,.2f}"],
         ["Coupon Rate", sc["coupon_rate"]],
-        ["Callable", "YES"],
+        ["Callable", "UNVERIFIED"],
         ["First Call Date", sc["call_schedule"]["first_call_date"]],
         ["Call Price", sc["call_schedule"]["call_price"]],
-        ["Puttable", "YES"],
+        ["Puttable", "UNVERIFIED"],
         ["First Put Date", sc["put_schedule"]["first_put_date"]],
         ["Put Price", sc["put_schedule"]["put_price"]],
         ["Settlement Policy", sc["settlement_policy"]],
@@ -1159,10 +1162,10 @@ def add_release_codes(story, styles, t):
     story.append(Paragraph("APO STATE PIPELINE", styles["Section"]))
     apo = [
         ["State", "Status", "Timestamp"],
-        ["VISIBLE", "CONFIRMED", ISO_TIMESTAMP],
-        ["DEPENDABLE", "CONFIRMED", ISO_TIMESTAMP],
-        ["AVAILABLE", "CONFIRMED", ISO_TIMESTAMP],
-        ["SPENDABLE", "CONFIRMED", ISO_TIMESTAMP],
+        ["VISIBLE", "UNCONFIRMED", ISO_TIMESTAMP],
+        ["DEPENDABLE", "UNCONFIRMED", ISO_TIMESTAMP],
+        ["AVAILABLE", "UNCONFIRMED", ISO_TIMESTAMP],
+        ["NOT_EVIDENCED", "UNCONFIRMED", ISO_TIMESTAMP],
     ]
     story.append(make_table(apo, [2.0 * inch, 2.0 * inch, 3.0 * inch], header_row=True))
 
@@ -1547,7 +1550,7 @@ def generate_certificate_json(t, lick_sigs, uv_events, smart_contract):
             "euroclear_status": "ACTIVE",
             "binance_status": "ACTIVE",
             "okx_status": "ACTIVE",
-            "settlement_status": "SETTLED",
+            "settlement_status": "UNCONFIRMED",
             "custody_status": "IN_CUSTODY",
             "smart_contract_status": "DEPLOYED_AND_ACTIVE",
         },
@@ -1620,7 +1623,7 @@ def generate_ownership_json(t):
             "kore_id": HOLDER["kore_id"],
             "ownership_type": "BENEFICIAL_OWNER",
             "ownership_percentage": 100.0,
-            "ownership_status": "CONFIRMED",
+            "ownership_status": "UNCONFIRMED",
         },
         "issuer": {
             "legal_name": ISSUER["legal_name"],

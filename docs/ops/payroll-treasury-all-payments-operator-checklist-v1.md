@@ -32,6 +32,12 @@ EMP201 PRN (TAC): `PRN-202606-D68A003E3BAC`
 
 ### Phase 0 actions (operator)
 
+*(mandatory: statutory regulator submissions — external authority act, role:
+payroll compliance officer; resume automation: only when a reviewed
+e-filing integration with delivery receipts exists — automation-gap:
+SARS eFiling / DEL submission API integration — blocked on regulator API
+access and authorised signatory credential delegation.)*
+
 - [ ] Submit SA Labour pack to Department of Employment and Labour
 - [ ] File EMP201 with SARS using TAC pack + fund remittance against PRN
 - [ ] Archive split summary: `artifacts/employment-contracts/sa-labour-submission/split-submission-summary-2026-06-18.json`

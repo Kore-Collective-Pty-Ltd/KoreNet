@@ -10,7 +10,7 @@ BANKS = [
  ("bank-eqblugka","equity-uganda-agent-node",False), ("bank-firnzajj","rmb-agent-node",True),
  ("bank-gridzajj","grindrod-agent-node",False), ("bank-ithlzajj","ithala-agent-node",False),
  ("bank-iveszajj","investec-agent-node",True), ("bank-lisazajj","mercantile-agent-node",False),
- ("bank-nedszajj","nedbank-agent-node",True), ("bank-posczajj","postbank-agent-node",False),
+ ("bank-nedszajj","nedbank-agent-node",True), ("bank-poskzajj","postbank-agent-node",False),
  ("bank-sarbzajp","sarb-agent-node",False), ("bank-sasfzajj","sasfin-agent-node",False),
  ("bank-sbicugkx","stanbic-uganda-agent-node",False), ("bank-sbzazajj","standardbank-agent-node",True),
  ("bank-scblzajj","standardchartered-agent-node",False), ("bank-slibzajj","stanlib-agent-node",False),

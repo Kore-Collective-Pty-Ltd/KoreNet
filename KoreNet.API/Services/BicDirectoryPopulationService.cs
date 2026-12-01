@@ -1,4 +1,5 @@
-using KoreNet.API.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using KoreNet.API.Models;
 using KORS.GoLive.Module.Services;
 using Microsoft.EntityFrameworkCore;
@@ -72,7 +73,7 @@ public class BicDirectoryPopulationService : IHostedService
                 productionMode);
 
         using var scope = _serviceProvider.CreateScope();
-        var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
+        var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
         var deploymentService = scope.ServiceProvider.GetRequiredService<IGlobalBankDeploymentService>();
 
         // ═══════════════════════════════════════════════════════════════

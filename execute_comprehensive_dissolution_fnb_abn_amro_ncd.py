@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W16-ASSIGN-TAIL: dissolution/workflow status literals reaching the confirmation PDF, text summary and MT199 notices relabelled COMPLETED -> COMPLETED_LOCAL (local phase bookkeeping only; no bank-side dissolution evidence).
 """
 Comprehensive Dissolution Operations - FNB, ABN AMRO, and NCD Courtesy Deposits
 ================================================================================
@@ -665,7 +670,7 @@ class ComprehensiveDissolutionWorkflow:
                 self.generate_comprehensive_documentation(workflow_result)
             )
 
-            workflow_result["status"] = "COMPLETED"
+            workflow_result["status"] = "COMPLETED_LOCAL"  # W16: local phases only; rendered into confirmation PDF/text summary
             workflow_result["uv_events"] = self.uv_events
             workflow_result["lick_signatures_count"] = len(self.lick_signatures)
 
@@ -726,7 +731,7 @@ class ComprehensiveDissolutionWorkflow:
             raise RuntimeError(f"Orchestrator init API call failed: {e}")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "run_id": self.run_id,
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
@@ -836,7 +841,7 @@ class ComprehensiveDissolutionWorkflow:
             target_description=config["description"],
             amount=config["amount"],
             currency=config["currency"],
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",  # W16: local dissolution record only; rendered into PDF/text/MT199 docs
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
@@ -987,7 +992,7 @@ class ComprehensiveDissolutionWorkflow:
             target_description=config["description"],
             amount=total_eur,
             currency="EUR",
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",  # W16: local dissolution record only; rendered into PDF/text/MT199 docs
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
@@ -1079,7 +1084,7 @@ class ComprehensiveDissolutionWorkflow:
             target_description=config["description"],
             amount=total_amount,
             currency="EUR",
-            status="COMPLETED",
+            status="COMPLETED_LOCAL",  # W16: local dissolution record only; rendered into PDF/text/MT199 docs
             kore_id=kore_id,
             uetr=uetr,
             release_reference=release_ref,
@@ -1141,7 +1146,7 @@ class ComprehensiveDissolutionWorkflow:
             result.phases_completed.append("MASTER_VAULT_SYNC")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
         }
@@ -1193,7 +1198,7 @@ class ComprehensiveDissolutionWorkflow:
             result.phases_completed.append("ULL_BROADCAST")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "targets": ULL_TARGETS,
             "broadcast_results": broadcast_results,
         }
@@ -1242,7 +1247,7 @@ class ComprehensiveDissolutionWorkflow:
             result.phases_completed.append("PAIRING_REFORM")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "uv_event_id": uv_event["event_id"],
             "api_response": api_response,
         }
@@ -1283,7 +1288,7 @@ class ComprehensiveDissolutionWorkflow:
                 )
                 response.raise_for_status()
                 ledger_results[ledger] = {
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "status_code": response.status_code,
                 }
             except Exception as e:
@@ -1295,7 +1300,7 @@ class ComprehensiveDissolutionWorkflow:
             result.phases_completed.append("LEDGER_SYNC")
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "ledgers": LEDGER_SYSTEMS,
             "ledger_results": ledger_results,
         }
@@ -1334,7 +1339,7 @@ class ComprehensiveDissolutionWorkflow:
         docs_generated.append(mt199_path)
 
         return {
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "documents_generated": docs_generated,
         }
 

@@ -54,7 +54,7 @@ builder.Services.AddOptions<MicrosoftFabricLedgerOptions>()
     .ValidateDataAnnotations()
     .Validate(
         options => MicrosoftFabricLedgerOptions.IsValidConnectionString(options.ConnectionString),
-        "MicrosoftFabricLedger must target the authoritative ledger store (Azure SQL; legacy Azure PostgreSQL database korenet_fabric)")
+        "MicrosoftFabricLedger must target the authoritative ledger store (Azure SQL; legacy Azure SQL database korenet_fabric)")
     .ValidateOnStart();
 builder.Services.AddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
 builder.Services.AddHttpClient("MicrosoftFabric", (services, client) =>

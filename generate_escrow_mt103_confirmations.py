@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 """
 Generate SWIFT MT103 confirmations and PDF documentation for Real Sunnex & Real Sunnex escrow operations
@@ -233,7 +237,7 @@ AUTHORIZATION: LICK-APPROVED
                     "authorization": "LICK-APPROVED",
                     "regulatory_framework": "UGANDA_BANKING_ACT",
                     "compliance_level": "INSTITUTIONAL_GRADE",
-                    "settlement_finality": "IRREVOCABLE",
+                    "settlement_finality": "UNVERIFIED",
                 },
             }
         }

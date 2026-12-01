@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Standard Bank Treasury to Marine Foundation (SMBC) 5B USD system ledger deposit pack."""
 
 import hashlib
@@ -116,7 +119,7 @@ def banner(title):
 
 
 def cert_txt(ids, ts, mode, merged):
-    status = "POSTED - MERGED - READY FOR DEPOSIT" if merged else "CERTIFIED ON FILE - PENDING MANUAL MERGE"
+    status = "NOT_POSTED - MERGED - READY FOR DEPOSIT" if merged else "CERTIFIED ON FILE - PENDING MANUAL MERGE"
     return f"""{banner('STANDARD BANK TREASURY - SYSTEM LEDGER DEPOSIT CERTIFICATE')}
 DOCUMENT TYPE:           System Ledger Deposit Certificate (International USD)
 CERTIFICATE NUMBER:      {ids['cert']}
@@ -391,7 +394,7 @@ def pdf_pack(pdf_path, png_path, ids, ts, title, merged):
         ["Amount", f"$ {AMOUNT:,.2f} USD"],
         ["KoreID", ids["kore_id"]],
         ["UETR", ids["uetr"]],
-        ["Status", "POSTED AND MERGED" if merged else "ON FILE - MANUAL MERGE"],
+        ["Status", "NOT_POSTED AND MERGED" if merged else "ON FILE - MANUAL MERGE"],
     ]
     tbl = Table(rows, colWidths=[45 * mm, 120 * mm])
     tbl.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.25, colors.grey)]))

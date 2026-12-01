@@ -1,3 +1,6 @@
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """Fixed-target, non-financial audit backend repair; approved executor only."""
 
 from __future__ import annotations
@@ -848,7 +851,7 @@ def repair(parameters, root, correlation_id):
             + "; audit grants and any created provider retained for reconciliation"
         ) from failure
     return {
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "executed": True,
         "auditSenderGrants": grants,
         "backendReadinessVerified": True,

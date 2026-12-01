@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve MT950 Statement + Bank Statement Extract from MetroBank Manila API
 for the receiver (First Fideliter Holdings Inc) — Full Sovereign Stack.
@@ -1281,7 +1284,7 @@ def generate_execution_summary(
             "script": "retrieve_metrobank_500m_chf_mt950_statement_extract_"
             "receiver_sovereign.py",
             "timestamp": TIMESTAMP_ISO,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "exitCode": 0,
         },
         "transaction": {

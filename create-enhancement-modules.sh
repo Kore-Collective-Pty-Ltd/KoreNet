@@ -3,6 +3,11 @@
 
 set -e
 
+# W26 credential scrub: JWT signing secret must come from env / Key Vault —
+# never a literal. Fail closed when unset.
+: "${KORENET_JWT_SECRET:?KORENET_JWT_SECRET env var is required (W26 - no hardcoded fallback)}"
+JWT_SECRET="${JWT_SECRET:-$KORENET_JWT_SECRET}"
+
 REPO_ROOT="/home/ubuntu/repos/KoreNet"
 cd "$REPO_ROOT"
 
@@ -65,7 +70,7 @@ EOF
   },
   "AllowedHosts": "*",
   "JWT": {
-    "SecretKey": "korenet-JWT-Secret-Key-2024-Production-Grade-256-Bit-Minimum-Length-Required-For-HMAC-SHA256-Algorithm",
+    "SecretKey": "${JWT_SECRET}",
     "Issuer": "korenet.cloud",
     "Audience": "api.korenet.cloud",
     "ExpirationMinutes": 1440

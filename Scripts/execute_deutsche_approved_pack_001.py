@@ -173,6 +173,8 @@ def run() -> int:
         .strip()
         or f"DEUTSCHE-{uuid.uuid4().hex[:12].upper()}"
     )
+    # Non-financial pack generator (movesMoney=false). Dry-run remains the
+    # default posture; execute=true is required to call the pack endpoint.
     dry_run = params.get("dryRun") is not False
 
     print("=" * 70)

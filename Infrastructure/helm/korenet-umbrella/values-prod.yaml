@@ -374,6 +374,9 @@ kbtcnode:
   watcher:
     enabled: true
     rpcHost: "korebtc-node-korebtc-node"
+    image:
+      repository: "korenetsacr.azurecr.io/korebtc-watcher"
+      tag: "77.7.7"
 
 
 korechain-besu:
@@ -433,6 +436,19 @@ koreone-card-issuance:
   azureIdentity:
     secretsName: korenet-secrets
     clientIdKey: azure-client-id
+
+# Live pods for the settlement/reconciliation APIs were patched onto the shared
+# federated korenet-api service account to satisfy AAD workload identity. Codify
+# that posture in the values consumed by the production ApplicationSet render.
+koresettlement:
+  serviceAccountName: korenet-akskoreneet-korenet-api
+  workloadIdentity:
+    enabled: true
+
+paymentreconciliation:
+  serviceAccountName: korenet-akskoreneet-korenet-api
+  workloadIdentity:
+    enabled: true
 
 # === OMEGAFINAL REGIONAL SCOPE (2026-10-06): payment lifecycle + assurance + mandated portals ===
 acquisition-bond:
@@ -510,7 +526,7 @@ exchange-dashboard:
 extensions:
   enabled: false
 flashloan-service:
-  enabled: false
+  enabled: true
 flashmint:
   enabled: false
 fleet-persona-modules:
@@ -566,7 +582,7 @@ kore-aegis:
 kore-diplomat:
   enabled: false
 kore-praetor:
-  enabled: false
+  enabled: true
 kore-veritas:
   enabled: false
 korebtc-node:
@@ -654,9 +670,9 @@ vale:
 wise:
   enabled: false
 alchemy-node:
-  enabled: false
+  enabled: true
 ethereum-beacon:
-  enabled: false
+  enabled: true
 
 whitepapers:
   enabled: true

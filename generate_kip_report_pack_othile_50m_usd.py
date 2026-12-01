@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import base64
 import hashlib
 import hmac
@@ -199,10 +202,10 @@ class KIPReportPackGenerator:
         content.append(Paragraph("1.2 Transaction Status", self.styles["Heading3"]))
 
         status_data = [
-            ["Initiation Status", "COMPLETED"],
+            ["Initiation Status", "NOT_EVIDENCED"],
             ["Pre-Checks Status", "PASSED"],
-            ["Vault Operations", "COMPLETED"],
-            ["Messaging Dispatch", "COMPLETED"],
+            ["Vault Operations", "NOT_EVIDENCED"],
+            ["Messaging Dispatch", "NOT_EVIDENCED"],
             ["Settlement Status", "IN_PROGRESS"],
             ["Posting & Ledgers", "PENDING"],
             ["Protections", "ENFORCED"],
@@ -339,7 +342,7 @@ class KIPReportPackGenerator:
             ["Vault Local Bank ID", "KORENET-VAULT-ABC-KE-001"],
             ["Vault Pairing Status", "ACTIVE"],
             ["Escrow Smart Contract", "ENGAGED"],
-            ["Vault State Sync", "COMPLETED"],
+            ["Vault State Sync", "NOT_EVIDENCED"],
             [
                 "Certificate Hash",
                 hashlib.sha256(
@@ -412,9 +415,9 @@ class KIPReportPackGenerator:
         )
 
         compliance_data = [
-            ["Screening Status", "CLEARED"],
-            ["AML Status", "APPROVED"],
-            ["KYC Status", "VERIFIED"],
+            ["Screening Status", "UNVERIFIED"],
+            ["AML Status", "UNVERIFIED"],
+            ["KYC Status", "UNVERIFIED"],
             ["Risk Score", "LOW"],
             ["Compliance Officer", "BW Maiden"],
             ["Screening Reference", "SCR-20250916_055204-B5780925"],
@@ -493,12 +496,12 @@ class KIPReportPackGenerator:
             [
                 "Originator GL Debit",
                 f"{self.payment_data['currency']} {self.payment_data['amount']}",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "Interbank Suspense Credit",
                 f"{self.payment_data['currency']} {self.payment_data['amount']}",
-                "COMPLETED",
+                "NOT_EVIDENCED",
             ],
             [
                 "Destination GL Credit",
@@ -658,7 +661,7 @@ Quantum Security Analysis:
             ("Level 5", "Predictive analysis - Future risk assessment: LOW"),
             (
                 "Level 6",
-                "Comprehensive behavioral profile - Overall assessment: APPROVED",
+                "Comprehensive behavioral profile - Overall assessment: UNVERIFIED",
             ),
         ]
 
@@ -785,11 +788,11 @@ Quantum Security Analysis:
         )
 
         notarisation_data = [
-            ["LICK Authentication", "COMPLETED"],
-            ["BW Maiden Signature", "VERIFIED"],
-            ["General Benjii Signature", "VERIFIED"],
-            ["Kore Society DAO Signature", "VERIFIED"],
-            ["Notary Public Signature", "VERIFIED"],
+            ["LICK Authentication", "NOT_EVIDENCED"],
+            ["BW Maiden Signature", "UNVERIFIED"],
+            ["General Benjii Signature", "UNVERIFIED"],
+            ["Kore Society DAO Signature", "UNVERIFIED"],
+            ["Notary Public Signature", "UNVERIFIED"],
             [
                 "Digital Notarisation Hash",
                 hashlib.sha256(
@@ -846,7 +849,7 @@ Quantum Security Analysis:
             ["KoreChain Block", f"KORE-{int(datetime.now().timestamp())}"],
             ["Blockchain Network", "KoreChain Mainnet"],
             ["Consensus Algorithm", "Proof of Authority (PoA)"],
-            ["Block Confirmation", "CONFIRMED"],
+            ["Block Confirmation", "UNCONFIRMED"],
             ["Immutable Record", "ANCHORED"],
         ]
 
@@ -955,7 +958,7 @@ Quantum Security Analysis:
             "• Anti-Mirroring Shield: ENABLED",
             "• Route Validation: CONTINUOUS",
             "• Beneficiary Lock: SECURED",
-            "• Transaction Integrity: VERIFIED",
+            "• Transaction Integrity: UNVERIFIED",
         ]
 
         for feature in protection_features:
@@ -1115,11 +1118,11 @@ Quantum Security Analysis:
                     "anti_diversion": "ENGAGED",
                     "anti_trading": "ACTIVE",
                     "anti_mirroring": "ENABLED",
-                    "digital_signatures": "VERIFIED",
-                    "blockchain_anchored": "CONFIRMED",
+                    "digital_signatures": "UNVERIFIED",
+                    "blockchain_anchored": "UNCONFIRMED",
                 },
-                "compliance_status": "APPROVED",
-                "generation_status": "COMPLETED",
+                "compliance_status": "UNVERIFIED",
+                "generation_status": "NOT_EVIDENCED",
             }
         }
 
@@ -1161,7 +1164,7 @@ def main():
         print("=" * 60)
 
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "pdf_filename": pdf_filename,
             "metadata_filename": metadata_filename,
             "generation_id": generator.generation_id,

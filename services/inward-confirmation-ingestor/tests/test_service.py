@@ -184,6 +184,25 @@ def test_sql_statement_commits_entries_and_audit(sql_store):
     )
 
 
+def test_sql_statement_conflicting_replay_is_a_typed_conflict(sql_store):
+    from ici.models import InwardStatement, StatementEntry
+    from ici.store import EvidenceConflictError
+
+    store, connections, _ = sql_store
+    stmt = InwardStatement("stmt-ref", "account", AckSource.BANK_API,
+                           entries=(StatementEntry(amount="123.4500"),))
+    cursor = SqlCursor(rows=[("different-content-hash",)])
+    conn = SqlConnection(cursor)
+    connections.append(conn)
+    with pytest.raises(EvidenceConflictError, match="Conflicting evidence replay"):
+        store.upsert_statement(stmt, correlation_id="offline-conflict")
+    assert (conn.commits, conn.rollbacks, conn.closes) == (0, 1, 1)
+    assert not any(
+        sql.startswith("INSERT INTO settlement.inward_statements")
+        for sql, _ in cursor.calls
+    )
+
+
 def test_sql_system_ack_preserves_negative_delivery(sql_store):
     from ici.models import SystemAck
 
@@ -358,6 +377,15 @@ def test_capture_telemetry_excludes_bank_details(
                 "channel": stored.channel,
                 "entryCount": str(len(stored.entries)),
             })
+        # Canonical payment_truth evidence-class label (additive telemetry
+        # field — never upgrades: MT910 posting, bank-api statement posting,
+        # SWIFT network acks transport).
+        expected["evidenceClass"] = {
+            AckSource.MT910: "destination_posting",
+            AckSource.BANK_API: "destination_posting",
+            AckSource.MT012: "transport_ack",
+            AckSource.MT019: "transport_ack",
+        }[source]
         assert signing_payloads[-1] == expected
         if signed:
             expected["lickSignature"] = "offline-signature"

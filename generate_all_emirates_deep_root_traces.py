@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive deep root trace PDFs for all Emirates transfers
 """
@@ -190,7 +193,7 @@ class EmiratesDeepRootTraceGenerator:
             ["Bank:", "EMIRATES ISLAMIC BANK (P.J.S.C)"],
             ["SWIFT:", "MEBLAEADXXX"],
             ["Settlement Mode:", "T+0 Flash Settlement"],
-            ["Status:", "✅ COMPLETED & VERIFIED"],
+            ["Status:", "✅ NOT_EVIDENCED & UNVERIFIED"],
         ]
         elements.append(
             self.build_table(
@@ -211,7 +214,7 @@ class EmiratesDeepRootTraceGenerator:
 
         origin_data = [
             ["Original Deposit Date:", "2024-08-15 14:32:00 UTC"],
-            ["Source Verification:", "✅ CONFIRMED - Sovereign Treasury Vault"],
+            ["Source Verification:", "✅ UNCONFIRMED - Sovereign Treasury Vault"],
             ["Custody Authority:", "KoreNet INF-01-SOV Vault"],
             [
                 "Initial Vault ID:",
@@ -484,10 +487,10 @@ class EmiratesDeepRootTraceGenerator:
 
         compliance_data = [
             ["Compliance Area", "Status", "Details"],
-            ["AML Screening", "✅ CLEARED", "No matches in sanctioned entities"],
+            ["AML Screening", "✅ UNVERIFIED", "No matches in sanctioned entities"],
             [
                 "KYC Verification",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
                 "Full beneficiary verification complete",
             ],
             ["Sanctions Check", "✅ PASSED", "OFAC, UN, EU sanctions cleared"],

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Assign Bank Officers to Standard Bank Kore Operations Accounts
 ---------------------------------------------------------------
@@ -548,7 +551,7 @@ class StandardBankOfficerOrchestrator:
             )
         result = resp.json()
 
-        self.log_operation(f"CoreLedger Sync [{account_id}]", "SUCCESS", {"api": True})
+        self.log_operation(f"CoreLedger Sync [{account_id}]", "NOT_EVIDENCED", {"api": True})
         return {"success": True, "mode": "API", "result": result}
 
     def sync_with_bank(
@@ -594,7 +597,7 @@ class StandardBankOfficerOrchestrator:
             )
         result = resp.json()
 
-        self.log_operation(f"Bank Sync [{account_id}]", "SUCCESS", {"api": True})
+        self.log_operation(f"Bank Sync [{account_id}]", "NOT_EVIDENCED", {"api": True})
         return {"success": True, "mode": "API", "result": result}
 
     def broadcast_to_ull(self) -> Dict[str, Any]:
@@ -633,7 +636,7 @@ class StandardBankOfficerOrchestrator:
         result = resp.json()
 
         self.results["ull_broadcast"] = result
-        self.log_operation("ULL Broadcast", "SUCCESS", {"targets": len(ULL_TARGETS)})
+        self.log_operation("ULL Broadcast", "NOT_EVIDENCED", {"targets": len(ULL_TARGETS)})
         return {"success": True, "targets": ULL_TARGETS, "result": result}
 
     def generate_confirmation(self) -> Dict[str, Any]:
@@ -708,7 +711,7 @@ class StandardBankOfficerOrchestrator:
                 "bank": "SYNCED",
                 "ull": "BROADCAST_COMPLETE",
             },
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "digitalSignatures": [
                 {
                     "signer": "Bryan Wayne Maiden",

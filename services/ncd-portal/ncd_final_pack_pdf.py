@@ -521,6 +521,44 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
             f"independent Lloyds confirmation not in repository annex."
         )
 
+    # Settlement-truth posture (services/shared/payment_truth.py EvidenceClass):
+    # no document in this pack may claim SETTLED / beneficiary credit / GPI
+    # ACSC unless a verified BENEFICIARY_CREDIT evidence fact exists. The caller
+    # may pass ``ctx["beneficiary_credit_evidence"]`` — a mapping carrying
+    # ``evidence_ref``, ``source`` and ``authenticated=True`` (optionally
+    # ``amount``/``currency``/``gpi_status``) — when such a fact has been
+    # recorded. Absent that, every settlement claim below renders a truthful
+    # pending/unverified state.
+    _credit_ev = ctx.get("beneficiary_credit_evidence") or {}
+    _credit_verified = bool(
+        isinstance(_credit_ev, dict)
+        and _credit_ev.get("authenticated") is True
+        and str(_credit_ev.get("evidence_ref") or "").strip()
+        and str(_credit_ev.get("source") or "").strip()
+    )
+    _settlement_claim = (
+        "SETTLED — T+0 (beneficiary credit verified)"
+        if _credit_verified
+        else "PENDING_EVIDENCE — beneficiary credit not verified"
+    )
+    _mt103_status = (
+        "SETTLED - PAYMENT EXECUTED - BENEFICIARY CREDIT CONFIRMED"
+        if _credit_verified
+        else "TRANSMITTED - AWAITING BENEFICIARY CREDIT EVIDENCE (NOT VERIFIED)"
+    )
+    _gpi_status = (
+        "ACSC - CREDIT CONFIRMED"
+        if _credit_verified
+        else "PENDING - NO BENEFICIARY-CREDIT CONFIRMATION ON FILE"
+    )
+    _transmission_note = (
+        "and positively acknowledged by the receiving institution with GPI "
+        "status ACSC (credit confirmed by beneficiary bank evidence)."
+        if _credit_verified
+        else "and acknowledged at transport level only. No beneficiary-credit "
+        "confirmation is on file; settlement is NOT verified and must not be "
+        "reported as completed."
+    )
     def add_pdf(basename: str, doc_label: str, elements: list):
         path = os.path.join(out, basename)
         _write_pdf(path, elements)
@@ -664,7 +702,13 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                 f"This custodial certificate confirms the instrument bearing "
                 f"Instrument KoreID <b>{instrument_kore_id}</b> is held in custody "
                 f"for <b>{ben_name}</b> with face value "
-                f"<b>{currency} {amount_f:,.2f}</b> in <b>SPENDABLE</b> state.",
+                f"<b>{currency} {amount_f:,.2f}</b>"
+                + (
+                    " in <b>SPENDABLE</b> state (beneficiary credit verified)."
+                    if _credit_verified
+                    else ". Spendability and beneficiary credit are "
+                    "<b>NOT VERIFIED</b> — pending beneficiary-credit evidence."
+                ),
                 st["normal"],
             ),
         ],
@@ -672,8 +716,8 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
             ["Custodian:", bank],
             ["Beneficiary:", ben_name],
             ["Custody Reference:", custody_ref],
-            ["APO State:", "SPENDABLE"],
-            ["Settlement:", "SETTLED — T+0"],
+            ["APO State:", "SPENDABLE" if _credit_verified else "REGISTERED — spendability unverified"],
+            ["Settlement:", _settlement_claim],
             ["Escrow:", escrow],
         ],
     )
@@ -1140,7 +1184,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                     ["Creditor BIC:", ben_swift or "N/A"],
                     ["Creditor Account:", ben_acct or "N/A"],
                     ["UETR:", uetr],
-                    ["Status:", "SETTLED - PAYMENT EXECUTED"],
+                    ["Status:", _mt103_status],
                 ]
             )
         )
@@ -1236,7 +1280,7 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
                     ["Recipient BIC:", ben_swift or "N/A"],
                     ["Network:", "SWIFT FIN / GPI"],
                     ["Delivery Status:", "DELIVERED - ACK RECEIVED"],
-                    ["GPI Status:", "ACSC - CREDIT CONFIRMED"],
+                    ["GPI Status:", _gpi_status],
                     ["Transmitted At:", now.strftime("%Y-%m-%d %H:%M:%S UTC")],
                 ]
             )
@@ -1246,8 +1290,8 @@ def build_final_ncd_pack_pdfs(ctx: dict[str, Any]) -> list[str]:
     els.append(
         Paragraph(
             f"This confirms the payment message for {instr_label} <b>{ncd_id}</b> was "
-            f"transmitted over {delivery} and positively acknowledged by the receiving "
-            f"institution (SWIFT GPI status ACSC - credit confirmed).",
+            f"transmitted over {delivery} "
+            f"{_transmission_note}",
             st["normal"],
         )
     )

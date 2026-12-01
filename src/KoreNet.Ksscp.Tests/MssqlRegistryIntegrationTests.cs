@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KoreNet.Ksscp.Events;
+using KoreNet.Ksscp.Domain;
+using KoreNet.Ksscp.Finality;
 using KoreNet.Ksscp.Persistence;
 using KoreNet.Ksscp.Registry;
 using Microsoft.Data.SqlClient;
@@ -244,6 +246,52 @@ public sealed class MssqlRegistryIntegrationTests
         Assert.Equal("True", sink.Events.Events[1].Attributes["duplicate"]);
         await registry.PutAsync("id", record, "next-correlation");
         Assert.Equal(2L, await database.CountAsync("SELECT COUNT_BIG(*) FROM ksscp.RegistryHistory"));
+    }
+
+    [LocalSqlFact]
+    public async Task Finality_graph_survives_restart_and_rejects_evidence_reassignment()
+    {
+        await using var database = await DisposableKsscpSql.CreateReadyAsync();
+        var tenant = Guid.NewGuid();
+        var factory = new MssqlKsscpRegistryFactory(database.ConnectionString, tenant);
+        var first = new MssqlFinalityEvidenceGraph(factory, new InMemoryKsscpEventSink());
+        var item = KsscpFixture.Evidence("KORE-TEST", TruthDimension.RailTransport, EvidenceClass.H)
+            with { EvidenceId = "offline-evidence-1" };
+        var stored = await first.AppendAsync(item, "offline-correlation-1");
+        var restarted = new MssqlFinalityEvidenceGraph(factory, new InMemoryKsscpEventSink());
+        Assert.Equal(stored.EvidenceHash, Assert.Single(await restarted.GetChainAsync(item.KoreId)).EvidenceHash);
+        Assert.True(await restarted.VerifyChainAsync(item.KoreId));
+        Assert.Equal(stored.EvidenceHash, (await restarted.AppendAsync(item, "offline-replay")).EvidenceHash);
+        Assert.Single(await restarted.GetChainAsync(item.KoreId));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => restarted.AppendAsync(
+            item with { Amount = "2" }, "offline-conflict"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => restarted.AppendAsync(
+            item with { AuthorityClass = EvidenceClass.B }, "offline-unverified"));
+        await restarted.AppendAsync(item with { EvidenceId = "offline-evidence-2" }, "offline-correlation-2");
+        Assert.Equal(2, (await first.GetChainAsync(item.KoreId)).Count);
+        Assert.True(await first.VerifyChainAsync(item.KoreId));
+    }
+
+    [LocalSqlFact]
+    public async Task Canonical_identity_survives_restart_and_preserves_alias_ownership()
+    {
+        await using var database = await DisposableKsscpSql.CreateReadyAsync();
+        var factory = new MssqlKsscpRegistryFactory(database.ConnectionString, Guid.NewGuid());
+        var first = new MssqlCanonicalTransactionIdentityService(factory, new InMemoryKsscpEventSink());
+        var a = new CanonicalTransactionIdentity { KoreId = "KORE-A", Uetr = Guid.NewGuid().ToString() };
+        var b = new CanonicalTransactionIdentity { KoreId = "KORE-B", Uetr = Guid.NewGuid().ToString() };
+        await first.RegisterAsync(a, "test-a");
+        await first.RegisterAsync(b, "test-b");
+        var restarted = new MssqlCanonicalTransactionIdentityService(factory, new InMemoryKsscpEventSink());
+        Assert.Equal(a, await restarted.CorrelateAsync(a.Uetr!));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => restarted.AmendAsync(
+            b.KoreId, x => x with { ExternalReference = a.Uetr }, "test-collision"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => restarted.AmendAsync(
+            a.KoreId, x => x with { Uetr = b.Uetr }, "test-reassignment"));
+        var amended = await restarted.AmendAsync(a.KoreId,
+            x => x with { PostingId = "OFFLINE-POSTING-A" }, "test-amend");
+        Assert.Equal(amended, await first.CorrelateAsync("OFFLINE-POSTING-A"));
+        Assert.Equal(b, await first.CorrelateAsync(b.Uetr!));
     }
 
     private sealed class FailOnceEventSink : IKsscpEventSink

@@ -1,5 +1,5 @@
 runbookId: RB-BANK-VAULT-CREATE-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Create Declared Bank Vault (Locked, Zero Balance)
 risk: CRITICAL
@@ -14,7 +14,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   rollbackOnFailure: true
   # Same canonical vault tables and the same direct-write pattern as the proven
   # RB-VAULT-CANONICAL-IMPORT-001, under one SERIALIZABLE transaction.

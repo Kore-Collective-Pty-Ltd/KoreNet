@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Optional
 from uuid import UUID
 
 from .config import Settings
+from .decision_log import record_verdict_decision
 from .events import emit_error, emit_event
 from .models import ConfirmationStatus, ReconcileResult, RequestOutcome, RequestType
 from .reconciler import reconcile, resolve_confirmation_request
@@ -301,9 +302,24 @@ async def handle_request(
                 detail=outcome.detail,
                 bank_reference=outcome.bank_reference,
                 evidence_source=outcome.evidence_source,
+                canonical_evidence_class=outcome.canonical_evidence_class,
                 data=data,
                 lick_signature=outcome.lick_signature,
                 timestamp=outcome.timestamp,
+            )
+        # Same durable-decision audit as the sweep path: a resolved verdict
+        # returned to a bank is an internal outcome on record.
+        if outcome.status in (
+            ConfirmationStatus.CONFIRMED,
+            ConfirmationStatus.UNCONFIRMED,
+        ):
+            record_verdict_decision(
+                settings=settings,
+                uetr=uetr,
+                status=outcome.status.value,
+                correlation_id=correlation_id,
+                evidence_ref=outcome.bank_reference or "",
+                detail=outcome.detail or "",
             )
         return outcome
 
@@ -399,6 +415,23 @@ async def run_reconcile_cycle(
         on_escalate=_on_escalate,
         on_confirmed=_on_confirmed,
     )
+
+    # Durable internal-outcome decisions for verdicts that can advance
+    # workflow (CONFIRMED fan-out / UNCONFIRMED escalation + ACK chase).
+    # Decisions are internal opinions — never settlement evidence.
+    for outcome in result.outcomes:
+        if outcome.status in (
+            ConfirmationStatus.CONFIRMED,
+            ConfirmationStatus.UNCONFIRMED,
+        ):
+            record_verdict_decision(
+                settings=settings,
+                uetr=outcome.uetr,
+                status=outcome.status.value,
+                correlation_id=correlation_id,
+                evidence_ref=outcome.bank_reference or "",
+                detail=outcome.detail or "",
+            )
 
     if settings.is_active and settings.transmit_configured:
         ack_requests = 0

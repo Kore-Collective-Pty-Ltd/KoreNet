@@ -17,6 +17,8 @@ kind: Deployment
 metadata:
   annotations:
     argocd.argoproj.io/sync-options: Replace=true
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
     autoheal.korenet.cloud/enabled: 'true'
     autoheal.korenet.cloud/enabledAt: '2026-07-18T05:44:42Z'
     autoheal.korenet.cloud/enabledBy: copilot-prime
@@ -2567,6 +2569,20 @@ spec:
               number: 8080
         path: /api/v1/ledger
         pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/sanc
+        pathType: Prefix
+      - backend:
+          service:
+            name: korenet-api
+            port:
+              number: 8080
+        path: /api/v1/aml
+        pathType: Prefix
   - host: openbanking.korenet.cloud
     http:
       paths:
@@ -2741,3 +2757,18 @@ spec:
     - eib.bank.korenet.cloud
     - fidelity.bank.korenet.cloud
     secretName: bank-wildcard-korenet-cloud-tls
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: korenet-korenet-api-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: korenet
+      app.kubernetes.io/name: korenet-api

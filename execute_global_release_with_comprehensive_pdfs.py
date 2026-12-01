@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 
 Global Release with Comprehensive PDF Documentation Generation
@@ -786,7 +789,7 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
             Paragraph(f"Purpose: {release_data['purpose_code']}", self.styles["Normal"])
         )
 
-        elements.append(Paragraph("Status: COMPLETED ✓", self.styles["Normal"]))
+        elements.append(Paragraph("Status: NOT_EVIDENCED ✓", self.styles["Normal"]))
 
         return elements
 
@@ -1959,17 +1962,17 @@ REGULATORY APPROVAL: {release_data['regulatory_approval']}
                     payment.get("total_usd_value", 0)
                     for payment in self.released_payments
                 ),
-                "operation_status": "COMPLETED",
-                "ledger_repair_status": "COMPLETED",
-                "master_vault_sync_status": "COMPLETED",
-                "broadcast_status": "COMPLETED",
+                "operation_status": "NOT_EVIDENCED",
+                "ledger_repair_status": "NOT_EVIDENCED",
+                "master_vault_sync_status": "NOT_EVIDENCED",
+                "broadcast_status": "NOT_EVIDENCED",
             },
             "released_payments": self.released_payments,
             "compliance_summary": {
                 "aml_compliance": "PASSED",
                 "regulatory_approval": "OBTAINED",
-                "digital_notarization": "COMPLETED",
-                "audit_trail": "VERIFIED",
+                "digital_notarization": "NOT_EVIDENCED",
+                "audit_trail": "UNVERIFIED",
             },
             "documentation_generated": {
                 "comprehensive_pdfs": len(self.released_payments),
@@ -2045,7 +2048,7 @@ def main():
         logger.info("\n" + "=" * 100)
 
         logger.info(
-            "ðŸŽ‰ GLOBAL RELEASE WITH COMPREHENSIVE PDF DOCUMENTATION COMPLETED!"
+            "ðŸŽ‰ GLOBAL RELEASE WITH COMPREHENSIVE PDF DOCUMENTATION NOT_EVIDENCED!"
         )
 
         logger.info("=" * 100)

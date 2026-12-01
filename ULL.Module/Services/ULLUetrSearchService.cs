@@ -1,17 +1,16 @@
 using Common.Fabric.Audit;
-using Common.Fabric.Finality;
 using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using KoreNet.Common.Persistence;
 using System.Net.Http.Json;
 
 namespace ULL.Module.Services;
 
 /// <summary>
 /// PRODUCTION ULL UETR Search Service
-/// Wired to EventBus (Azure Service Bus), Graph API, PCF Payment Finality Vector, and cross-service integration
+/// Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
 /// No stubs, no simulations, no fallbacks
 /// </summary>
 public class ULLUetrSearchService : IULLUetrSearchService
@@ -28,8 +27,6 @@ public class ULLUetrSearchService : IULLUetrSearchService
     private readonly IKoreNowUetrSearchService? _koreNowUetrSearch;
     private readonly IKoreOrchestratorUetrSearchService? _koreOrchestratorUetrSearch;
     private readonly IKorePayUetrSearchService? _korePayUetrSearch;
-    private const string UetrEventsTopic = "uetr-events";
-    private readonly IPaymentFinalityVectorClient? _finality;
 
     public ULLUetrSearchService(
         ILogger<ULLUetrSearchService> logger,
@@ -43,8 +40,7 @@ public class ULLUetrSearchService : IULLUetrSearchService
         IKoreRouterUetrSearchService? koreRouterUetrSearch = null,
         IKoreNowUetrSearchService? koreNowUetrSearch = null,
         IKoreOrchestratorUetrSearchService? koreOrchestratorUetrSearch = null,
-        IKorePayUetrSearchService? korePayUetrSearch = null,
-        IPaymentFinalityVectorClient? finality = null)
+        IKorePayUetrSearchService? korePayUetrSearch = null)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -58,14 +54,10 @@ public class ULLUetrSearchService : IULLUetrSearchService
         _koreNowUetrSearch = koreNowUetrSearch;
         _koreOrchestratorUetrSearch = koreOrchestratorUetrSearch;
         _korePayUetrSearch = korePayUetrSearch;
-        _finality = finality;
     }
 
-    public Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
-        => SearchByUetrAsync(uetr, null, cancellationToken);
-
     /// <summary>
-    /// Returns the caller's correlation id when it is a safe token (≤128 chars of
+    /// Returns the caller's correlation id when it is a safe token (<=128 chars of
     /// [A-Za-z0-9-_.:]); otherwise mints a new one so every event still carries one.
     /// </summary>
     public static string NormalizeCorrelationId(string? candidate) =>
@@ -95,6 +87,9 @@ public class ULLUetrSearchService : IULLUetrSearchService
         return true;
     }
 
+    public Task<UetrSearchResult> SearchByUetrAsync(string uetr, CancellationToken cancellationToken = default)
+        => SearchByUetrAsync(uetr, null, cancellationToken);
+
     public async Task<UetrSearchResult> SearchByUetrAsync(string uetr, string? correlationId, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("ULL SearchByUetr: searching for UETR {Uetr}", uetr);
@@ -102,7 +97,6 @@ public class ULLUetrSearchService : IULLUetrSearchService
         // Publish search event to EventBus (Azure Service Bus)
         var searchEvent = new UetrSearchEvent
         {
-            Topic = UetrEventsTopic,
             Uetr = uetr,
             SearchSource = "ULL",
             SearchStatus = "Initiated",
@@ -113,32 +107,45 @@ public class ULLUetrSearchService : IULLUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Transaction state comes from PCF's Payment Finality Vector (evidence-backed,
-        // MSSQL). koreId/finality are reported as PCF states them; nothing is inferred.
+        // Query transaction store via Fabric (Azure PostgreSQL)
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
+
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
         decimal? amount = null;
         var additionalData = new Dictionary<string, object>();
 
-        if (_finality is null)
+        try
         {
-            additionalData["transactionStoreError"] = "PAYMENT_FINALITY_CLIENT_NOT_CONFIGURED";
+            await using var conn = KoreDb.CreateResolved(connectionString);
+            await conn.OpenAsync(cancellationToken);
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = @"SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
+                                       beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
+                                FROM fabric.transactions
+                                WHERE uetr = @uetr
+                                  AND core_status IN ('POSTED','SETTLED')
+                                  AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
+                                ";
+            cmd.AddParam("uetr", uetr);
+            await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                koreId = reader.IsDBNull(0) ? null : reader.GetString(0);
+                coreStatus = reader.IsDBNull(1) ? null : reader.GetString(1);
+                koreStatus = reader.IsDBNull(2) ? null : reader.GetString(2);
+                amount = reader.IsDBNull(3) ? null : reader.GetDecimal(3);
+                currency = reader.IsDBNull(4) ? null : reader.GetString(4);
+                beneficiaryName = reader.IsDBNull(5) ? null : reader.GetString(5);
+                beneficiaryAccount = reader.IsDBNull(6) ? null : reader.GetString(6);
+                senderBic = reader.IsDBNull(7) ? null : reader.GetString(7);
+                beneficiaryBic = reader.IsDBNull(8) ? null : reader.GetString(8);
+            }
         }
-        else
+        catch (Exception ex)
         {
-            var lookup = await _finality.GetAsync(uetr, cancellationToken);
-            if (lookup.Vector is { } vector)
-            {
-                koreId = vector.PaymentId;
-                coreStatus = vector.FinalityState;
-                koreStatus = vector.ConvergenceState;
-                additionalData["finalityVectorId"] = vector.VectorId;
-                additionalData["final"] = vector.Final;
-            }
-            else
-            {
-                additionalData["transactionStoreError"] = lookup.Unavailable ?? "PCF_UNAVAILABLE";
-            }
+            _logger.LogError(ex, "ULL SearchByUetr: transaction store query failed for UETR {Uetr}", uetr);
+            additionalData["transactionStoreError"] = ex.Message;
         }
 
         // Query Graph API (KORS.GoLive correlation graph)
@@ -274,7 +281,6 @@ public class ULLUetrSearchService : IULLUetrSearchService
         // Publish result event to EventBus
         var resultEvent = new UetrSearchResultEvent
         {
-            Topic = UetrEventsTopic,
             Uetr = uetr,
             ResultSource = "ULL",
             MatchCount = success ? 1 : 0,
@@ -321,16 +327,15 @@ public class ULLUetrSearchService : IULLUetrSearchService
     {
         _logger.LogInformation("ULL SearchByKoreId: searching for KoreId {KoreId}", koreId);
 
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1";
-            cmd.Parameters.AddWithValue("koreId", koreId);
+            cmd.CommandText = @"SELECT TOP 1 uetr FROM fabric.transactions WHERE kore_id = @koreId ";
+            cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
                 return await SearchByUetrAsync(uetr, cancellationToken);
@@ -414,21 +419,20 @@ public class ULLUetrSearchService : IULLUetrSearchService
 
     private async Task<UetrSyncStatus> QuerySyncStatusAsync<T>(string tableName, string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = @"SELECT
-                COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
-                COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
-                COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
+                ISNULL(SUM(CASE WHEN sync_status = 'SYNCED' THEN 1 ELSE 0 END),0) as synced_count,
+                ISNULL(SUM(CASE WHEN sync_status = 'PENDING' THEN 1 ELSE 0 END),0) as pending_count,
+                ISNULL(SUM(CASE WHEN sync_status = 'FAILED' THEN 1 ELSE 0 END),0) as failed_count,
                 MAX(updated_at) as last_sync
-                FROM uetr_sync_ledger WHERE service_name = @svc";
-            cmd.Parameters.AddWithValue("svc", serviceName);
+                FROM fabric.uetr_sync_ledger WHERE service_name = @svc";
+            cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -449,17 +453,16 @@ public class ULLUetrSearchService : IULLUetrSearchService
 
     private async Task<UvSyncStatus> QueryUvSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1";
-            cmd.Parameters.AddWithValue("svc", serviceName);
+            cmd.CommandText = @"SELECT current_state, ISNULL(SUM(CASE WHEN current_state <> 'SETTLED' THEN 1 ELSE 0 END),0) as pending
+                FROM fabric.uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY";
+            cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -478,17 +481,16 @@ public class ULLUetrSearchService : IULLUetrSearchService
 
     private async Task<RailSyncStatus> QueryRailSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         var railStatuses = new Dictionary<string, bool>();
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc";
-            cmd.Parameters.AddWithValue("svc", serviceName);
+            cmd.CommandText = @"SELECT rail_name, is_synced FROM fabric.rail_sync_ledger WHERE service_name = @svc";
+            cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
@@ -508,16 +510,15 @@ public class ULLUetrSearchService : IULLUetrSearchService
 
     private async Task<LedgerSyncStatus> QueryLedgerSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("Postgres connection string is not configured; the hardcoded korenetprog fallback was removed (fail closed).");
+        var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         try
         {
-            await using var conn = new NpgsqlConnection(connectionString);
+            await using var conn = KoreDb.CreateResolved(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1";
-            cmd.Parameters.AddWithValue("svc", serviceName);
+            cmd.CommandText = @"SELECT drift_score, unreconciled_count FROM fabric.ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY";
+            cmd.AddParam("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {

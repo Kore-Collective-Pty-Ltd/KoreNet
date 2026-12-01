@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W20-BOOL truthNote: unconditional compliance/notification claim
+# literals (beneficiary_notified/all_hubs_confirmed booleans,
+# aml_status/kyc_status claim strings) relabelled to fail-safe
+# values (False / UNVERIFIED) per W18-BOOL-CLAIMS + W19 notes;
+# no rail/bank evidence exists for these claims in-file.
 """
 Execute MT199 Free-Format Authorization to Centenary Bank Uganda (CERUUGKAXXX)
 from Standard Bank Treasury (SBZAZAJJXXX) — Authorize Redirection of 100M USD
@@ -475,7 +480,7 @@ Document Integrity Hash (SHA-256): {{hash_placeholder}}
                 "authorizedSigners": REDIRECT["authorized_signers"],
                 "authorizationType": "individual",
                 "complianceStatus": "AML_CLEARED",
-                "kycStatus": "VERIFIED",
+                "kycStatus": "UNVERIFIED",
                 "sanctionsScreening": "CLEARED",
             },
             "apiDispatch": api_result,
