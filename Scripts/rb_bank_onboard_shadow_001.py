@@ -112,16 +112,20 @@ BANKS: dict[str, dict[str, Any]] = {
         ],
     },
     "RB-ONBOARD-BBVAESMM-001": {
-        "slug": "bbvaesmm", "bic": "BBVAESMM", "bankCode": "BBVA",
+        "slug": "bbvaesmm", "bic": "BBVAESMM", "bankCode": "BBV",
         "legalName": "Banco Bilbao Vizcaya Argentaria, S.A.",
+        # westeurope completion runbook - served by rb_onboard_bbvaesmm_001.py,
+        # never by this southafricanorth handler (bank dict kept here so the
+        # shared provisioning/validation helpers resolve runbookId correctly).
+        "externalHandler": True,
         "namespace": "bank-bbvaesmm", "createNamespace": True,
         "gatewayHost": "bbvaesmm.edge.korenet.cloud",
         "requestedAction": "ONBOARD_BBVAESMM_SHADOW",
         "sbSubscription": "bbvaesmm-ledger-sync",
         "nodeIds": [
-            "edge.bbvaesmm.production.southafricanorth",
-            "bankface.bbvaesmm.production.southafricanorth",
-            "korenet.bank-rail.bbvaesmm.production.southafricanorth",
+            "edge.bbvaesmm.production.westeurope",
+            "bankface.bbvaesmm.production.westeurope",
+            "korenet.bank-rail.bbvaesmm.production.westeurope",
         ],
     },
 }
@@ -513,6 +517,11 @@ def main() -> int:
     if bank is None:
         emit(runbook_id or "UNKNOWN", "FAILED", correlation_id,
              "runbookId is not a member of the shared onboarding family")
+        return 2
+    if bank.get("externalHandler"):
+        emit(runbook_id, "FAILED", correlation_id,
+             "runbookId is bound to a dedicated handler (see spec scriptPath); "
+             "this shared southafricanorth handler must not run it")
         return 2
     expected_phrase = f"CONFIRM RUNBOOK EXECUTION: {runbook_id}"
     if os.environ.get("KORENET_CONFIRMATION_PHRASE") != expected_phrase:

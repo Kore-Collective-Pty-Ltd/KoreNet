@@ -1,0 +1,60 @@
+{
+  "startedUtc": "2026-11-28T05:42:34.354714+00:00",
+  "evidenceVersion": 1,
+  "publicAddresses": {
+    "holder": "0xCB749c91246DFE9f197AD64c6DC2b9886FDAF598",
+    "deployer": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+    "ed15": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E"
+  },
+  "preChecks": {
+    "koreChainId": 7777,
+    "koreBlock": 279,
+    "holderKusdBalance": "10000000000000000000000000000",
+    "holderAllowanceEV": "10000000000000000000000000000",
+    "assetEnabled": true,
+    "nextLockId": 1,
+    "ethChainId": 1,
+    "ethBlock": 26511702,
+    "waSupplyBefore": "0",
+    "waMsBalanceBefore": "0",
+    "bridgeThreshold": 2,
+    "bridgeSignerCount": 2,
+    "deployerEthBalanceWei": "4653180716062902"
+  },
+  "phase2Lock": {
+    "txHash": "28dfa89ce636bec58b7c644bcdd8b782e55a9879ec4e4b04515500b321905477",
+    "status": 1,
+    "blockNumber": 280,
+    "gasUsed": 214648,
+    "lockId": 2,
+    "event": {
+      "lockId": "2",
+      "asset": "0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f",
+      "depositor": "0xCB749c91246DFE9f197AD64c6DC2b9886FDAF598",
+      "amount": "10000000000000000000000000000",
+      "destChainId": "1",
+      "destRecipient": "000000000000000000000000af3e508335c7853ba433fa2543fa22db8cfbcec5"
+    },
+    "koreRecipientBytes32": "0x000000000000000000000000af3e508335c7853ba433fa2543fa22db8cfbcec5"
+  },
+  "phase3Mint": {
+    "mintDigest": "0x4decaf2ef31b2b01797d3b92e1f817464abcff0bff6a3641024578f70a1e6a55",
+    "lockKey": "0xd4024dbe4bf83b9a96fe2893ac716404868b3f4b24e138f21a6207e7d9a91bdd",
+    "signerOrder": [
+      "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E"
+    ],
+    "signaturesCount": 2,
+    "txHash": "ed322f39162abd095c09976e7f5a5476fd6e646308d025350d8779d81e984633",
+    "status": 1,
+    "blockNumber": 26511703,
+    "gasUsed": 288488,
+    "effectiveGasPriceWei": "75851139",
+    "verification": {
+      "waTotalSupply": "0",
+      "msEthWrappedBalance": "0",
+      "consumedLocks": true
+    }
+  },
+  "completedUtc": "2026-11-28T05:42:52.655092+00:00"
+}
