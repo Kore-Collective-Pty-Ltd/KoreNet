@@ -9,7 +9,10 @@ RECEIPTS_DIR="${RECEIPTS_DIR:-receipts}"
 mkdir -p "${RECEIPTS_DIR}"
 
 connect_aks() {
-  az aks get-credentials --resource-group "${AKS_RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing --admin=false >/dev/null
+  # RBAC user credentials (the WIF service connection is not cluster-admin;
+  # --admin is a valueless flag, never pass false to it). If RBAC denies access,
+  # grant the service connection principal Azure Kubernetes Service Cluster User Role.
+  az aks get-credentials --resource-group "${AKS_RESOURCE_GROUP}" --name "${AKS_CLUSTER}" --overwrite-existing >/dev/null
   kubectl config current-context
 }
 
