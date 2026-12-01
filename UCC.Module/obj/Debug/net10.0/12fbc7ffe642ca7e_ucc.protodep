@@ -1,0 +1,2 @@
+obj\Debug\net10.0\Protos/Ucc.cs \
+obj\Debug\net10.0\Protos/UccGrpc.cs: Protos/ucc.proto

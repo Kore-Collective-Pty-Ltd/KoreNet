@@ -1,0 +1,262 @@
+﻿{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.24",
+  "version": "90.0.0",
+  "id": "86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
+  "developer": {
+    "name": "Kore Collective Pty Ltd",
+    "websiteUrl": "https://korenet.cloud",
+    "privacyUrl": "https://korenet.cloud/privacy",
+    "termsOfUseUrl": "https://korenet.cloud/terms"
+  },
+  "name": {
+    "short": "The Commander",
+    "full": "The Commander - Sovereign Operations Commander"
+  },
+  "description": {
+    "short": "Tactical sovereign command, operations control, and fleet orchestration",
+    "full": "Sovereign Operations Commander for KoreNet. Commands tactical sovereign operations, fleet-wide orchestration, and mission-critical payment execution. Enforces operational discipline across the KoreNet fleet and executes sovereign commands with full authority over the tactical operations layer."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#1A2E1A",
+  "bots": [
+    {
+      "botId": "86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
+      "scopes": [
+        "team",
+        "personal",
+        "groupChat"
+      ],
+      "supportsFiles": true,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "team",
+            "personal",
+            "groupChat"
+          ],
+          "commands": [
+            {
+              "title": "command",
+              "description": "Issue a sovereign tactical command to the KoreNet fleet"
+            },
+            {
+              "title": "fleet",
+              "description": "Query fleet-wide operational status and agent health"
+            },
+            {
+              "title": "execute",
+              "description": "Execute a sovereign operation with tactical authority"
+            },
+            {
+              "title": "operations",
+              "description": "Review current sovereign operations and mission state"
+            },
+            {
+              "title": "status",
+              "description": "Get The Commander operational status"
+            },
+            {
+              "title": "help",
+              "description": "Show available command operations"
+            },
+            {
+              "title": "eventbus",
+              "description": "Query EventBus status and infrastructure error routing"
+            },
+            {
+              "title": "errors",
+              "description": "Show recent errors from EventBus infrastructure and settlement queues"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "staticTabs": [
+    {
+      "entityId": "operations-dashboard",
+      "name": "Operations",
+      "contentUrl": "https://api.korenet.cloud/operations-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/operations-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "fleet-command-dashboard",
+      "name": "Fleet Command",
+      "contentUrl": "https://api.korenet.cloud/fleet-command-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/fleet-command-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "eventbus-dashboard",
+      "name": "EventBus",
+      "contentUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/eventbus-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "admin-portal",
+      "name": "Admin Portal",
+      "contentUrl": "https://admin.korenet.cloud",
+      "websiteUrl": "https://admin.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "platform-operator-portal",
+      "name": "Platform Admin",
+      "contentUrl": "https://admin.korenet.cloud/platform-operator",
+      "websiteUrl": "https://admin.korenet.cloud/platform-operator",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "customer-portal",
+      "name": "Portal",
+      "contentUrl": "https://portal.korenet.cloud",
+      "websiteUrl": "https://portal.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "ncd-portal",
+      "name": "NCD Portal",
+      "contentUrl": "https://ncd.korenet.cloud",
+      "websiteUrl": "https://ncd.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "crm-portal",
+      "name": "CRM",
+      "contentUrl": "https://crm.korenet.cloud",
+      "websiteUrl": "https://crm.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "cards-dashboard",
+      "name": "Cards",
+      "contentUrl": "https://api.korenet.cloud/cards-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/cards-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "overdrafts-dashboard",
+      "name": "Overdrafts",
+      "contentUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
+      "websiteUrl": "https://api.korenet.cloud/overdrafts-dashboard.html",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    },
+    {
+      "entityId": "banking-dashboard",
+      "name": "Banking",
+      "contentUrl": "https://banking.korenet.cloud",
+      "websiteUrl": "https://banking.korenet.cloud",
+      "scopes": [
+        "personal",
+        "team"
+      ]
+    }
+  ],
+  "webApplicationInfo": {
+    "id": "86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
+    "resource": "api://teams-bot.korenet.cloud/86d9c3a6-504a-4d79-8bbb-ddbaf379df07"
+  },
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "korenet.cloud",
+    "*.korenet.cloud",
+    "login.microsoftonline.com",
+    "graph.microsoft.com",
+    "management.azure.com",
+    "portal.azure.com",
+    "github.com",
+    "*.github.com",
+    "raw.githubusercontent.com",
+    "api.githubcopilot.com",
+    "copilotstudio.microsoft.com",
+    "*.windows.net",
+    "eventhubs.azure.net",
+    "token.botframework.com"
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://api.korenet.cloud/agent-config.html",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team",
+        "groupChat"
+      ],
+      "context": [
+        "channelTab",
+        "privateChatTab"
+      ]
+    }
+  ],
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "da-86d9c3a6-504a-4d79-8bbb-ddbaf379df07",
+        "file": "declarative-agent-manifest.json"
+      }
+    ]
+  },
+  "activities": {
+    "activityTypes": [
+      {
+        "type": "agentResponse",
+        "description": "KoreNet agent response with EventBus routing",
+        "templateText": "{actor} agent responded to {trigger}"
+      },
+      {
+        "type": "errorEvent",
+        "description": "Error routed to KoreNet EventBus",
+        "templateText": "{component} error: {errorCode} - {message}"
+      },
+      {
+        "type": "runtimeAccessPosture",
+        "description": "Admin-consented Entra, Agents 365, GitHub, and cluster/runtime access posture changed",
+        "templateText": "{agent} access posture: {status}"
+      },
+      {
+        "type": "trainingComplete",
+        "description": "Agent persona training contract and tool readiness are complete",
+        "templateText": "{agent} training complete for {capabilitySet}"
+      }
+    ]
+  }
+}
