@@ -1,0 +1,55 @@
+# Mizuho Bank (MHCBJPJT) Edge Node Configuration
+bank:
+  slug: "mizuho"
+  code: "MHCB"
+  name: "Mizuho Bank, Ltd."
+  swiftBic: "MHCBJPJT"
+  sarbLicense: "FSA-JP-REGISTERED"  # FSA Japan registered bank; field name retained for chart schema
+  tier: "premium"
+
+replicaCount: 2
+
+
+edgeNode:
+  centralCluster:
+    endpoint: "https://api.korenet.cloud"
+    grpcEndpoint: "grpc.korenet.cloud:443"
+    tunnelType: "wireguard"
+  compliance:
+    sarbEnabled: false
+    popiaEnabled: false
+    dataResidency: "JP"
+    realTimeReporting: false
+  transactionRelay:
+    maxTpsPerBank: 10000
+    iso20022Enabled: true
+    swiftEnabled: true
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: true
+    maxIntermediaryHops: 3
+    defaultSettlementCurrency: "JPY"
+
+ingress:
+  hosts:
+    - host: mizuho.edge.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: mizuho-edge-tls
+      hosts:
+        - mizuho.edge.korenet.cloud
+
+database:
+  host: ""
+  name: "edge_ledger_mizuho"
+  username: ""
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi

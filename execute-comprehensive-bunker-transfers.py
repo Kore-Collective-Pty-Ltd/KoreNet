@@ -444,7 +444,7 @@ def execute_bunker_bitcoin_transfer(amount, destination, recipient_name):
 
         if response.status_code == 200:
             result = response.json()
-            tx_hash = result.get("transactionHash", "BUNKER_BTC_TX_HASH")
+            tx_hash = result.get("transactionHash")
             print(f"✅ Bitcoin transfer to {recipient_name}: {tx_hash}")
             print(f"   Amount: {amount} BTC")
             print(f"   To: {destination}")
@@ -491,7 +491,7 @@ def execute_bunker_ethereum_transfer(amount, destination, recipient_name):
 
         if response.status_code == 200:
             result = response.json()
-            tx_hash = result.get("transactionHash", "BUNKER_ETH_TX_HASH")
+            tx_hash = result.get("transactionHash")
             print(f"✅ Ethereum transfer to {recipient_name}: {tx_hash}")
             print(f"   Amount: {amount} ETH")
             print(f"   To: {destination}")
@@ -541,7 +541,7 @@ def execute_original_kcsa_transfers():
 
         if usdt_response.status_code == 200:
             usdt_result = usdt_response.json()
-            tx_hash = usdt_result.get("transactionHash", "KCSA_USDT_TX_HASH")
+            tx_hash = usdt_result.get("transactionHash")
             print(f"✅ USDT transfer: {tx_hash}")
             print(f"   ðŸ”— Verify: https://tronscan.org/#/transaction/{tx_hash}")
             results["usdt"] = tx_hash
@@ -573,7 +573,7 @@ def execute_original_kcsa_transfers():
 
         if btc_response.status_code == 200:
             btc_result = btc_response.json()
-            tx_hash = btc_result.get("transactionHash", "KCSA_BTC_TX_HASH")
+            tx_hash = btc_result.get("transactionHash")
             print(f"✅ Bitcoin transfer: {tx_hash}")
             print(f"   ðŸ”— Verify: https://blockstream.info/tx/{tx_hash}")
             results["btc"] = tx_hash

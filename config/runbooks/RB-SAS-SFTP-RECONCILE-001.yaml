@@ -1,0 +1,63 @@
+runbookId: RB-SAS-SFTP-RECONCILE-001
+version: 1.0.0
+status: ACTIVE
+risk: LOW
+title: SAS SFTP submission reconciliation (read-only)
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  fabricFirst: true
+  directDatabaseWrites: prohibited
+  idempotent: true
+  pnrPreflightRequired: false
+  approvalEnvelopeRequired: false
+  confirmationPhraseRequired: false
+  killSwitchClearRequired: false
+  observeOnly: true
+  executionIntentRequired: false
+  rollbackOnFailure: false
+
+channel:
+  provider: SAS
+  transport: SFTP (read-only)
+  register: deployments/sovereign_evidence/sas_sftp_submit/submissions.jsonl
+
+preconditions:
+  - id: SUBMISSION_REGISTER_PRESENT
+    description: At least one register entry (optionally filtered by batchReference).
+  - id: SAS_ENDPOINT_HOST_KEY_PINNED
+    description: Pinned, authenticated SFTP session.
+
+parameters:
+  required: [correlationId]
+  optional: [batchReference, registerPath, layoutPath]
+
+guards:
+  zeroAutomaticRetries: true
+  readOnly: true
+  neverClearUnknown: true
+
+verdicts:
+  CONSISTENT: Remote file present with matching SHA-256 or acknowledgement evidence.
+  REMOTE_MISMATCH: Remote file SHA-256 differs from the approved file.
+  NO_REMOTE_EVIDENCE: Neither remote file nor acknowledgement found.
+  NEEDS_MANUAL_RECONCILIATION: Local outcome UNKNOWN or REMOTE_EXISTS; human must resolve.
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_sas_sftp_reconcile_001.py
+  library: korenet_infrastructure/services/sas_runbooks.py
+  writeGate: none
+  executable: true
+  directExecutionSupported: true
+  exitCodes: {0: CLEAN, 2: REFUSED, 3: BREAKS_FOUND}
+
+errorRouting:
+  breaks: korenet-settlement-errors
+  transport: korenet-vault-errors
+  configuration: korenet-infrastructure-errors
+
+evidence:
+  emits: [sas.reconcile.clean, sas.reconcile.breaks, sas.reconcile.refused]
+  output: deployments/sovereign_evidence/sas_sftp_reconcile/

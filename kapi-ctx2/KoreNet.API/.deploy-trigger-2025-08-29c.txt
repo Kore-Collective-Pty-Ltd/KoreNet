@@ -1,3 +1,0 @@
-trigger: run full build+deploy to korenetapi-prod via GitHub Actions
-timestamp: 2025-08-29T19:53:10Z
-reason: no-op change to trigger .github/workflows/korenet-api-appservice.yml on push to main

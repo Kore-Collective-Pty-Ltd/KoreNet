@@ -26,4 +26,14 @@ spec:
           imagePullPolicy: {{ .Values.migration.image.pullPolicy }}
           env:
             {{- include "korevault.secretEnv" . | nindent 12 }}
+            {{- with .Values.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.envFromSecrets }}
+          envFrom:
+            {{- range . }}
+            - secretRef:
+                name: {{ . }}
+            {{- end }}
+          {{- end }}
 {{- end }}

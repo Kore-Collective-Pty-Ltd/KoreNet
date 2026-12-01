@@ -88,7 +88,7 @@ spec:
             {{- end }}
             {{- if (.Values.paymentTruth | default dict).enabled }}
             - name: KORENET_PAYMENT_TRUTH_STORE_DIR
-              value: /var/lib/payment-truth
+              value: {{ (.Values.paymentTruth | default dict).mountPath | default "/var/lib/payment-truth" | quote }}
             {{- end }}
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:
@@ -684,6 +684,10 @@ spec:
                   optional: true
             - name: FABRIC_DATA_API_ENDPOINT
               value: "http://localhost:8080/api/v1"
+            {{- if (.Values.pnrStatePersistence | default dict).enabled }}
+            - name: PNR_GOLIVE_STATE_PATH
+              value: {{ printf "%s/%s" (.Values.pnrStatePersistence.mountPath | default "/app/state/pnr") (.Values.pnrStatePersistence.stateFileName | default "golive-state.json") | quote }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: korenet-topology-hydration
@@ -722,7 +726,7 @@ spec:
               mountPath: /var/log
             {{- if (.Values.paymentTruth | default dict).enabled }}
             - name: payment-truth-store
-              mountPath: /var/lib/payment-truth
+              mountPath: {{ (.Values.paymentTruth | default dict).mountPath | default "/var/lib/payment-truth" }}
             {{- end }}
             {{- if (.Values.sentinel | default dict).enabled }}
             - name: sentinel-apk-storage
@@ -763,6 +767,10 @@ spec:
               mountPath: /mnt/truelayer-credentials
               readOnly: true
             {{- end }}
+            {{- if (.Values.pnrStatePersistence | default dict).enabled }}
+            - name: pnr-golive-state
+              mountPath: {{ .Values.pnrStatePersistence.mountPath | default "/app/state/pnr" }}
+            {{- end }}
       volumes:
         - name: krpt-config
           configMap:
@@ -796,7 +804,7 @@ spec:
         {{- if (.Values.paymentTruth | default dict).enabled }}
         - name: payment-truth-store
           persistentVolumeClaim:
-            claimName: {{ include "korenet-api.fullname" . }}-payment-truth
+            claimName: {{ (.Values.paymentTruth | default dict).existingClaim | default (printf "%s-payment-truth" (include "korenet-api.fullname" .)) }}
         {{- end }}
         {{- if (.Values.clientMtls | default dict).enabled }}
         - name: korenet-client-mtls
@@ -850,6 +858,11 @@ spec:
             readOnly: true
             volumeAttributes:
               secretProviderClass: {{ include "korenet-api.fullname" . }}-truelayer-credentials
+        {{- end }}
+        {{- if (.Values.pnrStatePersistence | default dict).enabled }}
+        - name: pnr-golive-state
+          persistentVolumeClaim:
+            claimName: {{ .Values.pnrStatePersistence.claimName | default (printf "%s-pnr-state" (include "korenet-api.fullname" .)) | quote }}
         {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:

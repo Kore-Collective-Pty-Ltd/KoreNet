@@ -385,8 +385,8 @@ transfer_data = {
 
 # Generate transaction hash
 tx_payload = json.dumps(transfer_data, sort_keys=True, default=str)
-tx_hash = hashlib.sha256(tx_payload.encode()).hexdigest()
-transfer_data["transaction_hash"] = tx_hash
+integrity_digest = hashlib.sha256(tx_payload.encode()).hexdigest()
+transfer_data["transaction_hash"] = integrity_digest
 
 print("=" * 80)
 print("FIDELITY TO BRYAN WALLET - PRODUCTION TRANSFER WITH ESCROW")
@@ -398,7 +398,7 @@ print(f"BTC Address: {bryan_wallet['bitcoin_address']}")
 print(f"Amount: 50 BTC (25 from Bryan's allocation + 25 from Sarah's allocation)")
 print(f"\nEscrow Smart Contract: {transfer_data['escrow']['contract_address']}")
 print(f"Release Condition: Immediate (Auto-release enabled)")
-print(f"Transaction Hash: {tx_hash}")
+print(f"Transaction Hash: {integrity_digest}")
 
 # Save comprehensive transfer record
 transfer_record = {

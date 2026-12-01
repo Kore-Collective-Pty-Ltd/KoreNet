@@ -15,7 +15,8 @@ public sealed class DesignTimeGenesisDbContextFactory : IDesignTimeDbContextFact
                  ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
                  ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Genesis_DB_CONNECTION or KORENET_SQL_CONNECTION_STRING for EF migrations.");
         var optionsBuilder = new DbContextOptionsBuilder<GenesisDbContext>();
-        optionsBuilder.UseKoreDb(cs);
+        optionsBuilder.UseKoreDb(cs, sqlserver: sqlOptions =>
+            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "genesis_core"));
         return new GenesisDbContext(optionsBuilder.Options);
     }
 }

@@ -786,11 +786,7 @@ def _load_locked_pay_pack_template() -> Any:
     if _LOCKED_TEMPLATE_MOD is not None:
         return _LOCKED_TEMPLATE_MOD
 
-    scripts_dir = str(_repo_root() / "Scripts")
-    if scripts_dir not in sys.path:
-        sys.path.insert(0, scripts_dir)
-
-    import pay_pack_v7_7_7_locked_template as tmpl
+    from korenet_infrastructure.services import pay_pack_v7_7_7_locked_template as tmpl
 
     root = _repo_root()
     crest = _first_existing_file(

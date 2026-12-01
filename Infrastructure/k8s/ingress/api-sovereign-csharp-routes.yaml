@@ -322,3 +322,33 @@ spec:
                 name: korenet-korenet-api
                 port:
                   number: 8080
+          # M1 settlement legs (lowercase): lock, vault classify, ULL + systems broadcast.
+          # Without these, api.korenet.cloud falls through to the legacy v13 catch-all.
+          - path: /api/settlement
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/vault
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/ull
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080
+          - path: /api/broadcast
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-korenet-api
+                port:
+                  number: 8080

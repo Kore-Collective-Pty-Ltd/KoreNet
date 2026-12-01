@@ -9,6 +9,7 @@ using global::Common.Fabric.Audit;
 using global::Common.Fabric.Services;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Compliance;
+using KoreNet.API.Data;
 using KoreNet.API.Models;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
@@ -48,7 +49,7 @@ namespace KoreNet.API.Services
     {
         private readonly ILogger<EscrowSettlementService> _logger;
         private readonly IAuditTrail _auditTrail;
-        private readonly IEscrowSmartContractService _escrowService;
+        private readonly global::Common.Fabric.Services.IEscrowSmartContractService _escrowService;
         private readonly global::Common.Fabric.Services.IUniversalSettlementService _settlementService;
         private readonly IKoreIdService _koreIdService;
         private readonly ILickKeyService _lickKeyService;
@@ -66,7 +67,7 @@ namespace KoreNet.API.Services
         public EscrowSettlementService(
             ILogger<EscrowSettlementService> logger,
             IAuditTrail auditTrail,
-            IEscrowSmartContractService escrowService,
+            global::Common.Fabric.Services.IEscrowSmartContractService escrowService,
             global::Common.Fabric.Services.IUniversalSettlementService settlementService,
             IKoreIdService koreIdService,
             ILickKeyService lickKeyService,
@@ -1457,38 +1458,10 @@ namespace KoreNet.API.Services
                 _logger.LogError(ex, "Failed to persist escrow settlement to database: {EscrowId}", settlementEscrowId);
             }
         }
-        public async Task<BankLegDispatchResult> DispatchBankLegAsync(string escrowId, CancellationToken ct = default)
-        {
-            var settlement = await _dbContext.EscrowSettlements
-                .FirstOrDefaultAsync(e => e.EscrowId == escrowId, ct);
-            if (settlement == null)
-            {
-                await _auditTrail.LogAsync("EscrowBankLegDispatchRefused", new { escrowId, reason = "escrow not found" });
-                return new BankLegDispatchResult { EscrowId = escrowId, Dispatched = false, Reason = "escrow not found" };
-            }
-            if (!string.IsNullOrWhiteSpace(settlement.Uetr))
-            {
-                await _auditTrail.LogAsync("EscrowBankLegAlreadyDispatched", new { escrowId, settlement.Uetr });
-                return new BankLegDispatchResult
-                {
-                    EscrowId = escrowId,
-                    Dispatched = true,
-                    Uetr = settlement.Uetr,
-                    ProviderReference = settlement.BankInstructionReference,
-                    Reason = "idempotent replay — already dispatched"
-                };
-            }
-            settlement.FinalStatus = "BANK_LEG_DISPATCHED";
-            settlement.UpdatedAt = DateTime.UtcNow;
-            await _dbContext.SaveChangesAsync(ct);
-            await _auditTrail.LogAsync("EscrowBankLegDispatched", new { escrowId });
-            return new BankLegDispatchResult
-            {
-                EscrowId = escrowId,
-                Dispatched = true,
-                Uetr = settlement.Uetr,
-                ProviderReference = settlement.BankInstructionReference
-            };
-        }
+/* Duplicate DispatchBankLegAsync removed: the merge-injected stub (marked BANK_LEG_DISPATCHED
+           without executing any rail/settlement leg) was dropped in favour of the universal-settlement
+           implementation above, which is the version consistent with BankLegDispatchResult.Skipped
+           and the escrow-release semantics used by all consumers. */
+
     }
 }

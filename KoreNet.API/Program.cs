@@ -95,6 +95,33 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONM
 }
 builder.Configuration.AddJsonFile("appsettings.Orchestration.json", optional: true, reloadOnChange: true);
 builder.Configuration.AddYamlFile("appsettings.GlobalServices.yaml", optional: true, reloadOnChange: true);
+// Capitec H2H Key Vault aliases (CAPITEC-H2H-CLIENT-ID / -SECRET / -API-KEY / -API-BASE-URL,
+// CAPITEC-H2H-ARMED, CAPITEC-TRANSPORT-CERT-PFX, CAPITEC-TRUSTED-TOPOLOGY*, ...) hot-reloaded
+// from koreconfigsa so arming the rail takes effect without a pod restart. Non-fatal when the
+// workload identity is absent (local dev): the transmit path stays fail-closed regardless
+// because every guard re-resolves from configuration at call time.
+if (KoreNet.API.Services.Capitec.CapitecKeyVaultCredentialFactory.TryCreate(
+        builder.Configuration, out var capitecKvCredential, out var capitecKvReason)
+    && capitecKvCredential is not null)
+{
+    var capitecVaultUrl = builder.Configuration["Azure:KeyVault:Url"]
+        ?? $"https://{builder.Configuration["Azure:KeyVault:Name"] ?? builder.Configuration["KeyVault:Name"] ?? "koreconfigsa"}.vault.azure.net";
+    KoreNet.API.Services.Capitec.CapitecKeyVaultConfigurationExtensions.AddCapitecKeyVault(
+        builder.Configuration,
+        new Uri(capitecVaultUrl),
+        capitecKvCredential,
+        TimeSpan.FromMinutes(5));
+}
+else
+{
+    Console.Error.WriteLine(System.Text.Json.JsonSerializer.Serialize(new
+    {
+        level = "warning",
+        eventType = "CAPITEC_KEYVAULT_PROVIDER_SKIPPED",
+        detail = capitecKvReason,
+        timestampUtc = DateTimeOffset.UtcNow,
+    }));
+}
 static bool IsMissingOrPlaceholder(string? value)
 {
     if (string.IsNullOrWhiteSpace(value)) return true;
@@ -456,6 +483,37 @@ builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
             ?? throw new InvalidOperationException(
                 "An Azure SQL connection string (ConnectionStrings:VaultDb / KORENET_SQL_CONNECTION_STRING) is required for vault entitlements."),
         sp.GetRequiredService<ILogger<KoreNet.API.Services.SqlVaultEntitlementStore>>()));
+// ── Sweep worker fleet gate ─────────────────────────────────────────────────
+// Every korenet-api deployment shares the same Azure SQL estate, and the image is
+// deployed to 300+ fleet deployments. Periodic workers that scan shared SQL state
+// on an interval (movement orchestration, reconciliation, finality sentinel, ack
+// retrieval, hold sweeps, resync, webhook-receipt drains) MUST run on ONE
+// designated deployment only — running them in every pod of every deployment
+// multiplies scan load against the same tables and was a key incident amplifier.
+//
+// Config schema (mirrors the SentinelLedgerFinality:WorkersEnabled precedent):
+//   SweepWorkers:Enabled                        — master switch, default true
+//   SweepWorkers:<WorkerKey>:Enabled            — per-worker override, default true
+// A worker is registered only when BOTH are true. Defaults deliberately preserve
+// current behavior so this rolls out safely: fleet deployments then opt OUT via
+// SweepWorkers__Enabled=false (or per-worker keys) except the one designated
+// sweeper deployment.
+using var sweepWorkerGateLoggerFactory = LoggerFactory.Create(logging => logging.AddConsole());
+var sweepWorkerGateLogger = sweepWorkerGateLoggerFactory.CreateLogger("KoreNet.SweepWorkersGate");
+bool SweepWorkerEnabled(string workerKey)
+{
+    var master = builder.Configuration.GetValue("SweepWorkers:Enabled", true);
+    var perWorker = builder.Configuration.GetValue($"SweepWorkers:{workerKey}:Enabled", true);
+    if (master && perWorker)
+    {
+        return true;
+    }
+    sweepWorkerGateLogger.LogWarning(
+        "Sweep worker {WorkerKey} registration SKIPPED — SweepWorkers:Enabled={MasterEnabled}, SweepWorkers:{WorkerKey}:Enabled={PerWorkerEnabled}. This pod relies on the designated sweeper deployment for {WorkerKey}.",
+        workerKey, master, workerKey, perWorker, workerKey);
+    return false;
+}
+
 // Movement Orchestrator — safety-poller that picks up PENDING transfers and dispatches via multi-rail
 builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
     builder.Configuration.GetSection(KoreNet.API.Workers.MovementOrchestratorOptions.SectionName));
@@ -465,10 +523,28 @@ builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.AP
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WiseRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.UniversalSettlementRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WellsFargoRailProvider>(); // default/catch-all
-builder.Services.AddHostedService<KoreNet.API.Workers.MovementOrchestratorWorker>();
-builder.Services.AddHostedService<KoreNet.API.Workers.MovementReconciliationWorker>();
-builder.Services.AddHostedService<KoreNet.API.Workers.PaymentFinalitySentinelWorker>();
-builder.Services.AddHostedService<KoreNet.API.Workers.AckRetrievalWorker>();
+if (SweepWorkerEnabled("MovementOrchestrator"))
+{
+    builder.Services.AddHostedService<KoreNet.API.Workers.MovementOrchestratorWorker>();
+}
+if (SweepWorkerEnabled("MovementReconciliation"))
+{
+    builder.Services.AddHostedService<KoreNet.API.Workers.MovementReconciliationWorker>();
+}
+if (SweepWorkerEnabled("PaymentFinalitySentinel"))
+{
+    builder.Services.AddHostedService<KoreNet.API.Workers.PaymentFinalitySentinelWorker>();
+}
+if (SweepWorkerEnabled("AckRetrieval"))
+{
+    builder.Services.AddHostedService<KoreNet.API.Workers.AckRetrievalWorker>();
+}
+// Periodic settlement reconciliation backlog prevention. The worker itself reads
+// SettlementReconciliation:Enabled (default true) so the hosted-service registration
+// remains stable across deployments while operations can disable execution by config.
+builder.Services.Configure<KoreNet.API.Workers.SettlementReconciliationOptions>(
+    builder.Configuration.GetSection(KoreNet.API.Workers.SettlementReconciliationOptions.SectionName));
+builder.Services.AddHostedService<KoreNet.API.Workers.SettlementReconciliationWorker>();
 builder.Services.AddScoped<KoreNet.API.Services.ISentinelTracerService, KoreNet.API.Services.SentinelTracerService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickOrchestrationService, KoreNet.API.Services.LickOrchestrationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ILickSignatureService, KoreNet.API.Services.LickSignatureService>();
@@ -547,6 +623,9 @@ builder.Services.AddScoped<KoreNet.API.Services.BankBridgeAccountDetailsService>
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantIdentityService, KoreNet.API.Services.CorePlatform.TenantIdentityService>();
 builder.Services.AddScoped<KoreNet.API.Services.CorePlatform.ITenantProvisioningService, KoreNet.API.Services.CorePlatform.TenantProvisioningService>();
 builder.Services.AddTransient<KoreNet.API.Auth.FabricGatewayServiceAuthHandler>();
+// Service JWTs for calls into the Fabric host (crypto relay send + read-only
+// status). Singleton: ServiceTokenIssuer caches and renews its own token.
+builder.Services.AddSingleton<KoreNet.API.Auth.FabricServiceTokenProvider>();
 builder.Services.AddHttpClient("FabricGateway", (sp, client) =>
 {
     var configuration = sp.GetRequiredService<IConfiguration>();
@@ -676,8 +755,26 @@ if (koreNetSql.TrustServerCertificate ||
     throw new InvalidOperationException(
         "[DB-CONNECTION] SQL Server TLS encryption and certificate validation are mandatory.");
 }
-builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
-    options.UseSqlServer(koreNetSql.ConnectionString));
+builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>((sp, options) =>
+{
+    options.UseSqlServer(koreNetSql.ConnectionString);
+    // KoreNetDbContext is the single EF instance per scope (FabricDbContext forwards
+    // to it below), so the same ISaveChangesInterceptor pipeline AddFabricData wires
+    // for FabricDbContext (e.g. OmegaFinalVaultMirrorInterceptor Stage C dual-write)
+    // must attach here as well — otherwise mirror writes would silently stop firing.
+    var interceptors = sp.GetServices<Microsoft.EntityFrameworkCore.Diagnostics.ISaveChangesInterceptor>();
+    foreach (var icpt in interceptors)
+        options.AddInterceptors(icpt);
+});
+// KoreNetDbContext subclasses FabricDbContext against the same database. Without this
+// forwarding registration, each scope materialises TWO independent contexts whose
+// connection strings resolve through different env-var precedence chains — a
+// split-brain/write-divergence hazard, plus duplicate change trackers over the same
+// rows. Forward FabricDbContext resolution (controllers, onboarding, asset services)
+// to the KoreNetDbContext instance so one scope = one context = one database.
+// Registered after AddFabricData(), so single injection of FabricDbContext lands here.
+builder.Services.AddScoped<Fabric.Data.Data.FabricDbContext>(
+    sp => sp.GetRequiredService<KoreNet.API.Data.KoreNetDbContext>());
 // Connection source for direct-ADO call sites (internal fabric execute path,
 // core-ledger and insurance-evidence reads). Azure SQL is authoritative.
 builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
@@ -1108,7 +1205,10 @@ builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferFactsProvid
     KoreNet.API.Services.Holds.FabricTransferFactsProvider>();
 builder.Services.AddSingleton<KoreNet.TransactionGate.Holds.ITransferResumeHandler,
     KoreNet.API.Services.Holds.ServiceBusTransferResumeHandler>();
-builder.Services.AddHostedService<KoreNet.API.Services.Holds.TransferHoldSweepHostedService>();
+if (SweepWorkerEnabled("TransferHoldSweep"))
+{
+    builder.Services.AddHostedService<KoreNet.API.Services.Holds.TransferHoldSweepHostedService>();
+}
 // GovernanceEnforcementMiddleware — wraps money-moving operations
 builder.Services.AddSingleton<KoreNet.TransactionGate.GovernanceEnforcementMiddleware>();
 // BypassDetectionService — runtime scanning for governance bypass paths
@@ -2001,7 +2101,10 @@ builder.Services.AddSingleton<KoreNet.API.Services.Wise.WiseWebhookSignatureVeri
 builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseWebhookReceiptStore, KoreNet.API.Services.Wise.SqlWiseWebhookReceiptStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Wise.IWiseTransferCorrelationResolver, KoreNet.API.Services.Wise.TreasuryTransferWiseCorrelationResolver>();
 builder.Services.AddScoped<KoreNet.API.Services.Wise.WiseWebhookIngress>();
-builder.Services.AddHostedService<KoreNet.API.Services.Wise.WiseWebhookProcessingWorker>();
+if (SweepWorkerEnabled("WiseWebhookProcessing"))
+{
+    builder.Services.AddHostedService<KoreNet.API.Services.Wise.WiseWebhookProcessingWorker>();
+}
 builder.Services.AddScoped<KoreNet.API.Services.Routing.IWiseRoutingService, KoreNet.API.Services.Routing.WiseRoutingService>();
 // PRODUCTION: Use real WiseBusinessService - requires WiseBusiness:ApiToken, WiseBusiness:ProfileId, WiseBusiness:EuroAccountId configuration
 builder.Services.AddHttpClient<KoreNet.API.Services.WiseBusinessService>();
@@ -2267,6 +2370,28 @@ builder.Services.AddScoped<KoreNet.API.Services.IFnbEWalletService, KoreNet.API.
 builder.Services.AddHttpClient("FnbEWallet");
 builder.Services.AddScoped<KoreNet.API.Services.ICapitecApiService, KoreNet.API.Services.CapitecApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.CapitecApiService>();
+// Capitec H2H ISO20022 dispatch stack — mirrors the Standard Bank rail wiring above.
+// Every gate is fail-closed: the rail transmits only when credentials are captured AND armed.
+builder.Services.AddScoped<KoreNet.API.Services.ICapitecH2HApiService, KoreNet.API.Services.CapitecH2HApiService>();
+builder.Services.AddSingleton<KoreNet.API.Services.ICapitecIso20022AckStore, KoreNet.API.Services.CapitecIso20022LedgerAckStore>();
+builder.Services.AddScoped<KoreNet.API.Services.ICapitecIso20022OrchestrationService, KoreNet.API.Services.CapitecIso20022OrchestrationService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.CapitecH2HApiService>()
+    .ConfigurePrimaryHttpMessageHandler(sp =>
+    {
+        // Capitec's gateway authenticates the caller by client certificate; without it the
+        // TLS handshake fails before any OAuth token is presented.
+        var handler = new HttpClientHandler();
+        var certificate = KoreNet.API.Services.CapitecApiCredentialResolver
+            .ResolveTransportCertificate(sp.GetRequiredService<IConfiguration>());
+        if (certificate is not null)
+        {
+            handler.ClientCertificates.Add(certificate);
+        }
+        return handler;
+    });
+builder.Services.AddScoped<KoreNet.API.Services.Capitec.ICapitecBankAckPersister, KoreNet.API.Services.Capitec.CapitecBankAckPersister>();
+// Capitec per-rail arm/disarm control surface (production/H2H arming is runbook-gated).
+builder.Services.AddScoped<KoreNet.API.Services.Capitec.ICapitecRailArmingService, KoreNet.API.Services.Capitec.CapitecRailArmingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IStanlibApiService, KoreNet.API.Services.StanlibApiService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.StanlibApiService>();
 // builder.Services.AddScoped<KoreNet.API.Services.ISniffSniffAiService, KoreNet.API.Services.SniffSniffAiService>(); // Service not implemented
@@ -2474,6 +2599,10 @@ builder.Services.AddSingleton<KoreNet.API.Services.ISovereignTierService, KoreNe
 builder.Services.AddRailSyncModule();
 // Treasury Transfer Orchestrator Services
 builder.Services.AddTreasuryTransferOrchestrator();
+// Registration-only reconciliation writers: record already-dispatched instructions without
+// publishing to a bus, invoking a rail provider, posting ledger entries, or settling.
+builder.Services.AddScoped<KoreNet.API.Services.IPaymentInstructionRegistrationService, KoreNet.API.Services.PaymentInstructionRegistrationService>();
+builder.Services.AddScoped<KoreNet.API.Services.ICanonicalPaymentRegistrationService, KoreNet.API.Services.CanonicalPaymentRegistrationService>();
 // RealTimeSettlementService already registered above
 // Transaction Processor Services
 builder.Services.AddScoped<KoreNet.API.Services.ITransactionProcessorService, KoreNet.API.Services.TransactionProcessorService>();
@@ -2502,7 +2631,10 @@ builder.Services.AddHostedService<KoreNet.API.Services.BicDirectoryPopulationSer
 // 7. Global sweep — reissues everything through truthful pipeline
 // Parallel 40, consensus-based ledger merge, production only
 // ═══════════════════════════════════════════════════════════════════════════════
-builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncService>();
+if (SweepWorkerEnabled("GlobalPaymentResync"))
+{
+    builder.Services.AddHostedService<KoreNet.API.Services.GlobalPaymentResyncService>();
+}
 // ═══════════════════════════════════════════════════════════════════════════════
 // Credential Registry — IHostedService that on startup:
 // 1. Loads all production regulatory credentials from JSON files:
@@ -3034,21 +3166,37 @@ app.UseMiddleware<KoreNet.API.Middleware.OpenApiDocumentMiddleware>(fastApiUpstr
 // Apply Sentinel Ledger Finality schema (ledger_finality.*) before workers start.
 // Fail-closed: workers already require these tables; a migration failure must
 // surface at startup rather than as continuous query errors.
-await app.Services.EnsureLedgerFinalityDatabaseAsync();
-// Apply Sentinel Escalation schema (SentinelCases / SentinelEscalationEvents /
-// SentinelTimers). The EF migrations were previously never invoked, so the
-// tables could be absent. Non-fatal on failure: the schema may already exist
-// without migration history (baseline CREATE would conflict), and the API must
-// not crash-loop over an already-working schema — Sentinel endpoints surface
-// any genuine gap at request time.
-try
+// Startup migration convoy fix (2026-11-27): with 300+ replicas starting
+// simultaneously, the EF migration applock convoy deadlocks Azure SQL
+// (sp_releaseapplock times out under contention; idle pooled sessions keep
+// the session-scoped lock). Tables already exist in production; the check is
+// pure overhead. Gate it: run only when explicitly enabled, default skip.
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    await app.Services.ApplySentinelMigrationsAsync();
+    await app.Services.EnsureLedgerFinalityDatabaseAsync();
+
+    // Apply Sentinel Escalation schema (SentinelCases / SentinelEscalationEvents /
+    // SentinelTimers) only in the same explicitly-enabled migration mode. This
+    // path uses EF migrations and therefore participates in the same
+    // __EFMigrationsLock applock convoy; it must not run on every replica startup.
+    try
+    {
+        await app.Services.ApplySentinelMigrationsAsync();
+    }
+    catch (Exception sentinelMigrationEx)
+    {
+        app.Logger.LogError(sentinelMigrationEx,
+            "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
+    }
 }
-catch (Exception sentinelMigrationEx)
+else
 {
-    app.Logger.LogError(sentinelMigrationEx,
-        "Sentinel escalation database migration failed; Sentinel endpoints may error until schema exists.");
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 app.Use(async (context, next) =>
 {

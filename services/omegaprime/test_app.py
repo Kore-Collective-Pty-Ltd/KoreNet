@@ -207,3 +207,39 @@ def test_status_views():
     assert "programs" in r.json()
     r = client.get("/api/v1/status/active")
     assert r.status_code == 200
+
+
+# ---------------------------------------------------------- fleet control
+
+
+def test_fleet_overview_aggregate():
+    mid = _mid()
+    _register(mid, assignedAgent="agent-x", assignedFleet="hardkore")
+    client.post("/api/v1/agents", json={
+        "agentId": "agent-x", "displayName": "Agent X", "actor": "t"})
+    client.post("/api/v1/kernel/workers/register", json={
+        "workerId": "w-test", "workerKind": "engineering"})
+    r = client.get("/api/v1/fleet/overview")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["agents"]["total"] >= 1
+    assert d["workers"]["total"] >= 1
+    assert "missions" in d and "workItems" in d
+    assert "deadLetters" in d and "programs" in d
+    assert d["workers"]["active"] + d["workers"]["stale"] == d["workers"]["total"]
+
+
+def test_fleet_agent_detail_found_and_missing():
+    mid = _mid()
+    _register(mid, assignedAgent="agent-y")
+    client.post("/api/v1/agents", json={
+        "agentId": "agent-y", "displayName": "Agent Y", "actor": "t"})
+    r = client.get("/api/v1/fleet/agents/agent-y")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["agent"]["agentId"] == "agent-y"
+    assert d["missions"]["assigned"] == 1
+    assert d["missions"]["items"][0]["missionId"] == mid
+
+    r = client.get("/api/v1/fleet/agents/no-such-agent")
+    assert r.status_code == 404

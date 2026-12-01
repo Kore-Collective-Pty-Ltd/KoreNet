@@ -90,7 +90,7 @@ def main():
                 "stage": "evidence-collection", "acceptanceStatus": "pending-claim",
                 "productionOnly": True,
                 "confirmations": {"mt910": "unknown", "camt054": "unknown", "equivalent": "unknown", "equivalentNote": ""},
-                "traceability": {"uetr": "unknown", "trn": "unknown", "note": ""},
+                "traceability": {"uetrStatus": "unknown", "trn": "unknown", "note": ""},
                 "evidence": [], "dependencies": [], "blockers": [],
                 "decisionsRequired": [], "nextActions": [],
                 "lastReviewed": None,

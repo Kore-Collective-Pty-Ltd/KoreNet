@@ -12,12 +12,14 @@ COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+COPY ["KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj", "KoreNet.Sentinel.Contracts/"]
 RUN dotnet restore "CardManagementPortal.Module/CardManagementPortal.Module.csproj"
 COPY CardManagementPortal.Module/ CardManagementPortal.Module/
 COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
 COPY RailSync.Contracts/ RailSync.Contracts/
+COPY KoreNet.Sentinel.Contracts/ KoreNet.Sentinel.Contracts/
 WORKDIR /src/CardManagementPortal.Module
 RUN dotnet build "CardManagementPortal.Module.csproj" -c Release -o /app/build
 

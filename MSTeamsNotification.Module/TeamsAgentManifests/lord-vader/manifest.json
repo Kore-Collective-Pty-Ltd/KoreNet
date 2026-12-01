@@ -10,12 +10,12 @@
     "termsOfUseUrl": "https://korenet.cloud/terms"
   },
   "name": {
-    "short": "Treasury Operations",
-    "full": "Treasury Operations - KoreNet Fleet Agent"
+    "short": "Lord Vader",
+    "full": "Lord Vader - KoreNet Fleet Agent"
   },
   "description": {
     "short": "KoreNet treasury and fleet operations observability.",
-    "full": "KoreNet agent Treasury Operations. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
+    "full": "KoreNet agent Lord Vader. Routes writes through Fabric gateway; reads settlement, Graph, and EventBus observability."
   },
   "icons": {
     "color": "color.png",

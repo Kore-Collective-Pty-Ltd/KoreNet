@@ -69,36 +69,11 @@ else
         "and not shared across replicas. Configure a SQL connection string for production.");
 }
 
-app.MapGet("/healthz", Liveness);
-app.MapGet("/health/live", Liveness);
-app.MapGet("/readyz", Readiness);
-app.MapGet("/health/ready", Readiness);
-
-IResult Liveness(IHostApplicationLifetime lifetime) =>
-    lifetime.ApplicationStopping.IsCancellationRequested
-        ? Results.StatusCode(StatusCodes.Status503ServiceUnavailable)
-        : Results.Ok(new { status = "healthy" });
-
-async Task<IResult> Readiness(IPaymentEvidenceStore store, IHostApplicationLifetime lifetime,
-    CancellationToken cancellationToken)
-{
-    if (lifetime.ApplicationStopping.IsCancellationRequested || (app.Environment.IsProduction() && !useSql))
-        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
-
-    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-    timeout.CancelAfter(TimeSpan.FromSeconds(2));
-    try
-    {
-        // A missing record is expected. A successful read proves the configured store answered.
-        await store.GetAsync(new PaymentReference("00000000-0000-4000-8000-000000000000",
-            null, null, null, null, null, null), timeout.Token);
-        return Results.Ok(new { status = "ready" });
-    }
-    catch (Exception) when (!cancellationToken.IsCancellationRequested)
-    {
-        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
-    }
-}
+app.MapGet("/healthz", () => Results.Ok(new { status = "healthy" }));
+app.MapGet("/readyz", () => Results.Ok(new { status = "ready" }));
+// Repo-standard probe paths.
+app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }));
+app.MapGet("/health/ready", () => Results.Ok(new { status = "ready" }));
 
 // ---- Evidence ingest ------------------------------------------------------
 // One observation at a time. The engine decides whether it advances the

@@ -10,6 +10,18 @@ version: "1.0.0"
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KCSA-FNB-CERT-TEST-R10-20260926"
 
+contract:
+  movesMoney: true
+  observeOnly: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 description: |
   Certification test: three R10.00 ZAR payments from the KCSA Master Vault to
   Kore Collective (Pty) Ltd at FNB, one per rail - PayShap (proxy

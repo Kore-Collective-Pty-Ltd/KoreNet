@@ -20,7 +20,7 @@ JOIN sys.columns AS columns ON columns.object_id = objects.object_id
 JOIN sys.types AS types ON types.user_type_id = columns.user_type_id
 WHERE objects.type IN ('U', 'V')"""
 
-SECONDARY_METADATA_SQL = METADATA_SQL + " AND objects.name IN ('CardRecords', 'linked_bank_accounts', 'crypto_transactions')"
+SECONDARY_METADATA_SQL = METADATA_SQL + " AND objects.name IN ('CardRecords', 'linked_bank_accounts', 'crypto_transactions', 'fabric_ledger_transactions')"
 DEFAULT_SCHEMA_SQL = "SELECT SCHEMA_NAME() AS default_schema"
 SECONDARY_COLUMNS = {
     "payroll": {
@@ -29,6 +29,7 @@ SECONDARY_COLUMNS = {
     },
     "crypto": {
         "crypto_transactions": "transaction_id tx_hash status confirmations block_number confirmed_at created_at".split(),
+        "fabric_ledger_transactions": "transaction_id transaction_hash status currency metadata_json created_at".split(),
     },
 }
 

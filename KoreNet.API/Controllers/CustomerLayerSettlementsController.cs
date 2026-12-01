@@ -130,20 +130,26 @@ namespace KoreNet.API.Controllers
                 await using var conn = KoreDb.CreateResolved(cs);
                 await conn.OpenAsync(ct);
                 // Customer-visible layer = settlements promoted to a spendable/visible state.
-                // Columns mirror the proven KoreNetToolsController query against the same table.
+                // Columns restricted to the live [fabric].[settlement_transactions] schema
+                // (db/azure-sql/010_consolidated.sql): the table has NO corridor / reference /
+                // recon_status / completed_at columns — selecting them threw on every call and
+                // silently forced the registry fallback. Semantic mapping instead:
+                //   reference    -> settlement_reference
+                //   completed_at -> COALESCE(settled_at, posted_at)
+                //   recon_status -> derived from reconciled_at
+                //   corridor     -> not stored on the live ledger; omitted (was never real data).
                 const string sql = """
                     SELECT TOP 1000 id,
-                           corridor,
                            amount,
                            currency,
-                           reference,
-                           settlement_status AS status,
-                           recon_status,
+                           settlement_reference AS reference,
+                           COALESCE(settlement_status, status) AS status,
+                           CASE WHEN reconciled_at IS NOT NULL THEN 'RECONCILED' ELSE 'UNRECONCILED' END AS recon_status,
                            created_at,
-                           completed_at
+                           COALESCE(settled_at, posted_at) AS completed_at
                     FROM settlement_transactions
-                    WHERE settlement_status IN ('completed','posted','POSTED','SPENDABLE','FULLY_VISIBLE','VISIBLE')
-                    ORDER BY COALESCE(completed_at, created_at) DESC
+                    WHERE COALESCE(settlement_status, status) IN ('completed','COMPLETED','posted','POSTED','SPENDABLE','FULLY_VISIBLE','VISIBLE','SETTLED')
+                    ORDER BY COALESCE(settled_at, posted_at, created_at) DESC
                     """;
                 var rows = await conn.QueryAsync(new CommandDefinition(sql, cancellationToken: ct, commandTimeout: 30));
                 var settlements = rows

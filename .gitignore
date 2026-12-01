@@ -172,6 +172,7 @@ _verify_main/
 
 # Ephemeral ACR/kubectl patch payloads and build contexts (may embed secrets)
 .acr-*
+.acrctx-*
 
 # Local SQLite/dev database files - state must live in Azure SQL / Service Bus,
 # never in the repo. (korenet_monitoring.db, korenet_security.db,
@@ -203,3 +204,8 @@ Infrastructure/helm/korenet-umbrella/rendered*.yaml
 /Infrastructure/blockchain/rendered/tiered-fleet/tier3-only/
 /services/treasury-token-control-plane/data/
 /services/treasury-token-control-plane/symbolic/
+
+# generated ACR/build-context mirrors — never source
+.vp-ctx/
+.wave26-ctx/
+.wave27-modctx/

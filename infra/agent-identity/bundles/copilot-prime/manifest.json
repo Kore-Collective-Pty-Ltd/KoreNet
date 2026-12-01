@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/copilot-prime/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-copilot-prime",
-  "mtlsFingerprintSha256": "C57AC290F416771A122984B9562A4D420423BBEC4D686F8F02D68375B6E38297",
+  "mtlsFingerprintSha256": "7752FF1283B9B6BA80FB2E59ABEFDEF4B0BF650E8730E0D098886D3B2D81BF5D",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

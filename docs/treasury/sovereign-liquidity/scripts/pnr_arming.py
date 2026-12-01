@@ -14,7 +14,10 @@ from pathlib import Path
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[4]
-EVIDENCE = REPO / "evidence" / "sovereign-liquidity"
+EVIDENCE = (
+    Path(os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "") or (REPO / "evidence"))
+    / "sovereign-liquidity"
+)
 SIGNATURES = EVIDENCE / "signatures"
 
 PNR_ARM_RUNBOOK_ID = "RB-PNR-GOLIVE-ARM-20260612"

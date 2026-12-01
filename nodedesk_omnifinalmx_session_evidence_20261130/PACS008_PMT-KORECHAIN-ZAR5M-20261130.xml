@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20261130-C24976B4</MsgId>
+      <CreDtTm>2026-11-30T14:18:23.540924+00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PMT-KORECHAIN-ZAR5M-20261130</InstrId>
+        <EndToEndId>KORECHAIN(PTY)LTD-END2END</EndToEndId>
+        <TxId>TX20261130141823</TxId>
+        <UETR>5186f5a2-08c3-4c70-b55e-a84c62878de0</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="ZAR">5000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-11-30</IntrBkSttlmDt>
+      <Cdtr><Nm>KORE CHAIN (PTY) LTD</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>63193784006</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>PMT-KORECHAIN-ZAR5M-20261130</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
