@@ -10752,6 +10752,39 @@
    "note": ""
   },
   {
+   "runbookId": "RB-ONBOARD-BBVAESMM-001",
+   "title": "Onboard BBVA, S.A. (BBVAESMM) - namespace completion",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "executionPath": "python-script",
+   "requiredParams": [
+    "image",
+    "edgeGatewayImage",
+    "serviceBusNamespaceFqdn",
+    "dnsZoneResourceId",
+    "bindings",
+    "railsProvisioningEndpoint",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "directExecutionSupported": true,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-ONBOARD-BBVAESMM-001.yaml",
+   "scriptPath": "Scripts/rb_onboard_bbvaesmm_001.py",
+   "registrationStatus": "ACTIVE",
+   "implementationStatus": "READY",
+   "note": "Shared shadow onboarding handler; production_enabled stays false."
+  },
+  {
    "runbookId": "RB-EFG-LU-SWIFT-SUBMIT-001",
    "title": "USD 10M SWIFT to EFG Luxembourg",
    "registered": true,

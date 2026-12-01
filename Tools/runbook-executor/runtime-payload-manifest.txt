@@ -3101,6 +3101,7 @@ Scripts/rb_sentinel_arm_001.py|Scripts/rb_sentinel_arm_001.py
 Scripts/rb_bank_api_vector_zulu_stabilize_001.py|Scripts/rb_bank_api_vector_zulu_stabilize_001.py
 Scripts/rb_docs_sharepoint_migration_001.py|Scripts/rb_docs_sharepoint_migration_001.py
 Scripts/rb_bank_onboard_shadow_001.py|Scripts/rb_bank_onboard_shadow_001.py
+Scripts/rb_onboard_bbvaesmm_001.py|Scripts/rb_onboard_bbvaesmm_001.py
 Scripts/rb_sbukoacres_sbicszmx_vault_funding_001.py|Scripts/rb_sbukoacres_sbicszmx_vault_funding_001.py
 Scripts/emergency_payroll_dry_run.py|Scripts/emergency_payroll_dry_run.py
 Scripts/emergency_payroll_run.py|Scripts/emergency_payroll_run.py
@@ -4384,6 +4385,7 @@ config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml|config/runbook
 config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml|config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001.yaml
 config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml|config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml
 config/runbooks/RB-OMEGAOMEGA-ENDSTATE-OPERATIONS-001.yaml|config/runbooks/RB-OMEGAOMEGA-ENDSTATE-OPERATIONS-001.yaml
+config/runbooks/RB-ONBOARD-BBVAESMM-001.yaml|config/runbooks/RB-ONBOARD-BBVAESMM-001.yaml
 config/runbooks/RB-ONBOARD-CSCHUS33-001.yaml|config/runbooks/RB-ONBOARD-CSCHUS33-001.yaml
 config/runbooks/RB-ONBOARD-REVOGB21-001.yaml|config/runbooks/RB-ONBOARD-REVOGB21-001.yaml
 config/runbooks/RB-ONBOARD-SBICSZMX-001.yaml|config/runbooks/RB-ONBOARD-SBICSZMX-001.yaml
