@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PACS008-20261130-4F736571</MsgId>
+      <CreDtTm>2026-11-30T14:18:23.532818+00:00Z</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf><SttlmMtd>CLRG</SttlmMtd></SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>KORE-DEUT-TREASURY-NOSTRO-20M-EUR-20261130</InstrId>
+        <EndToEndId>DEUTSCHEBANKAG-NOSTRO1002050012345678-END2END</EndToEndId>
+        <TxId>TX20261130141823</TxId>
+        <UETR>4e555a5d-935d-4a1e-b7b6-a7fb05961dc5</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="EUR">20000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-11-30</IntrBkSttlmDt>
+      <Cdtr><Nm>Deutsche Bank AG - nostro 1002050012345678</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>SOV-DEUTDEFF-1002050012345678</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>KORE-DEUT-TREASURY-NOSTRO-20M-EUR-20261130</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
