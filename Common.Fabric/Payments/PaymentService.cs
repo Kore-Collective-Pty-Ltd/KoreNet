@@ -19,6 +19,7 @@ namespace Common.Fabric.Payments
         private readonly IAkoPayPaymentsPort _akoPayPort;
         private readonly IGlobalPaymentEscrowOrchestrator _escrowOrchestrator;
         private readonly IComprehensiveSettlementOrchestrator _comprehensiveSettlementOrchestrator;
+        private readonly IKoreIdService _koreIdService;
         private readonly ILogger<PaymentService> _logger;
 
         public PaymentService(
@@ -27,6 +28,7 @@ namespace Common.Fabric.Payments
             IAkoPayPaymentsPort akoPayPort,
             IGlobalPaymentEscrowOrchestrator escrowOrchestrator,
             IComprehensiveSettlementOrchestrator comprehensiveSettlementOrchestrator,
+            IKoreIdService koreIdService,
             ILogger<PaymentService> logger)
         {
             _stripeGateway = stripeGateway;
@@ -34,6 +36,7 @@ namespace Common.Fabric.Payments
             _akoPayPort = akoPayPort;
             _escrowOrchestrator = escrowOrchestrator;
             _comprehensiveSettlementOrchestrator = comprehensiveSettlementOrchestrator;
+            _koreIdService = koreIdService;
             _logger = logger;
         }
 
@@ -84,7 +87,7 @@ namespace Common.Fabric.Payments
                     break;
                 case PaymentMethod.AkoPayPayout:
                     paymentResult = await _akoPayPort.ExecutePayoutAsync(new Adapters.AkoPay.AkoPayPayoutRequest(
-                        Reference: request.Trn ?? $"KORE-AKO-{request.Uetr ?? System.Guid.NewGuid().ToString("N")[..12]}",
+                        Reference: request.Trn ?? _koreIdService.GenerateOperationalKoreId("PAYMENT-AKO", request.Currency),
                         Amount: request.Amount,
                         Currency: request.Currency,
                         Destination: new Adapters.AkoPay.AkoPayDestination(
