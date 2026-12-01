@@ -168,7 +168,7 @@ paymentRails:
     fees:
       fixed: 0
       percentage: 0
-    notes: "BBVA API_Market corporate APIs (Business Payments, Reconciliation, FX) and PSD2 XS2A via psd2.redsys.es - contracting entity and credential scope TBD by bank"
+    notes: "ELECTED CHANNEL (owner decision 2026-11-30): BBVA API_Market corporate APIs - Business Payments (SEPA/instant credit transfers), Reconciliation (intraday movements), FX, Customers, Click&Pay, Merchants, SEPA Request to Pay, Validations (Valitic account-ownership). PSD2 XS2A (psd2.redsys.es) remains available as fallback AISP/PISP channel if the bank later elects it."
 
 integration:
   apiEndpoint: "https://api.korenet.cloud"
