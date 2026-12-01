@@ -235,6 +235,64 @@
         }
       }
     },
+    "/api/v1/orchestrate/dispatch": {
+      "post": {
+        "summary": "Orchestrate Dispatch",
+        "description": "Stage a non-Tier-2 engineering plan as a durable omegaprime mission.\n\nFail-closed in both directions: any Tier-2 marker in the objective or a\nstep refuses the whole dispatch (gated runbook path instead), and an\nunconfigured bridge returns 503 rather than silently degrading to a shadow\nplan. The mission is registered, validated and staged to\nAWAITING_APPROVAL \u2014 this service never approves and never dispatches\nkernel work items; an authorised approver grants approval on the\nomegaprime approval inbox before any execution path opens.",
+        "operationId": "orchestrate_dispatch_api_v1_orchestrate_dispatch_post",
+        "parameters": [
+          {
+            "name": "x-correlation-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Correlation-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DurableDispatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "title": "Response Orchestrate Dispatch Api V1 Orchestrate Dispatch Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/memory": {
       "post": {
         "summary": "Memory Put",
@@ -2060,6 +2118,77 @@
           "success"
         ],
         "title": "DiagnosticsSample"
+      },
+      "DurableDispatchRequest": {
+        "properties": {
+          "objective": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Objective"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "missionType": {
+            "type": "string",
+            "title": "Missiontype",
+            "default": "engineering"
+          },
+          "assignedAgent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignedagent"
+          },
+          "assignedFleet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignedfleet"
+          },
+          "requestedBy": {
+            "type": "string",
+            "title": "Requestedby",
+            "default": "korenet-prime"
+          },
+          "accountableOwner": {
+            "type": "string",
+            "title": "Accountableowner",
+            "default": "BENJII-PRIME"
+          },
+          "priority": {
+            "type": "integer",
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Priority",
+            "default": 50
+          },
+          "riskClassification": {
+            "type": "string",
+            "title": "Riskclassification",
+            "default": "LOW"
+          }
+        },
+        "type": "object",
+        "required": [
+          "objective"
+        ],
+        "title": "DurableDispatchRequest",
+        "description": "OmegaPrime Wave 002: stage a non-Tier-2 engineering plan as a durable\nomegaprime mission (registered \u2192 validated \u2192 AWAITING_APPROVAL). Never\napproves, never dispatches kernel work \u2014 approval stays a recorded\nauthorised act on the omegaprime side."
       },
       "ForecastRequest": {
         "properties": {

@@ -1007,6 +1007,40 @@ class RailDispatcher:
                         "aliasedTo": _target,
                     }
 
+        # Reverse shadow fix: for SA banks the 8-char registry key holds the
+        # generic SARailConnector while the dedicated bank connector
+        # (FNBConnector/ABSAConnector/InvestecConnector — real
+        # paymentExecution/RTC/ISO20022 surfaces) sits under the 11-char key.
+        # dispatch_payment resolves the exact 8-char key first, so the generic
+        # connector shadowed the real one (FIRNZAJJ dispatches went to the
+        # PASA node-desk submit endpoint and 404'd instead of reaching
+        # FNBConnector). Promote the dedicated connector to the 8-char key
+        # when it is connected and the current occupant is the generic SA
+        # rail connector. Agent-node/hybrid transports are unaffected: their
+        # occupant is AgentNodeConnector, not SARailConnector.
+        for _short, _long in (
+            ("FIRNZAJJ", "FIRNZAJJXXX"),
+            ("ABSAZAJJ", "ABSAZAJJXXX"),
+            ("IVESZAJJ", "IVESZAJJXXX"),
+        ):
+            _dedicated = self._connectors.get(_long)
+            _current = self._connectors.get(_short)
+            if (
+                _dedicated is not None
+                and getattr(_dedicated, "connected", False)
+                and isinstance(_current, SARailConnector)
+            ):
+                self._connectors[_short] = _dedicated
+                if _short in results:
+                    results[_short] = {
+                        "bank": results[_short].get("bank", _short),
+                        "connected": True,
+                        "status": getattr(
+                            _dedicated, "connectivity_status", "CONNECTED"
+                        ),
+                        "promotedFrom": _long,
+                    }
+
         self._initialized = True
         logger.info(
             "Rail dispatcher initialized: %d connectors (%d connected)",
