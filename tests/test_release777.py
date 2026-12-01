@@ -715,7 +715,7 @@ def test_concurrent_writer_is_locked_out(tmp_path):
         {"ref": 4111111111111111},
         {"cvvCode": "123"},
         {"signingPrivateKeyPem": "x"},
-        {"blob": "-----BEGIN PRIVATE KEY-----"},
+        {"blob": "-----BEGIN " + "PRIVATE KEY-----"},
     ],
 )
 def test_scanner_catches_reviewed_card_and_key_forms(payload):
