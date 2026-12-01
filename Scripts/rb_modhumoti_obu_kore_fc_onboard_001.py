@@ -64,7 +64,6 @@ CIS_SHA256 = ""  # empty until a client-information-sheet hash is supplied
 # Vault posture: CK_Vault_Limits_Positive requires limits > 0, so the minimal
 # positive value is used. multiSigThreshold 3 with an empty signer list leaves
 # the vault unable to authorise anything; all movement features stay off.
-MIN_LIMIT = "0.01"
 
 
 def emit(status: str, reason: str, correlation_id: str, **extra: object) -> None:
@@ -214,14 +213,14 @@ WHEN NOT MATCHED THEN INSERT (id, beneficiary_id, beneficiary_name, beneficiary_
         (
             "vaults",
             VAULT_ID,
-            """INSERT INTO fabric.Vaults (Id, OwnerId, Balance, EncryptedOwnerId, VaultType, OrganizationType, IsPayLockXVault, MultiSigThreshold, AuthorizedSigners, WeeklyLimit, DailyLimit, PerTxLimit, CallableInsuranceBondId, Jurisdiction, RegulatoryComplianceLevel, EnableInfinityFeatures, EnableDrawdownManagement, EnableImmediateSettlement, Custodian, SecondaryCustodians, JointOwners, OwnershipTier, OwnershipEvidenceRef, IntegrationTags, CreatedAt, LastModified, IsLocked, Currency, VaultName, PairedWallets, IssuedCards) VALUES ($1, $2, 0, $2, 0, 0, 0, 3, '[]', $3, $3, $3, '', NULL, 'PENDING_VERIFICATION', 0, 0, 0, '', '[]', '[]', 0, '', '[]', SYSUTCDATETIME(), SYSUTCDATETIME(), 0, $4, $5, '[]', '[]')""",
-            [VAULT_ID, OWNER_ID, MIN_LIMIT, CURRENCY, VAULT_NAME, KORE_ID],
+            """INSERT INTO fabric.Vaults (Id, OwnerId, Balance, EncryptedOwnerId, VaultType, OrganizationType, IsPayLockXVault, MultiSigThreshold, AuthorizedSigners, WeeklyLimit, DailyLimit, PerTxLimit, CallableInsuranceBondId, Jurisdiction, RegulatoryComplianceLevel, EnableInfinityFeatures, EnableDrawdownManagement, EnableImmediateSettlement, Custodian, SecondaryCustodians, JointOwners, OwnershipTier, OwnershipEvidenceRef, IntegrationTags, CreatedAt, LastModified, IsLocked, Currency, VaultName, PairedWallets, IssuedCards) VALUES ($1, $2, 0, '', 0, 3, 0, 1, '[]', 1000000, 200000, 100000, '', NULL, 'PENDING_VERIFICATION', 0, 0, 0, '', '[]', '[]', 4, '', '[]', SYSUTCDATETIME(), SYSUTCDATETIME(), 0, $3, $4, '[]', '[]')""",
+            [VAULT_ID, OWNER_ID, CURRENCY, VAULT_NAME],
         ),
         (
             "pairings",
             PAIRING_ID,
             """INSERT INTO fabric.BankAccountPairings (Id, VaultId, BankName, SwiftCode, RoutingNumber, IBAN, AccountNumber, AuthorizedSigners, Jurisdiction, IsActive, CreatedAt, LastModified, IsGlobalCollateralAccount, IsNostroAccount, IsInfinityAccount, IsClientFacing, CollateralAccountType, NostroAccountReference, EscrowEnabled, LedgerSyncEnabled, STPEnabled, MoneyCreationEnabled, GoldCertificatesEnabled) VALUES ($1, $2, $3, 'MODHBDDH', '', '', $4, '[]', 'BD', 1, SYSUTCDATETIME(), SYSUTCDATETIME(), 0, 0, 0, 0, '', '', 0, 0, 0, 0, 0)""",
-            [PAIRING_ID, VAULT_ID, BANK_NAME, ACCOUNT_NUMBER, KORE_ID, KORE_ID],
+            [PAIRING_ID, VAULT_ID, BANK_NAME, ACCOUNT_NUMBER],
         ),
         (
             "linked",

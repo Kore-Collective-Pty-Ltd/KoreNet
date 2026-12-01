@@ -7,7 +7,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-ACTIVATE-SBSWSZMB-001': 'Scripts/rb_bank_onboard_shadow_001.py',
   'RB-ONBOARD-SBICSZMX-001': 'Scripts/rb_bank_onboard_shadow_001.py',
   'RB-ONBOARD-REVOGB21-001': 'Scripts/rb_bank_onboard_shadow_001.py',
-  'RB-ONBOARD-BBVAESMM-001': 'Scripts/rb_bank_onboard_shadow_001.py',
+  'RB-ONBOARD-BBVAESMM-001': 'Scripts/rb_onboard_bbvaesmm_001.py',
   'RB-EFG-LU-SWIFT-SUBMIT-001': 'Scripts/efg/rb_efg_lu_swift_submit_001.py',
   'RB-EFG-LU-SYNC-BACKFILL-001': 'Scripts/efg/rb_efg_lu_sync_backfill_001.py',
   'RB-DOCS-SHAREPOINT-MIGRATION-001': 'Scripts/rb_docs_sharepoint_migration_001.py',
