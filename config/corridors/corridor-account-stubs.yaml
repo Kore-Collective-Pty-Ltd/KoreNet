@@ -24,7 +24,6 @@ corridors:
     bank: Mercantile Bank Limited
     currency: ZAR
     vault_id: LISAZAJJ_CORRIDOR
-    account_number: '77777777'
   - swift: UBANZAJJ
     bank: uBank Limited
     currency: ZAR
