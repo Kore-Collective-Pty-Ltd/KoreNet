@@ -1,0 +1,210 @@
+# JPMorgan SWIFT_GPI to Agronegocios LAAD at BBVA México, USD 688,000.00
+#
+# GlobalPI ledger-sync instruction GLOBALPI-OUT-20261201-001. The runbook
+# submits the bank instruction ONLY — it never marks the ledger-sync record
+# settled. Settlement is claimed exclusively by the reconciler on real bank
+# evidence for the UETR.
+#
+# Beneficiary details were extracted from an owner-supplied BBVA cash-management
+# statement image. BBVA México is not a USETTL member, so the requested
+# node-desk crossing is not available; this runbook uses the governed JPMorgan
+# treasury payment-order surface instead.
+
+runbookId: RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001
+version: "1.0.0"
+status: ACTIVE
+title: JPMorgan SWIFT_GPI to Agronegocios LAAD at BBVA México, USD 688,000.00
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GLOBALPI-JPM-BBVA-MX-SWIFT-USD688000-001"
+
+contract:
+  movesMoney: true
+  observeOnly: false
+  dryRunByDefault: false
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: false
+  approverAuthorityId: bryan-maiden
+  failClosed: true
+  amendedBy: owner-directive-2026-12-01
+  executablePosture: live-production
+
+ledgerSyncBinding:
+  manifestId: GLOBALPI-LSI-20261007-001
+  instructionId: GLOBALPI-OUT-20261201-001
+  uetr: 4e0f5407-52d3-5f28-9901-19257bc862f2
+  settlementStateAtRegistration: PENDING
+  settlementOwnedBy: ledger-reconciler
+  handlerMarksSettled: false
+
+payment:
+  amount: "688000.00"
+  currency: USD
+  totalDebit: "688000.00"
+  reference: OWNER_DIRECTED_TRANSFER
+
+source:
+  treasuryId: TREASURY-AMERICAS-USD-001
+  vaultId: CHASUS33_CORRIDOR
+  bank: JPMorgan Chase
+  bic: CHASUS33XXX
+  # Owner-identified source: JPMorgan USD nostro ending 7828. The raw account
+  # number is never typed into the executor; execution supplies a Key Vault
+  # secret reference and the API resolves it server-side. RESOLVED 2026-12-01:
+  # koreconfigsa/JPM-ACCOUNT-NUMBER exists and matches the owner-identified
+  # nostro evidence (verified without exposing the secret value).
+  accountRef: "KV:koreconfigsa/JPM-ACCOUNT-NUMBER"
+  accountResolution: RESOLVED_VIA_KEYVAULT
+  accountSecretRefParam: senderAccountSecretRef
+  accountSecretRefVault: koreconfigsa
+  accountSecretName: JPM-ACCOUNT-NUMBER
+  expectedAccountEvidence: "JPMorgan nostro ending 7828"
+
+beneficiary:
+  beneficiaryId: BEN-BCMR-012180001914237546
+  name: AGRONEGOCIOS LAAD SA DE CV SOFOM ENR
+  bank: BBVA México
+  bic: BCMRMXMMXXX
+  accountSuffix: "7546"
+  beneficiaryRef: config/beneficiaries/agronegocios-laad-bbva-mx.yaml#bbva-mexico-usd-clabe
+  screeningStatus: UNSCREENED
+  openRiskFlags:
+    - BBVA-MX-01
+    - BBVA-MX-02
+    - BBVA-MX-03
+    - BBVA-MX-04
+    - BBVA-MX-05
+  executionIdentifier: "18-digit CLABE ending 7546; local statement account ending 3754 is evidence only"
+
+rail:
+  selected: SWIFT_GPI
+  requestedMessageFamily: payment-initiation/pain.001-equivalent-payment-order
+  crossingRail: NOT_AVAILABLE_BBVA_MX_NOT_USETTL_MEMBER
+  corridor: JPM-BBVA-MX
+  settlementSpeed: SAME_DAY_IF_RAIL_SUPPORTS
+  finality: NOT_FINAL_UNTIL_BANK_CONFIRMED
+
+ackWorkflow:
+  preAckState: PRE_ACK
+  ackStates:
+    - ACKNOWLEDGED
+    - ACTC
+    - ACCP
+    - ACWC
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
+
+preflightGate:
+  refusePlaceholderValue: true
+  placeholderTokens:
+    - UNRESOLVED
+    - REQUIRED_BEFORE_EXECUTION
+    - MISSING_REQUIRES_CURRENT_BANK_EVIDENCE
+  scanFields:
+    - source.accountRef
+    - beneficiary.accountSuffix
+    - senderAccountSecretRef
+  onRefusal: FAIL_CLOSED_AND_PUBLISH_PAYMENT_ERROR
+  errorTopic: korenet-payment-errors
+
+sourceFundingControls:
+  clearedFundsRequired: true
+  overdraftFundingPermitted: false
+  creditLineFundingPermitted: false
+  clearedBalanceMustCover: "688000.00"
+  clearedFundsAttestedParam: clearedFundsAttested
+  treasuryReservationRequired: true
+  treasuryReservationVaultId: CHASUS33_CORRIDOR
+  treasuryReservationIdempotencyKey: uetr
+  treasuryReservationTtlSeconds: 86400
+  treasuryReservationCommitRequiredBeforeResult: true
+  treasuryReservationNote: >-
+    Owner authorised treasury reservation. The executor must prepare a
+    two-phase reservation on CHASUS33_CORRIDOR before dispatch and commit it
+    only after bank acceptance. Reservation state is internal funding-control
+    evidence only; it is never bank credit or settlement evidence. If bank
+    submission is ambiguous, the reservation is not blindly released and the
+    payment requires bank inquiry.
+
+manualSettlement:
+  permitted: false
+  transmitsBankInstruction: true
+  requiredEvidence:
+    - Bank-issued payment id returned by the JPMorgan treasury API
+    - Bank-issued payment reference or SWIFT UETR echo
+    - JPMorgan debit advice or statement line on the source nostro
+    - BBVA México credit advice or statement line matched by UETR/CLABE
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    reservationCommitOnBankAcceptance: true
+    settlementCommitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+    ambiguousStatus: UNKNOWN
+
+acceptance:
+  - sender account resolves from a Key Vault reference, never an inline number
+  - every approval-pinned parameter equals the runbook spec exactly
+  - beneficiary account is the CLABE and ends with approved suffix 7546
+  - risk attestations enumerate BBVA-MX-01 through BBVA-MX-05
+  - no field still holds a placeholder value
+  - CHASUS33_CORRIDOR reservation is RESERVED before dispatch and COMMITTED after bank acceptance
+  - bank response carries bank-issued identifiers and no synthetic flag
+  - UETR echo, if returned, matches instruction UETR 4e0f5407-52d3-5f28-9901-19257bc862f2
+
+riskAttestationRequirement:
+  requiredFlags:
+    - BBVA-MX-01
+    - BBVA-MX-02
+    - BBVA-MX-03
+    - BBVA-MX-04
+    - BBVA-MX-05
+  note: >-
+    These attestations acknowledge the unverified statement image, incomplete
+    screening, new high-value cross-border beneficiary risk, CLABE/local-account
+    ambiguity, and the fact that BBVA México is not a USETTL member. They are
+    explicit risk acceptances, not evidence of clearance.
+
+evidenceContract:
+  submittedStatusRequires: bank-issued payment id and payment reference
+  debitStatusRequires: JPMorgan statement line or debit advice on source nostro
+  creditStatusRequires: BBVA México credit evidence matched by UETR/CLABE
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+  syntheticResponses: REJECTED
+
+idempotency:
+  retries: 0
+  keyField: uetr
+  referenceUniquenessRequired: true
+  note: >-
+    The UETR is the idempotency key on the wire (x-idempotency-key). A timeout
+    or ambiguous response is UNKNOWN and requires bank inquiry — never an
+    automatic retry.
+
+implementation:
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executionPath: globalpi-outbound-payment-order
+  executorHandler: Tools/runbook-executor/src/globalPiOutboundRunbook.ts
+  requestedAction: SUBMIT_GLOBALPI_OUTBOUND_PAYMENT
+  endpoint: api/jpmorgan-treasury/payment-orders
+  endpointPathEnv: GLOBALPI_JPM_ENDPOINT_PATH
+  reservationEndpoint: api/v1/treasury/reservations
+  reservationPathEnv: GLOBALPI_JPM_RESERVATIONS_PATH
+  apiBaseUrlEnv: GLOBALPI_JPM_API_BASE_URL
+  allowedHostsEnv: GLOBALPI_JPM_ALLOWED_HOSTS
+  apiTokenEnv: GLOBALPI_JPM_API_TOKEN
+  jwtSecretFileEnv: GLOBALPI_JPM_JWT_SECRET_FILE
+  disableEnv: RUNBOOK_DISABLE_GLOBALPI_JPM_BBVA_MX_SWIFT_USD688000_001
+  prohibitedInputs:
+    - raw sender account numbers
+    - synthetic connector responses as bank evidence
+    - node-desk crossing claims while BBVA México is not a USETTL member
