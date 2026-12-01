@@ -166,7 +166,7 @@ export {
 // Infrastructure (reference implementations)
 export { ErrorPublisher } from "./infrastructure/errorPublisher";
 export {
-  PostgresMcpReadClient,
+  SqlMcpReadClient,
   FabricProxyWriteClient,
 } from "./infrastructure/mcpClients";
 export {
