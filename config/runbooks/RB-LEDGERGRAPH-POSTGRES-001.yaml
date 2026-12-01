@@ -1,5 +1,5 @@
 runbookId: RB-LEDGERGRAPH-POSTGRES-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: Deploy deterministic read-only LedgerGraph views to PostgreSQL
 risk: HIGH
@@ -14,7 +14,9 @@ contract:
   approvalEnvelopeRequired: true
   executionIntentRequired: true
   confirmationPhraseRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   expectSchemaAbsent: true
 
 requiredParameters:

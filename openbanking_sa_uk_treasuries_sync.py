@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Kore Collective Pty Ltd - OpenBanking API Integration for SA & UK Treasuries
 -----------------------------------------------------------------------------
@@ -461,7 +468,7 @@ def sync_bank_accounts(bank_code: str, bank_config: Dict[str, Any], region: str)
             "endpoint": bank_config.get("openbanking_endpoint", ""),
             "accounts_synced": len(accounts),
             "authentication": AUTHENTICATION_CONFIG,
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "synced_at": datetime.now(timezone.utc).isoformat(),
         },
     }
@@ -479,7 +486,7 @@ def sync_to_koreledger(bank_sync: Dict[str, Any]) -> Dict[str, Any]:
         "treasury_id": bank_sync["treasury_id"],
         "accounts_registered": len(bank_sync["accounts"]),
         "ledger_entries": [],
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "synced_at": datetime.now(timezone.utc).isoformat(),
     }
     
@@ -531,7 +538,7 @@ def sync_to_globalledger(bank_sync: Dict[str, Any]) -> Dict[str, Any]:
         },
         "master_vault_sync": "COMPLETED",
         "koreledger_sync": "COMPLETED",
-        "status": "COMPLETED",
+        "status": "COMPLETED_LOCAL",
         "synced_at": datetime.now(timezone.utc).isoformat(),
     }
     

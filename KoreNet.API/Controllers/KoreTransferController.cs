@@ -58,6 +58,8 @@ namespace KoreNet.API.Controllers
 
     [Route("api/v1/transfer")]
 
+    [Authorize]
+
     public partial class KoreTransferController : ControllerBase
 
     {
@@ -850,9 +852,9 @@ namespace KoreNet.API.Controllers
 
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
 
-                apoState = "SPENDABLE",
+                apoState = "UNVERIFIED",
 
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                pipeline = "UNVERIFIED",
 
                 systemHealth = dashboard.SystemHealth.OverallHealth,
 

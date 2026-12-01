@@ -1,0 +1,44 @@
+runbookId: RB-SOVEREIGN-BANK-CERT-BIND-777
+title: Bank Certificate Binding to APIM 777
+version: "1.0.0"
+status: IMPLEMENTED_PENDING_EXTERNAL_EVIDENCE
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SOVEREIGN-BANK-CERT-BIND-777"
+
+contract:
+  movesMoney: false
+  deploys: false
+  setsCustomerVisible: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  exactConfirmationPhraseRequired: true
+  rollbackRequired: true
+  runtimeReadbackRequired: true
+
+implementation:
+  script: Scripts/rb_sovereign_bank_action_777.py
+  posture: executing
+  mutationSurface: real-operations-via-arm-kv-rest-and-https
+  cardAction: MS_APIM_CERT_BIND
+  liveExecutor: runbook-executor scriptRunbookRegistry+payload
+
+requiredEvidence:
+  - signed bank mTLS client certificate reference evidence
+  - bank PKI evidence
+  - APIM evidence
+
+gates:
+  pnrArmed: required
+  killSwitchFalse: required
+  executorCredentialsReady: required
+  exactConfirmation: required
+  signedApprovalEnvelope: required
+  rollbackRegistered: required
+  runtimeReadback: required
+
+behavior:
+  missingEvidence: HOLD
+  missingConfirmation: HOLD
+  missingPNR: HOLD
+  syntheticPass: prohibited
+  executionPerformed: false

@@ -55,7 +55,12 @@
       "backendUrl": "https://kcm1.korenet.cloud",
       "contract": "wildcard",
       "openapi": null,
-      "domain": "payroll-readiness"
+      "domain": "payroll-readiness",
+      "serviceKey": "kcm1",
+      "aliases": [
+        "kcm1-frontend",
+        "kcm1-portal"
+      ]
     },
     {
       "id": "kcm2",
@@ -182,6 +187,19 @@
         "bank",
         "bank-dashboard",
         "bank-onboarding"
+      ]
+    },
+    {
+      "id": "service-benjii",
+      "displayName": "KoreNet benjii API",
+      "path": "ecosystem/benjii",
+      "backendUrl": "https://benjii.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "benjii",
+      "aliases": [
+        "benjii-dashboard"
       ]
     },
     {
@@ -773,6 +791,19 @@
         "vault",
         "korevault",
         "korevaultdao"
+      ]
+    },
+    {
+      "id": "service-wise",
+      "displayName": "KoreNet wise API",
+      "path": "ecosystem/wise",
+      "backendUrl": "https://wise.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "wise",
+      "aliases": [
+        "wise-portal"
       ]
     }
   ],
@@ -802,7 +833,12 @@
       "backendUrl": "https://kcm1.korenet.cloud",
       "contract": "wildcard",
       "openapi": null,
-      "domain": "payroll-readiness"
+      "domain": "payroll-readiness",
+      "serviceKey": "kcm1",
+      "aliases": [
+        "kcm1-frontend",
+        "kcm1-portal"
+      ]
     },
     {
       "id": "kcm2",
@@ -929,6 +965,19 @@
         "bank",
         "bank-dashboard",
         "bank-onboarding"
+      ]
+    },
+    {
+      "id": "service-benjii",
+      "displayName": "KoreNet benjii API",
+      "path": "ecosystem/benjii",
+      "backendUrl": "https://benjii.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "benjii",
+      "aliases": [
+        "benjii-dashboard"
       ]
     },
     {
@@ -1521,12 +1570,25 @@
         "korevault",
         "korevaultdao"
       ]
+    },
+    {
+      "id": "service-wise",
+      "displayName": "KoreNet wise API",
+      "path": "ecosystem/wise",
+      "backendUrl": "https://wise.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "portals",
+      "serviceKey": "wise",
+      "aliases": [
+        "wise-portal"
+      ]
     }
   ],
   "coverage": {
     "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-    "publicServiceCount": 53,
-    "apiCount": 59,
+    "publicServiceCount": 56,
+    "apiCount": 61,
     "requiredClasses": [
       "unified",
       "fastapi",

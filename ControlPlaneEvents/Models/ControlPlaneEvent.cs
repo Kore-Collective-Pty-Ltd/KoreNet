@@ -135,7 +135,8 @@ public static class ControlPlaneTopics
             or ControlPlaneEventTypes.AckTimeout
             or ControlPlaneEventTypes.SettlementDispatched
             or ControlPlaneEventTypes.SettlementAcknowledged
-            or ControlPlaneEventTypes.SettlementFinality => Settlement,
+            or ControlPlaneEventTypes.SettlementFinality
+            or ControlPlaneEventTypes.ReconciliationRequested => Settlement,
 
         _ => ControlPlane
     };

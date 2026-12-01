@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Report Pack for R50,000 ZAR Payment to BW Maiden at FNB
 Includes all required documentation per user notes:
@@ -112,7 +115,7 @@ def create_title_page(story, styles):
         ['Source Vault:', SOURCE_VAULT],
         ['Execution Date:', TIMESTAMP.split('T')[0]],
         ['Settlement Type:', 'T+0 Flash Settlement'],
-        ['Status:', 'COMPLETED'],
+        ['Status:', 'NOT_EVIDENCED'],
         ['Blockchain Hash:', BLOCKCHAIN_HASH],
     ]
     
@@ -399,9 +402,9 @@ The transaction complies with:<br/>
     
     approvals_data = [
         ['Signer', 'Role', 'Signature Status', 'Timestamp'],
-        ['bryan-maiden', 'Primary Authority', 'APPROVED', TIMESTAMP],
-        ['general-benjii', 'Secondary Authority', 'APPROVED', TIMESTAMP],
-        ['settlement.executor@korenet.vip', 'System Authority', 'AUTO-APPROVED', TIMESTAMP],
+        ['bryan-maiden', 'Primary Authority', 'UNVERIFIED', TIMESTAMP],
+        ['general-benjii', 'Secondary Authority', 'UNVERIFIED', TIMESTAMP],
+        ['settlement.executor@korenet.vip', 'System Authority', 'AUTO-UNVERIFIED', TIMESTAMP],
     ]
     
     approvals_table = Table(approvals_data, colWidths=[50*mm, 40*mm, 35*mm, 35*mm])
@@ -811,7 +814,7 @@ Status: VALID<br/>
         ['Block Height', BLOCK_HEIGHT],
         ['Network', 'KoreNet Universal Ledger Layer (ULL)'],
         ['Timestamp', TIMESTAMP],
-        ['Confirmation Status', 'CONFIRMED'],
+        ['Confirmation Status', 'UNCONFIRMED'],
         ['Anchoring Type', 'Full Transaction Anchoring'],
         ['Immutability', 'GUARANTEED'],
         ['Verification URL', f'https://ull.korenet.cloud/verify/{BLOCKCHAIN_HASH}'],

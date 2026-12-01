@@ -1,0 +1,104 @@
+{
+  "crossingId": "XNG-MWWLERNP-17CB0D9A",
+  "count": 12,
+  "events": [
+    {
+      "at": "2026-11-25T20:45:23.466Z",
+      "event": "CROSSING_OPEN",
+      "crossingId": "XNG-MWWLERNP-17CB0D9A",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX",
+      "fromBank": "deutsche-bank",
+      "toBank": "abn-amro",
+      "amount": 1000000000,
+      "currency": "EUR",
+      "rail": "pacs008",
+      "settlementMode": "unified",
+      "accountId": "SOV-DEUTDEFF-1002050012345678",
+      "counterpartyAccount": "DE44503240003000031952",
+      "counterpartyName": "RDS WORLDWIDE MACHINERY B.V.",
+      "uetr": "7c1e2a4f-9b3d-4e58-a1c6-2f8d5e9b0a37",
+      "remittanceInfo": "EUR 1,000,000,000 customer settlement - CIS RDS Worldwide Machinery - beneficiary details per OmniFinal MX pack only",
+      "status": "OPEN",
+      "createdAt": "2026-11-25T20:45:23.462Z"
+    },
+    {
+      "at": "2026-11-25T20:45:24.839Z",
+      "event": "CROSSING_MATCHED",
+      "crossingId": "XNG-MWWLERNP-17CB0D9A",
+      "fromBank": "deutsche-bank",
+      "toBank": "abn-amro",
+      "matchReference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-PACS002"
+    },
+    {
+      "at": "2026-11-25T20:45:25.747Z",
+      "event": "CROSSING_SETTLED",
+      "crossingId": "XNG-MWWLERNP-17CB0D9A",
+      "fromBank": "deutsche-bank",
+      "toBank": "abn-amro",
+      "settlementRef": "SETTLE-DEUT-RDS-EUR1B-OMNIFINALMX-20261125"
+    },
+    {
+      "at": "2026-11-25T20:45:31.211Z",
+      "event": "BANK_POST",
+      "bankNodeId": "deutsche-bank",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-DB-DEBIT",
+      "httpStatus": 422
+    },
+    {
+      "at": "2026-11-25T20:45:31.249Z",
+      "event": "BANK_POST",
+      "bankNodeId": "abn-amro",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-ABN-CREDIT",
+      "httpStatus": 422
+    },
+    {
+      "at": "2026-11-25T20:48:12.379Z",
+      "event": "BANK_POST",
+      "bankNodeId": "deutsche-bank",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-DB-DEBIT",
+      "httpStatus": 422
+    },
+    {
+      "at": "2026-11-25T20:48:12.414Z",
+      "event": "BANK_POST",
+      "bankNodeId": "abn-amro",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-ABN-CREDIT",
+      "httpStatus": 422
+    },
+    {
+      "at": "2026-11-25T20:53:12.876Z",
+      "event": "BANK_POST",
+      "bankNodeId": "deutsche-bank",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-DB-DEBIT",
+      "httpStatus": 502
+    },
+    {
+      "at": "2026-11-25T20:53:16.419Z",
+      "event": "BANK_POST",
+      "bankNodeId": "abn-amro",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-ABN-CREDIT",
+      "httpStatus": 200
+    },
+    {
+      "at": "2026-11-25T20:53:23.344Z",
+      "event": "BANK_POST",
+      "bankNodeId": "deutsche-bank",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-DB-DEBIT",
+      "httpStatus": 502
+    },
+    {
+      "at": "2026-11-25T20:54:01.571Z",
+      "event": "BANK_POST",
+      "bankNodeId": "deutsche-bank",
+      "reference": "FUND-DEUTDEFF-NOSTRO-EUR1B-20261125",
+      "httpStatus": 200
+    },
+    {
+      "at": "2026-11-25T20:54:18.279Z",
+      "event": "BANK_POST",
+      "bankNodeId": "deutsche-bank",
+      "reference": "PMT-RDSWORLDWIDE-EUR1B-OMNIFINALMX-DB-DEBIT",
+      "httpStatus": 200
+    }
+  ]
+}

@@ -52,7 +52,7 @@ var probes = await OmegaProbeRunner.RunAllAsync(capabilities);
 Console.WriteLine($"ran {probes.Count} probe(s); submitting to {endpoint}");
 
 using var channel = GrpcChannel.ForAddress(endpoint);
-var client = new OmegaCertificationService.OmegaCertificationServiceClient(channel);
+var client = new KoreNet.AzureSql.Grpc.OmegaCertificationService.OmegaCertificationServiceClient(channel);
 
 // Optional bearer for ingress-fronted endpoints (X-Omega-Cert-Token).
 var token = Environment.GetEnvironmentVariable("OMEGA_GRPC_TOKEN");

@@ -1,4 +1,4 @@
-﻿import urllib.request, json, traceback
+import urllib.request, json, traceback
 
 try:
     login_data = json.dumps({"username":"admin","password":"NotMyCircu$_NotMyMonkey$"}).encode()

@@ -53,7 +53,7 @@ from registry import (
 
 import db as dbmod
 
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 SERVICE = "omegaprime"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")

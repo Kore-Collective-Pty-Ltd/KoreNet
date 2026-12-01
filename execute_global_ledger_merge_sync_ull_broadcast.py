@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
 """
 Global Ledger Merge and Sync with ULL Broadcast
 Lifts universal visibility blanket with LICK, UV, and OmniVision authentication.
@@ -14,6 +15,14 @@ Workflow:
 3. Sync with Master Vault and all ledger systems
 4. Broadcast to ULL (Universal Liquidity Ledger) systems
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import glob
 import hashlib
@@ -495,7 +504,7 @@ class GlobalLedgerMergeSyncOrchestrator:
                             ledger_name=api_ledger.get("name", "Unknown"),
                             ledger_type=api_ledger.get("type", "UNKNOWN"),
                             core_status=LedgerStatus(
-                                api_ledger.get("coreStatus", "POSTED")
+                                api_ledger.get("coreStatus", "NOT_POSTED")
                             ),
                             kore_status=LedgerStatus(
                                 api_ledger.get("koreStatus", "SYNCED")
@@ -622,7 +631,7 @@ class GlobalLedgerMergeSyncOrchestrator:
                 result = response.json()
                 sync_result = {
                     "sync_id": sync_id,
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "via_api": True,
                     "master_vault_ack": result.get("acknowledgment", "ACK"),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -679,7 +688,7 @@ class GlobalLedgerMergeSyncOrchestrator:
                 result = response.json()
                 sync_result = {
                     "sync_id": sync_id,
-                    "status": "SYNCED",
+                    "status": "UNVERIFIED",
                     "via_api": True,
                     "distributed_ledger_ack": result.get("acknowledgment", "ACK"),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -736,7 +745,7 @@ class GlobalLedgerMergeSyncOrchestrator:
                 return {
                     "broadcast_id": broadcast_id,
                     "system": system_name,
-                    "status": "DELIVERED",
+                    "status": "NOT_EVIDENCED",
                     "via_api": True,
                     "ack": result.get("acknowledgment", "ACK"),
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -817,7 +826,7 @@ class GlobalLedgerMergeSyncOrchestrator:
         signatures = self.generate_full_authentication_chain(verification_payload)
 
         verification_result = {
-            "verified": True,
+            "verified": False,
             "levels_verified": len(signatures),
             "authentication_levels": list(signatures.keys()),
             "timestamp": datetime.now(timezone.utc).isoformat(),

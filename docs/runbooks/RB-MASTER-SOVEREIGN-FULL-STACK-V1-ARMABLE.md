@@ -28,9 +28,9 @@ Complete every one of these. If any is unmet → **do not arm**.
 | 1 | **Readiness green** — `docs/runbooks/tools/golive_readiness_check.py` exits `0` (control planes + PNR green) | machine-checkable |
 | 2 | **Checklist complete** — all 7 preconditions in `GO_LIVE_AUTHORIZATION_CHECKLIST.md` Section 1 satisfied with evidence | partial machine + manual |
 | 3 | **PNR Armed** — preflight returns `state=Armed` AND `killSwitchArmed=false` at execution time | machine-checkable |
-| 4 | **Quorum APPROVE** — sovereign signer + GBCC chair + Sentinel witness + Scribe, all LICK-signed | human |
-| 5 | **executeMode flip** — a human sets `executeMode=true` in the controlled execution context (out-of-band) | human |
-| 6 | **Confirmation phrase** — a human supplies the exact phrase to `runbooks_execute` | human |
+| 4 | **Quorum APPROVE** — sovereign signer + GBCC chair + Sentinel witness + Scribe, all LICK-signed | human — mandatory: AGENTS.md live-fire arming (quorum signature IS the gate; role: the four named roles; resume automation: never) |
+| 5 | **executeMode flip** — a human sets `executeMode=true` in the controlled execution context (out-of-band) | human — mandatory: deliberate act separate from the gate so the file can never arm itself; role: operator; resume automation: never |
+| 6 | **Confirmation phrase** — a human supplies the exact phrase to `runbooks_execute` | human — mandatory: AGENTS.md confirmation gate; role: operator; resume automation: never |
 
 When **all** are satisfied, the human supplies the confirmation phrase to the gated runbook executor, which runs its **own** PNR preflight + fail-closed checks and only then arms. Every step emits an EventBus event (`correlationId` + `causationId`); the Scribe anchors the decision on KoreChain. A **kill-switch / disarm** action (Sovereign signer or GBCC chair) remains one human step away at all times.
 

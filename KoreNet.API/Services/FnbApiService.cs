@@ -380,6 +380,8 @@ namespace KoreNet.API.Services
                 var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
                 var paymentId = result.TryGetProperty("paymentId", out var pid) ? pid.GetString()
                     : result.TryGetProperty("payment_id", out var pid2) ? pid2.GetString()
+                    : result.TryGetProperty("instructionId", out var iid) ? iid.GetString()
+                    : result.TryGetProperty("instruction_id", out var iid2) ? iid2.GetString()
                     : null;
 
                 if (string.IsNullOrWhiteSpace(paymentId))

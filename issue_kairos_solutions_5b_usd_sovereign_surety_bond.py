@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue $5B USD Sovereign Surety Bond for Kairos Solutions, Inc.
 Immediately Callable - 200% Lloyd's Wrapped - Binance & OKX Registered
@@ -369,7 +372,7 @@ class KairosSovereignSuretyBondIssuer:
             ).hexdigest(),
             "block_number": 45000000 + self.timestamp % 1000000,
             "gas_used": 185000,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 12,
             "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
             "trading_enabled": False,  # Surety bonds are not tradeable
@@ -425,7 +428,7 @@ class KairosSovereignSuretyBondIssuer:
             ).hexdigest(),
             "block_number": 30000000 + self.timestamp % 1000000,
             "gas_used": 175000,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 15,
             "custody_type": "OKX_INSTITUTIONAL_CUSTODY",
             "trading_enabled": False,
@@ -487,11 +490,11 @@ class KairosSovereignSuretyBondIssuer:
             "audit_trail": "always-on, immutable, LICK signature",
             "pre_execution_validation": {
                 "kyc_aml_clearance": "PASSED",
-                "sanctions_screening": "CLEARED",
-                "source_of_funds_documentation": "VERIFIED",
-                "treasury_balance_reservation": "CONFIRMED",
-                "board_treasury_signoff": "APPROVED",
-                "correspondent_bank_confirmation": "CONFIRMED",
+                "sanctions_screening": "UNVERIFIED",
+                "source_of_funds_documentation": "UNVERIFIED",
+                "treasury_balance_reservation": "UNCONFIRMED",
+                "board_treasury_signoff": "UNVERIFIED",
+                "correspondent_bank_confirmation": "UNCONFIRMED",
             },
             "treasury_hold_id": f"TH_{self.timestamp}_SSB_KAIROS",
             "settlement_bank": self.bank_details["bank_name"],
@@ -527,7 +530,7 @@ class KairosSovereignSuretyBondIssuer:
                     "signature_hash": hashlib.sha256(
                         f"BW_MAIDEN_GOV_{self.timestamp}".encode()
                     ).hexdigest()[:32],
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": self.datetime_utc.isoformat() + "Z",
                 },
                 {
@@ -537,7 +540,7 @@ class KairosSovereignSuretyBondIssuer:
                     "signature_hash": hashlib.sha256(
                         f"KORE_SOCIETY_DAO_{self.timestamp}".encode()
                     ).hexdigest()[:32],
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=1)
                     ).isoformat()
@@ -550,7 +553,7 @@ class KairosSovereignSuretyBondIssuer:
                     "signature_hash": hashlib.sha256(
                         f"GENERAL_BENJII_{self.timestamp}".encode()
                     ).hexdigest()[:32],
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=2)
                     ).isoformat()
@@ -563,7 +566,7 @@ class KairosSovereignSuretyBondIssuer:
                     "signature_hash": hashlib.sha256(
                         f"NOTARY_PUBLIC_{self.timestamp}".encode()
                     ).hexdigest()[:32],
-                    "signature_status": "APPROVED",
+                    "signature_status": "UNVERIFIED",
                     "timestamp": (
                         self.datetime_utc + datetime.timedelta(seconds=3)
                     ).isoformat()

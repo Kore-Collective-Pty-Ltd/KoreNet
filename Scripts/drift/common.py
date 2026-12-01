@@ -116,6 +116,10 @@ PRUNE_DIR_NAMES = {
     "migrations",
     "migrations-sql",
     ".acr",
+    # generated ACR/build-context mirrors — declared never-source in .gitignore
+    ".vp-ctx",
+    ".wave26-ctx",
+    ".wave27-modctx",
     "korenet-fresh",
 }
 

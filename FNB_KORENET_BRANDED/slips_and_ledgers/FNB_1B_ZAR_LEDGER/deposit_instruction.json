@@ -1,0 +1,83 @@
+{
+  "payload": {
+    "depositId": "FNB-LEDGER-DEP-20261104-08301341",
+    "koreId": "KORE-LEDGER-DEP-FNB-20261104-ACCCA1FA",
+    "uetr": "12028ff6-9c3d-4696-a9ba-eb2d4c067d98",
+    "instructionType": "LEDGER_DEPOSIT_INTERNAL_BOOK_TRANSFER",
+    "settlementMode": "MANUAL",
+    "transmitsBankInstruction": false,
+    "requiresDualApproval": true,
+    "debit": {
+      "accountHolder": "FNB Treasury Account",
+      "accountNumber": "62890547123",
+      "accountId": "SOV-FIRNZAJJ-62890547123",
+      "ledgerAccountId": "FNB-TREASURY-ZAR",
+      "glCode": "GL-FNB-CR-001",
+      "vaultId": "FIRNZAJJ_CORRIDOR",
+      "liquidityPool": "POOL-FIRNZAJJ",
+      "bankName": "First National Bank",
+      "swiftCode": "FIRNZAJJ"
+    },
+    "credit": {
+      "accountHolder": "Kore Collective Pty Ltd",
+      "registrationNumber": "2020/118214/07",
+      "koreId": "KORE-ENT-058F062B-0E5A",
+      "accountNumber": "63193789155",
+      "accountNumberLast4": "9155",
+      "accountType": "ENTERPRISE_ONLINE",
+      "branchCode": "250655",
+      "bankName": "First National Bank",
+      "swiftCode": "FIRNZAJJ",
+      "vaultId": "FNB-ZAR-VAULT-TREASURY-627921",
+      "beneficiaryId": "BEN-FNB-63193789155",
+      "accountNumberSha256": "3231f69dc23ac78f6fe8a016cdf2e3d5c37cebb5c13010d78625ac56895c86af"
+    },
+    "amount": 1000000000.0,
+    "currency": "ZAR",
+    "reference": "LEDGER-DEPOSIT-FNB-1B",
+    "narrative": "KORE COLLECTIVE TREASURY FUNDING",
+    "valueDate": "2026-11-04",
+    "ledgerEffect": {
+      "reserveBeforeInstruction": true,
+      "commitOnCreditEvidence": true,
+      "releaseOnFailureEvidence": true,
+      "recordEndpoint": "/api/v1/fnb/iso20022/inbound/pacs002",
+      "syncTargets": [
+        "ULL",
+        "UBL",
+        "CoreLedger",
+        "KoreLedger",
+        "TreasuryLedger",
+        "BeneficiaryLedger",
+        "ComplianceLedger"
+      ]
+    },
+    "requiredEvidence": [
+      "FNB debit advice or statement line on the treasury account",
+      "FNB credit advice or statement line on the enterprise online account",
+      "FNB transfer reference for each leg"
+    ],
+    "legs": [
+      {
+        "leg": 1,
+        "side": "DEBIT_TREASURY",
+        "evidenceRequired": true
+      },
+      {
+        "leg": 2,
+        "side": "CREDIT_ENTERPRISE",
+        "evidenceRequired": true,
+        "blockedUntilPriorLegConfirmed": true
+      }
+    ],
+    "note": "Instruction pack only. Human executes both legs in FNB channel; KoreNet records outcome.",
+    "timestamp": "2026-11-04T23:22:53.227371+00:00"
+  },
+  "record": {
+    "certificateNumber": "KORE-LEDGER-FNB-63193789155",
+    "idempotencyKey": "e355c905-34d3-4e5a-b56d-af21f6d95719",
+    "approvalAuthority": "SOVEREIGN_TREASURY_OPS",
+    "approvedBy": "Bryan Wayne Maiden",
+    "correlationId": "cba1ad8e-062a-40be-b919-18747801bd45"
+  }
+}

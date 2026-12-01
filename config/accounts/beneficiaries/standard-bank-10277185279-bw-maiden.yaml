@@ -14,9 +14,9 @@ accountHolder:
   role: "Director"
   entity: "Kore Collective Pty Ltd"
   entityRegNo: "2020/118214/07"
-  kycStatus: VERIFIED
-  amlStatus: CLEARED
-  sanctionsScreening: CLEARED
+  kycStatus: PENDING
+  amlStatus: PENDING
+  sanctionsScreening: PENDING
 
 account:
   accountNumber: "10277185279"
@@ -67,4 +67,4 @@ ledgerSync:
     - KoreLedger
     - BeneficiaryLedger
     - ComplianceLedger
-  visibilityState: SPENDABLE
+  visibilityState: NOT_EVIDENCED

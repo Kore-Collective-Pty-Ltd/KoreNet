@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Generate Deep Root Trace Analysis for EUR 49,000,000 IBAN-to-IBAN Transfer via ING Bank
 From CoreLedger with UV (Universal Visibility) and LICK Authentication
@@ -1160,7 +1163,7 @@ def generate_deep_root_trace():
     doc.build(story, onFirstPage=lambda c, d: (add_kore_collective_header(c, d), add_footer(c, d)),
               onLaterPages=lambda c, d: (add_kore_collective_header(c, d), add_footer(c, d)))
     
-    print(f"SUCCESS: Deep Root Trace Analysis generated: {output_file}")
+    print(f"NOT_EVIDENCED: Deep Root Trace Analysis generated: {output_file}")
     return output_file
 
 if __name__ == "__main__":

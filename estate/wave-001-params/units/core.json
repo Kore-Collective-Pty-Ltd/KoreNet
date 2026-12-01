@@ -8,5 +8,5 @@
   "imageRef": [],
   "imageDigest": null,
   "verdict": "NO-MANIFEST",
-  "notes": "Python module root (koreops_api.py, orchestration_engine.py, eventbus/, ledger/, settlement/) with only Dockerfile.koreops; no k8s/helm manifests authored for it. Nearest chart Infrastructure/helm/KoreNet-umbrella/charts/koreops deploys generic korenet-api:77.7.7 (.NET, ASPNETCORE env) — different artifact, so not claimed."
+  "notes": "Python module root (koreops_api.py, orchestration_engine.py, eventbus/, ledger/, settlement/) with only Dockerfile.koreops; no k8s/helm manifests authored for it. Nearest chart Infrastructure/helm/korenet-umbrella/charts/koreops deploys generic korenet-api:77.7.7 (.NET, ASPNETCORE env) — different artifact, so not claimed."
 }

@@ -164,6 +164,10 @@ public class BankingKmaUmaIntegration : IBankingKmaUmaIntegration
     public async Task<KmaUmaPaymentResult> RoutePaymentViaKmaAsync(KmaUmaPaymentRequest request, CancellationToken ct = default)
     {
         var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
+        // TRUTH-ADOPT: durable internal-outcome decision + payment-identity dedupe
+        // before the KMA rail submission. Fail closed on any denial.
+        var (kmaDenial, kmaExecutionId) = await KmaUmaTruthGuards.GateAsync(request, uetr, "KMA", ct);
+        if (kmaDenial != null) return kmaDenial;
         _logger.LogInformation("Banking: Routing payment via KMA {Amount} {Currency} {Sender}->{Receiver}",
             request.Amount, request.Currency, request.SenderAddress, request.ReceiverAddress);
         try
@@ -191,12 +195,19 @@ public class BankingKmaUmaIntegration : IBankingKmaUmaIntegration
                 throw new InvalidOperationException("KMA response UETR does not match the initiating UETR.");
 
             var status = data.GetValueOrDefault("status")?.ToString() ?? "Pending";
+            // TRUTH-ADOPT: rail acceptance is a TransportAck fact only — never
+            // beneficiary credit. Complete the deduped execution on evidence.
+            await KmaUmaTruthGuards.RecordTransportAckAsync(request, uetr, paymentId, txHash ?? status, "KMA", ct);
+            await KmaUmaTruthGuards.CompleteAsync(kmaExecutionId, txHash ?? status, ct);
             await _auditTrail.LogAsync("Banking.KMA.PaymentRouted", new { paymentId, request.Amount, request.Currency, txHash, status });
             return new KmaUmaPaymentResult(true, paymentId, "KMA", status, txHash, uetr, DateTime.UtcNow, null);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Banking: KMA payment routing failed");
+            // TRUTH-ADOPT: ambiguous rail outcome — mark indeterminate so
+            // re-submission stays blocked until resolved with evidence.
+            await KmaUmaTruthGuards.MarkIndeterminateAsync(kmaExecutionId, ct);
             return new KmaUmaPaymentResult(false, "", "KMA", "Failed", null, null, DateTime.UtcNow, ex.Message);
         }
     }
@@ -204,6 +215,10 @@ public class BankingKmaUmaIntegration : IBankingKmaUmaIntegration
     public async Task<KmaUmaPaymentResult> RoutePaymentViaUmaAsync(KmaUmaPaymentRequest request, CancellationToken ct = default)
     {
         var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
+        // TRUTH-ADOPT: durable internal-outcome decision + payment-identity dedupe
+        // before the UMA rail submission. Fail closed on any denial.
+        var (umaDenial, umaExecutionId) = await KmaUmaTruthGuards.GateAsync(request, uetr, "UMA", ct);
+        if (umaDenial != null) return umaDenial;
         _logger.LogInformation("Banking: Routing payment via UMA {Amount} {Currency} {Sender}->{Receiver}",
             request.Amount, request.Currency, request.SenderAddress, request.ReceiverAddress);
         try
@@ -222,7 +237,12 @@ public class BankingKmaUmaIntegration : IBankingKmaUmaIntegration
 
             var result = await _umaIntegrationService.CreatePaymentRequestAsync(umaPaymentRequest);
             if (!result.Success)
+            {
+                // TRUTH-ADOPT: payment request creation failed before any rail
+                // submission — release the dedupe slot for a clean retry.
+                await KmaUmaTruthGuards.DuplicateExecutions.MarkFailedAsync(umaExecutionId!, ct);
                 return new KmaUmaPaymentResult(false, result.PaymentId, "UMA", result.Status, null, null, DateTime.UtcNow, result.ErrorMessage);
+            }
 
             // Execute the payment
             var execution = new UMAPaymentExecution
@@ -240,11 +260,28 @@ public class BankingKmaUmaIntegration : IBankingKmaUmaIntegration
                 throw new InvalidOperationException("UMA response UETR does not match the initiating UETR.");
 
             await _auditTrail.LogAsync("Banking.UMA.PaymentRouted", new { result.PaymentId, request.Amount, request.Currency, execResult.Status });
+            if (execResult.Success)
+            {
+                // TRUTH-ADOPT: rail acceptance is a TransportAck fact only — never
+                // beneficiary credit. Complete the deduped execution on evidence.
+                await KmaUmaTruthGuards.RecordTransportAckAsync(request, uetr, result.PaymentId,
+                    execResult.TransactionHash ?? execResult.Status, "UMA", ct);
+                await KmaUmaTruthGuards.CompleteAsync(umaExecutionId, execResult.TransactionHash ?? execResult.Status, ct);
+            }
+            else
+            {
+                // TRUTH-ADOPT: rail rejected the execution — release the dedupe
+                // slot; no evidence of acceptance exists.
+                await KmaUmaTruthGuards.DuplicateExecutions.MarkFailedAsync(umaExecutionId!, ct);
+            }
             return new KmaUmaPaymentResult(execResult.Success, execResult.PaymentId, "UMA", execResult.Status, execResult.TransactionHash, uetr, execResult.ProcessedAt, execResult.ErrorMessage);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Banking: UMA payment routing failed");
+            // TRUTH-ADOPT: ambiguous rail outcome — mark indeterminate so
+            // re-submission stays blocked until resolved with evidence.
+            await KmaUmaTruthGuards.MarkIndeterminateAsync(umaExecutionId, ct);
             return new KmaUmaPaymentResult(false, "", "UMA", "Failed", null, null, DateTime.UtcNow, ex.Message);
         }
     }

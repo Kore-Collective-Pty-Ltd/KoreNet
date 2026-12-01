@@ -1,6 +1,6 @@
 runbookId: RB-STDBANK-BW-MAIDEN-ZAR7777777-001
-version: "1.0.0"
-status: ACTIVE
+version: "1.1.0"
+status: EXECUTABLE
 title: Standard Bank Treasury to BW Maiden ZAR 7,777,777.77
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STDBANK-BW-MAIDEN-ZAR7777777-001"
@@ -16,6 +16,12 @@ contract:
   dualApprovalRequired: true
   failClosed: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   sourceVaultId: STANDBANK_ZAR_CORRIDOR
   sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796

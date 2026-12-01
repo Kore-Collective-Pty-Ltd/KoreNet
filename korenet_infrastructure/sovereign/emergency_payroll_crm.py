@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -20,6 +21,41 @@ from korenet_infrastructure.sovereign.emergency_payroll_rails import (
 )
 
 logger = logging.getLogger("KoreNet.Sovereign.EmergencyPayrollCrm")
+
+# ---------------------------------------------------------------------------
+# W14-ARTIFACT-DEFAB — durable idempotency for money-adjacent CRM writes.
+# provision_koreone_cards issues card value (amount_usd), activate_koreone_
+# sovereign_stack activates card loads, and sync_payroll_payment_status
+# promotes crm_payments rows to SETTLED — all state-changing writes with
+# money effect, so they claim a durable (payment_id, instruction) record via
+# the shared in-package guard BEFORE transport and record the outcome after.
+# Case/ticket bookkeeping syncs (sync_emergency_payroll_case,
+# update_case_status) are CRM records only and stay unguarded.
+# ---------------------------------------------------------------------------
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _payment_idempotency():
+    """Lazily load the shared in-package idempotency helpers (W10 pattern)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _idem_mod
+
+        _IDEM = _idem_mod
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
+
+def _stable_leg_id(prefix: str, *parts: Any) -> str:
+    """Stable economic leg identity — hashed canonical content only."""
+    canon = json.dumps(list(parts), sort_keys=True, default=str)
+    return f"{prefix}:{hashlib.sha256(canon.encode('utf-8')).hexdigest()[:24]}"
 
 
 def resolve_crm_service_key(env: Optional[Dict[str, str]] = None) -> str:
@@ -347,11 +383,28 @@ class EmergencyPayrollCrmClient:
             "loaded_by": "EmergencyPayrollOrchestrator",
             "notes": "KoreOne Black sovereign credit — emergency payroll welcome pack",
         }
-        ok, data, detail = self._http_post(
+        # W14: card provisioning issues value (amount_usd) — durable claim first.
+        sorted_ids = sorted(str(x) for x in employee_ids)
+        leg_id = _stable_leg_id(
+            "EPR-CARDPROV", sorted_ids, amount_usd, "KOREONE-BLACK"
+        )
+        instruction = {
+            "op": "crm_payroll_card_provision",
+            "employee_ids": sorted_ids,
+            "amount_usd": amount_usd,
+            "card_scheme": "KOREONE-BLACK",
+        }
+        ok, data, detail, _mode = self._guarded_money_post(
             "/api/payroll/cards/provision",
             payload,
+            payment_id=leg_id,
+            instruction=instruction,
+            channel="emergency-payroll-crm-card-provision",
             base=self.payroll_api_base(),
         )
+        if _mode in ("GUARD_UNAVAILABLE", "IDEMPOTENT_BLOCKED"):
+            logger.warning("CRM card provision refused: %s", detail)
+            return {"success": False, "detail": detail, "provisioned": [], "mode": _mode}
         if not ok:
             logger.warning("CRM card provision failed: %s", detail)
             return {"success": False, "detail": detail, "provisioned": []}
@@ -396,12 +449,41 @@ class EmergencyPayrollCrmClient:
                 "correlation_id": correlation_id or f"EPR-CARDS-{offset:04d}",
                 "dry_run": dry_run,
             }
-            ok, data, detail = self._http_post(
+            # W14: sovereign-stack activation loads card value + Fabric sync —
+            # each chunk is a separate claimed leg (stable per employee set).
+            chunk_sorted = sorted(chunk)
+            leg_id = _stable_leg_id(
+                "EPR-CARDSTACK", chunk_sorted, actor, bool(dry_run)
+            )
+            instruction = {
+                "op": "crm_payroll_card_activate_sovereign_stack",
+                "employee_ids": chunk_sorted,
+                "actor": actor,
+                "dry_run": bool(dry_run),
+            }
+            ok, data, detail, _mode = self._guarded_money_post(
                 "/api/payroll/cards/activate-sovereign-stack",
                 payload,
+                payment_id=leg_id,
+                instruction=instruction,
+                channel="emergency-payroll-crm-card-stack",
                 base=self.payroll_api_base(),
                 timeout=180,
             )
+            if _mode in ("GUARD_UNAVAILABLE", "IDEMPOTENT_BLOCKED"):
+                logger.warning(
+                    "CRM sovereign card activation batch refused (%d-%d): %s",
+                    offset,
+                    offset + len(chunk),
+                    detail,
+                )
+                return {
+                    "success": False,
+                    "detail": detail,
+                    "mode": _mode,
+                    "batch_offset": offset,
+                    "counts": merged_counts,
+                }
             last_detail = detail
             if not ok:
                 logger.warning(
@@ -584,12 +666,55 @@ class EmergencyPayrollCrmClient:
             f"/api/payroll/runs/{runbook_id}/sync-settlement",
             "/api/payroll/sync-settlement",
         )
+        # W14: sync-settlement promotes crm_payments rows to SETTLED — a
+        # settlement-state write, so it claims a durable leg first. One claim
+        # covers the endpoint-fallback loop (same economic instruction).
+        idem = _payment_idempotency()
+        if idem is None:
+            return CrmSyncResult(
+                success=False,
+                detail="payment idempotency guard unavailable; refusing sync-settlement",
+                mode="GUARD_UNAVAILABLE",
+                case_id=runbook_id,
+            )
+        emp_ids = sorted(
+            str(e.get("employeeId") or e.get("employee_id") or e.get("beneficiaryId") or "")
+            for e in employee_payments
+        )
+        leg_id = _stable_leg_id(
+            "EPR-SYNCSETTLE", runbook_id, emp_ids, payroll_run_date
+        )
+        instruction = {
+            "op": "crm_payroll_sync_settlement",
+            "runbookId": runbook_id,
+            "ticketId": runbook_id,
+            "payrollRunDate": payroll_run_date,
+            "employee_ids": emp_ids,
+        }
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, leg_id, instruction, channel="emergency-payroll-crm-sync-settle"
+        )
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cdetail = getattr(claim, "detail", "") or claim_err or "claim not proceed"
+            return CrmSyncResult(
+                success=False,
+                case_id=runbook_id,
+                detail=f"sync-settlement not dispatched ({getattr(claim, 'status', 'error')}): {cdetail}",
+                mode="IDEMPOTENT_BLOCKED",
+            )
         last_detail = ""
+        statuses: List[int] = []
         for path in paths:
-            ok, data, detail = self._http_post(path, payload, base=self.payroll_api_base())
+            ok, data, detail, status = self._http_post_status(path, payload, base=self.payroll_api_base())
             if ok:
                 sync = data.get("paymentSync") or data
                 updated = int(sync.get("updated") or 0)
+                idem.finish_leg(
+                    guard, leg_id, instruction,
+                    idem.STATUS_ACKNOWLEDGED,
+                    detail=(detail or f"updated {updated} payment rows")[:200],
+                )
                 return CrmSyncResult(
                     success=True,
                     case_id=str(data.get("run_ref") or runbook_id),
@@ -598,6 +723,16 @@ class EmergencyPayrollCrmClient:
                     mode="API",
                 )
             last_detail = detail
+            statuses.append(status)
+        # rejected only when every attempt was a definitive 4xx; any 5xx or
+        # transport failure makes the leg indeterminate (never auto-resubmit).
+        if statuses and all(400 <= s < 500 for s in statuses):
+            outcome = idem.STATUS_REJECTED
+        elif statuses and all(s for s in statuses):
+            outcome = idem.http_status_outcome(statuses[-1])
+        else:
+            outcome = idem.leg_failure_outcome(last_detail)
+        idem.finish_leg(guard, leg_id, instruction, outcome, detail=last_detail[:200])
         return CrmSyncResult(
             success=not self.require_success(),
             case_id=runbook_id,
@@ -667,6 +802,15 @@ class EmergencyPayrollCrmClient:
     def _http_post(
         self, path: str, body: Dict[str, Any], *, base: Optional[str] = None, timeout: int = 120
     ) -> tuple[bool, Dict[str, Any], str]:
+        ok, data, detail, _status = self._http_post_status(
+            path, body, base=base, timeout=timeout
+        )
+        return ok, data, detail
+
+    def _http_post_status(
+        self, path: str, body: Dict[str, Any], *, base: Optional[str] = None, timeout: int = 120
+    ) -> tuple[bool, Dict[str, Any], str, int]:
+        """POST returning (ok, data, detail, http_status). status=0 on transport error."""
         root = (base or self.endpoint()).rstrip("/")
         url = path if path.startswith("http") else f"{root}/{path.lstrip('/')}"
         req = urllib.request.Request(
@@ -679,13 +823,60 @@ class EmergencyPayrollCrmClient:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 raw = resp.read().decode()
                 data = json.loads(raw) if raw else {}
-                if resp.status < 200 or resp.status >= 300:
-                    return False, data, raw
-                return True, data, "OK"
+                status = int(getattr(resp, "status", 0) or 0)
+                if status < 200 or status >= 300:
+                    return False, data, raw, status
+                return True, data, "OK", status
         except urllib.error.HTTPError as exc:
-            return False, {}, exc.read().decode() if exc.fp else str(exc)
+            code = int(getattr(exc, "code", 0) or 0)
+            return False, {}, exc.read().decode() if exc.fp else str(exc), code
         except Exception as exc:
-            return False, {}, str(exc)
+            return False, {}, str(exc), 0
+
+    def _guarded_money_post(
+        self,
+        path: str,
+        body: Dict[str, Any],
+        *,
+        payment_id: str,
+        instruction: Dict[str, Any],
+        channel: str,
+        base: Optional[str] = None,
+        timeout: int = 120,
+    ) -> tuple[bool, Dict[str, Any], str, str]:
+        """Idempotency-claimed POST for money-adjacent CRM writes.
+
+        Returns (ok, data, detail, guard_mode). Fails closed when the
+        durable guard is unavailable, already acknowledged, or indeterminate.
+        """
+        idem = _payment_idempotency()
+        if idem is None:
+            return (
+                False,
+                {},
+                "payment idempotency guard unavailable; refusing money-adjacent write",
+                "GUARD_UNAVAILABLE",
+            )
+        guard = idem.new_payment_guard()
+        claim, claim_err = idem.claim_or_none(
+            guard, payment_id, instruction, channel=channel
+        )
+        if claim is None or getattr(claim, "status", None) != "proceed":
+            cdetail = (
+                getattr(claim, "detail", "") or claim_err or "claim not proceed"
+            )
+            return (
+                False,
+                {},
+                f"idempotency claim blocked ({getattr(claim, 'status', 'error')}): {cdetail}",
+                "IDEMPOTENT_BLOCKED",
+            )
+        ok, data, detail, status = self._http_post_status(
+            path, body, base=base, timeout=timeout
+        )
+        outcome = idem.http_status_outcome(status)
+        idem.finish_leg(guard, payment_id, instruction, outcome, detail=detail[:200])
+        return ok, data, detail, "API"
 
     def _write_local_case(self, key: str, payload: Dict[str, Any]) -> None:
         root = self._env.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "deployments/sovereign_evidence")

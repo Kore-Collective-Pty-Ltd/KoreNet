@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate 1B ZAR Ledgers for 6 South African Banks from ABSA Sovereign Vault
 Creates comprehensive collateral/deposit ledgers for:
@@ -318,7 +321,7 @@ class BankLedgerGenerator:
                 f"ZAR 1,000,000,000.00",
                 "ZAR",
                 self.timestamp.strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Source Vault",
@@ -332,7 +335,7 @@ class BankLedgerGenerator:
                 f"ZAR 1,000,000,000.00",
                 "ZAR",
                 self.timestamp.strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
         ]
 

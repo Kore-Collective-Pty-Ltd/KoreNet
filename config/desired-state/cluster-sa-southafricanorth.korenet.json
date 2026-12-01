@@ -2,12 +2,12 @@
  "ManifestId": "dsm-region-sa-southafricanorth-korenet-v1",
  "Scope": "Region",
  "ScopeKey": "aks-korenet-banks-southafricanorth/korenet",
- "Version": 1,
- "IssuedAtUtc": "2026-11-02T00:00:00Z",
+ "Version": 4,
+ "IssuedAtUtc": "2026-11-07T12:40:00Z",
  "IssuedBy": "Devin-DSM-authoring",
  "Baseline": {
-  "capturedAtUtc": "2026-11-02",
-  "source": "live kubectl inventory against aks-korenet-banks-southafricanorth/korenet (231 deployments), pre-RBAC-loss; corroborated by docs/omegafinal/ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06.md",
+  "capturedAtUtc": "2026-11-07",
+  "source": "rebaseline: live aks-korenet-banks-southafricanorth snapshot via DSM live feed (2026-11-07)",
   "imageAssertion": "deferred to v2 \u2014 known pattern-hotfix substitution documented per-component in Baseline.observedImage; ExpectedImage deliberately unset",
   "provenanceField": "Baseline is documentation only \u2014 ignored by the deserializer; never asserted by DesiredStateComparator"
  },
@@ -16,10 +16,14 @@
    "Name": "bank-onboarding",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/bank-onboarding:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -32,7 +36,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/bank-onboarding-enhanced:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -45,7 +53,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/blockchain-monitor:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -58,7 +70,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/compliance-dashboard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -68,10 +84,14 @@
    "Name": "configmap-governance",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/configmap-governance:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -81,10 +101,14 @@
    "Name": "cqo",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/celestial-quantum-orchestrator:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -97,7 +121,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -109,7 +137,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -121,7 +153,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/cryptohostservice.module:77.7.7",
     "observedImage": "korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35",
@@ -135,22 +171,31 @@
    "Name": "fnb-agent-node",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
-    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
+    "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml",
+    "note": "NEEDS-OWNER-DECISION (W6-DESK-RECON): member fnb shares BIC FIRNZAJJ with member rmb (rmb-agent-node @ bank-firnzajj) - FIRNZAJJ is the FirstRand group BIC recorded by both config/accounts/fnb.yaml and config/accounts/rmb.yaml; owner to confirm which member this desk serves"
    }
   },
   {
    "Name": "fnb-bank-node",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -162,7 +207,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -171,10 +220,14 @@
    "Name": "fnb-qa-harness",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "knownDegraded": "see docs/mqsga/global-banking-discovery-gap-assessment-2026-11-02.md",
     "note": "degraded at baseline; comparator must report drift until remediated",
@@ -188,7 +241,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/controlcenter-frontend:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -198,10 +255,14 @@
    "Name": "gbcc",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 10,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/gbcc:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -214,7 +275,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/genesis-reconcile:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -227,7 +292,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -239,7 +308,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/globalmesh-dashboard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -252,7 +325,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/international-receptors:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -262,10 +339,14 @@
    "Name": "jpm",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 3,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/jpm:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -275,10 +356,14 @@
    "Name": "jpm-primeval-source",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/jpm-primeval-source:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -288,10 +373,14 @@
    "Name": "kore-jpm-callback-unifier",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-jpm-callback-unifier:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -301,10 +390,14 @@
    "Name": "kore-jpm-gateway-v2",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-jpm-gateway-v2:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -314,10 +407,14 @@
    "Name": "kore-jpm-ledger-oracle",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 3,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-jpm-ledger-oracle:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -327,10 +424,14 @@
    "Name": "kore-jpm-liquidity-turbine",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-jpm-liquidity-turbine:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -340,10 +441,14 @@
    "Name": "kore-jpm-regulator-hologram",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-jpm-regulator-hologram:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -353,10 +458,14 @@
    "Name": "kore-jpm-simulator-multiverse",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-jpm-simulator-multiverse:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -366,10 +475,14 @@
    "Name": "kore-jpm-visibility-godmode",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 3,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-jpm-visibility-godmode:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -382,7 +495,13 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/fencing-required": "leader-election-or-fencing-before-any-uplift",
+    "korenet.io/quorum-flag": "quorum/signing role below 3-node floor; uplift requires fencing + owner decision"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korechain.validators:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -395,7 +514,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreiso20022-module:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -408,7 +531,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -418,10 +545,14 @@
    "Name": "korenet-api",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -433,7 +564,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet.data:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -446,7 +581,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/accounts-orchestrator:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -459,7 +598,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -468,10 +611,14 @@
    "Name": "korenet-umbrella-admin-portal",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/admin-portal:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -484,7 +631,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/apikoremesh:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -494,10 +645,14 @@
    "Name": "korenet-umbrella-approvals",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/approvals:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -510,7 +665,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/atomic-swap:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -523,7 +682,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -536,7 +699,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/auth:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -549,7 +716,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/autoheal-monitoring:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -562,7 +733,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/azureeventgrid-integration:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -575,7 +750,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/balkc-ledger:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -585,10 +764,14 @@
    "Name": "korenet-umbrella-banking",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/banking:77.7.7",
     "knownDegraded": "see docs/mqsga/global-banking-discovery-gap-assessment-2026-11-02.md",
@@ -603,7 +786,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -613,10 +800,14 @@
    "Name": "korenet-umbrella-bankserv-sa",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/bankserv-sa:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -629,7 +820,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/blockchainmonitor:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -642,7 +837,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/blockchainswiftbridge:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -652,10 +851,14 @@
    "Name": "korenet-umbrella-cases",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/cases:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -668,7 +871,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/central-orchestration:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -678,10 +885,14 @@
    "Name": "korenet-umbrella-channel-sa",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/channel-sa:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -691,10 +902,14 @@
    "Name": "korenet-umbrella-clearing-sa",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 7,
+   "MinReplicas": 2,
+   "MaxReplicas": 8,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/clearing-sa:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -707,7 +922,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/compliance-policy:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -717,10 +936,14 @@
    "Name": "korenet-umbrella-compliance-sa",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/compliance-sa:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -733,7 +956,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/controlcenter-frontend:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -746,7 +973,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -759,7 +990,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/credential-lifecycle:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -772,7 +1007,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/crypto:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -782,10 +1021,14 @@
    "Name": "korenet-umbrella-cryptohost",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 3,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/cryptohost-service:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -798,7 +1041,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/cryptohostservice:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -808,10 +1055,14 @@
    "Name": "korenet-umbrella-customer-portal",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/customer-portal:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -821,10 +1072,14 @@
    "Name": "korenet-umbrella-dead-man-switch",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -836,7 +1091,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -848,7 +1107,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/devinai-integration:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -858,10 +1121,14 @@
    "Name": "korenet-umbrella-elite-bank",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/elite-bank:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -874,7 +1141,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/enterprise-orchestration:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -887,7 +1158,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/escrow:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -900,7 +1175,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/fiatbridge:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -913,7 +1192,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -925,7 +1208,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/forensic-pack:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -935,10 +1222,14 @@
    "Name": "korenet-umbrella-fx",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/fx:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -951,7 +1242,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/gbcc-transactionflow:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -961,10 +1256,14 @@
    "Name": "korenet-umbrella-glcontrol-sa",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/glcontrol-sa:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -977,7 +1276,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/globalmesh:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -990,7 +1293,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/governance:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1003,7 +1310,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/governance-audit:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1016,7 +1327,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/hummingbird:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1029,7 +1344,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/integrations:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1042,7 +1361,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/jpm-genesis:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1052,10 +1375,14 @@
    "Name": "korenet-umbrella-kcm1-launch",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1067,7 +1394,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/keymanagement:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1077,10 +1408,14 @@
    "Name": "korenet-umbrella-kore-orch",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-orch:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1093,7 +1428,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kore-reconcile:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1106,7 +1445,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreai-integration:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1116,10 +1459,14 @@
    "Name": "korenet-umbrella-koreaudit",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreaudit:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1132,7 +1479,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korebridge:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1145,7 +1496,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korechain-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1158,7 +1513,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1170,7 +1529,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "knownDegraded": "see docs/mqsga/global-banking-discovery-gap-assessment-2026-11-02.md",
     "note": "degraded at baseline; comparator must report drift until remediated",
@@ -1184,7 +1547,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korechain-listener:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1197,7 +1564,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1210,7 +1581,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koredoctor:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1220,10 +1595,14 @@
    "Name": "korenet-umbrella-koreglobal",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreglobal:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1236,7 +1615,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreguard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1249,7 +1632,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreid:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1262,7 +1649,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koremesh:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1272,10 +1663,14 @@
    "Name": "korenet-umbrella-korenet-api",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1288,7 +1683,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api-client:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1301,7 +1700,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet-msteams:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1314,7 +1717,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1326,7 +1733,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1338,7 +1749,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreoracle:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1348,10 +1763,14 @@
    "Name": "korenet-umbrella-koreorchestrator",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 3,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreorchestrator:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1364,7 +1783,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korepay:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1377,7 +1800,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korepayx:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1390,7 +1817,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korepulse:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1400,10 +1831,14 @@
    "Name": "korenet-umbrella-korequantum",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 3,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korequantum:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1416,7 +1851,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korerouter:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1426,10 +1865,14 @@
    "Name": "korenet-umbrella-kores2siban",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/kores2siban:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1442,7 +1885,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koresettlement:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1455,7 +1902,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koresshdelivery:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1468,7 +1919,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koretunnel:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1481,7 +1936,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korevalues:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1494,7 +1953,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korevault-credit-reconciliation:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1507,7 +1970,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korevault-ledger:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1520,7 +1987,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1532,7 +2003,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korevaultdao:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1542,10 +2017,14 @@
    "Name": "korenet-umbrella-ledger-core",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 20,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/ledger-core:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1555,10 +2034,14 @@
    "Name": "korenet-umbrella-ledger-layers",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 30,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/ledger-layers:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1571,7 +2054,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/ledger-truth:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1584,7 +2071,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/lick:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1594,10 +2085,14 @@
    "Name": "korenet-umbrella-liquiditycard",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/liquiditycard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1610,7 +2105,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1622,7 +2121,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/microsoftfabric-integration:77.7.7",
     "observedImage": "korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35",
@@ -1639,7 +2142,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/migration-runner:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1652,7 +2159,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/mlg-anomaly-hunt:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1665,7 +2176,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1677,7 +2192,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/monitoring:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1690,7 +2209,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1703,7 +2226,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1716,7 +2243,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/omnibridge:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1729,7 +2260,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1742,7 +2277,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/one-korenet:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1755,7 +2294,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/optimization-engine:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1768,7 +2311,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/payment-diagnostics:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1781,7 +2328,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1793,7 +2344,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/paymentreconciliation:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1806,7 +2361,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/payments:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1819,7 +2378,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/payments-sa:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1832,7 +2395,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/playbook-service:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1842,10 +2409,14 @@
    "Name": "korenet-umbrella-post-genesis-verification",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1854,13 +2425,18 @@
    "Name": "korenet-umbrella-pre-genesis-readiness",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "redundancy-floor-1; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
+   },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 1 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -1871,7 +2447,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/prometheus:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1884,7 +2464,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/quantum-handshake:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1897,7 +2481,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -1909,7 +2497,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1922,7 +2514,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1935,7 +2531,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/reconciliation-cron:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1948,7 +2548,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/reliability-service:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1961,7 +2565,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/risk-engine:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1971,10 +2579,14 @@
    "Name": "korenet-umbrella-sa-payment-visibility",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 6,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/sa-payment-visibility:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -1984,10 +2596,14 @@
    "Name": "korenet-umbrella-satellite-feed",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 20,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/satellite-feed:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2000,7 +2616,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/satellite-verification:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2013,7 +2633,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -2025,7 +2649,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2038,7 +2666,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/security-enforcement:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2051,7 +2683,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/sentinel:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2064,7 +2700,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sentinel-enforce:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2077,7 +2717,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/sentinel-forceclear-engine:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2090,7 +2734,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/sentinel-forceclear-service:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2100,10 +2748,14 @@
    "Name": "korenet-umbrella-sentinel-inbound-worker",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sentinel-inbound-worker:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2116,7 +2768,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sentinel-ledger-finality:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2129,7 +2785,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/sentinel-persona:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2139,10 +2799,14 @@
    "Name": "korenet-umbrella-sentinel-sa",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -2154,7 +2818,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/sentinel-worker:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2167,7 +2835,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/settlement-authority:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2180,7 +2852,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2193,7 +2869,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/shadow-balancing:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2206,7 +2886,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/signalr-integration:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2219,7 +2903,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2232,7 +2920,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2245,7 +2937,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/smartcontracts:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2258,7 +2954,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sniffsniff:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2268,10 +2968,14 @@
    "Name": "korenet-umbrella-sovereign-core",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sovereign-core:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2284,7 +2988,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2297,7 +3005,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sovereignbridge:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2310,7 +3022,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/superadmin-dashboard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2323,7 +3039,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2336,7 +3056,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -2345,10 +3069,14 @@
    "Name": "korenet-umbrella-teams-integration",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/teams-integration:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2361,7 +3089,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/threat-defense:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2374,7 +3106,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -2386,7 +3122,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/topology:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2399,7 +3139,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/transaction-gate:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2412,7 +3156,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/treasury-assert:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2425,7 +3173,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/treasury-dashboard-build:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2435,10 +3187,14 @@
    "Name": "korenet-umbrella-treasury-sa",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 6,
+   "MinReplicas": 2,
+   "MaxReplicas": 10,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/treasury-sa:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2451,7 +3207,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2464,7 +3224,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/unify:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2477,7 +3241,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/uv:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2490,7 +3258,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/validation:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2503,7 +3275,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/validation-gate:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2516,7 +3292,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/vip-portal-frontend:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2526,10 +3306,14 @@
    "Name": "korenet-umbrella-visibility-engine-sa",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 10,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/visibility-engine-sa:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2542,7 +3326,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/watchdog:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2555,7 +3343,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/workflow-job:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2565,10 +3357,14 @@
    "Name": "koreswiftnet",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 5,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/koreswiftnet:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2581,7 +3377,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/kors-golive:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2594,7 +3394,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -2606,7 +3410,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
@@ -2618,7 +3426,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/ledger-dashboard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2631,7 +3443,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/lickcli:77.7.7",
     "observedImage": "korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35",
@@ -2645,10 +3461,14 @@
    "Name": "licksovereign",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 10,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/licksovereign:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2658,10 +3478,14 @@
    "Name": "module-registry",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/module-registry:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2674,7 +3498,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/omegaomega-korenet-portal:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2684,10 +3512,14 @@
    "Name": "omniview",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 10,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/omniview:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2697,10 +3529,14 @@
    "Name": "onboarding-portal",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 10,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/onboarding-portal:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2713,7 +3549,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/one-dashboard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2726,7 +3566,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/orchestration:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2736,10 +3580,14 @@
    "Name": "pay-recon",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 10,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/payment-reconciliation:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2749,10 +3597,14 @@
    "Name": "rail-maturity-scoring",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/rail-maturity-scoring:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2762,10 +3614,14 @@
    "Name": "rails-provisioning",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/rails-provisioning:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2778,7 +3634,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/regulatory-gateway:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2788,10 +3648,14 @@
    "Name": "reporting-platform",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/reporting-platform:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2801,10 +3665,14 @@
    "Name": "sentinel-chat",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sentinel-chat:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2817,7 +3685,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/sentinel-dashboard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2827,10 +3699,14 @@
    "Name": "sentinel-krpt-api",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 5,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sentinel-krpt-api:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2840,10 +3716,14 @@
    "Name": "sentinel-live-monitor",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 10,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sentinel-live-monitor:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2853,10 +3733,14 @@
    "Name": "sentinel-omniview",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 1,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sentinel-omniview:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2869,7 +3753,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sentinelcli:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2882,7 +3770,11 @@
    "MinReplicas": 1,
    "MaxReplicas": 1,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "1"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/korenet/settlements-dashboard:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2892,10 +3784,14 @@
    "Name": "sre-monitoring",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/sre-monitoring:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2905,10 +3801,14 @@
    "Name": "tenant-identity",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/tenant-identity:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2918,10 +3818,14 @@
    "Name": "tenant-provisioning",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
-   "MaxReplicas": 2,
+   "MinReplicas": 2,
+   "MaxReplicas": 3,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/tenant-provisioning:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
@@ -2931,13 +3835,18 @@
    "Name": "umbrella-api",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
+   },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 2 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2945,13 +3854,18 @@
    "Name": "umbrella-dashboard",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
+   },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 2 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2959,13 +3873,18 @@
    "Name": "umbrella-evidence-worker",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; approved uplift 2026-11-24 per owner directive (was dormant 0/0)"
+   },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 2 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2973,13 +3892,18 @@
    "Name": "umbrella-pdf-renderer",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; charts/korenet-umbrella clamps every chartedImages service to max(2,replicaCount); uplift 2026-11-24 per owner directive"
+   },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 1 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -2987,13 +3911,18 @@
    "Name": "umbrella-snapshotter",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 0,
-   "MaxReplicas": 0,
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
    "Required": false,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/singleton": "documented-single-instance-target; uplift requires authorised owner decision",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; charts/korenet-umbrella clamps every chartedImages service to max(2,replicaCount); uplift 2026-11-24 per owner directive"
+   },
    "Baseline": {
-    "scaledToZero": "true",
-    "note": "dormant helm-owned core \u2014 intentionally 0/0 (ACTUAL-STATE-REDISCOVERY-SAN-2026-10-06 \u00a74)",
+    "scaledToZero": "false",
+    "note": "uplifted to approved 1 replica(s) 2026-11-24 \u2014 owner-directed scale-up; prior dormant 0/0 had agent-authored basis only",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
   },
@@ -3001,14 +3930,132 @@
    "Name": "universal-settlement",
    "Kind": "Deployment",
    "Namespace": "korenet",
-   "MinReplicas": 1,
+   "MinReplicas": 2,
    "MaxReplicas": 3,
    "Required": true,
-   "Metadata": {},
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "redundancy-floor-2; MaxReplicas headroom preserved for burst"
+   },
    "Baseline": {
     "helmPinnedImage": "korenetsacr.azurecr.io/universal-settlement:77.7.7",
     "baselineSource": "live-inventory-2026-11-02 (pre-RBAC-loss); helm pin = Infrastructure/helm/korenet-umbrella/rendered-clean.yaml"
    }
+  },
+  {
+   "Name": "observer-node",
+   "Kind": "Deployment",
+   "Namespace": "korenet",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": true,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2"
+   },
+   "Baseline": {
+    "role": "observer-evidence-tier",
+    "observedImage": "korenetsacr.azurecr.io/observer-node:1.0.3@sha256:2efdaa96819406ad4976f1cbace8b6232977a4abb572fccdedf0591de9da989c",
+    "observedReplicas": "2/2"
+   }
+  },
+  {
+   "Name": "umbrella-api",
+   "Kind": "Deployment",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  },
+  {
+   "Name": "umbrella-dashboard",
+   "Kind": "Deployment",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  },
+  {
+   "Name": "umbrella-evidence-worker",
+   "Kind": "Deployment",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 2,
+   "MaxReplicas": 2,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "2",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  },
+  {
+   "Name": "umbrella-pdf-renderer",
+   "Kind": "Deployment",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  },
+  {
+   "Name": "umbrella-snapshotter",
+   "Kind": "CronJob",
+   "Namespace": "korenet-umbrella",
+   "MinReplicas": 1,
+   "MaxReplicas": 1,
+   "Required": false,
+   "Metadata": {
+    "korenet.io/scale-down-requires": "authenticated-human-instruction",
+    "korenet.io/approved-replicas": "1",
+    "korenet.io/floor-basis": "Infrastructure/helm/umbrella-controlplane replicaCounts; added 2026-11-24 coverage fix \u2014 ns korenet-umbrella is a separate deployment from ns korenet"
+   },
+   "Baseline": {
+    "scaledToZero": "false",
+    "note": "added 2026-11-24 coverage fix \u2014 umbrella-controlplane chart deploys to ns korenet-umbrella, separate from ns korenet umbrella services",
+    "baselineSource": "helm:Infrastructure/helm/umbrella-controlplane (replicaCounts.values)"
+   }
+  }
+ ],
+ "Amendments": [
+  {
+   "atUtc": "2026-11-22T16:50:39.566799+00:00",
+   "by": "owner-directive-2026-11-22-benjii-prime-fleet",
+   "change": "scaled-up-by-default enforcement: MinReplicas raised to documented headroom; scale-down now requires authenticated human instruction; singletons annotated with basis"
   }
  ]
 }

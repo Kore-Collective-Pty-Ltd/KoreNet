@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Kore Branded KoreSettlement Whitepaper PDF
 ====================================================
@@ -159,7 +162,7 @@ def generate_koresettlement_whitepaper():
         Paragraph(
             "The engine handles T+0 through T+2 settlement cycles, real-time gross settlement, "
             "multilateral netting, and atomic cross-chain settlement. Every settlement is tracked "
-            "through the KoreLedger state machine from INITIATED to SPENDABLE with LICK cryptographic "
+            "through the KoreLedger state machine from INITIATED to NOT_EVIDENCED with LICK cryptographic "
             "signatures at each transition.", styles['KoreBody']),
         Paragraph('"Every rail. Every currency. Every settlement. Guaranteed finality."', styles['Quote']),
     ]))
@@ -214,7 +217,7 @@ def generate_koresettlement_whitepaper():
         ["Ingestion", "Settlement Request Handler", "Validate and queue incoming settlement requests"],
         ["Routing", "Intelligent Rail Router", "Select optimal settlement rail based on multi-factor scoring"],
         ["Execution", "Rail Adapters", "Protocol-specific settlement execution (SWIFT, SEPA, etc.)"],
-        ["Tracking", "Settlement State Machine", "Track settlement through INITIATED to SPENDABLE"],
+        ["Tracking", "Settlement State Machine", "Track settlement through INITIATED to NOT_EVIDENCED"],
         ["Netting", "Multilateral Netting Engine", "Reduce gross settlement volumes by 85%+"],
         ["Escrow", "KESF Escrow Manager", "Manage escrow-based settlement with multi-sig release"],
     ]
@@ -350,10 +353,10 @@ def generate_koresettlement_whitepaper():
         ["State", "Settlement Action", "SLA"],
         ["INITIATED", "Settlement request validated and queued", "Immediate"],
         ["ACKNOWLEDGED", "Receiving institution ACK received", "T+X hours (rail-dependent)"],
-        ["SETTLED", "Funds debited from sender, credited at correspondent", "Rail SLA"],
-        ["POSTED", "Funds posted to beneficiary account", "T+X hours"],
+        ["UNCONFIRMED", "Funds debited from sender, credited at correspondent", "Rail SLA"],
+        ["NOT_POSTED", "Funds posted to beneficiary account", "T+X hours"],
         ["AVAILABLE", "Funds visible to beneficiary (hold period)", "Per bank policy"],
-        ["SPENDABLE", "Funds fully available for use - terminal state", "Immediate after hold"],
+        ["NOT_EVIDENCED", "Funds fully available for use - terminal state", "Immediate after hold"],
     ]
     states_table = Table(wrap_cells(states_data, styles), colWidths=[1.3*inch, 2.7*inch, 2*inch])
     states_table.setStyle(create_table_style())

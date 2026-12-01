@@ -53,6 +53,20 @@ from korenet_infrastructure.persistence.pg_database import (  # noqa: E402
     KoreNetPGDatabase,
 )
 
+# W8-PACS008: durable idempotency for the pacs.008 dispatch leg.
+# payment_idempotency lives in Scripts/ (parent of this bank dir).
+_SCRIPTS_DIR = Path(__file__).resolve().parents[1]
+if str(_SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS_DIR))
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+    )
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+
 SERVICE_NAME = "morgan-stanley-pacs008-sovereign-stack"
 AMOUNT_USD = 1_000_000_000.00
 CURRENCY = "USD"
@@ -344,6 +358,9 @@ def build_payment_request(kore_id: str, uetr: str) -> PaymentRequest:
     request = PaymentRequest(
         kore_id=kore_id,
         uetr=uetr,
+        # W8-PACS008: stable wire idempotency key derived from the UETR —
+        # the default per-request UUID gives the bank no cross-run dedupe.
+        idempotency_key=f"PACS008-{uetr}",
         sender_name=SOURCE_ACCOUNT_HOLDER,
         sender_account=SOURCE_ACCOUNT_NUMBER,
         sender_bic=MS_BIC,
@@ -437,8 +454,83 @@ async def execute() -> ExecutionReport:
             },
         )
     )
-    response = connector.initiate_payment(request)
+    # W8-PACS008: durable idempotency on the pacs.008 dispatch leg. Claim on
+    # the UETR (the ISO 20022 message identity bound by the operator
+    # approval) BEFORE connector.initiate_payment; the instruction hash
+    # covers only stable economic fields — regenerated kore_id, approval
+    # expiry and timestamps are excluded so a rerun of the SAME approved
+    # instruction dedupes instead of double-dispatching.
+    pacs_guard = PaymentGuard() if PaymentGuard is not None else None
+    pacs_payment_id = f"MORGAN-STANLEY-PACS008:{uetr}"
+    pacs_instruction = {
+        "uetr": uetr,
+        "rail": BankingRailType.SWIFT_PACS008.value,
+        "message_type": "pacs.008.001.08",
+        "amount": AMOUNT_USD,
+        "currency": CURRENCY,
+        "sender_account": SOURCE_ACCOUNT_NUMBER,
+        "sender_bic": MS_BIC,
+        "beneficiary_name": BENEFICIARY_NAME,
+        "beneficiary_account": request.beneficiary_account,
+        "beneficiary_bic": request.beneficiary_bic,
+        "settlement": "T+0",
+    }
+    if pacs_guard is not None:
+        try:
+            pacs_claim = pacs_guard.claim(
+                pacs_payment_id,
+                pacs_instruction,
+                channel="morgan-stanley-pacs008-api",
+            )
+        except Exception as exc:
+            fail_gate(f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}")
+        if pacs_claim.status == "duplicate":
+            fail_gate(
+                "identical pacs.008 already acknowledged on a prior run — "
+                "refusing duplicate dispatch",
+                {"uetr": uetr, "payment_id": pacs_payment_id},
+            )
+        if pacs_claim.status == "indeterminate":
+            fail_gate(
+                "prior pacs.008 dispatch outcome unknown — reconcile the "
+                "original attempt, never auto-resubmit",
+                {"uetr": uetr, "payment_id": pacs_payment_id},
+            )
+
+    try:
+        response = connector.initiate_payment(request)
+    except Exception as exc:
+        if pacs_guard is not None:
+            try:
+                pacs_guard.finish(
+                    pacs_payment_id,
+                    pacs_instruction,
+                    "indeterminate",
+                    detail=f"{type(exc).__name__}:{exc}",
+                )
+            except Exception:
+                pass
+        fail_gate(
+            "morgan_stanley PACS.008 dispatch raised — outcome indeterminate, "
+            "reconcile before any retry",
+            {"error": f"{type(exc).__name__}: {exc}"},
+        )
     if response.status != PaymentStatus.DISPATCHED:
+        if pacs_guard is not None:
+            try:
+                pacs_guard.finish(
+                    pacs_payment_id,
+                    pacs_instruction,
+                    "rejected"
+                    if response.status == PaymentStatus.REJECTED
+                    else "indeterminate",
+                    detail=(
+                        f"rail_status={response.rail_status} "
+                        f"error_code={response.error_code}"
+                    ),
+                )
+            except Exception:
+                pass
         fail_gate("morgan_stanley PACS.008 dispatch rejected", response.to_dict())
     if response.rail_type != BankingRailType.SWIFT_PACS008:
         fail_gate("non-PACS rail returned by morgan_stanley connector", response.to_dict())
@@ -447,7 +539,47 @@ async def execute() -> ExecutionReport:
             "morgan_stanley response did not confirm pacs.008.001.08", response.to_dict()
         )
     if not response.rail_payment_id or not response.rail_reference:
+        if pacs_guard is not None:
+            try:
+                pacs_guard.finish(
+                    pacs_payment_id,
+                    pacs_instruction,
+                    "indeterminate",
+                    detail="DISPATCHED status but rail identifiers missing",
+                )
+            except Exception:
+                pass
         fail_gate("morgan_stanley response missing rail identifiers", response.to_dict())
+
+    # W8-PACS008: real transmit ack received — record acknowledged + a
+    # transport-scoped decision. DISPATCHED is instruction-acceptance
+    # evidence only; it is NOT settlement or beneficiary credit.
+    if pacs_guard is not None:
+        try:
+            pacs_guard.finish(
+                pacs_payment_id,
+                pacs_instruction,
+                "acknowledged",
+                detail=f"rail_payment_id={response.rail_payment_id}",
+            )
+        except Exception:
+            pass
+        if record_script_decision is not None:
+            record_script_decision(
+                scope=f"MORGAN-STANLEY-PACS008:{uetr}",
+                decision="accept_for_purpose",
+                rule_id="PACS008_BANK_API_ACK",
+                evidence_ref=(
+                    "rail-ack:"
+                    f"{response.rail_payment_id or response.rail_reference}"
+                ),
+                next_authorised_action=(
+                    "await bank-issued pacs.002/camt.053 settlement "
+                    "confirmation — the MS Banking API initiation ack is "
+                    "instruction-acceptance evidence only, not settlement"
+                ),
+                service=SERVICE_NAME,
+            )
 
     audit_anchor = sign_audit_anchor(
         {

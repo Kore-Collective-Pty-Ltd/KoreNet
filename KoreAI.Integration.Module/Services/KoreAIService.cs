@@ -17,6 +17,8 @@ public class KoreAIService : IKoreAIService
     private readonly ILogger<KoreAIService> _logger;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly string _openAiEndpoint;
+    private readonly string _imageEndpoint;
+    private readonly string _imageApiKey;
     private readonly string _openAiApiKey;
     private readonly string _deploymentName;
     private readonly string _apiVersion;
@@ -27,8 +29,14 @@ public class KoreAIService : IKoreAIService
         _httpClientFactory = httpClientFactory;
         _openAiEndpoint = (Environment.GetEnvironmentVariable("AZURE_OPENAI_ENDPOINT")
             ?? "https://koreoainew.openai.azure.com").TrimEnd('/');
+        // Image generation is served by the vantis-foundry Foundry account —
+        // the dall-e-3 deployment is retired on Azure OpenAI.
+        _imageEndpoint = (Environment.GetEnvironmentVariable("AZURE_IMAGE_ENDPOINT")
+            ?? "https://vantis-foundry.cognitiveservices.azure.com").TrimEnd('/');
         _openAiApiKey = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_KEY")
             ?? throw new InvalidOperationException("AZURE_OPENAI_API_KEY environment variable is required for production AI integration");
+        // vantis-foundry has its own key; fall back to the shared OpenAI key.
+        _imageApiKey = Environment.GetEnvironmentVariable("AZURE_IMAGE_API_KEY") ?? _openAiApiKey;
         _deploymentName = Environment.GetEnvironmentVariable("AZURE_OPENAI_DEPLOYMENT") ?? "gpt-5.5";
         _apiVersion = Environment.GetEnvironmentVariable("AZURE_OPENAI_API_VERSION") ?? "2025-04-01-preview";
     }
@@ -130,13 +138,17 @@ public class KoreAIService : IKoreAIService
 
     public async Task<ImageGenerationResult> GenerateImageAsync(ImageGenerationRequest request)
     {
-        _logger.LogInformation("Generating image via Azure OpenAI DALL-E with prompt: {Prompt}", request.Prompt?.Substring(0, Math.Min(50, request.Prompt?.Length ?? 0)));
+        _logger.LogInformation("Generating image via Azure OpenAI gpt-image on {Endpoint} with prompt: {Prompt}", _imageEndpoint, request.Prompt?.Substring(0, Math.Min(50, request.Prompt?.Length ?? 0)));
 
         var client = _httpClientFactory.CreateClient();
-        client.DefaultRequestHeaders.Add("api-key", _openAiApiKey);
+        client.DefaultRequestHeaders.Add("api-key", _imageApiKey);
 
-        var dalleDeployment = Environment.GetEnvironmentVariable("AZURE_OPENAI_DALLE_DEPLOYMENT") ?? "dall-e-3";
-        var endpoint = $"{_openAiEndpoint}/openai/deployments/{dalleDeployment}/images/generations?api-version=2024-02-15-preview";
+        // AZURE_OPENAI_DALLE_DEPLOYMENT is the legacy override; gpt-image-2 is
+        // the live deployment on vantis-foundry (dall-e-3 retired).
+        var imageDeployment = Environment.GetEnvironmentVariable("AZURE_IMAGE_DEPLOYMENT")
+            ?? Environment.GetEnvironmentVariable("AZURE_OPENAI_DALLE_DEPLOYMENT")
+            ?? "gpt-image-2";
+        var endpoint = $"{_imageEndpoint}/openai/deployments/{imageDeployment}/images/generations?api-version={_apiVersion}";
 
         var payload = new
         {
@@ -150,9 +162,20 @@ public class KoreAIService : IKoreAIService
 
         var result = await response.Content.ReadFromJsonAsync<JsonElement>();
         var images = result.GetProperty("data").EnumerateArray()
-            .Select(img => new GeneratedImage(
-                img.TryGetProperty("url", out var url) ? url.GetString() ?? "" : "",
-                img.TryGetProperty("revised_prompt", out var rp) ? rp.GetString() : null))
+            .Select(img =>
+            {
+                // gpt-image returns b64_json (no url); surface it as a data URI
+                // so the GeneratedImage.Url contract stays intact.
+                if (img.TryGetProperty("b64_json", out var b64) && !string.IsNullOrEmpty(b64.GetString()))
+                {
+                    return new GeneratedImage(
+                        $"data:image/png;base64,{b64.GetString()}",
+                        img.TryGetProperty("revised_prompt", out var rrp) ? rrp.GetString() : null);
+                }
+                return new GeneratedImage(
+                    img.TryGetProperty("url", out var url) ? url.GetString() ?? "" : "",
+                    img.TryGetProperty("revised_prompt", out var rp) ? rp.GetString() : null);
+            })
             .ToList();
 
         return new ImageGenerationResult(images, DateTime.UtcNow);
@@ -318,7 +341,7 @@ public class KoreAIService : IKoreAIService
         modelName.ToLowerInvariant() switch
         {
             var n when n.Contains("embedding") || n.Contains("ada") => "embedding",
-            var n when n.Contains("dall-e") => "image-generation",
+            var n when n.Contains("dall-e") || n.Contains("image") => "image-generation",
             var n when n.Contains("whisper") => "transcription",
             _ => "chat"
         };

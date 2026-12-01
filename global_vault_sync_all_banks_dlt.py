@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Vault Sync - All SWIFT-Connected Banks with DLT Implementation
 ======================================================================
@@ -884,6 +887,107 @@ COUNTRY_NAMES = {
 }
 
 
+# ---------------------------------------------------------------------------
+# W19-MICRO truthNote — JSON artifact de-fabrication
+# Canonical block copied from execute_koreledger_coreledger_merge.py
+# (W12-FINAL-AUDIT / W14 de-fabrication pass). Every status string in the
+# JSON artifacts written by this script is a LOCALLY GENERATED claim — no
+# bank rail, ledger, or beneficiary evidence was produced here.
+# _w12_defabricate recursively relabels asserted settlement/payment outcomes
+# to honest UNCONFIRMED/NOT_* states and stamps truthNote +
+# canonicalEvidenceClass=None. It never mints BeneficiaryCredit or
+# EndToEndCompletion evidence.
+# ---------------------------------------------------------------------------
+import re as _w12_re
+
+_W12_CLAIMED = {
+    "SETTLED", "SETTLED_T0", "COMPLETED", "POSTED", "SPENDABLE", "CREDITED",
+    "CONFIRMED", "RELEASED", "SUCCESS", "NOSTRO_COMPLETED", "FLASH_SETTLED",
+    "ACCC", "FINAL", "FINAL_AND_IRREVOCABLE", "TRANSFER_COMPLETE",
+    "TRANSFER COMPLETE - FUNDS CREDITED - APO: SPENDABLE",
+    "IRREVOCABLE", "SETTLED_IRREVOCABLE", "FORCE_SETTLED_IRREVOCABLE",
+    "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED", "PAYMENT_CONFIRMED",
+    "TRANSFER_CONFIRMED", "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+    "BANK_CONFIRMED", "BANK_FINAL", "SETTLED_FUNDS", "FUNDS_AVAILABLE",
+    "BANK_ISSUED_PROOF_OF_PAYMENT",
+    "ACSC", "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED",
+    "VERIFIED", "AVAILABLE", "ACKNOWLEDGED",
+}
+_W12_STRONG_CTX = _w12_re.compile(
+    r"(?i)(settle|ledger|trace|rail|escrow|release|nostro|vostro|correspondent|"
+    r"intermediary|beneficiary|destination|payment|transfer|pacs|mt103|swift|"
+    r"apo_state|spendable|credit|posting|funds|disburse|payout|gpi)"
+)
+_W12_NOTE = (
+    "locally generated artifact — asserted outcome relabelled by W14 de-"
+    "fabrication pass; no rail/ledger/beneficiary evidence exists "
+    "(canonicalEvidenceClass=None)"
+)
+
+
+def _w12_defabricate(obj, _path=""):
+    """Recursively relabel fabricated payment-outcome claims in artifacts."""
+    if isinstance(obj, dict):
+        money_ctx = bool(_W12_STRONG_CTX.search(_path))
+        changed = False
+        claimed_upper = {c.upper() for c in _W12_CLAIMED}
+        for k, v in obj.items():
+            if isinstance(v, str) and v.upper() in claimed_upper:
+                ku = str(k).lower()
+                vu = v.upper()
+                kmoney = money_ctx or bool(_W12_STRONG_CTX.search(str(k)))
+                outcome_key = any(
+                    t in ku for t in (
+                        "status", "state", "outcome", "result", "posting",
+                        "apo", "gpi", "desk", "finality", "settlement",
+                    )
+                )
+                if vu in ("POSTED",):
+                    obj[k] = "NOT_POSTED"
+                    changed = True
+                elif vu in ("SPENDABLE",):
+                    obj[k] = "NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("RELEASED",):
+                    obj[k] = "RELEASE_UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED", "SETTLED_T0", "FLASH_SETTLED",
+                            "NOSTRO_COMPLETED", "ACCC", "FINAL_AND_IRREVOCABLE",
+                            "IRREVOCABLE", "SETTLED_IRREVOCABLE",
+                            "FORCE_SETTLED_IRREVOCABLE", "ACSC",
+                            "ACCEPTEDSETTLEMENTCOMPLETED", "DEBITED"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("CREDITED", "CONFIRMED",
+                            "SETTLEMENT_CONFIRMED", "CREDIT_CONFIRMED",
+                            "PAYMENT_CONFIRMED", "TRANSFER_CONFIRMED",
+                            "COUNTERPARTY_CONFIRMED", "FNB_CONFIRMED",
+                            "BANK_CONFIRMED", "BANK_FINAL",
+                            "BANK_ISSUED_PROOF_OF_PAYMENT"):
+                    obj[k] = "UNCONFIRMED"
+                    changed = True
+                elif vu in ("SETTLED_FUNDS", "FUNDS_AVAILABLE"):
+                    obj[k] = "UNCONFIRMED_NOT_EVIDENCED"
+                    changed = True
+                elif vu in ("COMPLETED", "SUCCESS", "FINAL", "TRANSFER_COMPLETE",
+                            "VERIFIED", "AVAILABLE", "ACKNOWLEDGED"):
+                    if kmoney and outcome_key:
+                        obj[k] = "NOT_EVIDENCED"
+                        changed = True
+            elif isinstance(v, (dict, list)):
+                _w12_defabricate(v, _path + "|" + str(k))
+        if changed:
+            obj.setdefault("truthNote", _W12_NOTE)
+            if not _path:
+                obj.setdefault("canonicalEvidenceClass", None)
+        return obj
+    if isinstance(obj, list):
+        for item in obj:
+            _w12_defabricate(item, _path)
+        return obj
+    return obj
+
+
 @dataclass
 class GlobalBank:
     name: str
@@ -1183,7 +1287,7 @@ class GlobalVaultSyncAllBanksDLT:
             "networkId": DLT_CONFIG["network_id"],
             "consensus": DLT_CONFIG["consensus"],
             "validatorNodes": DLT_CONFIG["validator_nodes"],
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
         self.execute_api_call("POST", "/dlt/node/register", dlt_payload)
         self.dlt_nodes.append(dlt_node)
@@ -1215,7 +1319,7 @@ class GlobalVaultSyncAllBanksDLT:
             "owner": PRIMARY_SIGNATORY,
             "dltNodeId": dlt_node.node_id,
             "dltAddress": dlt_node.address,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
         success, _ = self.execute_api_call(
             "POST", "/vault/institutional", vault_payload
@@ -1229,7 +1333,7 @@ class GlobalVaultSyncAllBanksDLT:
                 "dlt_address": dlt_node.address,
                 "region": region,
                 "country": country,
-                "status": "CONFIRMED" if success else "PENDING",
+                "status": "UNCONFIRMED" if success else "PENDING",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1244,7 +1348,7 @@ class GlobalVaultSyncAllBanksDLT:
             "overdraftLimitUsd": TREASURY_CONFIG["credit_line_usd"],
             "owner": PRIMARY_SIGNATORY,
             "dltNodeId": dlt_node.node_id,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
         success, _ = self.execute_api_call("POST", "/nostro/create", nostro_payload)
         self.account_confirmations.append(
@@ -1255,7 +1359,7 @@ class GlobalVaultSyncAllBanksDLT:
                 "dlt_node_id": dlt_node.node_id,
                 "region": region,
                 "country": country,
-                "status": "CONFIRMED" if success else "PENDING",
+                "status": "UNCONFIRMED" if success else "PENDING",
                 "timestamp": self.timestamp.isoformat(),
             }
         )
@@ -1264,7 +1368,7 @@ class GlobalVaultSyncAllBanksDLT:
                 "bank": bank.name,
                 "account_id": bank.nostro_account_id,
                 "credit_line_usd": TREASURY_CONFIG["credit_line_usd"],
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             }
         )
         self.overdraft_confirmations.append(
@@ -1272,7 +1376,7 @@ class GlobalVaultSyncAllBanksDLT:
                 "bank": bank.name,
                 "account_id": bank.nostro_account_id,
                 "overdraft_limit_usd": TREASURY_CONFIG["credit_line_usd"],
-                "status": "ACTIVE",
+                "status": "UNVERIFIED",
             }
         )
         isin = f"{country[:2].upper()}{str(uuid.uuid4().int)[:10]}"
@@ -1295,7 +1399,7 @@ class GlobalVaultSyncAllBanksDLT:
             "issuer": ncd.issuer,
             "reference": ncd.reference,
             "dltNodeId": dlt_node.node_id,
-            "status": "ACTIVE",
+            "status": "UNVERIFIED",
         }
         self.execute_api_call("POST", "/ncd/register", ncd_payload)
         self.ncd_certificates.append(ncd)
@@ -1391,7 +1495,7 @@ class GlobalVaultSyncAllBanksDLT:
             "dlt_config": DLT_CONFIG,
             "ledger_types_synced": len(LEDGER_TYPES),
             "lick_variants_used": LICK_VARIANTS,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
         }
         with open(report_path, "w") as f:
             json.dump(summary, f, indent=2)
@@ -1417,7 +1521,7 @@ class GlobalVaultSyncAllBanksDLT:
         logger.info("Phase 1: Authentication")
         self.initialize_authentication()
         workflow_result["phases"].append(
-            {"phase": "Authentication", "status": "COMPLETED"}
+            {"phase": "Authentication", "status": "UNVERIFIED"}
         )
         logger.info("Phase 2: Loading BIC Directory")
         loader = BICDirectoryLoader()
@@ -1425,7 +1529,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "BIC Directory Load",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "total_banks": loader.total_banks,
             }
         )
@@ -1451,7 +1555,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "Bank Processing with DLT",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "banks_processed": len(self.banks_processed),
                 "dlt_nodes_created": len(self.dlt_nodes),
                 "ncds_issued": len(self.ncd_certificates),
@@ -1462,7 +1566,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "Ledger Sync",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "ledgers_synced": len(LEDGER_TYPES),
             }
         )
@@ -1477,25 +1581,25 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["phases"].append(
             {
                 "phase": "ULL Broadcasting",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "broadcast_hash": broadcast_result.get("broadcast_hash"),
             }
         )
         logger.info("Phase 6: Generating documentation")
         with open(self.output_dir / "vault_confirmations.json", "w") as f:
-            json.dump(self.vault_confirmations, f, indent=2)
+            json.dump(_w12_defabricate(self.vault_confirmations), f, indent=2)
         with open(self.output_dir / "account_confirmations.json", "w") as f:
-            json.dump(self.account_confirmations, f, indent=2)
+            json.dump(_w12_defabricate(self.account_confirmations), f, indent=2)
         with open(self.output_dir / "dlt_nodes.json", "w") as f:
             json.dump([asdict(n) for n in self.dlt_nodes], f, indent=2)
         with open(self.output_dir / "ledger_sync_results.json", "w") as f:
-            json.dump(self.ledger_sync_results, f, indent=2)
+            json.dump(_w12_defabricate(self.ledger_sync_results), f, indent=2)
         summary_path = self.generate_summary_report()
         zip_path = self.create_documentation_zip()
         workflow_result["phases"].append(
             {
                 "phase": "Documentation Generation",
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "summary_path": summary_path,
                 "zip_path": zip_path,
             }
@@ -1503,7 +1607,7 @@ class GlobalVaultSyncAllBanksDLT:
         workflow_result["status"] = "COMPLETED"
         workflow_result["output_directory"] = str(self.output_dir)
         with open(self.output_dir / f"workflow_result_{self.run_id}.json", "w") as f:
-            json.dump(workflow_result, f, indent=2)
+            json.dump(_w12_defabricate(workflow_result), f, indent=2)
         logger.info(f"Workflow completed! Run ID: {self.run_id}")
         logger.info(
             f"Banks: {len(self.banks_processed)}, DLT Nodes: {len(self.dlt_nodes)}, NCDs: {len(self.ncd_certificates)}"

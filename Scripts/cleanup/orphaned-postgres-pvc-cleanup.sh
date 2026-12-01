@@ -43,11 +43,13 @@ set -euo pipefail
 
 APPLY=false
 SNAPSHOT=true
+INSTRUCTION_ID=""
 for arg in "$@"; do
   case "$arg" in
-    --apply)       APPLY=true ;;
-    --no-snapshot) SNAPSHOT=false ;;
-    -h|--help)     grep '^#' "$0" | sed 's/^# \{0,1\}//' | head -n 46; exit 0 ;;
+    --apply)               APPLY=true ;;
+    --no-snapshot)         SNAPSHOT=false ;;
+    --instruction-id=*)    INSTRUCTION_ID="${arg#*=}" ;;
+    -h|--help)             grep '^#' "$0" | sed 's/^# \{0,1\}//' | head -n 46; exit 0 ;;
     *) echo "Unknown arg: $arg" >&2; exit 2 ;;
   esac
 done
@@ -65,6 +67,46 @@ PVCS=(
 )
 
 log() { echo "[$(date '+%H:%M:%S')] $*"; }
+
+# Owner directive (SCRIPTS remediation): destructive storage reclamation has no
+# implicit script authority. --apply requires --instruction-id=<id> referencing
+# an authenticated human instruction artifact at
+# config/scale-control/instructions/<id>.json (action: reclaim) covering every
+# PVC below. Validation is delegated to the fail-closed gate script.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if [ "$APPLY" = true ]; then
+  if [ -z "$INSTRUCTION_ID" ]; then
+    echo "ERROR: --apply requires --instruction-id=<SCALE-...> referencing" >&2
+    echo "       config/scale-control/instructions/<id>.json (action: reclaim)." >&2
+    exit 5
+  fi
+  command -v python3 >/dev/null 2>&1 || { echo "ERROR: python3 required for the scale-control gate." >&2; exit 5; }
+  gate_out="$(python3 "$REPO_ROOT/Scripts/scale_instruction_gate.py" "$INSTRUCTION_ID")" \
+    || { echo "$gate_out" >&2; echo "ERROR: scale-control instruction refused." >&2; exit 5; }
+  gate_action="$(printf '%s' "$gate_out" | python3 -c 'import json,sys; print(json.load(sys.stdin)["action"])')"
+  if [ "$gate_action" != "reclaim" ]; then
+    echo "ERROR: instruction $INSTRUCTION_ID action '$gate_action' does not authorise 'reclaim'." >&2
+    exit 5
+  fi
+  # Every PVC target must be inside the instruction's scope — fail closed.
+  for entry in "${PVCS[@]}"; do
+    ns="${entry%%|*}"; pvc="${entry##*|}"
+    python3 - "$REPO_ROOT" "$INSTRUCTION_ID" "$ns" "$pvc" <<'PYEOF' || exit 5
+import sys
+sys.path.insert(0, sys.argv[1] + "/Scripts")
+from scale_instruction_gate import (
+    ScaleInstructionError, assert_target_allowed, load_instruction,
+)
+try:
+    instruction = load_instruction(sys.argv[2])
+    assert_target_allowed(instruction, kind="pvc", namespace=sys.argv[3], name=sys.argv[4])
+except ScaleInstructionError as exc:
+    print(f"ERROR: scale-control instruction refused: {exc}", file=sys.stderr)
+    sys.exit(1)
+PYEOF
+  done
+  log "scale-control instruction $INSTRUCTION_ID verified for all PVC targets"
+fi
 
 command -v kubectl >/dev/null 2>&1 || { echo "ERROR: kubectl not found." >&2; exit 3; }
 $APPLY && $SNAPSHOT && { command -v az >/dev/null 2>&1 || { echo "ERROR: az not found (needed for snapshots; or pass --no-snapshot)." >&2; exit 4; }; }

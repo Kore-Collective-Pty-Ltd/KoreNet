@@ -19,8 +19,8 @@
 # funding this vault is a governed gate, not an improvised one.
 
 runbookId: RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001
-version: "0.1.0"
-status: PENDING_IMPLEMENTATION
+version: "0.2.0"
+status: EXECUTABLE
 risk: CRITICAL
 title: Fund SBUKOACRES vault at Standard Bank Eswatini (SBICSZMX) via settled interbank payment
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001"
@@ -39,11 +39,17 @@ contract:
   confirmationPhraseRequired: true
   dualApprovalRequired: true
   killSwitchClearRequired: true
-  dryRunDefault: true
+  dryRunDefault: false
   failClosed: true
   # Hard invariant — the failure mode this runbook exists to prevent.
   internalMintProhibited: true
 
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 scope:
   # Debtor bound per owner instruction 2026-10-27: the FNB nostro held at
   # Investec (account 50023258486, sovereign-activated pairing
@@ -252,6 +258,32 @@ settlementStack:
     chain: KoreChain
     sealOn: INSTRUCTION_RECORDED
     finaliseOn: CONFIRMED_BANK_CREDIT
+
+  governedPosting:
+    # Governed ledger posting path — verified live 2026-11-22 (RTN 202 accepted).
+    # Bank agent nodes and *-ledger-sync-worker pods reconcile and emit
+    # evidence only; they hold READ_LEDGER/READ_BALANCE/RECONCILE/
+    # PUBLISH_LEDGER_EVENT — never REQUEST_POSTING. The gated runbook
+    # executor is the sole posting authority into the primary ledger.
+    executor: runbook-executor            # gated per AGENTS.md
+    autonomousBankPostingWorkers: none    # deliberate trust boundary, by design
+    glPosting: PaymentFinalityService.RecordGLPostingAsync
+    subledgerPosting: PaymentFinalityService.RecordSubledgerPostingAsync
+    postingSentinel: PostingSentinelService
+    rtnProjection: RtnFinalityProjectionService   # -> ledger_finality.transactions state chain
+    rtnCallback:
+      endpoint: POST /api/settlement/callback/rtn
+      auth: bearer-jwt
+      secretRef: bank-ledger-sync-secrets:rtnCallbackToken
+      issuer: korenet.cloud
+      audience: api.korenet.cloud
+      nodeEnv: RTN_CALLBACK_TOKEN         # applied fleet-wide 2026-11-22
+      acceptedClasses: [POSTING_ACCEPTED, EARLY_ACK, CREDIT_EVIDENCE, DEBIT_ADVICE, REJECTION, STATUS_UPDATE]
+      terminalClasses: [CREDIT_EVIDENCE, REJECTION]
+      # Two-ACK contract — authority to release is never proof of credit:
+      ackPostingAccepted: [POSTING_ACCEPTED, EARLY_ACK]   # permits escrow release only
+      ackBeneficiaryCredited: CREDIT_EVIDENCE             # final; closes settlement
+      unmatched: audited-unmatched — recorded, never fabricated into a transfer
 
 ackWorkflow:
   preAckState: PRE_ACK

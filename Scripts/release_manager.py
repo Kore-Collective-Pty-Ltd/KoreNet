@@ -96,6 +96,34 @@ def resync_kip_visibility_payload(tx: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+# W7-SCRIPTS-SWEEP: durable idempotency for force_post_to_core. The core
+# endpoint receives transaction references; a rerun must not double-post.
+sys_path_added = False
+try:
+    import payment_idempotency as _pidem  # noqa: E402
+except ImportError:
+    import os as _os
+    import sys as _sys
+
+    _d = _os.path.dirname(_os.path.abspath(__file__))
+    if _d not in _sys.path:
+        _sys.path.insert(0, _d)
+        sys_path_added = True
+    try:
+        import payment_idempotency as _pidem  # noqa: E402
+    except ImportError:
+        _pidem = None  # type: ignore[assignment]
+
+_FORCE_POST_GUARD = None
+
+
+def _get_force_post_guard():
+    global _FORCE_POST_GUARD
+    if _FORCE_POST_GUARD is None and _pidem is not None:
+        _FORCE_POST_GUARD = _pidem.PaymentGuard()
+    return _FORCE_POST_GUARD
+
+
 def force_post_to_core(
     payload: Dict[str, Any], endpoint: str, token: str, timeout: int = 10
 ) -> Dict[str, Any]:
@@ -110,7 +138,47 @@ def force_post_to_core(
         idempotency = payload.get("koreId") or payload.get("uetr")
         if idempotency:
             headers["Idempotency-Key"] = str(idempotency)
-        r = requests.post(endpoint, json=payload, headers=headers, timeout=timeout)
+
+        # W7: claim before post on the stable transaction identity.
+        payment_id = f"CORE-FORCE-POST:{idempotency or 'unknown'}"
+        instruction = {"endpoint": endpoint, "payload": payload}
+        guard = _get_force_post_guard()
+        claim = None
+        if guard is not None:
+            claim = guard.claim(payment_id, instruction, channel="core-force-post")
+            if claim.status == "duplicate":
+                return {
+                    "status_code": 200,
+                    "dedupeSkipped": True,
+                    "dedupe": "already_acknowledged",
+                    "response_text": "already dispatched and acknowledged — not resubmitted",
+                }
+            if claim.status == "indeterminate":
+                return {
+                    "error": "IDEMPOTENCY_GUARD IndeterminateSubmission: prior "
+                             "attempt outcome unknown — reconcile, never auto-resubmit"
+                }
+        try:
+            r = requests.post(endpoint, json=payload, headers=headers, timeout=timeout)
+        except Exception:
+            if guard is not None and claim is not None:
+                try:
+                    guard.finish(payment_id, instruction, "indeterminate",
+                                 detail="transport exception — outcome unknown")
+                except Exception:
+                    pass
+            raise
+        if guard is not None and claim is not None:
+            try:
+                guard.finish(
+                    payment_id, instruction,
+                    "acknowledged" if 200 <= r.status_code < 300
+                    else "rejected" if 400 <= r.status_code < 500
+                    else "indeterminate",
+                    detail=f"HTTP {r.status_code}",
+                )
+            except Exception:
+                pass
         return {"status_code": r.status_code, "response_text": r.text}
     except Exception as e:
         return {"error": str(e)}

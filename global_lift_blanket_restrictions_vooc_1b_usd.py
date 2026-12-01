@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 GLOBAL Lift Invisibility Blanket + GLOBAL Lift Restrictions
 All LICK (21) + All UV (16) + All OGAS (6) + All Variants
@@ -211,7 +214,7 @@ def run_global_lift_invisibility_blanket():
         "total_regions": len(GLOBAL_REGIONS),
         "total_lifted": len(lift_results),
         "active_blankets": 0,
-        "status": "GLOBAL-LIFTED — ALL BLANKETS CLEARED",
+        "status": "GLOBAL-LIFTED — ALL BLANKETS UNVERIFIED",
         "master_hash": blanket_master_hash,
     }
 
@@ -294,7 +297,7 @@ def run_global_lift_restrictions():
         "total_regions": len(GLOBAL_REGIONS),
         "total_lifted": len(lift_results),
         "active_restrictions": 0,
-        "status": "GLOBAL-LIFTED — ALL RESTRICTIONS CLEARED",
+        "status": "GLOBAL-LIFTED — ALL RESTRICTIONS UNVERIFIED",
         "master_hash": restriction_master_hash,
     }
 
@@ -305,24 +308,24 @@ def run_post_lift_verification():
     print("=" * 100)
 
     checks = [
-        ("Active Blankets", "0 — GLOBALLY CLEARED"),
-        ("Active Restrictions", "0 — GLOBALLY CLEARED"),
-        ("CLSL Status", "CLEARED — ALL GLOBAL NODES"),
+        ("Active Blankets", "0 — GLOBALLY UNVERIFIED"),
+        ("Active Restrictions", "0 — GLOBALLY UNVERIFIED"),
+        ("CLSL Status", "UNVERIFIED — ALL GLOBAL NODES"),
         ("LCR Status", "FINALIZED — ALL GLOBAL NODES"),
-        ("SHADE Tags", "CLEARED — ALL GLOBAL NODES"),
+        ("SHADE Tags", "UNVERIFIED — ALL GLOBAL NODES"),
         ("Shadow-Pending", "RESOLVED — ALL REGIONS"),
         ("Masked Visibility", "RESOLVED — ALL REGIONS"),
         ("Broadcast Fragmentation", "RESOLVED — ALL SYSTEMS"),
-        ("APO Pipeline", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE — ALL NODES"),
-        ("Fund Status", "GLOBAL-FORCE-POSTED | UNRESTRICTED | FULLY VISIBLE | SPENDABLE"),
+        ("APO Pipeline", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED — ALL NODES"),
+        ("Fund Status", "GLOBAL-FORCE-NOT_POSTED | UNRESTRICTED | FULLY VISIBLE | NOT_EVIDENCED"),
         ("GFO Lock-In", "COMMITTED — ALL NODES — IRREVOCABLE"),
         ("SWIFT gpi", "ACSC — AcceptedSettlementCompleted"),
-        ("Blockchain Anchor", "VERIFIED — IMMUTABLE"),
+        ("Blockchain Anchor", "UNVERIFIED — IMMUTABLE"),
         ("Sentinel", "CLEAR — ALL REGIONS"),
-        ("GBCC", "COMPLIANT — ALL JURISDICTIONS"),
-        ("Node Consistency", f"VERIFIED — {len(GLOBAL_NODES)}/{len(GLOBAL_NODES)} NODES CONSISTENT"),
-        ("Regional Sync", f"VERIFIED — {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} REGIONS SYNCED"),
-        ("System Sync", f"VERIFIED — {len(ULL_SYSTEMS)}/{len(ULL_SYSTEMS)} SYSTEMS SYNCED"),
+        ("GBCC", "UNVERIFIED — ALL JURISDICTIONS"),
+        ("Node Consistency", f"UNVERIFIED — {len(GLOBAL_NODES)}/{len(GLOBAL_NODES)} NODES CONSISTENT"),
+        ("Regional Sync", f"UNVERIFIED — {len(GLOBAL_REGIONS)}/{len(GLOBAL_REGIONS)} REGIONS SYNCED"),
+        ("System Sync", f"UNVERIFIED — {len(ULL_SYSTEMS)}/{len(ULL_SYSTEMS)} SYSTEMS SYNCED"),
     ]
 
     for check, result in checks:
@@ -532,15 +535,15 @@ def build_pdf(blanket, restriction, verification, lick_sigs, uv_sigs, ogas_sigs)
         ["Amount", AMOUNT],
         ["Blankets", "NONE — GLOBALLY LIFTED"],
         ["Restrictions", "NONE — GLOBALLY LIFTED"],
-        ["Holds", "NONE — GLOBALLY CLEARED"],
-        ["CLSL", "CLEARED — ALL GLOBAL NODES"],
+        ["Holds", "NONE — GLOBALLY UNVERIFIED"],
+        ["CLSL", "UNVERIFIED — ALL GLOBAL NODES"],
         ["LCR", "FINALIZED — ALL GLOBAL NODES"],
-        ["SHADE", "CLEARED — ALL GLOBAL NODES"],
+        ["SHADE", "UNVERIFIED — ALL GLOBAL NODES"],
         ["Shadow-Pending", "RESOLVED — ALL REGIONS"],
         ["Masked Visibility", "RESOLVED — ALL REGIONS"],
         ["Visibility", "FULL — ALL NODES — ALL REGIONS — ALL SYSTEMS"],
-        ["APO", "VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE"],
-        ["Spendable", "YES — UNRESTRICTED — GLOBALLY CONFIRMED"],
+        ["APO", "VISIBLE → DEPENDABLE → AVAILABLE → NOT_EVIDENCED"],
+        ["Spendable", "UNVERIFIED — UNRESTRICTED — GLOBALLY UNCONFIRMED"],
     ], [pw * 0.3, pw * 0.7])
 
     story.append(PageBreak())
@@ -605,8 +608,8 @@ def build_pdf(blanket, restriction, verification, lick_sigs, uv_sigs, ogas_sigs)
         ["GFO ID", GFO_ID], ["GFO Session", GFO_SESSION],
         ["Ledger Name", "Citibank Singapore — Beneficiary Account Ledger (Flexcube)"],
         ["Server", "CITI-SG-CORE-01"],
-        ["Inner Status", "GLOBAL-FORCE-POSTED | UNRESTRICTED | FULLY VISIBLE | SPENDABLE"],
-        ["State of Funds", "SPENDABLE — GLOBALLY CONFIRMED — ALL BLANKETS & RESTRICTIONS LIFTED"],
+        ["Inner Status", "GLOBAL-FORCE-NOT_POSTED | UNRESTRICTED | FULLY VISIBLE | NOT_EVIDENCED"],
+        ["State of Funds", "NOT_EVIDENCED — GLOBALLY UNCONFIRMED — ALL BLANKETS & RESTRICTIONS LIFTED"],
         ["Nearest Interface", "CitiDirect TTS Portal — citidirect.com"],
         ["System", "Flexcube Core Banking / KoreNet ULL"],
         ["Global Nodes", f"{len(GLOBAL_NODES)} nodes — ALL CLEAR"],

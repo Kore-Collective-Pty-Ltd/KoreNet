@@ -1,0 +1,914 @@
+{
+  "abn-amro": {
+    "SOV-ABNANL2A-M-TREASURY": {
+      "vaultId": "ABNANL2A-TENANT-ACC-SOV-ABNANL2A-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-ABNANL2A-K-TREASURY": {
+      "vaultId": "ABNANL2A-TENANT-ACC-SOV-ABNANL2A-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "barclays": {
+    "SOV-BUKBGB22-M-TREASURY": {
+      "vaultId": "BUKBGB22-TENANT-ACC-SOV-BUKBGB22-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BUKBGB22-K-TREASURY": {
+      "vaultId": "BUKBGB22-TENANT-ACC-SOV-BUKBGB22-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "jpmorgan": {
+    "SOV-CHASUS33-M-TREASURY": {
+      "vaultId": "CHASUS33-TENANT-ACC-SOV-CHASUS33-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-CHASUS33-K-TREASURY": {
+      "vaultId": "CHASUS33-TENANT-ACC-SOV-CHASUS33-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "metrobank": {
+    "SOV-MBTCPHMM-M-TREASURY": {
+      "vaultId": "MBTCPHMM-TENANT-ACC-SOV-MBTCPHMM-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-MBTCPHMM-K-TREASURY": {
+      "vaultId": "MBTCPHMM-TENANT-ACC-SOV-MBTCPHMM-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "modhumoti": {
+    "SOV-MODHBDDH-M-TREASURY": {
+      "vaultId": "MODHBDDH-TENANT-ACC-SOV-MODHBDDH-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-MODHBDDH-K-TREASURY": {
+      "vaultId": "MODHBDDH-TENANT-ACC-SOV-MODHBDDH-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "rbc": {
+    "SOV-ROYCCAT2-M-TREASURY": {
+      "vaultId": "ROYCCAT2-TENANT-ACC-SOV-ROYCCAT2-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-ROYCCAT2-K-TREASURY": {
+      "vaultId": "ROYCCAT2-TENANT-ACC-SOV-ROYCCAT2-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "emirates-islamic": {
+    "SOV-EMIRATESXX-M-TREASURY": {
+      "vaultId": "EMIRATESXX-TENANT-ACC-SOV-EMIRATESXX-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-EMIRATESXX-K-TREASURY": {
+      "vaultId": "EMIRATESXX-TENANT-ACC-SOV-EMIRATESXX-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "ubs": {
+    "SOV-UBSXXXX-M-TREASURY": {
+      "vaultId": "UBSXXXX-TENANT-ACC-SOV-UBSXXXX-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-UBSXXXX-K-TREASURY": {
+      "vaultId": "UBSXXXX-TENANT-ACC-SOV-UBSXXXX-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "standardbank": {
+    "SOV-SBZAZAJJ-M-TREASURY": {
+      "vaultId": "SBZAZAJJ-TENANT-ACC-SOV-SBZAZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SBZAZAJJ-K-TREASURY": {
+      "vaultId": "SBZAZAJJ-TENANT-ACC-SOV-SBZAZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "bangladesh-bank": {
+    "SOV-BBLBBDDH-M-TREASURY": {
+      "vaultId": "BBLBBDDH-TENANT-ACC-SOV-BBLBBDDH-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BBLBBDDH-K-TREASURY": {
+      "vaultId": "BBLBBDDH-TENANT-ACC-SOV-BBLBBDDH-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "dev-bank-maldives": {
+    "SOV-DMADMVMV-M-TREASURY": {
+      "vaultId": "DMADMVMV-TENANT-ACC-SOV-DMADMVMV-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-DMADMVMV-K-TREASURY": {
+      "vaultId": "DMADMVMV-TENANT-ACC-SOV-DMADMVMV-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "bank-of-ceylon-london": {
+    "SOV-BCEYGB2L-M-TREASURY": {
+      "vaultId": "BCEYGB2L-TENANT-ACC-SOV-BCEYGB2L-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BCEYGB2L-K-TREASURY": {
+      "vaultId": "BCEYGB2L-TENANT-ACC-SOV-BCEYGB2L-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "global-bank-commerce": {
+    "SOV-GBCLAGAG-M-TREASURY": {
+      "vaultId": "GBCLAGAG-TENANT-ACC-SOV-GBCLAGAG-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-GBCLAGAG-K-TREASURY": {
+      "vaultId": "GBCLAGAG-TENANT-ACC-SOV-GBCLAGAG-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "idbi": {
+    "SOV-IBKLINBB-M-TREASURY": {
+      "vaultId": "IBKLINBB-TENANT-ACC-SOV-IBKLINBB-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-IBKLINBB-K-TREASURY": {
+      "vaultId": "IBKLINBB-TENANT-ACC-SOV-IBKLINBB-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "absa": {
+    "SOV-ABSAZAJJ-M-TREASURY": {
+      "vaultId": "ABSAZAJJ-TENANT-ACC-SOV-ABSAZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-ABSAZAJJ-K-TREASURY": {
+      "vaultId": "ABSAZAJJ-TENANT-ACC-SOV-ABSAZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "african-bank": {
+    "SOV-AFRIZA21-M-TREASURY": {
+      "vaultId": "AFRIZA21-TENANT-ACC-SOV-AFRIZA21-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-AFRIZA21-K-TREASURY": {
+      "vaultId": "AFRIZA21-TENANT-ACC-SOV-AFRIZA21-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "bidvest": {
+    "SOV-BIDBZAJJ-M-TREASURY": {
+      "vaultId": "BIDBZAJJ-TENANT-ACC-SOV-BIDBZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BIDBZAJJ-K-TREASURY": {
+      "vaultId": "BIDBZAJJ-TENANT-ACC-SOV-BIDBZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "capitec": {
+    "SOV-CABLZAJJ-M-TREASURY": {
+      "vaultId": "CABLZAJJ-TENANT-ACC-SOV-CABLZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-CABLZAJJ-K-TREASURY": {
+      "vaultId": "CABLZAJJ-TENANT-ACC-SOV-CABLZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "discovery": {
+    "SOV-DISCZAJ2-M-TREASURY": {
+      "vaultId": "DISCZAJ2-TENANT-ACC-SOV-DISCZAJ2-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-DISCZAJ2-K-TREASURY": {
+      "vaultId": "DISCZAJ2-TENANT-ACC-SOV-DISCZAJ2-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "fnb": {
+    "SOV-FIRNZAJJ-M-TREASURY": {
+      "vaultId": "FIRNZAJJ-TENANT-ACC-SOV-FIRNZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-FIRNZAJJ-K-TREASURY": {
+      "vaultId": "FIRNZAJJ-TENANT-ACC-SOV-FIRNZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "grindrod": {
+    "SOV-GRIDZAJ1-M-TREASURY": {
+      "vaultId": "GRIDZAJ1-TENANT-ACC-SOV-GRIDZAJ1-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-GRIDZAJ1-K-TREASURY": {
+      "vaultId": "GRIDZAJ1-TENANT-ACC-SOV-GRIDZAJ1-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "investec": {
+    "SOV-IVESZAJJ-M-TREASURY": {
+      "vaultId": "IVESZAJJ-TENANT-ACC-SOV-IVESZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-IVESZAJJ-K-TREASURY": {
+      "vaultId": "IVESZAJJ-TENANT-ACC-SOV-IVESZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "ithala": {
+    "SOV-ITHAZAJJ-M-TREASURY": {
+      "vaultId": "ITHAZAJJ-TENANT-ACC-SOV-ITHAZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-ITHAZAJJ-K-TREASURY": {
+      "vaultId": "ITHAZAJJ-TENANT-ACC-SOV-ITHAZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "mercantile": {
+    "SOV-LISAZAJJ-M-TREASURY": {
+      "vaultId": "LISAZAJJ-TENANT-ACC-SOV-LISAZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-LISAZAJJ-K-TREASURY": {
+      "vaultId": "LISAZAJJ-TENANT-ACC-SOV-LISAZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "nedbank": {
+    "SOV-NEDSZAJJ-M-TREASURY": {
+      "vaultId": "NEDSZAJJ-TENANT-ACC-SOV-NEDSZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-NEDSZAJJ-K-TREASURY": {
+      "vaultId": "NEDSZAJJ-TENANT-ACC-SOV-NEDSZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "postbank": {
+    "SOV-SBZAZAJP-M-TREASURY": {
+      "vaultId": "SBZAZAJP-TENANT-ACC-SOV-SBZAZAJP-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SBZAZAJP-K-TREASURY": {
+      "vaultId": "SBZAZAJP-TENANT-ACC-SOV-SBZAZAJP-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "rmb": {
+    "SOV-FIRNZAJJ-M-TREASURY": {
+      "vaultId": "FIRNZAJJ-TENANT-ACC-SOV-FIRNZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-FIRNZAJJ-K-TREASURY": {
+      "vaultId": "FIRNZAJJ-TENANT-ACC-SOV-FIRNZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "sarb": {
+    "SOV-SRBPZAJP-M-TREASURY": {
+      "vaultId": "SRBPZAJP-TENANT-ACC-SOV-SRBPZAJP-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SRBPZAJP-K-TREASURY": {
+      "vaultId": "SRBPZAJP-TENANT-ACC-SOV-SRBPZAJP-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "sasfin": {
+    "SOV-SASFZAJ1-M-TREASURY": {
+      "vaultId": "SASFZAJ1-TENANT-ACC-SOV-SASFZAJ1-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SASFZAJ1-K-TREASURY": {
+      "vaultId": "SASFZAJ1-TENANT-ACC-SOV-SASFZAJ1-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "tymebank": {
+    "SOV-TYMEZAJ1-M-TREASURY": {
+      "vaultId": "TYMEZAJ1-TENANT-ACC-SOV-TYMEZAJ1-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-TYMEZAJ1-K-TREASURY": {
+      "vaultId": "TYMEZAJ1-TENANT-ACC-SOV-TYMEZAJ1-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "ubank": {
+    "SOV-UBANZAJ1-M-TREASURY": {
+      "vaultId": "UBANZAJ1-TENANT-ACC-SOV-UBANZAJ1-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-UBANZAJ1-K-TREASURY": {
+      "vaultId": "UBANZAJ1-TENANT-ACC-SOV-UBANZAJ1-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "zerobank": {
+    "SOV-ZERBZAJJ-M-TREASURY": {
+      "vaultId": "ZERBZAJJ-TENANT-ACC-SOV-ZERBZAJJ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-ZERBZAJJ-K-TREASURY": {
+      "vaultId": "ZERBZAJJ-TENANT-ACC-SOV-ZERBZAJJ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "hsbc": {
+    "SOV-MIDLGB22-M-TREASURY": {
+      "vaultId": "MIDLGB22-TENANT-ACC-SOV-MIDLGB22-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-MIDLGB22-K-TREASURY": {
+      "vaultId": "MIDLGB22-TENANT-ACC-SOV-MIDLGB22-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "citibank": {
+    "SOV-CITIUS33-M-TREASURY": {
+      "vaultId": "CITIUS33-TENANT-ACC-SOV-CITIUS33-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-CITIUS33-K-TREASURY": {
+      "vaultId": "CITIUS33-TENANT-ACC-SOV-CITIUS33-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "bank-of-america": {
+    "SOV-BOFAUS3N-M-TREASURY": {
+      "vaultId": "BOFAUS3N-TENANT-ACC-SOV-BOFAUS3N-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BOFAUS3N-K-TREASURY": {
+      "vaultId": "BOFAUS3N-TENANT-ACC-SOV-BOFAUS3N-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "bny-mellon": {
+    "SOV-IRVTUS3N-M-TREASURY": {
+      "vaultId": "IRVTUS3N-TENANT-ACC-SOV-IRVTUS3N-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-IRVTUS3N-K-TREASURY": {
+      "vaultId": "IRVTUS3N-TENANT-ACC-SOV-IRVTUS3N-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "truist": {
+    "SOV-TRUSUS33-M-TREASURY": {
+      "vaultId": "TRUSUS33-TENANT-ACC-SOV-TRUSUS33-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-TRUSUS33-K-TREASURY": {
+      "vaultId": "TRUSUS33-TENANT-ACC-SOV-TRUSUS33-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "us-bancorp": {
+    "SOV-USBKUS44-M-TREASURY": {
+      "vaultId": "USBKUS44-TENANT-ACC-SOV-USBKUS44-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-USBKUS44-K-TREASURY": {
+      "vaultId": "USBKUS44-TENANT-ACC-SOV-USBKUS44-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "wells-fargo": {
+    "SOV-WFBIUS6S-M-TREASURY": {
+      "vaultId": "WFBIUS6S-TENANT-ACC-SOV-WFBIUS6S-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-WFBIUS6S-K-TREASURY": {
+      "vaultId": "WFBIUS6S-TENANT-ACC-SOV-WFBIUS6S-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "hamilton-reserve": {
+    "SOV-HAMRKN22-M-TREASURY": {
+      "vaultId": "HAMRKN22-TENANT-ACC-SOV-HAMRKN22-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-HAMRKN22-K-TREASURY": {
+      "vaultId": "HAMRKN22-TENANT-ACC-SOV-HAMRKN22-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "deutsche-bank": {
+    "SOV-DEUTDEDB-M-TREASURY": {
+      "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DEUTDEDB-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-DEUTDEDB-K-TREASURY": {
+      "vaultId": "DEUTDEDB-TENANT-ACC-SOV-DEUTDEDB-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "deutsche-bank-deutdeff": {
+    "SOV-DEUTDEFF-M-TREASURY": {
+      "vaultId": "DEUTDEFF-TENANT-ACC-SOV-DEUTDEFF-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-DEUTDEFF-K-TREASURY": {
+      "vaultId": "DEUTDEFF-TENANT-ACC-SOV-DEUTDEFF-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "ing": {
+    "SOV-INGBNL2A-M-TREASURY": {
+      "vaultId": "INGBNL2A-TENANT-ACC-SOV-INGBNL2A-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-INGBNL2A-K-TREASURY": {
+      "vaultId": "INGBNL2A-TENANT-ACC-SOV-INGBNL2A-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "lgt": {
+    "SOV-LGTBLI22-M-TREASURY": {
+      "vaultId": "LGTBLI22-TENANT-ACC-SOV-LGTBLI22-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-LGTBLI22-K-TREASURY": {
+      "vaultId": "LGTBLI22-TENANT-ACC-SOV-LGTBLI22-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "lloyds-uk": {
+    "SOV-LOYDGB2L-M-TREASURY": {
+      "vaultId": "LOYDGB2L-TENANT-ACC-SOV-LOYDGB2L-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-LOYDGB2L-K-TREASURY": {
+      "vaultId": "LOYDGB2L-TENANT-ACC-SOV-LOYDGB2L-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "rabobank": {
+    "SOV-RABONL2U-M-TREASURY": {
+      "vaultId": "RABONL2U-TENANT-ACC-SOV-RABONL2U-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-RABONL2U-K-TREASURY": {
+      "vaultId": "RABONL2U-TENANT-ACC-SOV-RABONL2U-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "zurich-cantonal-bank": {
+    "SOV-ZKBKCHZZ-M-TREASURY": {
+      "vaultId": "ZKBKCHZZ-TENANT-ACC-SOV-ZKBKCHZZ-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-ZKBKCHZZ-K-TREASURY": {
+      "vaultId": "ZKBKCHZZ-TENANT-ACC-SOV-ZKBKCHZZ-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "bni": {
+    "SOV-BNINIDJA-M-TREASURY": {
+      "vaultId": "BNINIDJA-TENANT-ACC-SOV-BNINIDJA-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BNINIDJA-K-TREASURY": {
+      "vaultId": "BNINIDJA-TENANT-ACC-SOV-BNINIDJA-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "bochk": {
+    "SOV-BKCHHKHH-M-TREASURY": {
+      "vaultId": "BKCHHKHH-TENANT-ACC-SOV-BKCHHKHH-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BKCHHKHH-K-TREASURY": {
+      "vaultId": "BKCHHKHH-TENANT-ACC-SOV-BKCHHKHH-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "macquarie": {
+    "SOV-MACQAU2S-M-TREASURY": {
+      "vaultId": "MACQAU2S-TENANT-ACC-SOV-MACQAU2S-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-MACQAU2S-K-TREASURY": {
+      "vaultId": "MACQAU2S-TENANT-ACC-SOV-MACQAU2S-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "smbc": {
+    "SOV-SMBCJPJT-M-TREASURY": {
+      "vaultId": "SMBCJPJT-TENANT-ACC-SOV-SMBCJPJT-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SMBCJPJT-K-TREASURY": {
+      "vaultId": "SMBCJPJT-TENANT-ACC-SOV-SMBCJPJT-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "ecb": {
+    "SOV-ECBFDEFF-M-TREASURY": {
+      "vaultId": "ECBFDEFF-TENANT-ACC-SOV-ECBFDEFF-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-ECBFDEFF-K-TREASURY": {
+      "vaultId": "ECBFDEFF-TENANT-ACC-SOV-ECBFDEFF-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "boj": {
+    "SOV-BOJPJPJT-M-TREASURY": {
+      "vaultId": "BOJPJPJT-TENANT-ACC-SOV-BOJPJPJT-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BOJPJPJT-K-TREASURY": {
+      "vaultId": "BOJPJPJT-TENANT-ACC-SOV-BOJPJPJT-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "deutsche-bundesbank": {
+    "SOV-MARKDEFF-M-TREASURY": {
+      "vaultId": "MARKDEFF-TENANT-ACC-SOV-MARKDEFF-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-MARKDEFF-K-TREASURY": {
+      "vaultId": "MARKDEFF-TENANT-ACC-SOV-MARKDEFF-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "central-bank-eswatini": {
+    "SOV-SWAZSZMB-M-TREASURY": {
+      "vaultId": "SWAZSZMB-TENANT-ACC-SOV-SWAZSZMB-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SWAZSZMB-K-TREASURY": {
+      "vaultId": "SWAZSZMB-TENANT-ACC-SOV-SWAZSZMB-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "standard-bank-eswatini": {
+    "SOV-SBICSZMX-M-TREASURY": {
+      "vaultId": "SBICSZMX-TENANT-ACC-SOV-SBICSZMX-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SBICSZMX-K-TREASURY": {
+      "vaultId": "SBICSZMX-TENANT-ACC-SOV-SBICSZMX-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "bank-of-uganda": {
+    "SOV-UGBAUGKA-M-TREASURY": {
+      "vaultId": "UGBAUGKA-TENANT-ACC-SOV-UGBAUGKA-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-UGBAUGKA-K-TREASURY": {
+      "vaultId": "UGBAUGKA-TENANT-ACC-SOV-UGBAUGKA-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "stanbic-uganda": {
+    "SOV-SBICUGKX-M-TREASURY": {
+      "vaultId": "SBICUGKX-TENANT-ACC-SOV-SBICUGKX-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SBICUGKX-K-TREASURY": {
+      "vaultId": "SBICUGKX-TENANT-ACC-SOV-SBICUGKX-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "absa-uganda": {
+    "SOV-BARCUGKX-M-TREASURY": {
+      "vaultId": "BARCUGKX-TENANT-ACC-SOV-BARCUGKX-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BARCUGKX-K-TREASURY": {
+      "vaultId": "BARCUGKX-TENANT-ACC-SOV-BARCUGKX-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "de-nederlandse-bank": {
+    "SOV-FLORNL2A-M-TREASURY": {
+      "vaultId": "FLORNL2A-TENANT-ACC-SOV-FLORNL2A-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-FLORNL2A-K-TREASURY": {
+      "vaultId": "FLORNL2A-TENANT-ACC-SOV-FLORNL2A-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "clearbank-europe": {
+    "SOV-CLRBNL2A-M-TREASURY": {
+      "vaultId": "CLRBNL2A-TENANT-ACC-SOV-CLRBNL2A-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-CLRBNL2A-K-TREASURY": {
+      "vaultId": "CLRBNL2A-TENANT-ACC-SOV-CLRBNL2A-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "revolut": {
+    "SOV-REVONL22-M-TREASURY": {
+      "vaultId": "REVONL22-TENANT-ACC-SOV-REVONL22-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-REVONL22-K-TREASURY": {
+      "vaultId": "REVONL22-TENANT-ACC-SOV-REVONL22-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "federal-reserve": {
+    "SOV-FRNYUS33-M-TREASURY": {
+      "vaultId": "FRNYUS33-TENANT-ACC-SOV-FRNYUS33-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-FRNYUS33-K-TREASURY": {
+      "vaultId": "FRNYUS33-TENANT-ACC-SOV-FRNYUS33-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "goldman-sachs": {
+    "SOV-GSLTUS33-M-TREASURY": {
+      "vaultId": "GSLTUS33-TENANT-ACC-SOV-GSLTUS33-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-GSLTUS33-K-TREASURY": {
+      "vaultId": "GSLTUS33-TENANT-ACC-SOV-GSLTUS33-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "morgan-stanley": {
+    "SOV-MSBKUS5W-M-TREASURY": {
+      "vaultId": "MSBKUS5W-TENANT-ACC-SOV-MSBKUS5W-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-MSBKUS5W-K-TREASURY": {
+      "vaultId": "MSBKUS5W-TENANT-ACC-SOV-MSBKUS5W-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "state-street": {
+    "SOV-SBOSUS33-M-TREASURY": {
+      "vaultId": "SBOSUS33-TENANT-ACC-SOV-SBOSUS33-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-SBOSUS33-K-TREASURY": {
+      "vaultId": "SBOSUS33-TENANT-ACC-SOV-SBOSUS33-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "pnc": {
+    "SOV-PNCCUS33-M-TREASURY": {
+      "vaultId": "PNCCUS33-TENANT-ACC-SOV-PNCCUS33-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-PNCCUS33-K-TREASURY": {
+      "vaultId": "PNCCUS33-TENANT-ACC-SOV-PNCCUS33-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "capital-one": {
+    "SOV-HIBKUS44-M-TREASURY": {
+      "vaultId": "HIBKUS44-TENANT-ACC-SOV-HIBKUS44-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-HIBKUS44-K-TREASURY": {
+      "vaultId": "HIBKUS44-TENANT-ACC-SOV-HIBKUS44-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "charles-schwab": {
+    "SOV-CSCHUS6S-M-TREASURY": {
+      "vaultId": "CSCHUS6S-TENANT-ACC-SOV-CSCHUS6S-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-CSCHUS6S-K-TREASURY": {
+      "vaultId": "CSCHUS6S-TENANT-ACC-SOV-CSCHUS6S-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "td-bank": {
+    "SOV-TDOMUS33-M-TREASURY": {
+      "vaultId": "TDOMUS33-TENANT-ACC-SOV-TDOMUS33-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-TDOMUS33-K-TREASURY": {
+      "vaultId": "TDOMUS33-TENANT-ACC-SOV-TDOMUS33-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "emirates-nbd": {
+    "SOV-EBILAEAD-M-TREASURY": {
+      "vaultId": "EBILAEAD-TENANT-ACC-SOV-EBILAEAD-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-EBILAEAD-K-TREASURY": {
+      "vaultId": "EBILAEAD-TENANT-ACC-SOV-EBILAEAD-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "adcb": {
+    "SOV-ADCBAEAA-M-TREASURY": {
+      "vaultId": "ADCBAEAA-TENANT-ACC-SOV-ADCBAEAA-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-ADCBAEAA-K-TREASURY": {
+      "vaultId": "ADCBAEAA-TENANT-ACC-SOV-ADCBAEAA-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "first-abu-dhabi": {
+    "SOV-NBADOMAS-M-TREASURY": {
+      "vaultId": "NBADOMAS-TENANT-ACC-SOV-NBADOMAS-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-NBADOMAS-K-TREASURY": {
+      "vaultId": "NBADOMAS-TENANT-ACC-SOV-NBADOMAS-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "sohar-international": {
+    "SOV-BSOTOMRU-M-TREASURY": {
+      "vaultId": "BSOTOMRU-TENANT-ACC-SOV-BSOTOMRU-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-BSOTOMRU-K-TREASURY": {
+      "vaultId": "BSOTOMRU-TENANT-ACC-SOV-BSOTOMRU-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "central-bank-uae": {
+    "SOV-CBAUAEAA-M-TREASURY": {
+      "vaultId": "CBAUAEAA-TENANT-ACC-SOV-CBAUAEAA-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-CBAUAEAA-K-TREASURY": {
+      "vaultId": "CBAUAEAA-TENANT-ACC-SOV-CBAUAEAA-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  },
+  "central-bank-oman": {
+    "SOV-CBOMOMRU-M-TREASURY": {
+      "vaultId": "CBOMOMRU-TENANT-ACC-SOV-CBOMOMRU-M-TREASURY",
+      "accountName": "Bryan Wayne Maiden - Treasury Account",
+      "accountType": "Treasury"
+    },
+    "SOV-CBOMOMRU-K-TREASURY": {
+      "vaultId": "CBOMOMRU-TENANT-ACC-SOV-CBOMOMRU-K-TREASURY",
+      "accountName": "Kore Collective Pty Ltd - Treasury Account",
+      "accountType": "Treasury"
+    }
+  }
+}

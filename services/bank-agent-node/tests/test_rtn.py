@@ -91,7 +91,7 @@ def _trusted_guard():
         edge_node_id="edge-fnb", bank_tenant_id="t", kore_tenant_id="k",
         trust_anchor_id="ta", mandate_id="m", delegation_id="d",
         pairing_certificate="c",
-        allowed_operations={"payment_receive", "ledger_observation"},
+        allowed_operations={"PAYMENT_INSTRUCTION", "LEDGER_SYNC"},
         allowed_message_types=set(), allowed_ledger_scopes=set(),
         allowed_settlement_scopes=set(), allowed_communication_scopes=set(),
         jurisdiction="ZA", issued_at="2025-01-01T00:00:00+00:00",

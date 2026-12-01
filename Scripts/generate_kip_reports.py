@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import argparse
 import json
 import logging
@@ -138,12 +141,12 @@ kip_workflow = {
                     "states": [
                         "INITIATED",
                         "VALIDATED",
-                        "SETTLED",
-                        "POSTED",
+                        "UNCONFIRMED",
+                        "NOT_POSTED",
                         "RECONCILED",
-                        "EXECUTED",
+                        "UNVERIFIED",
                         "INTEGRATED",
-                        "COMPLETED",
+                        "NOT_EVIDENCED",
                     ],
                     "state_transitions": "Each layer must complete successfully before progressing to next",
                     "rollback_capability": "Atomic rollback to any previous state on failure",

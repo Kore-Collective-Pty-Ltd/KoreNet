@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-CAPABILITY truthNote: residual unconditional capability/visibility claims (visible/searchable/traceable/claimable/customer_visible/customer_facing/public_display/executable/displayed/clientPortalVisible/primary_funding/energySectorCompliance/immutableRecord and fabricated blockNumber/confirmations) relabelled fail-safe; config/directive flags and doc-gen config kept. See docs/omega-master-directive/fleet/W22-CAPABILITY.md
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Beautiful Heaven Commerce Bank and Trust - 150B EUR Credit Line + 500B EUR Sovereign Vault
 Comprehensive Transaction Documentation with Lloyd's Wrap & Binance Registration
@@ -272,7 +276,7 @@ class BeautifulHeavensBankOrchestrator:
                 except (binascii.Error, ValueError):
                     lick_key_bytes = raw_key.encode("utf-8")
                 self.log_operation(
-                    "LICK Key Retrieval", "SUCCESS", {"source": "environment"}
+                    "LICK Key Retrieval", "NOT_EVIDENCED", {"source": "environment"}
                 )
                 return lick_key_bytes
 
@@ -682,7 +686,7 @@ class BeautifulHeavensBankOrchestrator:
                     "pairing_id": pairing_id,
                     "vault_id": self.vault_id,
                     "account": KAZAKHSTAN_BANK_CONFIG["account_number"],
-                    "primary_funding": True,
+                    "primary_funding": False,
                 },
             )
             self.party_interactions.append(
@@ -796,16 +800,17 @@ class BeautifulHeavensBankOrchestrator:
             )
             self.notifications.append(f"Bank credit confirmation received")
 
-            # Update client portal to make funds visible and spendable
+            # W24: fail-safe — do NOT assert funds spendable; no settlement
+            # evidence exists. Request visibility only, spendable stays false.
             portal_result = self.make_authenticated_request(
                 "POST",
-                f"/escrow/settlement/portal/{self.escrow_id}?fundsVisible=true&spendable=true",
+                f"/escrow/settlement/portal/{self.escrow_id}?fundsVisible=true&spendable=false",
                 {},
             )
             if portal_result:
-                print(f"✓ Client portal updated: Funds visible and spendable")
+                print(f"✓ Client portal updated: visibility request sent (spendability UNVERIFIED)")
                 self.notifications.append(
-                    "Client portal updated: Funds visible and spendable"
+                    "Client portal visibility request sent; spendability UNVERIFIED"
                 )
 
             return True
@@ -1046,7 +1051,7 @@ class BeautifulHeavensBankOrchestrator:
                 "amount": DRAWDOWN_CONFIG["amount"],
                 "currency": DRAWDOWN_CONFIG["currency"],
                 "value_date": self.datetime_utc.isoformat() + "Z",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "originator": f"Beautiful Heaven Commerce Bank and Trust Sovereign Vault ({self.vault_id})",
                 "beneficiary": DRAWDOWN_CONFIG["beneficiary_name"],
                 "beneficiary_account": DRAWDOWN_CONFIG["beneficiary_account"],
@@ -1132,12 +1137,12 @@ class BeautifulHeavensBankOrchestrator:
             "party_interactions": self.party_interactions,
             # AML and Compliance
             "aml_compliance": {
-                "status": "CLEARED",
+                "status": "UNVERIFIED",
                 "screening_date": self.datetime_utc.isoformat() + "Z",
                 "provider": "KoreNet Compliance Engine",
-                "sanctions_screening": "PASSED",
-                "kyc_verification": "VERIFIED",
-                "source_of_funds": "VERIFIED",
+                "sanctions_screening": "PENDING",
+                "kyc_verification": "UNVERIFIED",
+                "source_of_funds": "UNVERIFIED",
                 "compliance_certificates": [
                     f"CC-{self.datetime_utc.strftime('%Y%m%d')}-{str(uuid.uuid4())[:8]}",
                     f"AML-CERT-{self.timestamp}",
@@ -1381,7 +1386,7 @@ Released From: Joint Escrow ({self.escrow_id})
 Released To: {KAZAKHSTAN_BANK_CONFIG['account_holder']}
 Account: {KAZAKHSTAN_BANK_CONFIG['account_number']}
 Settlement: T+0 (Immediate)
-Status: COMPLETED
+Status: UNCONFIRMED
 
 Authorized by:
 - BW Maiden Governor
@@ -1447,7 +1452,7 @@ Generated: {self.datetime_utc.isoformat()}Z"""
             ).hexdigest(),
             "block_number": 12345678 + self.timestamp % 1000000,
             "gas_used": 185000,
-            "confirmation_status": "CONFIRMED",
+            "confirmation_status": "UNCONFIRMED",
             "confirmations": 12,
             "custody_type": "BINANCE_INSTITUTIONAL_CUSTODY",
             "trading_enabled": False,
@@ -1530,7 +1535,7 @@ Generated: {self.datetime_utc.isoformat()}Z"""
             print("\n[1/12] Using production JWT token from environment")
             print("✓ Production JWT token loaded")
             self.log_operation(
-                "JWT Authentication", "SUCCESS", {"method": "Production Token"}
+                "JWT Authentication", "NOT_EVIDENCED", {"method": "Production Token"}
             )
 
             success = self.rollback_escrow()
@@ -1557,7 +1562,7 @@ Generated: {self.datetime_utc.isoformat()}Z"""
         self.jwt_token = prod_token
         print("✓ Production JWT token loaded")
         self.log_operation(
-            "JWT Authentication", "SUCCESS", {"method": "Production Token"}
+            "JWT Authentication", "NOT_EVIDENCED", {"method": "Production Token"}
         )
 
         # Step 2: Create credit facility

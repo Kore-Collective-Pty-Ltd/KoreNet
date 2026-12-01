@@ -1,5 +1,9 @@
 phase: backend
+# HELM-SCALE: approved floor for both phases is 2 (stateless read-only
+# surfaces). Scale-down below 2 requires authenticated human instruction.
 backend:
+  replicaCount: 2
+  pdbMinAvailable: 1
   image: ''
   serviceAccountName: ''
   secrets:
@@ -8,5 +12,6 @@ backend:
     serviceBus: {name: '', key: ''}
     encryption: {name: '', key: ''}
 mcp:
+  replicaCount: 2
   image: ''
   bearerSecret: {name: '', key: ''}

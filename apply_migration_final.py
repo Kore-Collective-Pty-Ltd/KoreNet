@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply migration using bryanadmin credentials"""
+"""Apply migration using PostgreSQL admin credentials from env / Key Vault (W26: no hardcoded user)"""
 import subprocess
 import json
 import os
@@ -78,7 +78,7 @@ if not admin_password:
         admin_password = result.stdout.strip()
         print("Found Bryan-KoreNet-Password")
 
-# If still no password, try the password from FabricDb-ConnectionString with bryanadmin user
+# If still no password, try the password from FabricDb-ConnectionString with the PG admin user
 if not admin_password:
     print("\nExtracting password from FabricDb-ConnectionString...")
     result = subprocess.run([
@@ -97,12 +97,22 @@ if not admin_password:
 if admin_password:
     print(f"\nPassword found (length: {len(admin_password)})")
     
-    # Try to connect with bryanadmin
+    # Try to connect with the env-configured admin user (W26)
     host = "korenetprog.postgres.database.azure.com"
     database = "korenet_fabric"
     
-    # Try both bryanadmin and korenet users
-    for username in ["bryanadmin", "korenet"]:
+    # Try env-configured admin user plus the korenet service user
+    _pg_users = [u for u in (
+        os.environ.get("KORENET_PG_USER"),
+        os.environ.get("KORENET_DB_USER"),
+        "korenet",
+    ) if u]
+    if not _pg_users:
+        raise RuntimeError(
+            "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+            "no hardcoded user fallback permitted (W26)."
+        )
+    for username in _pg_users:
         print(f"\nTrying to connect as {username}...")
         try:
             conn = psycopg2.connect(

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Kore Branded KoreLedger Whitepaper PDF
 ================================================
@@ -170,7 +173,7 @@ def generate_koreledger_whitepaper():
     metrics_data = [
         ["Metric", "Value"],
         ["Ledger Layers", "5 (ULL, UBL, UAL, UFG, KoreISO)"],
-        ["State Machine States", "11 (INITIATED through SPENDABLE)"],
+        ["State Machine States", "11 (INITIATED through NOT_EVIDENCED)"],
         ["Supported Rails", "SWIFT, SEPA, FEDWIRE, CHAPS, RTP, RTGS, TARGET2"],
         ["Cryptographic Signatures", "LICK HMAC with SHA-256 chain linking"],
         ["SLA Enforcement", "Hard SLA clocks per state transition"],
@@ -198,7 +201,7 @@ def generate_koreledger_whitepaper():
         "State Ambiguity: Money can appear settled in one system while still pending in another, creating reconciliation nightmares",
         "Missing Finality: No cryptographic proof that a transaction has truly reached spendable state across all parties",
         "SLA Opacity: Settlement SLAs are enforced by convention rather than by code, leading to chronic SLA breaches",
-        "Duplication Risk: Same UETR or KoreID appearing in multiple POSTED entries without detection",
+        "Duplication Risk: Same UETR or KoreID appearing in multiple NOT_POSTED entries without detection",
         "Audit Gaps: Inability to prove the complete lifecycle of a transaction from initiation to spendability",
     ]
     for c in challenges:
@@ -208,8 +211,8 @@ def generate_koreledger_whitepaper():
     story.append(Paragraph("2.1 Critical Ledger Monitoring Signals", styles['SubSectionHeader']))
     signals_data = [
         ["Signal", "Description", "Success Criteria"],
-        ["Ledger Progression", "CoreLedger: PENDING->POSTED->SETTLED; KoreLedger: SYNCED->ANCHORED->VERIFIED", "States advancing forward"],
-        ["No Duplication", "Same KoreID must not have more than one POSTED entry", "Zero duplicate entries"],
+        ["Ledger Progression", "CoreLedger: PENDING->NOT_POSTED->UNCONFIRMED; KoreLedger: SYNCED->ANCHORED->UNVERIFIED", "States advancing forward"],
+        ["No Duplication", "Same KoreID must not have more than one NOT_POSTED entry", "Zero duplicate entries"],
         ["Bank ACKs", "Ops ACK or SWIFT ACK counts incrementing", "Incrementing acknowledgments"],
         ["Error Buckets", "compliance_blocked, schema_reject, beneficiary_unmapped", "All zero or resolved"],
         ["Human Gates", "Tier A events pause for human acknowledgment", "Gates not auto-resolved"],
@@ -392,15 +395,15 @@ def generate_koreledger_whitepaper():
     states_data = [
         ["State", "Description", "Valid Transitions"],
         ["INITIATED", "Transaction created and registered", "ACKNOWLEDGED, FAILED, REJECTED"],
-        ["ACKNOWLEDGED", "Receiving party has acknowledged", "SETTLED, FAILED, REJECTED"],
-        ["SETTLED", "Funds settled at correspondent level", "POSTED, RETURNED, VIOLATION"],
-        ["POSTED", "Credited to beneficiary ledger", "AVAILABLE, FROZEN, VIOLATION"],
-        ["AVAILABLE", "Funds visible but hold period active", "SPENDABLE, FROZEN, VIOLATION"],
-        ["SPENDABLE", "Funds fully available for use (terminal)", "None - terminal state"],
+        ["ACKNOWLEDGED", "Receiving party has acknowledged", "UNCONFIRMED, FAILED, REJECTED"],
+        ["UNCONFIRMED", "Funds settled at correspondent level", "NOT_POSTED, RETURNED, VIOLATION"],
+        ["NOT_POSTED", "Credited to beneficiary ledger", "AVAILABLE, FROZEN, VIOLATION"],
+        ["AVAILABLE", "Funds visible but hold period active", "NOT_EVIDENCED, FROZEN, VIOLATION"],
+        ["NOT_EVIDENCED", "Funds fully available for use (terminal)", "None - terminal state"],
         ["FAILED", "Transaction failed (terminal)", "None - terminal state"],
         ["REJECTED", "Transaction rejected (terminal)", "None - terminal state"],
         ["RETURNED", "Funds returned to originator (terminal)", "None - terminal state"],
-        ["FROZEN", "Funds frozen pending investigation", "POSTED, AVAILABLE, SPENDABLE, VIOLATION"],
+        ["FROZEN", "Funds frozen pending investigation", "NOT_POSTED, AVAILABLE, NOT_EVIDENCED, VIOLATION"],
         ["VIOLATION", "Invariant violation detected", "FROZEN only"],
     ]
     states_table = Table(wrap_cells(states_data, styles), colWidths=[1.2*inch, 2.3*inch, 2.5*inch])
@@ -452,7 +455,7 @@ def generate_koreledger_whitepaper():
     ]))
     invariant_data = [
         ["Invariant Rule", "Description", "Violation Action"],
-        ["No Duplicate POSTED", "Same KoreID cannot have more than one POSTED entry", "Auto-freeze + escalate"],
+        ["No Duplicate NOT_POSTED", "Same KoreID cannot have more than one NOT_POSTED entry", "Auto-freeze + escalate"],
         ["No Duplicate UETR", "Same UETR cannot have more than one settlement attempt", "Reject + alert"],
         ["Forward-Only Progression", "States must progress forward (no backward transitions)", "LedgerStateMismatchException"],
         ["SLA Deadline Enforcement", "Each state must transition within hard SLA clock", "Auto-escalation + violation record"],
@@ -486,10 +489,10 @@ def generate_koreledger_whitepaper():
         ["Pre-Settlement", "Compliance screening, beneficiary validation", "KoreID, compliance certificates"],
         ["Settlement Initiation", "Create INITIATED state with LICK signature", "UETR, IMAD, OMAD, amount, currency"],
         ["Bank Acknowledgment", "Transition to ACKNOWLEDGED on ACK receipt", "Bank ACK reference, timestamp"],
-        ["Settlement Completion", "Transition to SETTLED with rail confirmation", "Settlement TxID, rail reference"],
-        ["Posting", "Transition to POSTED on beneficiary credit", "Posting attestation, ledger reference"],
+        ["Settlement Completion", "Transition to UNCONFIRMED with rail confirmation", "Settlement TxID, rail reference"],
+        ["Posting", "Transition to NOT_POSTED on beneficiary credit", "Posting attestation, ledger reference"],
         ["Availability", "Transition to AVAILABLE after hold period", "Hold release evidence"],
-        ["Spendability", "Transition to SPENDABLE - terminal state", "Spendability test results"],
+        ["Spendability", "Transition to NOT_EVIDENCED - terminal state", "Spendability test results"],
     ]
     settlement_table = Table(wrap_cells(settlement_data, styles), colWidths=[1.3*inch, 2.2*inch, 2.5*inch])
     settlement_table.setStyle(create_table_style())

@@ -8,7 +8,7 @@ api:
   service:
     type: ClusterIP
     port: 80
-    targetPort: 5021
+    targetPort: 8080
   resources:
     limits:
       cpu: 500m
@@ -30,10 +30,10 @@ worker:
   resources:
     limits:
       cpu: 300m
-      memory: 384Mi
+      memory: 1Gi
     requests:
       cpu: 150m
-      memory: 192Mi
+      memory: 512Mi
 migration:
   enabled: true
   image:
@@ -101,6 +101,12 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+# Secrets injected via envFrom on api/worker/migration pods (Service Bus,
+# Redis, storage, DB conn strings — same shared secrets the rest of the
+# fleet consumes). secretKeyRef values are never templated.
+envFromSecrets:
+  - korenet-secrets
+  - korenet-postgres-conn
 env:
   - name: LICK__HmacKey
     valueFrom:
@@ -116,8 +122,8 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: korevault-signing
-        key: db_dsn
+        name: korenet-postgres-conn
+        key: ConnectionStrings__FabricDb
   - name: NO_MOCKS
     value: 'true'
   - name: NO_STUBS
@@ -311,7 +317,7 @@ livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /health/live
-    port: 5021
+    port: 8080
   initialDelaySeconds: 30
   periodSeconds: 10
   failureThreshold: 3

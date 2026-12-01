@@ -16,10 +16,12 @@ exact Decimal — no float. Account credits/debits mutate an internal ledger onl
 
 from __future__ import annotations
 
+import json
 import os
 import sys
+import threading
 import uuid
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Mapping, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -59,6 +61,204 @@ _profiles = Repository(
     _store, _publisher, LiquidityProfile.rehydrate, ProfileConfigured
 )
 _sweeps = Repository(_store, _publisher, SweepInstruction.rehydrate, SweepCreated)
+
+
+# ------------------------------------------- durable outcome-decision log ---
+# Settlement truth (BYPASS remediation): ``mark_settled`` must resolve a
+# decision that was RECORDED server-side — a decision object minted inline in
+# the request body is never trusted (and previously the ``decision`` field was
+# missing from ``SettledReq`` entirely, so the endpoint could never succeed).
+# Decisions are appended to an ``OutcomeDecisionLog`` (KoreID-chained) via
+# ``POST /api/v1/outcome-decisions`` and persisted to a JSONL file
+# (``KORETREASURY_DECISION_LOG_PATH``) so they survive restarts;
+# ``mark_settled`` looks the ``decision_id`` up in this durable index and
+# rejects anything that does not resolve — caller-minted decisions fail closed.
+try:
+    import payment_truth as _pt  # noqa: E402
+except ImportError:  # pragma: no cover - dev checkout layout fallback
+    _pt_dir = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "shared")
+    )
+    if _pt_dir not in sys.path:
+        sys.path.insert(0, _pt_dir)
+    try:
+        import payment_truth as _pt  # type: ignore[no-redef]  # noqa: E402
+    except ImportError:
+        _pt = None
+
+_DECISION_LOG_PATH = os.environ.get("KORETREASURY_DECISION_LOG_PATH", "").strip()
+_AUTHORISED_DECIDERS = {
+    d.strip()
+    for d in os.environ.get("KORETREASURY_AUTHORISED_DECIDERS", "").split(",")
+    if d.strip()
+}
+_decisions_lock = threading.Lock()
+_outcome_decisions = _pt.OutcomeDecisionLog() if _pt is not None else None
+_decision_index: Dict[str, Dict[str, Any]] = {}
+_decisions_loaded = False
+
+
+def _load_decision_index() -> None:
+    """Hydrate the durable decision index from the JSONL log (once)."""
+    global _decisions_loaded
+    with _decisions_lock:
+        if _decisions_loaded:
+            return
+        _decisions_loaded = True
+        if not _DECISION_LOG_PATH or not os.path.isfile(_DECISION_LOG_PATH):
+            return
+        try:
+            with open(_DECISION_LOG_PATH, "r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    did = str(rec.get("decision_id") or "").strip()
+                    if did:
+                        _decision_index[did] = rec
+        except OSError as exc:
+            emit_error(
+                "infrastructure",
+                "DECISION_LOG_LOAD_FAILED",
+                str(exc),
+                correlation_id="startup",
+                severity="CRITICAL",
+            )
+            _decision_index.clear()  # fail closed: nothing resolves
+
+
+def _record_outcome_decision(
+    *,
+    decision: str,
+    scope: str,
+    rule_id: str,
+    decider: str,
+    next_authorised_action: str,
+    rule_version: str = "1",
+    evidence_ref: str = "",
+) -> Dict[str, Any]:
+    """Record a KoreID-chained InternalOutcomeDecision and persist it."""
+    if _outcome_decisions is None or _pt is None:
+        raise HTTPException(
+            status_code=503, detail="payment-truth controls unavailable"
+        )
+    if _AUTHORISED_DECIDERS and decider not in _AUTHORISED_DECIDERS:
+        raise HTTPException(
+            status_code=403,
+            detail="decider is not an authorised outcome decider",
+        )
+    with _decisions_lock:
+        try:
+            rec = _outcome_decisions.record(
+                decision=decision,
+                scope=scope,
+                rule_id=rule_id,
+                rule_version=rule_version,
+                decider=decider,
+                next_authorised_action=next_authorised_action,
+                evidence_ref=evidence_ref,
+            )
+        except _pt.PaymentTruthError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        body = rec.as_dict()
+        _decision_index[rec.decision_id] = body
+        if _DECISION_LOG_PATH:
+            try:
+                parent = os.path.dirname(_DECISION_LOG_PATH)
+                if parent:
+                    os.makedirs(parent, exist_ok=True)
+                with open(_DECISION_LOG_PATH, "a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(body, sort_keys=True) + "\n")
+            except OSError as exc:
+                emit_error(
+                    "infrastructure",
+                    "DECISION_LOG_APPEND_FAILED",
+                    str(exc),
+                    correlation_id=rec.decision_id,
+                    severity="CRITICAL",
+                )
+                raise HTTPException(
+                    status_code=503, detail="decision log is not durable"
+                )
+        return body
+
+
+def _resolve_recorded_decision(decision: Any, *, context: str) -> Dict[str, Any]:
+    """Return the durable decision record referenced by ``decision_id``.
+
+    Caller-minted decision fields are never trusted: only the recorded record
+    is returned. Any decision fields the caller echoed alongside the id must
+    match the record exactly — a mismatch is a tamper attempt (fail closed).
+    """
+    _load_decision_index()
+    if not isinstance(decision, Mapping):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{context}: decision must be an object carrying the "
+                "decision_id of a server-recorded outcome decision"
+            ),
+        )
+    did = str(
+        decision.get("decision_id") or decision.get("decisionId") or ""
+    ).strip()
+    if not did:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{context}: decision_id of a recorded outcome decision is "
+                "required — inline/caller-minted decisions are rejected "
+                "(fail-closed)"
+            ),
+        )
+    rec = _decision_index.get(did)
+    if rec is None:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{context}: decision_id {did!r} does not resolve to a "
+                "recorded outcome decision"
+            ),
+        )
+    aliases = {
+        "decision": ("decision", "verdict"),
+        "scope": ("scope",),
+        "rule_id": ("rule_id", "rule"),
+        "rule_version": ("rule_version", "ruleVersion"),
+        "evidence_ref": ("evidence_ref", "evidence"),
+        "decider": ("decider",),
+        "next_authorised_action": ("next_authorised_action", "nextAction"),
+    }
+    for canonical, names in aliases.items():
+        supplied = ""
+        for name in names:
+            value = str(decision.get(name) or "").strip()
+            if value:
+                supplied = value
+                break
+        recorded = str(rec.get(canonical) or "").strip()
+        if supplied and recorded and supplied != recorded:
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"{context}: decision field {canonical!r} does not match "
+                    "the recorded decision — refusing caller-amended "
+                    "authority (fail-closed)"
+                ),
+            )
+    if str(rec.get("decision")) == "fail_closed":
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{context}: recorded decision {did} is fail_closed — "
+                "refusing to mark this outcome; reconciliation continues"
+            ),
+        )
+    return rec
 
 
 def _cid(x: Optional[str]) -> str:
@@ -194,6 +394,21 @@ class ApproveSweepReq(BaseModel):
 
 class SettledReq(BaseModel):
     settlement_reference: str
+    # Must carry ``decision_id`` of a server-recorded outcome decision —
+    # caller-minted decision objects are rejected (fail-closed).
+    decision: Dict[str, Any]
+
+
+class OutcomeDecisionReq(BaseModel):
+    """Request body for POST /api/v1/outcome-decisions."""
+
+    decision: str
+    scope: str
+    rule_id: str = ""
+    rule_version: str = "1"
+    decider: str
+    next_authorised_action: str
+    evidence_ref: str = ""
 
 
 # ================================================================= cash accounts
@@ -461,15 +676,39 @@ def propose_settlement(
     return snap
 
 
+@app.post("/api/v1/outcome-decisions")
+def record_outcome_decision(
+    req: OutcomeDecisionReq, x_correlation_id: Optional[str] = Header(None)
+) -> Dict[str, Any]:
+    """Record a durable InternalOutcomeDecision (KoreID-chained).
+
+    This is the ONLY way a decision becomes visible to ``mark_settled`` —
+    decisions are never minted inline on the settlement call itself.
+    """
+    return _record_outcome_decision(
+        decision=req.decision,
+        scope=req.scope,
+        rule_id=req.rule_id,
+        rule_version=req.rule_version,
+        decider=req.decider,
+        next_authorised_action=req.next_authorised_action,
+        evidence_ref=req.evidence_ref,
+    )
+
+
 @app.post("/api/v1/sweeps/{sweep_id}/settled")
 def mark_settled(
     sweep_id: str, req: SettledReq, x_correlation_id: Optional[str] = Header(None)
 ) -> Dict[str, Any]:
+    recorded = _resolve_recorded_decision(
+        req.decision, context="sweep.mark_settled"
+    )
     return _mutate_sweep(
         sweep_id,
         "mark_settled",
         _cid(x_correlation_id),
         settlement_reference=req.settlement_reference,
+        decision=recorded,
     )
 
 
