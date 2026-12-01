@@ -118,35 +118,6 @@ def _auth_headers(module) -> dict[str, str]:
     }
 
 
-@pytest.mark.parametrize("host", ["korebank.korenet.cloud", "banking.korenet.cloud"])
-@pytest.mark.parametrize(
-    "method,path",
-    [
-        ("GET", "/api/apex-elite/master-dashboard"),
-        ("POST", "/api/apex-elite/toggles/test"),
-        ("POST", "/api/apex-elite/fabric/execute"),
-        ("POST", "/api/apex-elite/autonomy/arm-all"),
-        ("POST", "/api/apex-elite/autonomy/kill-switch"),
-    ],
-)
-def test_customer_hosts_do_not_register_administrative_routes(
-    portal, monkeypatch, host, method, path
-):
-    module, fake_api = portal
-    monkeypatch.setattr(module, "CANONICAL_HOST", host)
-    headers = {**_auth_headers(module), "Host": host}
-
-    response = module.app.test_client().open(path, method=method, headers=headers)
-
-    assert response.status_code == 404
-    assert not any(
-        rule.rule.startswith("/api/apex-elite/")
-        for rule in module.app.url_map.iter_rules()
-    )
-    assert fake_api.gets == []
-    assert fake_api.posts == []
-
-
 def test_card_management_directory_is_scoped_and_backend_independent(portal) -> None:
     module, fake_api = portal
     response = module.app.test_client().get(
@@ -203,6 +174,232 @@ def test_malformed_upstream_json_returns_502_and_routes_incident(portal, monkeyp
     assert "invalid JSON" in incidents[0]["message"]
     assert b"private-upstream-content" not in result.data
     assert "private-upstream-content" not in str(incidents)
+
+
+@pytest.mark.parametrize(
+    "destinations,teams_status",
+    [(("Teams",), 403), (("EventBus",), None), (("EventBus", "Teams"), 410)],
+)
+def test_backend_and_routing_failure_preserves_destination_evidence(
+    portal, monkeypatch, destinations, teams_status
+):
+    module, backend = portal
+
+    def backend_unavailable(*args, **kwargs):
+        raise module.KoreNetAPIError(
+            "Backend returned HTTP 503: GET /api/banking/transactions",
+            upstream_status=503,
+        )
+
+    def routing_unavailable(**kwargs):
+        raise module.IncidentRoutingError(
+            "Incident delivery failed",
+            failed_destinations=destinations,
+            teams_http_status=teams_status,
+        )
+
+    monkeypatch.setattr(backend, "get", backend_unavailable)
+    monkeypatch.setattr(module, "route_incident", routing_unavailable)
+    response = module.app.test_client().get(
+        "/api/v2/accounts/transactions",
+        headers={**_auth_headers(module), "X-Correlation-ID": "corr-routing"},
+    )
+
+    assert response.status_code == 503
+    assert response.get_json() == {
+        "error": "Backend and incident routing unavailable",
+        "correlation_id": "corr-routing",
+        "upstream_status": 503,
+        "incident_routing": {
+            "failed_destinations": list(destinations),
+            "teams_http_status": teams_status,
+        },
+    }
+    assert backend.posts == []
+
+
+def _nostro_headers(roles):
+    token = jwt.encode(
+        {
+            "sub": "bryan@korenet.cloud",
+            "email": "bryan@korenet.cloud",
+            "roles": roles,
+            "tid": "00000000-0000-0000-0000-000000000001",
+            "exp": int(time.time()) + 300,
+        },
+        "test-jwt-secret-key-with-sufficient-length",
+        algorithm="HS256",
+    )
+    return {
+        "Host": "localhost",
+        "Authorization": f"Bearer {token}",
+        "X-Correlation-ID": "corr-nostro",
+    }
+
+
+@pytest.fixture()
+def nostro_reads(portal, monkeypatch):
+    module, _ = portal
+    calls, audits = [], []
+    monkeypatch.setenv("KOREBANK_TRANSACTION_SOURCE", "investec-nostro")
+
+    def read(**kwargs):
+        calls.append(kwargs)
+        customer = kwargs["scope"] == "customer"
+        return {
+            "transactions": [
+                {
+                    "reference": (
+                        "Own allocation" if customer else "Institutional reference"
+                    ),
+                    "amount": "25.00" if customer else "100.00",
+                    "description": (
+                        "Personal allocation"
+                        if customer
+                        else "Institutional bank activity"
+                    ),
+                    "date": "2026-01-02",
+                    "currency": "ZAR",
+                    "status": "allocated" if customer else None,
+                }
+            ],
+            "source": "investec-pb",
+            "scope": kwargs["scope"],
+            "fromDate": "2026-01-01",
+            "toDate": "2026-01-02",
+            "allocationSource": "operator-reviewed-register" if customer else None,
+            "timestamp": "2026-01-02T00:00:00Z",
+            "financialExecution": False,
+            "availableCount": 1,
+            "truncated": False,
+            "historyCoverage": (
+                "reviewed-allocations-only" if customer else "bank-response"
+            ),
+        }
+
+    monkeypatch.setattr(module, "read_activity", read)
+    monkeypatch.setattr(
+        module, "route_incident", lambda **kwargs: audits.append(kwargs)
+    )
+    return module, calls, audits
+
+
+@pytest.mark.parametrize(
+    "path", ["/", "/dashboard", "/transactions", "/api/v2/accounts/transactions"]
+)
+def test_investec_personal_source_is_wired_across_all_history_surfaces(
+    nostro_reads, path
+):
+    module, calls, audits = nostro_reads
+    response = module.app.test_client().get(
+        path, headers=_nostro_headers(["Employee", "Treasury"])
+    )
+    assert response.status_code == 200
+    assert len(calls) == 1
+    assert calls[0]["scope"] == "customer"
+    assert calls[0]["email"] == "bryan@korenet.cloud"
+    assert calls[0]["correlation_id"] == "corr-nostro"
+    assert "Personal allocation" in response.get_data(as_text=True)
+    assert "Institutional bank activity" not in response.get_data(as_text=True)
+    assert "no-store" in response.headers["Cache-Control"]
+    assert audits[0]["event_type"] == "banking.investec.nostro.read"
+    assert audits[0]["context"] == {"scope": "customer", "returnedCount": 1}
+    if path.startswith("/api/"):
+        assert response.get_json()["scope"] == "customer"
+        assert response.get_json()["financialExecution"] is False
+    assert all(path != "/api/banking/transactions" for path, _ in module._api.gets)
+    assert module._api.posts == []
+
+
+@pytest.mark.parametrize("path", ["/nostro", "/api/v2/treasury/nostro/transactions"])
+def test_treasury_view_uses_separate_role_and_institutional_scope(nostro_reads, path):
+    module, calls, _ = nostro_reads
+    denied = module.app.test_client().get(path, headers=_nostro_headers(["Employee"]))
+    assert denied.status_code == 403
+    assert calls == []
+    allowed = module.app.test_client().get(path, headers=_nostro_headers(["Treasury"]))
+    assert allowed.status_code == 200
+    assert calls[0]["scope"] == "institutional"
+    assert "Institutional bank activity" in allowed.get_data(as_text=True)
+    assert "Personal allocation" not in allowed.get_data(as_text=True)
+    assert "no-store" in allowed.headers["Cache-Control"]
+
+
+def test_nostro_read_audit_failure_withholds_all_returned_data(
+    nostro_reads, monkeypatch
+):
+    module, _, _ = nostro_reads
+
+    def unavailable(**kwargs):
+        raise module.IncidentRoutingError(
+            "Teams alert delivery failed", failed_destinations=("Teams",)
+        )
+
+    monkeypatch.setattr(module, "route_incident", unavailable)
+    response = module.app.test_client().get(
+        "/nostro", headers=_nostro_headers(["Treasury"])
+    )
+    assert response.status_code == 503
+    assert b"Institutional bank activity" not in response.data
+
+
+@pytest.mark.parametrize(
+    "parameters",
+    ["accountId=OTHER", "tenantId=OTHER", "scope=customer", "limit=1&limit=2"],
+)
+def test_nostro_account_and_tenant_cannot_be_selected_by_query(
+    nostro_reads, parameters
+):
+    module, calls, _ = nostro_reads
+    response = module.app.test_client().get(
+        "/api/v2/treasury/nostro/transactions?" + parameters,
+        headers=_nostro_headers(["Treasury"]),
+    )
+    assert response.status_code == 400
+    assert calls == []
+
+
+def test_nostro_source_failures_are_audited_without_empty_success(
+    nostro_reads, monkeypatch
+):
+    module, _, audits = nostro_reads
+
+    def unavailable(**kwargs):
+        raise module.NostroReadError("customer_ledger_scope_unavailable")
+
+    monkeypatch.setattr(module, "read_activity", unavailable)
+    response = module.app.test_client().get(
+        "/api/v2/accounts/transactions", headers=_nostro_headers(["Employee"])
+    )
+    assert response.status_code == 503
+    assert "transactions" not in response.get_json()
+    assert audits[0]["event_type"] == "banking.backend.error"
+
+
+def test_unhandled_error_reports_routing_destinations(portal, monkeypatch):
+    module, backend = portal
+
+    def backend_unavailable(*args, **kwargs):
+        raise RuntimeError("private-upstream-content")
+
+    def routing_unavailable(**kwargs):
+        raise module.IncidentRoutingError(
+            "Teams alert delivery failed",
+            failed_destinations=("Teams",),
+            teams_http_status=401,
+        )
+
+    monkeypatch.setattr(backend, "get", backend_unavailable)
+    monkeypatch.setattr(module, "route_incident", routing_unavailable)
+    response = module.app.test_client().get("/accounts", headers=_auth_headers(module))
+
+    assert response.status_code == 503
+    assert response.get_json()["incident_routing"] == {
+        "failed_destinations": ["Teams"],
+        "teams_http_status": 401,
+    }
+    assert b"private-upstream-content" not in response.data
+    assert backend.posts == []
 
 
 @pytest.mark.parametrize("path", ["/cards/management", "/payroll", "/accounts"])

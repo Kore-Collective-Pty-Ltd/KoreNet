@@ -67,15 +67,14 @@ public static class SwiftNetReadiness
     public static string? ResolvePersistenceConnectionString(IConfiguration configuration)
     {
         return FirstConfigured(
+            configuration.GetConnectionString("FabricSqlDb"),
             configuration["KORENET_SQL_CONNECTION_STRING"],
             configuration["AZURE_SQL_CONNECTION_STRING"],
-            configuration["ConnectionStrings:FabricSqlDb"],
-            configuration["ConnectionStrings:KoreNetDbSqlServer"],
-            configuration["KORENET_SQL_CONNECTION_STRING"],
-            configuration["KORENET_SQL_CONNECTION_STRING"],
-            configuration["ConnectionStrings:FabricSqlDb"],
-            configuration["AZURE_SQL_CONNECTION_STRING"],
-            configuration["DATABASE_CONNECTION_STRING"]);
+            configuration["FABRIC_SQL_CONNECTION_STRING"],
+            configuration["SQLSERVER_CONNECTION_STRING"],
+            configuration.GetConnectionString("SqlServer"),
+            configuration.GetConnectionString("FabricDbSqlServer"),
+            configuration.GetConnectionString("FabricDb"));
     }
 
     private static bool ReadBooleanSetting(

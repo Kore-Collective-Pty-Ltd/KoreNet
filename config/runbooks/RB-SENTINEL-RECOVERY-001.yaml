@@ -1,6 +1,6 @@
 runbookId: RB-SENTINEL-RECOVERY-001
 title: Sentinel Exact-Target Recovery
-version: "1.3.1"
+version: "1.4.0"
 status: ACTIVE
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SENTINEL-RECOVERY-001"
@@ -9,7 +9,9 @@ contract:
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   immutableImageRequired: true
   rollbackOnFailure: true
   movesMoney: false

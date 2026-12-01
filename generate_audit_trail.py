@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Audit Trail Generator
 ====================================
@@ -49,7 +52,7 @@ TRANSFERS = [
         "gfo_id": "GFO-20251230145700-E7AC6E46",
         "closing_id": "LMC-20251230-55CF6B41",
         "execution_time": "2025-12-30T14:41:25+00:00",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE"
     },
     {
@@ -72,7 +75,7 @@ TRANSFERS = [
         "gfo_id": "GFO-20251230145700-E7AC6E46",
         "closing_id": "LMC-20251230-55CF6B41",
         "execution_time": "2025-12-30T14:57:00+00:00",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE"
     },
     {
@@ -95,7 +98,7 @@ TRANSFERS = [
         "gfo_id": "GFO-20251230151310-E5CAE420",
         "closing_id": "LMC-20251230-3889D605",
         "execution_time": "2025-12-30T15:13:10+00:00",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE"
     },
     {
@@ -118,7 +121,7 @@ TRANSFERS = [
         "gfo_id": "GFO-20251230161033-F14CACB3",
         "closing_id": "LMC-20251230-03D5BFDC",
         "execution_time": "2025-12-30T16:10:33+00:00",
-        "settlement_status": "SETTLED",
+        "settlement_status": "UNCONFIRMED",
         "gfo_status": "COMPLETE"
     }
 ]
@@ -173,8 +176,8 @@ def generate_audit_trail():
         "transfers": TRANSFERS,
         "gfo_operations_per_transfer": 16,
         "total_gfo_operations": len(TRANSFERS) * 16,
-        "compliance_status": "ALL COMPLIANT",
-        "settlement_status": "ALL SETTLED",
+        "compliance_status": "ALL UNVERIFIED",
+        "settlement_status": "ALL UNCONFIRMED",
         "audit_status": "COMPLETE"
     }
     
@@ -219,8 +222,8 @@ def generate_pdf(path, audit_id, total_amount):
         ["Total Amount", f"ZAR {total_amount:,.2f}"],
         ["GFO Operations per Transfer", "16"],
         ["Total GFO Operations", str(len(TRANSFERS) * 16)],
-        ["Compliance Status", "ALL COMPLIANT"],
-        ["Settlement Status", "ALL SETTLED"],
+        ["Compliance Status", "ALL UNVERIFIED"],
+        ["Settlement Status", "ALL UNCONFIRMED"],
         ["Audit Status", "COMPLETE"]
     ]
     
@@ -335,11 +338,11 @@ def generate_pdf(path, audit_id, total_amount):
     
     compliance_data = [
         ["Check", "Status"],
-        ["KYC/AML Clearance", "ALL CLEARED"],
+        ["KYC/AML Clearance", "ALL UNVERIFIED"],
         ["Sanctions Screening", "ALL PASSED"],
-        ["Source of Funds Verification", "ALL VERIFIED"],
-        ["SARB Compliance", "ALL COMPLIANT"],
-        ["Authorization Level", "SUPERADMIN APPROVED"],
+        ["Source of Funds Verification", "ALL UNVERIFIED"],
+        ["SARB Compliance", "ALL UNVERIFIED"],
+        ["Authorization Level", "SUPERADMIN UNVERIFIED"],
         ["Risk Classification", "LOW"]
     ]
     
@@ -432,8 +435,8 @@ def generate_text_report(audit_id, total_amount):
         f"Total Amount: ZAR {total_amount:,.2f}",
         f"GFO Operations per Transfer: 16",
         f"Total GFO Operations: {len(TRANSFERS) * 16}",
-        f"Compliance Status: ALL COMPLIANT",
-        f"Settlement Status: ALL SETTLED",
+        f"Compliance Status: ALL UNVERIFIED",
+        f"Settlement Status: ALL UNCONFIRMED",
         "",
         "TRANSFER RECORDS",
         "-" * 40

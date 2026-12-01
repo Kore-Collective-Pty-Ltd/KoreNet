@@ -2,7 +2,7 @@
 
 Which gaps can be worked simultaneously, and which must not be
 
-**Generated:** 2026-10-20T09:55:41Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -82,8 +82,8 @@ Everything requiring an external party or a structural ownership decision. Start
 | G-P1-008 — Genesis chain cannot run end to end and has produced zero runs | P1 | EXTEND | HIGH | G-P0-007 | - | ENGINEERING |
 | G-P1-010 — HSM signing path is provisioned as IaC but never applied or wired | P1 | EXTEND | HIGH | G-P0-011 | - | OPERATOR |
 | G-P1-013 — Three services have zero implementation behind live public hostnames | P1 | DEPRECATE | MEDIUM | G-P0-003 | - | HUMAN |
-| G-P2-001 — 16 families have no owning component directory | P2 | REFACTOR | HIGH | G-P0-009 | - | ENGINEERING |
-| G-P2-002 — Four components carry a build manifest with no source (was 52; the rest was packaging) | P2 | DEPRECATE | LOW | - | - | ENGINEERING |
+| G-P2-001 — 17 families have no owning component directory | P2 | REFACTOR | HIGH | G-P0-009 | - | ENGINEERING |
+| G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging) | P2 | DEPRECATE | LOW | - | - | ENGINEERING |
 | G-P2-006 — PayShap is limited to ZAR 3,000 per transaction and per day | P2 | REUSE | LOW | - | - | ENGINEERING |
 | G-P2-009 — Oracle price integrity and bridge finality are asserted, not independently proven | P2 | EXTEND | HIGH | - | - | ENGINEERING |
 

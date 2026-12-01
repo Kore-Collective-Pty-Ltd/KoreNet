@@ -70,7 +70,7 @@ public static class FabricInstitutionTopologyCatalog
             {
                 await db.Database.ExecuteSqlInterpolatedAsync(
                     $"""
-                    MERGE fabric_institution_topologies WITH (HOLDLOCK) AS t
+                    MERGE fabric.fabric_institution_topologies WITH (HOLDLOCK) AS t
                     USING (SELECT {entity.Id} AS id, {entity.InstitutionKey} AS institution_key,
                                   {entity.DisplayName} AS display_name, {entity.Bic} AS bic,
                                   {entity.EvidenceSource} AS evidence_source, {entity.IdentityStatus} AS identity_status,

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Abu Dhabi Commercial Bank (ADCB) — USD 10,000,000,000 NCD Final Pack Generator
 ================================================================================
@@ -1440,7 +1443,7 @@ def generate_isin_cusip_cins_registration(
         "Anchor Networks",
         "Ethereum, Polygon, Hyperledger Fabric, Kore-Chain, Stellar",
     )
-    add_key_value(doc, "Immutability Status", "CONFIRMED")
+    add_key_value(doc, "Immutability Status", "UNCONFIRMED")
 
     add_section_header(doc, "8. GLOBALLY SEARCHABLE")
     add_body_text(
@@ -2141,7 +2144,7 @@ def generate_black_screen(output_dir, ncd_cfg, isin_record, cusip, cins):
     y += 30
     draw.text(
         (20, y),
-        f"  Status:               COMPLETED — SETTLED",
+        f"  Status:               NOT_EVIDENCED — UNCONFIRMED",
         fill=green,
         font=font_large,
     )
@@ -2289,7 +2292,7 @@ def generate_intrabank_delivery_confirmation(
     add_key_value(doc, "CUSIP", cusip)
     add_key_value(doc, "CINS", cins)
     add_key_value(doc, "Principal", f"USD {float(ncd_cfg['principal']):,.2f}")
-    add_key_value(doc, "Status", "DELIVERED — SETTLED — T+0")
+    add_key_value(doc, "Status", "UNVERIFIED — UNCONFIRMED — T+0")
 
     add_section_header(doc, "5. CERTIFICATION")
     add_body_text(

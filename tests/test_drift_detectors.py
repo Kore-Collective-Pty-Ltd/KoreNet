@@ -289,6 +289,26 @@ def test_security_allows_secret_key_ref(tmp_path):
     assert not rules(security_drift.scan(tmp_path), "PLAINTEXT_SECRET_IN_MANIFEST")
 
 
+def test_security_does_not_pair_a_name_with_an_unrelated_later_value(tmp_path):
+    write(
+        tmp_path,
+        "deployment/validator.yaml",
+        "kind: Deployment\n"
+        "metadata:\n"
+        "  name: secret-network-validator\n"
+        "  namespace: universal-validators\n"
+        "spec:\n"
+        "  template:\n"
+        "    spec:\n"
+        "      imagePullSecrets:\n"
+        "      - name: registry-secret\n"
+        "      tolerations:\n"
+        "      - key: korenet.cloud/workload\n"
+        "        value: universal-validator\n",
+    )
+    assert not rules(security_drift.scan(tmp_path), "PLAINTEXT_SECRET_IN_MANIFEST")
+
+
 def test_security_detects_planted_credential_literal(tmp_path):
     write(tmp_path, "services/loader/settings.py", 'AWS_ID = "AKIA3KLMNOPQRSTUVWXY"\n')
     found = rules(security_drift.scan(tmp_path), "HARDCODED_CREDENTIAL_LITERAL")

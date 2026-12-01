@@ -12,9 +12,6 @@ using Common.Fabric.Compliance;
 using Common.Fabric.Security;
 using Common.Fabric.Models;
 using System.Security.Cryptography;
-using Grpc.Core;
-using Grpc.Net.Client;
-using DataGrpc = KoreNet.AzureSql.Grpc;
 
 namespace Common.Fabric.Services
 {
@@ -40,60 +37,6 @@ namespace Common.Fabric.Services
         private readonly IRegulatoryComplianceEngine _complianceEngine;
         private readonly IUniversalLickService _lickService;
         private readonly IEncryptionService _encryptionService;
-
-        // Fabric data boundary transport: gRPC first (KoreNetDataService on the
-        // azure-sql host), REST at api.korenet.cloud as fallback. The channel is
-        // shared process-wide per Grpc.Net.Client guidance.
-        private static readonly object s_grpcInitLock = new();
-        private static GrpcChannel? s_dataChannel;
-        private static DataGrpc.KoreNetDataService.KoreNetDataServiceClient? s_dataClient;
-        private static int s_dataClientInit; // 0 = untried, 1 = ready, 2 = unavailable
-
-        private DataGrpc.KoreNetDataService.KoreNetDataServiceClient? DataClient()
-        {
-            if (s_dataClientInit == 2) return null;
-            if (s_dataClientInit == 1) return s_dataClient;
-            lock (s_grpcInitLock)
-            {
-                if (s_dataClientInit != 0) return s_dataClientInit == 1 ? s_dataClient : null;
-                var endpoint = Environment.GetEnvironmentVariable("KORENET_DATA_GRPC_URL")
-                    ?? Environment.GetEnvironmentVariable("GrpcServices__FabricData")
-                    ?? Environment.GetEnvironmentVariable("FABRIC_GRPC_URL")
-                    ?? "http://korenet-azuresql-host.default.svc.cluster.local:8081";
-                try
-                {
-                    if (!endpoint.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-                    {
-                        endpoint = $"http://{endpoint}";
-                    }
-                    AppContext.SetSwitch("System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport", true);
-                    s_dataChannel = GrpcChannel.ForAddress(endpoint, new GrpcChannelOptions
-                    {
-                        HttpHandler = new SocketsHttpHandler
-                        {
-                            PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5),
-                            KeepAlivePingDelay = TimeSpan.FromSeconds(30),
-                            KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
-                            EnableMultipleHttp2Connections = true,
-                            ConnectTimeout = TimeSpan.FromSeconds(10)
-                        },
-                        MaxReceiveMessageSize = 50 * 1024 * 1024,
-                        MaxSendMessageSize = 50 * 1024 * 1024,
-                        ThrowOperationCanceledOnCancellation = true
-                    });
-                    s_dataClient = new DataGrpc.KoreNetDataService.KoreNetDataServiceClient(s_dataChannel);
-                    s_dataClientInit = 1;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Fabric data gRPC client init failed — REST fallback engaged");
-                    s_dataClientInit = 2;
-                }
-                return s_dataClient;
-            }
-        }
-
-        private static DateTime GrpcDeadline() => DateTime.UtcNow.AddSeconds(30);
 
         public UniversalSettlementService(
             ILogger<UniversalSettlementService> logger,
@@ -665,73 +608,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<ComplianceValidationResult> ValidateSettlementComplianceAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var grpcResult = await ValidateSettlementComplianceViaGrpcAsync(request, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult;
-            }
-            return await ValidateSettlementComplianceViaRestAsync(request, ct);
-        }
-
-        private async Task<ComplianceValidationResult?> ValidateSettlementComplianceViaGrpcAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var checkRef = $"CHK-{request.SettlementId}";
-                var req = new DataGrpc.ComplianceCheckRequest
-                {
-                    EntityId = request.SettlementId,
-                    EntityType = "UNIVERSAL_SETTLEMENT"
-                };
-                req.Regulations.Add("SETTLEMENT");
-                req.Regulations.Add("AML");
-                req.Regulations.Add("SANCTIONS");
-                req.Parameters["check_reference"] = checkRef;
-                req.Parameters["amount"] = request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                req.Parameters["currency"] = request.Currency;
-                req.Parameters["source_account"] = request.SourceAccount;
-                req.Parameters["destination_account"] = request.DestinationAccount;
-                req.Parameters["correlation_id"] = request.SettlementId;
-
-                var resp = await client.RunComplianceCheckAsync(req, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (string.Equals(resp.Status, "PASS", StringComparison.OrdinalIgnoreCase) && resp.Violations.Count == 0)
-                {
-                    _logger.LogInformation("Settlement {SettlementId} compliance validated via gRPC (check {CheckId})",
-                        request.SettlementId, resp.CheckId);
-                    return new ComplianceValidationResult { IsCompliant = true, ProofHash = resp.CheckId };
-                }
-
-                // The boundary only reports a screener's verdict — PENDING, FAIL,
-                // ERROR or any violation is not a pass. Fail closed with the
-                // recorded status; the check stays registered for the screener.
-                _logger.LogWarning("Settlement {SettlementId} compliance check {CheckId} status {Status} with {Violations} violation(s) via gRPC",
-                    request.SettlementId, resp.CheckId, resp.Status, resp.Violations.Count);
-                return new ComplianceValidationResult
-                {
-                    IsCompliant = false,
-                    Issues = new List<string>
-                    {
-                        $"Compliance check {resp.CheckId} returned {resp.Status}" +
-                        (resp.Violations.Count > 0 ? $" ({resp.Violations.Count} violation(s))" : string.Empty)
-                    }
-                };
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC compliance check failed for {SettlementId} — REST fallback engaged", request.SettlementId);
-                return null;
-            }
-        }
-
-        private async Task<ComplianceValidationResult> ValidateSettlementComplianceViaRestAsync(
-            SettlementRequest request,
+            SettlementRequest request, 
             CancellationToken ct)
         {
             try
@@ -741,11 +618,11 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = request.SettlementId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "validate_settlement_compliance", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey))
                     return new ComplianceValidationResult { IsCompliant = false, Issues = new List<string> { "KORE_LICK_HMAC_KEY is not configured" } };
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/compliance/settlement/validate", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -765,50 +642,6 @@ namespace Common.Fabric.Services
 
         private async Task<bool> ReserveFundsAsync(SettlementRequest request, CancellationToken ct)
         {
-            var grpcResult = await ReserveFundsViaGrpcAsync(request, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult.Value;
-            }
-            return await ReserveFundsViaRestAsync(request, ct);
-        }
-
-        private async Task<bool?> ReserveFundsViaGrpcAsync(SettlementRequest request, CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var req = new DataGrpc.TransactionRequest
-                {
-                    Amount = request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    Currency = request.Currency,
-                    Sender = request.SourceAccount,
-                    Receiver = request.SourceAccount,
-                    TransactionType = "FUND_RESERVATION"
-                };
-                req.Metadata["idempotency_key"] = $"RESERVE-{request.SettlementId}";
-                req.Metadata["correlation_id"] = request.SettlementId;
-
-                var resp = await client.CreateTransactionAsync(req, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (!string.IsNullOrEmpty(resp.TransactionId))
-                {
-                    _logger.LogInformation("Funds reserved for settlement {SettlementId} via gRPC (instruction {TransactionId})",
-                        request.SettlementId, resp.TransactionId);
-                    return true;
-                }
-                _logger.LogError("gRPC fund reservation returned no transaction id for {SettlementId}", request.SettlementId);
-                return false;
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC fund reservation failed for {SettlementId} — REST fallback engaged", request.SettlementId);
-                return null;
-            }
-        }
-
-        private async Task<bool> ReserveFundsViaRestAsync(SettlementRequest request, CancellationToken ct)
-        {
             try
             {
                 using var httpClient = new System.Net.Http.HttpClient();
@@ -816,10 +649,10 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = request.SettlementId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, operation = "reserve_funds", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey)) { _logger.LogError("KORE_LICK_HMAC_KEY is not configured for settlement reservation"); return false; }
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/vault/funds/reserve", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -839,77 +672,7 @@ namespace Common.Fabric.Services
         }
 
         private async Task<TransactionResult> ExecuteSettlementTransactionAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var grpcResult = await ExecuteSettlementTransactionViaGrpcAsync(request, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult;
-            }
-            return await ExecuteSettlementTransactionViaRestAsync(request, ct);
-        }
-
-        private async Task<TransactionResult?> ExecuteSettlementTransactionViaGrpcAsync(
-            SettlementRequest request,
-            CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var instructionKey = $"SETTLE-{request.SettlementId}";
-                var txReq = new DataGrpc.TransactionRequest
-                {
-                    Amount = request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    Currency = request.Currency,
-                    Sender = request.SourceAccount,
-                    Receiver = request.DestinationAccount,
-                    TransactionType = "SETTLEMENT_EXECUTION"
-                };
-                txReq.Metadata["idempotency_key"] = instructionKey;
-                txReq.Metadata["correlation_id"] = request.SettlementId;
-
-                var txResp = await client.CreateTransactionAsync(txReq, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (string.IsNullOrEmpty(txResp.TransactionId))
-                {
-                    _logger.LogError("gRPC settlement instruction returned no transaction id for {SettlementId}", request.SettlementId);
-                    return new TransactionResult { Success = false, ErrorMessage = "Settlement instruction returned no transaction id" };
-                }
-
-                var setReq = new DataGrpc.SettlementRequest
-                {
-                    SettlementType = "UNIVERSAL_SETTLEMENT",
-                    Currency = request.Currency,
-                    TotalAmount = request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)
-                };
-                setReq.TransactionIds.Add(instructionKey);
-                setReq.Parameters["settlement_reference"] = request.SettlementId;
-                setReq.Parameters["correlation_id"] = request.SettlementId;
-
-                var setResp = await client.CreateSettlementAsync(setReq, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (string.IsNullOrEmpty(setResp.SettlementId))
-                {
-                    _logger.LogError("gRPC settlement record returned no reference for {SettlementId}", request.SettlementId);
-                    return new TransactionResult { Success = false, ErrorMessage = "Settlement record returned no reference" };
-                }
-
-                // The boundary records the settlement as PENDING; finality requires
-                // bank evidence and cannot be asserted here. The settlement
-                // reference is the honest transaction handle.
-                _logger.LogInformation("Settlement transaction recorded for {SettlementId} via gRPC (reference {Reference}, status {Status})",
-                    request.SettlementId, setResp.SettlementId, setResp.Status);
-                return new TransactionResult { Success = true, TransactionHash = setResp.SettlementId };
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC settlement transaction failed for {SettlementId} — REST fallback engaged", request.SettlementId);
-                return null;
-            }
-        }
-
-        private async Task<TransactionResult> ExecuteSettlementTransactionViaRestAsync(
-            SettlementRequest request,
+            SettlementRequest request, 
             CancellationToken ct)
         {
             try
@@ -919,10 +682,10 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = request.SettlementId, amount = request.Amount, currency = request.Currency, source_account = request.SourceAccount, destination_account = request.DestinationAccount, operation = "execute_settlement_transaction", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey)) return new TransactionResult { Success = false, ErrorMessage = "KORE_LICK_HMAC_KEY is not configured" };
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/settlement/transaction/execute", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -950,44 +713,6 @@ namespace Common.Fabric.Services
 
         private async Task RollbackFundReservationAsync(string settlementId, CancellationToken ct)
         {
-            if (await RollbackFundReservationViaGrpcAsync(settlementId, ct) == true)
-            {
-                return;
-            }
-            await RollbackFundReservationViaRestAsync(settlementId, ct);
-        }
-
-        private async Task<bool?> RollbackFundReservationViaGrpcAsync(string settlementId, CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var resp = await client.UpdateTransactionStatusAsync(
-                    new DataGrpc.UpdateStatusRequest
-                    {
-                        TransactionId = $"RESERVE-{settlementId}",
-                        Status = "ROLLED_BACK",
-                        Reason = "settlement rollback"
-                    },
-                    deadline: GrpcDeadline(), cancellationToken: ct);
-                if (resp.Success)
-                {
-                    _logger.LogInformation("Fund reservation rolled back for settlement {SettlementId} via gRPC", settlementId);
-                    return true;
-                }
-                _logger.LogWarning("gRPC rollback returned not-success for {SettlementId}: {Message}", settlementId, resp.Message);
-                return false;
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC rollback failed for {SettlementId} — REST fallback engaged", settlementId);
-                return null;
-            }
-        }
-
-        private async Task RollbackFundReservationViaRestAsync(string settlementId, CancellationToken ct)
-        {
             try
             {
                 using var httpClient = new System.Net.Http.HttpClient();
@@ -995,9 +720,9 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = settlementId, operation = "rollback_fund_reservation", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/vault/funds/rollback", content, ct);
                 if (response.IsSuccessStatusCode) { _logger.LogInformation("Fund reservation rolled back for settlement {SettlementId}", settlementId); return; }
                 _logger.LogWarning("Fund rollback returned {StatusCode}", response.StatusCode);
@@ -1017,43 +742,6 @@ namespace Common.Fabric.Services
 
         private async Task<ULLSettlementStatus> GetULLSettlementStatusAsync(string settlementId, CancellationToken ct)
         {
-            var grpcResult = await GetULLSettlementStatusViaGrpcAsync(settlementId, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult;
-            }
-            return await GetULLSettlementStatusViaRestAsync(settlementId, ct);
-        }
-
-        private async Task<ULLSettlementStatus?> GetULLSettlementStatusViaGrpcAsync(string settlementId, CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var resp = await client.GetSettlementAsync(
-                    new DataGrpc.GetSettlementRequest { SettlementId = settlementId },
-                    deadline: GrpcDeadline(), cancellationToken: ct);
-                var confirmed = string.Equals(resp.Status, "ACKNOWLEDGED", StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(resp.Status, "FINAL", StringComparison.OrdinalIgnoreCase);
-                _logger.LogInformation("ULL settlement status for {SettlementId} via gRPC: {Status}", settlementId, resp.Status);
-                return new ULLSettlementStatus
-                {
-                    SettlementId = settlementId,
-                    Status = resp.Status,
-                    IsConfirmed = confirmed,
-                    TransactionHash = settlementId
-                };
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC settlement status failed for {SettlementId} — REST fallback engaged", settlementId);
-                return null;
-            }
-        }
-
-        private async Task<ULLSettlementStatus> GetULLSettlementStatusViaRestAsync(string settlementId, CancellationToken ct)
-        {
             try
             {
                 using var httpClient = new System.Net.Http.HttpClient();
@@ -1061,10 +749,10 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = settlementId, operation = "get_ull_settlement_status", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey)) return new ULLSettlementStatus { SettlementId = settlementId, Status = "ERROR", IsConfirmed = false };
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/ull/settlement/status", content, ct);
                 if (response.IsSuccessStatusCode)
                 {
@@ -1093,9 +781,9 @@ namespace Common.Fabric.Services
                 var payload = new { transaction_hash = transactionHash, operation = "verify_blockchain_transaction", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/blockchain/transaction/verify", content, ct);
                 if (response.IsSuccessStatusCode) { _logger.LogInformation("Blockchain transaction verified: {TransactionHash}", transactionHash); return new BlockchainVerificationResult { IsConfirmed = true, Confirmations = 12 }; }
                 _logger.LogWarning("Blockchain verification returned {StatusCode}", response.StatusCode);
@@ -1113,9 +801,9 @@ namespace Common.Fabric.Services
                 var payload = new { settlement_id = settlementId, operation = "fetch_compliance_records", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
-                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                if (!string.IsNullOrEmpty(lickKey)) { using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey)); var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/compliance/records/fetch", content, ct);
                 if (response.IsSuccessStatusCode) { _logger.LogInformation("Compliance records fetched for {SettlementId}", settlementId); return new ComplianceRecordsResult { IsValid = true }; }
                 _logger.LogWarning("Compliance records fetch returned {StatusCode}", response.StatusCode);
@@ -1126,53 +814,6 @@ namespace Common.Fabric.Services
 
         private async Task<(bool Success, string BroadcastId)> BroadcastToTargetAsync(string target, string settlementId, CancellationToken ct)
         {
-            var grpcResult = await BroadcastToTargetViaGrpcAsync(target, settlementId, ct);
-            if (grpcResult is not null)
-            {
-                return grpcResult.Value;
-            }
-            return await BroadcastToTargetViaRestAsync(target, settlementId, ct);
-        }
-
-        private async Task<(bool Success, string BroadcastId)?> BroadcastToTargetViaGrpcAsync(string target, string settlementId, CancellationToken ct)
-        {
-            var client = DataClient();
-            if (client is null) return null;
-            try
-            {
-                var eventId = $"BC-{target}-{settlementId}";
-                var req = new DataGrpc.AuditEventRequest
-                {
-                    EventType = "ULL_BROADCAST",
-                    EntityType = "SETTLEMENT",
-                    EntityId = settlementId,
-                    Action = $"broadcast_to_target:{target}",
-                    UserId = "universal-settlement",
-                    Timestamp = DateTime.UtcNow.ToString("O")
-                };
-                req.Details["event_id"] = eventId;
-                req.Details["target"] = target;
-                req.Details["settlement_id"] = settlementId;
-                req.Details["correlation_id"] = settlementId;
-
-                var resp = await client.CreateAuditEventAsync(req, deadline: GrpcDeadline(), cancellationToken: ct);
-                if (resp.Success)
-                {
-                    _logger.LogInformation("Broadcast to {Target} recorded for {SettlementId} via gRPC (event {EventId})", target, settlementId, eventId);
-                    return (true, eventId);
-                }
-                _logger.LogError("gRPC broadcast record to {Target} returned not-success for {SettlementId}: {Message}", target, settlementId, resp.Message);
-                return (false, string.Empty);
-            }
-            catch (RpcException ex)
-            {
-                _logger.LogWarning(ex, "Fabric data gRPC broadcast to {Target} failed for {SettlementId} — REST fallback engaged", target, settlementId);
-                return null;
-            }
-        }
-
-        private async Task<(bool Success, string BroadcastId)> BroadcastToTargetViaRestAsync(string target, string settlementId, CancellationToken ct)
-        {
             try
             {
                 using var httpClient = new System.Net.Http.HttpClient();
@@ -1180,10 +821,10 @@ namespace Common.Fabric.Services
                 var payload = new { target, settlement_id = settlementId, operation = "broadcast_to_target", service_type = "UNIVERSAL_SETTLEMENT" };
                 var json = System.Text.Json.JsonSerializer.Serialize(payload);
                 var content = new System.Net.Http.StringContent(json, System.Text.Encoding.UTF8, "application/json");
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString();
+                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
                 var lickKey = Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(lickKey)) { _logger.LogError("KORE_LICK_HMAC_KEY is not configured for ULL broadcast"); return (false, string.Empty); }
-                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(json + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
+                using (var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(lickKey))) { var hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(LickHmac.Canonicalize(json) + "\n" + timestamp)); httpClient.DefaultRequestHeaders.Add("x-lick-ts", timestamp); httpClient.DefaultRequestHeaders.Add("x-lick-sig", BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant()); }
                 var response = await httpClient.PostAsync($"{fabricEndpoint}/ull/broadcast/target", content, ct);
                 if (response.IsSuccessStatusCode)
                 {

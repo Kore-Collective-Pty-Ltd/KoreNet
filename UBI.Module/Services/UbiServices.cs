@@ -1,4 +1,5 @@
 using UBI.Module.Models;
+using Common.Fabric.SettlementTruth;
 using System.Collections.Concurrent;
 
 namespace UBI.Module.Services;
@@ -83,43 +84,130 @@ public sealed class UbiDistributionService : IUbiDistributionService
         if (!_cycles.TryGetValue(cycleId, out var cycle))
             throw new KeyNotFoundException($"UBI-DIST-001: Cycle {cycleId} not found.");
 
-        var eligibleRecipients = await _recipients.GetByNationAsync(cycle.NationCode, ct);
-        var verified = eligibleRecipients.Where(r => r.Status == "VERIFIED").ToList();
-
-        var disbursements = new List<UbiDisbursement>();
-        var correlationId = Guid.NewGuid().ToString("N");
-
-        foreach (var recipient in verified)
+        // TRUTH CONTROL: cycle-level payment-identity dedupe — a distribution
+        // cycle can never execute twice across retries, concurrent callers,
+        // delayed callbacks or failover. On a denied replay the
+        // already-recorded disbursements are returned (idempotent
+        // read-back), never re-created.
+        var cycleHash = UbiTruthGuards.InstructionHash(
+            $"ubi-cycle|{cycle.CycleId}|{cycle.NationCode}|{cycle.CycleType}|" +
+            $"{cycle.AmountPerRecipient}|{cycle.Currency}");
+        var cycleExecutionId = $"UBI-CYCLE-{cycleId}";
+        var cycleGate = await UbiTruthGuards.DuplicateExecutions.TryBeginAsync(
+            new PaymentExecutionIdentity(cycleId, cycleHash), cycleExecutionId, "UBI-MODULE", ct);
+        if (!cycleGate.Granted)
         {
-            var disbursement = new UbiDisbursement
-            {
-                DisbursementId = $"UBI-DISB-{Guid.NewGuid():N8}",
-                CycleId = cycleId,
-                RecipientId = recipient.RecipientId,
-                Amount = cycle.AmountPerRecipient,
-                Currency = cycle.Currency,
-                PaymentRef = $"UBI-PAY-{correlationId}-{recipient.RecipientId}",
-                Status = "DISBURSED",
-                CorrelationId = correlationId,
-                DisbursedAt = DateTimeOffset.UtcNow
-            };
-            _disbursements.Add(disbursement);
-            disbursements.Add(disbursement);
+            _logger.LogWarning(
+                "UBI cycle {CycleId} execution blocked by duplicate-execution guard: {Code} — {Detail}",
+                cycleId, cycleGate.Code, cycleGate.Detail);
+            return _disbursements.Where(d => d.CycleId == cycleId).ToList();
         }
 
-        var total = disbursements.Sum(d => d.Amount);
-        _cycles[cycleId] = cycle with
+        try
         {
-            TotalRecipients = disbursements.Count,
-            TotalDistributed = total,
-            Status = "COMPLETED",
-            CompletedAt = DateTimeOffset.UtcNow
-        };
+            var eligibleRecipients = await _recipients.GetByNationAsync(cycle.NationCode, ct);
+            var verified = eligibleRecipients.Where(r => r.Status == "VERIFIED").ToList();
 
-        _logger.LogInformation("ubi.cycle.executed correlationId={CorrelationId} cycleId={CycleId} recipients={Recipients} total={Total} currency={Currency} timestamp={Timestamp}",
-            correlationId, cycleId, disbursements.Count, total, cycle.Currency, DateTimeOffset.UtcNow);
+            var disbursements = new List<UbiDisbursement>();
+            var correlationId = Guid.NewGuid().ToString("N");
 
-        return disbursements;
+            // TRUTH CONTROL: the cycle is a multi-leg atomic operation — one
+            // irreversible leg per recipient disbursement, persisted
+            // individually so a partial or indeterminate outcome is always
+            // reconstructable for recovery coordination.
+            var atomicOperationId = $"UBI-OP-{cycleId}";
+            if (verified.Count > 0)
+            {
+                await UbiTruthGuards.AtomicityGuard.RegisterOperationAsync(new AtomicOperationPlan(
+                    atomicOperationId,
+                    cycleId,
+                    verified.Select(r => new AtomicLegPlan($"LEG-{r.RecipientId}", r.RecipientId, Irreversible: true)).ToList()),
+                    ct);
+            }
+
+            var disbursedCount = 0;
+            foreach (var recipient in verified)
+            {
+                var legId = $"LEG-{recipient.RecipientId}";
+                var paymentRef = $"UBI-PAY-{correlationId}-{recipient.RecipientId}";
+
+                await UbiTruthGuards.AtomicityGuard.RecordLegStateAsync(
+                    atomicOperationId, legId, AtomicLegState.Prepared, paymentRef, ct);
+                await UbiTruthGuards.AtomicityGuard.RecordLegStateAsync(
+                    atomicOperationId, legId, AtomicLegState.Submitted, paymentRef, ct);
+
+                // TRUTH CONTROL: "DISBURSED" is a terminal status claim — it
+                // requires a durable internal-outcome decision. Absent,
+                // conflicting or ambiguous authority fails closed: the
+                // disbursement stays PENDING and the leg remains Submitted.
+                var disbursementId = $"UBI-DISB-{Guid.NewGuid():N8}";
+                var verdict = await UbiTruthGuards.AuthorizeDisbursedStatusAsync(
+                    paymentRef, cycleId, ct);
+                var disbursed = verdict.Allowed;
+                if (!disbursed)
+                {
+                    _logger.LogWarning(
+                        "UBI disbursement {PaymentRef} denied terminal status by settlement-truth guard: {Code} — {Detail}",
+                        paymentRef, verdict.Code, verdict.Detail);
+                }
+
+                var disbursement = new UbiDisbursement
+                {
+                    DisbursementId = disbursementId,
+                    CycleId = cycleId,
+                    RecipientId = recipient.RecipientId,
+                    Amount = cycle.AmountPerRecipient,
+                    Currency = cycle.Currency,
+                    PaymentRef = paymentRef,
+                    Status = disbursed ? "DISBURSED" : "PENDING",
+                    CorrelationId = correlationId,
+                    DisbursedAt = disbursed ? DateTimeOffset.UtcNow : default
+                };
+                _disbursements.Add(disbursement);
+                disbursements.Add(disbursement);
+
+                if (disbursed && verified.Count > 0)
+                {
+                    // The committed leg's evidence anchor is the persisted
+                    // disbursement record plus the decision record id.
+                    var legEvidence = $"{disbursementId}|{verdict.DecisionId}";
+                    await UbiTruthGuards.AtomicityGuard.RecordLegStateAsync(
+                        atomicOperationId, legId, AtomicLegState.Acknowledged, legEvidence, ct);
+                    await UbiTruthGuards.AtomicityGuard.RecordLegStateAsync(
+                        atomicOperationId, legId, AtomicLegState.Committed, legEvidence, ct);
+                    disbursedCount++;
+                }
+            }
+
+            // TRUTH CONTROL: a cycle may only report COMPLETED when every
+            // disbursement leg is committed on a recorded decision. Partial
+            // outcomes are exposed as PARTIALLY_DISBURSED, never silently
+            // settled.
+            var allCommitted = disbursements.Count > 0 && disbursedCount == disbursements.Count;
+            var cycleStatus = allCommitted ? "COMPLETED" : (disbursedCount > 0 ? "PARTIALLY_DISBURSED" : "PENDING");
+            var total = disbursements.Where(d => d.Status == "DISBURSED").Sum(d => d.Amount);
+            _cycles[cycleId] = cycle with
+            {
+                TotalRecipients = disbursements.Count,
+                TotalDistributed = total,
+                Status = cycleStatus,
+                CompletedAt = allCommitted ? DateTimeOffset.UtcNow : null
+            };
+
+            _logger.LogInformation("ubi.cycle.executed correlationId={CorrelationId} cycleId={CycleId} recipients={Recipients} disbursed={Disbursed} total={Total} currency={Currency} status={Status} timestamp={Timestamp}",
+                correlationId, cycleId, disbursements.Count, disbursedCount, total, cycle.Currency, cycleStatus, DateTimeOffset.UtcNow);
+
+            await UbiTruthGuards.DuplicateExecutions.MarkCompletedAsync(
+                cycleExecutionId, atomicOperationId, ct);
+
+            return disbursements;
+        }
+        catch (Exception)
+        {
+            await UbiTruthGuards.DuplicateExecutions.MarkIndeterminateAsync(
+                cycleExecutionId, CancellationToken.None);
+            throw;
+        }
     }
 
     public Task<DistributionCycle?> GetCycleAsync(string cycleId, CancellationToken ct) =>

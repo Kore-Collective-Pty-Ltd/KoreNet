@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/bryan-fury/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-bryan-fury",
-  "mtlsFingerprintSha256": "48BD0936DA696C061B92CEEA8321BDBF3737B4A8F31CF988335B2DB79B0EA4DC",
+  "mtlsFingerprintSha256": "DDD979730E8E9121883CD60DBDC2CD218F7B785125216F9A304AED649A78F610",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

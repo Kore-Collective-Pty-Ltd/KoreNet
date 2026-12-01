@@ -12,3 +12,4 @@ dependencies:
   - name: korenet-worker
     version: 0.1.0
     repository: "file://../korenet-worker"
+

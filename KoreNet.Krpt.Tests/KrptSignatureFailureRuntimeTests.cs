@@ -376,6 +376,9 @@ public sealed class KrptSignatureFailureRuntimeTests
     {
         public List<(string Topic, JsonElement Payload)> Events { get; } = [];
         public Func<JsonElement, CancellationToken, Task>? OnPublish { get; set; }
+        public Task PublishAsync(string topic, object payload,
+            System.Collections.Generic.IReadOnlyDictionary<string, object> applicationProperties,
+            CancellationToken ct = default) => PublishAsync(topic, payload, ct);
         public Task PublishAsync(string topic, object payload, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();

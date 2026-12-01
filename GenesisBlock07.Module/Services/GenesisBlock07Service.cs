@@ -64,6 +64,7 @@ public class GenesisBlock07Service : IGenesisBlock07Service
             var artifacts = new List<(string Type, string Uri, string Hash)>
             {
                 ("genesis_block_07", $"genesis://{epochId}/block", genesisBlockHash),
+                ("genesis_declaration", $"declaration://{GenesisDeclaration.DeclarationDate:yyyy-MM-dd}/block-{GenesisDeclaration.InstitutionalBlockHeight}", ComputeHash($"{GenesisDeclaration.DeclarationDate:yyyy-MM-dd}:{genesisBlockHash}")),
                 ("commander", $"signatory://{request.CommanderAddress}", ComputeHash(request.CommanderAddress)),
                 ("operator", $"signatory://{request.OperatorAddress}", ComputeHash(request.OperatorAddress)),
                 ("treasurer", $"signatory://{request.TreasurerAddress}", ComputeHash(request.TreasurerAddress)),

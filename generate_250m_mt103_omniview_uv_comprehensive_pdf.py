@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive PDF for 250M USD MT103 GPI with OmniView UV
 Includes all broadcast documents, GPI tracker, and LICK authentication
@@ -312,7 +315,7 @@ def add_proof_of_reserves(elements, styles):
         ["KoreID:", KORE_ID],
         ["Attested By:", SOURCE_BANK],
         ["Attestation Type:", "BANK_CONFIRMATION"],
-        ["Audit Result:", "VERIFIED"],
+        ["Audit Result:", "UNVERIFIED"],
         ["Blockchain Anchor:", hashlib.sha256(f"POR-{TRN}-{UETR}".encode()).hexdigest()[:32] + "..."]
     ]
     
@@ -350,7 +353,7 @@ def add_certificates(elements, styles):
             "type": "AML CLEARANCE CERTIFICATE",
             "number": f"AML-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "issued_by": "Kore Collective AML Unit",
-            "status": "CLEARED"
+            "status": "UNVERIFIED"
         },
         {
             "type": "SANCTIONS CLEARANCE CERTIFICATE",
@@ -362,7 +365,7 @@ def add_certificates(elements, styles):
             "type": "SOURCE OF FUNDS CERTIFICATE",
             "number": f"SOF-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             "issued_by": "Kore Collective Treasury",
-            "status": "VERIFIED - LEGITIMATE BUSINESS OPERATIONS"
+            "status": "UNVERIFIED - LEGITIMATE BUSINESS OPERATIONS"
         }
     ]
     
@@ -510,7 +513,7 @@ def add_credit_line(elements, styles):
         ["TERMS", ""],
         ["Irrevocable:", "YES"],
         ["Unconditional:", "YES"],
-        ["Transferable:", "YES"],
+        ["Transferable:", "UNVERIFIED"],
         ["Assignable:", "YES"],
         ["", ""],
         ["REFERENCES", ""],
@@ -564,12 +567,12 @@ def add_kyc_aml(elements, styles):
         ["Entity Name:", SOURCE_ACCOUNT_NAME],
         ["Registration Number:", KORE_REGISTRATION],
         ["Jurisdiction:", "SOUTH AFRICA"],
-        ["KYC Status:", "VERIFIED"],
+        ["KYC Status:", "UNVERIFIED"],
         ["KYC Date:", now.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Risk Rating:", "LOW"],
         ["Beneficial Owners:", "BW Maiden - Governor"],
         ["PEP Status:", "NOT PEP"],
-        ["Sanctions Status:", "CLEARED"]
+        ["Sanctions Status:", "UNVERIFIED"]
     ]
     
     table1 = Table(data1, colWidths=[2*inch, 5*inch])
@@ -591,11 +594,11 @@ def add_kyc_aml(elements, styles):
     data2 = [
         ["Entity Name:", BENEFICIARY_NAME],
         ["Jurisdiction:", "UNITED ARAB EMIRATES"],
-        ["KYC Status:", "VERIFIED"],
+        ["KYC Status:", "UNVERIFIED"],
         ["KYC Date:", now.strftime("%Y-%m-%d %H:%M:%S UTC")],
         ["Risk Rating:", "INTERNATIONAL"],
         ["PEP Status:", "NOT PEP"],
-        ["Sanctions Status:", "CLEARED"]
+        ["Sanctions Status:", "UNVERIFIED"]
     ]
     
     table2 = Table(data2, colWidths=[2*inch, 5*inch])
@@ -647,7 +650,7 @@ def add_kyc_aml(elements, styles):
         ["Source of Funds:", "LEGITIMATE BUSINESS OPERATIONS"],
         ["Destination Country:", "UAE"],
         ["Risk Flags:", "NONE"],
-        ["Approval Status:", "APPROVED"],
+        ["Approval Status:", "UNVERIFIED"],
         ["Compliance Officer:", "Kore Collective Compliance Officer"],
         ["Approval Reference:", f"COMP-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"]
     ]
@@ -734,7 +737,7 @@ def add_gpi_tracker(elements, styles):
     
     status_data = [
         ["Status Code:", "ACSC"],
-        ["Status Description:", "ACCEPTED SETTLEMENT COMPLETED"],
+        ["Status Description:", "UNVERIFIED SETTLEMENT NOT_EVIDENCED"],
         ["Settlement Method:", "CLRG"],
         ["Settlement Date:", now.strftime("%Y-%m-%d")],
         ["Value Date:", now.strftime("%Y-%m-%d")]
@@ -758,10 +761,10 @@ def add_gpi_tracker(elements, styles):
     
     events_data = [
         ["Event Time", "Event Type", "Bank", "Status"],
-        [now.strftime("%H:%M:%S"), "INITIATION", SOURCE_BANK, "COMPLETED"],
-        [now.strftime("%H:%M:%S"), "SWIFT DISPATCH", SOURCE_BANK, "COMPLETED"],
-        [now.strftime("%H:%M:%S"), "NETWORK ACK", "SWIFT NETWORK", "COMPLETED"],
-        [now.strftime("%H:%M:%S"), "BENEFICIARY CREDIT", BENEFICIARY_BANK, "COMPLETED"]
+        [now.strftime("%H:%M:%S"), "INITIATION", SOURCE_BANK, "NOT_EVIDENCED"],
+        [now.strftime("%H:%M:%S"), "SWIFT DISPATCH", SOURCE_BANK, "NOT_EVIDENCED"],
+        [now.strftime("%H:%M:%S"), "NETWORK ACK", "SWIFT NETWORK", "NOT_EVIDENCED"],
+        [now.strftime("%H:%M:%S"), "BENEFICIARY CREDIT", BENEFICIARY_BANK, "NOT_EVIDENCED"]
     ]
     
     events_table = Table(events_data, colWidths=[1.5*inch, 2*inch, 2.5*inch, 1*inch])

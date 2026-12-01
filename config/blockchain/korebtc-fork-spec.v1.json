@@ -25,7 +25,7 @@
     "pegOutMinConfirmations": 6,
     "reorgWatchDepth": 12,
     "rationale": "signet blocks target ~30s; 6 conf ≈ 3 min. Federation watchers MUST NOT attest a peg-in below minConfirmations — enforced off-chain in the watcher, fail-closed. Bridge contract enforces signer quorum only; depth enforcement is watcher's job.",
-    "watcherEnforcement": "IMPLEMENTED - Infrastructure/docker/korebtc-watcher + kbtcnode chart 'watcher' component read this spec via the fork-spec ConfigMap; attestations emit only at pegInMinConfirmations depth, reorg revocations within reorgWatchDepth. Fail-closed."
+    "watcherEnforcement": "PENDING_IMPLEMENTATION - federation watcher service must read pegInMinConfirmations from this spec"
   },
   "mining": {
     "descriptor": "federation P2WSH payout (mine-entrypoint.sh derives address from public descriptor)",

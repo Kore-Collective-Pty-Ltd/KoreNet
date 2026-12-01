@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
 """Full corridor repair for Wise + Revolut on production.
 
 Per bank: onboarding, open-banking sync, CoreLedger seed-shadow, provision/global,
@@ -221,11 +225,11 @@ def _institutional_body(bank: Dict[str, str]) -> Dict[str, Any]:
             "technicalContactEmail": "integration@korenet.cloud",
         },
         "complianceStack": {
-            "kycAml": True,
-            "fatfCompliant": True,
-            "baselIii": True,
-            "pciDss": True,
-            "gdpr": True,
+            "kycAml": False,
+            "fatfCompliant": False,
+            "baselIii": False,
+            "pciDss": False,
+            "gdpr": False,
         },
         "ipRanges": ["0.0.0.0/0"],
         "requestedModules": ["vault", "settlement", "swift", "koreid", "open_banking"],

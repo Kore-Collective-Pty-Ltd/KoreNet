@@ -2,7 +2,7 @@
 
 Layer 3 connectivity, the API surface and the platform core
 
-**Generated:** 2026-10-20T09:55:41Z  
+**Generated:** 2026-09-13T02:35:05Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -47,7 +47,7 @@ source with nothing detecting it.
 | G-P1-006 — Ingress hostname ownership is contested — oldest claimant wins, silently | **P1** | PARTIAL | 4 | REPAIR | ENGINEERING |
 | G-P1-011 — Only 205 of 730 components carry tests; 425 are referenced in CI | **P1** | OPEN | 4 | EXTEND | ENGINEERING |
 | G-P1-012 — Duplicate component identities across the tree (8 name-collision groups) | **P1** | OPEN | 4 | MIGRATE | ENGINEERING |
-| G-P2-002 — Four components carry a build manifest with no source (was 52; the rest was packaging) | **P2** | PARTIAL | 3 | DEPRECATE | ENGINEERING |
+| G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging) | **P2** | PARTIAL | 3 | DEPRECATE | ENGINEERING |
 | G-P2-003 — Only 94 of 730 components carry a README | **P2** | OPEN | 4 | EXTEND | ENGINEERING |
 | G-P2-005 — Common.Fabric sources are not valid UTF-8, and several files carry corrupted line endings | **P2** | OPEN | 5 | REPAIR | ENGINEERING |
 | G-P3-003 — Dead Helm values that contradict the template caused a P0 to be misdiagnosed | **P3** | CLOSED | 0 | REPAIR | ENGINEERING |
@@ -273,7 +273,7 @@ source with nothing detecting it.
 
 - Each canonical component name resolves to exactly one owning directory
 
-### G-P2-002 — Four components carry a build manifest with no source (was 52; the rest was packaging)
+### G-P2-002 — Three components carry a build manifest with no source (was 52; the rest was packaging)
 
 | | |
 |---|---|
@@ -287,11 +287,11 @@ source with nothing detecting it.
 | Complexity | LOW |
 | Closable by | ENGINEERING |
 
-**Claim.** The recorded 52 re-measured at 63, and the population was almost entirely mis-classified. Discovery marked any directory with zero source files UNKNOWN, so 53 chart directories under charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at all - were being reported as components that could not be assessed. A chart has no source because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves 60 packaging directories and exactly 4 genuinely unassessable components. Three are .csproj files with no source beside them: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by G-P1-012. The fourth, apps/benjii-mobile, appeared in the 2026-10-20 scan: a Capacitor packaging shell (package.json + capacitor.config.json + package-lock.json) with zero source files - an app scaffold with no application code.
+**Claim.** The recorded 52 re-measured at 63, and the population was almost entirely mis-classified. Discovery marked any directory with zero source files UNKNOWN, so 53 chart directories under charts/ - which between them hold 45 extensionless files, 20 .yaml and 2 .tpl and no code at all - were being reported as components that could not be assessed. A chart has no source because packaging is what it is. Classifying packaging as PACKAGING rather than UNKNOWN leaves 60 packaging directories and exactly 3 genuinely unassessable components, each a .csproj with no source beside it: KoreNet.API.BatchMigration.Tests, KoreNet.API.ComplianceDigest.Tests and src/Kore.Shared. The first two declare IsTestProject with xunit and Microsoft.NET.Test.Sdk and contain zero test files; neither is in KoreNet.Solution.sln and neither is referenced by any workflow, script or project, so nothing runs them. src/Kore.Shared is a lone project file under the src/ shadow tree covered by G-P1-012.
 
 **Evidence.**
 
-- Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 4
+- Scripts/omega_gap_matrix/discovery.json — status counts after the fix: PACKAGING 60, UNKNOWN 3
 - Scripts/omega_gap_matrix/discover.py — packaging is classified on helm/k8s/dockerfile evidence or a charts/ path rather than being folded into UNKNOWN
 - Scripts/omega_gap_matrix/generate.py — PACKAGING is excluded from the family maturity denominator, so a family is neither rewarded nor penalised for how many charts it owns
 

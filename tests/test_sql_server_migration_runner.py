@@ -108,6 +108,9 @@ def test_database_error_does_not_leak_connection_string(tmp_path, monkeypatch, c
     (tmp_path / "001.sql").write_text("SELECT 1;")
     connect = MagicMock(side_effect=RuntimeError("test-secret"))
     monkeypatch.setattr(runner, "sql_connect", connect)
+    # apply_migrations normalises the ADO-style DSN via to_pyodbc before
+    # connecting; bypass it so the mocked connect is what gets invoked.
+    monkeypatch.setattr(runner, "to_pyodbc", lambda connstr: connstr)
     assert (
         runner.main(
             [

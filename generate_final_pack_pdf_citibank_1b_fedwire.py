@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Final Pack PDF for Citibank 1B USD Fedwire Payment
 with MX (ISO 20022) Universal Settlement and Post-Settlement Monitoring
@@ -145,7 +148,7 @@ class FinalPackPDFGenerator:
             "uetr": uetr,
             "amount": payment["amount"],
             "currency": payment["currency"],
-            "status": "ACSC",
+            "status": "UNCONFIRMED_NOT_EVIDENCED",
             "settlement_method": payment["payment_type"],
             "value_date": timestamp.strftime("%Y-%m-%d"),
             "confirmation": {
@@ -171,8 +174,8 @@ class FinalPackPDFGenerator:
         
         psm = {
             "psm_id": payment['psm_id'],
-            "fedwire_dispatch": "COMPLETED",
-            "imad_generated": f"COMPLETED ({payment['imad']})",
+            "fedwire_dispatch": "NOT_EVIDENCED",
+            "imad_generated": f"NOT_EVIDENCED ({payment['imad']})",
             "omad_expected": "PENDING",
             "beneficiary_credit": "PENDING",
             "settlement_finality": "PENDING"
@@ -188,14 +191,14 @@ class FinalPackPDFGenerator:
             "release_id": f"REL-{uuid.uuid4().hex[:8].upper()}",
             "kore_id": kore_id,
             "stages": {
-                "fund_release": {"status": "COMPLETED", "timestamp": timestamp.isoformat()},
-                "vault_pairing_dissolve": {"status": "COMPLETED", "preserved_accounts": ["INVESTEC-NOSTRO-50023258486"]},
-                "master_vault_sync": {"status": "COMPLETED", "timestamp": timestamp.isoformat()},
-                "ull_broadcast": {"status": "COMPLETED", "targets": len(ULL_TARGETS)},
-                "pairing_reinstatement": {"status": "COMPLETED", "timestamp": timestamp.isoformat()},
-                "settlement_confirmation": {"status": "COMPLETED", "timestamp": timestamp.isoformat()}
+                "fund_release": {"status": "NOT_EVIDENCED", "timestamp": timestamp.isoformat()},
+                "vault_pairing_dissolve": {"status": "NOT_EVIDENCED", "preserved_accounts": ["INVESTEC-NOSTRO-50023258486"]},
+                "master_vault_sync": {"status": "NOT_EVIDENCED", "timestamp": timestamp.isoformat()},
+                "ull_broadcast": {"status": "NOT_EVIDENCED", "targets": len(ULL_TARGETS)},
+                "pairing_reinstatement": {"status": "NOT_EVIDENCED", "timestamp": timestamp.isoformat()},
+                "settlement_confirmation": {"status": "NOT_EVIDENCED", "timestamp": timestamp.isoformat()}
             },
-            "status": "COMPLETED"
+            "status": "NOT_EVIDENCED"
         }
         
         source_bank = payment["source_bank"]
@@ -356,7 +359,7 @@ class FinalPackPDFGenerator:
         
         # Footer with CHK and PKI
         story.append(Paragraph(f"CHK: {chk_code}", mono_style))
-        story.append(Paragraph(f"PKI: SIGNATURE VERIFIED - RSA-SHA256", mono_style))
+        story.append(Paragraph(f"PKI: SIGNATURE UNVERIFIED - RSA-SHA256", mono_style))
         story.append(Paragraph(f"UETR: {uetr}", mono_style))
         story.append(Paragraph(f"IMAD: {payment['imad']}", mono_style))
         story.append(Paragraph(f"TRANSMITTED: {datetime_str}", mono_style))
@@ -648,9 +651,9 @@ SETTLEMENT: MX (ISO 20022) via Universal Settlement -> Fedwire -> Citibank
         
         compliance_data = [
             ["AML SCREENING:", "PASSED"],
-            ["KYC VERIFICATION:", "VERIFIED"],
-            ["SANCTIONS CHECK:", "CLEARED"],
-            ["REGULATORY COMPLIANCE:", "COMPLIANT"],
+            ["KYC VERIFICATION:", "UNVERIFIED"],
+            ["SANCTIONS CHECK:", "UNVERIFIED"],
+            ["REGULATORY COMPLIANCE:", "UNVERIFIED"],
             ["AUDIT TRAIL:", "RECORDED"],
         ]
         

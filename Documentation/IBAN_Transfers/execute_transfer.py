@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 Execute approved S2S IBAN transfer to UBS Switzerland
 Generates MT103 SWIFT message and comprehensive documentation
@@ -196,11 +202,11 @@ def execute_transfer(transfer_file):
             "charges": "OUR (sender pays all fees)",
         },
         "complianceChecks": {
-            "ibanValidation": "PASSED",
-            "bicValidation": "PASSED",
-            "sepaEligibility": "ELIGIBLE",
-            "sanctionsScreening": "PASSED",
-            "amlCheck": "PASSED",
+            "ibanValidation": "UNVERIFIED",
+            "bicValidation": "UNVERIFIED",
+            "sepaEligibility": "NOT_ASSESSED",
+            "sanctionsScreening": "UNVERIFIED",
+            "amlCheck": "UNVERIFIED",
         },
         "serverDetails": transfer_data["metadata"]["serverDetails"],
     }

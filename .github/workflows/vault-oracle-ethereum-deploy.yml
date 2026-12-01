@@ -105,6 +105,11 @@ jobs:
           echo "{\"event\":\"vault_oracle_workflow_start\",\"correlationId\":\"$CORRELATION_ID\",\"mode\":\"$MODE\",\"severity\":\"INFO\",\"source\":\"vault-oracle-ethereum-deploy\"}"
 
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v4
         with:

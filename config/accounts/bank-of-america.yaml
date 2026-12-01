@@ -6,13 +6,13 @@ baseCurrency: "USD"
 ledgerModelType: "NOSTRO_VOSTRO"
 edgeNodeId: edge-bank-of-america-eastus
 accounts:
-  - accountId: "SOV-BOFAUS3N-138135116634"
+  - accountId: "SOV-BOFAUS3N-4881349780280985"
     accountName: "Bank of America Treasury Corridor"
     accountClass: "TREASURY"
     currency: "USD"
     corridorVaultId: "BOFAUS3N_CORRIDOR"
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"

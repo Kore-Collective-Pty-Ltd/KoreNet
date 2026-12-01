@@ -107,57 +107,6 @@ identity and deployment path; code changes do not create Entra grants:
   not a Graph or app-only token. The approver's configured group claims must be
   available; missing groups fail RBAC rather than being inferred.
 
-The production strategic-merge patches are in
-[`production-teams-approval-bridge.patches.yaml`](../k8s/production-teams-approval-bridge.patches.yaml).
-They target the observed `default/korenet-korenet-msteams` bot and
-`korenet/korenet-akskoreneet-teams-teams-integration` deployment, not the standalone
-module manifests. They contain non-secret configuration only and reuse the existing
-Azure bot connection `TeamsApprovalBridge`. Its configured scope is
-`api://teams-bot.korenet.cloud/ec240c51-f030-4c33-8691-55d7a9dffb0b/ApprovalDecision.Execute`;
-the corresponding Entra application exposes that enabled scope and requests v2
-access tokens. The receiving v2 audience is the application's client ID, while the
-`scp` claim uses the short `ApprovalDecision.Execute` value.
-
-These are patches, not complete deployments or directly applicable manifests.
-Before a governed rollout, refresh the target ownership and identity metadata,
-verify that both immutable application images contain the bridge implementation,
-and bind the patches and baseline into the approved request. Strategic merging
-preserves unrelated environment entries, images, workload identity and secrets.
-No identity grant or secret rotation is included.
-The same settings are wired through `approvalBridge` in the canonical
-[`korenet-msteams` Helm chart](../Infrastructure/helm/korenet-umbrella/charts/korenet-msteams/values.yaml)
-and [`teams-integration` Helm chart](../Infrastructure/helm/korenet-umbrella/charts/teams-integration/values.yaml),
-so a subsequent Helm reconciliation retains the bridge bindings. Required fields
-must be provided explicitly when overriding them for another tenant.
-
-Build both images with the credential-screened context from
-[`stage-teams-review-context.ps1`](../Scripts/deploy/stage-teams-review-context.ps1).
-The context includes the RailSync contracts, external protobuf input, OPA data
-and both modules' runtime configuration; it retains the bot identities instead
-of omitting appsettings. Populated telemetry credentials are not baked into the
-bot image: the manifest lists the external configuration keys and records both
-input and staged hashes. Verify the existing production telemetry binding before
-promotion. The manifest remains `productionEligible: false` until release evidence
-is independently accepted. Both final containers use the .NET non-root app user.
-
-The separate callback ingress repair runbook
-[`RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001`](../config/runbooks/RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001.yaml)
-adds the exact registered `msteams.korenet.cloud/api/messages` alias. It verifies
-GET 405 and unsigned empty POST 400/401/403 on both callback hosts without
-following redirects. These checks prove route-level rejection only, not successful
-human sign-in or an approval decision. Live two-way verification still requires a
-human-operated, tenant-bound card interaction and its persisted decision receipt.
-
-Approval/case creation uses transaction-owned SQL Server `sp_getapplock` locks.
-Decision reads use `UPDLOCK/HOLDLOCK`; no PostgreSQL advisory lock or `FOR UPDATE`
-query is used. The SQL Server durability migration uses a covering outbox index
-because SQL Server does not support `OR` in a filtered-index predicate.
-Apply the reviewed migration through the approved executor after backup and
-database identity checks; existing base tables do not prove that the nonce/outbox
-schema exists. Persistence tests require a disposable local SQL Server database,
-use the canonical `ConnectionStrings:FabricSqlDb` setting, create its EF history
-table and execute static migration batches separated by standalone `GO` lines.
-
 Old approval tokens lack the signed approval ID/action hash and must be reissued.
 Nonce consumption and the decision transaction are separate commits. If failure
 occurs between them, inspect persisted decision status before reissuing a card;

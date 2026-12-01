@@ -1,0 +1,66 @@
+# Onboarding spec — Thabiso Morrison Mokoena at Standard Bank of South Africa
+# 2026-11-07: registers the beneficiary rows so a payment spec's
+# beneficiaryResolved gate passes. Owner instruction: "onboard standard bank
+# tm Mokoena 335405991 and nset standard to sovereign and ntrustd topology".
+# See config/accounts/beneficiaries/standard-bank-335405991-tm-mokoena.yaml
+# for full provenance caveats (KYC_PENDING; bank-side verification outstanding).
+# KoreNet already operates the Standard Bank ZAR sovereign corridor
+# (STANDBANK_ZAR_CORRIDOR / PAIR-SBZAZAJJ / SOV-SBZAZAJJ-421058796), so the
+# vault binding is concrete, not deferred. Topology assignment per owner:
+# SOVEREIGN tier, NTRUSTED profile ("sovereign and ntrustd topology").
+bank:
+  code: STANDARD_BANK
+  name: "Standard Bank of South Africa Limited"
+  swiftCode: SBZAZAJJXXX
+  country: ZA
+  region: AFRICA
+  timezone: "Africa/Johannesburg"
+  regulator: SARB
+  baseCurrency: ZAR
+  currencies: [ZAR, USD, EUR, GBP]
+  ledgerModelType: NOSTRO_VOSTRO
+  configRefs:
+    bankProfile: config/banks/standard-bank.yaml
+    accountProfile: config/accounts/standard-bank.yaml
+    edgeNode: config/edge-routing/regional-edge-routes.json#nodes[bankKey=STANDARD_BANK]
+    corridorPairing: config/vaults/sovereign-activated-corridor-vault-pairing.yaml
+
+vault:
+  vaultId: STANDBANK_ZAR_CORRIDOR
+  pairingId: PAIR-SBZAZAJJ
+  poolId: POOL-SBZAZAJJ
+  treasuryAccountId: SOV-SBZAZAJJ-421058796
+  edgeNodeId: edge-standardbank-southafricanorth
+  nostroRef: NOSTRO-STD-ZAR-001
+  ssiRef: KORE-STD-SETTLEMENT-ZAR-001
+  sovereignSeal: true
+
+beneficiary:
+  beneficiaryId: BEN-SBZA-335405991
+  name: "Thabiso Morrison Mokoena"
+  instructingCounterparty: "Bryan Maiden (owner instruction)"
+  iban: null
+  accountNumber: "335405991"
+  bankName: "Standard Bank of South Africa Limited"
+  swiftCode: SBZAZAJJXXX
+  branchCode: "051001"
+  country: ZA
+  type: INDIVIDUAL
+  currency: ZAR
+  kycStatus: PENDING
+  amlStatus: UNSCREENED
+  sanctionsScreening: UNSCREENED
+  verified: false      # owner-attested; bank-issued confirmation outstanding
+  kycWaiver: "Owner waived the KYC_VERIFIED precondition 2026-11-08; kycStatus stays honestly PENDING"
+  configRef: config/accounts/beneficiaries/standard-bank-335405991-tm-mokoena.yaml
+
+topology:
+  tier: SOVEREIGN
+  trustProfile: NTRUSTED
+  note: >-
+    Owner-instructed topology assignment ("sovereign and ntrustd topology").
+    Trust profile marks corridor-level topology trust for routing; it does
+    NOT lift beneficiary screening requirements or the state-change gate.
+
+rails: [INTRA_BANK_BOOK_TRANSFER, SAMOS_RTGS, PASA_EFT, PAYSHAP]
+serviceBus: true

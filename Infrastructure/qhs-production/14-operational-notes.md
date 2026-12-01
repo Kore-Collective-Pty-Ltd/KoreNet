@@ -635,15 +635,15 @@ spec:
           name: korenet
     ports:
     - protocol: TCP
-      port: 5001  # Fabric.Data
-  - to: []  # Allow external sovereign endpoints + Azure managed services
+      port: 5432  # PostgreSQL
+    - protocol: TCP
+      port: 6379  # Redis
+    - protocol: TCP
+      port: 5672  # RabbitMQ
+  - to: []  # Allow external sovereign endpoints
     ports:
     - protocol: TCP
       port: 443
-    - protocol: TCP
-      port: 5432  # Azure Database for PostgreSQL (managed)
-    - protocol: TCP
-      port: 6380  # Azure Cache for Redis (managed, TLS)
     - protocol: TCP
       port: 53   # DNS
     - protocol: UDP

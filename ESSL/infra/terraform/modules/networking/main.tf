@@ -19,20 +19,13 @@ resource "azurerm_subnet" "db" {
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [cidrsubnet(var.vnet_address_space[0], 8, 2)]
 
-  service_endpoints = ["Microsoft.Sql"]
-}
-
-resource "azurerm_private_dns_zone" "sql" {
-  name                = "privatelink.database.windows.net"
-  resource_group_name = var.resource_group_name
-  tags                = var.tags
-}
-
-resource "azurerm_private_dns_zone_virtual_network_link" "sql" {
-  name                  = "sql-vnet-link"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.sql.name
-  virtual_network_id    = azurerm_virtual_network.main.id
+  delegation {
+    name = "postgresql"
+    service_delegation {
+      name    = "Microsoft.DBforPostgreSQL/flexibleServers"
+      actions = ["Microsoft.Network/virtualNetworks/subnets/join/action"]
+    }
+  }
 }
 
 variable "vnet_name" { type = string }
@@ -44,4 +37,3 @@ variable "tags" { type = map(string) }
 output "vnet_id" { value = azurerm_virtual_network.main.id }
 output "aks_subnet_id" { value = azurerm_subnet.aks.id }
 output "db_subnet_id" { value = azurerm_subnet.db.id }
-output "sql_private_dns_zone_id" { value = azurerm_private_dns_zone.sql.id }

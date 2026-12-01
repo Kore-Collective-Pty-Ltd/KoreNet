@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: blockscout-db-audit
+  namespace: korenet
+spec:
+  ttlSecondsAfterFinished: 300
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: psql
+        image: postgres:18-alpine
+        envFrom:
+        - secretRef:
+            name: korenet-secrets
+        command: ["/bin/sh","-c"]
+        args:
+        - |
+          CS="$DATABASE_CONNECTION_STRING"
+          export PGHOST=$(printf '%s' "$CS" | grep -oiE '(Host|Server)=[^;]+' | head -1 | cut -d= -f2)
+          P=$(printf '%s' "$CS" | grep -oiE 'Port=[^;]+' | head -1 | cut -d= -f2); export PGPORT=${P:-5432}
+          export PGUSER=$(printf '%s' "$CS" | grep -oiE '(Username|User Id|Uid)=[^;]+' | head -1 | cut -d= -f2)
+          export PGPASSWORD=$(printf '%s' "$CS" | sed -nE 's/.*[Pp]assword=([^;]+).*/\1/p')
+          export PGSSLMODE=require
+          export PGDATABASE=postgres
+          echo "=== databases matching blockscout ==="
+          psql -tA -c "SELECT datname FROM pg_database WHERE datname LIKE 'blockscout%';"
+          for db in blockscout blockscout_korechain; do
+            echo "--- $db table count ---"
+            PGDATABASE=$db psql -tA -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='public';" 2>&1
+            echo "--- $db has 'blocks' table rows ---"
+            PGDATABASE=$db psql -tA -c "SELECT count(*) FROM blocks;" 2>&1 | head -1
+          done
+          echo "AUDIT_DONE"

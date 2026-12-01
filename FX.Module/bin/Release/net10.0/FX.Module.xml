@@ -1,0 +1,808 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>FX.Module</name>
+    </assembly>
+    <members>
+        <member name="T:FX.Module.Data.FXDbContext">
+            <summary>
+            EF Core persistence context for the FX module. Replaces the previous in-memory
+            ConcurrentDictionary stores so quotes, orders and hedge positions are durable.
+            </summary>
+        </member>
+        <member name="T:FX.Module.Data.QuoteEntity">
+            <summary>Persistent FX conversion quote (replaces the former in-memory store).</summary>
+        </member>
+        <member name="T:FX.Module.Data.FXOrderEntity">
+            <summary>Persistent FX order.</summary>
+        </member>
+        <member name="T:FX.Module.Data.HedgeEntity">
+            <summary>Persistent FX hedge position.</summary>
+        </member>
+        <member name="T:FX.Module.Services.FXService">
+            <summary>
+            Production FX service backed by EF Core / SQL Server via the shared
+            <see cref="T:Fabric.Data.Data.FabricDbContext"/> (Fabric data layer).
+            Quotes, orders and hedge positions are durable. The money-moving step
+            (<see cref="M:FX.Module.Services.FXService.ExecuteConversionAsync(FX.Module.Services.ExecuteConversionRequest,System.Threading.CancellationToken)"/>) routes its settlement through the Fabric
+            layer (<see cref="T:Common.Fabric.Clients.IFabricClient"/>) so the module never credits another service
+            directly — fail-closed if the ledger does not confirm.
+            </summary>
+        </member>
+        <member name="T:FX.Module.Services.FXUetrSearchService">
+            <summary>
+            PRODUCTION FX UETR Search Service
+            Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+            No stubs, no simulations, no fallbacks
+            </summary>
+        </member>
+        <member name="T:FX.Module.Services.IFXUetrSearchService">
+            <summary>
+            UETR Search extension for FX - SearchByUetr is a compulsory function
+            Wired to EventBus, Graph API, and Transaction Store
+            </summary>
+        </member>
+        <member name="M:FX.Module.Services.IFXUetrSearchService.SearchByUetrAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Search by UETR across FX service with EventBus + Graph API + Transaction Store integration
+            </summary>
+        </member>
+        <member name="M:FX.Module.Services.IFXUetrSearchService.SearchByKoreIdAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Search by KoreID with full cross-service integration
+            </summary>
+        </member>
+        <member name="M:FX.Module.Services.IFXUetrSearchService.BatchSearchByUetrAsync(System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Batch UETR search across FX and all integrated services
+            </summary>
+        </member>
+        <member name="M:FX.Module.Services.IFXUetrSearchService.GetUetrSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get UETR sync status for FX
+            </summary>
+        </member>
+        <member name="M:FX.Module.Services.IFXUetrSearchService.GetUvSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get UV sync status for FX
+            </summary>
+        </member>
+        <member name="M:FX.Module.Services.IFXUetrSearchService.GetRailSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get rail sync status for FX
+            </summary>
+        </member>
+        <member name="M:FX.Module.Services.IFXUetrSearchService.GetLedgerSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get ledger sync status for FX
+            </summary>
+        </member>
+        <member name="M:FX.Module.Services.IFXUetrSearchService.ValidateTopologySyncAsync(System.Threading.CancellationToken)">
+            <summary>
+            Validate topology sync across FX
+            </summary>
+        </member>
+        <member name="T:FX.Module.Protos.FxReflection">
+            <summary>Holder for reflection information generated from Protos/fx.proto</summary>
+        </member>
+        <member name="P:FX.Module.Protos.FxReflection.Descriptor">
+            <summary>File descriptor for Protos/fx.proto</summary>
+        </member>
+        <member name="T:FX.Module.Protos.HealthRequest">
+            <summary>
+            Common messages
+            </summary>
+        </member>
+        <member name="F:FX.Module.Protos.HealthResponse.IsHealthyFieldNumber">
+            <summary>Field number for the "is_healthy" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.HealthResponse.VersionFieldNumber">
+            <summary>Field number for the "version" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.HealthResponse.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="T:FX.Module.Protos.GetExchangeRateRequest">
+            <summary>
+            Rate messages
+            </summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateRequest.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateRequest.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateRequest.RateTypeFieldNumber">
+            <summary>Field number for the "rate_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.BidRateFieldNumber">
+            <summary>Field number for the "bid_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.AskRateFieldNumber">
+            <summary>Field number for the "ask_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.MidRateFieldNumber">
+            <summary>Field number for the "mid_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.SpreadFieldNumber">
+            <summary>Field number for the "spread" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.RateTypeFieldNumber">
+            <summary>Field number for the "rate_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetExchangeRateResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMultipleRatesRequest.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMultipleRatesRequest.QuoteCurrenciesFieldNumber">
+            <summary>Field number for the "quote_currencies" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMultipleRatesRequest.RateTypeFieldNumber">
+            <summary>Field number for the "rate_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMultipleRatesResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMultipleRatesResponse.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMultipleRatesResponse.RatesFieldNumber">
+            <summary>Field number for the "rates" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMultipleRatesResponse.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMultipleRatesResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CurrencyRate.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CurrencyRate.BidRateFieldNumber">
+            <summary>Field number for the "bid_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CurrencyRate.AskRateFieldNumber">
+            <summary>Field number for the "ask_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CurrencyRate.MidRateFieldNumber">
+            <summary>Field number for the "mid_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesRequest.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesRequest.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesRequest.StartDateFieldNumber">
+            <summary>Field number for the "start_date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesRequest.EndDateFieldNumber">
+            <summary>Field number for the "end_date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesRequest.IntervalFieldNumber">
+            <summary>Field number for the "interval" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesResponse.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesResponse.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesResponse.RatesFieldNumber">
+            <summary>Field number for the "rates" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHistoricalRatesResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.HistoricalRate.DateFieldNumber">
+            <summary>Field number for the "date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.HistoricalRate.OpenFieldNumber">
+            <summary>Field number for the "open" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.HistoricalRate.HighFieldNumber">
+            <summary>Field number for the "high" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.HistoricalRate.LowFieldNumber">
+            <summary>Field number for the "low" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.HistoricalRate.CloseFieldNumber">
+            <summary>Field number for the "close" field.</summary>
+        </member>
+        <member name="T:FX.Module.Protos.ConvertCurrencyRequest">
+            <summary>
+            Conversion messages
+            </summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyRequest.FromCurrencyFieldNumber">
+            <summary>Field number for the "from_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyRequest.ToCurrencyFieldNumber">
+            <summary>Field number for the "to_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyRequest.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyRequest.RateTypeFieldNumber">
+            <summary>Field number for the "rate_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.FromCurrencyFieldNumber">
+            <summary>Field number for the "from_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.ToCurrencyFieldNumber">
+            <summary>Field number for the "to_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.OriginalAmountFieldNumber">
+            <summary>Field number for the "original_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.ConvertedAmountFieldNumber">
+            <summary>Field number for the "converted_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.ExchangeRateFieldNumber">
+            <summary>Field number for the "exchange_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.FeeFieldNumber">
+            <summary>Field number for the "fee" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ConvertCurrencyResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteRequest.FromCurrencyFieldNumber">
+            <summary>Field number for the "from_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteRequest.ToCurrencyFieldNumber">
+            <summary>Field number for the "to_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteRequest.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteRequest.DeliveryDateFieldNumber">
+            <summary>Field number for the "delivery_date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.QuoteIdFieldNumber">
+            <summary>Field number for the "quote_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.FromCurrencyFieldNumber">
+            <summary>Field number for the "from_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.ToCurrencyFieldNumber">
+            <summary>Field number for the "to_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.OriginalAmountFieldNumber">
+            <summary>Field number for the "original_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.ConvertedAmountFieldNumber">
+            <summary>Field number for the "converted_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.ExchangeRateFieldNumber">
+            <summary>Field number for the "exchange_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.FeeFieldNumber">
+            <summary>Field number for the "fee" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.ValidUntilFieldNumber">
+            <summary>Field number for the "valid_until" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetConversionQuoteResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionRequest.QuoteIdFieldNumber">
+            <summary>Field number for the "quote_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionRequest.SourceAccountFieldNumber">
+            <summary>Field number for the "source_account" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionRequest.DestinationAccountFieldNumber">
+            <summary>Field number for the "destination_account" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionRequest.ReferenceFieldNumber">
+            <summary>Field number for the "reference" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionResponse.ConversionIdFieldNumber">
+            <summary>Field number for the "conversion_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionResponse.TransactionHashFieldNumber">
+            <summary>Field number for the "transaction_hash" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionResponse.FromAmountFieldNumber">
+            <summary>Field number for the "from_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionResponse.ToAmountFieldNumber">
+            <summary>Field number for the "to_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionResponse.ExchangeRateFieldNumber">
+            <summary>Field number for the "exchange_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionResponse.ExecutedAtFieldNumber">
+            <summary>Field number for the "executed_at" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.ExecuteConversionResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="T:FX.Module.Protos.CreateFXOrderRequest">
+            <summary>
+            FX order messages
+            </summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.OrderTypeFieldNumber">
+            <summary>Field number for the "order_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.SideFieldNumber">
+            <summary>Field number for the "side" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.LimitRateFieldNumber">
+            <summary>Field number for the "limit_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.TimeInForceFieldNumber">
+            <summary>Field number for the "time_in_force" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.ExpiryDateFieldNumber">
+            <summary>Field number for the "expiry_date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderRequest.AccountIdFieldNumber">
+            <summary>Field number for the "account_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderResponse.OrderIdFieldNumber">
+            <summary>Field number for the "order_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderResponse.StatusFieldNumber">
+            <summary>Field number for the "status" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderResponse.CreatedAtFieldNumber">
+            <summary>Field number for the "created_at" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateFXOrderResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderRequest.OrderIdFieldNumber">
+            <summary>Field number for the "order_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.OrderIdFieldNumber">
+            <summary>Field number for the "order_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.OrderTypeFieldNumber">
+            <summary>Field number for the "order_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.SideFieldNumber">
+            <summary>Field number for the "side" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.FilledAmountFieldNumber">
+            <summary>Field number for the "filled_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.LimitRateFieldNumber">
+            <summary>Field number for the "limit_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.AverageRateFieldNumber">
+            <summary>Field number for the "average_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.StatusFieldNumber">
+            <summary>Field number for the "status" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.CreatedAtFieldNumber">
+            <summary>Field number for the "created_at" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.UpdatedAtFieldNumber">
+            <summary>Field number for the "updated_at" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetFXOrderResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CancelFXOrderRequest.OrderIdFieldNumber">
+            <summary>Field number for the "order_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CancelFXOrderRequest.ReasonFieldNumber">
+            <summary>Field number for the "reason" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CancelFXOrderResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CancelFXOrderResponse.OrderIdFieldNumber">
+            <summary>Field number for the "order_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CancelFXOrderResponse.CancelledAtFieldNumber">
+            <summary>Field number for the "cancelled_at" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CancelFXOrderResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersRequest.AccountIdFieldNumber">
+            <summary>Field number for the "account_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersRequest.StatusFieldNumber">
+            <summary>Field number for the "status" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersRequest.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersRequest.StartDateFieldNumber">
+            <summary>Field number for the "start_date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersRequest.EndDateFieldNumber">
+            <summary>Field number for the "end_date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersRequest.PageSizeFieldNumber">
+            <summary>Field number for the "page_size" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersRequest.PageTokenFieldNumber">
+            <summary>Field number for the "page_token" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersResponse.OrdersFieldNumber">
+            <summary>Field number for the "orders" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersResponse.NextPageTokenFieldNumber">
+            <summary>Field number for the "next_page_token" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersResponse.TotalCountFieldNumber">
+            <summary>Field number for the "total_count" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.QueryFXOrdersResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.FXOrderSummary.OrderIdFieldNumber">
+            <summary>Field number for the "order_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.FXOrderSummary.OrderTypeFieldNumber">
+            <summary>Field number for the "order_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.FXOrderSummary.CurrencyPairFieldNumber">
+            <summary>Field number for the "currency_pair" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.FXOrderSummary.SideFieldNumber">
+            <summary>Field number for the "side" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.FXOrderSummary.AmountFieldNumber">
+            <summary>Field number for the "amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.FXOrderSummary.FilledAmountFieldNumber">
+            <summary>Field number for the "filled_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.FXOrderSummary.StatusFieldNumber">
+            <summary>Field number for the "status" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.FXOrderSummary.CreatedAtFieldNumber">
+            <summary>Field number for the "created_at" field.</summary>
+        </member>
+        <member name="T:FX.Module.Protos.CreateHedgeRequest">
+            <summary>
+            Hedging messages
+            </summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeRequest.HedgeTypeFieldNumber">
+            <summary>Field number for the "hedge_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeRequest.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeRequest.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeRequest.NotionalAmountFieldNumber">
+            <summary>Field number for the "notional_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeRequest.StrikeRateFieldNumber">
+            <summary>Field number for the "strike_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeRequest.MaturityDateFieldNumber">
+            <summary>Field number for the "maturity_date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeRequest.AccountIdFieldNumber">
+            <summary>Field number for the "account_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeResponse.HedgeIdFieldNumber">
+            <summary>Field number for the "hedge_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeResponse.ContractIdFieldNumber">
+            <summary>Field number for the "contract_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeResponse.PremiumFieldNumber">
+            <summary>Field number for the "premium" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeResponse.CreatedAtFieldNumber">
+            <summary>Field number for the "created_at" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CreateHedgeResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionRequest.HedgeIdFieldNumber">
+            <summary>Field number for the "hedge_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.HedgeIdFieldNumber">
+            <summary>Field number for the "hedge_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.HedgeTypeFieldNumber">
+            <summary>Field number for the "hedge_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.BaseCurrencyFieldNumber">
+            <summary>Field number for the "base_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.QuoteCurrencyFieldNumber">
+            <summary>Field number for the "quote_currency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.NotionalAmountFieldNumber">
+            <summary>Field number for the "notional_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.StrikeRateFieldNumber">
+            <summary>Field number for the "strike_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.CurrentRateFieldNumber">
+            <summary>Field number for the "current_rate" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.MarkToMarketFieldNumber">
+            <summary>Field number for the "mark_to_market" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.MaturityDateFieldNumber">
+            <summary>Field number for the "maturity_date" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.StatusFieldNumber">
+            <summary>Field number for the "status" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetHedgePositionResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CloseHedgeRequest.HedgeIdFieldNumber">
+            <summary>Field number for the "hedge_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CloseHedgeRequest.CloseReasonFieldNumber">
+            <summary>Field number for the "close_reason" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CloseHedgeResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CloseHedgeResponse.HedgeIdFieldNumber">
+            <summary>Field number for the "hedge_id" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CloseHedgeResponse.SettlementAmountFieldNumber">
+            <summary>Field number for the "settlement_amount" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CloseHedgeResponse.ClosedAtFieldNumber">
+            <summary>Field number for the "closed_at" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.CloseHedgeResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="T:FX.Module.Protos.GetMarketDataRequest">
+            <summary>
+            Market data messages
+            </summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataRequest.CurrencyPairFieldNumber">
+            <summary>Field number for the "currency_pair" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataRequest.DataTypeFieldNumber">
+            <summary>Field number for the "data_type" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.SuccessFieldNumber">
+            <summary>Field number for the "success" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.CurrencyPairFieldNumber">
+            <summary>Field number for the "currency_pair" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.BidFieldNumber">
+            <summary>Field number for the "bid" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.AskFieldNumber">
+            <summary>Field number for the "ask" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.High24HFieldNumber">
+            <summary>Field number for the "high_24h" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.Low24HFieldNumber">
+            <summary>Field number for the "low_24h" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.Volume24HFieldNumber">
+            <summary>Field number for the "volume_24h" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.Change24HFieldNumber">
+            <summary>Field number for the "change_24h" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.GetMarketDataResponse.ErrorMessageFieldNumber">
+            <summary>Field number for the "error_message" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.SubscribeToRatesRequest.CurrencyPairsFieldNumber">
+            <summary>Field number for the "currency_pairs" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.SubscribeToRatesRequest.UpdateFrequencyFieldNumber">
+            <summary>Field number for the "update_frequency" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.RateUpdate.CurrencyPairFieldNumber">
+            <summary>Field number for the "currency_pair" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.RateUpdate.BidFieldNumber">
+            <summary>Field number for the "bid" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.RateUpdate.AskFieldNumber">
+            <summary>Field number for the "ask" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.RateUpdate.MidFieldNumber">
+            <summary>Field number for the "mid" field.</summary>
+        </member>
+        <member name="F:FX.Module.Protos.RateUpdate.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="T:FX.Module.Protos.FXService">
+            <summary>
+            Comprehensive FX Service for foreign exchange operations
+            Provides real-time rates, currency conversion, and FX trading
+            </summary>
+        </member>
+        <member name="P:FX.Module.Protos.FXService.Descriptor">
+            <summary>Service descriptor</summary>
+        </member>
+        <member name="T:FX.Module.Protos.FXService.FXServiceBase">
+            <summary>Base class for server-side implementations of FXService</summary>
+        </member>
+        <member name="M:FX.Module.Protos.FXService.FXServiceBase.GetHealth(FX.Module.Protos.HealthRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Health check
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:FX.Module.Protos.FXService.FXServiceBase.GetExchangeRate(FX.Module.Protos.GetExchangeRateRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Rate operations
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:FX.Module.Protos.FXService.FXServiceBase.ConvertCurrency(FX.Module.Protos.ConvertCurrencyRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Conversion operations
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:FX.Module.Protos.FXService.FXServiceBase.CreateFXOrder(FX.Module.Protos.CreateFXOrderRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            FX trading operations
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:FX.Module.Protos.FXService.FXServiceBase.CreateHedge(FX.Module.Protos.CreateHedgeRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Hedging operations
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:FX.Module.Protos.FXService.FXServiceBase.GetMarketData(FX.Module.Protos.GetMarketDataRequest,Grpc.Core.ServerCallContext)">
+            <summary>
+            Market data
+            </summary>
+            <param name="request">The request received from the client.</param>
+            <param name="context">The context of the server-side call handler being invoked.</param>
+            <returns>The response to send back to the client (wrapped by a task).</returns>
+        </member>
+        <member name="M:FX.Module.Protos.FXService.BindService(FX.Module.Protos.FXService.FXServiceBase)">
+            <summary>Creates service definition that can be registered with a server</summary>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:FX.Module.Protos.FXService.BindService(Grpc.Core.ServiceBinderBase,FX.Module.Protos.FXService.FXServiceBase)">
+            <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
+            Note: this method is part of an experimental API that can change or be removed without any prior notice.</summary>
+            <param name="serviceBinder">Service methods will be bound by calling <c>AddMethod</c> on this object.</param>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

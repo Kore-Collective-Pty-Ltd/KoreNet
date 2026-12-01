@@ -50,7 +50,11 @@ def copy_sources(dockerfile: Path) -> list[str]:
 
 def safe_relative_path(value: str) -> Path:
     path = Path(value)
-    if path.is_absolute() or ".." in path.parts:
+    # A leading slash is absolute in Dockerfile semantics regardless of the
+    # host platform: on Windows Path("/x").is_absolute() is False, which would
+    # otherwise let a rooted source slip through as if context-relative.
+    rooted = value.startswith(("/", "\\"))
+    if path.is_absolute() or rooted or ".." in path.parts:
         raise StagingError(f"COPY source must stay inside the repository: {value}")
     return path
 
@@ -63,6 +67,34 @@ def copy_path(source: Path, destination: Path) -> None:
         shutil.copy2(source, destination)
     else:
         raise StagingError(f"COPY source is neither a file nor directory: {source}")
+
+
+PAYLOAD_MANIFEST = Path("Tools/runbook-executor/runtime-payload-manifest.txt")
+
+
+def stage_payload_context(repo_root: Path, stage_root: Path) -> None:
+    """Materialize the virtual payload-context/ dir from the payload manifest.
+
+    The executor Dockerfile assembles its runtime payload with a single RUN
+    replaying runtime-payload-manifest.txt instead of hundreds of COPY
+    layers. The manifest's src column lists repo-relative files; stage each
+    one under stage_root/payload-context/ so `COPY payload-context/`
+    reproduces the previous payload file set.
+    """
+    manifest = repo_root / PAYLOAD_MANIFEST
+    if not manifest.is_file():
+        return
+    payload_root = stage_root / "payload-context"
+    for raw_line in manifest.read_text(encoding="utf-8").splitlines():
+        if not raw_line.strip():
+            continue
+        src_value = raw_line.split("|", 1)[0].strip()
+        source = repo_root / safe_relative_path(src_value)
+        if not source.is_file():
+            raise StagingError(
+                f"Payload manifest source is not a file: {src_value}"
+            )
+        copy_path(source, payload_root / src_value)
 
 
 def normalize_globalpipelines_manifest(stage_root: Path) -> None:
@@ -99,6 +131,8 @@ def stage_context(repo_root: Path, stage_root: Path, dockerfile_relative: Path) 
     copy_path(dockerfile, stage_root / dockerfile_relative)
 
     for source_pattern in copy_sources(dockerfile):
+        if source_pattern.rstrip('/') == 'payload-context':
+            continue
         relative_pattern = safe_relative_path(source_pattern)
         matches = [
             Path(value) for value in glob.glob(str(repo_root / relative_pattern))
@@ -111,6 +145,7 @@ def stage_context(repo_root: Path, stage_root: Path, dockerfile_relative: Path) 
             relative_source = source.resolve().relative_to(repo_root)
             copy_path(source, stage_root / relative_source)
 
+    stage_payload_context(repo_root, stage_root)
     normalize_globalpipelines_manifest(stage_root)
 
 

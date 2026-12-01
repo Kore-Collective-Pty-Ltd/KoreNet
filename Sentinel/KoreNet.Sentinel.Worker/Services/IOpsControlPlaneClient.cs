@@ -1,5 +1,4 @@
 using Grpc.Net.Client;
-using KoreNet.Common.Security;
 using Microsoft.Extensions.Options;
 using Fabric.Data.Protos.Ops;
 
@@ -34,31 +33,20 @@ public class OpsControlPlaneClient : IOpsControlPlaneClient, IDisposable
     private readonly ILogger<OpsControlPlaneClient> _logger;
     private readonly FabricGrpcOptions _options;
 
-    public OpsControlPlaneClient(
-        IOptions<FabricGrpcOptions> options,
-        ILogger<OpsControlPlaneClient> logger,
-        IConfiguration configuration)
+    public OpsControlPlaneClient(IOptions<FabricGrpcOptions> options, ILogger<OpsControlPlaneClient> logger)
     {
         _options = options.Value;
         _logger = logger;
 
-        // The Fabric host requires a KoreNet JWT on every call. The handler sits under the
-        // channel, so the token rides as the HTTP/2 authorization header and a missing
-        // signing secret fails the call rather than sending it unauthenticated.
-        var tokenIssuer = new ServiceTokenIssuer(
-            configuration,
-            "korenet-sentinel-worker",
-            new[] { FabricServiceRoles.OpsControlPlane });
-
         var channelOptions = new GrpcChannelOptions
         {
-            HttpHandler = new ServiceTokenHandler(tokenIssuer, new SocketsHttpHandler
+            HttpHandler = new SocketsHttpHandler
             {
                 PooledConnectionIdleTimeout = Timeout.InfiniteTimeSpan,
                 KeepAlivePingDelay = TimeSpan.FromSeconds(60),
                 KeepAlivePingTimeout = TimeSpan.FromSeconds(30),
                 EnableMultipleHttp2Connections = true
-            })
+            }
         };
 
         _channel = GrpcChannel.ForAddress(_options.Endpoint, channelOptions);

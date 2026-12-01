@@ -2188,8 +2188,9 @@ def _service_bus_publish(topic: str, payload: Dict[str, Any]) -> Tuple[bool, str
             _publish as eventbus_publish,
         )
 
-        eventbus_publish(topic, payload)
-        return True, "azure-service-bus-eventbus"
+        if eventbus_publish(topic, payload) is True:
+            return True, "azure-service-bus-eventbus"
+        return False, "eventbus_publish_failed:unconfirmed"
     except Exception as exc:
         return False, f"eventbus_publish_failed:{type(exc).__name__}:{exc}"
 
@@ -2627,6 +2628,11 @@ def create_app(
     # surfaces live outside create_app and resolve these via app.state).
     app.state.rail_dispatcher = rail_dispatcher
     app.state.payment_interceptor = interceptor
+    try:
+        from unified_settlement.korenet_wiring import set_rail_dispatcher
+        set_rail_dispatcher(rail_dispatcher)
+    except Exception as _rd_exc:  # noqa: BLE001 - settlement rail stays inert
+        logger.warning("rail dispatcher injection into unified settlement failed: %s", _rd_exc)
 
     # ── Sovereign Engines Router ─────────────────────────────────
     app.include_router(engines_router, dependencies=[Depends(auth_mw.require_auth)])
@@ -2664,7 +2670,15 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.kcm1_go_live_router import kcm1_go_live_router
+    from korenet_infrastructure.api.release777_router import release777_router
+    from korenet_infrastructure.api.sovereign_bank_router import router as sovereign_bank_router
+    from korenet_infrastructure.api.unified_production_router import (
+        unified_production_router,
+    )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
+    from korenet_infrastructure.api.settlement_roots_router import (
+        settlement_roots_router,
+    )
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
     from korenet_infrastructure.api.vector_zulu_proxy_router import (
         vector_zulu_proxy_router,
@@ -2675,6 +2689,26 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(kcm1_go_live_router)
+    app.include_router(release777_router)
+    app.include_router(sovereign_bank_router)
+    from korenet_infrastructure.api.m365_approvals_router import (
+        m365_approvals_router,
+    )
+
+    app.include_router(m365_approvals_router)
+    # Unified production configuration — observe-only evaluations, no gate.
+    app.include_router(unified_production_router)
+    # Settlement roots (ZAR EFT/RTGS, USD ACH/FEDWIRE) - fail-closed engine.
+    app.include_router(settlement_roots_router)
+    # Unified ISO20022/DLT settlement fix (ISO20022-DLT-UNIFIED-SETTLEMENT-001).
+    # Evaluation endpoints open to all payment services; submit is restricted
+    # to live-fire activated actors (BENJII_PRIME / KORENET_PRIME /
+    # HARDKORE_TEAM) inside the router and engine.
+    from korenet_infrastructure.api.unified_settlement_router import (
+        unified_settlement_router,
+    )
+
+    app.include_router(unified_settlement_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -2724,6 +2758,20 @@ def create_app(
 
     app.include_router(bank_dashboard_router)
 
+    # Bank Root RACI — governance enforcement surface (read/evaluate only,
+    # fail-closed). Lives in api/fastapi; same sys.path dir as bank dashboard.
+    from bank_root_raci_endpoints import router as bank_root_raci_router
+
+    app.include_router(bank_root_raci_router)
+
+    # OmegaFinal internal read — bounded named-query mirror read for the
+    # Stage-A daily verdict + vault demote runbook (allowlist, SELECT-only).
+    from korenet_infrastructure.api.omegafinal_read_router import (
+        router as omegafinal_read_router,
+    )
+
+    app.include_router(omegafinal_read_router)
+
     # Fleet heartbeat (anonymous) — restores POST /api/v1/fleet/agents/{id}/heartbeat
     # and GET /api/v1/fleet/agents/heartbeats consumed by the MSTeams fleet reporter.
     app.include_router(fleet_heartbeat_router)
@@ -2756,6 +2804,16 @@ def create_app(
     # Bounded autonomy: reads expose evidence; every interface mutation starts
     # a governed BPM workflow and never invokes a runbook directly.
     app.include_router(autonomous_operator_router)
+
+    # QUEST Hyperledger Quantum — declared spec registry reads plus
+    # diagnostics; converter records quotes against the declared FX feed and
+    # settlement-slip generation persists an evidence artifact behind PNR
+    # preflight. Spec-unavailable fails closed (503), never fabricated.
+    from korenet_infrastructure.api.quest_hyperledger_router import (
+        router as quest_hyperledger_router,
+    )
+
+    app.include_router(quest_hyperledger_router)
 
     # L.I.F.E. Bridge (KoreChain<->Ethereum sovereign corridor) — quote /
     # transfer / status / resume / sovereign orchestration. Value-bearing routes
@@ -72539,11 +72597,19 @@ async def fleet_publish_error(payload: Dict[str, Any] = Body(default_factory=dic
         topic = "korenet-settlement-errors"
     elif error_code.startswith(("BRIDGE_", "MINT_", "VAULT_")):
         topic = "korenet-vault-errors"
+    timestamp = datetime.now(timezone.utc).isoformat()
+    message_id = f"err-{uuid.uuid4().hex}"
     event = {
-        "id": f"err-{uuid.uuid4().hex}",
+        "id": message_id,
+        "event_id": message_id,
         "type": "agent.error",
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "eventType": payload.get("eventType") or "agent.error",
+        "ts": timestamp,
+        "timestampUtc": payload.get("timestampUtc") or timestamp,
         "correlationId": payload.get("correlationId") or str(uuid.uuid4()),
+        "causationId": payload.get("causationId"),
+        "tenantId": payload.get("tenantId"),
+        "source": payload.get("source") or component,
         "agentId": payload.get("agentId", "agent-fleet"),
         "schemaVersion": 1,
         "topic": topic,
@@ -72565,7 +72631,7 @@ async def fleet_publish_error(payload: Dict[str, Any] = Body(default_factory=dic
     return {
         "messageId": event["id"],
         "topic": topic,
-        "sequenceNumber": 0,
+        "sequenceNumber": None,
         "errorCode": error_code,
         "component": component,
         "publisher": publisher,
@@ -72598,15 +72664,58 @@ async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dic
 async def fleet_graph_adaptive_card(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
-    """Declare Graph-backed Adaptive Card posting for rich two-way agent responses."""
+    """Post an Adaptive Card to Teams via the Teams integration service.
+
+    Delivers a real card through Microsoft Graph (Teams.Integration.Module)
+    instead of echoing a fabricated id — fail closed when delivery is not
+    configured.
+    """
     card = payload.get("card")
     if not isinstance(card, dict):
         raise HTTPException(status_code=400, detail="card object is required")
+    correlation_id = str(payload.get("correlationId") or uuid.uuid4())
+    from korenet_infrastructure.services.m365_approval_client import (
+        M365ApprovalClientError,
+        M365ApprovalNotConfiguredError,
+        deliver_card,
+    )
+
+    try:
+        result = deliver_card(
+            card,
+            payload.get("teamId"),
+            payload.get("channelId"),
+            str(payload.get("fallbackText") or "KoreNet notification"),
+            correlation_id,
+        )
+    except M365ApprovalNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except M365ApprovalClientError as exc:
+        _service_bus_publish(
+            "korenet-infrastructure-errors",
+            {
+                "id": f"err-{uuid.uuid4().hex}",
+                "type": "agent.error",
+                "ts": datetime.now(timezone.utc).isoformat(),
+                "correlationId": correlation_id,
+                "agentId": payload.get("agentId", "agent-fleet"),
+                "schemaVersion": 1,
+                "topic": "korenet-infrastructure-errors",
+                "errorCode": "TEAMS_CARD_DELIVERY_FAILED",
+                "component": "graph-adaptive-cards",
+                "message": f"Teams card delivery failed ({type(exc).__name__})",
+                "severity": "error",
+            },
+        )
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {
-        "card": card,
-        "id": f"card-{uuid.uuid4().hex}",
+        "delivered": bool(result.get("delivered")),
+        "messageId": result.get("messageId"),
+        "webUrl": result.get("webUrl"),
+        "teamId": result.get("teamId"),
+        "channelId": result.get("channelId"),
+        "correlationId": correlation_id,
         "createdDateTime": datetime.now(timezone.utc).isoformat(),
-        "graphRuntime": _permission_runtime_status()["graph"],
     }
 
 
@@ -75560,9 +75669,10 @@ def _build_investec_payment_screen_data(screen_type: str) -> Dict[str, Any]:
                 "beneficiaryCountry": "ZA",
                 "paymentType": "MT103 — Single Customer Credit Transfer",
                 "settlementType": "RTGS T+0",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
+                "simulated": True,
                 "initiatedAt": now,
-                "settledAt": now,
+                "settledAt": None,  # W15: settlement not evidenced
                 "railPaymentId": f"SWIFT-GPI-{cfg['uetr'][:8].upper()}",
                 "riskClassification": "domestic",
                 "complianceStatus": "CLEARED",
@@ -75665,9 +75775,10 @@ def _build_cov202_screen_data(screen_theme: str) -> Dict[str, Any]:
                 "transmissionMode": "SWIFT_ALLIANCE_ACCESS",
                 "transmissionStatus": "TRANSMITTED",
                 "settlementType": "RTGS T+0",
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
+                "simulated": True,
                 "initiatedAt": now,
-                "settledAt": now,
+                "settledAt": None,  # W15: settlement not evidenced
                 "deepRootTrace": [e.to_dict() for e in trace],
                 "auditTrail": [e.to_dict() for e in audit],
                 "paypack": pp.to_dict(),
@@ -75690,57 +75801,57 @@ def _build_cov202_screen_data(screen_theme: str) -> Dict[str, Any]:
     }
 
 
-@app.get("/api/v1/investec/payments/bluescreen", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/bluescreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payments_bluescreen():
     """Investec payment bluescreen — sovereign operations view."""
     return _build_investec_payment_screen_data("bluescreen")
 
 
-@app.get("/api/v1/investec/payments/whitescreen", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/whitescreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payments_whitescreen():
     """Investec payment whitescreen — compliance documentation view."""
     return _build_investec_payment_screen_data("whitescreen")
 
 
-@app.get("/api/v1/investec/payments/yellowscreen", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/yellowscreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payments_yellowscreen():
     """Investec payment yellowscreen — sovereign treasury view."""
     return _build_investec_payment_screen_data("yellowscreen")
 
 
-@app.get("/api/v1/investec/payments/blackscreen", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/blackscreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payments_blackscreen():
     """Investec payment blackscreen — terminal operations view."""
     return _build_investec_payment_screen_data("blackscreen")
 
 
-@app.get("/api/v1/investec/cov202/bluescreen", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/bluescreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_bluescreen():
     """Investec COV 202 bluescreen — sovereign operations view."""
     return _build_cov202_screen_data("blue")
 
 
-@app.get("/api/v1/investec/cov202/whitescreen", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/whitescreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_whitescreen():
     """Investec COV 202 whitescreen — compliance documentation view."""
     return _build_cov202_screen_data("white")
 
 
-@app.get("/api/v1/investec/cov202/yellowscreen", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/yellowscreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_yellowscreen():
     """Investec COV 202 yellowscreen — sovereign treasury view."""
     return _build_cov202_screen_data("yellow")
 
 
-@app.get("/api/v1/investec/cov202/blackscreen", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/blackscreen", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_blackscreen():
     """Investec COV 202 blackscreen — terminal operations view."""
     return _build_cov202_screen_data("black")
 
 
-@app.get("/api/v1/investec/payments/{payment_id}/zip", tags=["Investec Payments"])
+@app.get("/api/v1/investec/payments/{payment_id}/zip", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec Payments"])
 async def investec_payment_zip(payment_id: str):
-    """Download bank-issued TXT documents as ZIP for an Investec payment."""
+    """Download SIMULATED demo TXT documents as ZIP for an Investec payment (not bank-issued)."""
     payment_configs = {
         "INV-PAY-29B-001": {
             "kore_id": "KORE-INV-29B-001",
@@ -75778,14 +75889,14 @@ async def investec_payment_zip(payment_id: str):
         iter([zip_bytes]),
         media_type="application/zip",
         headers={
-            "Content-Disposition": f"attachment; filename={payment_id}_bank_issued_documents.zip"
+            "Content-Disposition": f"attachment; filename={payment_id}_SIMULATED_demo_documents.zip"
         },
     )
 
 
-@app.get("/api/v1/investec/cov202/{payment_id}/zip", tags=["Investec COV 202"])
+@app.get("/api/v1/investec/cov202/{payment_id}/zip", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec COV 202"])
 async def investec_cov202_zip(payment_id: str):
-    """Download bank-issued TXT documents as ZIP for a COV 202 cover payment."""
+    """Download SIMULATED demo TXT documents as ZIP for a COV 202 cover payment (not bank-issued)."""
     payment_configs = {
         "COV202-29B-001": {
             "kore_id": "KORE-COV202-29B-001",
@@ -75825,7 +75936,7 @@ async def investec_cov202_zip(payment_id: str):
         iter([zip_bytes]),
         media_type="application/zip",
         headers={
-            "Content-Disposition": f"attachment; filename={payment_id}_bank_issued_documents.zip"
+            "Content-Disposition": f"attachment; filename={payment_id}_SIMULATED_demo_documents.zip"
         },
     )
 
@@ -75881,7 +75992,7 @@ _ALL_PAYMENT_IDS = {
 }
 
 
-@app.get("/api/v1/investec/paypack/{payment_id}/pdf", tags=["Investec PayPack"])
+@app.get("/api/v1/investec/paypack/{payment_id}/pdf", dependencies=[Depends(bearer_auth_dependency)], tags=["Investec PayPack"])
 async def investec_paypack_pdf(payment_id: str):
     """Generate PayPack v7.7.7 PDF with all screens, deep root traces, and audit trails embedded."""
     cfg = _ALL_PAYMENT_IDS.get(payment_id)
@@ -75935,7 +76046,8 @@ async def investec_paypack_pdf(payment_id: str):
             "settlement_id": f"SETT-{payment_id}",
             "proof_hash": _lick_hash(f"{payment_id}:settlement:proof"),
             "settled_at": now,
-            "status": "SETTLED",
+            "status": "SIMULATED_SETTLED",
+            "simulated": True,
         },
         compliance={
             "compliance_id": f"COMP-{payment_id}",

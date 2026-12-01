@@ -346,9 +346,14 @@ class PgSources:
         bic = (row.get("bank_swift") or "").strip()
         if not ref or ref == uetr or not bic or str(row.get("uetr")) != uetr:
             return None
+        from .truth_labels import canonical_evidence_class
+
         return ConfirmationEvidence(
             uetr=uetr,
             bank_reference=ref,
             source="pg.settlement_transactions",
             evidence_ref=(row.get("settlement_status") or row.get("status") or None),
+            # settlement_reference + bank SWIFT = rail-level settlement record;
+            # never destination_posting/beneficiary_credit (see truth_labels).
+            evidence_class=canonical_evidence_class("pg.settlement_transactions"),
         )

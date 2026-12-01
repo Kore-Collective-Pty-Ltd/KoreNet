@@ -13,11 +13,11 @@ Pure standard library, deterministic, exact ``Decimal`` money, offline-testable.
 
 from __future__ import annotations
 
+import json
+import math
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
-import json
-import math
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 try:
@@ -74,13 +74,19 @@ class ContextEquals:
                 for item in value.values():
                     validate(item)
                 return
-            raise ProgrammableMoneyError("condition expected value must be finite JSON data")
+            raise ProgrammableMoneyError(
+                "condition expected value must be finite JSON data"
+            )
 
         try:
             validate(expected)
-            encoded = json.dumps(expected, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            encoded = json.dumps(
+                expected, sort_keys=True, separators=(",", ":"), allow_nan=False
+            )
         except (ValueError, TypeError, RecursionError) as exc:
-            raise ProgrammableMoneyError("condition expected value must be finite JSON data") from exc
+            raise ProgrammableMoneyError(
+                "condition expected value must be finite JSON data"
+            ) from exc
         object.__setattr__(self, "key", key)
         object.__setattr__(self, "expected_json", encoded)
 
@@ -209,7 +215,11 @@ class ConditionalPaymentEngine:
         condition = self._conditions[payment_id]
         try:
             supplied = dict(context or {})
-            ok = condition.evaluate(supplied) if type(condition) is ContextEquals else bool(condition(supplied))
+            ok = (
+                condition.evaluate(supplied)
+                if type(condition) is ContextEquals
+                else bool(condition(supplied))
+            )
         except Exception as exc:  # a failing condition keeps funds locked
             self._emit(
                 "conditional.condition_error", {"id": payment_id, "error": str(exc)}

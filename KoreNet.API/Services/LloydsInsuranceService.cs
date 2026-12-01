@@ -67,7 +67,7 @@ namespace KoreNet.API.Services
                     payoutMultiplier
                 });
 
-                _logger.LogInformation("Lloyd's insurance policy {PolicyId} created for bond {BondId} with {Coverage}% coverage ({CoverageAmount} {Currency})", 
+                _logger.LogInformation("Lloyd's insurance policy {PolicyId} created for bond {BondId} with {Coverage}% coverage ({CoverageAmount} {Currency})",
                     policyId, bondId, coveragePercentage, coverageAmount, currency);
 
                 return policy;
@@ -130,7 +130,7 @@ namespace KoreNet.API.Services
 ## CLAIMS PROCESS
 
 **Claim Notification:** Within 30 days of covered event
-**Documentation Required:** 
+**Documentation Required:**
 - Proof of loss or damage
 - Independent assayer report (where applicable)
 - Legal documentation of default or breach

@@ -15,10 +15,15 @@ jobs:
     # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
     # Healthy fleet label per precedent 6f35c12686; exemption recorded in
     # .github/runner-posture-exemptions.yml.
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
 
       - name: Set up Python
         uses: actions/setup-python@v5

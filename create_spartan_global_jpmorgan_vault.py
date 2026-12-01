@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Kore Collective Pty Ltd Sovereign Perpetual Vault Creation with JP Morgan
 Creates 250B USD + 2000 BTC vault with comprehensive synchronization and documentation
@@ -282,7 +285,7 @@ class SpartanGlobalVaultCreator:
                     "description": f"Day {day} Balance Verification",
                     "usd_balance": self.vault_data["usd_amount"],
                     "btc_balance": self.vault_data["btc_amount"],
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "verified": "JP MORGAN",
                 }
             )
@@ -350,7 +353,7 @@ class SpartanGlobalVaultCreator:
                 green_color,
             ),
             (
-                f"Synchronized: ALL SYSTEMS | Compliance: VERIFIED",
+                f"Synchronized: ALL SYSTEMS | Compliance: UNVERIFIED",
                 font_small,
                 green_color,
             ),
@@ -512,7 +515,7 @@ class SpartanGlobalVaultCreator:
                 "Kore Society Sovereign DAO",
                 "Cooperative Authority",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Notary Public",
@@ -640,13 +643,13 @@ class SpartanGlobalVaultCreator:
                 "Sarah K. Chen",
                 "Compliance Officer",
                 datetime.now().strftime("%Y-%m-%d"),
-                "VERIFIED",
+                "UNVERIFIED",
             ],
             [
                 "Michael R. Stevens",
                 "Account Manager",
                 datetime.now().strftime("%Y-%m-%d"),
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
         ]
 

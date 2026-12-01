@@ -1,3 +1,4 @@
+enabled: true
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
@@ -116,7 +117,7 @@ isolation:
 database:
   host: korenet-sql-san-prod.database.windows.net
   port: 1433
-  name: KoreNetProd
+  name: korenet_onboarding
   sslMode: require
 servicebus:
   namespace: sb-korenet-onboarding

@@ -64,7 +64,7 @@ def _conn_string() -> Optional[str]:
         [
             "kubectl", "--context", "akskoreneet", "-n", "korenet-copilot",
             "get", "secret", "mcp-postgres-db",
-            "-o", "jsonpath={.data.SQL_CONNECTION_STRING}",
+            "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
         ]
     )
     if not raw:
@@ -142,16 +142,10 @@ def registry() -> Dict[str, Any]:
     conn = _conn_string()
     if not conn:
         return {"error": "registry unreachable"}
-    import sys as _sqle_sys, pathlib as _sqle_plib
-    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+    import psycopg2
 
     out: Dict[str, Any] = {}
-    with _sql_connect(conn) as c, c.cursor() as cur:
+    with psycopg2.connect(conn) as c, c.cursor() as cur:
         cur.execute("SET TRANSACTION READ ONLY")
         cur.execute(
             "SELECT node_id, node_side, environment, region, enabled, production_enabled, "

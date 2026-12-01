@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -63,6 +64,35 @@ public static partial class KoreDb
     {
         provider ??= Provider(cfg);
         _ = IsSqlServer(provider);
+
+        if (IsSqlServer(provider))
+        {
+            // SQL Server (Azure SQL) is the system of record: prefer the explicit
+            // SQL env vars and never return a PostgreSQL/Npgsql connection string —
+            // legacy ConnectionStrings:* slots may still point at Postgres.
+            var envCs =
+                Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING");
+            if (!string.IsNullOrWhiteSpace(envCs) && !LooksLikeNpgsql(envCs))
+                return ApplySqlPoolCap(envCs);
+
+            foreach (var candidate in new[]
+                     {
+                         cfg?.GetConnectionString(csName ?? "FabricSqlDb"),
+                         cfg?.GetConnectionString("FabricSqlDb"),
+                         cfg?.GetConnectionString("SqlServer"),
+                         cfg?.GetConnectionString("FabricDbSqlServer"),
+                         cfg?.GetConnectionString(csName ?? "FabricDb"),
+                     })
+            {
+                if (!string.IsNullOrWhiteSpace(candidate) && !LooksLikeNpgsql(candidate))
+                    return ApplySqlPoolCap(candidate);
+            }
+            return null;
+        }
+
         return cfg?.GetConnectionString(csName ?? "FabricSqlDb")
                    ?? cfg?.GetConnectionString("FabricSqlDb")
                    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
@@ -74,11 +104,48 @@ public static partial class KoreDb
                    ?? cfg?.GetConnectionString(csName ?? "FabricDb");
     }
 
+    /// <summary>
+    /// Appends a fleet-wide SqlClient pool ceiling to SQL Server connection
+    /// strings that do not already declare one. Without a cap every pod can
+    /// grow each pool to the 100-connection default; across hundreds of
+    /// services that multiplies into the thousands of sessions that saturated
+    /// KoreNetProd. Override with KORENET_SQL_MAX_POOL_SIZE; set to 0 or a
+    /// value &gt;= 100 to effectively disable. Strings already carrying
+    /// Max Pool Size / Pooling=, or non-SqlClient shapes (ODBC Driver=,
+    /// Npgsql Host=), are returned unchanged.
+    /// </summary>
+    public static string ApplySqlPoolCap(string? connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString)) return connectionString!;
+        if (connectionString.IndexOf("Max Pool Size", StringComparison.OrdinalIgnoreCase) >= 0
+            || connectionString.IndexOf("Pooling=", StringComparison.OrdinalIgnoreCase) >= 0
+            || connectionString.IndexOf("Driver=", StringComparison.OrdinalIgnoreCase) >= 0
+            || LooksLikeNpgsql(connectionString))
+        {
+            return connectionString;
+        }
+
+        var raw = Environment.GetEnvironmentVariable("KORENET_SQL_MAX_POOL_SIZE") ?? "50";
+        if (!int.TryParse(raw, out var cap) || cap <= 0 || cap >= 100) return connectionString;
+        return connectionString.TrimEnd(';') + $";Max Pool Size={cap}";
+    }
+
+    /// <summary>
+    /// Heuristic: an Npgsql connection string carries Host=/Username= and no
+    /// Server= token. Used to keep PostgreSQL strings out of the SQL Server path.
+    /// </summary>
+    private static bool LooksLikeNpgsql(string connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString)) return false;
+        return connectionString.IndexOf("Host=", StringComparison.OrdinalIgnoreCase) >= 0
+               && connectionString.IndexOf("Server=", StringComparison.OrdinalIgnoreCase) < 0;
+    }
+
     /// <summary>Creates a closed <see cref="DbConnection"/> for the active provider.</summary>
     public static DbConnection Create(string connectionString, string? provider = null)
     {
         _ = IsSqlServer(provider);
-        return new SqlConnection(connectionString);
+        return new SqlConnection(ApplySqlPoolCap(connectionString));
     }
 
     /// <summary>Creates and opens a <see cref="DbConnection"/> for the active provider.</summary>
@@ -109,7 +176,7 @@ public static partial class KoreDb
         this DbContextOptionsBuilder builder, string connectionString, string? provider = null)
     {
         _ = IsSqlServer(provider);
-        return builder.UseSqlServer(connectionString);
+        return builder.UseSqlServer(ApplySqlPoolCap(connectionString));
     }
 
     public static DbContextOptionsBuilder<T> UseProvider<T>(
@@ -117,7 +184,7 @@ public static partial class KoreDb
         where T : DbContext
     {
         _ = IsSqlServer(provider);
-        return builder.UseSqlServer(connectionString);
+        return builder.UseSqlServer(ApplySqlPoolCap(connectionString));
     }
 
     /// <summary>Provider-aware "current UTC timestamp" SQL function name.</summary>
@@ -193,8 +260,37 @@ public static partial class KoreDb
     public static DbDataSource CreateDataSource(string connectionString, string? provider = null)
     {
         _ = IsSqlServer(provider);
-        return new SqlServerDataSource(connectionString);
+        return new SqlServerDataSource(ApplySqlPoolCap(connectionString));
     }
+
+    /// <summary>
+    /// Schema-shape probe cache for information_schema existence checks. Probes ran
+    /// per-call and generated ~350k/day of catalog queries; schema does not change
+    /// at runtime, so positives are cached for process lifetime and negatives for
+    /// <see cref="NegativeSchemaCacheTtl"/> so late migrations still register.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, (bool Exists, DateTimeOffset CachedUtc)> s_schemaCache
+        = new(StringComparer.OrdinalIgnoreCase);
+
+    private static readonly TimeSpan NegativeSchemaCacheTtl = TimeSpan.FromMinutes(5);
+
+    /// <summary>Clears the schema-probe cache (call after in-process migrations).</summary>
+    public static void InvalidateSchemaCache() => s_schemaCache.Clear();
+
+    public static bool TryGetCachedSchemaCheck(string key, out bool exists)
+    {
+        exists = false;
+        if (!s_schemaCache.TryGetValue(key, out var e)) return false;
+        if (e.Exists || DateTimeOffset.UtcNow - e.CachedUtc < NegativeSchemaCacheTtl)
+        {
+            exists = e.Exists;
+            return true;
+        }
+        return false;
+    }
+
+    public static void CacheSchemaCheck(string key, bool exists)
+        => s_schemaCache[key] = (exists, DateTimeOffset.UtcNow);
 
     /// <summary>
     /// Provider-neutral relation-existence check against information_schema.
@@ -205,6 +301,12 @@ public static partial class KoreDb
         DbConnection conn, string? schema, string table, CancellationToken ct = default,
         DbTransaction? tx = null)
     {
+        var cacheKey = $"{conn.Database}|rel|{schema ?? "*"}|{table}";
+        if (tx is null && TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         await using var cmd = conn.Command(
             "SELECT COUNT(*) FROM information_schema.tables " +
             "WHERE table_name = @t AND (@s IS NULL OR table_schema = @s) " +
@@ -212,7 +314,42 @@ public static partial class KoreDb
         cmd.AddParam("@t", table);
         cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
         var result = await cmd.ExecuteScalarAsync(ct);
-        return result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        var exists = result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        if (tx is null)
+        {
+            CacheSchemaCheck(cacheKey, exists);
+        }
+        return exists;
+    }
+
+    /// <summary>
+    /// Provider-neutral column-existence check against information_schema, cached
+    /// like <see cref="RelationExistsAsync"/>.
+    /// </summary>
+    public static async Task<bool> ColumnExistsAsync(
+        DbConnection conn, string? schema, string table, string column, CancellationToken ct = default,
+        DbTransaction? tx = null)
+    {
+        var cacheKey = $"{conn.Database}|col|{schema ?? "*"}|{table}|{column}";
+        if (tx is null && TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
+        await using var cmd = conn.Command(
+            "SELECT COUNT(*) FROM information_schema.columns " +
+            "WHERE table_name = @t AND column_name = @c AND (@s IS NULL OR table_schema = @s) " +
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema')", tx);
+        cmd.AddParam("@t", table);
+        cmd.AddParam("@c", column);
+        cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
+        var result = await cmd.ExecuteScalarAsync(ct);
+        var exists = result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        if (tx is null)
+        {
+            CacheSchemaCheck(cacheKey, exists);
+        }
+        return exists;
     }
 
     /// <summary>Resolved <see cref="DbDataSource"/> for the active provider.</summary>

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JP Morgan Cologne Perpetual Institutional Vault - Comprehensive Documentation Generator
 Creates vault certificate, NVC-issued certificate, vault summary, and all certificates as PDF
@@ -361,12 +364,12 @@ class JPMorganCologneVaultDocumentGenerator:
         story.append(Paragraph("COMPLIANCE & VERIFICATION", self.styles["JPMHeader"]))
         compliance_data = [
             ["Compliance Item", "Status"],
-            ["Regulatory Compliance", "✓ VERIFIED"],
-            ["AML/KYC Screening", "✓ COMPLETED"],
+            ["Regulatory Compliance", "✓ UNVERIFIED"],
+            ["AML/KYC Screening", "✓ NOT_EVIDENCED"],
             ["Multi-Signature Validation", "✓ ENABLED"],
             ["Blockchain Anchoring", "✓ ACTIVE"],
             ["ULL Broadcast", "✓ SYNCHRONIZED"],
-            ["Master Vault Sync", "✓ COMPLETED"],
+            ["Master Vault Sync", "✓ NOT_EVIDENCED"],
         ]
 
         compliance_table = Table(compliance_data, colWidths=[3 * inch, 3 * inch])

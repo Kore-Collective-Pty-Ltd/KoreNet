@@ -96,7 +96,7 @@ ${failClosed}
 ## Governance invariants (never bypass)
 
 - \`correlationId\` on every request/response; \`causationId\` on caused messages.
-- Reads via sql-mcp only; writes via fabric-proxy-mcp only, LICK-signed.
+- Reads via postgres-mcp only; writes via fabric-proxy-mcp only, LICK-signed.
 - \`getAgentStatus\` before \`routeToAgent\`; never route to a non-\`healthy\` agent.
 `;
 }

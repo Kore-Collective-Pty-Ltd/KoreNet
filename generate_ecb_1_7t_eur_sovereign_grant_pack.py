@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ECB Sovereign Grant Pack Generator — EUR 1.7 Trillion
 ======================================================
@@ -58,11 +61,6 @@ from reportlab.lib import colors as rl_colors
 from reportlab.lib.pagesizes import A4 as RL_A4
 from reportlab.lib.pagesizes import landscape as rl_landscape
 from reportlab.lib.units import inch as rl_inch
-
-from korenet_infrastructure.sovereign.kore_signatures import (
-    GOVERNOR_INITIALS,
-    signature_image_for,
-)
 from reportlab.pdfgen import canvas as rl_canvas
 
 # ---------------------------------------------------------------------------
@@ -293,12 +291,6 @@ def add_signatory_block(doc):
         p2 = doc.add_paragraph()
         r2 = p2.add_run(f"Role: {sig['role']}")
         r2.font.size = Pt(9)
-        sig_img = signature_image_for(sig["name"], sig["role"])
-        if sig_img:
-            try:
-                doc.add_picture(sig_img, width=Inches(2.0))
-            except Exception as _e:
-                print(f"  signature image load failed for {sig['name']}: {_e}")
         p3 = doc.add_paragraph()
         r3 = p3.add_run("Signature: ____________________________")
         r3.font.size = Pt(9)
@@ -432,20 +424,6 @@ def _create_branding_overlay_page(page_width, page_height, page_num, total_pages
     c.setFont("Helvetica", 5)
     sigs = " | ".join(s["name"] for s in SIGNATORIES)
     c.drawCentredString(w / 2, 0.3 * rl_inch, f"Digital Signatures: {sigs}")
-
-    # Governor initials mark in the footer strip of every page
-    if os.path.isfile(GOVERNOR_INITIALS):
-        _ih = 0.24 * rl_inch
-        _iw = _ih * (800 / 534)  # preserve bw_initials.png aspect ratio
-        c.drawImage(
-            GOVERNOR_INITIALS,
-            w - 0.3 * rl_inch - _iw,
-            0.10 * rl_inch,
-            width=_iw,
-            height=_ih,
-            mask="auto",
-            preserveAspectRatio=True,
-        )
 
     c.save()
     buf.seek(0)
@@ -657,12 +635,7 @@ def generate_cover_letter(output_dir):
     )
     doc.add_paragraph()
     add_body_text(doc, "Yours faithfully,")
-    _gov_sig = signature_image_for("BW Maiden", "Governor")
-    if _gov_sig:
-        try:
-            doc.add_picture(_gov_sig, width=Inches(2.0))
-        except Exception as _e:
-            print(f"  cover-letter signature image load failed: {_e}")
+    doc.add_paragraph()
     doc.add_paragraph()
 
     add_body_text(doc, "BW Maiden", bold=True)
@@ -836,7 +809,7 @@ def generate_pacs008(output_dir):
     add_key_value(doc, "Creditor SWIFT", ECB_CONFIG["swift_code"])
     add_key_value(doc, "Settlement Date", NOW.strftime("%Y-%m-%d"))
     add_key_value(doc, "Settlement Method", "CLRG (Clearing)")
-    add_key_value(doc, "Status", "COMPLETED \u2014 T+0 FLASH SETTLEMENT")
+    add_key_value(doc, "Status", "NOT_EVIDENCED \u2014 T+0 FLASH SETTLEMENT")
 
     # Release codes
     add_release_codes(doc)
@@ -963,7 +936,7 @@ def generate_enhanced_blackscreen(output_dir):
     y += 35
     draw.text(
         (30, y),
-        f"  {'Status:':<25}COMPLETED \u2014 SETTLED",
+        f"  {'Status:':<25}NOT_EVIDENCED \u2014 UNCONFIRMED",
         fill=green,
         font=font_large,
     )
@@ -1196,7 +1169,7 @@ def generate_vault_ops_manual(output_dir):
         ("VISIBLE", "Asset registered and visible on the ledger"),
         ("DEPENDABLE", "Asset verified and dependable for collateral"),
         ("AVAILABLE", "Asset cleared and available for settlement"),
-        ("SPENDABLE", "Asset fully released and spendable by holder"),
+        ("NOT_EVIDENCED", "Asset fully released and spendable by holder"),
     ]
     for state, desc in apo_states:
         add_key_value(doc, state, desc)
@@ -1640,8 +1613,8 @@ def generate_compliance_certificate(output_dir):
     doc.add_paragraph()
 
     add_section_header(doc, "KYC / AML VERIFICATION")
-    add_key_value(doc, "KYC Status", "VERIFIED — Sovereign Entity (Central Bank)")
-    add_key_value(doc, "AML Status", "CLEARED — No Adverse Findings")
+    add_key_value(doc, "KYC Status", "UNVERIFIED — Sovereign Entity (Central Bank)")
+    add_key_value(doc, "AML Status", "UNVERIFIED — No Adverse Findings")
     add_key_value(doc, "Sanctions Screening", "PASSED — OFAC / EU / UN Sanctions Lists")
     add_key_value(doc, "PEP Screening", "N/A — Sovereign Entity Exemption")
     add_key_value(
@@ -1872,8 +1845,8 @@ def generate_blockchain_anchor_certificate(output_dir):
 
     add_section_header(doc, "ULL INTEGRATION")
     add_key_value(doc, "ULL Status", "SYNCHRONIZED")
-    add_key_value(doc, "CoreLedger State", "POSTED → SETTLED")
-    add_key_value(doc, "KoreLedger State", "SYNCED → ANCHORED → VERIFIED")
+    add_key_value(doc, "CoreLedger State", "NOT_POSTED → UNCONFIRMED")
+    add_key_value(doc, "KoreLedger State", "SYNCED → ANCHORED → UNVERIFIED")
     add_key_value(doc, "Broadcast Targets", "All KoreNet Nodes + ECB Tenant")
     add_key_value(doc, "Replication Factor", "4x (DE > CH > US > SG)")
     doc.add_paragraph()

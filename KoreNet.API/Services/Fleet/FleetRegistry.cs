@@ -66,7 +66,7 @@ namespace KoreNet.API.Services.Fleet
             new("00946523-fd8d-4c29-a05c-1159fdc57b9c", "morrison", "Morrison", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("96817616-dfc5-444c-b12b-40c4e2ccbd42", "omegafinal-certification-authority", "OMEGAFINAL Certification Authority", new[]{"korenet-compliance-errors","korenet-infrastructure-errors"}, new[]{"agent.certification.issued","agent.certification.revoked"}),
             new("c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063", "omegafinal-librarian", "OMEGAFINAL Librarian", new[]{"korenet-infrastructure-errors"}, new[]{"library.integrity.finding","library.catalog.updated"}),
-            new("3f2137cf-8ea1-4bb6-a18f-834e54ab2c99", "omegafinal-training-director", "OMEGAFINAL Training Director", new[]{"korenet-infrastructure-errors"}, new[]{"training.assessment.recorded","training.recertification.due"}),
+            new("c6e7beab-471b-4b6f-b45f-4026b1521d57", "omegafinal-training-director", "OMEGAFINAL Training Director", new[]{"korenet-infrastructure-errors"}, new[]{"training.assessment.recorded","training.recertification.due"}),
             new("da6cb234-2328-4d83-9a63-c2ac82417cb3", "orchestrator", "Orchestrator", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("ed9e6eda-e675-4a43-aedb-88c094d2c25b", "quantum-satellite-mesh", "Quantum Satellite Mesh", new[]{"korenet-infrastructure-errors"}, new[]{"korenet-infrastructure-events"}),
             new("84e75303-7f8d-4f02-8f2d-09617fb86ac5", "sentinel", "Sentinel", new[]{"korenet-infrastructure-errors","korenet-vault-errors"}, new[]{"korenet-infrastructure-events"}),

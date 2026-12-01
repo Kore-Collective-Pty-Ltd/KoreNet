@@ -15,8 +15,9 @@ public static class FabricLedgerSchemaInitializer
 
         const string sql =
             """
-            IF OBJECT_ID(N'fabric_ledger_entries') IS NULL
-            CREATE TABLE fabric_ledger_entries (
+            IF SCHEMA_ID(N'fabric') IS NULL EXEC(N'CREATE SCHEMA [fabric];');
+            IF OBJECT_ID(N'fabric.fabric_ledger_entries') IS NULL
+            CREATE TABLE fabric.fabric_ledger_entries (
                 id uniqueidentifier PRIMARY KEY,
                 entry_id nvarchar(100) NOT NULL,
                 entry_type nvarchar(100) NOT NULL,
@@ -35,15 +36,15 @@ public static class FabricLedgerSchemaInitializer
                 metadata_json nvarchar(max) NOT NULL DEFAULT '{}',
                 created_at datetime2 NOT NULL
             );
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_entries_entry_id' AND object_id = OBJECT_ID('fabric_ledger_entries'))
-            CREATE UNIQUE INDEX ix_fabric_ledger_entries_entry_id ON fabric_ledger_entries(entry_id);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_entries_idempotency_key' AND object_id = OBJECT_ID('fabric_ledger_entries'))
-            CREATE UNIQUE INDEX ix_fabric_ledger_entries_idempotency_key ON fabric_ledger_entries(idempotency_key);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_entries_account_created' AND object_id = OBJECT_ID('fabric_ledger_entries'))
-            CREATE INDEX ix_fabric_ledger_entries_account_created ON fabric_ledger_entries(account_id, created_at);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_entries_entry_id' AND object_id = OBJECT_ID('fabric.fabric_ledger_entries'))
+            CREATE UNIQUE INDEX ix_fabric_ledger_entries_entry_id ON fabric.fabric_ledger_entries(entry_id);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_entries_idempotency_key' AND object_id = OBJECT_ID('fabric.fabric_ledger_entries'))
+            CREATE UNIQUE INDEX ix_fabric_ledger_entries_idempotency_key ON fabric.fabric_ledger_entries(idempotency_key);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_entries_account_created' AND object_id = OBJECT_ID('fabric.fabric_ledger_entries'))
+            CREATE INDEX ix_fabric_ledger_entries_account_created ON fabric.fabric_ledger_entries(account_id, created_at);
 
-            IF OBJECT_ID(N'fabric_ledger_transactions') IS NULL
-            CREATE TABLE fabric_ledger_transactions (
+            IF OBJECT_ID(N'fabric.fabric_ledger_transactions') IS NULL
+            CREATE TABLE fabric.fabric_ledger_transactions (
                 id uniqueidentifier PRIMARY KEY,
                 log_id nvarchar(100) NOT NULL,
                 transaction_id nvarchar(200) NOT NULL,
@@ -61,15 +62,15 @@ public static class FabricLedgerSchemaInitializer
                 metadata_json nvarchar(max) NOT NULL DEFAULT '{}',
                 created_at datetime2 NOT NULL
             );
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_transactions_log_id' AND object_id = OBJECT_ID('fabric_ledger_transactions'))
-            CREATE UNIQUE INDEX ix_fabric_ledger_transactions_log_id ON fabric_ledger_transactions(log_id);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_transactions_idempotency_key' AND object_id = OBJECT_ID('fabric_ledger_transactions'))
-            CREATE UNIQUE INDEX ix_fabric_ledger_transactions_idempotency_key ON fabric_ledger_transactions(idempotency_key);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_transactions_transaction_created' AND object_id = OBJECT_ID('fabric_ledger_transactions'))
-            CREATE INDEX ix_fabric_ledger_transactions_transaction_created ON fabric_ledger_transactions(transaction_id, created_at);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_transactions_log_id' AND object_id = OBJECT_ID('fabric.fabric_ledger_transactions'))
+            CREATE UNIQUE INDEX ix_fabric_ledger_transactions_log_id ON fabric.fabric_ledger_transactions(log_id);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_transactions_idempotency_key' AND object_id = OBJECT_ID('fabric.fabric_ledger_transactions'))
+            CREATE UNIQUE INDEX ix_fabric_ledger_transactions_idempotency_key ON fabric.fabric_ledger_transactions(idempotency_key);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_transactions_transaction_created' AND object_id = OBJECT_ID('fabric.fabric_ledger_transactions'))
+            CREATE INDEX ix_fabric_ledger_transactions_transaction_created ON fabric.fabric_ledger_transactions(transaction_id, created_at);
 
-            IF OBJECT_ID(N'fabric_ledger_audit_entries') IS NULL
-            CREATE TABLE fabric_ledger_audit_entries (
+            IF OBJECT_ID(N'fabric.fabric_ledger_audit_entries') IS NULL
+            CREATE TABLE fabric.fabric_ledger_audit_entries (
                 id uniqueidentifier PRIMARY KEY,
                 audit_id nvarchar(100) NOT NULL,
                 action nvarchar(100) NOT NULL,
@@ -87,15 +88,15 @@ public static class FabricLedgerSchemaInitializer
                 context_json nvarchar(max) NOT NULL DEFAULT '{}',
                 created_at datetime2 NOT NULL
             );
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_audit_entries_audit_id' AND object_id = OBJECT_ID('fabric_ledger_audit_entries'))
-            CREATE UNIQUE INDEX ix_fabric_ledger_audit_entries_audit_id ON fabric_ledger_audit_entries(audit_id);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_audit_entries_idempotency_key' AND object_id = OBJECT_ID('fabric_ledger_audit_entries'))
-            CREATE UNIQUE INDEX ix_fabric_ledger_audit_entries_idempotency_key ON fabric_ledger_audit_entries(idempotency_key);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_audit_entries_resource_created' AND object_id = OBJECT_ID('fabric_ledger_audit_entries'))
-            CREATE INDEX ix_fabric_ledger_audit_entries_resource_created ON fabric_ledger_audit_entries(resource_type, resource_id, created_at);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_audit_entries_audit_id' AND object_id = OBJECT_ID('fabric.fabric_ledger_audit_entries'))
+            CREATE UNIQUE INDEX ix_fabric_ledger_audit_entries_audit_id ON fabric.fabric_ledger_audit_entries(audit_id);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_audit_entries_idempotency_key' AND object_id = OBJECT_ID('fabric.fabric_ledger_audit_entries'))
+            CREATE UNIQUE INDEX ix_fabric_ledger_audit_entries_idempotency_key ON fabric.fabric_ledger_audit_entries(idempotency_key);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_audit_entries_resource_created' AND object_id = OBJECT_ID('fabric.fabric_ledger_audit_entries'))
+            CREATE INDEX ix_fabric_ledger_audit_entries_resource_created ON fabric.fabric_ledger_audit_entries(resource_type, resource_id, created_at);
 
-            IF OBJECT_ID(N'fabric_ledger_reconciliations') IS NULL
-            CREATE TABLE fabric_ledger_reconciliations (
+            IF OBJECT_ID(N'fabric.fabric_ledger_reconciliations') IS NULL
+            CREATE TABLE fabric.fabric_ledger_reconciliations (
                 id uniqueidentifier PRIMARY KEY,
                 reconciliation_id nvarchar(100) NOT NULL,
                 source_ledger nvarchar(200) NOT NULL,
@@ -114,15 +115,15 @@ public static class FabricLedgerSchemaInitializer
                 started_at datetime2 NOT NULL,
                 completed_at datetime2
             );
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_reconciliations_reconciliation_id' AND object_id = OBJECT_ID('fabric_ledger_reconciliations'))
-            CREATE UNIQUE INDEX ix_fabric_ledger_reconciliations_reconciliation_id ON fabric_ledger_reconciliations(reconciliation_id);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_reconciliations_idempotency_key' AND object_id = OBJECT_ID('fabric_ledger_reconciliations'))
-            CREATE UNIQUE INDEX ix_fabric_ledger_reconciliations_idempotency_key ON fabric_ledger_reconciliations(idempotency_key);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_reconciliations_status_started' AND object_id = OBJECT_ID('fabric_ledger_reconciliations'))
-            CREATE INDEX ix_fabric_ledger_reconciliations_status_started ON fabric_ledger_reconciliations(status, started_at);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_reconciliations_reconciliation_id' AND object_id = OBJECT_ID('fabric.fabric_ledger_reconciliations'))
+            CREATE UNIQUE INDEX ix_fabric_ledger_reconciliations_reconciliation_id ON fabric.fabric_ledger_reconciliations(reconciliation_id);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_reconciliations_idempotency_key' AND object_id = OBJECT_ID('fabric.fabric_ledger_reconciliations'))
+            CREATE UNIQUE INDEX ix_fabric_ledger_reconciliations_idempotency_key ON fabric.fabric_ledger_reconciliations(idempotency_key);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_ledger_reconciliations_status_started' AND object_id = OBJECT_ID('fabric.fabric_ledger_reconciliations'))
+            CREATE INDEX ix_fabric_ledger_reconciliations_status_started ON fabric.fabric_ledger_reconciliations(status, started_at);
 
-            IF OBJECT_ID(N'fabric_institution_topologies') IS NULL
-            CREATE TABLE fabric_institution_topologies (
+            IF OBJECT_ID(N'fabric.fabric_institution_topologies') IS NULL
+            CREATE TABLE fabric.fabric_institution_topologies (
                 id uniqueidentifier PRIMARY KEY,
                 institution_key nvarchar(64) NOT NULL,
                 display_name nvarchar(200) NOT NULL,
@@ -139,10 +140,10 @@ public static class FabricLedgerSchemaInitializer
                 created_at datetime2 NOT NULL,
                 updated_at datetime2 NOT NULL
             );
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_institution_topologies_institution_key' AND object_id = OBJECT_ID('fabric_institution_topologies'))
-            CREATE UNIQUE INDEX ix_fabric_institution_topologies_institution_key ON fabric_institution_topologies(institution_key);
-            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_institution_topologies_trust_ledger' AND object_id = OBJECT_ID('fabric_institution_topologies'))
-            CREATE INDEX ix_fabric_institution_topologies_trust_ledger ON fabric_institution_topologies(external_trust_status, fabric_ledger_status);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_institution_topologies_institution_key' AND object_id = OBJECT_ID('fabric.fabric_institution_topologies'))
+            CREATE UNIQUE INDEX ix_fabric_institution_topologies_institution_key ON fabric.fabric_institution_topologies(institution_key);
+            IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_fabric_institution_topologies_trust_ledger' AND object_id = OBJECT_ID('fabric.fabric_institution_topologies'))
+            CREATE INDEX ix_fabric_institution_topologies_trust_ledger ON fabric.fabric_institution_topologies(external_trust_status, fabric_ledger_status);
             """;
 
         // ExecuteSqlRaw parses the SQL as a composite format string; run via raw command.

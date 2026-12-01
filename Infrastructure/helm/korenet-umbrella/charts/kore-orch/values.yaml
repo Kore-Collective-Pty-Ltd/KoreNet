@@ -306,14 +306,14 @@ autoscaling:
 healthCheck:
   enabled: true
   liveness:
-    path: /healthz
+    path: /health/live
     port: 8080
     initialDelaySeconds: 30
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   readiness:
-    path: /healthz
+    path: /health/ready
     port: 8080
     initialDelaySeconds: 5
     periodSeconds: 5

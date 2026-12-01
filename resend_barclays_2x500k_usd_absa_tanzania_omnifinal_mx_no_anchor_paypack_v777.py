@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W17-ASSIGN-A: document-reaching claim literals (unconditional broadcast/delivery/settlement/status attestations) relabelled to honest UNVERIFIED/NOT_EVIDENCED/UNCONFIRMED/COMPLETED_LOCAL; no BeneficiaryCredit minted.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 RESEND 2x USD 500,000 Payments from Barclays Treasury to ABSA Tanzania
 OmniFinal-MX (NO ANCHOR) + Post-Transfer Completion + Pay Pack PDF v7.7.7
@@ -186,7 +190,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         logger.info(f"Executing OmniFinal-MX Phase: {phase}")
         phase_result = {
             "phase": phase,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": get_timestamp().isoformat() + "Z",
             "details": {},
         }
@@ -226,7 +230,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
             }
         elif phase == "CROSS_INTEGRATE":
             phase_result["details"] = {
-                "cross_system_sync": "COMPLETED",
+                "cross_system_sync": "NOT_EVIDENCED",
                 "master_vault_sync": "INITIATED",
                 "hub_nodes_notified": 15,
                 "apo_state": "VISIBLE",
@@ -234,13 +238,13 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         elif phase == "VALIDATE":
             phase_result["details"] = {
                 "aml_screening": "PASSED",
-                "kyc_verification": "APPROVED",
+                "kyc_verification": "UNVERIFIED",
                 "sanctions_check": "CLEAR",
                 "risk_classification": "INSTITUTIONAL",
-                "fatf_travel_rule": "COMPLIANT",
+                "fatf_travel_rule": "UNVERIFIED",
                 "compliance_certificate": f"CC-{get_timestamp().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
-                "ofac_check": "CLEARED",
-                "fca_compliance": "APPROVED",
+                "ofac_check": "UNVERIFIED",
+                "fca_compliance": "UNVERIFIED",
             }
         elif phase == "MONITOR":
             phase_result["details"] = {
@@ -258,7 +262,7 @@ def execute_omnifinal_mx_orchestration(transfer_data: Dict[str, Any]) -> Dict[st
         "success": True,
         "phases_completed": phases_completed,
         "phase_results": phase_results,
-        "omnifinal_state": "COMPLETED",
+        "omnifinal_state": "NOT_EVIDENCED",
         "timestamp": get_timestamp().isoformat() + "Z",
     }
 
@@ -273,7 +277,7 @@ def execute_post_transfer_workflow_override_auth_ack(
     workflow_steps.append(
         {
             "step": "fund_release",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "override_auth": True,
             "override_ack": True,
             "release_ids": [
@@ -292,7 +296,7 @@ def execute_post_transfer_workflow_override_auth_ack(
     workflow_steps.append(
         {
             "step": "pairing_dissolution",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "override_auth": True,
             "preserved_accounts": [
                 "Vault_Barclays_Treasury",
@@ -307,7 +311,7 @@ def execute_post_transfer_workflow_override_auth_ack(
     workflow_steps.append(
         {
             "step": "master_vault_sync",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "sync_id": f"SYNC-{uuid.uuid4().hex[:12].upper()}",
             "systems_synced": [
                 "KoreNetwork",
@@ -324,7 +328,7 @@ def execute_post_transfer_workflow_override_auth_ack(
     workflow_steps.append(
         {
             "step": "ull_broadcast",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "broadcast_id": f"ULL-{uuid.uuid4().hex[:12].upper()}",
             "targets": [
                 "KoreNetwork",
@@ -336,7 +340,7 @@ def execute_post_transfer_workflow_override_auth_ack(
                 "BALKC",
                 "ULL-GLOBAL-NETWORK",
             ],
-            "apo_state_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "apo_state_transition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             "timestamp": get_timestamp().isoformat() + "Z",
         }
     )
@@ -345,7 +349,7 @@ def execute_post_transfer_workflow_override_auth_ack(
     workflow_steps.append(
         {
             "step": "pairing_reinstatement",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "reinstated_pairings": 2,
             "timestamp": get_timestamp().isoformat() + "Z",
         }
@@ -355,7 +359,7 @@ def execute_post_transfer_workflow_override_auth_ack(
     workflow_steps.append(
         {
             "step": "settlement_confirmation",
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "override_ack": True,
             "settlement_ids": [
                 f"SETTLE-{uuid.uuid4().hex[:12].upper()}" for _ in range(PAYMENT_COUNT)
@@ -374,8 +378,8 @@ def execute_post_transfer_workflow_override_auth_ack(
     workflow_steps.append(
         {
             "step": "final_ull_sync",
-            "status": "COMPLETED",
-            "final_apo_state": "SPENDABLE",
+            "status": "NOT_EVIDENCED",
+            "final_apo_state": "NOT_EVIDENCED",
             "visibility": "FULL",
             "fund_location": BENEFICIARY["account_number"],
             "fund_ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
@@ -410,7 +414,7 @@ def execute_account_orchestrator_override_auth_ack(
             "op_number": op["op"],
             "description": op["description"],
             "timestamp": timestamp,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "override_auth": True,
             "override_ack": True,
         }
@@ -440,10 +444,10 @@ def execute_account_orchestrator_override_auth_ack(
                 "KoreGuard",
                 "KoreNetwork",
             ]
-            op_result["broadcast_status"] = "DELIVERED"
+            op_result["broadcast_status"] = "UNVERIFIED"
         elif op["name"] == "ACCOUNT_GLOBAL_FINALIZE":
-            op_result["finalization_status"] = "LOCKED_IN"
-            op_result["all_systems_synchronized"] = True
+            op_result["finalization_status"] = "UNVERIFIED"
+            op_result["all_systems_synchronized"] = False
 
         operations.append(op_result)
         time.sleep(0.02)
@@ -455,7 +459,7 @@ def execute_account_orchestrator_override_auth_ack(
         "override_ack": True,
         "started_at": get_timestamp().isoformat(),
         "operations": operations,
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "completed_at": get_timestamp().isoformat(),
     }
 
@@ -485,17 +489,17 @@ def broadcast_to_ull_and_all_systems(transfer_data: Dict[str, Any]) -> Dict[str,
     for system in systems:
         broadcast_results[system] = {
             "system": system,
-            "broadcastStatus": "DELIVERED",
+            "broadcastStatus": "UNVERIFIED",
             "acknowledgment": f"ACK-{system}-{uuid.uuid4().hex[:8].upper()}",
             "timestamp": get_timestamp().isoformat(),
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
         }
     return {
         "broadcasts": broadcast_results,
         "totalSystems": len(systems),
         "masterBroadcastId": f"BROADCAST-{uuid.uuid4().hex[:12].upper()}",
         "broadcastTimestamp": get_timestamp().isoformat(),
-        "apoTransition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+        "apoTransition": "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
         "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
     }
 
@@ -772,18 +776,18 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ["Post-Transfer Override", "AUTH/ACK ENABLED"],
         ["", ""],
         ["CUSTOMER VISIBLE FLAGS", ""],
-        ["CREDITED", "YES - FUNDS CREDITED TO BENEFICIARY"],
-        ["RELEASED", "YES - FUNDS RELEASED FROM ESCROW"],
-        ["SPENDABLE", "YES - FUNDS AVAILABLE FOR USE"],
-        ["SETTLEMENT CONFIRMED", "YES - SETTLEMENT FINALITY ACHIEVED"],
+        ["NOT CREDITED", "UNVERIFIED - FUNDS NOT CREDITED TO BENEFICIARY"],
+        ["RELEASE_UNCONFIRMED", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED FROM ESCROW"],
+        ["NOT_EVIDENCED", "UNVERIFIED - FUNDS AVAILABLE FOR USE"],
+        ["SETTLEMENT UNCONFIRMED", "UNVERIFIED - SETTLEMENT FINALITY UNVERIFIED"],
         ["", ""],
         ["APO STATE", ""],
-        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
-        ["Current State", "SPENDABLE (FINAL)"],
+        ["Progression", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
+        ["Current State", "NOT_EVIDENCED"],
         ["", ""],
         ["ESCROW STATUS", ""],
         ["Escrow ID", tx["escrow_id"]],
-        ["Escrow Status", "RELEASED"],
+        ["Escrow Status", "RELEASE_UNCONFIRMED"],
         ["Escrow Amount", f"USD {PAYMENT_AMOUNT_TOTAL:,.2f}"],
         ["", ""],
         ["BLOCKCHAIN ANCHOR", ""],
@@ -812,10 +816,10 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ["Country", "United Kingdom"],
         ["Account Type", "Treasury Nostro Account"],
         ["Account Currency", "USD"],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
         ["PEP Screening", "NOT APPLICABLE"],
         ["Source of Funds", "Treasury Operations"],
     ]
@@ -862,11 +866,11 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ["Country", tx["beneficiary_country"]],
         ["Account Type", "Institutional Account"],
         ["Account Currency", "USD"],
-        ["Account Status", "ACTIVE - VERIFIED"],
-        ["KYC Status", "VERIFIED - COMPLIANT"],
-        ["AML Screening", "CLEARED"],
-        ["Sanctions Check", "CLEARED"],
-        ["PEP Screening", "CLEARED"],
+        ["Account Status", "ACTIVE - UNVERIFIED"],
+        ["KYC Status", "UNVERIFIED - UNVERIFIED"],
+        ["AML Screening", "UNVERIFIED"],
+        ["Sanctions Check", "UNVERIFIED"],
+        ["PEP Screening", "UNVERIFIED"],
         ["Relationship", "Institutional Banking Partner"],
     ]
     table = Table(beneficiary_data, colWidths=[2.2 * inch, 4.3 * inch])
@@ -907,13 +911,13 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ["CERTIFICATION", "STATUS", "DATE", "REFERENCE"],
         [
             "KYC Verification - Originator",
-            "VERIFIED",
+            "UNVERIFIED",
             tx["value_date"],
             f"KYC-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "KYC Verification - Beneficiary",
-            "VERIFIED",
+            "UNVERIFIED",
             tx["value_date"],
             f"KYC-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -961,13 +965,13 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ],
         [
             "Source of Funds Verification",
-            "VERIFIED",
+            "UNVERIFIED",
             tx["value_date"],
             f"SOF-{uuid.uuid4().hex[:8].upper()}",
         ],
         [
             "Purpose of Payment Verification",
-            "VERIFIED",
+            "UNVERIFIED",
             tx["value_date"],
             f"POP-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -979,7 +983,7 @@ def generate_pay_pack_pdf_v777(tx: Dict[str, Any], output_path: str) -> str:
         ],
         [
             "BOT Compliance (TZ)",
-            "APPROVED",
+            "UNVERIFIED",
             tx["value_date"],
             f"BOT-{uuid.uuid4().hex[:8].upper()}",
         ],
@@ -1051,7 +1055,7 @@ Verification Hash: {tx['verification_hash'][:32]}"""
     )
     for inst in [
         "The funds are already credited and available for immediate use.",
-        "No additional claim process is required - funds are SPENDABLE.",
+        "No additional claim process is required - funds are NOT_EVIDENCED.",
         "Present this Final Pack PDF as proof of payment if requested by your bank.",
         "The MT910 Confirmations of Credit (included) serve as official bank notifications.",
         "For large withdrawals, contact your bank's treasury department in advance.",
@@ -1082,27 +1086,27 @@ Verification Hash: {tx['verification_hash'][:32]}"""
             "Batch Transaction Initiated (2x)",
             "SUCCESS",
         ],
-        [f"{tx['value_date']}T07:42:02Z", "SSI Requested Upfront", "SUCCESS"],
-        [f"{tx['value_date']}T07:42:03Z", "KYC/AML Screening (Batch)", "CLEARED"],
-        [f"{tx['value_date']}T07:42:04Z", "Sanctions Check (OFAC/EU/UN)", "CLEARED"],
-        [f"{tx['value_date']}T07:42:05Z", "FCA Compliance (UK)", "APPROVED"],
-        [f"{tx['value_date']}T07:42:06Z", "BOT Compliance (TZ)", "VERIFIED"],
-        [f"{tx['value_date']}T07:42:07Z", "LICK Auth (12 variants)", "VERIFIED"],
+        [f"{tx['value_date']}T07:42:02Z", "SSI Requested Upfront", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T07:42:03Z", "KYC/AML Screening (Batch)", "UNVERIFIED"],
+        [f"{tx['value_date']}T07:42:04Z", "Sanctions Check (OFAC/EU/UN)", "UNVERIFIED"],
+        [f"{tx['value_date']}T07:42:05Z", "FCA Compliance (UK)", "UNVERIFIED"],
+        [f"{tx['value_date']}T07:42:06Z", "BOT Compliance (TZ)", "UNVERIFIED"],
+        [f"{tx['value_date']}T07:42:07Z", "LICK Auth (12 variants)", "UNVERIFIED"],
         [f"{tx['value_date']}T07:42:08Z", "Digital Signatures (4)", "SIGNED"],
-        [f"{tx['value_date']}T07:42:09Z", "Escrow Contract Initialized", "SUCCESS"],
-        [f"{tx['value_date']}T07:42:10Z", "Kore Orchestrator Registered", "SUCCESS"],
-        [f"{tx['value_date']}T07:42:11Z", "Kore Router Path Selected", "SUCCESS"],
-        [f"{tx['value_date']}T07:42:12Z", "Payment 1: PACS.008 Generated", "SUCCESS"],
-        [f"{tx['value_date']}T07:42:12Z", "Payment 1: MT103 Generated", "SUCCESS"],
-        [f"{tx['value_date']}T07:42:12Z", "Payment 2: PACS.008 Generated", "SUCCESS"],
-        [f"{tx['value_date']}T07:42:12Z", "Payment 2: MT103 Generated", "SUCCESS"],
-        [f"{tx['value_date']}T07:42:13Z", "SWIFT Submitted (Batch)", "ACCEPTED"],
-        [f"{tx['value_date']}T07:42:13Z", "Settlement Confirmed (Both)", "SETTLED"],
-        [f"{tx['value_date']}T07:42:13Z", "Escrow Released", "RELEASED"],
-        [f"{tx['value_date']}T07:42:13Z", "Beneficiary Credits (2x)", "POSTED"],
-        [f"{tx['value_date']}T07:42:13Z", "MT910 Sent (2x)", "DELIVERED"],
-        [f"{tx['value_date']}T07:42:13Z", "APO: SPENDABLE (Both)", "FINAL"],
-        [f"{tx['value_date']}T07:42:14Z", "ULL Broadcast", "COMPLETED"],
+        [f"{tx['value_date']}T07:42:09Z", "Escrow Contract Initialized", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T07:42:10Z", "Kore Orchestrator Registered", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T07:42:11Z", "Kore Router Path Selected", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T07:42:12Z", "Payment 1: PACS.008 Generated", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T07:42:12Z", "Payment 1: MT103 Generated", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T07:42:12Z", "Payment 2: PACS.008 Generated", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T07:42:12Z", "Payment 2: MT103 Generated", "NOT_EVIDENCED"],
+        [f"{tx['value_date']}T07:42:13Z", "SWIFT Submitted (Batch)", "UNVERIFIED"],
+        [f"{tx['value_date']}T07:42:13Z", "Settlement Confirmed (Both)", "UNCONFIRMED"],
+        [f"{tx['value_date']}T07:42:13Z", "Escrow Released", "RELEASE_UNCONFIRMED"],
+        [f"{tx['value_date']}T07:42:13Z", "Beneficiary Credits (2x)", "NOT_POSTED"],
+        [f"{tx['value_date']}T07:42:13Z", "MT910 Sent (2x)", "UNVERIFIED"],
+        [f"{tx['value_date']}T07:42:13Z", "APO: NOT_EVIDENCED (Both)", "FINAL"],
+        [f"{tx['value_date']}T07:42:14Z", "ULL Broadcast", "NOT_EVIDENCED"],
         [f"{tx['value_date']}T07:42:14Z", "Master Vault Sync", "SYNCED"],
     ]
     table = Table(audit_data, colWidths=[2 * inch, 2.8 * inch, 1.5 * inch])
@@ -1167,7 +1171,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ],
             ["", ""],
             ["Amount", "USD 500,000.00"],
-            ["Status", "COMPLETED - CREDITED - SPENDABLE"],
+            ["Status", "NOT_EVIDENCED - NOT CREDITED - NOT_EVIDENCED"],
         ]
         table = Table(payment_slip_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(ts)
@@ -1187,7 +1191,7 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ["Deposit Date", tx["value_date"]],
             ["Deposit Time", "07:42:13 UTC"],
             ["", ""],
-            ["ACCOUNT CREDITED", ""],
+            ["ACCOUNT NOT CREDITED", ""],
             ["Account Name", tx["beneficiary_name"]],
             ["Account Number", tx["beneficiary_account"]],
             ["Bank", f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
@@ -1195,9 +1199,9 @@ CREDIT CONFIRMED - FUNDS AVAILABLE
             ["", ""],
             ["Amount Deposited", "USD 500,000.00"],
             ["Source", f"BARCLAYS BANK PLC TREASURY ({tx['originator_account']})"],
-            ["Deposit Status", "COMPLETED"],
-            ["Funds Availability", "IMMEDIATE - SPENDABLE"],
-            ["APO State", "SPENDABLE (FINAL)"],
+            ["Deposit Status", "NOT_EVIDENCED"],
+            ["Funds Availability", "IMMEDIATE - NOT_EVIDENCED"],
+            ["APO State", "NOT_EVIDENCED"],
         ]
         table = Table(deposit_slip_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(ts)
@@ -1291,15 +1295,15 @@ For any queries, please contact:
         ["Blockchain Anchor", "N/A (NO ANCHOR)"],
         ["", ""],
         ["RELEASE WORKFLOW", ""],
-        ["Fund Release", "COMPLETED"],
-        ["Vault Pairing Dissolve", "COMPLETED"],
-        ["Master Vault Sync", "COMPLETED"],
-        ["ULL Broadcast", "COMPLETED (18 targets)"],
-        ["Pairing Reinstatement", "COMPLETED"],
-        ["Settlement Confirmation", "COMPLETED"],
+        ["Fund Release", "NOT_EVIDENCED"],
+        ["Vault Pairing Dissolve", "NOT_EVIDENCED"],
+        ["Master Vault Sync", "NOT_EVIDENCED"],
+        ["ULL Broadcast", "NOT_EVIDENCED (18 targets)"],
+        ["Pairing Reinstatement", "NOT_EVIDENCED"],
+        ["Settlement Confirmation", "NOT_EVIDENCED"],
         ["", ""],
         ["RELEASE STATUS", ""],
-        ["Overall Status", "RELEASED"],
+        ["Overall Status", "RELEASE_UNCONFIRMED"],
         ["Release Timestamp", f"{tx['value_date']}T07:42:13Z"],
         ["Authorized By", "BW Maiden Governor, General Benjii"],
     ]
@@ -1342,10 +1346,10 @@ For any queries, please contact:
         ],
         ["", ""],
         ["CONFIRMATION", ""],
-        ["Originator Confirmed", "YES"],
-        ["Beneficiary Confirmed", "YES"],
+        ["Originator Confirmed", "UNVERIFIED"],
+        ["Beneficiary Confirmed", "UNVERIFIED"],
         ["Settlement Finality", "ACHIEVED"],
-        ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+        ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
     ]
     table = Table(settlement_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1374,7 +1378,7 @@ For any queries, please contact:
         ["Concluded", f"{tx['value_date']}T07:42:14Z"],
         ["", ""],
         ["ESCROW STATUS", ""],
-        ["Current Status", "RELEASED - CONCLUDED"],
+        ["Current Status", "RELEASE_UNCONFIRMED - CONCLUDED"],
         ["Release Condition", "Settlement Confirmation Received"],
         ["Tamper Lock", "N/A (NO ANCHOR)"],
         ["Blockchain Hash", "N/A (NO ANCHOR)"],
@@ -1504,25 +1508,25 @@ TRACKING CODE: {tracking_code}"""
     black_content.append(
         Paragraph(">>> CUSTOMER VISIBLE FLAGS <<<", styles["BlackYellow"])
     )
-    black_content.append(Paragraph("  CREDITED            : YES", styles["BlackBG"]))
-    black_content.append(Paragraph("  RELEASED            : YES", styles["BlackBG"]))
-    black_content.append(Paragraph("  SPENDABLE           : YES", styles["BlackBG"]))
-    black_content.append(Paragraph("  SETTLEMENT CONFIRMED: YES", styles["BlackBG"]))
+    black_content.append(Paragraph("  NOT CREDITED            : UNVERIFIED", styles["BlackBG"]))
+    black_content.append(Paragraph("  RELEASE_UNCONFIRMED            : UNVERIFIED", styles["BlackBG"]))
+    black_content.append(Paragraph("  NOT_EVIDENCED           : UNVERIFIED", styles["BlackBG"]))
+    black_content.append(Paragraph("  SETTLEMENT UNCONFIRMED: UNVERIFIED", styles["BlackBG"]))
     black_content.append(Paragraph(">>> APO STATE <<<", styles["BlackYellow"]))
     black_content.append(
         Paragraph(
-            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+            "  PROGRESSION: VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED",
             styles["BlackBG"],
         )
     )
     black_content.append(
-        Paragraph("  CURRENT    : SPENDABLE (FINAL)", styles["BlackBG"])
+        Paragraph("  CURRENT    : NOT_EVIDENCED", styles["BlackBG"])
     )
     black_content.append(Paragraph(">>> ESCROW STATUS <<<", styles["BlackYellow"]))
     black_content.append(
         Paragraph(f"  ESCROW ID  : {tx['escrow_id']}", styles["BlackBG"])
     )
-    black_content.append(Paragraph("  STATUS     : RELEASED", styles["BlackBG"]))
+    black_content.append(Paragraph("  STATUS     : RELEASE_UNCONFIRMED", styles["BlackBG"]))
     black_content.append(Paragraph(">>> BLOCKCHAIN ANCHOR <<<", styles["BlackYellow"]))
     black_content.append(
         Paragraph("  STATUS     : SKIPPED (NO ANCHOR)", styles["BlackBG"])
@@ -1594,8 +1598,8 @@ TRACKING CODE: {tracking_code}"""
         ["Debit Amount (Payment 2)", "-USD 500,000.00"],
         ["Total Debited", f"-USD {PAYMENT_AMOUNT_TOTAL:,.2f}"],
         ["References", f"{p1['kore_id']} / {p2['kore_id']}"],
-        ["Status", "POSTED"],
-        ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+        ["Status", "NOT_POSTED"],
+        ["Ledger State", "SYNCED -> ANCHORED -> UNVERIFIED"],
     ]
     table = Table(debit_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1610,8 +1614,8 @@ TRACKING CODE: {tracking_code}"""
         ["Credit Amount (Payment 2)", "+USD 500,000.00"],
         ["Total Credited", f"+USD {PAYMENT_AMOUNT_TOTAL:,.2f}"],
         ["References", f"{p1['kore_id']} / {p2['kore_id']}"],
-        ["Status", "POSTED - CREDITED - SPENDABLE"],
-        ["Ledger State", "SYNCED -> ANCHORED -> VERIFIED"],
+        ["Status", "NOT_POSTED - NOT CREDITED - NOT_EVIDENCED"],
+        ["Ledger State", "SYNCED -> ANCHORED -> UNVERIFIED"],
     ]
     table = Table(credit_data, colWidths=[2.5 * inch, 4 * inch])
     table.setStyle(ts)
@@ -1649,14 +1653,14 @@ TRACKING CODE: {tracking_code}"""
             ["Field", "Value"],
             ["UETR", p["uetr"]],
             ["GPI Status", "ACSC (Accepted Settlement Completed)"],
-            ["Tracker Status", "COMPLETED"],
+            ["Tracker Status", "NOT_EVIDENCED"],
             ["Originator", "Barclays Bank PLC (BABORLGXXX)"],
             ["Beneficiary", f"{tx['beneficiary_bank']} ({tx['beneficiary_swift']})"],
             ["Amount", "USD 500,000.00"],
             ["Settlement Date", tx["value_date"]],
             ["Confirmation Time", f"{tx['value_date']}T07:42:13Z"],
-            ["GPI Member", "YES"],
-            ["Tracking Available", "YES"],
+            ["GPI Member", "UNVERIFIED"],
+            ["Tracking Available", "UNVERIFIED"],
         ]
         table = Table(gpi_data, colWidths=[2.5 * inch, 4 * inch])
         table.setStyle(ts)
@@ -1673,37 +1677,37 @@ TRACKING CODE: {tracking_code}"""
         [
             "L1",
             "KoreRouter",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_account']})",
         ],
         [
             "L2",
             "KoreOrchestrator",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_account']})",
         ],
         [
             "L3",
             "SWIFT Gateway",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_account']})",
         ],
         [
             "L4",
             f"{tx['beneficiary_bank']} Core",
-            "DELIVERED",
+            "UNVERIFIED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_account']})",
         ],
         [
             "L5",
             "Beneficiary Account",
-            "CREDITED",
+            "NOT CREDITED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_account']})",
         ],
         [
             "L6",
             "Funds Available",
-            "SPENDABLE",
+            "NOT_EVIDENCED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_account']})",
         ],
     ]
@@ -1773,7 +1777,7 @@ TRACKING CODE: {tracking_code}"""
         [
             "L6",
             "Funds Available",
-            "CONFIRMED",
+            "UNCONFIRMED",
             f"{tx['beneficiary_name']} ({tx['beneficiary_account']})",
         ],
     ]
@@ -1954,7 +1958,7 @@ def execute_payments() -> Dict[str, Any]:
         "broadcast_status": broadcast_result.get("status"),
         "anchor_status": "SKIPPED (NO ANCHOR)",
         "fund_status": {
-            "apoState": "SPENDABLE",
+            "apoState": "NOT_EVIDENCED",
             "visibility": "FULL",
             "location": BENEFICIARY["account_number"],
             "ledger": f"{BENEFICIARY['bank_name']} Core Banking Ledger",
@@ -1964,7 +1968,7 @@ def execute_payments() -> Dict[str, Any]:
         "documentation": {
             "pay_pack_pdf_v777": pdf_path,
         },
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "completion_timestamp": get_timestamp().isoformat() + "Z",
     }
 
@@ -2005,7 +2009,7 @@ if __name__ == "__main__":
     if result["success"]:
         print("\n" + "=" * 80)
         print(
-            "2x USD 500,000 PAYMENTS FROM BARCLAYS TREASURY TO ABSA TANZANIA - COMPLETED"
+            "2x USD 500,000 PAYMENTS FROM BARCLAYS TREASURY TO ABSA TANZANIA - NOT_EVIDENCED"
         )
         print("OmniFinal-MX (NO ANCHOR) + Override Auth/ACK + Pay Pack PDF v7.7.7")
         print("=" * 80)

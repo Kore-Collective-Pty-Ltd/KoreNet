@@ -1,0 +1,147 @@
+
+================================================================================
+                              INVESTEC BANK LIMITED
+                         100 Grayston Drive, Sandton
+                          Johannesburg, 2196, South Africa
+                              Tel: +27 11 286 7000
+                          SWIFT Code: IVESZAJJ
+                      FSP License No: 11750 | Reg No: 1969/004763/06
+================================================================================
+
+
+Date: 17 November 2025
+Reference: INV-CONF-9022788817
+KoreID: KORE-ENT-05530DDE-1D34
+
+ACCOUNT CONFIRMATION LETTER
+
+Dear Bryan Wayne Maiden,
+
+We are pleased to confirm the successful opening of your account with Investec Bank Limited.
+
+ACCOUNT DETAILS
+================================================================================
+Account Holder:        Bryan Wayne Maiden
+Account Number:        9022788817
+KoreID:                KORE-ENT-05530DDE-1D34
+Account ID:            92a5938c-c51a-48f8-a6fe-d267059bab43
+SWIFT Code:            IVESZAJJ
+Branch Code:           580105
+Bank Name:             Investec Bank Limited
+Status:                ACTIVE - PRODUCTION MODE
+
+FINANCIAL FACILITIES
+================================================================================
+Credit Line Approved:  ZAR 1,000,000,000.00
+Credit Line Status:    APPROVED
+Interest Rate:         0.0%
+Credit Line Expires:   2030-11-17
+
+TRANSACTION LIMITS (Level 28)
+================================================================================
+Daily Transaction Limit:    ZAR 500,000,000.00
+Monthly Transaction Limit:  ZAR 10,000,000,000.00
+Per-Transaction Limit:      ZAR 1,000,000,000.00
+Annual Limit:               ZAR 100,000,000,000.00
+
+ACCOUNT FEATURES
+================================================================================
+✓ Multi-Currency Support
+✓ International Payment Rails (SWIFT, ISO20022, ACH, SEPA, FedNow)
+✓ Real-Time Transaction Alerts (Email, SMS, Push Notifications)
+✓ Enhanced Fraud Detection & Monitoring
+✓ Two-Factor Authentication (2FA)
+✓ Digital Banking (Web, iOS, Android)
+✓ 24/7 Online Banking Access
+✓ Dedicated Relationship Manager Support
+✓ Blockchain-Anchored Transactions
+✓ ULL KYC Broadcasting
+
+CARD SERVICES
+================================================================================
+Physical Debit Card:   ISSUED
+Card ID:               KORE-CRD-03D8ACDB-22F1
+Card Last 4 Digits:    ****6233
+Card Network:          Visa
+Card Status:           ISSUED
+Delivery Address:      4 Benson Place, Northcliff, Gauteng, 2195
+Expected Delivery:     2025-11-27
+Tracking Number:       INV-20251117-5c566217c12
+
+BLOCKCHAIN & COMPLIANCE
+================================================================================
+Blockchain Anchor Hash: 1b2f7eda7224613ef000493135aa0c670c991c21b74e191a8c43b25dab19ae08
+ULL Broadcast ID:       KORE-BRD-02C271FB-0573
+Account Created:        2025-11-17T08:53:28.5829905Z
+
+RELATIONSHIP MANAGEMENT
+================================================================================
+Your Relationship Manager: Sarah Thompson
+Title:                     Senior Relationship Manager
+Department:                Private Banking & Institutional Services
+Email:                     sarah.thompson@investec.co.za
+Phone:                     +27 11 286 7000
+Direct Line:               +27 11 286 7125
+
+Account Services Officer:  Michael van der Merwe
+Department:                Client Services
+Email:                     michael.vandermerwe@investec.co.za
+Phone:                     +27 11 286 7100
+
+ONLINE BANKING ACCESS
+================================================================================
+Web Portal:                https://secure.investec.com
+Mobile App:                Available on iOS and Android app stores
+Username:                  Will be sent separately via secure email
+Activation Code:           Will be sent via SMS to registered mobile
+
+IMPORTANT INFORMATION
+================================================================================
+• Your account is now in PRODUCTION MODE with real-time settlement
+• All transactions are blockchain-anchored for security and compliance
+• KYC validation has been broadcast to all relevant regulatory systems
+• Compliance monitoring is active 24/7
+• Your account is protected by Investec's comprehensive security measures
+
+NEXT STEPS
+================================================================================
+1. Activate your online banking access using credentials sent separately
+2. Set up your preferred notification channels
+3. Review and customize your transaction limits if needed
+4. Contact your Relationship Manager for any questions or assistance
+5. If physical card issued, track delivery using tracking number above
+
+CONTACT INFORMATION
+================================================================================
+24/7 Client Support:       +27 11 286 7000
+International Support:     +44 20 7597 4000
+Email Support:             support@investec.co.za
+Emergency Card Services:   +27 11 286 9999
+
+Thank you for choosing Investec Bank Limited. We look forward to serving your
+banking needs with excellence and dedication.
+
+Yours sincerely,
+
+
+_______________________________
+Sarah Thompson
+Senior Relationship Manager
+Private Banking & Institutional Services
+Investec Bank Limited
+
+_______________________________
+Michael van der Merwe
+Account Services Officer
+Client Services
+Investec Bank Limited
+
+
+================================================================================
+This is an official document from Investec Bank Limited.
+Generated: 2025-11-17T08:55:19.122863Z
+Document ID: INV-CONF-9022788817-20251117
+================================================================================
+
+Investec Bank Limited is an Authorised Financial Services Provider (FSP 11750)
+and Registered Credit Provider (NCRCP 9). Investec Bank Limited Reg No 1969/004763/06.

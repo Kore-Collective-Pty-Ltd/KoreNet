@@ -33,6 +33,3 @@ spec:
                 secretKeyRef:
                   name: korebtc-miner-descriptor
                   key: MINE_DESCRIPTOR
-
-
-

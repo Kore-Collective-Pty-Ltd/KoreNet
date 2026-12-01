@@ -39,11 +39,16 @@
 
   <ItemGroup>
     <ProjectReference Include="../Fabric.Data/Fabric.Data.csproj" />
-    <ProjectReference Include="..\KoreNet.Common\KoreNet.Common.csproj" />
+    <!-- TRUTH-ADOPT: settlement-truth guards (Common.Fabric/SettlementTruth) -->
+    <ProjectReference Include="../Common.Fabric/Common.Fabric.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Compile Remove="Migrations/**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

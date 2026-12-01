@@ -30,10 +30,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { v4 as uuidv4 } from 'uuid';
 import { createHmac } from 'crypto';
-import https from 'node:https';
-import { readFileSync } from 'node:fs';
 import { createToolFailureResult } from './toolFailureResult.js';
-import { deploymentStatusSource } from './deploymentStatusSource.js';
 
 type StatefulMcpSession = {
   server: McpServer;
@@ -81,21 +78,6 @@ const DEPLOYMENT_STATUS_PATH =
   process.env['GOLIVE_DEPLOYMENT_STATUS_PATH'] ?? '/api/v1/fleet/deployments';
 const ROLLOUT_HEALTH_PATH =
   process.env['GOLIVE_ROLLOUT_HEALTH_PATH'] ?? '/api/v1/fleet/deployments';
-
-// Deployment-status source: 'api' = KoreNet API only, 'k8s' = in-cluster
-// Kubernetes API only, 'auto' = API first with k8s fallback. The fleet
-// deployment-status endpoint was never implemented on the KoreNet API
-// (ENOTFOUND/404), so 'k8s' is the honest default source of truth — the
-// service account already holds cluster-scoped deployment read RBAC.
-const DEPLOYMENT_STATUS_SOURCE = deploymentStatusSource(
-  process.env['GOLIVE_DEPLOYMENT_STATUS_SOURCE']
-);
-
-// (namespace, deployment) -> the registered runbook-executor rollout runbook
-// that owns that exact target. The executor rejects any runbookId that is not
-// registered with a dispatcher, so proposals MUST reference an id from this
-// map; unmapped targets produce a non-executable proposal.
-import { REGISTERED_ROLLOUT_RUNBOOKS, createRedisRolloutTemplate } from './registeredRolloutRunbooks';
 
 for (const [name, value] of [
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
@@ -344,150 +326,6 @@ function evaluateHealthGate(d: DeploymentRecord): HealthGate {
 }
 
 // ---------------------------------------------------------------------------
-// Kubernetes in-cluster deployment status (authoritative source)
-// ---------------------------------------------------------------------------
-
-interface K8sDeploymentList {
-  items?: K8sDeployment[];
-}
-
-interface K8sDeployment {
-  metadata?: { name?: string; namespace?: string };
-  spec?: {
-    replicas?: number;
-    template?: { spec?: { containers?: { image?: string }[] } };
-  };
-  status?: {
-    readyReplicas?: number;
-    updatedReplicas?: number;
-    availableReplicas?: number;
-  };
-}
-
-const K8S_TOKEN_PATH = '/var/run/secrets/kubernetes.io/serviceaccount/token';
-const K8S_CA_PATH = '/var/run/secrets/kubernetes.io/serviceaccount/ca.crt';
-const K8S_HOST = process.env['KUBERNETES_SERVICE_HOST'];
-const K8S_PORT = process.env['KUBERNETES_SERVICE_PORT'] ?? '443';
-
-function k8sGet<T>(path: string, correlationId: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    if (!K8S_HOST) {
-      reject(new Error('not running in-cluster (KUBERNETES_SERVICE_HOST unset)'));
-      return;
-    }
-    let token: string;
-    let ca: Buffer;
-    try {
-      token = readFileSync(K8S_TOKEN_PATH, 'utf8').trim();
-      ca = readFileSync(K8S_CA_PATH);
-    } catch {
-      reject(new Error('service-account token/ca not mounted (fail-closed)'));
-      return;
-    }
-    const req = https.request(
-      {
-        host: K8S_HOST,
-        port: Number(K8S_PORT),
-        path,
-        method: 'GET',
-        ca,
-        timeout: 15_000,
-        headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: 'application/json',
-          'x-correlation-id': correlationId,
-        },
-      },
-      (res) => {
-        const chunks: Buffer[] = [];
-        res.on('data', (c) => chunks.push(c as Buffer));
-        res.on('end', () => {
-          const body = Buffer.concat(chunks).toString('utf8');
-          if ((res.statusCode ?? 500) >= 400) {
-            reject(
-              new Error(`k8s API ${res.statusCode} for ${path}: ${body.slice(0, 256)}`)
-            );
-            return;
-          }
-          try {
-            resolve(JSON.parse(body) as T);
-          } catch {
-            reject(new Error(`k8s API returned non-JSON for ${path}`));
-          }
-        });
-      }
-    );
-    req.on('timeout', () => req.destroy(new Error(`k8s API timeout for ${path}`)));
-    req.on('error', reject);
-    req.end();
-  });
-}
-
-function toDeploymentRecord(d: K8sDeployment): DeploymentRecord {
-  const name = d.metadata?.name ?? '';
-  return {
-    service: name,
-    name,
-    namespace: d.metadata?.namespace,
-    image: d.spec?.template?.spec?.containers?.[0]?.image,
-    desiredReplicas: d.spec?.replicas ?? 0,
-    readyReplicas: d.status?.readyReplicas ?? 0,
-    updatedReplicas: d.status?.updatedReplicas ?? 0,
-    availableReplicas: d.status?.availableReplicas ?? 0,
-  };
-}
-
-async function k8sDeploymentRecords(correlationId: string): Promise<DeploymentRecord[]> {
-  const list = await k8sGet<K8sDeploymentList>('/apis/apps/v1/deployments', correlationId);
-  return (list.items ?? []).map(toDeploymentRecord);
-}
-
-function normalizeApiDeployments(
-  raw: { deployments?: DeploymentRecord[] } | DeploymentRecord[]
-): DeploymentRecord[] {
-  return Array.isArray(raw) ? raw : raw.deployments ?? [];
-}
-
-/**
- * Fetch deployment records from the configured source. 'k8s' reads the
- * in-cluster Kubernetes API directly (authoritative — the KoreNet API
- * fleet/deployments endpoint is not implemented). 'auto' tries the API when a
- * base URL is configured and falls back to Kubernetes on any failure; 'api'
- * uses the API only (fail-closed if unreachable).
- */
-async function listDeploymentRecords(
-  path: string,
-  correlationId: string
-): Promise<DeploymentRecord[]> {
-  if (DEPLOYMENT_STATUS_SOURCE === 'api') {
-    return normalizeApiDeployments(await koreGet(path, correlationId));
-  }
-  if (DEPLOYMENT_STATUS_SOURCE === 'auto' && KORENET_API_BASE_URL) {
-    try {
-      return normalizeApiDeployments(await koreGet(path, correlationId));
-    } catch (err) {
-      log(correlationId, 'MEDIUM', 'KoreNet API deployment status unavailable; falling back to in-cluster Kubernetes source', {
-        error: err instanceof Error ? err.message : String(err),
-      });
-    }
-  }
-  return k8sDeploymentRecords(correlationId);
-}
-
-function filterDeploymentsByService(
-  deployments: DeploymentRecord[],
-  service?: string
-): DeploymentRecord[] {
-  if (!service) return deployments;
-  return deployments.filter(
-    (d) =>
-      (d.service ?? d.name) === service ||
-      d.name === service ||
-      `${d.namespace ?? ''}/${d.name ?? ''}` === service
-  );
-}
-
-// ---------------------------------------------------------------------------
 // MCP server + tools
 // ---------------------------------------------------------------------------
 
@@ -582,10 +420,13 @@ function createMcpServer(): McpServer {
         const path = service
           ? `${DEPLOYMENT_STATUS_PATH}?service=${encodeURIComponent(service)}`
           : DEPLOYMENT_STATUS_PATH;
-        const deployments = filterDeploymentsByService(
-          await listDeploymentRecords(path, correlationId),
-          service
+        const raw = await koreGet<{ deployments?: DeploymentRecord[] } | DeploymentRecord[]>(
+          path,
+          correlationId
         );
+        const deployments: DeploymentRecord[] = Array.isArray(raw)
+          ? raw
+          : raw.deployments ?? [];
         const enriched = deployments.map((d) => ({ ...d, healthGate: evaluateHealthGate(d) }));
         log(correlationId, 'LOW', 'golive.getDeploymentStatus', {
           service: service ?? '*',
@@ -615,13 +456,13 @@ function createMcpServer(): McpServer {
     async ({ service }: { service: string }) => {
       const correlationId = uuidv4();
       try {
-        const deployments = filterDeploymentsByService(
-          await listDeploymentRecords(
-            `${ROLLOUT_HEALTH_PATH}?service=${encodeURIComponent(service)}`,
-            correlationId
-          ),
-          service
+        const raw = await koreGet<{ deployments?: DeploymentRecord[] } | DeploymentRecord[]>(
+          `${ROLLOUT_HEALTH_PATH}?service=${encodeURIComponent(service)}`,
+          correlationId
         );
+        const deployments: DeploymentRecord[] = Array.isArray(raw)
+          ? raw
+          : raw.deployments ?? [];
         const match =
           deployments.find((d) => (d.service ?? d.name) === service) ?? deployments[0];
         if (!match) {
@@ -692,92 +533,27 @@ function createMcpServer(): McpServer {
 
         const ns = namespace ?? 'default';
         const timeout = healthTimeoutSeconds ?? 180;
-        // The executor dispatches only runbookIds registered in its own
-        // registry — a synthesized RB-GOLIVE-* id has no dispatcher and would
-        // fail with "No dispatcher for runbookId". Map the (namespace, service)
-        // to the registered rollout runbook that owns that exact target.
-        const registered = REGISTERED_ROLLOUT_RUNBOOKS[`${ns}/${service}`];
-        if (!registered) {
-          const proposal = {
-            runbookId: null,
-            action: 'deployment.rollout',
-            executable: false,
-            service,
-            namespace: ns,
-            image,
-            confirmationPhrase: null,
-            executor: 'runbook-executor',
-            note:
-              'No registered runbook-executor dispatcher exists for this namespace/deployment. ' +
-              'A confirmation phrase against a synthesized RB-GOLIVE-* id would be rejected with ' +
-              '"No dispatcher for runbookId". Register a fixed-target rollout runbook in the ' +
-              'executor registry for this deployment first, then re-propose.',
-            correlationId,
-          };
-          const lick = lickSign(JSON.stringify(proposal));
-          log(correlationId, 'MEDIUM', 'golive.proposeRolloutRunbook (unregistered target)', { service, namespace: ns });
-          return {
-            content: [
-              {
-                type: 'text',
-                text: JSON.stringify({ ...proposal, lick: { signature: lick.signature, timestamp: lick.timestamp, nonce: lick.nonce } }),
-              },
-            ],
-          };
-        }
-        const runbookId = registered.runbookId;
-        if (registered.maximumHealthTimeoutSeconds && timeout > registered.maximumHealthTimeoutSeconds) {
-          throw new Error('Requested health timeout exceeds the registered target rollback budget');
-        }
-        let rollbackImage =
-          '<required: immutable digest of the currently-running image, attested by a Ready pod imageID>';
-        if (registered.migrationSha256) {
-          const baseline = filterDeploymentsByService(
-            await listDeploymentRecords(
-              `${DEPLOYMENT_STATUS_PATH}?service=${encodeURIComponent(service)}`, correlationId
-            ), service
-          ).filter((deployment) => deployment.namespace === ns);
-          const imagePattern = /^korenetsacr\.azurecr\.io\/koreone-chip@sha256:[a-f0-9]{64}$/;
-          if (baseline.length !== 1 || !evaluateHealthGate(baseline[0]).healthy
-            || typeof baseline[0].image !== 'string' || !imagePattern.test(baseline[0].image)
-            || !imagePattern.test(image)) {
-            throw new Error('Chip proposal requires exact immutable target and healthy rollback baseline images');
-          }
-          rollbackImage = baseline[0].image;
-        }
-        const redisTemplate = registered.parameterProfile === 'redis-mcp'
-          ? createRedisRolloutTemplate(image) : undefined;
-        const parameters = redisTemplate?.parameters ?? {
+        const runbookId = `RB-GOLIVE-ROLLOUT-${service.toUpperCase().replace(/[^A-Z0-9]/g, '-')}`;
+        const parameters = {
+          service,
+          namespace: ns,
           image,
-          ...(registered.migrationSha256 ? {
-            migrationSha256: [...registered.migrationSha256],
-            allowEmptyStore: false,
-          } : {}),
-          rollbackImage,
-          executionIntentObject: {
-            runbookId,
-            requestedAction: registered.requestedAction,
-            verificationOnly: false,
-            intent:
-              'Health-gated rollout proposed by golive.proposeRolloutRunbook; auto-rollback on failure',
-          },
-          execute: true,
-          proposedStrategy: 'health-gated-rolling',
-          proposedHealthTimeoutSeconds: timeout,
+          strategy: 'health-gated-rolling',
+          healthTimeoutSeconds: timeout,
+          autoRollbackOnFailure: true,
+          rollbackTo: 'previous-ready-replicaset',
         };
         const proposal = {
           runbookId,
           action: 'deployment.rollout',
-          executable: redisTemplate?.executable ?? true,
           parameters,
-          confirmationPhrase: redisTemplate ? null : `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+          confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
           executor: 'runbook-executor',
-          note: redisTemplate?.note ??
+          note:
             'This is a PROPOSAL only. mcp-golive-server does not execute rollouts. ' +
-            'Fill parameters.rollbackImage with the digest currently attested by a Ready pod, ' +
-            'sign an approval envelope over the exact final parameters, then supply the ' +
-            'confirmationPhrase to the runbook-executor. The runbook sets the image, watches ' +
-            'rollout for healthTimeoutSeconds, and auto-rolls-back on readiness failure.',
+            'Supply the confirmationPhrase to the runbook-executor to run it. The runbook ' +
+            'sets the image, watches rollout for healthTimeoutSeconds, and auto-rolls-back ' +
+            'to the previous ready ReplicaSet if the readiness gate is not met.',
           correlationId,
         };
         const lick = lickSign(JSON.stringify(proposal));

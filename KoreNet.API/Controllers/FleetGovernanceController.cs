@@ -18,7 +18,7 @@ namespace KoreNet.API.Controllers
     /// </summary>
     [ApiController]
     [Route("api/v1/fleet/governance")]
-    [AllowAnonymous]
+    [Authorize(Policy = "ServiceCaller")]
     public class FleetGovernanceController : ControllerBase
     {
         private readonly IFleetRegistry _fleetRegistry;
@@ -51,6 +51,7 @@ namespace KoreNet.API.Controllers
         /// Lives on this controller so activation does not require Sentinel sovereign orchestrator secrets.
         /// </summary>
         [HttpGet("/api/v1/fleet/health")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetFleetCommunicationHealth(CancellationToken ct = default)
         {
             var correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? Guid.NewGuid().ToString();

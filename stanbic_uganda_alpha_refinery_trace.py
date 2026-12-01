@@ -1,3 +1,7 @@
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 
 """
@@ -160,7 +164,7 @@ class StanbicUgandaAlphaRefineryTraceGenerator:
                 ),
                 timestamp=base_time + timedelta(minutes=9, seconds=30),
                 action="Final beneficiary account credit via Stanbic Uganda",
-                status="CREDITED",
+                status="UNCONFIRMED",
                 processing_time_seconds=120,
             ),
         ]
@@ -211,7 +215,7 @@ class StanbicUgandaAlphaRefineryTraceGenerator:
             "settlement_time": "Same Day Value",
             "total_processing_time": "9.5 minutes",
             "network_path": "KoreNet → SWIFT → Stanbic Uganda → Real Sunnex",
-            "settlement_finality": "IRREVOCABLE",
+            "settlement_finality": "UNVERIFIED",
             "vault_operation": "INSTITUTIONAL_DRAWDOWN",
         }
 

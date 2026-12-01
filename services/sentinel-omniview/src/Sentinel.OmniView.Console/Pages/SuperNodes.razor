@@ -1,0 +1,122 @@
+@page "/supernodes"
+@inject ISuperNodeCommandCenterService CommandCenter
+
+<PageTitle>SuperNode Command Center</PageTitle>
+<h1>SuperNode Command Center</h1>
+<SnapshotStatus Result="_result" />
+
+@if (_snapshot is not null)
+{
+    var summary = _snapshot.Summary;
+    <section class="cards" aria-label="Certification summary">
+        <div class="card"><h3>SuperNodes</h3><p class="metric">@summary.Nodes</p></div>
+        <div class="card card-fail"><h3>Not certified</h3><p class="metric">@Count(summary.ByCertification, "NOT_CERTIFIED")</p></div>
+        <div class="card card-pass"><h3>Certified</h3><p class="metric">@Count(summary.ByCertification, "CERTIFIED")</p></div>
+        <div class="card card-warn"><h3>Open blockers</h3><p class="metric">@summary.OpenBlockers</p><p class="hint">@summary.BlockerOwners owners · <a href="supernodes/blockers">view</a></p></div>
+        <div class="card card-warn"><h3>Blocked status</h3><p class="metric">@summary.StatusBlockedNodes</p></div>
+        <div class="card"><h3>External identities verified</h3><p class="metric">@summary.ExternalIdentitiesVerified / @summary.ExternalIdentitiesDeclared</p></div>
+        <div class="card"><h3>Approvals granted</h3><p class="metric">@Count(summary.ByApprovalState, "APPROVED")</p><p class="hint"><a href="supernodes/approvals">approval queue</a></p></div>
+    </section>
+
+    <section class="panel" aria-label="Federation groups">
+        <h2>Federation groups</h2>
+        <div class="chips">
+            @foreach (var (group, members) in _snapshot.Federation)
+            {
+                <button type="button" class="chip @(_federation == group ? "chip-active" : "")" aria-pressed="@(_federation == group)" @onclick="() => ToggleFederation(group)">
+                    @SuperNodeUi.Humanize(group) <span class="chip-count">@members.Count</span>
+                </button>
+            }
+        </div>
+    </section>
+
+    <section class="panel" aria-label="SuperNode inventory">
+        <h2>Inventory</h2>
+        <div class="filters" role="search">
+            <label>Search <input type="search" @bind="_query" @bind:event="oninput" placeholder="id, name, operator, BIC" /></label>
+            <label>Category
+                <select @bind="_category">
+                    <option value="">All</option>
+                    @foreach (var key in summary.ByCategory.Keys) { <option value="@key">@SuperNodeUi.Humanize(key) (@summary.ByCategory[key])</option> }
+                </select>
+            </label>
+            <label>Hosting
+                <select @bind="_hosting">
+                    <option value="">All</option>
+                    @foreach (var key in summary.ByHosting.Keys) { <option value="@key">@SuperNodeUi.Humanize(key) (@summary.ByHosting[key])</option> }
+                </select>
+            </label>
+            <label>Status
+                <select @bind="_status">
+                    <option value="">All</option>
+                    @foreach (var key in summary.ByStatus.Keys) { <option value="@key">@SuperNodeUi.Humanize(key) (@summary.ByStatus[key])</option> }
+                </select>
+            </label>
+            <label class="checkbox"><input type="checkbox" @bind="_blockedOnly" /> With blockers only</label>
+        </div>
+
+        @{ var rows = Filtered().ToList(); }
+        <p class="hint" aria-live="polite">@rows.Count of @_snapshot.Nodes.Count SuperNodes</p>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr><th scope="col">SuperNode</th><th scope="col">Category</th><th scope="col">Hosting</th><th scope="col">Status</th><th scope="col">Certification</th><th scope="col">Passing</th><th scope="col">Blockers</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var node in rows)
+                    {
+                        <tr>
+                            <td><a href="@SuperNodeUi.NodeHref(node.Id)"><strong>@node.DisplayName</strong></a><br /><code>@node.Id</code></td>
+                            <td>@SuperNodeUi.Humanize(node.Category)</td>
+                            <td>@SuperNodeUi.Humanize(node.Hosting)</td>
+                            <td><span class="badge @(node.StatusBlocked ? "badge-fail" : "badge-neutral")">@SuperNodeUi.Humanize(node.Status)</span></td>
+                            <td><span class="badge @(node.Certification == "CERTIFIED" ? "badge-pass" : "badge-fail")">@SuperNodeUi.Humanize(node.Certification)</span></td>
+                            <td>@Passing(node) / @Applicable(node)</td>
+                            <td>@node.Blockers.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@code {
+    private SuperNodeSnapshotResult? _result;
+    private SuperNodeCommandCenterSnapshot? _snapshot;
+    private string _query = "";
+    private string _category = "";
+    private string _hosting = "";
+    private string _status = "";
+    private string? _federation;
+    private bool _blockedOnly;
+
+    protected override void OnInitialized()
+    {
+        _result = CommandCenter.Load();
+        _snapshot = _result.Snapshot;
+    }
+
+    private void ToggleFederation(string group) => _federation = _federation == group ? null : group;
+
+    private IEnumerable<SuperNodeView> Filtered()
+    {
+        IEnumerable<SuperNodeView> nodes = _snapshot!.Nodes;
+        if (!string.IsNullOrWhiteSpace(_query))
+        {
+            var q = _query.Trim();
+            nodes = nodes.Where(n => new[] { n.Id, n.DisplayName, n.Operator, n.Bic, n.Host }
+                .Any(v => v?.Contains(q, StringComparison.OrdinalIgnoreCase) == true));
+        }
+        if (_category != "") nodes = nodes.Where(n => n.Category == _category);
+        if (_hosting != "") nodes = nodes.Where(n => n.Hosting == _hosting);
+        if (_status != "") nodes = nodes.Where(n => n.Status == _status);
+        if (_federation is not null) nodes = nodes.Where(n => n.FederationGroup == _federation);
+        if (_blockedOnly) nodes = nodes.Where(n => n.Blockers.Count > 0);
+        return nodes;
+    }
+
+    private static int Count(Dictionary<string, int> counts, string key) => counts.TryGetValue(key, out var v) ? v : 0;
+    private static int Passing(SuperNodeView n) => n.Dimensions.Count(kv => kv.Key != "Omega" && kv.Value == "PASS");
+    private static int Applicable(SuperNodeView n) => n.Dimensions.Count(kv => kv.Key != "Omega" && kv.Value != "N/A");
+}

@@ -15,7 +15,6 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
-import { getKoreNetApiBearer } from './korenetApiAuth.js';
 import { buildRestartRunbookProposal } from './restartRunbookProposal.js';
 import { createToolFailureResult } from './toolFailureResult.js';
 
@@ -30,8 +29,6 @@ type ToolContext = Pick<Parameters<ToolCallback>[0], 'signal'>;
 const SERVICE_NAME = 'mcp-control-plane-server';
 const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
 const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'];
-const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
-const KORENET_API_JWT_SECRET = process.env['KORENET_API_JWT_SECRET'] ?? process.env['KORENET_JWT_SECRET'];
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-infrastructure-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
@@ -171,24 +168,17 @@ async function korenetGet(path: string, correlationId: string, options: { signal
     throw new Error('KORENET_API_BASE_URL must be HTTPS (or HTTP for *.svc.cluster.local) without credentials, query, fragment or whitespace');
   }
   const scope = KORENET_API_SCOPE ?? `${KORENET_API_BASE_URL.replace(/\/+$/, '')}/.default`;
+  if (!scope.trim()) throw new Error('KORENET_API_SCOPE must not be blank');
   options.signal?.throwIfAborted();
-  const token = await getKoreNetApiBearer({
-    bearer: KORENET_API_BEARER,
-    jwtSecret: KORENET_API_JWT_SECRET,
-    acquireEntraToken: async () => {
-      if (!scope.trim()) throw new Error('KORENET_API_SCOPE must not be blank');
-      const tokenResponse = await credential.getToken(scope, { abortSignal: options.signal });
-      if (!tokenResponse?.token) throw new Error('Failed to acquire backend token');
-      return tokenResponse.token;
-    },
-  });
+  const tokenResponse = await credential.getToken(scope, { abortSignal: options.signal });
   options.signal?.throwIfAborted();
+  if (!tokenResponse?.token) throw new Error('Failed to acquire backend token');
   const signal = options.signal
     ? AbortSignal.any([options.signal, AbortSignal.timeout(KORENET_GET_TIMEOUT_MS)])
     : AbortSignal.timeout(KORENET_GET_TIMEOUT_MS);
   const response = await fetch(`${baseUrl.href.replace(/\/+$/, '')}${path}`, {
     method: 'GET',
-    headers: { Authorization: `Bearer ${token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
+    headers: { Authorization: `Bearer ${tokenResponse.token}`, 'x-correlation-id': correlationId, Accept: 'application/json' },
     signal,
     redirect: 'error',
   });

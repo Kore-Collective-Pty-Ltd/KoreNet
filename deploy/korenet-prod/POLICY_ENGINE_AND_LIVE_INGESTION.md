@@ -7,7 +7,7 @@ Move from static scaffolding to enforced, self-populating deployment control.
 - ACR: repositories, tags, digest-pinned deploy candidates
 - Key Vault: secret names and required mappings
 - AKS: cluster names, node counts, labels, and practical size class hints
-- Azure infra: subscription, tenant, resource group, Service Bus namespace, Graph app identifiers, Azure SQL endpoint
+- Azure infra: subscription, tenant, resource group, Service Bus namespace, Graph app identifiers, PostgreSQL endpoint
 
 ## Live ingestion outputs
 Write these artifacts before deployment:

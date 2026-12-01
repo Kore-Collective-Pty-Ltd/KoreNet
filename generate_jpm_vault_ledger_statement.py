@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 JPM_250B_VAULT Ledger Statement Generator
 ==========================================
@@ -60,7 +63,7 @@ TRANSACTION_1 = {
     "beneficiary_routing": "021202337",
     "contract_reference": "KORE-ZAH-JPM-001",
     "transfer_type": "INTERNAL_TREASURY_LEDGER_TO_LEDGER",
-    "settlement_status": "SETTLED_T0",
+    "settlement_status": "UNCONFIRMED",
     "release_id": "REL-20251216120647-F1C33CC9",
     "settlement_tx_id": "KESF-20251216-4e2b072c6bd343e08dfa3930b0aeb4a2",
     "compliance_cert": "CC-20251216-D877D770",
@@ -84,7 +87,7 @@ TRANSACTION_2 = {
     "beneficiary_routing": "021000021",
     "contract_reference": "KORE-ZAH-JPM-001",
     "transfer_type": "INTERNAL_TREASURY_BOOK_TRANSFER",
-    "settlement_status": "SETTLED_T0",
+    "settlement_status": "UNCONFIRMED",
     "release_id": "REL-20251216134818-3112797D",
     "settlement_tx_id": "KESF-20251216-bd25fd3f39bb47339a812ad491e86aa1",
     "compliance_cert": "CC-20251216-2E0051C7",

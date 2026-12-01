@@ -40,15 +40,22 @@ namespace Common.Fabric.Messaging
             _logger = logger;
         }
 
-        public async Task PublishAsync<T>(string topic, T message)
+        public Task PublishAsync<T>(string topic, T message) => PublishCoreAsync(topic, message, null);
+
+        public Task PublishAsync<T>(string topic, T message, string messageId) => PublishCoreAsync(topic, message, messageId);
+
+        public Task<bool> TryPublishAsync<T>(string topic, T message, string? messageId = null) =>
+            PublishCoreAsync(topic, message, messageId);
+
+        private async Task<bool> PublishCoreAsync<T>(string topic, T message, string? messageId)
         {
             // Canonical sink first — Service Bus remains authoritative. If this
             // throws or logs a warning, existing behaviour is unchanged.
-            await _inner.PublishAsync(topic, message).ConfigureAwait(false);
+            var accepted = await _inner.TryPublishAsync(topic, message, messageId).ConfigureAwait(false);
 
-            if (!_eventHub.IsEnabled)
+            if (!accepted || !_eventHub.IsEnabled)
             {
-                return;
+                return accepted;
             }
 
             try
@@ -67,6 +74,8 @@ namespace Common.Fabric.Messaging
                     "EventHubMirroringMessageBus: mirror to '{Topic}' failed; canonical Service Bus publish remains authoritative.",
                     topic);
             }
+
+            return accepted;
         }
 
         public Task<T?> RequestAsync<T>(string topic, object request) where T : class
@@ -74,6 +83,9 @@ namespace Common.Fabric.Messaging
 
         public Task SubscribeAsync<T>(string topic, Func<T, Task> handler)
             => _inner.SubscribeAsync<T>(topic, handler);
+
+        public Task SubscribeToTopicAsync<T>(string topic, string subscription, Func<T, Task> handler)
+            => _inner.SubscribeToTopicAsync<T>(topic, subscription, handler);
 
         public async Task PublishVaultOperationAsync(string vaultId, string operation, object data)
         {

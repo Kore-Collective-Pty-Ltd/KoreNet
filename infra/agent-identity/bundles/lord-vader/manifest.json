@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/lord-vader/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-lord-vader",
-  "mtlsFingerprintSha256": "10DE63256CF1571097E3555A32F412739C7F8305ACF34098DDE52741341F2B52",
+  "mtlsFingerprintSha256": "7D4946B8CA3B32D9F03B65F33722BB4505518666085C58A7DC9BABAC63255B82",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

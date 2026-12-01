@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 Execute 1.7T EUR S2S Transfer to Mahkota Vault - Internal Cluster Execution
 Uses production superadmin token with internal service-to-service communication
@@ -129,7 +132,7 @@ try:
                     "koreid": koreid,
                     "amount": TRANSFER_AMOUNT,
                     "currency": CURRENCY,
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "settlementStatus": "FINALIZED",
                     "executionMode": "INTERNAL_CLUSTER_S2S",
                 },

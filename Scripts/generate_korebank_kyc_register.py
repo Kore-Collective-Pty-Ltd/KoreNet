@@ -67,17 +67,17 @@ EMPLOYEE_QUERY = """
            screened_at, screened_by,
            (physical_address IS NOT NULL AND btrim(physical_address) <> '') AS has_residential_address,
            kore_id
-    FROM dbo.crm_payroll_employees
-    WHERE email IS NOT NULL AND lower(email) LIKE ?
+    FROM public.crm_payroll_employees
+    WHERE email IS NOT NULL AND lower(email) LIKE %s
 """
 
 
 def connection_string(database: str) -> str:
     """Resolve the Postgres connection string without printing it."""
     explicit = (
-        _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING_CRM").strip()
+        os.getenv("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
         or os.getenv("CRM_DATABASE_URL", "").strip()
-        or _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+        or os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
     )
     if explicit:
         source = explicit
@@ -85,7 +85,7 @@ def connection_string(database: str) -> str:
         raw = subprocess.run(
             ["kubectl", "--context", os.getenv("KORENET_KUBE_CONTEXT", "akskoreneet"),
              "-n", "korenet-copilot", "get", "secret", "mcp-postgres-db",
-             "-o", "jsonpath={.data.SQL_CONNECTION_STRING}", "--request-timeout=60s"],
+             "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}", "--request-timeout=60s"],
             stdout=subprocess.PIPE, check=True,
         ).stdout.decode()
         source = base64.b64decode(raw).decode()
@@ -93,15 +93,9 @@ def connection_string(database: str) -> str:
 
 
 def fetch_employees(database: str) -> list[dict]:
-    import sys as _sqle_sys, pathlib as _sqle_plib
-    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+    import psycopg2  # deferred: script is importable without the driver
 
-    conn = _sql_connect(connection_string(database))
+    conn = psycopg2.connect(connection_string(database))
     try:
         conn.set_session(readonly=True)
         with conn.cursor() as cur:

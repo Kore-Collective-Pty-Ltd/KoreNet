@@ -1,3 +1,4 @@
+using Fabric.Data.Data;
 using Fabric.Data.Entities.Teams;
 using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.Interfaces;
@@ -44,10 +45,10 @@ public sealed class ApprovalPersistenceTests
         })
         .Build();
 
-    private TeamsApprovalDbContext Open() => new(new DbContextOptionsBuilder<TeamsApprovalDbContext>()
+    private FabricDbContext Open() => new(new DbContextOptionsBuilder<FabricDbContext>()
         .UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), SqlProvider).Options);
 
-    private ApprovalService Service(TeamsApprovalDbContext database) => new(Options.Create(_options),
+    private ApprovalService Service(FabricDbContext database) => new(Options.Create(_options),
         NullLogger<ApprovalService>.Instance, Mock.Of<ITeamsClient>(), Mock.Of<ITeamsMessageComposer>(),
         Mock.Of<IAdaptiveCardFactory>(), database);
 
@@ -71,7 +72,7 @@ public sealed class ApprovalPersistenceTests
         return caseId;
     }
 
-    private static async Task ApplySchemaAsync(TeamsApprovalDbContext database, string file)
+    private static async Task ApplySchemaAsync(FabricDbContext database, string file)
     {
         var sql = await File.ReadAllTextAsync(file);
         foreach (var batch in Regex.Split(sql, @"^[\t ]*GO[\t ]*\r?$",
@@ -109,8 +110,8 @@ public sealed class ApprovalPersistenceTests
         }
         await using var third = Open();
         Assert.True(await Service(third).IsApprovedAsync(approvalId));
-        Assert.Equal(2, await third.Decisions.CountAsync(entry => entry.ApprovalId == approvalId));
-        Assert.Equal(3, await third.Audit.CountAsync(entry => entry.CorrelationId == correlationId));
+        Assert.Equal(2, await third.TeamsApprovalDecisions.CountAsync(entry => entry.ApprovalId == approvalId));
+        Assert.Equal(3, await third.TeamsAuditLogs.CountAsync(entry => entry.CorrelationId == correlationId));
     }
 
     [SqlServerFact]
@@ -126,7 +127,7 @@ public sealed class ApprovalPersistenceTests
             Service(second).RecordDecisionAsync(approval.Id, ComplianceActor, "Compliance", _options.Approval.ComplianceGroupName, 1));
         await using var reader = Open();
         Assert.True(await Service(reader).IsApprovedAsync(approval.Id));
-        Assert.Equal(2, await reader.Decisions.CountAsync(entry => entry.ApprovalId == approval.Id));
+        Assert.Equal(2, await reader.TeamsApprovalDecisions.CountAsync(entry => entry.ApprovalId == approval.Id));
     }
 
     [SqlServerFact]
@@ -172,7 +173,7 @@ public sealed class ApprovalPersistenceTests
         await database.Database.ExecuteSqlInterpolatedAsync($"UPDATE teams.teams_approval SET expires_at={expired} WHERE id={approval.Id}");
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.RecordDecisionAsync(approval.Id, TreasuryActor, "Treasury", _options.Approval.TreasuryGroupName, 1));
         await using var reader = Open();
-        Assert.Equal(3, (await reader.Approvals.AsNoTracking().SingleAsync(entry => entry.Id == approval.Id)).Status);
+        Assert.Equal(3, (await reader.TeamsApprovals.AsNoTracking().SingleAsync(entry => entry.Id == approval.Id)).Status);
         Assert.Empty(await Service(reader).GetDecisionsAsync(approval.Id));
         await reader.DisposeAsync();
         await Assert.ThrowsAsync<ObjectDisposedException>(() => Service(reader).GetApprovalAsync(approval.Id));
@@ -196,7 +197,7 @@ public sealed class ApprovalPersistenceTests
         {
             var audit = new AuditWriter(Options.Create(_options), NullLogger<AuditWriter>.Instance, reader);
             Assert.Single(await audit.GetAuditLogsByCorrelationAsync(correlationId));
-            Assert.True(await reader.Outbox.AnyAsync(entry => entry.Id == auditId));
+            Assert.True(await reader.TeamsApprovalOutbox.AnyAsync(entry => entry.Id == auditId));
             await reader.Database.ExecuteSqlInterpolatedAsync($"UPDATE teams.teams_approval_outbox SET next_attempt_at=DATEADD(DAY, 1, SYSUTCDATETIME()) WHERE id <> {auditId}");
         }
         var sink = new Mock<ITeamsApprovalNotificationSink>();
@@ -206,7 +207,7 @@ public sealed class ApprovalPersistenceTests
             Assert.True(await new TeamsApprovalOutboxDispatcher(first, sink.Object, NullLogger<TeamsApprovalOutboxDispatcher>.Instance).DispatchOneAsync(default));
         await using (var reader = Open())
         {
-            var pending = await reader.Outbox.AsNoTracking().SingleAsync(entry => entry.Id == auditId);
+            var pending = await reader.TeamsApprovalOutbox.AsNoTracking().SingleAsync(entry => entry.Id == auditId);
             Assert.True(pending.BusDelivered);
             Assert.False(pending.TeamsDelivered);
             Assert.Equal(1, pending.Attempts);
@@ -218,7 +219,7 @@ public sealed class ApprovalPersistenceTests
             Assert.True(await new TeamsApprovalOutboxDispatcher(retry, sink.Object, NullLogger<TeamsApprovalOutboxDispatcher>.Instance).DispatchOneAsync(default));
         sink.Verify(service => service.SendBusAsync(It.IsAny<TeamsApprovalOutboxEntry>(), It.IsAny<CancellationToken>()), Times.Once);
         await using var completed = Open();
-        Assert.True((await completed.Outbox.SingleAsync(entry => entry.Id == auditId)).TeamsDelivered);
+        Assert.True((await completed.TeamsApprovalOutbox.SingleAsync(entry => entry.Id == auditId)).TeamsDelivered);
     }
 
     [SqlServerFact]
@@ -229,21 +230,21 @@ public sealed class ApprovalPersistenceTests
         await using (var writer = Open())
         {
             await using var transaction = await writer.Database.BeginTransactionAsync();
-            writer.Audit.Add(new TeamsAuditLogEntity { Id = eventId, Action = "TEST_ROLLBACK", CorrelationId = Guid.NewGuid(),
+            writer.TeamsAuditLogs.Add(new TeamsAuditLogEntity { Id = eventId, Action = "TEST_ROLLBACK", CorrelationId = Guid.NewGuid(),
                 Success = true, Timestamp = DateTime.UtcNow });
             await writer.SaveChangesAsync();
             await transaction.RollbackAsync();
         }
         await using var reader = Open();
-        Assert.False(await reader.Audit.AnyAsync(entry => entry.Id == eventId));
-        Assert.False(await reader.Outbox.AnyAsync(entry => entry.Id == eventId));
+        Assert.False(await reader.TeamsAuditLogs.AnyAsync(entry => entry.Id == eventId));
+        Assert.False(await reader.TeamsApprovalOutbox.AnyAsync(entry => entry.Id == eventId));
     }
 
     [SqlServerFact]
     public async Task CaseUpdatesSurviveFreshInstances()
     {
         var caseId = await SeedCaseAsync();
-        CaseService Cases(TeamsApprovalDbContext database) => new(Options.Create(_options), NullLogger<CaseService>.Instance,
+        CaseService Cases(FabricDbContext database) => new(Options.Create(_options), NullLogger<CaseService>.Instance,
             Mock.Of<ITeamsClient>(), Mock.Of<ITeamsRoutingPolicy>(), Mock.Of<ITeamsMessageComposer>(), Mock.Of<ICaseStateMachine>(), database);
         await using (var writer = Open())
         {
@@ -291,7 +292,7 @@ public sealed class ApprovalPersistenceTests
                 { Success = true, MessageId = "persisted-message", WebUrl = "https://example.invalid/message" });
         var request = new KoreNetEventDto { CorrelationId = Guid.NewGuid(), KoreId = Guid.NewGuid(), Bank = "TEST",
             Amount = 1.2345m, Currency = "ZAR", Severity = "INFO", HumanSummary = "Test case" };
-        CaseService Cases(TeamsApprovalDbContext database) => new(Options.Create(_options), NullLogger<CaseService>.Instance,
+        CaseService Cases(FabricDbContext database) => new(Options.Create(_options), NullLogger<CaseService>.Instance,
             client.Object, routing.Object, Mock.Of<ITeamsMessageComposer>(), Mock.Of<ICaseStateMachine>(), database);
         Guid caseId;
         await using (var first = Open()) caseId = (await Cases(first).CreateCaseAsync(request)).Id;
@@ -310,14 +311,14 @@ public sealed class ApprovalPersistenceTests
     public async Task ReadinessFailsWhenPersistenceIsNotConfigured()
     {
         var services = new ServiceCollection();
-        services.AddScoped<TeamsApprovalDbContext>(_ => throw new InvalidOperationException("unconfigured"));
+        services.AddScoped<FabricDbContext>(_ => throw new InvalidOperationException("unconfigured"));
         using var provider = services.BuildServiceProvider();
         var check = new TeamsApprovalPersistenceHealthCheck(provider.GetRequiredService<IServiceScopeFactory>());
         Assert.Equal(HealthStatus.Unhealthy, (await check.CheckHealthAsync(new HealthCheckContext())).Status);
     }
 
     private const string VerifiedConnection =
-        "Host=db.example.com;Database=korenet_fabric;Username=u;Password=p;SSL Mode=VerifyFull";
+        "Server=teams-db.database.windows.net;Initial Catalog=korenet_fabric;User ID=test;Password=test;Encrypt=True;TrustServerCertificate=False";
 
     private static IReadOnlyCollection<string> RegisteredHealthChecks(params (string Key, string? Value)[] settings)
     {
@@ -403,7 +404,7 @@ public sealed class ApprovalPersistenceTests
     {
         var caseId = await SeedCaseAsync();
         var services = new ServiceCollection();
-        services.AddDbContext<TeamsApprovalDbContext>(options =>
+        services.AddDbContext<FabricDbContext>(options =>
             options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), SqlProvider));
         _options.CardSecurity.HmacSecret = "isolated-approval-card-test-signing-key";
         TeamsApprovalDto approval;
@@ -430,7 +431,7 @@ public sealed class ApprovalPersistenceTests
         await Service(reader).RecordDecisionAsync(approval.Id, ComplianceActor, "Compliance",
             _options.Approval.ComplianceGroupName, 1);
         Assert.True(await Service(reader).IsApprovedAsync(approval.Id));
-        Assert.Equal(2, await reader.Decisions.CountAsync(entry => entry.ApprovalId == approval.Id));
+        Assert.Equal(2, await reader.TeamsApprovalDecisions.CountAsync(entry => entry.ApprovalId == approval.Id));
         Assert.False(restoredSigner.VerifyApprovalToken(token, approval, Guid.Parse(ComplianceActor)).IsValid);
     }
 
@@ -439,7 +440,7 @@ public sealed class ApprovalPersistenceTests
     {
         await SeedCaseAsync();
         var services = new ServiceCollection();
-        services.AddDbContext<TeamsApprovalDbContext>(options =>
+        services.AddDbContext<FabricDbContext>(options =>
             options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), SqlProvider));
         var nonce = Guid.NewGuid().ToString();
         using (var provider = services.BuildServiceProvider())
@@ -469,9 +470,9 @@ public sealed class ApprovalPersistenceTests
     {
         var connection = $"Server=teams-db.database.windows.net;Initial Catalog={database};" +
             $"User ID=test;Password=test;Encrypt={encrypt};TrustServerCertificate={trustServerCertificate}";
-        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver");
+        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric");
         else Assert.Throws<InvalidOperationException>(() =>
-            TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver"));
+            TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric"));
     }
 
     [Fact]
@@ -479,6 +480,6 @@ public sealed class ApprovalPersistenceTests
     {
         Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(
             "Host=db.example.com;Database=korenet_fabric;Username=u;Password=p;SSL Mode=VerifyFull",
-            "korenet_fabric", "sqlserver"));
+            "korenet_fabric"));
     }
 }

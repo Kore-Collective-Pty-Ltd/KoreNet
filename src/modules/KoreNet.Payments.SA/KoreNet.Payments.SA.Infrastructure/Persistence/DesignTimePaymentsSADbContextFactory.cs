@@ -14,7 +14,8 @@ public class DesignTimePaymentsSADbContextFactory : IDesignTimeDbContextFactory<
                  ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
                  ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Payments_SA_DB_CONNECTION or KORENET_SQL_CONNECTION_STRING for EF migrations.");
         var opts = new DbContextOptionsBuilder<PaymentsSADbContext>()
-            .UseKoreDb(cs)
+            .UseKoreDb(cs, sqlserver: sqlOptions =>
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "payments_sa"))
             .Options;
         return new PaymentsSADbContext(opts);
     }

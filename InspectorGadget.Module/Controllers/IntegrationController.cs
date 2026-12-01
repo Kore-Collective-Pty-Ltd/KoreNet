@@ -18,18 +18,6 @@ public class IntegrationController : ControllerBase
         _logger = logger;
     }
 
-    [HttpGet("benjii-prime/status", Name = "GetBenjiiPrimeIntegrationStatus")]
-    [RequireLickSecurity]
-    [ProducesResponseType(typeof(BenjiiIntegrationStatusResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<BenjiiIntegrationStatusResponse>> GetBenjiiPrimeStatus()
-    {
-        var correlationId = Request.Headers["x-correlation-id"].FirstOrDefault();
-        if (!Guid.TryParse(correlationId, out _)) correlationId = Guid.NewGuid().ToString();
-        return Ok(await _integrationService.GetBenjiiIntegrationStatusAsync(correlationId!));
-    }
-
     /// <summary>
     /// Get Sentinel Status.
     /// </summary>
@@ -248,26 +236,19 @@ public class IntegrationController : ControllerBase
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpPost("general-benjii/execute")]
-    [HttpPost("benjii-prime/plan")]
     [RequireLickSecurity]
     public async Task<ActionResult<GeneralBenjiiResult>> ExecuteGeneralBenjii([FromBody] GeneralBenjiiRequest request)
     {
         try
         {
-            var correlationId = Request.Headers["x-correlation-id"].FirstOrDefault();
-            request.CorrelationId = Guid.TryParse(correlationId, out var parsed) ? parsed.ToString() : Guid.NewGuid().ToString();
-            _logger.LogInformation("Benjii Prime planning request {CorrelationId}", request.CorrelationId);
+            _logger.LogInformation("General Benjii execute request received");
             var result = await _integrationService.ExecuteGeneralBenjiiAsync(request);
             return Ok(result);
         }
-        catch (ArgumentException)
-        {
-            return BadRequest(new { error = "INVALID_BENJII_PLANNING_REQUEST", correlationId = request.CorrelationId });
-        }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Benjii Prime planning dependency failed {CorrelationId}", request.CorrelationId);
-            return StatusCode(503, new { error = "BENJII_PLANNING_UNAVAILABLE", correlationId = request.CorrelationId });
+            _logger.LogError(ex, "General Benjii execution failed");
+            return StatusCode(500, new { error = "General Benjii execution failed", details = ex.Message });
         }
     }
 
@@ -321,7 +302,7 @@ public class IntegrationController : ControllerBase
             var admiralTogoTask = _integrationService.ExecuteAdmiralTogoAsync(new AdmiralTogoRequest());
             var captainBentonTask = _integrationService.ExecuteCaptainBentonAsync(new CaptainBentonRequest());
             var kingKongTask = _integrationService.ExecuteKingKongAsync(new KingKongRequest());
-            var generalBenjiiTask = _integrationService.GetBenjiiIntegrationStatusAsync(Guid.NewGuid().ToString());
+            var generalBenjiiTask = _integrationService.ExecuteGeneralBenjiiAsync(new GeneralBenjiiRequest());
             var hachikoTask = _integrationService.ExecuteHachikoAsync(new HachikoRequest());
 
             await Task.WhenAll(sentinelTask, koreMeshTask, qsmTask, massTask, benhiiTask, admiralTogoTask, captainBentonTask, kingKongTask, generalBenjiiTask, hachikoTask);

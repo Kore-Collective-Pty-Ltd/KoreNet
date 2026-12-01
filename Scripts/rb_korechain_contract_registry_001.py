@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Repoint contract/registry references after a KoreChain reset.
+"""Repoint Postgres contract/registry references after a KoreChain reset.
 
 RB-KORECHAIN-CONTRACT-REGISTRY-001 — compare-and-swap updates to the registry
 tables that bind records to on-chain artifacts (contract addresses, chain ids,
@@ -19,13 +19,8 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
+import psycopg2.extras
 
 RUNBOOK_ID = "RB-KORECHAIN-CONTRACT-REGISTRY-001"
 REQUESTED_ACTION = "REPOINT_CONTRACT_REGISTRY"
@@ -41,12 +36,7 @@ ALLOWED_TABLES = {
             "deploy_tx_hash",
             "deploy_block_number",
             "status",
-        },
-        # matchOnly columns may appear in match predicates but never in set.
-        # Needed to select rows whose smart_contract_address is NULL (e.g. the
-        # CRM-sourced TOKEN-* certificate records) — equality on NULL never
-        # matches, so an address predicate cannot reach them.
-        "matchOnly": {"instrument_id"},
+        }
     },
     "bond_records": {
         "columns": {
@@ -90,17 +80,34 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def connect_db(raw: str):
-    if "=" not in raw:
-        fail("SQL connection string is not in ADO/ODBC key=value form")
-    return _sql_connect(raw)
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    params = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in params.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("connection string is missing host, database, or user")
+    return psycopg2.connect(**parsed)
 
 
 def _validate_registration(index: int, reg) -> dict:
     if not isinstance(reg, dict):
         fail(f"registrations[{index}] must be an object")
     table = reg.get("table")
-    schema = reg.get("schema", "dbo")
+    schema = reg.get("schema", "public")
     if (
         not isinstance(table, str)
         or table not in ALLOWED_TABLES
@@ -108,23 +115,12 @@ def _validate_registration(index: int, reg) -> dict:
     ):
         fail(f"registrations[{index}].table is not in the allowlist")
     allowed = ALLOWED_TABLES[table]["columns"]
-    match_allowed = allowed | ALLOWED_TABLES[table].get("matchOnly", frozenset())
 
     match = reg.get("match")
     updates = reg.get("set")
-    if (
-        not isinstance(match, dict)
-        or not match
-        or not isinstance(updates, dict)
-        or not updates
-    ):
+    if not isinstance(match, dict) or not match or not isinstance(updates, dict) or not updates:
         fail(f"registrations[{index}] requires nonempty match and set objects")
-    for column in match:
-        if not isinstance(column, str) or not _IDENTIFIER.fullmatch(column):
-            fail(f"registrations[{index}] has an invalid column identifier")
-        if column not in match_allowed:
-            fail(f"column {column!r} is not matchable on {table}")
-    for column in updates:
+    for column in list(match) + list(updates):
         if not isinstance(column, str) or not _IDENTIFIER.fullmatch(column):
             fail(f"registrations[{index}] has an invalid column identifier")
         if column not in allowed:
@@ -161,9 +157,9 @@ def main() -> None:
         fail("registrations must be a nonempty list")
     regs = [_validate_registration(i, r) for i, r in enumerate(registrations)]
 
-    raw_connection = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     execute = parameters.get("execute") is True
     evidence_dir = parameters.get("evidenceDir") or os.environ.get(
@@ -176,14 +172,16 @@ def main() -> None:
         "registrations": [],
     }
 
-    connection = connect_db(raw_connection)
+    connection = connect_postgres(raw_connection)
     connection.autocommit = False
     try:
-        with connection.dict_cursor() as cursor:
+        with connection.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cursor:
             for reg in regs:
-                where = " AND ".join(f'"{col}" = ?' for col in reg["match"])
+                where = " AND ".join(
+                    f'"{col}" = %s' for col in reg["match"]
+                )
                 cursor.execute(
-                    f'SELECT * FROM {reg["qualified"]} WITH (UPDLOCK, HOLDLOCK) WHERE {where}',
+                    f'SELECT * FROM {reg["qualified"]} WHERE {where} FOR UPDATE',
                     list(reg["match"].values()),
                 )
                 before = [dict(row) for row in cursor.fetchall()]
@@ -200,7 +198,9 @@ def main() -> None:
                         f"found {len(before)} — re-measure before approving"
                     )
                 if execute:
-                    set_clause = ", ".join(f'"{col}" = ?' for col in reg["set"])
+                    set_clause = ", ".join(
+                        f'"{col}" = %s' for col in reg["set"]
+                    )
                     cursor.execute(
                         f'UPDATE {reg["qualified"]} SET {set_clause} WHERE {where}',
                         list(reg["set"].values()) + list(reg["match"].values()),
@@ -227,7 +227,9 @@ def main() -> None:
         connection.close()
 
     digest = hashlib.sha256(
-        json.dumps(report, sort_keys=True, default=str, allow_nan=False).encode("utf-8")
+        json.dumps(report, sort_keys=True, default=str, allow_nan=False).encode(
+            "utf-8"
+        )
     ).hexdigest()
     summary = {
         "runbookId": RUNBOOK_ID,

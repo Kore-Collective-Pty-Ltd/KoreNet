@@ -279,7 +279,7 @@ function createMcpServer(): McpServer {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (mcpServer.tool as any)(
     'fabric.sqlExecute',
-    'Execute an Azure SQL write (INSERT/UPDATE/DELETE/DDL) via the Fabric gateway. Reads are blocked; use the sql MCP for SELECTs.',
+    'Execute a T-SQL write (INSERT/UPDATE/DELETE/MERGE) via the Fabric gateway against the Azure SQL database. Reads are blocked; use fabric.query for SELECTs. The legacy postgres.execute operation is decommissioned.',
     { sql: z.string().min(1), parameters: z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).default([]), agentId: z.string().default('unknown'), correlationId: z.string().uuid().optional() },
     async ({ sql, parameters, agentId, correlationId }: { sql: string; parameters: unknown[]; agentId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
@@ -287,7 +287,7 @@ function createMcpServer(): McpServer {
         await pnrPreflight(corrId);
         const trimmed = sql.trim();
         if (trimmed.toUpperCase().startsWith('SELECT')) {
-          throw new Error('sqlExecute is write-only; use the sql MCP or fabric.query for reads');
+          throw new Error('sqlExecute is write-only; use fabric.query for reads');
         }
         const ts = new Date().toISOString();
         const res = await apiRequest('POST', '/internal/fabric/execute', { operation: 'sql.execute', entityId: agentId, payload: { sql: trimmed, parameters }, correlationId: corrId, agentId, timestamp: ts }, corrId);

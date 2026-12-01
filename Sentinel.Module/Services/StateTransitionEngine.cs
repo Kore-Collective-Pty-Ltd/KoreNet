@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Entities;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
@@ -17,7 +17,7 @@ namespace Sentinel.Module.Services;
 /// </summary>
 public class StateTransitionEngine : IStateTransitionEngine
 {
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILogger<StateTransitionEngine> _logger;
 
     // Deterministic state transition rules
@@ -71,7 +71,7 @@ public class StateTransitionEngine : IStateTransitionEngine
     };
 
     public StateTransitionEngine(
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         ILogger<StateTransitionEngine> logger)
     {
         _dbContext = dbContext;
@@ -85,7 +85,7 @@ public class StateTransitionEngine : IStateTransitionEngine
     {
         _logger.LogInformation("Evaluating transaction {TransactionId} for state transitions", transactionId);
 
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
         if (transaction == null)
@@ -98,7 +98,7 @@ public class StateTransitionEngine : IStateTransitionEngine
         }
 
         // Get all qualifying evidence that hasn't been used for transition
-        var qualifyingEvidence = await _dbContext.ExternalObservations
+        var qualifyingEvidence = await _dbContext.SentinelExternalObservations
             .Where(o => o.TransactionId == transactionId && o.QualifiesForTransition)
             .OrderBy(o => o.ObservedAt)
             .ToListAsync(cancellationToken);
@@ -109,7 +109,7 @@ public class StateTransitionEngine : IStateTransitionEngine
             if (targetState.HasValue)
             {
                 // Check if this evidence has already been used for a transition
-                var alreadyUsed = await _dbContext.StateTransitions
+                var alreadyUsed = await _dbContext.SentinelStateTransitions
                     .AnyAsync(t => t.EvidenceId == evidence.Id, cancellationToken);
 
                 if (!alreadyUsed)
@@ -142,7 +142,7 @@ public class StateTransitionEngine : IStateTransitionEngine
             "Evaluating evidence {EvidenceId} for transaction {TransactionId}",
             evidenceId, transactionId);
 
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
         if (transaction == null)
@@ -154,7 +154,7 @@ public class StateTransitionEngine : IStateTransitionEngine
             };
         }
 
-        var evidence = await _dbContext.ExternalObservations
+        var evidence = await _dbContext.SentinelExternalObservations
             .FirstOrDefaultAsync(o => o.Id == evidenceId, cancellationToken);
 
         if (evidence == null)
@@ -181,7 +181,7 @@ public class StateTransitionEngine : IStateTransitionEngine
         }
 
         // Check if this evidence has already been used
-        var alreadyUsed = await _dbContext.StateTransitions
+        var alreadyUsed = await _dbContext.SentinelStateTransitions
             .AnyAsync(t => t.EvidenceId == evidenceId, cancellationToken);
 
         if (alreadyUsed)
@@ -233,7 +233,7 @@ public class StateTransitionEngine : IStateTransitionEngine
         string trigger,
         CancellationToken cancellationToken = default)
     {
-        var transaction = await _dbContext.Transactions
+        var transaction = await _dbContext.SentinelTransactions
             .FirstOrDefaultAsync(t => t.Id == transactionId, cancellationToken);
 
         if (transaction == null)
@@ -254,7 +254,7 @@ public class StateTransitionEngine : IStateTransitionEngine
             throw new InvalidOperationException(result.ErrorMessage ?? "Transition failed");
         }
 
-        return await _dbContext.StateTransitions
+        return await _dbContext.SentinelStateTransitions
             .FirstAsync(t => t.Id == result.TransitionId.Value, cancellationToken);
     }
 
@@ -274,7 +274,7 @@ public class StateTransitionEngine : IStateTransitionEngine
             transaction.Id, previousState, targetState, trigger);
 
         // Get previous transition hash for chain integrity
-        var previousTransition = await _dbContext.StateTransitions
+        var previousTransition = await _dbContext.SentinelStateTransitions
             .Where(t => t.TransactionId == transaction.Id)
             .OrderByDescending(t => t.StateVersion)
             .FirstOrDefaultAsync(cancellationToken);
@@ -301,7 +301,7 @@ public class StateTransitionEngine : IStateTransitionEngine
         // Compute record hash for integrity
         transition.RecordHash = ComputeTransitionHash(transition);
 
-        _dbContext.StateTransitions.Add(transition);
+        _dbContext.SentinelStateTransitions.Add(transition);
 
         // Update transaction state (optimistic concurrency via StateVersion)
         transaction.CurrentState = targetState;

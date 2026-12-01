@@ -17,7 +17,7 @@ accounts:
     glCode: "GL-QNB-CR-001"
     status: "ACTIVE"
     koreId: "KORE-QNB-TREASURY-QAR-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets:
       - "ULL"
       - "UBL"
@@ -28,8 +28,8 @@ accounts:
     overdraftLimit: 50000000
     minimumBalance: 10000
     dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "QNB-SETTLEMENT-QAR"
     accountName: "QNB Settlement Account"
@@ -50,8 +50,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "QNB-CORRESPONDENT-QAR"
     accountName: "QNB Correspondent Account"
@@ -72,8 +72,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 1000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "QNB-SUSPENSE-QAR"
     accountName: "QNB Suspense Account"
@@ -93,8 +93,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 300000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "QNB-ESCROW-QAR"
     accountName: "QNB Escrow Account"
@@ -114,8 +114,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 300000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "QNB-FEE-QAR"
     accountName: "QNB Fee Collection Account"
@@ -135,8 +135,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 75000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "QNB-CORRESPONDENT-USD"
     accountName: "QNB Correspondent USD Account"
@@ -157,8 +157,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
   - accountId: "QNB-CORRESPONDENT-EUR"
     accountName: "QNB Correspondent EUR Account"
@@ -179,8 +179,8 @@ accounts:
     overdraftLimit: 0
     minimumBalance: 0
     dailyLimit: 500000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets:
   - "ULL"
@@ -190,7 +190,7 @@ ledgerSyncTargets:
   - "TreasuryLedger"
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

@@ -29,8 +29,9 @@ from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-import schemas
 import sqlserver
+
+import schemas
 
 SCHEMA_VERSION = schemas.SCHEMA_VERSION
 

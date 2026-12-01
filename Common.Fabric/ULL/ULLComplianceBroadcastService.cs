@@ -1272,8 +1272,15 @@ namespace Common.Fabric.ULL
                 response.EnsureSuccessStatusCode();
                 return broadcastId;
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                // A client-side timeout surfaces as TaskCanceledException too —
+                // it is a transport failure like any other and must be wrapped:
+                // a cancelled deliver is not a delivered broadcast.
                 _logger.LogError(ex, "ULL broadcast to {Path} failed", path);
                 throw new InvalidOperationException(
                     $"ULL broadcast to '{path}' failed; refusing to report a delivered broadcast (fail-closed).", ex);

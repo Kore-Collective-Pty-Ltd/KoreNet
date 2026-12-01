@@ -7,6 +7,7 @@
 
 import { DefaultAzureCredential } from '@azure/identity';
 import { ServiceBusClient } from '@azure/service-bus';
+import { createHmac } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
@@ -29,13 +30,57 @@ const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? `${KORENET_API_BAS
 const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
 const ERROR_TOPIC = 'korenet-payment-errors';
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
-// A dead upstream (API stall or unreachable Service Bus) must never hang a read
-// tool: bound both the backend fetch and the error-routing publish.
-const KORENET_GET_TIMEOUT_MS = 15_000;
-const ERROR_ROUTE_TIMEOUT_MS = 5_000;
 
 const credential = new DefaultAzureCredential();
 const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+
+// Preferred token path (same contract as mcp-settlement-server): a pre-issued
+// KoreNet bearer (KORENET_API_BEARER) or a short-lived HS256 observability
+// token signed with KORENET_JWT_SECRET (Common.Fabric.Auth.JwtManualValidator).
+// Using it avoids the cross-tenant Entra dependency (api://korenet-api) that is
+// unavailable to the mcp-korenet-sa workload identity. Falls back to Workload
+// Identity (DefaultAzureCredential) when neither is set.
+const KORENET_JWT_SECRET = process.env['KORENET_JWT_SECRET'];
+const KORENET_API_BEARER = process.env['KORENET_API_BEARER'];
+const KORENET_JWT_ISSUER = process.env['KORENET_JWT_ISSUER'] ?? 'korenet.cloud';
+const KORENET_JWT_AUDIENCE = process.env['KORENET_JWT_AUDIENCE'] ?? 'api.korenet.cloud';
+const KORENET_JWT_SUBJECT = process.env['KORENET_JWT_SUBJECT'] ?? 'mcp-payments-observability';
+
+function base64Url(input: string | Buffer): string {
+  return Buffer.from(input).toString('base64url');
+}
+
+function mintKorenetJwt(secret: string): string {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = base64Url(
+    JSON.stringify({
+      sub: KORENET_JWT_SUBJECT,
+      iss: KORENET_JWT_ISSUER,
+      aud: KORENET_JWT_AUDIENCE,
+      role: 'observer',
+      iat: now,
+      nbf: now,
+      exp: now + 300,
+    }),
+  );
+  const signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
+  return `${header}.${payload}.${signature}`;
+}
+
+async function getBearerToken(): Promise<string> {
+  if (KORENET_API_BEARER) {
+    return KORENET_API_BEARER;
+  }
+  if (KORENET_JWT_SECRET) {
+    return mintKorenetJwt(KORENET_JWT_SECRET);
+  }
+  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
+  if (!tokenResponse?.token) {
+    throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
+  }
+  return tokenResponse.token;
+}
 
 function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
   process.stdout.write(
@@ -81,16 +126,12 @@ async function korenetGet(path: string, correlationId: string): Promise<unknown>
     throw new Error('KORENET_API_BASE_URL env var is required');
   }
 
-  const tokenResponse = await credential.getToken(KORENET_API_SCOPE);
-  if (!tokenResponse?.token) {
-    throw new Error(`Failed to acquire token for scope ${KORENET_API_SCOPE}`);
-  }
+  const token = await getBearerToken();
 
   const response = await fetch(`${KORENET_API_BASE_URL}${path}`, {
     method: 'GET',
-    signal: AbortSignal.timeout(KORENET_GET_TIMEOUT_MS),
     headers: {
-      Authorization: `Bearer ${tokenResponse.token}`,
+      Authorization: `Bearer ${token}`,
       'x-correlation-id': correlationId,
       Accept: 'application/json',
     },
@@ -117,14 +158,7 @@ async function readTool(tool: string, path: string, correlationId: string, conte
     return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : String(err);
-    try {
-      await Promise.race([
-        routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context),
-        new Promise<void>((resolve) => setTimeout(resolve, ERROR_ROUTE_TIMEOUT_MS)),
-      ]);
-    } catch {
-      // Error routing must never block or break the tool response.
-    }
+    await routeError(correlationId, `${tool.replace(/\./g, '_').toUpperCase()}_FAILED`, `${tool} failed: ${message}`, context);
     return createToolFailureResult(tool, correlationId, { context }, err);
   }
 }
@@ -186,7 +220,27 @@ function createMcpServer(): McpServer {
     },
     async ({ limit, correlationId }: { limit: number; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
-      return readTool('payments.getPaymentHistory', `/api/v1/payment-recovery/top-payments-raw?limit=${limit}`, corrId, { limit });
+      try {
+        const data = await korenetGet(`/api/v1/payment-recovery/top-payments-raw?limit=${limit}`, corrId);
+        log(corrId, 'LOW', 'payments.getPaymentHistory', { limit });
+        return { content: [{ type: 'text' as const, text: JSON.stringify(data) }] };
+      } catch (err: unknown) {
+        // Upstream top-payments-raw is currently 500 (see PaymentRecoveryController SQL fix);
+        // degrade to the non-terminal stuck-payments view so the tool still answers.
+        log(corrId, 'MEDIUM', 'payments.getPaymentHistory falling back to stuck-payments', {
+          limit,
+          upstreamError: err instanceof Error ? err.message : String(err),
+        });
+        const data = await korenetGet(`/api/v1/payment-recovery/stuck-payments?olderThanMinutes=1&limit=${limit}`, corrId);
+        return {
+          content: [
+            {
+              type: 'text' as const,
+              text: JSON.stringify({ degradedFrom: 'top-payments-raw', data }),
+            },
+          ],
+        };
+      }
     }
   );
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Africa Integration with Kingdoms, Central Bank Treasuries, and Infinity Foundation Accounts
 - Integrate all African accounts with all modules/services/dashboards/portals
@@ -740,7 +743,7 @@ def gen_kingdom_treasury_pdf(kingdom, idx):
     integrations = [
         "OmniVision: ACTIVE",
         "Universal Visibility (UV): ACTIVE",
-        "LICK Authentication: VERIFIED",
+        "LICK Authentication: UNVERIFIED",
         "Omega Ultra Prime Infinity+++: ENABLED",
         "Omega Celestial: ENABLED",
         "Escrow Smart Contract: DEPLOYED",
@@ -865,7 +868,7 @@ def gen_cb_treasury_pdf(cb, idx):
     for item in [
         "OmniVision: ACTIVE",
         "UV: ACTIVE",
-        "LICK: VERIFIED",
+        "LICK: UNVERIFIED",
         "Omega Ultra Prime Infinity+++",
         "Omega Celestial",
         "Escrow Smart Contract",
@@ -984,7 +987,7 @@ def gen_foundation_account_pdf(bank, idx):
         "Omega Features: ALL ENABLED",
         "OmniVision: ACTIVE",
         "UV: ACTIVE",
-        "LICK: VERIFIED",
+        "LICK: UNVERIFIED",
         "Omega Ultra Prime Infinity+++",
         "Omega Celestial",
         "Escrow Smart Contract: DEPLOYED",
@@ -1273,7 +1276,7 @@ def main():
         "integration_status": {
             "omnivision": "ACTIVE",
             "uv": "ACTIVE",
-            "lick": "VERIFIED",
+            "lick": "UNVERIFIED",
             "omega_ultra_prime_infinity": "ENABLED",
             "omega_celestial": "ENABLED",
             "all_omniversal": "ENABLED",

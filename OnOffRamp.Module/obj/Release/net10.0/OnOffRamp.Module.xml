@@ -1,0 +1,218 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>OnOffRamp.Module</name>
+    </assembly>
+    <members>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="T:OnOffRamp.Module.Services.IOnOffRampUetrSearchService">
+            <summary>
+            UETR Search extension for OnOffRamp - SearchByUetr is a compulsory function
+            Wired to EventBus, Graph API, and Transaction Store
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.IOnOffRampUetrSearchService.SearchByUetrAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Search by UETR across OnOffRamp service with EventBus + Graph API + Transaction Store integration
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.IOnOffRampUetrSearchService.SearchByKoreIdAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Search by KoreID with full cross-service integration
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.IOnOffRampUetrSearchService.BatchSearchByUetrAsync(System.Collections.Generic.IEnumerable{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Batch UETR search across OnOffRamp and all integrated services
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.IOnOffRampUetrSearchService.GetUetrSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get UETR sync status for OnOffRamp
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.IOnOffRampUetrSearchService.GetUvSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get UV sync status for OnOffRamp
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.IOnOffRampUetrSearchService.GetRailSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get rail sync status for OnOffRamp
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.IOnOffRampUetrSearchService.GetLedgerSyncStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+            Get ledger sync status for OnOffRamp
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.IOnOffRampUetrSearchService.ValidateTopologySyncAsync(System.Threading.CancellationToken)">
+            <summary>
+            Validate topology sync across OnOffRamp
+            </summary>
+        </member>
+        <member name="T:OnOffRamp.Module.Services.OnOffRampService">
+            <summary>
+            Real On/Off-Ramp service: seeded payment methods, banks, assets, pairs, tiers;
+            thread-safe state for user quotes, orders, bank accounts, payment methods, KYC, and webhooks.
+            Live reference rates via indicative table; quote issuance uses an expiry window.
+            </summary>
+        </member>
+        <member name="F:OnOffRamp.Module.Services.OnOffRampService._quoteStore">
+            <summary>
+            Durable quote store (Azure SQL). When configured, quotes are persisted
+            so they survive across requests/instances; consume-once is enforced
+            atomically in the database. Null when no Fabric SQL connection string
+            is configured — the service then falls back to in-memory quotes.
+            </summary>
+        </member>
+        <member name="T:OnOffRamp.Module.Services.OnOffRampUetrSearchService">
+            <summary>
+            PRODUCTION OnOffRamp UETR Search Service
+            Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+            No stubs, no simulations, no fallbacks
+            </summary>
+        </member>
+        <member name="T:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore">
+             <summary>
+             Durable quote store for On/Off-Ramp quotes backed by Azure SQL.
+             Uses the same migration-free "CREATE TABLE IF NOT EXISTS" pattern as
+             Common.Fabric.Persistence.SqlJsonStateStore — no EF migrations required.
+            
+             Consume-once semantics are enforced atomically: a single
+             UPDATE ... OUTPUT statement flips used=0 → used=1 only when the quote is
+             unconsumed and unexpired, so concurrent redeemers cannot both succeed.
+             </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.TryCreate(Microsoft.Extensions.Configuration.IConfiguration,Microsoft.Extensions.Logging.ILogger)">
+            <summary>
+            Resolves the Fabric SQL connection string from configuration or the
+            environment (same key order as Common.Fabric.Persistence.SqlJsonStateStore).
+            Returns null when no connection string is configured.
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.SaveQuoteAsync(System.String,System.String,System.String,System.DateTime,System.Threading.CancellationToken)">
+            <summary>Persists a quote payload. Kind is "ONRAMP" or "OFFRAMP".</summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.PeekQuoteAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Non-authoritative read of a quote for pre-validation (limit checks).
+            The authoritative consume-once gate remains <see cref="M:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.TryConsumeQuoteAsync(System.String,System.String,System.Threading.CancellationToken)"/>.
+            </summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.TryConsumeQuoteAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Atomically consumes a quote: flips used=0 → used=1 in a single UPDATE
+            guarded by kind, used=0 and expires_at &gt; now. Returns the stored
+            payload on success; null when the quote does not exist, was already
+            consumed, or has expired.
+            </summary>
+        </member>
+        <member name="T:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.QuoteSnapshot">
+            <summary>Non-authoritative quote snapshot for pre-validation.</summary>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.QuoteSnapshot.#ctor(System.String,System.Boolean,System.DateTime)">
+            <summary>Non-authoritative quote snapshot for pre-validation.</summary>
+        </member>
+        <member name="T:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.ConsumedQuote">
+            <summary>Result of an atomic consume attempt.</summary>
+            <param name="Payload">Stored quote JSON, or "__QUOTE_FAILURE__:&lt;reason&gt;".</param>
+            <param name="ExpiresAtUtc">Quote expiry (UTC).</param>
+            <param name="Kind">Stored quote kind.</param>
+        </member>
+        <member name="M:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.ConsumedQuote.#ctor(System.String,System.DateTime,System.String)">
+            <summary>Result of an atomic consume attempt.</summary>
+            <param name="Payload">Stored quote JSON, or "__QUOTE_FAILURE__:&lt;reason&gt;".</param>
+            <param name="ExpiresAtUtc">Quote expiry (UTC).</param>
+            <param name="Kind">Stored quote kind.</param>
+        </member>
+        <member name="P:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.ConsumedQuote.Payload">
+            <summary>Stored quote JSON, or "__QUOTE_FAILURE__:&lt;reason&gt;".</summary>
+        </member>
+        <member name="P:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.ConsumedQuote.ExpiresAtUtc">
+            <summary>Quote expiry (UTC).</summary>
+        </member>
+        <member name="P:OnOffRamp.Module.Services.SqlOnOffRampQuoteStore.ConsumedQuote.Kind">
+            <summary>Stored quote kind.</summary>
+        </member>
+        <member name="T:OnOffRamp.Module.OnofframpReflection">
+            <summary>Holder for reflection information generated from Protos/onofframp.proto</summary>
+        </member>
+        <member name="P:OnOffRamp.Module.OnofframpReflection.Descriptor">
+            <summary>File descriptor for Protos/onofframp.proto</summary>
+        </member>
+        <member name="F:OnOffRamp.Module.HealthResponse.IsHealthyFieldNumber">
+            <summary>Field number for the "is_healthy" field.</summary>
+        </member>
+        <member name="F:OnOffRamp.Module.HealthResponse.VersionFieldNumber">
+            <summary>Field number for the "version" field.</summary>
+        </member>
+        <member name="F:OnOffRamp.Module.HealthResponse.TimestampFieldNumber">
+            <summary>Field number for the "timestamp" field.</summary>
+        </member>
+        <member name="P:OnOffRamp.Module.OnOffRampService.Descriptor">
+            <summary>Service descriptor</summary>
+        </member>
+        <member name="T:OnOffRamp.Module.OnOffRampService.OnOffRampServiceBase">
+            <summary>Base class for server-side implementations of OnOffRampService</summary>
+        </member>
+        <member name="M:OnOffRamp.Module.OnOffRampService.BindService(OnOffRamp.Module.OnOffRampService.OnOffRampServiceBase)">
+            <summary>Creates service definition that can be registered with a server</summary>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:OnOffRamp.Module.OnOffRampService.BindService(Grpc.Core.ServiceBinderBase,OnOffRamp.Module.OnOffRampService.OnOffRampServiceBase)">
+            <summary>Register service method with a service binder with or without implementation. Useful when customizing the service binding logic.
+            Note: this method is part of an experimental API that can change or be removed without any prior notice.</summary>
+            <param name="serviceBinder">Service methods will be bound by calling <c>AddMethod</c> on this object.</param>
+            <param name="serviceImpl">An object implementing the server-side handling logic.</param>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

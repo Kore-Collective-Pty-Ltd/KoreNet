@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import ssl
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Dict, Tuple
@@ -44,11 +45,39 @@ def evaluate_status(body: Dict[str, Any]) -> Tuple[bool, str, Dict[str, Any]]:
     return True, "ARMED", body
 
 
+def _fetch_once(url: str, bearer: str | None, timeout: float) -> Tuple[int | None, Dict[str, Any] | str]:
+    req = urllib.request.Request(url, method="GET")
+    req.add_header("Accept", "application/json")
+    if bearer:
+        req.add_header("Authorization", f"Bearer {bearer.strip()}")
+    context = ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=context) as resp:  # noqa: S310
+            text = resp.read().decode("utf-8", errors="replace")
+            return resp.status, json.loads(text) if text else {}
+    except urllib.error.HTTPError as exc:
+        return exc.code, exc.read().decode("utf-8", errors="replace")
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        return None, str(exc)
+
+
 def fetch_pnr_status(
     base_url: str | None = None,
     token: str | None = None,
-    timeout: int = 15,
+    timeout: float | None = None,
 ) -> Tuple[int | None, Dict[str, Any] | str]:
+    """Fetch the PNR status with a bounded retry for transient network stalls.
+
+    The koreops-pnr status endpoint intermittently answers slowly (~6s+),
+    and runner-side port-forwards add further jitter; a single 15s read was
+    enough to refuse whole governed dispatches. Retries are bounded and any
+    final failure still reports a network error (fail-closed).
+
+    Env:
+      PNR_PREFLIGHT_TIMEOUT      per-attempt timeout seconds (default 30)
+      PNR_PREFLIGHT_ATTEMPTS     max attempts (default 3)
+      PNR_PREFLIGHT_RETRY_DELAY  seconds between attempts (default 2)
+    """
     if os.getenv("PNR_PREFLIGHT_DISABLED", "").lower() == "true":
         return 200, {"state": "Armed", "killSwitchArmed": False, "bootstrapExemption": True}
 
@@ -57,20 +86,19 @@ def fetch_pnr_status(
     url = f"{url_base}{status_path}"
     bearer = token or os.getenv("PNR_PREFLIGHT_TOKEN") or os.getenv("PNR_BEARER_TOKEN") or os.getenv("SENTINEL_BEARER")
 
-    req = urllib.request.Request(url, method="GET")
-    req.add_header("Accept", "application/json")
-    if bearer:
-        req.add_header("Authorization", f"Bearer {bearer.strip()}")
+    if timeout is None:
+        timeout = float(os.getenv("PNR_PREFLIGHT_TIMEOUT", "30"))
+    attempts = max(1, int(os.getenv("PNR_PREFLIGHT_ATTEMPTS", "3")))
+    delay = float(os.getenv("PNR_PREFLIGHT_RETRY_DELAY", "2"))
 
-    context = ssl.create_default_context()
-    try:
-        with urllib.request.urlopen(req, timeout=timeout, context=context) as resp:  # noqa: S310
-            text = resp.read().decode("utf-8", errors="replace")
-            return resp.status, json.loads(text) if text else {}
-    except urllib.error.HTTPError as exc:
-        return exc.code, exc.read().decode("utf-8", errors="replace")
-    except urllib.error.URLError as exc:
-        return None, str(exc)
+    last: Tuple[int | None, Dict[str, Any] | str] = (None, "no attempts")
+    for i in range(attempts):
+        last = _fetch_once(url, bearer, timeout)
+        if last[0] is not None:
+            return last
+        if i + 1 < attempts:
+            time.sleep(delay)
+    return last
 
 
 def check_pnr_preflight() -> Dict[str, Any]:

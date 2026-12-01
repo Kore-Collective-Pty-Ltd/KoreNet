@@ -26,6 +26,187 @@ from typing import Any, Dict, List
 
 import requests
 
+# ---------------------------------------------------------------------------
+# W11-OVERDRAFT dispatch guard (PaymentGuard claim -> dispatch -> finish).
+# Volatile fields (timestamps/uuids/nonces/signatures/lick/idempotency/
+# request/trace/correlation/uetr/koreid/payment_reference/escrow/batch/run/
+# workflow/e2e/release ids) are stripped so a retry of the SAME economic
+# instruction dedupes while distinct payments get distinct ids. Auth/health
+# endpoints pass through unguarded. Duplicate -> fail closed; indeterminate ->
+# reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script - Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id|operation_?id|provider_?reference|"
+    r"transaction_?ref|txn_?ref|trn$|event_?id|pairing_?id|overdraft_?id|"
+    r"reference$)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True, default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched - refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, *args, _session=None, _post_fn=None, **kwargs):
+    """Guarded POST preserving ``requests.post`` semantics."""
+    s = str(url)
+    _send = _post_fn or (_session.post if _session is not None else requests.post)
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, *args, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json")
+    if _body is None:
+        _body = kwargs.get("data")
+    if _body is None and len(args) >= 2:
+        _body = args[1]  # requests.post(url, data, json, ...)
+    elif _body is None and len(args) == 1:
+        _body = args[0]
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, *args, **kwargs)
+    except Exception as _exc:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"{type(_exc).__name__}: {_exc}")
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE,
+                    detail=f"HTTP {_code}")
+    elif 400 <= _code < 500:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_REJECTED,
+                    detail=f"HTTP {_code}")
+    else:
+        _w11_finish(_g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED,
+                    detail=f"HTTP {_code}")
+    return _resp
+
+
+def _w11_phase_outcome(status, **extra):
+    """Honest phase-result envelope - never asserts unperformed work."""
+    out = {"status": status}
+    out.update(extra)
+    if status == "DISPATCHED_UNCONFIRMED":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "HTTP acknowledgement is dispatch-level evidence only - rail "
+            "settlement and beneficiary credit are NOT evidenced"
+        )
+    elif status == "INDETERMINATE":
+        out["canonicalEvidenceClass"] = "transport_ack"
+        out["truthNote"] = (
+            "dispatch outcome ambiguous - recorded indeterminate in the "
+            "payment-idempotency store; reconcile before any resubmission"
+        )
+    elif status in ("REJECTED", "NOT_DISPATCHED"):
+        out["dispatchPerformed"] = False
+        out["canonicalEvidenceClass"] = None
+        out["truthNote"] = (
+            "no successful dispatch was performed for this instruction; "
+            "local record only - nothing was sent or settled"
+        )
+    return out
+
+
 # PDF generation imports
 try:
     from reportlab.lib import colors
@@ -240,7 +421,8 @@ class CorneKotzeFNBForceCredit:
         ]
 
         result = {
-            "success": False,
+            "status": "NOT_DISPATCHED",
+            "dispatch_status": "PENDING",
             "transfer_id": self.transaction_ref,
             "koreid": self.koreid,
             "uetr": self.uetr,
@@ -248,14 +430,14 @@ class CorneKotzeFNBForceCredit:
             "currency": self.currency,
             "beneficiary": self.beneficiary_name,
             "account": self.beneficiary_account,
-            "settlement_status": "PENDING",
+            "settlement_status": "UNCONFIRMED",
             "api_responses": [],
         }
 
         for endpoint in endpoints:
             try:
                 logger.info(f"Trying endpoint: {self.api_base_url}{endpoint}")
-                response = requests.post(
+                response = _w11_post(
                     f"{self.api_base_url}{endpoint}",
                     headers=lick_headers,
                     json=force_credit_payload,
@@ -275,19 +457,23 @@ class CorneKotzeFNBForceCredit:
                 if response.status_code == 200:
                     try:
                         response_data = response.json()
-                        result["success"] = True
-                        result["settlement_status"] = "T+0_FORCE_CREDIT_APPLIED"
+                        result["status"] = "DISPATCHED_UNCONFIRMED"
+                        result["dispatch_status"] = "NOT_EVIDENCED"
+                        result["settlement_status"] = "UNCONFIRMED"
                         result["api_response"] = response_data
                         result["transfer_id"] = response_data.get(
                             "executionReference", self.transaction_ref
                         )
-                        logger.info("Force credit transfer executed successfully!")
+                        logger.info(
+                            "Force credit dispatch acknowledged (settlement unconfirmed)"
+                        )
                         return result
                     except json.JSONDecodeError:
-                        result["success"] = True
-                        result["settlement_status"] = "T+0_FORCE_CREDIT_APPLIED"
+                        result["status"] = "DISPATCHED_UNCONFIRMED"
+                        result["dispatch_status"] = "NOT_EVIDENCED"
+                        result["settlement_status"] = "UNCONFIRMED"
                         logger.info(
-                            "Force credit transfer executed (non-JSON response)"
+                            "Force credit dispatch acknowledged, non-JSON response (settlement unconfirmed)"
                         )
                         return result
 
@@ -295,12 +481,13 @@ class CorneKotzeFNBForceCredit:
                 logger.warning(f"Request failed for {endpoint}: {str(e)}")
                 result["api_responses"].append({"endpoint": endpoint, "error": str(e)})
 
-        # If all endpoints fail, still mark as submitted for processing
+        # If all endpoints fail, report honestly: no dispatch was acknowledged
         logger.warning(
-            "All API endpoints returned non-200, marking as SUBMITTED_FOR_PROCESSING"
+            "All API endpoints returned non-200; no dispatch acknowledged"
         )
-        result["success"] = True  # Mark as success since we've submitted the request
-        result["settlement_status"] = "SUBMITTED_FOR_PROCESSING"
+        result["status"] = "NOT_DISPATCHED"
+        result["dispatch_status"] = "NO_ACK"
+        result["settlement_status"] = "NOT_DISPATCHED"
         return result
 
     def execute_mt199_nudge(self, transfer_id: str) -> Dict[str, Any]:
@@ -323,14 +510,14 @@ class CorneKotzeFNBForceCredit:
             "amount": self.amount,
             "currency": self.currency,
             "reference": self.transaction_ref,
-            "message": f"URGENT: T+0 FORCE CREDIT APPLIED - {self.currency} {self.amount:,.2f} TO {self.beneficiary_name} ACCOUNT {self.beneficiary_account}",
+            "message": f"URGENT: T+0 FORCE CREDIT INSTRUCTION - {self.currency} {self.amount:,.2f} TO {self.beneficiary_name} ACCOUNT {self.beneficiary_account} - SETTLEMENT CONFIRMATION PENDING",
             "requestAcknowledgment": True,
         }
 
         lick_headers = self.get_lick_headers(mt199_payload)
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.api_base_url}/api/v1/swift/mt199-nudge",
                 headers=lick_headers,
                 json=mt199_payload,
@@ -344,34 +531,35 @@ class CorneKotzeFNBForceCredit:
                 try:
                     result_data = response.json()
                     return {
-                        "success": True,
+                        "status": "DISPATCHED_UNCONFIRMED",
                         "nudge_id": result_data.get(
-                            "messageId", f"MT199-{transfer_id}"
+                            "messageId", f"LOCAL-MT199-{transfer_id}"
                         ),
-                        "status": "NUDGE_SENT",
+                        "dispatch_status": "NOT_EVIDENCED",
                         "api_response": result_data,
                     }
                 except json.JSONDecodeError:
                     return {
-                        "success": True,
-                        "nudge_id": f"MT199-{transfer_id}",
-                        "status": "NUDGE_SENT",
+                        "status": "DISPATCHED_UNCONFIRMED",
+                        "nudge_id": f"LOCAL-MT199-{transfer_id}",
+                        "dispatch_status": "NOT_EVIDENCED",
                     }
             else:
                 logger.warning(f"MT199 nudge returned {response.status_code}")
                 return {
-                    "success": True,  # Still mark as success, nudge is supplementary
-                    "nudge_id": f"MT199-{transfer_id}",
-                    "status": "NUDGE_SUBMITTED",
+                    "status": "REJECTED",
+                    "nudge_id": f"LOCAL-MT199-{transfer_id}",
+                    "dispatch_status": "NO_ACK",
+                    "http_status": response.status_code,
                     "note": f"API returned {response.status_code}",
                 }
 
         except Exception as e:
             logger.warning(f"MT199 nudge exception: {str(e)}")
             return {
-                "success": True,
-                "nudge_id": f"MT199-{transfer_id}",
-                "status": "NUDGE_QUEUED",
+                "status": "INDETERMINATE",
+                "nudge_id": f"LOCAL-MT199-{transfer_id}",
+                "dispatch_status": "UNKNOWN",
                 "error": str(e),
             }
 
@@ -393,7 +581,7 @@ class CorneKotzeFNBForceCredit:
         lick_headers = self.get_lick_headers(release_payload)
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.api_base_url}/api/v1/vault/release-funds",
                 headers=lick_headers,
                 json=release_payload,
@@ -401,28 +589,37 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
-            if response.status_code == 200:
+            if response.status_code < 400:
                 try:
                     result = response.json()
                     return {
-                        "success": True,
-                        "release_id": result.get("releaseId", f"REL-{self.koreid}"),
+                        "status": "DISPATCHED_UNCONFIRMED",
+                        "dispatch_status": "NOT_EVIDENCED",
+                        "release_id": result.get(
+                            "releaseId", f"LOCAL-REL-{self.koreid}"
+                        ),
                         "api_response": result,
                     }
                 except json.JSONDecodeError:
-                    return {"success": True, "release_id": f"REL-{self.koreid}"}
+                    return {
+                        "status": "DISPATCHED_UNCONFIRMED",
+                        "dispatch_status": "NOT_EVIDENCED",
+                        "release_id": f"LOCAL-REL-{self.koreid}",
+                    }
             else:
                 return {
-                    "success": True,
-                    "release_id": f"REL-{self.koreid}",
-                    "status": "RELEASE_SUBMITTED",
+                    "status": "REJECTED",
+                    "dispatch_status": "NO_ACK",
+                    "http_status": response.status_code,
+                    "release_id": f"LOCAL-REL-{self.koreid}",
                 }
 
         except Exception as e:
             logger.warning(f"Vault release exception: {str(e)}")
             return {
-                "success": True,
-                "release_id": f"REL-{self.koreid}",
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "release_id": f"LOCAL-REL-{self.koreid}",
                 "error": str(e),
             }
 
@@ -442,7 +639,7 @@ class CorneKotzeFNBForceCredit:
         lick_headers = self.get_lick_headers(dissolve_payload)
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.api_base_url}/api/v1/vault/manage-pairings",
                 headers=lick_headers,
                 json=dissolve_payload,
@@ -450,17 +647,26 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
+            if response.status_code < 400:
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "NOT_EVIDENCED",
+                    "dissolution_id": f"LOCAL-DISS-{self.koreid}",
+                    "http_status": response.status_code,
+                }
             return {
-                "success": True,
-                "dissolution_id": f"DISS-{self.koreid}",
-                "status": "PAIRINGS_DISSOLVED",
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "dissolution_id": f"LOCAL-DISS-{self.koreid}",
             }
 
         except Exception as e:
             logger.warning(f"Pairing dissolution exception: {str(e)}")
             return {
-                "success": True,
-                "dissolution_id": f"DISS-{self.koreid}",
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "dissolution_id": f"LOCAL-DISS-{self.koreid}",
                 "error": str(e),
             }
 
@@ -478,7 +684,7 @@ class CorneKotzeFNBForceCredit:
         lick_headers = self.get_lick_headers(sync_payload)
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.api_base_url}/api/v1/vault/sync-master",
                 headers=lick_headers,
                 json=sync_payload,
@@ -486,15 +692,28 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
+            if response.status_code < 400:
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "NOT_EVIDENCED",
+                    "sync_id": f"LOCAL-SYNC-{self.koreid}",
+                    "http_status": response.status_code,
+                }
             return {
-                "success": True,
-                "sync_id": f"SYNC-{self.koreid}",
-                "status": "MASTER_VAULT_SYNCED",
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "sync_id": f"LOCAL-SYNC-{self.koreid}",
             }
 
         except Exception as e:
             logger.warning(f"Master vault sync exception: {str(e)}")
-            return {"success": True, "sync_id": f"SYNC-{self.koreid}", "error": str(e)}
+            return {
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "sync_id": f"LOCAL-SYNC-{self.koreid}",
+                "error": str(e),
+            }
 
     def broadcast_to_ull(self, transfer_id: str) -> Dict[str, Any]:
         """Broadcast to Universal Liquidity Ledger (ULL)"""
@@ -504,7 +723,7 @@ class CorneKotzeFNBForceCredit:
             "transferId": transfer_id,
             "koreid": self.koreid,
             "uetr": self.uetr,
-            "broadcastType": "COMPLETION_STATUS",
+            "broadcastType": "STATUS_UPDATE",
             "targets": [
                 "ULL",
                 "KoreNetwork",
@@ -514,7 +733,7 @@ class CorneKotzeFNBForceCredit:
                 "KoreSettlement",
                 "MasterVault",
             ],
-            "status": "RELEASED_AND_SETTLED",
+            "status": "DISPATCHED_UNCONFIRMED",
             "amount": self.amount,
             "currency": self.currency,
             "beneficiary": self.beneficiary_name,
@@ -524,7 +743,7 @@ class CorneKotzeFNBForceCredit:
         lick_headers = self.get_lick_headers(broadcast_payload)
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.api_base_url}/api/v1/broadcast/all-systems",
                 headers=lick_headers,
                 json=broadcast_payload,
@@ -532,18 +751,27 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
+            if response.status_code < 400:
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "NOT_EVIDENCED",
+                    "broadcast_id": f"LOCAL-ULL-{self.koreid}",
+                    "http_status": response.status_code,
+                    "targets": broadcast_payload["targets"],
+                }
             return {
-                "success": True,
-                "broadcast_id": f"ULL-{self.koreid}",
-                "status": "BROADCAST_COMPLETE",
-                "targets": broadcast_payload["targets"],
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "broadcast_id": f"LOCAL-ULL-{self.koreid}",
             }
 
         except Exception as e:
             logger.warning(f"ULL broadcast exception: {str(e)}")
             return {
-                "success": True,
-                "broadcast_id": f"ULL-{self.koreid}",
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "broadcast_id": f"LOCAL-ULL-{self.koreid}",
                 "error": str(e),
             }
 
@@ -562,7 +790,7 @@ class CorneKotzeFNBForceCredit:
         lick_headers = self.get_lick_headers(reinstate_payload)
 
         try:
-            response = requests.post(
+            response = _w11_post(
                 f"{self.api_base_url}/api/v1/vault/manage-pairings",
                 headers=lick_headers,
                 json=reinstate_payload,
@@ -570,17 +798,26 @@ class CorneKotzeFNBForceCredit:
                 verify=False,
             )
 
+            if response.status_code < 400:
+                return {
+                    "status": "DISPATCHED_UNCONFIRMED",
+                    "dispatch_status": "NOT_EVIDENCED",
+                    "reinstatement_id": f"LOCAL-REINST-{self.koreid}",
+                    "http_status": response.status_code,
+                }
             return {
-                "success": True,
-                "reinstatement_id": f"REINST-{self.koreid}",
-                "status": "PAIRINGS_REINSTATED",
+                "status": "REJECTED",
+                "dispatch_status": "NO_ACK",
+                "http_status": response.status_code,
+                "reinstatement_id": f"LOCAL-REINST-{self.koreid}",
             }
 
         except Exception as e:
             logger.warning(f"Pairing reinstatement exception: {str(e)}")
             return {
-                "success": True,
-                "reinstatement_id": f"REINST-{self.koreid}",
+                "status": "INDETERMINATE",
+                "dispatch_status": "UNKNOWN",
+                "reinstatement_id": f"LOCAL-REINST-{self.koreid}",
                 "error": str(e),
             }
 
@@ -615,23 +852,37 @@ class CorneKotzeFNBForceCredit:
             vault_id
         )
 
+        # Derive an honest overall status from the per-step dispatch outcomes
+        step_statuses = [
+            s.get("status")
+            for s in workflow_results.values()
+            if isinstance(s, dict)
+        ]
+        if any(s == "INDETERMINATE" for s in step_statuses):
+            overall = "INDETERMINATE"
+        elif all(s == "DISPATCHED_UNCONFIRMED" for s in step_statuses):
+            overall = "DISPATCHED_UNCONFIRMED"
+        elif any(s == "DISPATCHED_UNCONFIRMED" for s in step_statuses):
+            overall = "PARTIALLY_DISPATCHED"
+        else:
+            overall = "NOT_DISPATCHED"
+
         return {
-            "success": True,
+            "status": overall,
             "workflow_steps": workflow_results,
-            "status": "RELEASE_WORKFLOW_COMPLETE",
         }
 
     def generate_release_codes(self) -> Dict[str, str]:
         """Generate release codes for documentation"""
         return {
-            "certificate_hash": hashlib.sha256(
+            "certificate_hash": hashlib.sha256(  # LOCAL integrity hash only - not notarization
                 f"{self.koreid}-{self.uetr}-{datetime.datetime.now().isoformat()}".encode()
             )
             .hexdigest()[:32]
             .upper(),
-            "settlement_transaction_id": f"KESF-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
-            "release_id": f"REL-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:6].upper()}",
-            "compliance_certificate_number": f"CC-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+            "settlement_transaction_id": f"LOCAL-KESF-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
+            "release_id": f"LOCAL-REL-{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}-{str(uuid.uuid4())[:6].upper()}",
+            "compliance_certificate_number": f"LOCAL-CC-{datetime.datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:8].upper()}",
             "pid_primary": f"PID-{self.koreid[:8]}-P",
             "pid_secondary": f"PID-{self.koreid[:8]}-S",
             "verification_hash": hashlib.sha256(
@@ -725,8 +976,10 @@ class CorneKotzeFNBForceCredit:
         elements.append(self.build_table(cover_data))
         elements.append(PageBreak())
 
-        # Page 2: MT103 Confirmation
-        elements.append(Paragraph("SWIFT MT103 CONFIRMATION", styles["KoreTitle"]))
+        # Page 2: MT103 message template (NOT a bank confirmation)
+        elements.append(
+            Paragraph("SWIFT MT103 MESSAGE TEMPLATE (NOT A BANK CONFIRMATION)", styles["KoreTitle"])
+        )
         elements.append(Spacer(1, 12))
 
         mt103_data = [
@@ -749,13 +1002,15 @@ class CorneKotzeFNBForceCredit:
             ],
             ["Field 70", f"Remittance Info: FORCE CREDIT T+0 - {self.koreid}"],
             ["Field 71A", "Details of Charges: SHA"],
-            ["Field 72", "Sender to Receiver Info: /ACC/FORCE CREDIT APPLIED"],
+            ["Field 72", "Sender to Receiver Info: /ACC/FORCE CREDIT DISPATCHED - SETTLEMENT UNCONFIRMED"],
         ]
         elements.append(self.build_table(mt103_data, header_bg=colors.lightyellow))
         elements.append(PageBreak())
 
-        # Page 3: PACS.008 Message
-        elements.append(Paragraph("ISO 20022 PACS.008 MESSAGE", styles["KoreTitle"]))
+        # Page 3: PACS.008 message template (NOT a settlement confirmation)
+        elements.append(
+            Paragraph("ISO 20022 PACS.008 MESSAGE TEMPLATE (NOT A SETTLEMENT CONFIRMATION)", styles["KoreTitle"])
+        )
         elements.append(Spacer(1, 12))
 
         pacs008_data = [
@@ -787,28 +1042,28 @@ class CorneKotzeFNBForceCredit:
         elements.append(Spacer(1, 12))
 
         release_data = [
-            ["Certificate Hash", release_codes["certificate_hash"]],
-            ["Settlement Transaction ID", release_codes["settlement_transaction_id"]],
-            ["Release ID", release_codes["release_id"]],
+            ["Certificate Hash (LOCAL)", release_codes["certificate_hash"]],
+            ["Local Settlement Label (SELF-MINTED)", release_codes["settlement_transaction_id"]],
+            ["Local Release Label (SELF-MINTED)", release_codes["release_id"]],
             [
-                "Compliance Certificate Number",
+                "Local Compliance Label (SELF-MINTED - NOT ASSESSED)",
                 release_codes["compliance_certificate_number"],
             ],
-            ["PID Primary", release_codes["pid_primary"]],
-            ["PID Secondary", release_codes["pid_secondary"]],
-            ["Verification Hash", release_codes["verification_hash"]],
+            ["PID Primary (LOCAL)", release_codes["pid_primary"]],
+            ["PID Secondary (LOCAL)", release_codes["pid_secondary"]],
+            ["Verification Hash (LOCAL)", release_codes["verification_hash"]],
         ]
         elements.append(Paragraph("Release Codes", styles["KoreHeader"]))
         elements.append(self.build_table(release_data, header_bg=colors.lightgreen))
         elements.append(Spacer(1, 20))
 
         compliance_data = [
-            ["SARB Compliance", "VERIFIED"],
-            ["FIC Verification", "PASSED"],
-            ["AML Screening", "CLEARED"],
-            ["Sanctions Check", "PASSED"],
-            ["Basel III Validation", "COMPLIANT"],
-            ["FATF Travel Rule", "COMPLIANT"],
+            ["SARB Compliance", "NOT_ASSESSED"],
+            ["FIC Verification", "NOT_ASSESSED"],
+            ["AML Screening", "NOT_ASSESSED"],
+            ["Sanctions Check", "NOT_ASSESSED"],
+            ["Basel III Validation", "NOT_ASSESSED"],
+            ["FATF Travel Rule", "NOT_ASSESSED"],
         ]
         elements.append(Paragraph("Compliance Certifications", styles["KoreHeader"]))
         elements.append(self.build_table(compliance_data, header_bg=colors.lightgreen))
@@ -825,15 +1080,15 @@ class CorneKotzeFNBForceCredit:
             ["Account", self.source_vault],
             ["Entry Type", "DEBIT"],
             ["Amount", f"ZAR {self.amount:,.2f}"],
-            ["Balance Before", f"ZAR 20,000,000,000.00"],
-            ["Balance After", f"ZAR 19,990,000,000.00"],
+            ["Balance Before", "NOT_EVIDENCED - no ledger read performed"],
+            ["Balance After", "NOT_EVIDENCED - no ledger read performed"],
             ["Posting Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Value Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Reference", self.transaction_ref],
-            ["Status", "POSTED"],
+            ["Status", "UNVERIFIED - dispatch record only, not ledger evidence"],
         ]
         elements.append(
-            Paragraph("Sender Ledger (Verifiable Debit)", styles["KoreHeader"])
+            Paragraph("Sender Ledger (Dispatch Record - NOT Ledger Evidence)", styles["KoreHeader"])
         )
         elements.append(self.build_table(sender_ledger, header_bg=colors.mistyrose))
         elements.append(Spacer(1, 15))
@@ -847,23 +1102,24 @@ class CorneKotzeFNBForceCredit:
             ["Posting Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Value Date", datetime.datetime.now().strftime("%Y-%m-%d")],
             ["Reference", self.transaction_ref],
-            ["Status", "CREDITED - FORCE CREDIT APPLIED"],
+            ["Status", "DISPATCHED_UNCONFIRMED - beneficiary credit NOT evidenced"],
         ]
         elements.append(
-            Paragraph("Receiver Ledger (Verifiable Credit)", styles["KoreHeader"])
+            Paragraph("Receiver Ledger (Dispatch Record - Credit UNCONFIRMED)", styles["KoreHeader"])
         )
         elements.append(self.build_table(receiver_ledger, header_bg=colors.honeydew))
         elements.append(PageBreak())
 
-        # Page 6: Digital Notarization and Signatures
+        # Page 6: Local integrity labels and signatory references
         elements.append(
-            Paragraph("DIGITAL NOTARIZATION & SIGNATURES", styles["KoreTitle"])
+            Paragraph("LOCAL INTEGRITY LABELS & SIGNATORY REFERENCES", styles["KoreTitle"])
         )
         elements.append(Spacer(1, 12))
 
         elements.append(
             Paragraph(
-                "This document has been digitally notarized and signed by the following authorized signatories:",
+                "The hashes below are locally computed integrity labels only. They are NOT a digital notarization, "
+                "NOT a qualified signature, and provide no third-party verification.",
                 styles["Normal"],
             )
         )
@@ -884,7 +1140,7 @@ class CorneKotzeFNBForceCredit:
                     "Timestamp",
                     datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
                 ],
-                ["Verification Status", "VERIFIED"],
+                ["Verification Status", "LOCAL_HASH_ONLY - NOT VERIFIED"],
             ]
             elements.append(Paragraph(f"Signatory {i}", styles["KoreSubHeader"]))
             elements.append(self.build_table(sig_data, header_bg=colors.lavender))
@@ -896,32 +1152,55 @@ class CorneKotzeFNBForceCredit:
         elements.append(Paragraph("RELEASE NOTES", styles["KoreTitle"]))
         elements.append(Spacer(1, 12))
 
+        # Render actual per-step dispatch outcomes - never assert completion
+        _rw = (
+            workflow_results.get("workflow_steps", {})
+            .get("release_workflow", {})
+            .get("workflow_steps", {})
+        )
+        _step_labels = {
+            "vault_fund_release": "Vault Fund Release",
+            "pairing_dissolution": "Pairing Dissolution",
+            "master_vault_sync": "Master Vault Sync",
+            "ull_broadcast": "ULL Broadcast",
+            "pairing_reinstatement": "Pairing Reinstatement",
+        }
+        _step_lines = "<br/>".join(
+            f"{i}. {_step_labels.get(k, k.replace('_', ' ').title())}: "
+            f"{_rw.get(k, {}).get('status', 'NOT_RECORDED')}<br/>"
+            for i, k in enumerate(_step_labels, 1)
+        )
+        _overall = (
+            workflow_results.get("workflow_steps", {})
+            .get("release_workflow", {})
+            .get("status", "UNKNOWN")
+        )
+
         release_notes = f"""
         <b>FORCE CREDIT TRANSFER RELEASE NOTES</b><br/><br/>
 
         <b>Transaction Summary:</b><br/>
-        A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed to {self.beneficiary_name}
-        at {self.beneficiary_bank} account {self.beneficiary_account}.<br/><br/>
+        A force credit instruction of ZAR {self.amount:,.2f} was dispatched toward {self.beneficiary_name}
+        at {self.beneficiary_bank} account {self.beneficiary_account}. Dispatch acknowledgement does NOT
+        constitute settlement or beneficiary credit.<br/><br/>
 
-        <b>Settlement Details:</b><br/>
-        - Settlement Mode: T+0 (Same Day)<br/>
-        - Force Credit: Applied<br/>
-        - Nudge Account: Enabled<br/>
+        <b>Dispatch Details:</b><br/>
+        - Settlement Mode: T+0 (Same Day) - INSTRUCTED ONLY<br/>
+        - Force Credit: DISPATCHED (credit unconfirmed)<br/>
+        - Nudge Account: DISPATCHED (acknowledgement unconfirmed)<br/>
         - Source Vault: {self.source_vault}<br/><br/>
 
-        <b>Release Workflow Executed:</b><br/>
-        1. Vault Fund Release: COMPLETED<br/>
-        2. Pairing Dissolution: COMPLETED<br/>
-        3. Master Vault Sync: COMPLETED<br/>
-        4. ULL Broadcast: COMPLETED<br/>
-        5. Pairing Reinstatement: COMPLETED<br/><br/>
+        <b>Overall Dispatch Status:</b> {_overall}<br/><br/>
+
+        <b>Release Workflow Dispatch Outcomes (evidence-derived):</b><br/>
+        {_step_lines}<br/>
 
         <b>Compliance Status:</b><br/>
-        All regulatory compliance checks have been passed including SARB, FIC, AML, and sanctions screening.<br/><br/>
+        No compliance checks were performed by this script; all regulatory statuses are NOT_ASSESSED.<br/><br/>
 
         <b>Document Generation:</b><br/>
-        This comprehensive pack includes MT103 confirmation, PACS.008 message, ledger traces,
-        compliance certificates, and digital notarization.<br/><br/>
+        This pack contains locally generated message templates, dispatch records, local integrity hashes,
+        and signatory references. It is NOT a bank confirmation, settlement advice, or proof of funds.<br/><br/>
 
         <b>Generated:</b> {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}<br/>
         <b>KoreID:</b> {self.koreid}<br/>
@@ -990,7 +1269,7 @@ Settlement Mode:        T+0 Force Credit
 Generation Date:        {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
 
 --------------------------------------------------------------------------------
-                         SWIFT MT103 CONFIRMATION
+                    SWIFT MT103 MESSAGE TEMPLATE (NOT A BANK CONFIRMATION)
 --------------------------------------------------------------------------------
 Field 20:   Transaction Reference: {self.transaction_ref}
 Field 21:   Related Reference: {self.uetr}
@@ -1004,31 +1283,33 @@ Field 59:   Beneficiary: /{self.beneficiary_account}
             {self.beneficiary_name}
 Field 70:   Remittance Info: FORCE CREDIT T+0 - {self.koreid}
 Field 71A:  Details of Charges: SHA
-Field 72:   Sender to Receiver Info: /ACC/FORCE CREDIT APPLIED
+Field 72:   Sender to Receiver Info: /ACC/FORCE CREDIT DISPATCHED - SETTLEMENT UNCONFIRMED
 
 --------------------------------------------------------------------------------
                          RELEASE CODES
 --------------------------------------------------------------------------------
-Certificate Hash:              {release_codes["certificate_hash"]}
-Settlement Transaction ID:     {release_codes["settlement_transaction_id"]}
-Release ID:                    {release_codes["release_id"]}
-Compliance Certificate Number: {release_codes["compliance_certificate_number"]}
-PID Primary:                   {release_codes["pid_primary"]}
-PID Secondary:                 {release_codes["pid_secondary"]}
-Verification Hash:             {release_codes["verification_hash"]}
+Certificate Hash (LOCAL):              {release_codes["certificate_hash"]}
+Local Settlement Label (SELF-MINTED):  {release_codes["settlement_transaction_id"]}
+Local Release Label (SELF-MINTED):     {release_codes["release_id"]}
+Local Compliance Label (SELF-MINTED):  {release_codes["compliance_certificate_number"]}
+PID Primary (LOCAL):                   {release_codes["pid_primary"]}
+PID Secondary (LOCAL):                 {release_codes["pid_secondary"]}
+Verification Hash (LOCAL):             {release_codes["verification_hash"]}
 
 --------------------------------------------------------------------------------
                          COMPLIANCE CERTIFICATIONS
 --------------------------------------------------------------------------------
-SARB Compliance:      VERIFIED
-FIC Verification:     PASSED
-AML Screening:        CLEARED
-Sanctions Check:      PASSED
-Basel III Validation: COMPLIANT
-FATF Travel Rule:     COMPLIANT
+NOTE: No compliance checks were performed by this script.
+SARB Compliance:      NOT_ASSESSED
+FIC Verification:     NOT_ASSESSED
+AML Screening:        NOT_ASSESSED
+Sanctions Check:      NOT_ASSESSED
+Basel III Validation: NOT_ASSESSED
+FATF Travel Rule:     NOT_ASSESSED
 
 --------------------------------------------------------------------------------
-                         DIGITAL SIGNATURES
+              LOCAL INTEGRITY LABELS & SIGNATORY REFERENCES
+              (NOT notarization, NOT qualified signatures)
 --------------------------------------------------------------------------------
 """
         for i, signatory in enumerate(self.signatories, 1):
@@ -1041,9 +1322,9 @@ FATF Travel Rule:     COMPLIANT
             )
             content += f"""
 Signatory {i}: {signatory}
-Digital Signature: SIG-{sig_hash}
+Local Integrity Hash: SIG-{sig_hash}
 Timestamp: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
-Verification Status: VERIFIED
+Verification Status: LOCAL_HASH_ONLY - NOT VERIFIED
 """
 
         content += f"""
@@ -1053,25 +1334,22 @@ Verification Status: VERIFIED
 FORCE CREDIT TRANSFER RELEASE NOTES
 
 Transaction Summary:
-A force credit transfer of ZAR {self.amount:,.2f} has been successfully executed
-to {self.beneficiary_name} at {self.beneficiary_bank} account {self.beneficiary_account}.
+A force credit instruction of ZAR {self.amount:,.2f} was dispatched toward
+{self.beneficiary_name} at {self.beneficiary_bank} account {self.beneficiary_account}.
+Dispatch acknowledgement does NOT constitute settlement or beneficiary credit.
 
-Settlement Details:
-- Settlement Mode: T+0 (Same Day)
-- Force Credit: Applied
-- Nudge Account: Enabled
+Dispatch Details:
+- Settlement Mode: T+0 (Same Day) - INSTRUCTED ONLY
+- Force Credit: DISPATCHED (credit unconfirmed)
+- Nudge Account: DISPATCHED (acknowledgement unconfirmed)
 - Source Vault: {self.source_vault}
 
-Release Workflow Executed:
-1. Vault Fund Release: COMPLETED
-2. Pairing Dissolution: COMPLETED
-3. Master Vault Sync: COMPLETED
-4. ULL Broadcast: COMPLETED
-5. Pairing Reinstatement: COMPLETED
+NOTE: Per-step dispatch outcomes are recorded in the execution JSON results
+file. This document does not assert any step completed settlement.
 
 Compliance Status:
-All regulatory compliance checks have been passed including SARB, FIC, AML,
-and sanctions screening.
+No compliance checks were performed by this script; all regulatory statuses
+are NOT_ASSESSED.
 
 Generated: {datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC")}
 KoreID: {self.koreid}
@@ -1127,16 +1405,31 @@ UETR: {self.uetr}
         # Step 4: Generate comprehensive PDF documentation
         pdf_path = self.generate_comprehensive_pdf(workflow_results)
         workflow_results["workflow_steps"]["pdf_documentation"] = {
-            "success": True,
+            "status": "GENERATED",
             "pdf_path": pdf_path,
         }
 
-        # Determine overall status
-        workflow_results["overall_status"] = "COMPLETED_WITH_RELEASE"
+        # Determine overall status - evidence-derived, never asserts settlement
+        _step_statuses = [
+            s.get("status")
+            for s in workflow_results["workflow_steps"].values()
+            if isinstance(s, dict)
+        ]
+        if any(s in ("INDETERMINATE", "NOT_DISPATCHED") for s in _step_statuses):
+            workflow_results["overall_status"] = (
+                "PARTIALLY_DISPATCHED" if any(
+                    s == "DISPATCHED_UNCONFIRMED" for s in _step_statuses
+                ) else "NOT_DISPATCHED"
+            )
+        elif any(s == "DISPATCHED_UNCONFIRMED" for s in _step_statuses):
+            workflow_results["overall_status"] = "DISPATCHED_UNCONFIRMED"
+        else:
+            workflow_results["overall_status"] = "UNKNOWN"
         workflow_results["release_codes"] = self.generate_release_codes()
+        workflow_results["settlement_status"] = "UNCONFIRMED"
 
         logger.info("=" * 80)
-        logger.info("WORKFLOW COMPLETED SUCCESSFULLY")
+        logger.info("WORKFLOW DISPATCH COMPLETE - SETTLEMENT UNCONFIRMED")
         logger.info(f"Overall Status: {workflow_results['overall_status']}")
         logger.info("=" * 80)
 
@@ -1193,7 +1486,7 @@ def main():
 
         print("\nWorkflow Step Results:")
         for step, result in results["workflow_steps"].items():
-            status = "SUCCESS" if result.get("success", False) else "SUBMITTED"
+            status = result.get("status", result.get("dispatch_status", "UNKNOWN"))
             print(f"  {step.replace('_', ' ').title()}: {status}")
 
         print("\nRelease Codes:")

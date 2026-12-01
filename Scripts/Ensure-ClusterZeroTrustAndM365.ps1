@@ -94,7 +94,7 @@ Write-Host "`n[4/4] Probes..." -ForegroundColor Yellow
 $validate = kubectl run ("zt-probe-{0}" -f (Get-Random)) -n default --rm -i --restart=Never `
     --image=curlimages/curl:8.5.0 --command -- `
     curl -sS -o /dev/null -w "%{http_code}" `
-    http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health 2>$null
+    http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate 2>$null
 Write-Host "  fleet/zero-trust/validate (in-cluster): $validate"
 
 $sites = @(

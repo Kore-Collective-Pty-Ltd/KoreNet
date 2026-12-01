@@ -4,6 +4,8 @@ image:
   repository: korenetsacr.azurecr.io/koreoracle
   pullPolicy: Always
   tag: "77.7.7"
+  # Live image (PR #8157 payment-finality consumer). Digest wins over tag when set.
+  digest: sha256:9a2d1051d90bd33941de73517068ab953c5deb3c53e735f9c9f0be71b44333ef
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -122,6 +124,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: JWT__SecretKey
+  - name: Entra__TenantId
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Entra__TenantId
+  - name: Entra__Audience
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Entra__Audience
   - name: JwtValidation__Issuer
     value: korenet.cloud
   - name: JwtValidation__Audience
@@ -317,6 +329,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: PaymentConfirmationFabric__BaseUrl
+    value: http://payment-confirmation-fabric.default.svc.cluster.local:8080
 metrics:
   enabled: true
   port: 9090

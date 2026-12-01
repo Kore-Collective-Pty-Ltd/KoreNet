@@ -269,7 +269,7 @@ env:
   - name: GBCC_ENDPOINT
     value: http://gbcc.korenet.svc:80
   - name: QUANTUM_HANDSHAKE_ENDPOINT
-    value: http://quantum-handshake.korenet.svc:80
+    value: http://quantum-handshake.korenet.svc:5026
   - name: GLOBALPASSPORT_ENDPOINT
     value: http://globalpassport.korenet.svc:80
   - name: POSTING_ENDPOINT
@@ -528,7 +528,7 @@ enhancedCrossIntegration:
       endpoint: http://globalmesh.korenet.svc:80
     quantumHandshake:
       enabled: true
-      endpoint: http://quantum-handshake.korenet.svc:80
+      endpoint: http://quantum-handshake.korenet.svc:5026
     korequantum:
       enabled: true
       endpoint: http://korequantum.korenet.svc:80

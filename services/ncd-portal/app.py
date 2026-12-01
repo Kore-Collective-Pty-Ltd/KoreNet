@@ -101,6 +101,7 @@ from portal_migration_orchestrator import (  # noqa: E402
     MigrationStep,
     PortalMigrationOrchestrator,
 )
+import euroclear_governance as ecgov  # noqa: E402
 from portal_sovereign_profile import (  # noqa: E402
     build_instrument_sovereign_envelope,
     build_sovereign_ui_config,
@@ -1102,7 +1103,40 @@ def generate_ncd_pack(params):
     include_mt103 = params.get("include_mt103", True)
     include_isin = params.get("include_isin", True)
     include_clearstream = params.get("include_clearstream", True)
-    include_euroclear = params.get("include_euroclear", True)
+    # Euroclear is a registration *destination*, not a checkbox claim. The
+    # legacy include_euroclear flag is derived from it; either way the
+    # custody-registration guard still requires external verification before
+    # any Euroclear document or status is emitted.
+    _registration_destination = (
+        params.get("registration_destination") or ""
+    ).strip().upper()
+    if _registration_destination and _registration_destination not in (
+        ecgov.REGISTRATION_DESTINATIONS
+    ):
+        raise ValueError(
+            "registration_destination must be one of "
+            f"{', '.join(ecgov.REGISTRATION_DESTINATIONS)}"
+        )
+    if _registration_destination:
+        include_euroclear = ecgov.is_euroclear_destination(
+            _registration_destination
+        )
+    else:
+        include_euroclear = params.get("include_euroclear", True)
+        _registration_destination = (
+            "EUROCLEAR_BANK" if include_euroclear else "OTHER_CSD"
+        )
+    _euroclear_infrastructure = (
+        params.get("euroclear_infrastructure") or ""
+    ).strip().upper()
+    if include_euroclear:
+        if _euroclear_infrastructure not in ecgov.EUROCLEAR_INFRASTRUCTURES:
+            _euroclear_infrastructure = (
+                ecgov.infrastructure_for_destination(_registration_destination)
+                or "EUROCLEAR_TRADITIONAL"
+            )
+    else:
+        _euroclear_infrastructure = ""
     include_binance = params.get("include_binance", True)
     owner_name = (params.get("owner_name") or "").strip()
     crm_owner_id = (params.get("crm_owner_id") or "").strip()
@@ -1475,6 +1509,9 @@ def generate_ncd_pack(params):
         "include_euroclear": include_euroclear,
         "include_bloomberg": include_bloomberg,
         "include_binance": include_binance,
+        "registration_destination": _registration_destination,
+        "euroclear_infrastructure": _euroclear_infrastructure,
+        "registration_status": "DRAFT",
         "cis_ref": cis_ref,
         "include_pof": include_pof,
         "pof_issuer_lei": pof_issuer_lei,
@@ -1691,8 +1728,19 @@ def generate_ncd_pack(params):
             f"{'  DEST ACCOUNT:':<24}{_dest_acct}",
             f"{'  CREDIT AMOUNT:':<24}{currency} {float(amount):,.2f}",
             f"{'  STATUS:':<24}CREDITED - FUNDS ON BALANCE SHEET",
-            f"{'  CLEARSTREAM:':<24}CEDELULLXXX  - REGISTERED",
-            f"{'  EUROCLEAR:':<24}MGTCBEBEECL  - REGISTERED",
+            f"{'  CLEARSTREAM:':<24}"
+            + (
+                "CEDELULLXXX  - REGISTERED"
+                if is_custody_registration_verified("CLEARSTREAM", isin or ncd_id)
+                else "NOT REGISTERED - PENDING EXTERNAL VERIFICATION"
+            ),
+            f"{'  EUROCLEAR:':<24}"
+            + (
+                "MGTCBEBEECL  - REGISTERED"
+                if include_euroclear
+                and is_custody_registration_verified("EUROCLEAR", isin or ncd_id)
+                else "NOT REGISTERED - PENDING EXTERNAL VERIFICATION"
+            ),
             f"{'  VERIFICATION:':<22}{_PORTAL_BASE_URL}/registry/{ncd_id}",
             f"{'  TIMESTAMP:':<22}{now.strftime('%Y-%m-%d %H:%M:%S UTC')}",
         ],
@@ -2129,7 +2177,7 @@ def generate_ncd_pack(params):
         if include_clearstream:
             add_key_value(doc, "Clearstream", "REGISTERED — CEDELULLXXX")
         if include_euroclear:
-            add_key_value(doc, "Euroclear", "REGISTERED — MABORBEAXXX")
+            add_key_value(doc, "Euroclear", "REGISTERED — MGTCBEBEECL")
         if include_binance:
             add_key_value(doc, "Binance", "REGISTERED")
 
@@ -2276,7 +2324,7 @@ def generate_ncd_pack(params):
         )
     if include_euroclear:
         add_key_value(
-            doc, "Euroclear", f"MABORBEAXXX — {pof_euroclear_ref or 'REGISTERED'}"
+            doc, "Euroclear", f"MGTCBEBEECL — {pof_euroclear_ref or 'REGISTERED'}"
         )
     if pof_custody_ref:
         add_key_value(doc, "Custody", pof_custody_ref)
@@ -2324,7 +2372,7 @@ def generate_ncd_pack(params):
         add_key_value(
             doc,
             "Euroclear",
-            f"MABORBEAXXX — Brussels, Belgium — {pof_euroclear_ref or 'REGISTERED'}",
+            f"MGTCBEBEECL — Brussels, Belgium — {pof_euroclear_ref or 'REGISTERED'}",
         )
     if include_clearstream:
         add_key_value(
@@ -2656,7 +2704,9 @@ def _sql_registry_enabled() -> bool:
 
     configured = bool(os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip())
     if not configured and os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
-        raise RuntimeError("NCD production registry requires authoritative MSSQL persistence")
+        raise RuntimeError(
+            "NCD production registry requires authoritative MSSQL persistence"
+        )
     if ncd_event_outbox.enabled() and not configured:
         raise RuntimeError("NCD outbox requires the authoritative MSSQL registry")
     return configured
@@ -2751,7 +2801,10 @@ def _persist_instrument_identifiers(instrument: dict) -> None:
         return
     if os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
         raise RuntimeError("NCD identifier projection requires MSSQL persistence")
-    if not (os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip() or os.environ.get("SQL_CONNECTION_STRING", "").strip()):
+    if not (
+        os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+        or os.environ.get("SQL_CONNECTION_STRING", "").strip()
+    ):
         # Identifier sync is a deliberately-gated feature; no connection string
         # means it is not wired in this environment. This is config, not error.
         return
@@ -3216,6 +3269,131 @@ def _publish_event(event_type: str, instrument: dict) -> dict:
         }
 
 
+# ─────────────── Euroclear / KYC governance engine ───────────────────────────
+
+
+def _gov_publish_error(category: str, message: str, **ctx) -> None:
+    """Route governance failures to the Service Bus error topics — no
+    operational failure may be silent."""
+    observer = globals().get("_obs")
+    if observer is not None:
+        try:
+            observer.logger.error(
+                message,
+                operation="NCD.EuroclearGovernance",
+                category=category,
+                **{k: v for k, v in ctx.items() if v is not None},
+            )
+            return
+        except Exception:
+            pass
+    logging.error(
+        json.dumps(
+            {
+                "event": "governance_error",
+                "category": category,
+                "message": message,
+                **ctx,
+            },
+            default=str,
+        )
+    )
+
+
+def _gov_correlation_id() -> str:
+    try:
+        from korenet_observability import CorrelationContext
+
+        return CorrelationContext.extract_or_create()
+    except Exception:
+        return "GOV-" + uuid.uuid4().hex[:16].upper()
+
+
+_GOV_ENGINE = None
+
+
+def _governance_store():
+    """SQL governance store when the SQL writer is configured (production);
+    file-backed store otherwise. No silent fallback: SQL failures are routed."""
+    tenant = os.environ.get("NCD_EVENT_TENANT_ID", "default")
+    try:
+        import ncd_sql_store
+
+        if ncd_sql_store.configured():
+            sql_store = ncd_sql_store.from_env()
+            return ecgov.SqlGovernanceStore(sql_store.connect, tenant)
+    except Exception as exc:
+        _gov_publish_error(
+            "infrastructure",
+            "SQL governance store unavailable — using file store",
+            error=str(exc),
+        )
+    return ecgov.GovernanceStore(_DATA_DIR, tenant=tenant)
+
+
+def _governance_engine() -> ecgov.GovernanceEngine:
+    global _GOV_ENGINE
+    if _GOV_ENGINE is None:
+        _GOV_ENGINE = ecgov.GovernanceEngine(
+            _governance_store(),
+            publish_error=_gov_publish_error,
+            correlation_id=_gov_correlation_id,
+        )
+    return _GOV_ENGINE
+
+
+def _migration_euroclear_remediation() -> dict:
+    """Inventory every existing instrument into KYC_REVIEW remediation and
+    seed the JPMorgan NCD initial remediation target. Idempotent — existing
+    registrations are never re-created or promoted.
+
+    This is a re-runnable backfill (see /api/internal/euroclear/remediate), not
+    a gating control, so failures are routed to the error outbox and reported
+    in the step evidence rather than blocking pod readiness."""
+    actor = "system:startup-migration"
+    try:
+        engine = _governance_engine()
+        instruments = _load_registry()
+    except Exception as exc:
+        _gov_publish_error(
+            "infrastructure",
+            "euroclear remediation backfill failed",
+            error=str(exc),
+        )
+        return {"ok": False, "error": str(exc), "rerun": "POST /api/internal/euroclear/remediate"}
+    remediated = 0
+    failures = []
+    for inst in instruments:
+        try:
+            result = engine.remediate_instrument(inst, actor=actor)
+            if result.get("action") == "remediated":
+                remediated += 1
+        except Exception as exc:
+            failures.append({"ncd_id": inst.get("ncd_id"), "error": str(exc)})
+    if failures:
+        _gov_publish_error(
+            "infrastructure",
+            "euroclear remediation backfill partial failures",
+            failures=failures,
+        )
+    try:
+        seeded = ecgov.seed_initial_remediation_target(engine, actor=actor)
+        seed_action = seeded.get("action")
+    except Exception as exc:
+        _gov_publish_error(
+            "infrastructure",
+            "euroclear remediation seed failed",
+            error=str(exc),
+        )
+        seed_action = f"failed: {exc}"
+    return {
+        "instruments_inventoried": len(instruments),
+        "remediated": remediated,
+        "failures": failures,
+        "seed_target": seed_action,
+    }
+
+
 def _append_instrument(manifest: dict) -> None:
     """Thread-safe append to the file-backed registry."""
     manifest = _finalize_instrument_sovereign_stack(manifest)
@@ -3624,6 +3802,15 @@ def _build_migration_orchestrator() -> PortalMigrationOrchestrator:
             description="Backfill KoreID and identifier immutability defaults",
             run=_migrate_kore_ids_and_identifier_locks,
         ),
+        MigrationStep(
+            step_id="euroclear_remediation_backfill",
+            order=50,
+            description=(
+                "Inventory all existing instruments into KYC_REVIEW remediation "
+                "(BACKFILL_AND_REVERIFY) and seed the JPMorgan NCD target"
+            ),
+            run=_migration_euroclear_remediation,
+        ),
     ]
     return PortalMigrationOrchestrator(
         service="ncd-portal",
@@ -3835,6 +4022,23 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 .modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .modal-close{background:none;border:none;color:#8b949e;font-size:24px;cursor:pointer;line-height:1}
 .modal-close:hover{color:#f85149}
+.ncd-analytics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.ncd-analytics-grid>div{min-width:0;overflow-x:auto}
+tr:has(.ncd-detail-button){cursor:pointer}
+.ncd-detail-button{border:0;background:transparent;color:#8ec4ff;font:inherit;font-weight:700;
+  text-decoration:underline;text-underline-offset:3px;text-align:left;cursor:pointer;padding:4px 0;overflow-wrap:anywhere}
+.ncd-detail-button:focus-visible,#ncd-detail-close:focus-visible{outline:2px solid #ffd700;outline-offset:3px}
+#ncd-detail{width:min(92vw,620px);max-height:85dvh;overflow:auto;margin:auto;padding:20px;
+  background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:12px}
+#ncd-detail::backdrop{background:rgba(0,0,0,.72)}
+.ncd-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#ncd-detail-title{overflow-wrap:anywhere}
+#ncd-detail-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-top:16px}
+#ncd-detail-fields dt{color:#aab8c8;font-size:12px}
+#ncd-detail-fields dd{margin:4px 0 0;overflow-wrap:anywhere}
+#kpi-notional{overflow-wrap:anywhere}
+.ncd-registry-toolbar,.ncd-registry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ncd-registry-toolbar{justify-content:space-between;margin-bottom:16px}
 @media(max-width:700px){.topbar{flex-direction:column}.container{padding:16px}.form-row{grid-template-columns:1fr}.btn-row{flex-direction:column}.analytics-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -3856,7 +4060,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
 <div style="background:linear-gradient(90deg,#ffd700,#a78bfa,#667eea,#00d4ff,#3fb950,#ffd700);height:3px;opacity:.8"></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:16px 28px;background:#0a0d14;border-bottom:1px solid #21262d">
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">NCD Instruments</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-total">{{ registry_count }}</div><div style="font-size:10px;color:#8b949e">Registry total</div></div>
-  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Notional</div><div style="font-size:22px;font-weight:700;color:#3fb950" id="kpi-notional">$0</div><div style="font-size:10px;color:#8b949e">Issued value</div></div>
+  <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Total Notional</div><div style="font-size:22px;font-weight:700;color:#3fb950" id="kpi-notional">—</div><div style="font-size:10px;color:#8b949e">Registry amounts by currency</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Nostro Accounts</div><div style="font-size:22px;font-weight:700;color:#58a6ff" id="kpi-nostro">—</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Vostro Accounts</div><div style="font-size:22px;font-weight:700;color:#a78bfa" id="kpi-vostro">—</div><div style="font-size:10px;color:#8b949e">CRM live</div></div>
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Instrument Types</div><div style="font-size:22px;font-weight:700;color:#a78bfa">5</div><div style="font-size:10px;color:#8b949e">NCD/Surety/Bond/TBill</div></div>
@@ -3865,6 +4069,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
   <div style="background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px;text-align:center"><div style="font-size:10px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Platform Status</div><div style="font-size:22px;font-weight:700;color:#ffd700" id="kpi-apex-grade">{{ apex_grade_short }}</div><div style="font-size:10px;color:#8b949e">{{ apex_grade_sub }}</div></div>
 </div>
 {{ sovereign_banner_html }}
+<main id="ncd-main" tabindex="-1">
 <div class="tab-nav">
   <button class="tab-btn" id="tab-issue-btn" onclick="showTab('issue')">ISSUE INSTRUMENT</button>
   <button class="tab-btn active" id="tab-registry-btn" onclick="showTab('registry')">INSTRUMENT REGISTRY <span class="tab-badge" id="reg-badge">{{ registry_count }}</span></button>
@@ -3990,10 +4195,26 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
         <label class="checkbox-item"><input type="checkbox" checked disabled> ISIN Registration (Globally Searchable) (locked)</label>
         <input type="hidden" name="include_isin" value="true">
         <label class="checkbox-item"><input type="checkbox" name="include_clearstream" checked> Clearstream Registration</label>
-        <label class="checkbox-item"><input type="checkbox" name="include_euroclear"> Euroclear Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_binance" checked> Binance Registration</label>
         <label class="checkbox-item"><input type="checkbox" name="include_bloomberg" checked> Bloomberg Registration</label>
       </div>
+      <div class="form-row" style="margin-top:8px">
+        <div><label>Securities Registration Destination *</label>
+          <select name="registration_destination">
+            <option value="EUROCLEAR_BANK">Euroclear Bank SA/NV (traditional)</option>
+            <option value="EUROCLEAR_DFMI_DSI">Euroclear D-FMI / DSI</option>
+            <option value="OTHER_CSD" selected>Other CSD</option>
+            <option value="PUBLIC_BLOCKCHAIN">Public Blockchain</option>
+          </select>
+        </div>
+        <div><label>Euroclear Infrastructure</label>
+          <select name="euroclear_infrastructure">
+            <option value="EUROCLEAR_TRADITIONAL" selected>Euroclear Traditional (MGTCBEBEECL)</option>
+            <option value="EUROCLEAR_DFMI_DSI">Euroclear D-FMI / DSI</option>
+          </select>
+        </div>
+      </div>
+      <p style="color:#8b949e;font-size:11px;margin:4px 0 0 0">Registration destination selects where the instrument is submitted for external registration. A Euroclear status is only ever asserted after external verification — it is never set by this portal directly.</p>
       <div class="checkbox-row">
         <label class="checkbox-item"><input type="checkbox" checked disabled> Official PACS.008.001.09 Customer Copy (locked)</label>
         <input type="hidden" name="include_pacs" value="true">
@@ -4149,7 +4370,7 @@ async function submitNCD(e) {
   const data = {};
   fd.forEach((v, k) => { data[k] = v; });
   // Handle checkboxes (they only appear in FormData if checked)
-  ['callable','puttable','long_form','include_isin','include_clearstream','include_euroclear',
+  ['callable','puttable','long_form','include_isin','include_clearstream',
    'include_binance','include_bloomberg','include_pacs','transmit_intrabank',
    'immediate_put','register_okx','tokenise_beneficiary','retain_isin','change_isin','settle_standard_bank',
    'isin_immutable','cusip_immutable','cins_immutable'].forEach(cb => {
@@ -4252,6 +4473,72 @@ var _instrBadge = {
   'PROMISSORY_BOND': 'bond', 'KBOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
+var instrumentDetailRows = [];
+var analyticsDetailRows = [];
+
+function detailButton(kind, index, label) {
+  return '<button type="button" class="ncd-detail-button" data-detail-kind="' + kind + '" data-detail-index="' + index + '" aria-haspopup="dialog">' + escHtml(label) + '</button>';
+}
+
+function instrumentDetail(instrument) {
+  var type = instrument.instrument_type;
+  return {
+    title: instrument.ncd_id || instrument.instrument_kore_id || 'Instrument details',
+    fields: [
+      ['KoreID', instrument.instrument_kore_id], ['Instrument ID', instrument.ncd_id],
+      ['Instrument type', _instrTypeLabels[type] || type], ['Issuer', instrument.bank_name],
+      ['Beneficiary', instrument.beneficiary_name], ['Status', instrument.status],
+      ['Registry amount', formatNotional(notionalByCurrency([instrument])).join(', ')],
+      ['Issue date', instrument.issue_date], ['Maturity date', instrument.maturity_date || instrument.expiry_date],
+      ['ISIN', instrument.isin], ['CUSIP', instrument.cusip], ['CINS', instrument.cins],
+      ['UETR', instrument.uetr], ['Escrow reference', instrument.escrow_id],
+      ['Delivery method', instrument.delivery_method], ['Transmission status', instrument.transmission_status]
+    ]
+  };
+}
+
+function bindGridDetails() {
+  var dialog = document.getElementById('ncd-detail');
+  var title = document.getElementById('ncd-detail-title');
+  var fields = document.getElementById('ncd-detail-fields');
+  var opener;
+  ['registry-content', 'analytics-content'].forEach(function(id) {
+    document.getElementById(id).addEventListener('click', function(event) {
+      var button = event.target.closest('.ncd-detail-button');
+      if (!button) {
+        if (event.target.closest('a,button,input,select,textarea,label,[contenteditable]') ||
+            window.getSelection()?.type === 'Range') return;
+        var row = event.target.closest('tr');
+        button = row && row.querySelector('.ncd-detail-button');
+      }
+      if (!button) return;
+      var index = Number(button.dataset.detailIndex);
+      var isInstrument = button.dataset.detailKind === 'instrument';
+      var instrument = isInstrument && instrumentDetailRows[index];
+      var details = isInstrument ? (instrument && instrumentDetail(instrument)) : analyticsDetailRows[index];
+      if (!details || dialog.open) return;
+      opener = button;
+      title.textContent = details.title;
+      fields.textContent = '';
+      details.fields.forEach(function(field) {
+        var group = document.createElement('div');
+        var label = document.createElement('dt');
+        var value = document.createElement('dd');
+        label.textContent = field[0];
+        value.textContent = field[1] === null || field[1] === undefined || field[1] === ''
+          ? '—' : field[1];
+        group.append(label, value);
+        fields.appendChild(group);
+      });
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener('close', function() {
+    if (opener?.isConnected) opener.focus();
+    else document.getElementById('ncd-main').focus();
+  });
+}
+
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
 // multi-MB DOM freezes with 366+ instruments; full table is acceptable at current scale.
 var _registryLoaded = false;
@@ -4415,31 +4702,65 @@ function setRegistryKpiAvailability() {
         if (element) element.textContent = 'Unavailable';
     });
 }
+function notionalByCurrency(instruments, useFaceValue) {
+  var totals = new Map();
+  var omitted = 0;
+  instruments.forEach(function(instrument) {
+    var currency = String(instrument.currency || '').trim().toUpperCase();
+    var rawAmount = useFaceValue ? (instrument.face_value ?? instrument.amount) : instrument.amount;
+    var isAmount = typeof rawAmount === 'number' ||
+      (typeof rawAmount === 'string' && rawAmount.trim() !== '');
+    var amount = Number(rawAmount);
+    if (!/^[A-Z]{3}$/.test(currency) || !isAmount || !Number.isFinite(amount)) {
+      omitted++;
+      return;
+    }
+    totals.set(currency, (totals.get(currency) || 0) + amount);
+  });
+  return {totals: totals, omitted: omitted};
+}
+function formatNotional(summary) {
+  var parts = Array.from(summary.totals).sort(function(a, b) {
+    return a[0].localeCompare(b[0]);
+  }).map(function(entry) {
+    return entry[0] + ' ' + entry[1].toLocaleString(undefined, {maximumFractionDigits: 3});
+  });
+  if (summary.omitted) parts.push(summary.omitted + ' without a usable amount or currency');
+  return parts.length ? parts : ['—'];
+}
+function updateRegistryKPIs(instruments) {
+  var kpiTotal = document.getElementById('kpi-total');
+  var kpiNotional = document.getElementById('kpi-notional');
+  var regBadge = document.getElementById('reg-badge');
+  if (kpiTotal) kpiTotal.textContent = instruments.length;
+  if (regBadge) regBadge.textContent = instruments.length;
+  if (kpiNotional) {
+    kpiNotional.textContent = '';
+    formatNotional(notionalByCurrency(instruments)).forEach(function(part) {
+      var line = document.createElement('div');
+      line.textContent = part;
+      kpiNotional.appendChild(line);
+    });
+  }
+}
+var registryRequestId = 0;
 async function loadRegistry() {
+  var requestId = ++registryRequestId;
   var wrap = document.getElementById('registry-content');
   wrap.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="color:#ffd700;font-weight:600">Loading...</p></div>';
   try {
-    var url = '/api/instruments' + (window._showArchive ? '?include_archived=true' : '');
-    var resp = await fetch(url);
-    if (!resp.ok) {
-      throw new Error('HTTP ' + resp.status + ' ' + (resp.statusText || ''));
-    }
-        _registryData = await readRegistryResponse(resp);
-    // Update header KPIs
-    var kpiTotal = document.getElementById('kpi-total');
-    var kpiNotional = document.getElementById('kpi-notional');
-    if (kpiTotal) kpiTotal.textContent = _registryData.length;
-    var regBadge = document.getElementById('reg-badge');
-    if (regBadge) regBadge.textContent = _registryData.length;
-    if (kpiNotional) {
-      var total = _registryData.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
-      kpiNotional.textContent = total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B' : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M' : '$' + total.toLocaleString();
-    }
+    var url = '/api/instruments?include_archived=' + _showArchive;
+    var instruments = await readRegistryResponse(await fetch(url, {cache: 'no-store'}));
+    if (requestId !== registryRequestId) return;
+    _registryData = instruments;
     _registryLoaded = true;
+    updateRegistryKPIs(instruments);
     applyRegistryView();
   } catch(err) {
-    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load registry: ' + escHtml(err.message) + '. Try Refresh or sign in again.</div>';
-        setRegistryKpiAvailability();
+    if (requestId !== registryRequestId) return;
+    _registryLoaded = false;
+    wrap.innerHTML = '<div class="empty-registry" role="alert">Failed to load registry. Try Refresh or sign in again.</div>';
+    setRegistryKpiAvailability();
   }
 }
 async function loadAnalytics() {
@@ -4451,32 +4772,43 @@ async function loadAnalytics() {
       fetch('/api/sovereign/apex-report'),
       fetch('/api/instruments')
     ]);
+    if (!apexResp.ok) throw new Error('Analytics unavailable');
     var d = await apexResp.json();
-    var instrData = await instrResp.json();
-    var instruments = instrData.instruments || instrData || [];
-    var s = d.summary || {};
-    var fv = s.total_face_value_by_currency || {};
+    if (!d || !d.summary || typeof d.summary !== 'object') throw new Error('Analytics unavailable');
+    var instruments = await readRegistryResponse(instrResp);
+    var s = d.summary;
+    var fv = notionalByCurrency(instruments);
     var rr = s.registry_registrations || {};
     var sc = s.status_breakdown || {};
+    var details = [];
+    function analyticsButton(label, title, fields) {
+      var index = details.push({title: title, fields: fields}) - 1;
+      return detailButton('analytics', index, label);
+    }
 
     /* ── Issuer breakdown ── */
-    var issuerMap = {};
+    var issuerMap = Object.create(null);
     instruments.forEach(function(m) {
       var k = m.bank_name || 'Unknown';
-      if (!issuerMap[k]) issuerMap[k] = {count:0, fv:0, certified:0};
-      issuerMap[k].count++;
-      issuerMap[k].fv += parseFloat(m.face_value || m.amount || 0);
+      if (!issuerMap[k]) issuerMap[k] = {records:[], certified:0};
+      issuerMap[k].records.push(m);
       if (m.sovereign_certified || m.status === 'CERTIFIED') issuerMap[k].certified++;
     });
-    var issuerKeys = Object.keys(issuerMap).sort(function(a,b){return issuerMap[b].count - issuerMap[a].count;});
+    var issuerKeys = Object.keys(issuerMap).sort(function(a,b){return issuerMap[b].records.length - issuerMap[a].records.length;});
     var issuerRows = issuerKeys.map(function(k) {
       var iss = issuerMap[k];
-      var certPct = iss.count ? Math.round(iss.certified/iss.count*100) : 0;
+      var certPct = Math.round(iss.certified / iss.records.length * 100);
       var barColor = certPct >= 80 ? '#3fb950' : certPct >= 50 ? '#d29922' : '#f85149';
       return '<tr>'
-        + '<td style="padding:6px 10px;font-weight:600;color:#e6edf3">' + escHtml(k) + '</td>'
-        + '<td style="padding:6px 10px;text-align:right;color:#ffd700">' + iss.count + '</td>'
-        + '<td style="padding:6px 10px;text-align:right;color:#00d4ff;font-family:monospace">' + iss.fv.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td>'
+        + '<td style="padding:6px 10px;font-weight:600;color:#e6edf3">' + analyticsButton(k, 'Issuer: ' + k, [
+          ['Instruments', iss.records.length], ['Certified', iss.certified], ['Certification rate', certPct + '%'],
+          ['Face value by currency', formatNotional(notionalByCurrency(iss.records, true)).join(', ')],
+          ['Instrument types', Array.from(new Set(iss.records.map(function(instrument) {
+            return _instrTypeLabels[instrument.instrument_type] || instrument.instrument_type;
+          }).filter(Boolean))).join(', ')]
+        ]) + '</td>'
+        + '<td style="padding:6px 10px;text-align:right;color:#ffd700">' + iss.records.length + '</td>'
+        + '<td style="padding:6px 10px;text-align:right;color:#00d4ff;font-family:monospace">' + formatNotional(notionalByCurrency(iss.records, true)).map(escHtml).join('<br>') + '</td>'
         + '<td style="padding:6px 10px;min-width:100px">'
           + '<div style="background:#161b22;border-radius:3px;height:5px;overflow:hidden">'
           + '<div style="width:' + certPct + '%;height:5px;background:' + barColor + ';border-radius:3px"></div></div>'
@@ -4504,13 +4836,32 @@ async function loadAnalytics() {
     var maxRate = rates.length ? Math.max.apply(null,rates).toFixed(2) : 'N/A';
     var minRate = rates.length ? Math.min.apply(null,rates).toFixed(2) : 'N/A';
 
-    var fvRows = Object.keys(fv).map(function(c){ return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(c) + '</td><td style="color:#e6edf3;padding:6px 12px;text-align:right;font-family:monospace">' + parseFloat(fv[c]).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + '</td></tr>'; }).join('');
+    var fvRows = Array.from(fv.totals).sort(function(a, b) { return a[0].localeCompare(b[0]); }).map(function(entry) {
+      var currency = entry[0];
+      var line = formatNotional({totals: new Map([entry]), omitted: 0})[0];
+      var records = instruments.filter(function(instrument) {
+        return String(instrument.currency || '').trim().toUpperCase() === currency;
+      });
+      var missing = notionalByCurrency(records).omitted;
+      return '<tr><td style="padding:6px 12px;font-family:monospace">' + analyticsButton(line, 'Registry amounts: ' + currency, [
+        ['Registry amount', line], ['Instruments with a usable amount', records.length - missing],
+        ['Instruments without a usable amount', missing]
+      ]) + '</td></tr>';
+    }).join('');
+    if (fv.omitted) {
+      var omittedLabel = fv.omitted + ' without a usable amount or currency';
+      fvRows += '<tr><td style="padding:6px 12px">' + analyticsButton(omittedLabel, 'Incomplete registry amounts', [
+        ['Instruments omitted from currency totals', fv.omitted]
+      ]) + '</td></tr>';
+    }
     var scRows = Object.keys(sc).map(function(k){
       var total = Object.values(sc).reduce(function(a,b){return a+b;},0);
       var pct = total ? Math.round(sc[k]/total*100) : 0;
       var c = k==='CERTIFIED'||k==='ACTIVE' ? '#3fb950' : k==='PENDING'||k==='DRAFT' ? '#d29922' : k==='CANCELLED'||k==='MATURED' ? '#8b949e' : '#e6edf3';
-      return '<tr><td style="color:#8b949e;padding:6px 12px">' + escHtml(k) + '</td>'
-        + '<td style="padding:6px 12px;text-align:right;color:' + c + ';font-weight:700">' + sc[k] + '</td>'
+      return '<tr><td style="color:#8b949e;padding:6px 12px">' + analyticsButton(k, 'Registry status: ' + k, [
+        ['Report count', sc[k]], ['Share of reported instruments', pct + '%']
+      ]) + '</td>'
+        + '<td style="padding:6px 12px;text-align:right;color:' + c + ';font-weight:700">' + escHtml(sc[k]) + '</td>'
         + '<td style="padding:6px 12px;min-width:80px"><div style="background:#161b22;border-radius:3px;height:4px"><div style="width:' + pct + '%;height:4px;background:' + c + ';border-radius:3px"></div></div></td>'
         + '</tr>';
     }).join('');
@@ -4538,23 +4889,24 @@ async function loadAnalytics() {
       + '<div style="text-align:center"><div style="font-size:9px;color:#8b949e;text-transform:uppercase;letter-spacing:1px">Range</div><div style="font-size:14px;font-weight:700;color:#8b949e">' + minRate + '% – ' + maxRate + '%</div></div>'
       + '</div>'
       /* 3-column bottom grid */
-      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">'
+      + '<div class="ncd-analytics-grid">'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127974; NOTIONAL BY CURRENCY</h3>'
-      + (fvRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th>CCY</th><th style="text-align:right">Notional</th></tr></thead><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
+      + (fvRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th>Registry amount</th></tr></thead><tbody>' + fvRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
       + '</div>'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#9989; STATUS BREAKDOWN</h3>'
       + (scRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th>Status</th><th style="text-align:right">Count</th><th>Share</th></tr></thead><tbody>' + scRows + '</tbody></table>' : '<p style="color:#8b949e;font-size:13px">No data</p>')
       + '</div>'
       + '<div><h3 style="color:#ffd700;font-size:13px;letter-spacing:1px;margin-bottom:10px">&#127968; ISSUER BREAKDOWN</h3>'
-      + (issuerRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face Value</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
+      + (issuerRows ? '<table class="data-grid" style="width:100%;border-collapse:collapse"><thead><tr><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:left">Issuer</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">#</th><th style="font-size:10px;color:#8b949e;padding:4px 10px;text-align:right">Face value by currency</th><th style="font-size:10px;color:#8b949e;padding:4px 10px">Cert.</th></tr></thead><tbody>' + issuerRows + '</tbody></table>'
          : '<p style="color:#8b949e;font-size:13px">No issuers</p>')
       + '<div style="margin-top:12px;text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="certifyAll()" style="padding:6px 18px;font-size:11px;font-weight:700">&#9989; Certify All Pending</button><a class="btn btn-secondary" href="/api/sovereign/apex-report.pdf" download style="padding:6px 18px;font-size:11px;font-weight:700">&#8659; Export Apex Report (PDF)</a></div>'
       + '</div>'
       + '</div>'
       + '<p style="color:#484f58;font-size:10px;margin-top:20px">Report: ' + escHtml(d.report_id||'') + '  |  Generated: ' + escHtml(d.generated_at||'') + '  |  Instruments loaded: ' + instruments.length + '</p>';
+    analyticsDetailRows = details;
     enhanceAllGrids(wrap);
   } catch(err) {
-    wrap.innerHTML = '<div class="empty-registry" style="color:#f85149">Failed to load analytics: ' + err.message + '</div>';
+    wrap.innerHTML = '<div class="empty-registry" role="alert">Analytics unavailable. Try Refresh or sign in again.</div>';
   }
 }
 async function certifyAll() {
@@ -4604,6 +4956,7 @@ function _regOnclick(fn, eid) {
 }
 function renderRegistry(instruments) {
   var wrap = document.getElementById('registry-content');
+  instrumentDetailRows = [];
   if (!instruments || instruments.length === 0) {
     wrap.innerHTML = '<div class="empty-registry">' + (_registryData.length ? 'No instruments match your search.' : 'No instruments in registry yet.') + '</div>';
     return;
@@ -4661,9 +5014,10 @@ function renderRegistry(instruments) {
       var koreStr = m.instrument_kore_id
         ? '<span class="mono" style="color:#ffd700;font-size:11px">' + escHtml(m.instrument_kore_id) + '</span>'
         : '<span style="color:#f85149">MISSING</span>';
+      var detailIndex = instrumentDetailRows.push(m) - 1;
       html += '<tr>'
         + '<td class="mono">' + koreStr + '</td>'
-        + '<td class="mono gold">' + escHtml(m.ncd_id||'-') + uetStr + '</td>'
+        + '<td class="mono gold">' + detailButton('instrument', detailIndex, m.ncd_id || m.instrument_kore_id || 'View details') + uetStr + '</td>'
         + '<td class="mono">' + escHtml(m.isin||'-') + exchStr + walletBadge + '</td>'
         + '<td class="mono">' + escHtml(m.cusip||'-') + cinsStr + '</td>'
         + '<td>' + escHtml(m.bank_name||'-') + escrowBadge + txBadge + cancelBadge + '</td>'
@@ -5010,9 +5364,20 @@ function buildEditFormHtml(m) {
   html += '<div class="form-section"><h3>Registrations &amp; Documents</h3><div class="checkbox-row">'
     + '<label class="checkbox-item"><input type="checkbox" id="edit-include_isin" checked disabled> ISIN Registration (Globally Searchable) (locked)</label>'
     + _editChk('include_clearstream', 'Clearstream Registration', m)
-    + _editChk('include_euroclear', 'Euroclear Registration', m)
     + _editChk('include_binance', 'Binance Registration', m)
     + _editChk('include_bloomberg', 'Bloomberg Registration', m)
+    + '</div><div class="form-row" style="margin-top:8px">'
+    + '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Securities Registration Destination</label>'
+    + '<select id="edit-registration_destination" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+    + [['EUROCLEAR_BANK','Euroclear Bank SA/NV (traditional)'],['EUROCLEAR_DFMI_DSI','Euroclear D-FMI / DSI'],['OTHER_CSD','Other CSD'],['PUBLIC_BLOCKCHAIN','Public Blockchain']].map(function(o) {
+      var sel = (m.registration_destination || (m.include_euroclear ? 'EUROCLEAR_BANK' : 'OTHER_CSD')) === o[0] ? ' selected' : '';
+      return '<option value="' + o[0] + '"' + sel + '>' + o[1] + '</option>';
+    }).join('') + '</select></div>'
+    + '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Euroclear Infrastructure</label>'
+    + '<select id="edit-euroclear_infrastructure" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+    + ['EUROCLEAR_TRADITIONAL','EUROCLEAR_DFMI_DSI'].map(function(t) {
+      return '<option value="' + t + '"' + ((m.euroclear_infrastructure || 'EUROCLEAR_TRADITIONAL') === t ? ' selected' : '') + '>' + t + '</option>';
+    }).join('') + '</select></div>'
     + '</div><div class="checkbox-row" style="margin-top:8px">'
     + _editChk('register_okx', 'Register with OKX', m)
     + _editChk('transmit_intrabank', 'Transmit via Intrabank Rails', m)
@@ -5065,7 +5430,7 @@ function buildEditFormHtml(m) {
 }
 function populateEditForm(m) {
   if (!m) return;
-  var boolFields = ['callable','puttable','long_form','include_clearstream','include_euroclear',
+  var boolFields = ['callable','puttable','long_form','include_clearstream',
     'include_binance','include_bloomberg','settle_standard_bank','register_okx','transmit_intrabank',
     'immediate_put','tokenise_beneficiary','isin_immutable','cusip_immutable','cins_immutable'];
   boolFields.forEach(function(k) {
@@ -5306,11 +5671,15 @@ async function saveInstrument() {
   if (addrEl) data.holder_address = addrEl.value.trim();
   var crmIdEl = document.getElementById('edit-crm_beneficiary_id');
   if (crmIdEl) data.crm_beneficiary_id = crmIdEl.value.trim();
-  ['callable','puttable','long_form','include_clearstream','include_euroclear',
+  ['callable','puttable','long_form','include_clearstream',
     'include_binance','include_bloomberg','settle_standard_bank','register_okx','transmit_intrabank',
     'immediate_put','tokenise_beneficiary','isin_immutable','cusip_immutable','cins_immutable'].forEach(function(cb) {
     data[cb] = _editChecked('edit-' + cb);
   });
+  var destEl = document.getElementById('edit-registration_destination');
+  if (destEl) data.registration_destination = destEl.value;
+  var infraEl = document.getElementById('edit-euroclear_infrastructure');
+  if (infraEl) data.euroclear_infrastructure = infraEl.value;
   data.include_isin = true;
   var idsLocked = !!(orig.identifiers_locked || orig.sovereign_certified);
   var newIsin = ((document.getElementById('edit-isin') || {}).value || '').trim().toUpperCase();
@@ -5688,7 +6057,7 @@ function openReissueModal(encodedId) {
   var m = _registryData.find(function(x){ return x.ncd_id === ncdId; });
   if (!m) { alert('Instrument not found in local cache. Please refresh the registry.'); return; }
   document.getElementById('reissue-ncd-label').textContent = ncdId + (m.bank_name ? '  \u2014  ' + m.bank_name : '');
-  document.getElementById('reissue-chk-euroclear').checked = !!m.include_euroclear;
+  document.getElementById('reissue-registration_destination').value = m.registration_destination || (m.include_euroclear ? 'EUROCLEAR_BANK' : 'OTHER_CSD');
   document.getElementById('reissue-chk-clearstream').checked = !!m.include_clearstream;
   document.getElementById('reissue-chk-bloomberg').checked = !!m.include_bloomberg;
   document.getElementById('reissue-chk-binance').checked = !!m.include_binance;
@@ -5702,7 +6071,7 @@ function closeReissueModal() {
 async function saveReissueExchanges() {
   if (!_reissueNcdId) return;
   var data = {
-    include_euroclear:   document.getElementById('reissue-chk-euroclear').checked,
+    registration_destination: document.getElementById('reissue-registration_destination').value,
     include_clearstream: document.getElementById('reissue-chk-clearstream').checked,
     include_bloomberg:   document.getElementById('reissue-chk-bloomberg').checked,
     include_binance:     document.getElementById('reissue-chk-binance').checked,
@@ -5817,25 +6186,7 @@ async function saveTransmit() {
     alert('Update failed: ' + err.message);
   }
 }
-// Populate header KPIs on initial page load without rendering the full registry tab
-async function updateKPIsOnly() {
-  try {
-    var resp = await fetch('/api/instruments');
-        var instruments = await readRegistryResponse(resp);
-    _registryData = instruments;
-    var kpiTotal = document.getElementById('kpi-total');
-    var kpiNotional = document.getElementById('kpi-notional');
-    var regBadge = document.getElementById('reg-badge');
-    if (kpiTotal) kpiTotal.textContent = instruments.length;
-    if (regBadge) regBadge.textContent = instruments.length;
-    if (kpiNotional) {
-      var total = instruments.reduce(function(s,m){ return s + (parseFloat(m.amount)||0); }, 0);
-      kpiNotional.textContent = total >= 1e12 ? '$' + (total/1e12).toFixed(2) + 'T'
-        : total >= 1e9 ? '$' + (total/1e9).toFixed(1) + 'B'
-        : total >= 1e6 ? '$' + (total/1e6).toFixed(1) + 'M'
-        : '$' + total.toLocaleString();
-    }
-    } catch(e) { setRegistryKpiAvailability(); }
+async function updateCrmKPIs() {
   // Load CRM nostro/vostro summary (best-effort)
   try {
     var crmResp = await fetch('/api/crm/summary');
@@ -5847,8 +6198,9 @@ async function updateKPIsOnly() {
   } catch(e) { /* CRM unreachable — tiles stay as — */ }
 }
 window.addEventListener('DOMContentLoaded', function() {
+  bindGridDetails();
   applyIdentifierLocks();
-  updateKPIsOnly();
+  updateCrmKPIs();
   showTab('registry');
 });
 // Intentionally no live preview: removed the dead no-op handler; the
@@ -5946,16 +6298,16 @@ async function unarchiveInstrument(encodedId) {
 </script>
 </div><!-- end tab-issue -->
 <div id="tab-registry" class="container">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+  <div class="ncd-registry-toolbar">
     <h2 style="margin:0">Instrument Registry</h2>
-    <div style="display:flex;gap:8px;align-items:center">
+    <div class="ncd-registry-actions">
     <button class="btn btn-secondary" id="archive-toggle-btn" onclick="toggleArchiveView()" style="padding:8px 16px;font-size:12px;background:#21262d;border-color:#58a6ff;color:#58a6ff">&#128451; Show Active Only</button>
     <button class="btn btn-secondary" onclick="archiveUnitValueNcds()">&#128451; Archive R1 / USD1</button>
       <button class="btn btn-secondary" onclick="loadRegistry()" style="padding:8px 16px;font-size:12px">&#8635; REFRESH</button>
     </div>
   </div>
   <div style="margin-bottom:16px">
-    <input type="text" id="registry-search" placeholder="Search all columns (KoreID, ISIN, CUSIP, NCD ID, bank, beneficiary, currency…) — use column headers below each table to sort and filter" oninput="filterRegistry()" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
+    <input type="text" id="registry-search" aria-label="Search instruments" placeholder="Search all columns (KoreID, ISIN, CUSIP, NCD ID, bank, beneficiary, currency…) — use column headers below each table to sort and filter" oninput="filterRegistry()" style="width:100%;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:10px 14px;font-size:13px;transition:border-color .2s" onfocus="this.style.borderColor='#ffd700'" onblur="this.style.borderColor='#30363d'">
     <div style="display:flex;justify-content:flex-end;margin-top:8px">
       <button type="button" class="btn btn-secondary" onclick="clearRegistryFilters()" style="padding:8px 14px;font-size:11px">Clear filters</button>
     </div>
@@ -5969,6 +6321,14 @@ async function unarchiveInstrument(encodedId) {
   </div>
   <div id="analytics-content"><div class="empty-registry">Switch to this tab to load analytics.</div></div>
 </div>
+</main>
+<dialog id="ncd-detail" aria-labelledby="ncd-detail-title">
+  <div class="ncd-detail-heading">
+    <h2 id="ncd-detail-title">Details</h2>
+    <form method="dialog"><button type="submit" id="ncd-detail-close" class="btn btn-secondary" autofocus>Close</button></form>
+  </div>
+  <dl id="ncd-detail-fields"></dl>
+</dialog>
 <footer>
     <img class="korenation-seal" src="/static/branding/korenation_seal.png" alt="KoreNation seal" width="88" height="88" loading="lazy">
     KoreNation -- NCD Issuance Portal -- Powered by KoreNet<br>
@@ -6107,9 +6467,13 @@ async function unarchiveInstrument(encodedId) {
     <p style="color:#8b949e;font-size:12px;margin:0 0 16px">Select the exchanges/platforms this instrument should be registered on. The registry record will be updated immediately.</p>
     <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:24px">
       <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
-        <input type="checkbox" id="reissue-chk-euroclear" style="width:16px;height:16px;accent-color:#7eb8f7">
         <span style="background:#1f3b6e;color:#7eb8f7;font-size:11px;padding:2px 8px;border-radius:4px;font-weight:700">EC</span>
-        <span style="color:#e6edf3;font-size:13px">Euroclear</span>
+        <select id="reissue-registration_destination" style="background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:6px 10px;font-size:13px">
+          <option value="EUROCLEAR_BANK">Euroclear Bank SA/NV (traditional)</option>
+          <option value="EUROCLEAR_DFMI_DSI">Euroclear D-FMI / DSI</option>
+          <option value="OTHER_CSD">Other CSD</option>
+          <option value="PUBLIC_BLOCKCHAIN">Public Blockchain</option>
+        </select>
       </label>
       <label style="display:flex;align-items:center;gap:12px;cursor:pointer">
         <input type="checkbox" id="reissue-chk-clearstream" style="width:16px;height:16px;accent-color:#7eda7e">
@@ -6662,6 +7026,27 @@ def api_generate():
         result = generate_ncd_pack(params)
         if result.get("success"):
             _append_instrument(result.get("manifest", {}))
+            # Open a governed registration record for the instrument (DRAFT).
+            # It can only advance via /api/euroclear/*/transition — never by
+            # flags on this record.
+            try:
+                _governance_engine().create_registration(
+                    instrument=result.get("manifest", {}),
+                    destination=result["manifest"].get(
+                        "registration_destination", "OTHER_CSD"
+                    ),
+                    euroclear_infrastructure=result["manifest"].get(
+                        "euroclear_infrastructure", ""
+                    ),
+                    actor=_authenticated_actor(),
+                )
+            except Exception as reg_exc:
+                _gov_publish_error(
+                    "infrastructure",
+                    "governance registration creation failed",
+                    ncd_id=result["manifest"].get("ncd_id"),
+                    error=str(reg_exc),
+                )
         return jsonify(result)
     except ProtectedAssetBoundaryViolation as exc:
         if result and result.get("output_dir"):
@@ -7275,6 +7660,31 @@ def api_update_instrument(ncd_id):
     data = request.get_json()
     if not isinstance(data, dict) or not data:
         return jsonify({"success": False, "error": "No data provided"}), 400
+    # Governed registration fields can never be operator-written. External
+    # registration / settlement status is only produced by the controlled
+    # workflow in /api/euroclear/* — never by a direct instrument edit.
+    protected_writes = sorted(
+        k for k in data if k in ecgov.PROTECTED_REGISTRATION_FIELDS
+    )
+    if protected_writes:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Governed registration fields are not operator-writable",
+                    "transaction": "REJECTED",
+                    "message": {
+                        "fields": protected_writes,
+                        "remediation": (
+                            "Use /api/euroclear/registrations/<id>/transition — "
+                            "external registration and settlement status require "
+                            "verified external evidence."
+                        ),
+                    },
+                }
+            ),
+            409,
+        )
     input_errors = save_input_errors(data)
     if input_errors:
         return (
@@ -7400,6 +7810,8 @@ def api_update_instrument(ncd_id):
         "notes",
         "cis_ref",
         "include_euroclear",
+        "registration_destination",
+        "euroclear_infrastructure",
         "include_clearstream",
         "include_bloomberg",
         "include_binance",
@@ -7458,11 +7870,73 @@ def api_update_instrument(ncd_id):
             )
         before_registry = json.loads(json.dumps(instruments, default=str))
         target_before = json.loads(json.dumps(matches[0], default=str))
+        # Frozen-term enforcement: once a linked registration reached
+        # SUBMITTED, identifiers and economic terms are immutable — corrections
+        # must create a new registration version, not edit the instrument.
+        try:
+            _linked_regs = _governance_engine().store.find(
+                "euroclear_registrations", ncd_id=ncd_id
+            )
+        except Exception:
+            _linked_regs = []
+        frozen = any(r.get("terms_frozen") for r in _linked_regs)
+        if frozen:
+            attempted = [
+                k
+                for k in data
+                if k in ecgov.IMMUTABLE_TERM_FIELDS
+                and str(data[k]) != str(matches[0].get(k, ""))
+            ]
+            if attempted:
+                return (
+                    jsonify(
+                        {
+                            "status": "BLOCKED",
+                            "reason": "Submitted instrument terms are immutable",
+                            "transaction": "REJECTED",
+                            "message": {
+                                "fields": attempted,
+                                "remediation": (
+                                    "Corrections create a new registration "
+                                    "version via /api/euroclear/registrations/"
+                                    "<id>/amend — the historical record cannot "
+                                    "be modified."
+                                ),
+                            },
+                        }
+                    ),
+                    409,
+                )
         for instrument in instruments:
             if instrument.get("ncd_id") == ncd_id:
                 for key, value in data.items():
                     if key in EDITABLE_FIELDS:
                         instrument[key] = value
+                # Keep the derived Euroclear claim consistent with the
+                # registration destination; the claim still only materialises
+                # into documents/status after external verification.
+                if "registration_destination" in data:
+                    instrument["registration_destination"] = str(
+                        data.get("registration_destination") or ""
+                    ).upper()
+                    instrument["include_euroclear"] = (
+                        ecgov.is_euroclear_destination(
+                            instrument["registration_destination"]
+                        )
+                    )
+                    if instrument["include_euroclear"]:
+                        infra = str(
+                            data.get("euroclear_infrastructure") or ""
+                        ).upper()
+                        instrument["euroclear_infrastructure"] = (
+                            infra
+                            if infra in ecgov.EUROCLEAR_INFRASTRUCTURES
+                            else ecgov.infrastructure_for_destination(
+                                instrument["registration_destination"]
+                            )
+                        )
+                    else:
+                        instrument["euroclear_infrastructure"] = ""
                 instrument = _apply_locked_pack_policy(instrument)
                 try:
                     finalized = _post_edit_instrument_sync(instrument)
@@ -10841,6 +11315,312 @@ def api_m365_user_lookup():
             ],
         }
     )
+
+
+# ─────────────────────── Euroclear governance API ────────────────────────────
+#
+# All registration-status movement happens here and only here. The engine
+# enforces the transition DAG plus evidence gates; operator input can supply
+# references but can never promote a status without verified external evidence.
+
+_GOV_ROLES = ("admin", "superadmin", "ncd_admin", "service")
+
+
+def _gov_not_found(registration_id):
+    return (
+        jsonify({"success": False, "error": f"registration {registration_id} not found"}),
+        404,
+    )
+
+
+def _gov_blocked(exc):
+    return (
+        jsonify(
+            {
+                "status": "BLOCKED",
+                "reason": "Governance control failure",
+                "transaction": "REJECTED",
+                "failures": exc.failures,
+            }
+        ),
+        409,
+    )
+
+
+@app.route("/api/euroclear/registrations", methods=["GET"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_registrations():
+    criteria = {
+        k: v
+        for k, v in {
+            "status": request.args.get("status"),
+            "registration_destination": request.args.get("destination"),
+            "ncd_id": request.args.get("ncd_id"),
+            "instrument_koreid": request.args.get("instrument_koreid"),
+        }.items()
+        if v
+    }
+    return jsonify(
+        {"registrations": _governance_engine().list_registrations(**criteria)}
+    )
+
+
+@app.route("/api/euroclear/registrations", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_create_registration():
+    data = request.get_json(force=True, silent=True) or {}
+    ncd_id = str(data.get("ncd_id") or "")
+    with _registry_lock:
+        instruments = _load_registry()
+    matches = [i for i in instruments if i.get("ncd_id") == ncd_id]
+    if len(matches) != 1:
+        return (
+            jsonify(
+                {
+                    "status": "BLOCKED",
+                    "reason": "Protected Asset Boundary Violation",
+                    "message": {
+                        "expectedRecordCount": 1,
+                        "detectedRecordCount": len(matches),
+                    },
+                }
+            ),
+            409,
+        )
+    try:
+        registration = _governance_engine().create_registration(
+            instrument=matches[0],
+            destination=data.get("registration_destination", ""),
+            euroclear_infrastructure=data.get("euroclear_infrastructure", ""),
+            fields=data.get("fields") or {},
+            actor=_authenticated_actor(),
+        )
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "registration": registration}), 201
+
+
+@app.route("/api/euroclear/registrations/<rid>", methods=["GET"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_get_registration(rid):
+    engine = _governance_engine()
+    reg = engine.get_registration(rid)
+    if not reg:
+        return _gov_not_found(rid)
+    reg = dict(reg)
+    reg["kyc_cases"] = engine.store.find("kyc_cases", registration_id=rid)
+    reg["evidence"] = engine.store.find("evidence_items", registration_id=rid)
+    reg["reconciliations"] = engine.store.find(
+        "settlement_reconciliations", registration_id=rid
+    )
+    return jsonify(reg)
+
+
+@app.route("/api/euroclear/registrations/<rid>/amend", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_amend_registration(rid):
+    """Corrections create a new registration version; history is immutable."""
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        updated = _governance_engine().amend_registration(
+            rid, data, actor=_authenticated_actor()
+        )
+    except KeyError:
+        return _gov_not_found(rid)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "registration": updated})
+
+
+@app.route("/api/euroclear/registrations/<rid>/transition", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_transition(rid):
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        updated = _governance_engine().transition(
+            rid,
+            data.get("to_status", ""),
+            actor=_authenticated_actor(),
+            fields_update=data.get("fields") or {},
+            verification=data.get("verification") or {},
+        )
+    except ecgov.TransitionBlocked as exc:
+        return _gov_blocked(exc)
+    except KeyError:
+        return _gov_not_found(rid)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "registration": updated})
+
+
+@app.route("/api/euroclear/registrations/<rid>/kyc-cases", methods=["GET", "POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_kyc_cases(rid):
+    engine = _governance_engine()
+    if request.method == "GET":
+        if not engine.get_registration(rid):
+            return _gov_not_found(rid)
+        return jsonify(
+            {"kyc_cases": engine.store.find("kyc_cases", registration_id=rid)}
+        )
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        case = engine.open_kyc_case(
+            rid,
+            party=data.get("party", ""),
+            checks=list(data.get("checks") or []),
+            entity_ref=data.get("entity_ref", ""),
+            expires_at=data.get("expires_at", ""),
+            actor=_authenticated_actor(),
+        )
+    except KeyError:
+        return _gov_not_found(rid)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "kyc_case": case}), 201
+
+
+@app.route("/api/euroclear/kyc-cases/<cid>/checks", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_kyc_check(cid):
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        case = _governance_engine().complete_kyc_check(
+            cid,
+            data.get("check", ""),
+            data.get("result", ""),
+            actor=_authenticated_actor(),
+        )
+    except KeyError:
+        return jsonify({"success": False, "error": "kyc case not found"}), 404
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "kyc_case": case})
+
+
+@app.route("/api/euroclear/kyc-cases/<cid>/approve", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_kyc_approve(cid):
+    """Four-eyes approval — two distinct approvers, never the opener."""
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        case = _governance_engine().approve_kyc_case(
+            cid, data.get("decision", ""), actor=_authenticated_actor()
+        )
+    except ecgov.TransitionBlocked as exc:
+        return _gov_blocked(exc)
+    except KeyError:
+        return jsonify({"success": False, "error": "kyc case not found"}), 404
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "kyc_case": case})
+
+
+@app.route("/api/euroclear/registrations/<rid>/evidence", methods=["GET", "POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_evidence(rid):
+    engine = _governance_engine()
+    if request.method == "GET":
+        if not engine.get_registration(rid):
+            return _gov_not_found(rid)
+        return jsonify(
+            {"evidence": engine.store.find("evidence_items", registration_id=rid)}
+        )
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        item = engine.record_evidence(
+            rid,
+            evidence_type=data.get("evidence_type", ""),
+            reference=data.get("reference", ""),
+            storage_uri=data.get("storage_uri", ""),
+            sha256=data.get("sha256", ""),
+            metadata=data.get("metadata") or {},
+            actor=_authenticated_actor(),
+        )
+    except KeyError:
+        return _gov_not_found(rid)
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc)}), 400
+    return jsonify({"success": True, "evidence": item}), 201
+
+
+@app.route("/api/euroclear/evidence/<eid>/verify", methods=["POST"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_verify_evidence(eid):
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        item = _governance_engine().verify_evidence(
+            eid,
+            verification_source=data.get("verification_source", ""),
+            actor=_authenticated_actor(),
+        )
+    except ecgov.TransitionBlocked as exc:
+        return _gov_blocked(exc)
+    except KeyError:
+        return jsonify({"success": False, "error": "evidence not found"}), 404
+    return jsonify({"success": True, "evidence": item})
+
+
+@app.route(
+    "/api/euroclear/registrations/<rid>/reconciliations",
+    methods=["GET", "POST"],
+)
+@require_role(*_GOV_ROLES)
+def api_euroclear_reconciliations(rid):
+    engine = _governance_engine()
+    if request.method == "GET":
+        if not engine.get_registration(rid):
+            return _gov_not_found(rid)
+        return jsonify(
+            {
+                "reconciliations": engine.store.find(
+                    "settlement_reconciliations", registration_id=rid
+                )
+            }
+        )
+    data = request.get_json(force=True, silent=True) or {}
+    try:
+        record = engine.record_reconciliation(
+            rid,
+            securities_ref=data.get("securities_settlement_reference", ""),
+            cash_ref=data.get("cash_settlement_reference", ""),
+            settled_nominal=data.get("settled_nominal"),
+            expected_nominal=data.get("expected_nominal"),
+            custody_position=data.get("custody_position"),
+            actor=_authenticated_actor(),
+        )
+    except KeyError:
+        return _gov_not_found(rid)
+    return jsonify({"success": True, "reconciliation": record}), 201
+
+
+@app.route("/api/euroclear/registrations/<rid>/audit", methods=["GET"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_audit(rid):
+    events = _governance_engine().store.find(
+        "euroclear_audit_events", registration_id=rid
+    )
+    return jsonify({"audit_events": events})
+
+
+@app.route("/api/euroclear/outbox", methods=["GET"])
+@require_role(*_GOV_ROLES)
+def api_euroclear_outbox():
+    return jsonify(
+        {
+            "outbox": _governance_engine().store.records(
+                "integration_error_outbox"
+            )
+        }
+    )
+
+
+@app.route("/api/internal/euroclear/remediate", methods=["POST"])
+def api_internal_euroclear_remediate():
+    """Re-run existing-instrument remediation (leader/internal only)."""
+    if not _internal_migration_authorized():
+        return jsonify({"error": "forbidden"}), 403
+    return jsonify(_migration_euroclear_remediation())
 
 
 if __name__ == "__main__":

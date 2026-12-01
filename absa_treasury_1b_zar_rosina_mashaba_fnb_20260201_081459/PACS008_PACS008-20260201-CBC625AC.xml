@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+<FIToFICstmrCdtTrf>
+<GrpHdr>
+<MsgId>PACS008-20260201-CBC625AC</MsgId>
+<CreDtTm>2026-02-01T08:14:59.362017+00:00</CreDtTm>
+<NbOfTxs>1</NbOfTxs>
+<TtlIntrBkSttlmAmt Ccy="ZAR">1000000000.00</TtlIntrBkSttlmAmt>
+<IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+<SttlmInf>
+<SttlmMtd>INDA</SttlmMtd>
+</SttlmInf>
+</GrpHdr>
+<CdtTrfTxInf>
+<PmtId>
+<InstrId>INSTR-20260201081459-651460</InstrId>
+<EndToEndId>233BFC70-8F0B-4357-A845-24FEA47061A7</EndToEndId>
+<UETR>233BFC70-8F0B-4357-A845-24FEA47061A7</UETR>
+<TxId>KORE-TXN-01022659/2C8D-D67A</TxId>
+</PmtId>
+<PmtTpInf>
+<InstrPrty>HIGH</InstrPrty>
+<SvcLvl>
+<Cd>URGP</Cd>
+</SvcLvl>
+<LclInstrm>
+<Prtry>DOMESTIC_EFT</Prtry>
+</LclInstrm>
+<CtgyPurp>
+<Cd>TREA</Cd>
+</CtgyPurp>
+</PmtTpInf>
+<IntrBkSttlmAmt Ccy="ZAR">1000000000.00</IntrBkSttlmAmt>
+<IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+<SttlmTmIndctn>
+<DbtDtTm>2026-02-01T08:14:59.362017+00:00</DbtDtTm>
+</SttlmTmIndctn>
+<SttlmTmReq>
+<CLSTm>17:00:00</CLSTm>
+</SttlmTmReq>
+<ChrgBr>DEBT</ChrgBr>
+<Dbtr>
+<Nm>KORE COLLECTIVE PTY LTD</Nm>
+<PstlAdr>
+<Ctry>ZA</Ctry>
+<AdrLine>15 Alice Lane, Sandton, 2196, South Africa</AdrLine>
+</PstlAdr>
+<Id>
+<OrgId>
+<Othr>
+<Id>2020/118214/07</Id>
+<SchmeNm>
+<Cd>CUST</Cd>
+</SchmeNm>
+</Othr>
+</OrgId>
+</Id>
+</Dbtr>
+<DbtrAcct>
+<Id>
+<Othr>
+<Id>4078878037</Id>
+</Othr>
+</Id>
+<Nm>Kore Collective Pty Ltd - Commercial Treasury T+0</Nm>
+</DbtrAcct>
+<DbtrAgt>
+<FinInstnId>
+<BICFI>ABSAZAJJ</BICFI>
+<Nm>ABSA Bank Limited</Nm>
+</FinInstnId>
+</DbtrAgt>
+<CdtrAgt>
+<FinInstnId>
+<BICFI>FIRNZAJJ</BICFI>
+<Nm>First National Bank</Nm>
+<PstlAdr>
+<Ctry>ZA</Ctry>
+</PstlAdr>
+</FinInstnId>
+</CdtrAgt>
+<Cdtr>
+<Nm>Rosina Mashaba</Nm>
+<PstlAdr>
+<Ctry>ZA</Ctry>
+<AdrLine>South Africa</AdrLine>
+</PstlAdr>
+</Cdtr>
+<CdtrAcct>
+<Id>
+<Othr>
+<Id>62070404563</Id>
+</Othr>
+</Id>
+<Tp>
+<Cd>CHEQUE</Cd>
+</Tp>
+</CdtrAcct>
+<RmtInf>
+<Ustrd>ABSA-FNB-1B-T0-SETTLEMENT - KoreID: KORE-TXN-01022659/2C8D-D67A</Ustrd>
+</RmtInf>
+</CdtTrfTxInf>
+</FIToFICstmrCdtTrf>
+</Document>

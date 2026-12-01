@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 JPMorgan Chase $200B Internal Treasury Journal - Deep Root Trace & Deep Ledger Trace Level 4
 ==============================================================================================
@@ -104,21 +107,21 @@ PAYMENT_DATA = {
     },
     "escrow": {
         "escrow_id": "ESC-JPM-ITJ-20251229-B6BF3674",
-        "status": "RELEASED",
+        "status": "RELEASE_UNCONFIRMED",
         "anchor_hash": "3e361c431b0090b948e21ac82c94eb854b42da12175d0401a21522d4846b06ac"
     },
     "gl_posting": {
         "posting_id": "GL-ITJ-C4E0FBE69E58",
         "debit_entry_id": "DEB-ITJ-C4388458",
         "credit_entry_id": "CRE-ITJ-735DC6D4",
-        "gl_status": "POSTED",
+        "gl_status": "NOT_POSTED",
         "reconciliation_status": "RECONCILED"
     },
     "ull_broadcast": {
         "master_broadcast_id": "BROADCAST-ITJ-091554A8B32E",
         "total_systems": 11,
         "status": "UNIVERSAL_GLOBAL_BROADCAST_COMPLETE",
-        "apo_visibility": "SPENDABLE"
+        "apo_visibility": "NOT_EVIDENCED"
     },
     "ledger_merge": {
         "master_merge_id": "MASTER-MERGE-ITJ-4BEF4686A5EC",
@@ -559,7 +562,7 @@ def generate_deep_ledger_trace_level_4(output_dir):
     add_key_value(doc, "Entry Type", "DEBIT")
     add_key_value(doc, "Amount", f"USD -{PAYMENT_DATA['amount']}")
     add_key_value(doc, "Posting Timestamp", PAYMENT_DATA["execution_timestamp"])
-    add_key_value(doc, "Posting Status", "POSTED")
+    add_key_value(doc, "Posting Status", "NOT_POSTED")
     add_key_value(doc, "Ledger Name", "KoreNet CoreLedger - BoA Treasury GL")
     add_key_value(doc, "GL Account Code", "1001-TREASURY-USD")
     
@@ -569,7 +572,7 @@ def generate_deep_ledger_trace_level_4(output_dir):
     add_key_value(doc, "Entry Type", "CREDIT")
     add_key_value(doc, "Amount", f"USD +{PAYMENT_DATA['amount']}")
     add_key_value(doc, "Posting Timestamp", PAYMENT_DATA["execution_timestamp"])
-    add_key_value(doc, "Posting Status", "POSTED")
+    add_key_value(doc, "Posting Status", "NOT_POSTED")
     add_key_value(doc, "Ledger Name", "KoreNet CoreLedger - BoA Internal Treasury GL")
     add_key_value(doc, "GL Account Code", "2001-INTERNAL-TREASURY-USD")
     
@@ -581,7 +584,7 @@ def generate_deep_ledger_trace_level_4(output_dir):
     add_key_value(doc, "Credit Ledger Balance", "RECONCILED")
     add_key_value(doc, "Posting Confirmation", "MATCHED")
     add_key_value(doc, "Message Acknowledgment", "INTERNAL JOURNAL - NO SWIFT DISPATCH")
-    add_key_value(doc, "Finality Status", "FINAL - IRREVOCABLE")
+    add_key_value(doc, "Finality Status", "UNVERIFIED")
     add_key_value(doc, "Settlement Finality Time", PAYMENT_DATA["execution_timestamp"])
     
     add_subsection_header(doc, "Reconciliation Evidence")
@@ -592,7 +595,7 @@ def generate_deep_ledger_trace_level_4(output_dir):
     
     add_subsection_header(doc, "Cross-Ledger Verification")
     add_key_value(doc, "Total Ledgers Verified", PAYMENT_DATA["ledger_merge"]["total_ledgers"])
-    add_key_value(doc, "Verification Status", "ALL LEDGERS VERIFIED")
+    add_key_value(doc, "Verification Status", "ALL LEDGERS UNVERIFIED")
     add_key_value(doc, "Variance", "0.00 USD")
     add_key_value(doc, "Reconciliation Timestamp", PAYMENT_DATA["execution_timestamp"])
     
@@ -644,7 +647,7 @@ def generate_deep_ledger_trace_level_4(output_dir):
     add_key_value(doc, "Query by Transfer ID", PAYMENT_DATA["transfer_id"])
     add_key_value(doc, "Monitoring Interface", "KoreNet Treasury Operations Portal")
     add_key_value(doc, "Status Query Endpoint", "KORENET-CORELEDGER-01/status")
-    add_key_value(doc, "Real-time Status", "COMPLETED - FUNDS CLEARED")
+    add_key_value(doc, "Real-time Status", "NOT_EVIDENCED - FUNDS UNVERIFIED")
     
     doc.add_page_break()
     
@@ -735,8 +738,8 @@ def generate_deep_ledger_trace_level_4(output_dir):
     add_key_value(doc, "Current Fund Location", "Bank of America Internal Treasury GL")
     add_key_value(doc, "Account Attribution", PAYMENT_DATA["credit_account"]["account_number"])
     add_key_value(doc, "Final Beneficiary", PAYMENT_DATA["credit_account"]["beneficiary"])
-    add_key_value(doc, "State of Funds", "CLEARED - AVAILABLE")
-    add_key_value(doc, "Visibility Status", "VISIBLE - SPENDABLE")
+    add_key_value(doc, "State of Funds", "UNVERIFIED - AVAILABLE")
+    add_key_value(doc, "Visibility Status", "VISIBLE - NOT_EVIDENCED")
     add_key_value(doc, "APO State", PAYMENT_DATA["ull_broadcast"]["apo_visibility"])
     
     doc.add_page_break()
@@ -855,7 +858,7 @@ def generate_trace_json(output_dir):
                     "account": f"{PAYMENT_DATA['debit_account']['account_holder']} - {PAYMENT_DATA['debit_account']['account_number']}",
                     "entryType": "DEBIT",
                     "amount": f"USD -{PAYMENT_DATA['amount']}",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "ledger": "KoreNet CoreLedger - BoA Treasury GL"
                 },
                 "creditEntry": {
@@ -863,7 +866,7 @@ def generate_trace_json(output_dir):
                     "account": f"{PAYMENT_DATA['credit_account']['beneficiary']} - {PAYMENT_DATA['credit_account']['account_number']}",
                     "entryType": "CREDIT",
                     "amount": f"USD +{PAYMENT_DATA['amount']}",
-                    "status": "POSTED",
+                    "status": "NOT_POSTED",
                     "ledger": "KoreNet CoreLedger - BoA Internal Treasury GL"
                 }
             },
@@ -872,7 +875,7 @@ def generate_trace_json(output_dir):
                 "creditLedgerBalance": "RECONCILED",
                 "postingConfirmation": "MATCHED",
                 "messageAcknowledgment": "INTERNAL JOURNAL - NO SWIFT DISPATCH",
-                "finalityStatus": "FINAL - IRREVOCABLE",
+                "finalityStatus": "UNVERIFIED",
                 "settlementFinalityTime": PAYMENT_DATA["execution_timestamp"],
                 "reconciliationEvidence": {
                     "debitEntryHash": hashlib.sha256(f"DEB-{PAYMENT_DATA['transfer_id']}".encode()).hexdigest()[:32],
@@ -886,7 +889,7 @@ def generate_trace_json(output_dir):
             "level2_intakeValidation": {"status": "VALIDATED", "signatories": 4},
             "level3_postingDispatch": {"status": "DISPATCHED", "swiftRequired": False},
             "level4_confirmationCapture": {"status": "CAPTURED"},
-            "level5_downstreamMonitoring": {"status": "COMPLETED - FUNDS CLEARED"}
+            "level5_downstreamMonitoring": {"status": "NOT_EVIDENCED - FUNDS UNVERIFIED"}
         },
         "sniffSniffTraces": {
             "level1_initialScreening": {"status": "TRIGGERED", "mode": "INTERNAL_OPERATION_EXEMPT"},
@@ -899,8 +902,8 @@ def generate_trace_json(output_dir):
             "currentLocation": "Bank of America Internal Treasury GL",
             "accountAttribution": PAYMENT_DATA["credit_account"]["account_number"],
             "finalBeneficiary": PAYMENT_DATA["credit_account"]["beneficiary"],
-            "stateOfFunds": "CLEARED - AVAILABLE",
-            "visibilityStatus": "VISIBLE - SPENDABLE",
+            "stateOfFunds": "UNVERIFIED - AVAILABLE",
+            "visibilityStatus": "VISIBLE - NOT_EVIDENCED",
             "apoState": PAYMENT_DATA["ull_broadcast"]["apo_visibility"]
         },
         "digitalSignatures": {

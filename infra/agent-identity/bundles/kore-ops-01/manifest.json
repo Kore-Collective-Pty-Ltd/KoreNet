@@ -1,0 +1,26 @@
+{
+  "agentSlug": "kore-ops-01",
+  "botId": "d7ca2d9d-134c-4c6a-813d-9f0678caeb97",
+  "displayName": "KORE-OPS-01",
+  "correlationId": "cf849445-8753-4aa9-87e2-4540f041ce49",
+  "provisionedAt": "2026-11-24T23:25:45.019805+00:00",
+  "lickSignerId": "kore-ops-01",
+  "lickHmacKeyRef": "agents/kore-ops-01/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-kore-ops-01",
+  "mtlsFingerprintSha256": "6472B80BC25778B689969BB5B0ED43E003660481868FF9BDAE2DDAB0074C9898",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-compliance-errors",
+    "korenet-infrastructure-errors"
+  ],
+  "domainTopics": [
+    "settlement.route.decided"
+  ]
+}

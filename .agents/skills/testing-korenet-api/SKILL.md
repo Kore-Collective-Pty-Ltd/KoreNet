@@ -131,7 +131,7 @@ When PowerShell is unavailable, do not claim `Build-AgentManifests.ps1` itself r
 - Valid permissions are defined in the `Permission` enum
 - Admin-level operations use `system:config`
 - Compliance read operations use `compliance:read`
-- Do NOT use `admin:manage`, `tenant:manage`, or `compliance:review` — these don't exist in the enum and will always 403. (`webhook:manage` IS a valid enum member — `Permission.WEBHOOK_MANAGE`.)
+- Do NOT use `admin:manage`, `webhook:manage`, `tenant:manage`, or `compliance:review` — these don't exist in the enum and will always 403
 
 ## AKS Deployment (Production)
 - ACR: `korenetsacr.azurecr.io`
@@ -143,7 +143,7 @@ When PowerShell is unavailable, do not claim `Build-AgentManifests.ps1` itself r
 ## Common Issues
 - If Docker build fails, ensure `requirements.txt` exists at repo root
 - The API uses in-memory storage by default — data is lost on restart
-- Azure SQL connection via `KORENET_SQL_CONNECTION_STRING` env var (from Azure Key Vault in production)
+- PostgreSQL connection via `KORENET_PG_CONNECTION_STRING` env var (from Azure Key Vault in production)
 - SQLite fallback (`korenet.db`) may appear in repo root — do not commit it
 - `AADSTS7000215` from CRM M365 auth usually means the deployed `AZURE_CLIENT_SECRET` reference is stale, miswired, or no longer valid; agents should validate metadata, key names, rollout status, and user-visible symptoms without reading secret values.
 - `teams-bot.korenet.cloud/api/messages` returning `404` means the host is probably routed to a backend without the Bot Framework message endpoint. Check ingress/service routing before changing application code.
