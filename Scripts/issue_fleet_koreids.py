@@ -136,7 +136,7 @@ INFRA_ENTITIES: List[Dict[str, str]] = [
     {"slug": "orchestration-swarm", "name": "Benjii Prime Orchestration Swarm", "class": "SWARM"},
     {"slug": "korenet-fleet-plane", "name": "KoreNet Fleet (fleet-level identity)", "class": "FLEET"},
     {"slug": "korenet-mcp", "name": "KoreNet MCP Server", "class": "MCP_SERVER"},
-    {"slug": "postgres-mcp", "name": "PostgreSQL MCP Server", "class": "MCP_SERVER"},
+    {"slug": "sql-mcp", "name": "Azure SQL MCP Server", "class": "MCP_SERVER"},
     {"slug": "github-mcp", "name": "GitHub MCP Server", "class": "MCP_SERVER"},
     {"slug": "devin-mcp", "name": "Devin MCP Server", "class": "MCP_SERVER"},
     {"slug": "koreoracle-mcp", "name": "KoreOracle MCP Server", "class": "MCP_SERVER"},
