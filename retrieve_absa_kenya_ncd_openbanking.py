@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Kenya NCD OpenBanking Retrieval Script
 ============================================
@@ -129,7 +132,7 @@ def generate_uv_retrieval(ncd_data: Dict[str, Any], uv_mode: Dict[str, str]) -> 
             f"UV-RETRIEVE:{uv_mode['mode']}:{ncd_data.get('isin', '')}:{timestamp}".encode()
         ).hexdigest()[:32],
         "status": "RETRIEVED",
-        "data_integrity": "VERIFIED"
+        "data_integrity": "UNVERIFIED"
     }
 
 
@@ -162,8 +165,8 @@ def generate_openbanking_retrieval(ncd_data: Dict[str, Any]) -> Dict[str, Any]:
             f"OB-RETRIEVE:{ncd_data.get('isin', '')}:{timestamp.isoformat()}".encode()
         ).hexdigest()[:32],
         "status": "RETRIEVED",
-        "data_integrity": "VERIFIED",
-        "compliance_status": "COMPLIANT"
+        "data_integrity": "UNVERIFIED",
+        "compliance_status": "UNVERIFIED"
     }
 
 
@@ -226,8 +229,8 @@ def perform_retrieval(ncd_data: Dict[str, Any]) -> Dict[str, Any]:
         "original_openbanking": ncd_data.get('openbanking', {}),
         "blockchain_anchor": ncd_data.get('blockchain_anchor', ''),
         "retrieval_verification": {
-            "data_integrity": "VERIFIED",
-            "signature_match": "CONFIRMED",
+            "data_integrity": "UNVERIFIED",
+            "signature_match": "UNCONFIRMED",
             "blockchain_anchor_valid": True,
             "clearstream_status": "REGISTERED",
             "isin_registry_status": "ACTIVE"
@@ -528,7 +531,7 @@ def generate_retrieval_confirmation_pdf(retrieval_record: Dict[str, Any], output
     verification_data = [
         ["Data Integrity:", verification['data_integrity']],
         ["Signature Match:", verification['signature_match']],
-        ["Blockchain Anchor Valid:", "YES" if verification['blockchain_anchor_valid'] else "NO"],
+        ["Blockchain Anchor Valid:", "UNVERIFIED" if verification['blockchain_anchor_valid'] else "NO"],
         ["Clearstream Status:", verification['clearstream_status']],
         ["ISIN Registry Status:", verification['isin_registry_status']],
         ["Blockchain Anchor:", retrieval_record['blockchain_anchor'][:32] + "..."],

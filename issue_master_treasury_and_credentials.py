@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet Master Treasury and Credential Issuance System
 Issues complete production-grade credentials for:
@@ -699,7 +702,7 @@ class MasterCredentialService:
             "location": entity_data["location"],
             "lei": entity_data["lei"],
             "kyc_tier": "TIER_1_INSTITUTIONAL",
-            "verification_status": "VERIFIED",
+            "verification_status": "UNVERIFIED",
             "verification_date": self.timestamp.isoformat(),
             "credentials": credentials,
             "regulatory_status": "FULLY_COMPLIANT",
@@ -793,7 +796,7 @@ class MasterCredentialService:
             result = {
                 "entity": entity_data["legal_name"],
                 "credentials_issued": list(credentials.keys()),
-                "kyc_status": "VERIFIED",
+                "kyc_status": "UNVERIFIED",
                 "status": "ACTIVE"
             }
             results.append(result)
@@ -1139,7 +1142,7 @@ class MasterCredentialService:
         story.append(Paragraph(f"<b>Broadcast Timestamp:</b> {self.timestamp.isoformat()}", broadcast_style))
         story.append(Paragraph(f"<b>Session ID:</b> {self.session_id}", broadcast_style))
         story.append(Paragraph(f"<b>Entities Processed:</b> {summary['entities_processed']}", broadcast_style))
-        story.append(Paragraph(f"<b>Status:</b> SUCCESSFULLY BROADCASTED", broadcast_style))
+        story.append(Paragraph(f"<b>Status:</b> UNVERIFIED BROADCASTED", broadcast_style))
         story.append(Spacer(1, 0.3*inch))
         
         # Networks

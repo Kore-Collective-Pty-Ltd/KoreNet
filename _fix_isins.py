@@ -16,10 +16,15 @@ import asyncio
 import asyncpg
 import os
 
-PG = os.environ.get(
-    "KORENET_PG_CONNECTION_STRING",
-    "postgresql://bryanadmin:S!exy!%40%2312345@korenetprog.postgres.database.azure.com:5432/korenet_fabric?sslmode=require",
-)
+# W26 credential scrub: DSN must come from env / Key Vault — no literal fallback.
+PG = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
+    "KORENET_PG_DSN"
+) or os.environ.get("KORENET_FABRIC_PG_DSN")
+if not PG:
+    raise RuntimeError(
+        "KORENET_PG_CONNECTION_STRING (or KORENET_PG_DSN / KORENET_FABRIC_PG_DSN) "
+        "env var is required — no hardcoded DSN fallback permitted (W26)."
+    )
 
 
 def isin_check_digit(isin_11: str) -> str:

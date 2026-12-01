@@ -221,7 +221,7 @@ def verify_bitcoin_transaction(transaction_id):
             logger.info(f"Fee: {tx_data.get('fee', 0) / 100000000:.8f} BTC")
 
             return {
-                "verified": True,
+                "verified": False,
                 "transaction_hash": tx_data.get("hash"),
                 "block_height": tx_data.get("block_height"),
                 "confirmations": tx_data.get("confirmations", 0),

@@ -16,6 +16,7 @@ import sys as _sys
 _shared = _os.path.join(_os.path.dirname(__file__), "..", "shared")
 if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
+import truth_panel  # noqa: E402
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
@@ -207,180 +208,24 @@ tr:hover td{background:#0a0f1a}
 <a href="https://overdraft.korenet.cloud" target="_blank" style="font-size:11px;padding:5px 20px;color:#5a7a9e">Overdraft</a>
 </div>
 <div class="main">
-<div style="background:linear-gradient(90deg,#0ea5e9,#38bdf8,#a78bfa,#00d4ff,#00ff88,#0ea5e9);height:3px;border-radius:2px;margin-bottom:16px;animation:pulse 3s ease-in-out infinite"></div>
-<div class="stats-row">
-<div class="stat-card"><div class="label">Active Pools</div><div class="value blue">284</div><div class="sub">AI-managed pools</div></div>
-<div class="stat-card"><div class="label">AI Allocations</div><div class="value gold">1,247</div><div class="sub">Active today</div></div>
-<div class="stat-card"><div class="label">Avg Yield Rate</div><div class="value green">8.47%</div><div class="sub">AI-optimised</div></div>
-<div class="stat-card"><div class="label">Risk Score</div><div class="value green">LOW 18.4</div><div class="sub">AI risk index</div></div>
-<div class="stat-card"><div class="label">Optimization Cycles</div><div class="value blue">48,291</div><div class="sub">Last 24h</div></div>
-<div class="stat-card"><div class="label">Model Accuracy</div><div class="value green">97.8%</div><div class="sub">Backtested</div></div>
-<div class="stat-card"><div class="label">Inference Time</div><div class="value cyan">1.2ms</div><div class="sub">Avg per decision</div></div>
-<div class="stat-card"><div class="label">Rebalancing Events</div><div class="value purple">847</div><div class="sub">Auto-executed today</div></div>
-</div>
 
-<div style="display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
-  <input id="aile-search" type="text" placeholder="Search pool, algorithm, or asset class..." onkeyup="filterAILE()" style="flex:1;min-width:200px;background:#001628;border:1px solid #0a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
-  <select id="risk-filter" onchange="filterAILE()" style="background:#001628;border:1px solid #0a2a4a;border-radius:6px;padding:8px 12px;color:#e6edf3;font-size:12px;outline:none">
-    <option value="">All Risk Levels</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option>
-  </select>
-  <button onclick="runOptimization()" style="background:#0ea5e9;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">▶ Optimize Now</button>
-  <button onclick="exportAILECSV()" style="background:#a78bfa;color:#0d1117;border:none;border-radius:6px;padding:8px 14px;font-size:11px;font-weight:700;cursor:pointer">⬇ Export CSV</button>
+<div style="max-width:960px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+    <h1 style="margin:0;font-size:22px;color:#e6edf3">aile-dashboard — dashboard</h1>
+    <span style="display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.06em;background:rgba(217,119,6,.15);color:#d97706;border:1px solid #d9770655">UNVERIFIED</span>
+  </div>
+  <div style="background:#141b2d;border:1px solid #2a3550;border-left:4px solid #d97706;
+              border-radius:8px;padding:16px 18px;color:#cbd5e1;font-size:13px;line-height:1.6">
+    <p style="margin:0 0 8px 0"><strong style="color:#fbbf24">State: unverified
+    — blocked: wired telemetry source.</strong></p>
+    <p style="margin:0">No wired telemetry source is wired to this view. Nothing on this page asserts live operational state. Any previously displayed metrics, uptime figures, status badges, volumes, or connectivity indicators were static placeholders and have been removed as non-evidential.</p>
+  </div>
+  <div style="margin-top:18px"><h2 style="font-size:14px;color:#e6edf3">Real endpoints exposed by this service</h2><table style="width:100%;border-collapse:collapse;margin-top:12px"><thead><tr><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Endpoint</th><th style="text-align:left;font-size:11px;color:#6b7280;padding:4px 6px;border-bottom:1px solid #273045">Description</th></tr></thead><tbody><tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr>
+<tr><td style="font-family:monospace;font-size:11px;color:#8ab4f8">/health/ready</td><td style="font-size:11px;color:#9aa4b2">live service endpoint</td></tr></tbody></table></div>
+  <div style="margin-top:18px;font-size:11px;color:#6b7280">
+    Service: aile-dashboard · Rendered 2026-11-22 17:37:30 UTC
+  </div>
 </div>
-
-<div class="grid">
-<div class="card" style="grid-column:1/-1">
-<h2>AI Liquidity Allocations <span class="badge badge-active">LIVE AI</span> <span class="badge badge-quantum">NEURAL NET</span></h2>
-<table id="aile-table">
-<thead><tr><th>Pool ID</th><th>Asset Class</th><th>Algorithm</th><th>Allocation</th><th>Yield</th><th>AI Confidence</th><th>Risk</th><th>24h P&amp;L</th><th>Rebalanced</th><th>Status</th></tr></thead>
-<tbody id="aile-tbody">
-<tr class="aile-row"><td style="font-family:monospace;color:#0ea5e9;font-size:10px">POOL-A841</td><td style="font-weight:700;color:#e6edf3">Government Bonds</td><td><span style="color:#a78bfa;font-size:10px">LSTM-v4</span></td><td>$284.2M</td><td style="color:#3fb950;font-weight:700">4.82%</td><td><div class="conf-bar-bg"><div class="conf-bar" style="width:96%"></div></div><span style="font-size:10px;color:#0ea5e9">96%</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td style="color:#3fb950">+$1.24M</td><td>12:42 UTC</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="aile-row"><td style="font-family:monospace;color:#0ea5e9;font-size:10px">POOL-B247</td><td style="font-weight:700;color:#e6edf3">Corporate Bonds</td><td><span style="color:#a78bfa;font-size:10px">Transformer-v3</span></td><td>$142.8M</td><td style="color:#3fb950;font-weight:700">6.14%</td><td><div class="conf-bar-bg"><div class="conf-bar" style="width:89%"></div></div><span style="font-size:10px;color:#0ea5e9">89%</span></td><td><span style="color:#ffd700;font-weight:600">MEDIUM</span></td><td style="color:#3fb950">+$842K</td><td>11:18 UTC</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="aile-row"><td style="font-family:monospace;color:#0ea5e9;font-size:10px">POOL-C482</td><td style="font-weight:700;color:#e6edf3">Money Market</td><td><span style="color:#a78bfa;font-size:10px">GRU-v2</span></td><td>$524.1M</td><td style="color:#3fb950;font-weight:700">3.21%</td><td><div class="conf-bar-bg"><div class="conf-bar" style="width:98%"></div></div><span style="font-size:10px;color:#0ea5e9">98%</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td style="color:#3fb950">+$1.84M</td><td>13:01 UTC</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="aile-row"><td style="font-family:monospace;color:#0ea5e9;font-size:10px">POOL-D714</td><td style="font-weight:700;color:#e6edf3">FX Carry Trade</td><td><span style="color:#a78bfa;font-size:10px">Reinforcement-v5</span></td><td>$84.2M</td><td style="color:#ffd700;font-weight:700">9.84%</td><td><div class="conf-bar-bg"><div class="conf-bar" style="width:74%"></div></div><span style="font-size:10px;color:#ffd700">74%</span></td><td><span style="color:#ff6b35;font-weight:600">HIGH</span></td><td style="color:#f85149">-$124K</td><td>10:24 UTC</td><td><span class="dot dot-yellow"></span>Monitoring</td></tr>
-<tr class="aile-row"><td style="font-family:monospace;color:#0ea5e9;font-size:10px">POOL-E921</td><td style="font-weight:700;color:#e6edf3">Crypto Liquidity</td><td><span style="color:#a78bfa;font-size:10px">Hybrid-v7</span></td><td>$42.8M</td><td style="color:#ffd700;font-weight:700">18.4%</td><td><div class="conf-bar-bg"><div class="conf-bar" style="width:68%"></div></div><span style="font-size:10px;color:#ffd700">68%</span></td><td><span style="color:#ff6b35;font-weight:600">HIGH</span></td><td style="color:#3fb950">+$2.84M</td><td>09:47 UTC</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="aile-row"><td style="font-family:monospace;color:#0ea5e9;font-size:10px">POOL-F184</td><td style="font-weight:700;color:#e6edf3">Equity Index</td><td><span style="color:#a78bfa;font-size:10px">CNN-v4</span></td><td>$184.7M</td><td style="color:#3fb950;font-weight:700">7.42%</td><td><div class="conf-bar-bg"><div class="conf-bar" style="width:84%"></div></div><span style="font-size:10px;color:#0ea5e9">84%</span></td><td><span style="color:#ffd700;font-weight:600">MEDIUM</span></td><td style="color:#3fb950">+$1.12M</td><td>12:14 UTC</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="aile-row"><td style="font-family:monospace;color:#0ea5e9;font-size:10px">POOL-G542</td><td style="font-weight:700;color:#e6edf3">Sovereign Reserves</td><td><span style="color:#a78bfa;font-size:10px">LSTM-v4</span></td><td>$847.3M</td><td style="color:#3fb950;font-weight:700">2.84%</td><td><div class="conf-bar-bg"><div class="conf-bar" style="width:99%"></div></div><span style="font-size:10px;color:#0ea5e9">99%</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td style="color:#3fb950">+$4.12M</td><td>13:08 UTC</td><td><span class="dot dot-green"></span>Active</td></tr>
-<tr class="aile-row"><td style="font-family:monospace;color:#0ea5e9;font-size:10px">POOL-H293</td><td style="font-weight:700;color:#e6edf3">Infrastructure Bonds</td><td><span style="color:#a78bfa;font-size:10px">Ensemble-v6</span></td><td>$124.5M</td><td style="color:#3fb950;font-weight:700">5.18%</td><td><div class="conf-bar-bg"><div class="conf-bar" style="width:91%"></div></div><span style="font-size:10px;color:#0ea5e9">91%</span></td><td><span style="color:#3fb950;font-weight:600">LOW</span></td><td style="color:#3fb950">+$648K</td><td>11:52 UTC</td><td><span class="dot dot-green"></span>Active</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-
-<div class="grid" style="margin-top:20px">
-<div class="card">
-<h2>AI Recommendations <span class="badge badge-active">LIVE</span></h2>
-<table>
-<thead><tr><th>Rec ID</th><th>Action</th><th>Pool</th><th>Impact</th><th>AI Confidence</th><th>Priority</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7241</td><td style="font-weight:700;color:#3fb950">↑ Increase allocation</td><td>POOL-C482</td><td style="color:#3fb950">+$84M yield</td><td><span style="color:#0ea5e9;font-weight:700">97%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Pending</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7242</td><td style="font-weight:700;color:#f85149">↓ Reduce exposure</td><td>POOL-D714</td><td style="color:#ffd700">-$24M risk</td><td><span style="color:#0ea5e9;font-weight:700">84%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7243</td><td style="font-weight:700;color:#0ea5e9">⇄ Rebalance</td><td>POOL-A841</td><td style="color:#3fb950">+$12M opt</td><td><span style="color:#0ea5e9;font-weight:700">91%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7244</td><td style="font-weight:700;color:#a78bfa">★ New pool open</td><td>POOL-I (new)</td><td style="color:#a78bfa">+$48M est.</td><td><span style="color:#ffd700;font-weight:700">72%</span></td><td><span style="color:#3fb950;font-weight:700">LOW</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7245</td><td style="font-weight:700;color:#3fb950">↑ Increase allocation</td><td>POOL-G542</td><td style="color:#3fb950">+$124M cap</td><td><span style="color:#0ea5e9;font-weight:700">99%</span></td><td><span style="color:#f85149;font-weight:700">HIGH</span></td><td><span class="dot dot-green"></span>Applied</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">REC-7246</td><td style="font-weight:700;color:#f85149">⚠ Hedge FX risk</td><td>POOL-E921</td><td style="color:#ffd700">-$18M VaR</td><td><span style="color:#ffd700;font-weight:700">78%</span></td><td><span style="color:#ffd700;font-weight:700">MED</span></td><td><span class="dot dot-yellow"></span>Pending</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>Portfolio Optimization <span class="badge badge-quantum">NEURAL</span></h2>
-<table>
-<thead><tr><th>Asset Class</th><th>Current %</th><th>Target %</th><th>Gap</th><th>AI Action</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-weight:700;color:#0ea5e9">Gov Bonds</td><td>24.8%</td><td>28.0%</td><td style="color:#ffd700">+3.2%</td><td><span style="color:#3fb950;font-weight:600">BUY $84M</span></td><td><span class="dot dot-blue"></span>Queued</td></tr>
-<tr><td style="font-weight:700;color:#0ea5e9">Corp Bonds</td><td>12.4%</td><td>12.0%</td><td style="color:#3fb950">-0.4%</td><td><span style="color:#f85149;font-weight:600">SELL $8M</span></td><td><span class="dot dot-green"></span>Done</td></tr>
-<tr><td style="font-weight:700;color:#0ea5e9">Money Market</td><td>45.7%</td><td>42.0%</td><td style="color:#ffd700">-3.7%</td><td><span style="color:#f85149;font-weight:600">SELL $42M</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
-<tr><td style="font-weight:700;color:#0ea5e9">FX Carry</td><td>7.3%</td><td>6.0%</td><td style="color:#f85149">-1.3%</td><td><span style="color:#f85149;font-weight:600">REDUCE $18M</span></td><td><span class="dot dot-yellow"></span>Review</td></tr>
-<tr><td style="font-weight:700;color:#0ea5e9">Crypto</td><td>3.7%</td><td>4.0%</td><td style="color:#3fb950">+0.3%</td><td><span style="color:#3fb950;font-weight:600">BUY $4M</span></td><td><span class="dot dot-blue"></span>Queued</td></tr>
-<tr><td style="font-weight:700;color:#0ea5e9">Equity</td><td>16.1%</td><td>16.0%</td><td style="color:#3fb950">-0.1%</td><td><span style="color:#8b949e;font-weight:600">HOLD</span></td><td><span class="dot dot-green"></span>Done</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-
-<div class="grid" style="margin-top:20px">
-<div class="card">
-<h2>Liquidity Flow Analytics <span class="badge badge-active">REAL-TIME</span></h2>
-<table>
-<thead><tr><th>Flow ID</th><th>Source Pool</th><th>Destination</th><th>Volume</th><th>AI Score</th><th>Latency</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">FLW-4821</td><td>POOL-G542</td><td>Treasury</td><td>$84M</td><td style="color:#3fb950;font-weight:700">9.8/10</td><td>0.8ms</td><td><span class="dot dot-green"></span>Flowing</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">FLW-4822</td><td>POOL-C482</td><td>Settlement</td><td>$124M</td><td style="color:#3fb950;font-weight:700">9.4/10</td><td>1.2ms</td><td><span class="dot dot-green"></span>Flowing</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">FLW-4823</td><td>POOL-A841</td><td>LICK</td><td>$42M</td><td style="color:#3fb950;font-weight:700">9.1/10</td><td>0.5ms</td><td><span class="dot dot-green"></span>Flowing</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">FLW-4824</td><td>POOL-D714</td><td>FX Bridge</td><td>$18M</td><td style="color:#ffd700;font-weight:700">6.2/10</td><td>2.4ms</td><td><span class="dot dot-yellow"></span>Throttled</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">FLW-4825</td><td>POOL-E921</td><td>KoreDEX</td><td>$8M</td><td style="color:#ffd700;font-weight:700">7.4/10</td><td>1.8ms</td><td><span class="dot dot-green"></span>Flowing</td></tr>
-<tr><td style="font-family:monospace;color:#0ea5e9;font-size:10px">FLW-4826</td><td>POOL-F184</td><td>Overdraft</td><td>$24M</td><td style="color:#3fb950;font-weight:700">8.8/10</td><td>1.1ms</td><td><span class="dot dot-green"></span>Flowing</td></tr>
-</tbody>
-</table>
-</div>
-<div class="card">
-<h2>AI Neural Model Registry <span class="badge-quantum">QUANTUM</span></h2>
-<div class="neural-grid">
-<div class="neural-node"><div class="nn-label">LSTM-v4</div><div class="nn-val" style="color:#3fb950">97.8%</div><div style="font-size:9px;color:#8b949e">Accuracy</div></div>
-<div class="neural-node"><div class="nn-label">Transformer-v3</div><div class="nn-val" style="color:#3fb950">96.2%</div><div style="font-size:9px;color:#8b949e">Accuracy</div></div>
-<div class="neural-node"><div class="nn-label">GRU-v2</div><div class="nn-val" style="color:#3fb950">98.1%</div><div style="font-size:9px;color:#8b949e">Accuracy</div></div>
-<div class="neural-node"><div class="nn-label">Reinforce-v5</div><div class="nn-val" style="color:#ffd700">89.4%</div><div style="font-size:9px;color:#8b949e">Accuracy</div></div>
-<div class="neural-node"><div class="nn-label">Hybrid-v7</div><div class="nn-val" style="color:#ffd700">87.2%</div><div style="font-size:9px;color:#8b949e">Accuracy</div></div>
-<div class="neural-node"><div class="nn-label">CNN-v4</div><div class="nn-val" style="color:#3fb950">94.8%</div><div style="font-size:9px;color:#8b949e">Accuracy</div></div>
-<div class="neural-node"><div class="nn-label">Ensemble-v6</div><div class="nn-val" style="color:#3fb950">99.1%</div><div style="font-size:9px;color:#8b949e">Accuracy</div></div>
-<div class="neural-node"><div class="nn-label">Quantum-v1</div><div class="nn-val" style="color:#a78bfa">99.7%</div><div style="font-size:9px;color:#8b949e">Accuracy</div></div>
-</div>
-</div>
-</div>
-
-<div class="grid" style="margin-top:20px">
-<div class="card" style="grid-column:1/-1">
-<h2>Cross-Module Integration Matrix <span class="badge badge-expert">WORLD EXPERT</span></h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:12px">
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">Treasury</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">LICK</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">Settlement</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">KoreDEX</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">Benjii AI</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">KoreOracle</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">Overdraft</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">ECO Stress</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">Compliance</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">Sentinel</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">KoreRouter</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">Bank Rails</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-blue"></span><div style="font-size:11px;font-weight:600;color:#0ea5e9">SuperAdmin</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-<div style="background:#001628;border:1px solid #0a2a4a;border-radius:8px;padding:10px;text-align:center"><span class="dot dot-purple"></span><div style="font-size:11px;font-weight:600;color:#a78bfa">Exchange</div><div style="font-size:9px;color:#8b949e">CONNECTED</div></div>
-</div>
-</div>
-</div>
-
-<div class="quantum-grid">
-<div class="quantum-card">
-<h3>AI ENGINE METRICS <span class="badge-quantum">QUANTUM</span></h3>
-<div class="q-metric"><span class="q-label">Neural Architecture</span><span class="q-val q-blue">Quantum-Transformer Hybrid</span></div>
-<div class="q-metric"><span class="q-label">Active Models</span><span class="q-val q-blue">8 models — all healthy</span></div>
-<div class="q-metric"><span class="q-label">Training Frequency</span><span class="q-val q-green">Continuous online learning</span></div>
-<div class="q-metric"><span class="q-label">Avg Inference</span><span class="q-val q-cyan">1.2ms per allocation</span></div>
-<div class="q-metric"><span class="q-label">Optimization Cycles</span><span class="q-val q-blue">48,291 (24h)</span></div>
-<div class="q-metric"><span class="q-label">Ensemble Accuracy</span><span class="q-val q-green">99.1% Ensemble-v6</span></div>
-<div class="q-metric"><span class="q-label">GPU Cluster</span><span class="q-val q-cyan">NVIDIA A100 × 8 active</span></div>
-<div class="q-metric"><span class="q-label">Status</span><span class="q-val q-green">ALL MODELS OPTIMAL — __TIMESTAMP__</span></div>
-</div>
-<div class="quantum-card">
-<h3>SOVEREIGN ALLOCATION MATRIX <span class="badge-apex">APEX</span></h3>
-<div class="q-metric"><span class="q-label">Total AUM</span><span class="q-val q-gold">$2.21B managed</span></div>
-<div class="q-metric"><span class="q-label">Sovereign Reserves</span><span class="q-val q-blue">$847.3M (38.4%)</span></div>
-<div class="q-metric"><span class="q-label">Yield Enhancement</span><span class="q-val q-green">+2.84% vs benchmark</span></div>
-<div class="q-metric"><span class="q-label">Risk-Adjusted Return</span><span class="q-val q-green">Sharpe 2.48 (excellent)</span></div>
-<div class="q-metric"><span class="q-label">Max Drawdown</span><span class="q-val q-green">-0.84% (controlled)</span></div>
-<div class="q-metric"><span class="q-label">Rebalancing Events</span><span class="q-val q-blue">847 auto-executed today</span></div>
-<div class="q-metric"><span class="q-label">Liquidity Coverage</span><span class="q-val q-green">142% LCR (Basel IV)</span></div>
-<div class="q-metric"><span class="q-label">AI Efficiency Score</span><span class="q-val q-gold">97.8/100 APEX</span></div>
-</div>
-<div class="quantum-card">
-<h3>MILITARY-GRADE SECURITY <span class="badge-military">MIL-SPEC</span></h3>
-<div class="q-metric"><span class="q-label">Model Encryption</span><span class="q-val q-green">AES-256-GCM at rest</span></div>
-<div class="q-metric"><span class="q-label">Inference Channel</span><span class="q-val q-green">mTLS — all endpoints</span></div>
-<div class="q-metric"><span class="q-label">Model Integrity</span><span class="q-val q-green">SHA3-512 signed weights</span></div>
-<div class="q-metric"><span class="q-label">RBAC</span><span class="q-val q-green">Role-based access enforced</span></div>
-<div class="q-metric"><span class="q-label">Adversarial Shield</span><span class="q-val q-green">Input validation active</span></div>
-<div class="q-metric"><span class="q-label">Security Rating</span><span class="q-val q-gold">AAA+ SOVEREIGN APEX</span></div>
-</div>
-</div>
-
-<div class="quantum-grid">
-<div class="quantum-card" style="grid-column:1/-1">
-<h3>AI LIQUIDITY ORCHESTRATION PIPELINE <span class="badge-quantum">SOVEREIGN</span></h3>
-<div class="orchestration-flow">
-<span class="flow-step">MARKET DATA</span><span class="flow-arrow">→</span>
-<span class="flow-step">FEATURE ENG.</span><span class="flow-arrow">→</span>
-<span class="flow-step">INFERENCE</span><span class="flow-arrow">→</span>
-<span class="flow-step">RISK CHECK</span><span class="flow-arrow">→</span>
-<span class="flow-step">OPTIMISE</span><span class="flow-arrow">→</span>
-<span class="flow-step">ALLOCATE</span><span class="flow-arrow">→</span>
-<span class="flow-step">REBALANCE</span><span class="flow-arrow">→</span>
-<span class="flow-step">LICK SETTLE</span><span class="flow-arrow">→</span>
-<span class="flow-step" style="color:#3fb950;border-color:#1b4332">LEDGER COMMIT</span>
-</div>
-</div>
-</div>
-
 </div>
 </div>
 <div class="page-footer">
@@ -473,19 +318,12 @@ def dashboard():
 
 @app.route("/health")
 def health():
-    return jsonify(
-        {
-            "status": "healthy",
-            "service": "aile-dashboard",
-            "version": "7.7.8",
-            "tier": "sovereign-production",
-        }
-    )
+    return jsonify(truth_panel.process_health('aile-dashboard'))
 
 
 @app.route("/health/ready")
 def ready():
-    return jsonify({"status": "ready", "service": "aile-dashboard"})
+    return jsonify({"status": "ready", "service": 'aile-dashboard', "scope": "process_only", "checks": {}, "blocked": None})
 
 
 @app.before_request

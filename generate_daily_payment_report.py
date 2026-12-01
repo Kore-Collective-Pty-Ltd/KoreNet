@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KoreNet Daily Payment Report Generator
 Generates comprehensive report of all payments processed today (2025-09-24)
@@ -36,7 +39,7 @@ class KoreNetDailyPaymentReporter:
                 "swift_code": "FIRNZAJJ",
                 "branch_code": "250655",
                 "payment_type": "KIP_ENABLED",
-                "status": "EXECUTED",
+                "status": "UNVERIFIED",
                 "method": "KIP Protocol v2.1",
                 "documentation": "✅ Full KIP pack generated",
                 "compliance": "SARB Compliant",
@@ -65,7 +68,7 @@ class KoreNetDailyPaymentReporter:
                                     "swift_code": "MEBLAEADXXX",
                                     "country": "UNITED ARAB EMIRATES",
                                     "payment_type": "FLASH_SETTLEMENT",
-                                    "status": "COMPLETED",
+                                    "status": "NOT_EVIDENCED",
                                     "method": "T+0 Flash Settlement",
                                     "documentation": "✅ Full confirmation generated",
                                     "compliance": "SARB + CBUAE Compliant",
@@ -88,7 +91,7 @@ class KoreNetDailyPaymentReporter:
                                     "swift_code": "MEBLAEADXXX",
                                     "country": "UNITED ARAB EMIRATES",
                                     "payment_type": "CURRENCY_CONVERSION_FLASH",
-                                    "status": "COMPLETED",
+                                    "status": "NOT_EVIDENCED",
                                     "method": "T+0 Currency Conversion + Flash Settlement",
                                     "documentation": "✅ Full confirmation generated",
                                     "compliance": "SARB + CBUAE Compliant",
@@ -107,7 +110,7 @@ class KoreNetDailyPaymentReporter:
                 "total_zar": 223074000.0,
                 "total_usd": 756700000.0,
                 "total_eur": 100000.0,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "method": "KIP Protocol v2.1 Mass Resync",
                 "documentation": "✅ Complete documentation suite generated",
                 "compliance": "Multi-jurisdictional compliance verified",

@@ -188,7 +188,11 @@ create_korenet_secrets() {
 
     local DATABASE_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-$kv_postgres}"
     local JWT_SECRET_KEY="${JWT_SECRET_KEY:-$kv_jwt}"
-    local ENCRYPTION_KEY="${ENCRYPTION_KEY:-S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=}"
+    local ENCRYPTION_KEY="${ENCRYPTION_KEY:-}"
+    if [ -z "$ENCRYPTION_KEY" ]; then
+        log_msg "[ERROR] ENCRYPTION_KEY env var or Key Vault value required (W26 — no hardcoded default)"
+        return 1
+    fi
     local PAYLOCKX_API_KEY="${PAYLOCKX_API_KEY:-$kv_paylockx}"
     local REDIS_PASSWORD="${REDIS_PASSWORD:-$kv_redis_pw}"
     local REDIS_CONNECTION_STRING="${REDIS_CONNECTION_STRING:-$kv_redis_conn}"

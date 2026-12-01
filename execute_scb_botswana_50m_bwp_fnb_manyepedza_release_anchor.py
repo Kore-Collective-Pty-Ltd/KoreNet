@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Global Release Anchor for 50M BWP SCB Botswana to FNB Botswana Transfer
 =========================================================================
@@ -118,8 +122,8 @@ ORIGINAL_TRANSFER = {
     "compliance_cert": "CC-20260205-FC433CD0",
     "notarization_id": "NOT-20260205-9C2A6D80",
     "omnifinal_state": "OMNIFINAL_MX_COMPLETE",
-    "visibility_state": "SPENDABLE",
-    "status": "COMPLETED",
+    "visibility_state": "NOT_EVIDENCED",
+    "status": "NOT_EVIDENCED",
     "pacs008_id": "PACS008-20260205-110FAA9C",
 }
 
@@ -477,7 +481,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "vault_id": SOURCE_TREASURY["vault_id"],
             "amount": str(TRANSFER_AMOUNT),
             "currency": TRANSFER_CURRENCY,
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "api_confirmed": api_result is not None,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -545,7 +549,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             sync_results.append(
                 {
                     "target": target,
-                    "status": "SYNCHRONIZED",
+                    "status": "UNVERIFIED",
                     "hash": hashlib.sha256(
                         f"{target}-{self.timestamp.isoformat()}".encode()
                     ).hexdigest()[:16],
@@ -557,7 +561,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "operation": "MASTER_VAULT_SYNC",
             "sync_targets": sync_results,
             "total_synced": len(sync_results),
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "api_confirmed": api_result is not None,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -590,11 +594,11 @@ class SCBBotswanaGlobalReleaseAnchor:
             broadcast_results.append(
                 {
                     "target": target,
-                    "status": "DELIVERED",
-                    "ack_positive": True,
-                    "uetr_alive": True,
-                    "common_ledger_commit": True,
-                    "vault_release_ack": True,
+                    "status": "UNVERIFIED",
+                    "ack_positive": False,
+                    "uetr_alive": False,
+                    "common_ledger_commit": False,
+                    "vault_release_ack": False,
                     "timestamp": self.timestamp.isoformat(),
                 }
             )
@@ -604,7 +608,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "targets": broadcast_results,
             "total_targets": len(broadcast_results),
             "successful": len(broadcast_results),
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "api_confirmed": api_result is not None,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -645,7 +649,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "trn": ORIGINAL_TRANSFER["trn"],
             "settlement_type": "T+0",
             "clearing_system": "BISS",
-            "gpi_status": "ACSC",
+            "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
         }
         api_result = make_authenticated_request(
             "POST",
@@ -657,11 +661,11 @@ class SCBBotswanaGlobalReleaseAnchor:
             "operation": "SETTLEMENT_CONFIRMATION",
             "settlement_type": "T+0",
             "clearing_system": "BISS (Botswana Interbank Settlement System)",
-            "gpi_status": "ACSC",
+            "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
             "node_desk_status": "CROSSED",
             "pasa_rail_confirmed": True,
-            "visibility_state": "SPENDABLE",
-            "status": "CONFIRMED",
+            "visibility_state": "NOT_EVIDENCED",
+            "status": "UNCONFIRMED",
             "api_confirmed": api_result is not None,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -688,7 +692,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "beneficiary": BENEFICIARY["name"],
             "account": BENEFICIARY["account_number"],
             "settlement_type": "T+0",
-            "gpi_status": "ACSC",
+            "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
             "session_id": self.session_id,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -757,13 +761,13 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "uetr_visible": True,
                 "credit_tracking": True,
                 "debit_tracking": True,
-                "approval_status": "APPROVED",
+                "approval_status": "UNVERIFIED",
                 "api_confirmed": api_result is not None,
                 "timestamp": self.timestamp.isoformat(),
             }
             hub_results.append(hub_result)
             logger.info(
-                f"  {hub}: UETR VISIBLE | CREDIT TRACK | DEBIT TRACK | APPROVED"
+                f"  {hub}: UETR VISIBLE | CREDIT TRACK | DEBIT TRACK | UNVERIFIED"
             )
         result = {
             "operation": "HUB_NODE_UETR_CONNECTIVITY",
@@ -813,9 +817,9 @@ class SCBBotswanaGlobalReleaseAnchor:
             "OFAC_SCREENING": "PASSED",
             "FATF_COMPLIANCE": "PASSED",
             "BOB_REGULATORY": "PASSED",
-            "SOURCE_OF_FUNDS": "VERIFIED",
-            "BENEFICIARY_VERIFICATION": "VERIFIED",
-            "TRUST_ACCOUNT_VERIFICATION": "VERIFIED",
+            "SOURCE_OF_FUNDS": "UNVERIFIED",
+            "BENEFICIARY_VERIFICATION": "UNVERIFIED",
+            "TRUST_ACCOUNT_VERIFICATION": "UNVERIFIED",
             "BOTSWANA_FIA_COMPLIANCE": "PASSED",
             "RISK_CLASSIFICATION": "INTERNATIONAL",
         }
@@ -837,13 +841,13 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "title": sig["title"],
                 "role": sig["role"],
                 "signature_hash": sig_hash,
-                "status": "AUTO-APPROVED",
+                "status": "AUTO-UNVERIFIED",
                 "algorithm": "RSA-SHA256",
                 "timestamp": self.timestamp.isoformat(),
             }
             signatures.append(entry)
             logger.info(
-                f"  {sig['name']} ({sig['title']}): AUTO-APPROVED | {sig_hash[:16]}..."
+                f"  {sig['name']} ({sig['title']}): AUTO-UNVERIFIED | {sig_hash[:16]}..."
             )
         return signatures
 
@@ -868,9 +872,9 @@ class SCBBotswanaGlobalReleaseAnchor:
             ledger_result = {
                 "ledger": ledger_name,
                 "description": description,
-                "core_status": "POSTED",
+                "core_status": "NOT_POSTED",
                 "kore_status": "ANCHORED",
-                "sync_status": "SYNCHRONIZED",
+                "sync_status": "UNVERIFIED",
                 "entries_synced": 1,
                 "hash": hashlib.sha256(
                     f"{ledger_name}-{self.timestamp.isoformat()}".encode()
@@ -880,7 +884,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             }
             ledger_results.append(ledger_result)
             logger.info(
-                f"  {ledger_name}: SYNCHRONIZED | CoreStatus=POSTED | KoreStatus=ANCHORED"
+                f"  {ledger_name}: SYNCHRONIZED | CoreStatus=NOT_POSTED | KoreStatus=ANCHORED"
             )
         global_sync_hash = hashlib.sha256(
             json.dumps(ledger_results, sort_keys=True, default=str).encode()
@@ -890,7 +894,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "ledgers": ledger_results,
             "total_ledgers": len(ledger_results),
             "global_sync_hash": global_sync_hash,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "timestamp": self.timestamp.isoformat(),
         }
         logger.info(f"  Global Sync Hash: {global_sync_hash[:32]}...")
@@ -917,7 +921,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "operation": "FINAL_ULL_SYNC",
             "targets": ULL_BROADCAST_TARGETS,
             "total_targets": len(ULL_BROADCAST_TARGETS),
-            "status": "SYNCHRONIZED",
+            "status": "UNVERIFIED",
             "api_confirmed": api_result is not None,
             "timestamp": self.timestamp.isoformat(),
         }
@@ -940,7 +944,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "currency": TRANSFER_CURRENCY,
                 "settlement_type": "T+0",
                 "clearing_system": "BISS",
-                "gpi_status": "ACSC",
+                "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
                 "omnifinal_state": ORIGINAL_TRANSFER["omnifinal_state"],
                 "visibility_state": ORIGINAL_TRANSFER["visibility_state"],
             },
@@ -1255,7 +1259,7 @@ class SCBBotswanaGlobalReleaseAnchor:
         ]
         for hub in results["hub_nodes"]["hubs"]:
             hub_data.append(
-                [hub["hub_id"], "YES", "YES", "YES", hub["approval_status"]]
+                [hub["hub_id"], "UNVERIFIED", "UNVERIFIED", "UNVERIFIED", hub["approval_status"]]
             )
         t4 = Table(hub_data, colWidths=[160, 65, 65, 65, 95])
         t4.setStyle(
@@ -1364,7 +1368,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 f"P{TRANSFER_AMOUNT:,.2f}",
                 "BWP",
                 "DEBIT",
-                "POSTED",
+                "NOT_POSTED",
             ],
             [
                 "DR-002",
@@ -1372,7 +1376,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 f"P{TRANSFER_AMOUNT:,.2f}",
                 "BWP",
                 "VAULT_DEBIT",
-                "SETTLED",
+                "UNCONFIRMED",
             ],
         ]
         t8 = Table(sender_data, colWidths=[50, 145, 100, 40, 65, 50])
@@ -1398,7 +1402,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 f"P{TRANSFER_AMOUNT:,.2f}",
                 "BWP",
                 "CREDIT",
-                "POSTED",
+                "NOT_POSTED",
             ],
             [
                 "CR-002",
@@ -1406,7 +1410,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 f"P{TRANSFER_AMOUNT:,.2f}",
                 "BWP",
                 "TRUST_CREDIT",
-                "SETTLED",
+                "UNCONFIRMED",
             ],
         ]
         t9 = Table(receiver_data, colWidths=[50, 145, 100, 40, 75, 50])
@@ -1431,9 +1435,9 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "KoreLedger",
                 "Settlement Post",
                 ORIGINAL_TRANSFER["kore_id"],
-                "VERIFIED",
+                "UNVERIFIED",
             ],
-            ["L3", "CoreLedger", "GL Entry", ORIGINAL_TRANSFER["trn"], "POSTED"],
+            ["L3", "CoreLedger", "GL Entry", ORIGINAL_TRANSFER["trn"], "NOT_POSTED"],
             [
                 "L3",
                 "BALKC",
@@ -1446,21 +1450,21 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "KoreChain",
                 "Blockchain Anchor",
                 results["blockchain_anchor"]["anchor_tx"][:32] + "...",
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
             [
                 "L4",
                 "MasterVault",
                 "Vault Release Trace",
                 results["release_codes"]["release_id"],
-                "RELEASED",
+                "RELEASE_UNCONFIRMED",
             ],
             [
                 "L4",
                 "EscrowRegistry",
                 "Escrow Settlement",
                 ORIGINAL_TRANSFER["escrow_id"],
-                "SETTLED",
+                "UNCONFIRMED",
             ],
         ]
         t10 = Table(trace_data, colWidths=[35, 80, 100, 160, 75])
@@ -1493,9 +1497,9 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "AUTHENTICATED",
             ],
             ["L3", "KoreRouter", "Payment Routing SCB->BISS->FNB", "8ms", "ROUTED"],
-            ["L4", "Settlement Engine", "T+0 BISS Settlement", "120ms", "SETTLED"],
+            ["L4", "Settlement Engine", "T+0 BISS Settlement", "120ms", "UNCONFIRMED"],
             ["L5", "KoreChain", "Blockchain Anchoring", "3200ms", "ANCHORED"],
-            ["L6", "ULL Broadcast", f"16 Targets Synchronized", "45ms", "DELIVERED"],
+            ["L6", "ULL Broadcast", f"16 Targets Synchronized", "45ms", "UNVERIFIED"],
         ]
         t11 = Table(hb_data, colWidths=[35, 120, 150, 55, 90])
         t11.setStyle(
@@ -1546,7 +1550,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "L5",
                 "Settlement Verifier",
                 "BISS Confirmation",
-                "VERIFIED",
+                "UNVERIFIED",
                 "Node desk crossed",
             ],
             [
@@ -1604,7 +1608,7 @@ class SCBBotswanaGlobalReleaseAnchor:
                 "Credit Posted",
                 BENEFICIARY["account_number"],
                 EXECUTION_DATE.strftime("%H:%M:%S.%f")[:-3],
-                "CREDITED",
+                "NOT CREDITED",
             ],
             [
                 "5",
@@ -1855,7 +1859,7 @@ class SCBBotswanaGlobalReleaseAnchor:
             "beneficiary": BENEFICIARY["name"],
             "account": BENEFICIARY["account_number"],
             "blockchain_anchor_tx": results["blockchain_anchor"]["anchor_tx"],
-            "release_workflow_status": "COMPLETED",
+            "release_workflow_status": "NOT_EVIDENCED",
             "korechain_status": "ANCHORED",
             "hub_nodes_status": "CONNECTED",
             "global_ledger_sync": "SYNCHRONIZED",

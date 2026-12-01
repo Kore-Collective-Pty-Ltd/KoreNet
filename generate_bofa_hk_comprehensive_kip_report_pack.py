@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive KIP Transaction Report Pack Generator
 Generates complete KIP report with all acknowledgments for HSBC HK → BofA payments
@@ -209,7 +212,7 @@ def generate_bank_acknowledgments(payment: Dict[str, Any]) -> Dict[str, Any]:
                     {
                         "system": "Regulatory Engine",
                         "status": "ACK",
-                        "code": "REG-COMPLIANT",
+                        "code": "REG-UNVERIFIED",
                         "message": "Regulatory compliance confirmed",
                     },
                     {
@@ -248,7 +251,7 @@ def generate_bank_acknowledgments(payment: Dict[str, Any]) -> Dict[str, Any]:
                     {
                         "system": "Vault Ledger",
                         "status": "ACK",
-                        "code": "LEDGER-POSTED",
+                        "code": "LEDGER-NOT_POSTED",
                         "message": "Vault ledger updated",
                     },
                 ],

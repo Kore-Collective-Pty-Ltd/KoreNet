@@ -63,7 +63,10 @@ builder.Services.AddHttpClient<ILinearTicketService, LinearTicketService>(client
 builder.Services.AddSingleton<SentinelCardAuditPublisher>();
 builder.Services.AddSingleton<NcdCardInvokeHandler>();
 builder.Services.AddSingleton<TeamsApprovalInvokeHandler>();
+builder.Services.AddSingleton<TeamsRelease777InvokeHandler>();
 builder.Services.AddHttpClient("TeamsApprovalBridge", client => client.Timeout = TimeSpan.FromSeconds(20))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddHttpClient("TeamsRelease777", client => client.Timeout = TimeSpan.FromSeconds(20))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 
 // KoreOps Comms secured inbound webhook: LICK (HMAC) + JWT (HS256) + mTLS

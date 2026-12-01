@@ -115,6 +115,14 @@ public sealed record ObservedEvidence(
         a == b || ComparisonGroup(a) == ComparisonGroup(b);
 
     /// <summary>
+    /// The comparison group a kind belongs to — status facts, ledger facts and
+    /// endpoint facts are each internally comparable; a statement line never
+    /// corroborates a heartbeat. Exposed for callers that need to bucket
+    /// observations by comparability (e.g. latest-claim-per-origin analysis).
+    /// </summary>
+    public static int KindComparisonGroup(EvidenceKind kind) => ComparisonGroup(kind);
+
+    /// <summary>
     /// Comparison groups: status facts, ledger facts and endpoint facts are
     /// each internally comparable; a statement line never corroborates a
     /// heartbeat.

@@ -16,13 +16,16 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-usa-eastus
   namespace: korenet
   labels:
     app: regional-edge
     region: usa
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -81,13 +84,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-canada-canadacentral
   namespace: korenet
   labels:
     app: regional-edge
     region: canada
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -146,13 +152,16 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: edge-uae-uaenorth
   namespace: korenet
   labels:
     app: regional-edge
     region: uae
 spec:
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: regional-edge
@@ -207,3 +216,46 @@ spec:
     - port: 80
       targetPort: 8080
       name: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-usa-eastus-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: usa
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-canada-canadacentral-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: canada
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: edge-uae-uaenorth-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: regional-edge
+      region: uae

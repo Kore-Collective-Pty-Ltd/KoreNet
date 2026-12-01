@@ -214,6 +214,9 @@ class SweepSettlementProposed(DomainEvent):
 @dataclass(frozen=True)
 class SweepSettled(DomainEvent):
     settlement_reference: str = ""
+    # Durable decision anchoring the settled outcome (fail_closed records are
+    # refused upstream — only accept_for_purpose lands here).
+    decision: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -565,6 +568,7 @@ class SweepInstruction:
     purpose: str = ""
     approver: str = ""
     settlement_reference: str = ""
+    settlement_decision: Dict[str, Any] = field(default_factory=dict)
     runbook_id: str = ""
     version: int = 0
 
@@ -635,14 +639,25 @@ class SweepInstruction:
         return evt
 
     def mark_settled(
-        self, *, settlement_reference: str, correlation_id: str
+        self,
+        *,
+        settlement_reference: str,
+        decision: Optional[Mapping[str, Any]] = None,
+        correlation_id: str,
     ) -> SweepSettled:
         if self.state != SweepState.SETTLEMENT_PROPOSED:
             raise TreasuryError("only a proposed sweep can be marked settled")
+        if not decision:
+            raise TreasuryError(
+                "a durable decision is required to mark a sweep settled — "
+                "no settled outcome without fail_closed|accept_for_purpose "
+                "authority (fail-closed)"
+            )
         evt = SweepSettled(
             aggregate_id=self.aggregate_id,
             correlation_id=correlation_id,
             settlement_reference=settlement_reference,
+            decision=dict(decision),
         )
         self.apply(evt)
         return evt
@@ -681,6 +696,7 @@ class SweepInstruction:
     def _apply_SweepSettled(self, e: SweepSettled) -> None:
         self.state = SweepState.SETTLED
         self.settlement_reference = e.settlement_reference
+        self.settlement_decision = dict(e.decision or {})
 
     def _apply_SweepCancelled(self, e: SweepCancelled) -> None:
         self.state = SweepState.CANCELLED
@@ -695,6 +711,7 @@ class SweepInstruction:
             "purpose": self.purpose,
             "approver": self.approver,
             "settlementReference": self.settlement_reference,
+            "settlementDecision": dict(self.settlement_decision),
             "runbookId": self.runbook_id,
             "version": self.version,
         }

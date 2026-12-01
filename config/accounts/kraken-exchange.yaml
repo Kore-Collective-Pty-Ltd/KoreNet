@@ -16,13 +16,13 @@ accounts:
     glCode: "GL-KRK-ETH-001"
     status: "ACTIVE"
     koreId: "KORE-KRAKEN-CUSTODY-ETH-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 1000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
     onChainAddress: "0xe905f24afb6cba5d507570adbfd77aaceca29473"
     depositAddress: "0x26411491ddec84ae663decafe922200129055480"
   - accountId: "KRAKEN-CUSTODY-USDT"
@@ -33,13 +33,13 @@ accounts:
     glCode: "GL-KRK-USDT-001"
     status: "ACTIVE"
     koreId: "KORE-KRAKEN-CUSTODY-USDT-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 1000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
     depositAddressERC20: "0x365a49ce18f1aea1e883c8b50695589211055787"
     depositAddressTRC20: "TCz2SGqNWcuRi5mqJ27kTzJN22zAuRNUyb"
     depositAddressSPL: "EVLXPdXz6SoqxEXbbfKTXVmoegQ7HVJWHemUiLr4JCXY"
@@ -53,13 +53,13 @@ accounts:
     glCode: "GL-KRK-BTC-001"
     status: "ACTIVE"
     koreId: "KORE-KRAKEN-CUSTODY-BTC-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 1000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "KRAKEN-TRADING-USD"
     accountName: "Kraken Institutional USD Trading"
     accountType: "ASSET"
@@ -68,13 +68,13 @@ accounts:
     glCode: "GL-KRK-USD-001"
     status: "ACTIVE"
     koreId: "KORE-KRAKEN-TRADING-USD-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "BALKC"]
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 100000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
     fiatDepositMethods:
       - "Bank Frick (SWIFT) International"
       - "Customers Bank (SWIFT) International"
@@ -113,7 +113,7 @@ exchangeConnector:
       verified: true
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-03-04"

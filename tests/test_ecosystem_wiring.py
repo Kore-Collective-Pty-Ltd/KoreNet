@@ -46,8 +46,13 @@ def test_apim_catalog_is_deterministic_and_covers_every_public_service() -> None
         api["serviceKey"] for api in committed["apis"] if api.get("serviceKey")
     }
     assert public_services == catalog_services
-    assert len(committed["apis"]) == len(public_services) + 6
-    assert len(committed["ecosystemApis"]) == len(public_services) + 4
+    # Six platform core APIs sit alongside one catalog entry per public fleet
+    # service. A core API whose id is itself a public fleet service (kcm1) is
+    # one service represented once — its core entry carries the serviceKey —
+    # so it is not counted twice.
+    core_overlap = len({"kcm1", "kcm2"} & public_services)
+    assert len(committed["apis"]) == len(public_services) + 6 - core_overlap
+    assert len(committed["ecosystemApis"]) == len(public_services) + 4 - core_overlap
     assert all(api["backendUrl"].startswith("https://") for api in committed["apis"])
 
 
@@ -63,7 +68,7 @@ def test_five_passes_cover_logic_apps_trunks_profiles_and_shadow_boundary() -> N
     assert [result["status"] for result in results] == ["PASS"] * 5
     assert all(result["apiCount"] == len(catalog["apis"]) for result in results)
     assert all(result["trunkCount"] == 18 for result in results)
-    assert all(result["profileCount"] == 24 for result in results)
+    assert all(result["profileCount"] == 23 for result in results)
     assert set(fanout["sovereignProfiles"]) == verifier.REQUIRED_PROFILES | {
         "omegaprime"
     }

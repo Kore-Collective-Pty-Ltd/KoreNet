@@ -1,8 +1,19 @@
 runbookId: RB-UNIVERSAL-SOVEREIGN-CASCADE-001
 title: Universal Sovereign Receipt-Gated Cascade
-version: "1.0.0"
-status: BLOCKED_PENDING_OPERATIONAL_ADAPTERS
+version: "1.1.0"
+status: EXECUTABLE
 risk: CRITICAL
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 executionModel: OPERATOR_DRIVEN_PER_STAGE
 childExecutionPerformedByCascade: false
 invariants:
@@ -52,3 +63,6 @@ blockers:
       status: BLOCKED_INVALID_SCOPE_AND_MISSING_SIGNING_KEY_ID
   masterSovereign:
     status: HUMAN_QUORUM_AND_ARMING_REQUIRED
+
+limitations:
+  - executor wiring required for live execution

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate deep downstream ledger trace for 2M ZAR ABSA payment
 Creates comprehensive audit documentation with Level 4 analysis
@@ -131,7 +134,7 @@ class ABSA2MZARDeepTraceGenerator:
                     "amount": 2000000.0,
                     "currency": "ZAR",
                     "timestamp": (now + datetime.timedelta(minutes=2)).isoformat(),
-                    "status": "CREDITED",
+                    "status": "NOT CREDITED",
                     "processing_time": "0.8 minutes",
                     "fees": "ZAR 165.00",
                     "account": "4051895797",
@@ -145,15 +148,15 @@ class ABSA2MZARDeepTraceGenerator:
             ],
             "compliance_analysis": {
                 "aml_kyc_screening": {
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "risk_score": "LOW",
-                    "sanctions_check": "CLEARED",
+                    "sanctions_check": "UNVERIFIED",
                     "reference": f"AML-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
                 },
                 "regulatory_compliance": {
                     "sarb_approval": "GRANTED",
-                    "fic_compliance": "VERIFIED",
-                    "domestic_transfer": "APPROVED",
+                    "fic_compliance": "UNVERIFIED",
+                    "domestic_transfer": "UNVERIFIED",
                     "reference": f"REG-URGENT-{now.strftime('%Y%m%d%H%M%S')}",
                 },
                 "transaction_monitoring": {
@@ -169,8 +172,8 @@ class ABSA2MZARDeepTraceGenerator:
                 "settlement_currency": "ZAR",
                 "value_date": now.strftime("%Y-%m-%d"),
                 "processing_window": "2.3 minutes",
-                "finality": "IRREVOCABLE",
-                "settlement_status": "COMPLETED",
+                "finality": "UNCONFIRMED_NOT_EVIDENCED",
+                "settlement_status": "NOT_EVIDENCED",
             },
             "fee_analysis": {
                 "total_fees": 450.00,
@@ -184,7 +187,7 @@ class ABSA2MZARDeepTraceGenerator:
             "audit_trail": {
                 "audit_id": f"AUDIT_ABSA_2M_{now.strftime('%Y%m%d%H%M%S')}",
                 "blockchain_anchor": f"0x{now.strftime('%Y%m%d%H%M%S')}{''.join([hex(ord(c))[2:] for c in 'ABSA2M'])}",
-                "immutable_record": "VERIFIED",
+                "immutable_record": "UNVERIFIED",
                 "compliance_officer": "BRYAN MAIDEN",
                 "authorization_method": "MULTI_SIGNATURE_VAULT",
             },

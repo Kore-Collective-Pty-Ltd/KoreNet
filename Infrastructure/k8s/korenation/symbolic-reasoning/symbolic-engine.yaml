@@ -97,6 +97,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: symbolic-reasoning
   namespace: symbolic-reasoning
   labels:
@@ -267,6 +270,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: neo4j
   namespace: symbolic-reasoning
   labels:
@@ -393,3 +399,31 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: neo4j-pdb
+  namespace: symbolic-reasoning
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: neo4j
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: symbolic-reasoning-pdb
+  namespace: symbolic-reasoning
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: symbolic-reasoning

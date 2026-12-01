@@ -43,7 +43,12 @@ except Exception:  # pragma: no cover — fallback for envs without the arming p
 
 VAULT = "koreconfigsa"
 PG_SERVER = "korenetprog.postgres.database.azure.com"
-PG_ADMIN_USER = "bryanadmin"
+PG_ADMIN_USER = os.environ.get("KORENET_PG_USER") or os.environ.get("KORENET_DB_USER")
+if not PG_ADMIN_USER:
+    raise RuntimeError(
+        "KORENET_PG_USER (or KORENET_DB_USER) env var is required — "
+        "no hardcoded user fallback permitted (W26)."
+    )
 BLOCKSCOUT_DB = "blockscout"
 
 EVIDENCE_DIR = Path(

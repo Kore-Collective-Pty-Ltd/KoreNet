@@ -1,6 +1,6 @@
 using KoreNet.API.Models;
-using KoreNet.API.Models.OpenBanking;
-using KoreNet.API.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using KoreNet.API.Handlers;
 using global::Common.Fabric.Security;
 using global::Common.Fabric.Audit;
@@ -13,7 +13,7 @@ namespace KoreNet.API.Services
 {
     public class OpenBankingServiceWithProvider : IOpenBankingService
     {
-        private readonly KoreNetDbContext _dbContext;
+        private readonly FabricDbContext _dbContext;
         private readonly IOpenBankingProvider _provider;
         private readonly IVaultHandler _vaultHandler;
         private readonly IIdentityHandler _identityHandler;
@@ -23,7 +23,7 @@ namespace KoreNet.API.Services
         private readonly ILogger<OpenBankingServiceWithProvider> _logger;
 
         public OpenBankingServiceWithProvider(
-            KoreNetDbContext dbContext,
+            FabricDbContext dbContext,
             IOpenBankingProvider provider,
             IVaultHandler vaultHandler,
             IIdentityHandler identityHandler,
@@ -103,7 +103,7 @@ namespace KoreNet.API.Services
                             account.ConsentId = consent.Id;
                             account.CreatedAt = DateTime.UtcNow;
                             account.UpdatedAt = DateTime.UtcNow;
-                            _dbContext.LinkedBankAccounts.Add(account);
+                            _dbContext.OpenBankingLinkedAccounts.Add(account);
                         }
                     }
 

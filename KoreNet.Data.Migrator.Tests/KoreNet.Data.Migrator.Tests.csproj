@@ -22,8 +22,8 @@
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.3" />
-    <PackageReference Include="Npgsql" Version="10.0.0" />
-    <PackageReference Include="Testcontainers.PostgreSql" Version="4.7.0" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.3" />
+    <PackageReference Include="Testcontainers.MsSql" Version="4.7.0" />
     <Compile Include="..\KoreNet.Data.Migrator\Services\MigrationApplier.cs" Link="MigrationApplier.cs" />
     <Compile Include="..\KoreNet.Data.Migrator\Services\LedgerHashValidator.cs" Link="LedgerHashValidator.cs" />
     <Compile Include="..\KoreNet.Data.Migrator\Services\PostMigrationVerifier.cs" Link="PostMigrationVerifier.cs" />

@@ -85,6 +85,22 @@ async def main() -> int:
     emp, ben = await recon.load_db()
     doc = recon.build(settlement, emp, ben)
 
+    # Artifacts must land on a writable volume — the executor pod rootfs is
+    # read-only, so prefer the governed evidence dir when present.
+    evidence_dir = (
+        os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR", "").strip()
+        or os.environ.get("KORENET_EVIDENCE_DIR", "").strip()
+    )
+    artifact_dir = (
+        os.path.join(evidence_dir, "reconciliation")
+        if evidence_dir
+        else "artifacts/reconciliation"
+    )
+    out_path = os.path.join(artifact_dir, "emp001_january_verification_result.json")
+    recon_out_path = os.path.join(
+        artifact_dir, "emp001_january_honest_reconciliation.json"
+    )
+
     # 2. Preflight gates
     kyc_ok = (emp or {}).get("kyc_status") == "VERIFIED"
     sanctions_ok = (emp or {}).get("sanctions_status") == "CLEAR"
@@ -117,21 +133,20 @@ async def main() -> int:
             "Standard Bank credit confirmation; KMIRROR/ETH on-chain confirmation "
             "and ASSUMED_FULL_BANK_CREDIT do NOT satisfy this."
         ),
-        "reconciliation_artifact": recon.OUT,
+        "reconciliation_artifact": recon_out_path,
         "open_variances": doc["variances"],
     }
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as f:
+    os.makedirs(artifact_dir, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, default=str)
     # Also (re)generate the full honest reconciliation artifact.
-    os.makedirs(os.path.dirname(recon.OUT), exist_ok=True)
-    with open(recon.OUT, "w", encoding="utf-8") as f:
+    with open(recon_out_path, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=2, default=str)
 
     print(json.dumps(result, indent=2, default=str))
     print(f"\nVERIFICATION COMPLETE — no money moved, no visibility changed.")
-    print(f"Wrote {OUT}")
+    print(f"Wrote {out_path}")
     return 0
 
 

@@ -1,10 +1,22 @@
 runbookId: RB-GENESIS-BURN-500T-001
 title: Genesis 500T KORE Contract Burn
-version: "2.0.0"
+version: "2.1.0"
 risk: CRITICAL
+status: EXECUTABLE
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-GENESIS-BURN-500T-001"
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 dispatcher: Tools/runbook-executor/src/genesisBurnRunbook.ts
-defaultDryRun: true
+defaultDryRun: false
 executionIntentRequired: true
 approvalEnvelopeRequired: true
 pnrPreflightRequired: true

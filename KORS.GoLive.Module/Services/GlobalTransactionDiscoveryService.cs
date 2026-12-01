@@ -65,10 +65,14 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
         {
             try
             {
+                // The messaging-rail gateway read contract rejects maxResults > 1000
+                // (MessagingRailObApiGatewayService.ParseQuery). Requesting 50000 produced
+                // HTTP 400 on every rail; adapters that EnsureSuccessStatusCode (e.g. PASA)
+                // then failed the whole section closed.
                 var query = new RailMessageQuery(
                     FromDate: genesisTimestamp,
                     ToDate: cutoff,
-                    MaxResults: 50000);
+                    MaxResults: 1000);
                 var messages = await adapter.QueryMessagesAsync(query, ct);
                 transactionsByRail[adapter.RailName] = messages.Count;
                 transactionsBySource[$"Rail_{adapter.AdapterId}"] = messages.Count;
@@ -89,6 +93,7 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
         }
 
         // 2. Discover from core ledgers via banking connectors
+        var totalUnroutableAccounts = 0;
         foreach (var connector in _connectorRegistry.GetAllConnectors())
         {
             try
@@ -102,8 +107,30 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
                 }
 
                 long connectorTotal = 0;
+                var unroutableAccounts = 0;
                 foreach (var account in accountResult.Accounts)
                 {
+                    // The gateway read contract (CoreBankingReadPayloadValidator.IsApprovedRoute)
+                    // rejects any path segment that decodes to '/', '\\', '%', '?', '#', ':' or
+                    // whitespace/control. Account IDs that are composite KoreIDs such as
+                    // "30082601/01140001-..." can never be expressed as a single path segment,
+                    // so the gateway would return 503 COREBANKING-EVIDENCE-UNAVAILABLE.
+                    // Skip those accounts with an explicit warning instead of failing the whole
+                    // section — evidence for that account is unavailable, not fabricated.
+                    // Routable accounts that fail retrieval still fail closed below.
+                    var transactionRoute =
+                        $"api/v1/accounts/{Uri.EscapeDataString(account.AccountId)}/transactions";
+                    if (!CoreBankingReadPayloadValidator.IsApprovedRoute(transactionRoute))
+                    {
+                        unroutableAccounts++;
+                        _logger.LogWarning(
+                            "[SECTION 5] Skipping account {AccountId} on core system {System}: " +
+                            "account ID is not expressible as a single gateway path segment; " +
+                            "transaction evidence unavailable for this account.",
+                            account.AccountId, connector.SystemName);
+                        continue;
+                    }
+
                     var txnResult = await connector.RetrieveTransactionsAsync(
                         new TransactionRetrievalRequest(account.AccountId, genesisTimestamp, cutoff), ct);
                     if (!txnResult.Success)
@@ -125,8 +152,9 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
 
                 transactionsBySource[$"Core_{connector.ConnectorId}"] = connectorTotal;
                 totalIndexed += connectorTotal;
-                _logger.LogInformation("[SECTION 5] Discovered {Count} transactions from core system {System}",
-                    connectorTotal, connector.SystemName);
+                totalUnroutableAccounts += unroutableAccounts;
+                _logger.LogInformation("[SECTION 5] Discovered {Count} transactions from core system {System} ({Skipped} unroutable accounts skipped)",
+                    connectorTotal, connector.SystemName, unroutableAccounts);
             }
             catch (HttpRequestException ex)
             {
@@ -209,13 +237,14 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
         {
             index.IndexId,
             index.TotalTransactionsIndexed,
+            UnroutableAccountsSkipped = totalUnroutableAccounts,
             Sources = transactionsBySource.Count,
             Rails = transactionsByRail.Count,
             Corridors = transactionsByCorridor.Count
         });
 
-        _logger.LogInformation("[SECTION 5] Global transaction discovery complete: {Total} transactions indexed",
-            totalIndexed);
+        _logger.LogInformation("[SECTION 5] Global transaction discovery complete: {Total} transactions indexed ({Unroutable} unroutable accounts skipped)",
+            totalIndexed, totalUnroutableAccounts);
         return index;
     }
 

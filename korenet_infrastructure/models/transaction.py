@@ -2,6 +2,14 @@
 KoreNet Transaction Model
 Core transaction data structures used throughout the payment lifecycle.
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import uuid
 import logging
@@ -57,7 +65,7 @@ class TransactionLedgerRecord:
     account: str
     posted_at: str
     ledger_name: str
-    status: str = "POSTED"
+    status: str = "NOT_POSTED"
 
     def to_dict(self) -> Dict[str, Any]:
         return {

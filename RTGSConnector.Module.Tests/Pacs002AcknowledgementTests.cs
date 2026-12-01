@@ -11,9 +11,9 @@ namespace RTGSConnector.Module.Tests;
 public sealed class Pacs002AcknowledgementTests
 {
     private const string Uetr = "ab581b09-f2f7-4897-b0e3-8e1294a7f41d";
-    private static string Document(string content) =>
+    private static string Document(string content, string? uetr = null) =>
         "<Document xmlns=\"urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10\"><FIToFIPmtStsRpt>"
-        + content.Replace("<TxInfAndSts>", $"<TxInfAndSts><OrgnlUETR>{Uetr}</OrgnlUETR>")
+        + content.Replace("<TxInfAndSts>", $"<TxInfAndSts><OrgnlUETR>{uetr ?? Uetr}</OrgnlUETR>")
         + "</FIToFIPmtStsRpt></Document>";
 
     [Theory]
@@ -60,6 +60,9 @@ public sealed class Pacs002AcknowledgementTests
     [InlineData(true)]
     public async Task MalformedAcknowledgementNeverPromotesOrPolls(bool pasa)
     {
+        // Unique UETR per test: the process-wide duplicate-execution guard would
+        // otherwise deny a second settlement attempt for the same payment identity.
+        var uetr = Guid.NewGuid().ToString();
         using var transport = new ResponseHandler();
         using var http = new HttpClient(transport);
         var factory = new ClientFactory(http);
@@ -77,7 +80,7 @@ public sealed class Pacs002AcknowledgementTests
             var client = new PasaSettlementClient(factory, signer, ledger, events, configuration,
                 NullLogger<PasaSettlementClient>.Instance);
             await Assert.ThrowsAsync<InvalidOperationException>(() => client.SettleAsync(new PasaSettlementRequest(
-                Uetr, "Test Sender", "TESTZAJJ", "test-source", "Test Receiver", "TESTZAJJ",
+                uetr, "Test Sender", "TESTZAJJ", "test-source", "Test Receiver", "TESTZAJJ",
                 "test-destination", "000000", 1m, "ZAR", "test-node")));
         }
         else
@@ -85,12 +88,107 @@ public sealed class Pacs002AcknowledgementTests
             var client = new SarbRtgsClient(factory, signer, ledger, events, configuration,
                 NullLogger<SarbRtgsClient>.Instance);
             await Assert.ThrowsAsync<InvalidOperationException>(() => client.SubmitAsync(new SarbRtgsRequest(
-                Uetr, "Test Sender", "TESTZAJJ", "test-source", "Test Receiver", "TESTZAJJ",
+                uetr, "Test Sender", "TESTZAJJ", "test-source", "Test Receiver", "TESTZAJJ",
                 "test-destination", "000000", 1m, "ZAR", PaymentPurpose.OTHR)));
         }
         Assert.Equal(1, transport.Calls);
         Assert.Equal(new[] { ApoState.UNKNOWN }, ledger.Updates);
         Assert.Contains(events.Topics, topic => topic == "korenet-settlement-errors");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PasaCrossingNeverProvesBeneficiaryCreditOrAvailability(bool crossed)
+    {
+        var uetr = Guid.NewGuid().ToString();
+        using var transport = new CrossingResponseHandler(uetr);
+        using var http = new HttpClient(transport);
+        var ledger = new TestLedger();
+        var events = new TestEvents();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["LICK:HMAC_KEY"] = "offline-only-test-signing-key",
+            ["PASA_SUBMIT_ENDPOINT"] = "https://switch.invalid/pasa",
+            ["PASA_NODEDESK_ENDPOINT"] = "https://switch.invalid/nodedesk",
+            ["PASA_NODEDESK_TIMEOUT_SEC"] = crossed ? "10" : "0"
+        }).Build();
+        var client = new PasaSettlementClient(new ClientFactory(http), new LickSigner(configuration),
+            ledger, events, configuration, NullLogger<PasaSettlementClient>.Instance);
+
+        var result = await client.SettleAsync(new PasaSettlementRequest(
+            uetr, "Test Sender", "TESTZAJJ", "test-source", "Test Receiver", "TESTZAJJ",
+            "test-destination", "000000", 1m, "ZAR", "test-node"));
+
+        Assert.Equal(crossed, result.NodeDeskCrossed);
+        Assert.Equal(ApoState.DEPENDABLE, result.State);
+        Assert.All(ledger.Updates, state => Assert.Equal(ApoState.DEPENDABLE, state));
+        Assert.Contains("beneficiary-account credit and availability unverified", result.RejectReason);
+        Assert.Contains("do not redispatch", result.RejectReason);
+        Assert.Equal(crossed ? 2 : 1, transport.Calls);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task UncertainTransportRemainsUnknown(bool pasa)
+    {
+        var uetr = Guid.NewGuid().ToString();
+        using var transport = new AmbiguousTransportHandler();
+        using var http = new HttpClient(transport);
+        var ledger = new TestLedger();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["LICK:HMAC_KEY"] = "offline-only-test-signing-key",
+            ["PASA_SUBMIT_ENDPOINT"] = "https://switch.invalid/pasa",
+            ["SARB_RTGS_ENDPOINT"] = "https://switch.invalid/rtgs"
+        }).Build();
+        var factory = new ClientFactory(http);
+        var signer = new LickSigner(configuration);
+        var events = new TestEvents();
+        if (pasa)
+        {
+            var client = new PasaSettlementClient(factory, signer, ledger, events, configuration,
+                NullLogger<PasaSettlementClient>.Instance);
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => client.SettleAsync(
+                new PasaSettlementRequest(uetr, "Sender", "TESTZAJJ", "test-source", "Receiver",
+                    "TESTZAJJ", "test-destination", "000000", 1m, "ZAR", "test-node")));
+            Assert.Contains("do not redispatch", ex.Message);
+        }
+        else
+        {
+            var client = new SarbRtgsClient(factory, signer, ledger, events, configuration,
+                NullLogger<SarbRtgsClient>.Instance);
+            var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => client.SubmitAsync(
+                new SarbRtgsRequest(uetr, "Sender", "TESTZAJJ", "test-source", "Receiver",
+                    "TESTZAJJ", "test-destination", "000000", 1m, "ZAR", PaymentPurpose.OTHR)));
+            Assert.Contains("do not redispatch", ex.Message);
+        }
+        Assert.Equal(new[] { ApoState.UNKNOWN }, ledger.Updates);
+        Assert.Equal(1, transport.Calls);
+    }
+
+    private sealed class AmbiguousTransportHandler : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            throw new HttpRequestException("Synthetic transport interruption");
+        }
+    }
+
+    private sealed class CrossingResponseHandler(string uetr) : HttpMessageHandler
+    {
+        public int Calls { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Calls++;
+            var body = request.Method == HttpMethod.Post
+                ? Document("<TxInfAndSts><TxSts>ACSC</TxSts><AcctSvcrRef>offline-bank-ref</AcctSvcrRef></TxInfAndSts>", uetr)
+                : "{\"crossed\":true}";
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
+        }
     }
 
     private sealed class ResponseHandler : HttpMessageHandler

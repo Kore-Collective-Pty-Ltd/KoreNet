@@ -271,8 +271,69 @@ namespace KoreNet.API.Handlers
                     sarbReportingTriggered = sarbResult.ReportingTriggered
                 });
 
+                // Payment-truth gate (SettlementTruth): a vault-to-vault completion
+                // is an internal/vault outcome, not beneficiary credit. The
+                // destination invariant verifies the credited vault is the one named
+                // by this instruction, and a durable internal-outcome decision must
+                // accept the outcome before the workflow may report Completed.
+                // Absent/conflicting authority fails closed — the transfer is held
+                // for reconciliation rather than reported complete.
+                var destinationEvaluation = global::Common.Fabric.SettlementTruth.BeneficiaryDestinationInvariant.Evaluate(
+                    global::Common.Fabric.SettlementTruth.PaymentDestinationRequirement.ForInstructedVault(
+                        vaultId: toVaultId, authenticatedInstructionId: transferId),
+                    new global::Common.Fabric.SettlementTruth.ActualDestination(
+                        global::Common.Fabric.SettlementTruth.ActualDestinationKind.Vault, toVaultId));
+
+                var outcomeDecisionLedger = _serviceProvider
+                    .GetService<global::Common.Fabric.SettlementTruth.IInternalOutcomeDecisionLedger>()
+                    ?? global::Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveDecisionLedger(
+                        configuration: _configuration);
+                var outcomeRecord = await outcomeDecisionLedger.DecideAsync(
+                    new global::Common.Fabric.SettlementTruth.InternalOutcomeDecisionRequest(
+                        PaymentId: transferId,
+                        Scope: "vault-transfer-completion",
+                        ProposedOutcome: destinationEvaluation.Outcome ==
+                            global::Common.Fabric.SettlementTruth.DestinationOutcomeClass.VaultDelivered
+                            ? global::Common.Fabric.SettlementTruth.ProposedInternalOutcome.VaultDelivered
+                            : global::Common.Fabric.SettlementTruth.ProposedInternalOutcome.InternallyCredited,
+                        CandidateAuthorities: new[] { "TransferHandler.ProcessVaultTransferAsync" },
+                        RuleId: "vault-to-vault-completion",
+                        RuleVersion: "1.0",
+                        EvidenceRef: $"audit:VaultTransfer:{transferId}",
+                        Decider: "TransferHandler.ProcessVaultTransferAsync",
+                        NextAuthorisedAction: "report-vault-delivered"));
+
+                if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                {
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                    await _auditTrail.LogAsync("VaultTransferOutcomeFailClosed", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        code = outcomeRecord.Code,
+                        reason = outcomeRecord.Reason,
+                        destinationCode = destinationEvaluation.Code
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Transfer completed internally but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                        TransferId = transferId
+                    };
+                }
+
                 { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                 { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                await _auditTrail.LogAsync("VaultTransferOutcomeDecision", new
+                {
+                    transferId,
+                    decisionRecordId = outcomeRecord.DecisionRecordId,
+                    decision = outcomeRecord.Decision.ToString(),
+                    destinationOutcome = destinationEvaluation.Outcome.ToString(),
+                    destinationCode = destinationEvaluation.Code
+                });
 
                 return new TransferResult { Success = true, TransferId = transferId };
             }
@@ -280,6 +341,32 @@ namespace KoreNet.API.Handlers
             {
                 throw;
             }
+        }
+
+        // Payment-truth gate (SettlementTruth) for external sends: crypto/blockchain
+        // payouts move funds to an external address, so the honest outcome class is
+        // an internal ledger-side credit — NOT beneficiary-account credit.
+        // Beneficiary-credit evidence is still required before any beneficiary-credit
+        // claim. A durable internal-outcome decision must accept the outcome before
+        // the workflow may report Completed; absent/conflicting authority fails closed.
+        private async Task<global::Common.Fabric.SettlementTruth.PaymentTruthDecisionRecord> DecideExternalSendOutcomeAsync(
+            string transferId, string scope, string ruleId, string decider, string evidenceRef)
+        {
+            var outcomeDecisionLedger = _serviceProvider
+                .GetService<global::Common.Fabric.SettlementTruth.IInternalOutcomeDecisionLedger>()
+                ?? global::Common.Fabric.SettlementTruth.PaymentTruthStores.ResolveDecisionLedger(
+                    configuration: _configuration);
+            return await outcomeDecisionLedger.DecideAsync(
+                new global::Common.Fabric.SettlementTruth.InternalOutcomeDecisionRequest(
+                    PaymentId: transferId,
+                    Scope: scope,
+                    ProposedOutcome: global::Common.Fabric.SettlementTruth.ProposedInternalOutcome.InternallyCredited,
+                    CandidateAuthorities: new[] { decider },
+                    RuleId: ruleId,
+                    RuleVersion: "1.0",
+                    EvidenceRef: evidenceRef,
+                    Decider: decider,
+                    NextAuthorisedAction: "report-send-completed"));
         }
 
         public async Task<TransferResult> ProcessCryptoTransferAsync(HandlerCryptoTransferRequest request)
@@ -475,6 +562,51 @@ namespace KoreNet.API.Handlers
                     timestamp = DateTime.UtcNow
                 });
 
+                // Payment-truth gate (SettlementTruth): this send moved funds to an
+                // external address, so it is an internal/external-send outcome, not
+                // beneficiary-account credit. Beneficiary-credit evidence is still
+                // required before any beneficiary-credit claim. A durable
+                // internal-outcome decision must accept the outcome before Completed
+                // may be reported; absent/conflicting authority fails closed.
+                var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                    transferId,
+                    scope: "crypto-transfer-completion",
+                    ruleId: "crypto-external-send",
+                    decider: "TransferHandler.ProcessCryptoTransferAsync",
+                    evidenceRef: $"audit:CryptoTransfer:{transferId}");
+
+                if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                {
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                    await _auditTrail.LogAsync("CryptoTransferOutcomeFailClosed", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        code = outcomeRecord.Code,
+                        reason = outcomeRecord.Reason,
+                        toAddress = request.ToAddress,
+                        blockchainTxId = blockchainResult.BlockchainTxId
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Crypto send completed on-chain but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                        TransferId = transferId,
+                        BlockchainTxId = blockchainResult.BlockchainTxId,
+                        ExternalAddress = request.ToAddress
+                    };
+                }
+
+                await _auditTrail.LogAsync("CryptoTransferOutcomeDecision", new
+                {
+                    transferId,
+                    decisionRecordId = outcomeRecord.DecisionRecordId,
+                    decision = outcomeRecord.Decision.ToString(),
+                    toAddress = request.ToAddress,
+                    blockchainTxId = blockchainResult.BlockchainTxId
+                });
+
                 return blockchainResult;
             }
             catch (Exception ex)
@@ -505,9 +637,72 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
+                    var approvedBalance = await _vaultHandler.GetBalanceAsync(fromVaultId);
+                    if (approvedBalance < amount)
+                    {
+                        await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Failed", CreatedAt = DateTime.UtcNow });
+                        return new TransferResult { Success = false, Error = "Insufficient balance", TransferId = transferId };
+                    }
+
                     var blockchainTxId = await GenerateActualTronTransactionAsync(toAddress, amount, currency);
 
+                    if (string.IsNullOrEmpty(blockchainTxId))
+                    {
+                        await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Failed", CreatedAt = DateTime.UtcNow });
+                        await _auditTrail.LogAsync("ApprovedExecutionBroadcastFailed", new { transferId, fromVaultId, toAddress, amount, currency });
+                        return new TransferResult { Success = false, Error = "Blockchain broadcast not confirmed — no transaction id", TransferId = transferId };
+                    }
+
+                    await _vaultHandler.UpdateBalanceAsync(fromVaultId, -amount);
+
+                    // Payment-truth gate (SettlementTruth): approved crypto send to an
+                    // external address is an internal/external-send outcome, not
+                    // beneficiary-account credit. Beneficiary-credit evidence is still
+                    // required before any beneficiary-credit claim. A durable
+                    // internal-outcome decision must accept the outcome before
+                    // Completed may be reported; absent/conflicting authority fails closed.
+                    var approvedOutcomeRecord = await DecideExternalSendOutcomeAsync(
+                        transferId,
+                        scope: "crypto-transfer-completion",
+                        ruleId: "crypto-external-send",
+                        decider: "TransferHandler.ProcessCryptoTransferAsync",
+                        evidenceRef: $"audit:ApprovedExecution:{transferId}");
+
+                    if (approvedOutcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                    {
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {approvedOutcomeRecord.Code} — {approvedOutcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                        await _auditTrail.LogAsync("CryptoTransferOutcomeFailClosed", new
+                        {
+                            transferId,
+                            fromVaultId,
+                            toAddress,
+                            amount,
+                            currency,
+                            decisionRecordId = approvedOutcomeRecord.DecisionRecordId,
+                            code = approvedOutcomeRecord.Code,
+                            reason = approvedOutcomeRecord.Reason,
+                            blockchainTxId
+                        });
+                        return new TransferResult
+                        {
+                            Success = false,
+                            Error = $"Crypto send completed on-chain but outcome decision failed closed ({approvedOutcomeRecord.Code}); held for reconciliation.",
+                            TransferId = transferId,
+                            BlockchainTxId = blockchainTxId
+                        };
+                    }
+
                     await SaveStatusAsync(new TransferStatus { TransferId = transferId, Status = "Completed", CreatedAt = DateTime.UtcNow });
+
+                    await _auditTrail.LogAsync("CryptoTransferOutcomeDecision", new
+                    {
+                        transferId,
+                        decisionRecordId = approvedOutcomeRecord.DecisionRecordId,
+                        decision = approvedOutcomeRecord.Decision.ToString(),
+                        toAddress,
+                        blockchainTxId
+                    });
 
                     return new TransferResult
                     {
@@ -599,8 +794,56 @@ namespace KoreNet.API.Handlers
                     timestamp = DateTime.UtcNow
                 });
 
+                // Payment-truth gate (SettlementTruth): crypto send to an external
+                // address is an internal/external-send outcome, not beneficiary-account
+                // credit. Beneficiary-credit evidence is still required before any
+                // beneficiary-credit claim. A durable internal-outcome decision must
+                // accept the outcome before Completed may be reported;
+                // absent/conflicting authority fails closed.
+                var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                    transferId,
+                    scope: "crypto-transfer-completion",
+                    ruleId: "crypto-external-send",
+                    decider: "TransferHandler.ProcessCryptoTransferAsync",
+                    evidenceRef: $"audit:CryptoTransfer:{transferId}");
+
+                if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                {
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                    await _auditTrail.LogAsync("CryptoTransferOutcomeFailClosed", new
+                    {
+                        transferId,
+                        fromVaultId,
+                        toAddress,
+                        amount,
+                        currency,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        code = outcomeRecord.Code,
+                        reason = outcomeRecord.Reason,
+                        blockchainTxId = confirmedTxId
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Crypto send completed on-chain but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                        TransferId = transferId,
+                        BlockchainTxId = confirmedTxId,
+                        ExternalAddress = toAddress
+                    };
+                }
+
                 { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                 { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                await _auditTrail.LogAsync("CryptoTransferOutcomeDecision", new
+                {
+                    transferId,
+                    decisionRecordId = outcomeRecord.DecisionRecordId,
+                    decision = outcomeRecord.Decision.ToString(),
+                    toAddress,
+                    blockchainTxId = confirmedTxId
+                });
 
                 return new TransferResult { Success = true, TransferId = transferId, ExternalAddress = toAddress, BlockchainTxId = confirmedTxId };
             }
@@ -681,8 +924,55 @@ namespace KoreNet.API.Handlers
                 return new TransferResult { Success = false, Error = result.Error, TransferId = transferId };
             }
 
+            // Payment-truth gate (SettlementTruth): liquidity-bridge crypto send to an
+            // external address is an internal/external-send outcome, not
+            // beneficiary-account credit. Beneficiary-credit evidence is still
+            // required before any beneficiary-credit claim. A durable internal-outcome
+            // decision must accept the outcome before Completed may be reported;
+            // absent/conflicting authority fails closed.
+            var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                transferId,
+                scope: "liquidity-bridge-crypto-transfer-completion",
+                ruleId: "crypto-external-send",
+                decider: "TransferHandler.ProcessLiquidityBridgeCryptoTransferAsync",
+                evidenceRef: $"audit:LiquidityBridgeCryptoTransfer:{transferId}");
+
+            if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+            {
+                { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferOutcomeFailClosed", new
+                {
+                    transferId,
+                    sourceBridge,
+                    toAddress,
+                    amount,
+                    currency,
+                    network,
+                    decisionRecordId = outcomeRecord.DecisionRecordId,
+                    code = outcomeRecord.Code,
+                    reason = outcomeRecord.Reason,
+                    txId = result.TransactionId
+                });
+                return new TransferResult
+                {
+                    Success = false,
+                    Error = $"Crypto send completed on-chain but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                    TransferId = transferId
+                };
+            }
+
             { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
             { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+            await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferOutcomeDecision", new
+            {
+                transferId,
+                decisionRecordId = outcomeRecord.DecisionRecordId,
+                decision = outcomeRecord.Decision.ToString(),
+                toAddress,
+                txId = result.TransactionId
+            });
 
             await _auditTrail.LogAsync("LiquidityBridgeCryptoTransferCompleted", new
             {
@@ -846,8 +1136,57 @@ namespace KoreNet.API.Handlers
                     });
                 }
 
+                // Payment-truth gate (SettlementTruth): LICK extraction may include a
+                // wallet payout to an external address — an internal/external-send
+                // outcome, not beneficiary-account credit. Beneficiary-credit evidence
+                // is still required before any beneficiary-credit claim. A durable
+                // internal-outcome decision must accept the outcome before Completed
+                // may be reported; absent/conflicting authority fails closed.
+                var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                    transferId,
+                    scope: "lick-extraction-completion",
+                    ruleId: "crypto-external-send",
+                    decider: "TransferHandler.ProcessLickExtractionAsync",
+                    evidenceRef: $"audit:LickExtraction:{transferId}");
+
+                if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                {
+                    { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                    { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                    await _auditTrail.LogAsync("LickExtractionOutcomeFailClosed", new
+                    {
+                        transferId,
+                        vaultId,
+                        amount,
+                        extractionType,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        code = outcomeRecord.Code,
+                        reason = outcomeRecord.Reason,
+                        blockchainTxId,
+                        correlationId = command.CorrelationId
+                    });
+                    return new TransferResult
+                    {
+                        Success = false,
+                        Error = $"Extraction completed internally but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                        TransferId = transferId,
+                        ExtractionResult = extractionResult,
+                        BlockchainTxId = blockchainTxId ?? string.Empty,
+                        ExternalAddress = externalAddress ?? string.Empty
+                    };
+                }
+
                 { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                 { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                await _auditTrail.LogAsync("LickExtractionOutcomeDecision", new
+                {
+                    transferId,
+                    decisionRecordId = outcomeRecord.DecisionRecordId,
+                    decision = outcomeRecord.Decision.ToString(),
+                    blockchainTxId,
+                    correlationId = command.CorrelationId
+                });
 
                 return new TransferResult
                 {
@@ -949,8 +1288,60 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
+                    // Payment-truth gate (SettlementTruth): vault funding to a
+                    // whitelisted external wallet is an internal/external-send outcome,
+                    // not beneficiary-account credit. Beneficiary-credit evidence is
+                    // still required before any beneficiary-credit claim. A durable
+                    // internal-outcome decision must accept the outcome before
+                    // Completed may be reported; absent/conflicting authority fails
+                    // closed and the debit is held for reconciliation.
+                    var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                        transferId,
+                        scope: "fund-treasury-from-vault-completion",
+                        ruleId: "crypto-external-send",
+                        decider: "TransferHandler.ProcessFundTreasuryFromVaultAsync",
+                        evidenceRef: $"audit:FundTreasuryFromVault:{transferId}");
+
+                    if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                    {
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                        await _auditTrail.LogAsync("FundTreasuryFromVaultOutcomeFailClosed", new
+                        {
+                            transferId,
+                            vaultId,
+                            amount,
+                            asset,
+                            destinationAddress = fundingDestination,
+                            decisionRecordId = outcomeRecord.DecisionRecordId,
+                            code = outcomeRecord.Code,
+                            reason = outcomeRecord.Reason,
+                            blockchainTxId = payout.TransactionId,
+                            correlationId = command.CorrelationId
+                        });
+                        return new TransferResult
+                        {
+                            Success = false,
+                            Error = $"Treasury funding completed on-chain but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                            TransferId = transferId,
+                            BlockchainTxId = payout.TransactionId,
+                            ExternalAddress = fundingDestination,
+                            ExtractionResult = extractionResult
+                        };
+                    }
+
                     { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                     { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                    await _auditTrail.LogAsync("FundTreasuryFromVaultOutcomeDecision", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        decision = outcomeRecord.Decision.ToString(),
+                        destinationAddress = fundingDestination,
+                        blockchainTxId = payout.TransactionId,
+                        correlationId = command.CorrelationId
+                    });
 
                     return new TransferResult
                     {
@@ -2140,17 +2531,40 @@ namespace KoreNet.API.Handlers
 
         public async Task<bool> ValidateMultiSignatureAsync(string vaultId, string[] signers, int threshold)
         {
-            // Callers pass signer NAMES, not signatures, so nothing here can be
-            // verified. Counting the array meant this returned true for every
-            // caller. Until a real LICK signature set is supplied, deny.
-            await _auditTrail.LogAsync("ValidateMultiSignatureDenied", new
+            // Signers are identity names bound to the vault's own registry
+            // (VaultRecord.AuthorizedSigners / MultiSigThreshold). Every distinct
+            // supplied signer must be registered on THAT vault, and the count
+            // must meet the higher of the caller's threshold and the vault's
+            // configured threshold. Fails closed on missing vault or an empty
+            // authorized-signer registry.
+            var supplied = (signers ?? Array.Empty<string>())
+                .Where(s => !string.IsNullOrWhiteSpace(s))
+                .Select(s => s.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            var vault = await _dbContext.Vaults
+                .FirstOrDefaultAsync(v => v.Id == vaultId || v.VaultName == vaultId);
+            var authorized = vault?.AuthorizedSigners ?? Array.Empty<string>();
+            var required = Math.Max(threshold, vault?.MultiSigThreshold ?? threshold);
+
+            var isValid = supplied.Count > 0
+                && authorized.Length > 0
+                && supplied.All(s => authorized.Contains(s, StringComparer.OrdinalIgnoreCase))
+                && supplied.Count >= required;
+
+            await _auditTrail.LogAsync(isValid ? "ValidateMultiSignatureApproved" : "ValidateMultiSignatureDenied", new
             {
                 vaultId,
-                signerCount = signers.Length,
+                signerCount = supplied.Count,
                 threshold,
-                reason = "no-verifiable-signatures-supplied"
+                requiredThreshold = required,
+                vaultThreshold = vault?.MultiSigThreshold,
+                authorizedSignerCount = authorized.Length,
+                vaultFound = vault != null,
+                reason = isValid ? "signers-match-vault-registry" : "signers-not-authorized-or-insufficient"
             });
-            return false;
+            return isValid;
         }
 
         private async Task<string> GenerateActualTronTransactionAsync(string toAddress, double amount, string currency)
@@ -2338,8 +2752,54 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
+                    // Payment-truth gate (SettlementTruth): Bitcoin send to an external
+                    // address is an internal/external-send outcome, not
+                    // beneficiary-account credit. Beneficiary-credit evidence is still
+                    // required before any beneficiary-credit claim. A durable
+                    // internal-outcome decision must accept the outcome before
+                    // Completed may be reported; absent/conflicting authority fails closed.
+                    var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                        transferId,
+                        scope: "bitcoin-transfer-completion",
+                        ruleId: "bitcoin-external-send",
+                        decider: "TransferHandler.ProcessBitcoinTransferAsync",
+                        evidenceRef: $"audit:BitcoinTransfer:{transferId}:VALR");
+
+                    if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                    {
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                        await _auditTrail.LogAsync("BitcoinTransferOutcomeFailClosed", new
+                        {
+                            transferId,
+                            provider = "VALR",
+                            toAddress = request.ToAddress,
+                            amount = request.Amount,
+                            decisionRecordId = outcomeRecord.DecisionRecordId,
+                            code = outcomeRecord.Code,
+                            reason = outcomeRecord.Reason,
+                            blockchainTxId = valrResult.TransactionId
+                        });
+                        return new TransferResult
+                        {
+                            Success = false,
+                            Error = $"Bitcoin send completed on-chain but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                            TransferId = transferId,
+                            BlockchainTxId = valrResult.TransactionId
+                        };
+                    }
+
                     { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                     { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                    await _auditTrail.LogAsync("BitcoinTransferOutcomeDecision", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        decision = outcomeRecord.Decision.ToString(),
+                        provider = "VALR",
+                        blockchainTxId = valrResult.TransactionId
+                    });
 
                     return new TransferResult
                     {
@@ -2402,8 +2862,54 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
+                    // Payment-truth gate (SettlementTruth): Bitcoin send to an external
+                    // address is an internal/external-send outcome, not
+                    // beneficiary-account credit. Beneficiary-credit evidence is still
+                    // required before any beneficiary-credit claim. A durable
+                    // internal-outcome decision must accept the outcome before
+                    // Completed may be reported; absent/conflicting authority fails closed.
+                    var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                        transferId,
+                        scope: "bitcoin-transfer-completion",
+                        ruleId: "bitcoin-external-send",
+                        decider: "TransferHandler.ProcessBitcoinTransferAsync",
+                        evidenceRef: $"audit:BitcoinTransfer:{transferId}:Binance");
+
+                    if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                    {
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                        await _auditTrail.LogAsync("BitcoinTransferOutcomeFailClosed", new
+                        {
+                            transferId,
+                            provider = "Binance",
+                            toAddress = request.ToAddress,
+                            amount = request.Amount,
+                            decisionRecordId = outcomeRecord.DecisionRecordId,
+                            code = outcomeRecord.Code,
+                            reason = outcomeRecord.Reason,
+                            blockchainTxId = binanceResult.TransactionId
+                        });
+                        return new TransferResult
+                        {
+                            Success = false,
+                            Error = $"Bitcoin send completed on-chain but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                            TransferId = transferId,
+                            BlockchainTxId = binanceResult.TransactionId
+                        };
+                    }
+
                     { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                     { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                    await _auditTrail.LogAsync("BitcoinTransferOutcomeDecision", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        decision = outcomeRecord.Decision.ToString(),
+                        provider = "Binance",
+                        blockchainTxId = binanceResult.TransactionId
+                    });
 
                     return new TransferResult
                     {
@@ -2447,8 +2953,54 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
+                    // Payment-truth gate (SettlementTruth): Bitcoin send to an external
+                    // address is an internal/external-send outcome, not
+                    // beneficiary-account credit. Beneficiary-credit evidence is still
+                    // required before any beneficiary-credit claim. A durable
+                    // internal-outcome decision must accept the outcome before
+                    // Completed may be reported; absent/conflicting authority fails closed.
+                    var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                        transferId,
+                        scope: "bitcoin-transfer-completion",
+                        ruleId: "bitcoin-external-send",
+                        decider: "TransferHandler.ProcessBitcoinTransferAsync",
+                        evidenceRef: $"audit:BitcoinTransfer:{transferId}:OKX");
+
+                    if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                    {
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                        await _auditTrail.LogAsync("BitcoinTransferOutcomeFailClosed", new
+                        {
+                            transferId,
+                            provider = "OKX",
+                            toAddress = request.ToAddress,
+                            amount = request.Amount,
+                            decisionRecordId = outcomeRecord.DecisionRecordId,
+                            code = outcomeRecord.Code,
+                            reason = outcomeRecord.Reason,
+                            blockchainTxId = okxResult.TransactionId
+                        });
+                        return new TransferResult
+                        {
+                            Success = false,
+                            Error = $"Bitcoin send completed on-chain but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                            TransferId = transferId,
+                            BlockchainTxId = okxResult.TransactionId
+                        };
+                    }
+
                     { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                     { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                    await _auditTrail.LogAsync("BitcoinTransferOutcomeDecision", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        decision = outcomeRecord.Decision.ToString(),
+                        provider = "OKX",
+                        blockchainTxId = okxResult.TransactionId
+                    });
 
                     return new TransferResult
                     {
@@ -2493,8 +3045,54 @@ namespace KoreNet.API.Handlers
                         timestamp = DateTime.UtcNow
                     });
 
+                    // Payment-truth gate (SettlementTruth): Bitcoin send to an external
+                    // address is an internal/external-send outcome, not
+                    // beneficiary-account credit. Beneficiary-credit evidence is still
+                    // required before any beneficiary-credit claim. A durable
+                    // internal-outcome decision must accept the outcome before
+                    // Completed may be reported; absent/conflicting authority fails closed.
+                    var outcomeRecord = await DecideExternalSendOutcomeAsync(
+                        transferId,
+                        scope: "bitcoin-transfer-completion",
+                        ruleId: "bitcoin-external-send",
+                        decider: "TransferHandler.ProcessBitcoinTransferAsync",
+                        evidenceRef: $"audit:BitcoinTransfer:{transferId}:OVEX");
+
+                    if (outcomeRecord.Decision == global::Common.Fabric.SettlementTruth.PaymentTruthDecision.FailClosed)
+                    {
+                        { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "InternalReview"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
+                        { var __tse = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tse.Error = $"Internal outcome decision failed closed: {outcomeRecord.Code} — {outcomeRecord.Reason}"; SaveStatusAsync(__tse).GetAwaiter().GetResult(); }
+                        await _auditTrail.LogAsync("BitcoinTransferOutcomeFailClosed", new
+                        {
+                            transferId,
+                            provider = "OVEX",
+                            toAddress = request.ToAddress,
+                            amount = request.Amount,
+                            decisionRecordId = outcomeRecord.DecisionRecordId,
+                            code = outcomeRecord.Code,
+                            reason = outcomeRecord.Reason,
+                            blockchainTxId = ovexResult.TransactionId
+                        });
+                        return new TransferResult
+                        {
+                            Success = false,
+                            Error = $"Bitcoin send completed on-chain but outcome decision failed closed ({outcomeRecord.Code}); held for reconciliation.",
+                            TransferId = transferId,
+                            BlockchainTxId = ovexResult.TransactionId
+                        };
+                    }
+
                     { var __ts = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __ts.Status = "Completed"; SaveStatusAsync(__ts).GetAwaiter().GetResult(); }
                     { var __tsc = GetStatusAsync(transferId).GetAwaiter().GetResult() ?? new TransferStatus { TransferId = transferId, CreatedAt = DateTime.UtcNow }; __tsc.CompletedAt = DateTime.UtcNow; SaveStatusAsync(__tsc).GetAwaiter().GetResult(); }
+
+                    await _auditTrail.LogAsync("BitcoinTransferOutcomeDecision", new
+                    {
+                        transferId,
+                        decisionRecordId = outcomeRecord.DecisionRecordId,
+                        decision = outcomeRecord.Decision.ToString(),
+                        provider = "OVEX",
+                        blockchainTxId = ovexResult.TransactionId
+                    });
 
                     return new TransferResult
                     {

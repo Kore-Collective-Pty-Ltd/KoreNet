@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-11-24T19:10:21.349134+00:00",
+  "mode": "REPORT_ONLY_DRY_RUN",
+  "summary": {
+    "records_scanned_with_hash_fields": 0,
+    "records_with_evidence_invalid_hashes": 0,
+    "distinct_payments_affected": 0,
+    "placeholder_records": 0,
+    "unverified_chain_hash_records": 0,
+    "chain_lookups_attempted": 0,
+    "hash_field_classification_counts": {},
+    "recommended_action_counts": {},
+    "stores_with_findings": {}
+  },
+  "stores_requiring_owner_approved_cleanup": [],
+  "downstream_truth_note": "Every record flagged evidence_invalid carries a hash that is either a marked SIMULATED-PLACEHOLDER, a legacy deterministic 0x fallback, or a nonstandard value. Per services/shared/payment_truth.py, BENEFICIARY_CREDIT and END_TO_END facts must never cite these hashes as evidence_ref; settlement-status surfaces must treat them as NON_AUTHORITATIVE until a real KoreChain tx is proven.",
+  "errors": {
+    "file_scan": [],
+    "postgres": "no Postgres DSN configured (set KORENET_FABRIC_PG_DSN) \u2014 DB scan skipped"
+  },
+  "findings": []
+}

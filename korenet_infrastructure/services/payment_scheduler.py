@@ -25,6 +25,25 @@ logger = logging.getLogger("KoreNet.PaymentScheduler")
 
 API_BASE_URL = os.getenv("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
+_IDEM = None
+_IDEM_LOADED = False
+
+
+def _idem():
+    """Lazily load shared payment-idempotency helpers (W10-INFRA-ORCH)."""
+    global _IDEM, _IDEM_LOADED
+    if _IDEM_LOADED:
+        return _IDEM
+    _IDEM_LOADED = True
+    try:
+        from korenet_infrastructure.payment import idempotency as _m
+
+        _IDEM = _m
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("payment idempotency helpers unavailable: %s", exc)
+        _IDEM = None
+    return _IDEM
+
 
 class ScheduleStatus(Enum):
     """Status of a scheduled payment."""
@@ -171,12 +190,20 @@ class PaymentScheduler:
         )
         return schedule
 
-    def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def _post(
+        self,
+        path: str,
+        payload: Dict[str, Any],
+        idempotency_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Execute a production POST request with idempotency."""
         url = f"{API_BASE_URL}/scheduler/{path}"
         headers = {
             "Content-Type": "application/json",
-            "X-Idempotency-Key": str(uuid.uuid4()),
+            # Deterministic key when supplied (stable per payment leg) so the
+            # server-side dedupe actually dedupes retries; random fallback
+            # only for non-payment scheduler calls.
+            "X-Idempotency-Key": idempotency_key or str(uuid.uuid4()),
             "X-KoreNet-Service": "PaymentScheduler",
         }
         resp = requests.post(url, json=payload, headers=headers, timeout=15)
@@ -214,7 +241,61 @@ class PaymentScheduler:
                 "payment_type": schedule.payment_type,
                 "reference": schedule.reference,
             }
-            result = self._post("execute", payload)
+
+            # Durable PaymentGuard claim BEFORE transport (W10-INFRA-ORCH).
+            # Identity = schedule + occurrence index (execution_count) — a
+            # recurring schedule's next occurrence is a distinct obligation;
+            # a retry of the same occurrence dedupes. payload is the full
+            # economic instruction (amount included -> mutation = conflict).
+            idem = _idem()
+            if idem is None:
+                schedule.status = ScheduleStatus.FAILED
+                schedule.error = (
+                    "payment idempotency guard unavailable — refusing dispatch"
+                )
+                return schedule
+            leg_payment_id = (
+                f"SCH-EXEC:{schedule.schedule_id}:{schedule.execution_count}"
+            )
+            guard = idem.new_payment_guard()
+            claim, claim_err = idem.claim_or_none(
+                guard, leg_payment_id, dict(payload), channel="payment_scheduler")
+            if claim is None or getattr(claim, "status", None) != "proceed":
+                cstatus = (
+                    getattr(claim, "status", "error")
+                    if claim is not None
+                    else "error"
+                )
+                schedule.status = ScheduleStatus.FAILED
+                schedule.error = (
+                    f"idempotency claim {cstatus}: "
+                    f"{getattr(claim, 'detail', '') or claim_err}"
+                )
+                return schedule
+
+            try:
+                result = self._post(
+                    "execute", payload, idempotency_key=leg_payment_id
+                )
+            except Exception as exc:
+                idem.finish_leg(
+                    guard, leg_payment_id, dict(payload),
+                    idem.leg_failure_outcome(str(exc)),
+                    detail=f"scheduler execute failed: {exc}",
+                )
+                raise
+
+            # Honest outcome: only a real SETTLED accept is acknowledged;
+            # any other 2xx body status is ambiguous -> indeterminate.
+            leg_outcome = (
+                idem.STATUS_ACKNOWLEDGED
+                if result.get("status") == "SETTLED"
+                else idem.STATUS_INDETERMINATE
+            )
+            idem.finish_leg(
+                guard, leg_payment_id, dict(payload), leg_outcome,
+                detail=f"scheduler result status={result.get('status')}",
+            )
 
             schedule.kore_id = result["kore_id"]
             schedule.uetr = result["uetr"]

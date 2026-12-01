@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 🌟 KoreNet Transaction Processor
 ======================================================================
@@ -69,7 +74,7 @@ class KoreNetTransactionProcessor:
         print("======================================================================")
 
         # Generate transaction hash
-        tx_hash = self.generate_transaction_hash(transfer_data)
+        integrity_digest = self.generate_transaction_hash(transfer_data)
 
         # Create processing stages
         stages = [
@@ -95,7 +100,7 @@ class KoreNetTransactionProcessor:
         print("======================================================================")
 
         # Create transaction receipt
-        receipt = self.create_transaction_receipt(transfer_data, tx_hash)
+        receipt = self.create_transaction_receipt(transfer_data, integrity_digest)
         return receipt
 
     def generate_transaction_hash(self, transfer_data):
@@ -103,21 +108,21 @@ class KoreNetTransactionProcessor:
         hash_input = (
             f"{transfer_data['transfer_id']}{transfer_data['amount']}{int(time.time())}"
         )
-        tx_hash = hashlib.sha256(hash_input.encode()).hexdigest()
-        return f"0x{tx_hash[:64]}"
+        integrity_digest = hashlib.sha256(hash_input.encode()).hexdigest()
+        return f"0x{integrity_digest[:64]}"
 
-    def create_transaction_receipt(self, transfer_data, tx_hash):
+    def create_transaction_receipt(self, transfer_data, integrity_digest):
         """Create comprehensive transaction receipt"""
 
         receipt = {
-            "transaction_hash": tx_hash,
+            "transaction_hash": integrity_digest,
             "transfer_id": transfer_data["transfer_id"],
             "block_number": 65432109,
             "confirmation_time": datetime.now().isoformat(),
             "gas_used": "21000",
             "gas_price": "20 Gwei",
             "network_fee": "1.0 TRX",
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "confirmations": 12,
             "transaction_details": {
                 "from_wallet": "1560706447",
@@ -169,29 +174,29 @@ class KoreNetTransactionProcessor:
         print("\n🔐 AUTHORIZATION VERIFICATION")
         print("======================================================================")
         print(
-            f"✅ Bryan Maiden: {'APPROVED' if receipt['authorization_trail']['bryan_maiden_approved'] else 'PENDING'}"
+            f"✅ Bryan Maiden: {'UNVERIFIED' if receipt['authorization_trail']['bryan_maiden_approved'] else 'PENDING'}"
         )
         print(
-            f"✅ General Benjii: {'APPROVED' if receipt['authorization_trail']['general_benjii_approved'] else 'PENDING'}"
+            f"✅ General Benjii: {'UNVERIFIED' if receipt['authorization_trail']['general_benjii_approved'] else 'PENDING'}"
         )
         print(
-            f"🔒 Dual Signature: {'VERIFIED' if receipt['authorization_trail']['dual_signature_verified'] else 'FAILED'}"
+            f"🔒 Dual Signature: {'UNVERIFIED' if receipt['authorization_trail']['dual_signature_verified'] else 'FAILED'}"
         )
         print("======================================================================")
 
         print("\n⛓️  BLOCKCHAIN CONFIRMATION")
         print("======================================================================")
         print(
-            f"📊 Confirmation Status: {'CONFIRMED' if receipt['blockchain_confirmation']['confirmed'] else 'PENDING'}"
+            f"📊 Confirmation Status: {'UNCONFIRMED' if receipt['blockchain_confirmation']['confirmed'] else 'PENDING'}"
         )
         print(
             f"🔢 Confirmation Count: {receipt['blockchain_confirmation']['confirmation_count']}/12"
         )
         print(
-            f"💰 Balance Updated: {'YES' if receipt['blockchain_confirmation']['final_balance_update'] else 'NO'}"
+            f"💰 Balance Updated: {'UNVERIFIED' if receipt['blockchain_confirmation']['final_balance_update'] else 'NO'}"
         )
         print(
-            f"🏦 OKX Credit: {'CONFIRMED' if receipt['blockchain_confirmation']['okx_credit_confirmed'] else 'PENDING'}"
+            f"🏦 OKX Credit: {'UNCONFIRMED' if receipt['blockchain_confirmation']['okx_credit_confirmed'] else 'PENDING'}"
         )
         print("======================================================================")
 
@@ -202,7 +207,7 @@ class KoreNetTransactionProcessor:
             "transaction_summary": {
                 "transfer_id": self.transfer_id,
                 "transaction_hash": receipt["transaction_hash"],
-                "status": "COMPLETED_SUCCESSFULLY",
+                "status": "NOT_EVIDENCED",
                 "completion_time": datetime.now().isoformat(),
                 "processing_duration": "27 seconds",
                 "total_confirmations": 12,
@@ -212,10 +217,10 @@ class KoreNetTransactionProcessor:
                 "network_fee": "1.0 TRX",
                 "source_wallet": "1560706447 (BW Maiden)",
                 "destination": "OKX Exchange",
-                "final_status": "FUNDS_CREDITED",
+                "final_status": "FUNDS NOT CREDITED",
             },
             "security_verification": {
-                "dual_authorization": "VERIFIED",
+                "dual_authorization": "UNVERIFIED",
                 "bryan_maiden_signature": "VALID",
                 "general_benjii_signature": "VALID",
                 "blockchain_confirmation": "12/12 CONFIRMATIONS",
@@ -246,7 +251,7 @@ def main():
     print("======================================================================")
     print("Processing: 1000 USDT Transfer to OKX Exchange")
     print("Source: Wallet 1560706447 (BW Maiden)")
-    print("Status: AUTO-APPROVED → PROCESSING")
+    print("Status: AUTO-UNVERIFIED → PROCESSING")
     print("======================================================================\n")
 
     # Initialize processor

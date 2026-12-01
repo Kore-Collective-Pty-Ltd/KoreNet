@@ -22,10 +22,14 @@ filesystem access, or install a new executor image to obtain an export capabilit
 
 ## Preconditions
 
-1. Coordinate a maintenance window with all operators. Quiesce new executions and
-   drain active work without restarting, scaling, or replacing executor pods.
-2. Confirm application-level quiescence independently. `--execution-quiesced` is
-   an operator assertion, not a machine-verified drain. Keep writes quiesced until
+1. Quiesce new executions and drain active work without restarting, scaling, or
+   replacing executor pods.
+   *(mandatory: quiescence attestation — `--execution-quiesced` is an operator
+   assertion bound into the export record, not a machine-verified drain;
+   role: authorized operator. automation-gap: machine-verified drain status
+   endpoint on the executor — blocked on an executor API that reports active
+   vs queued work; until then the operator assertion is the control.)*
+2. Confirm application-level quiescence independently. Keep writes quiesced until
    the dependent operation's final verification, or repeat the export afterward.
 3. Confirm stable Deployment generation and replica parity. The exporter requires
    all owned pods to be Running, ready, non-terminating, and mounted on `emptyDir`.
@@ -39,7 +43,10 @@ filesystem access, or install a new executor image to obtain an export capabilit
 ## Export And Verify
 
 The following commands are for the authorized human operator in the repository
-root. Set `$BundlePath` and `$RecoveryBundlePath` to approved absolute file paths,
+root *(mandatory: secret-free pod access + separation of duties — the runbook
+grants no agent pod exec; role: authorized operator; resume automation: none —
+pod filesystem reads stay operator-only by design)*. Set `$BundlePath` and
+`$RecoveryBundlePath` to approved absolute file paths,
 and `$ExportCorrelationId` to the operation's UUID. These are not secrets; do not
 substitute credentials. No command below changes a production workload.
 
@@ -99,6 +106,9 @@ On any failure, keep source pods and existing exports; halt dependent rollouts.
 Do not delete partial artifacts or retry under an old filename. Publish sanitized
 failure metadata with the export correlation ID to `korenet-infrastructure-errors`
 and notify Teams. The exporter logs locally but does not deliver cloud alerts.
+*(automation-gap: exporter-emitted EventBus/Teams failure alert — blocked on
+wiring `export_executor_evidence.py` into the existing EventBus publisher;
+until then the operator publishes the sanitized failure record as above.)*
 
 After acceptance, use the existing
 [evidence storage migration procedure](../../deploy/k8s/mcp-runbook-executor/README.md)
