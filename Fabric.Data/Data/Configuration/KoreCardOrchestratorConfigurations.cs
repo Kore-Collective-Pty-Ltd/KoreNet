@@ -57,7 +57,13 @@ public class CardOrchestratorCardTransactionEntityConfiguration : IEntityTypeCon
         entity.HasKey(e => e.Id);
 
         entity.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
-        entity.Property(e => e.CardId).HasColumnName("card_id").HasMaxLength(100);
+        // No HasMaxLength: SQL Server requires FK referencing/referenced columns
+        // to share type, length and scale - cards.id is the EF key default
+        // nvarchar(450), and an explicit nvarchar(100) here makes CREATE TABLE
+        // fail outright (PostgreSQL never enforced this, which is why the
+        // module-private schema carried the mismatch unnoticed). Leaving the
+        // length unset lets EF size the FK column to the principal key.
+        entity.Property(e => e.CardId).HasColumnName("card_id");
         entity.Property(e => e.Timestamp).HasColumnName("timestamp");
         entity.Property(e => e.TransactionType).HasColumnName("transaction_type").HasMaxLength(50);
         entity.Property(e => e.Amount).HasColumnName("amount").HasColumnType("decimal(18,2)");

@@ -67,30 +67,33 @@ builder.Services.ValidateCommonFabricMessaging();
 
 var app = builder.Build();
 
-// Apply pending migrations on startup (shared Fabric store, mirrors the AccountsOrchestrator module pattern)
-try
+// Startup migration convoy fix (mirrors KoreNet.API): schema application is
+// owned out-of-band by the additive, idempotent SQL runner. Startup does NOT
+// migrate by default; the gate exists only for deliberately controlled,
+// one-instance migration runs (e.g. a fresh database).
+var startupMigrationsEnabled = string.Equals(
+    Environment.GetEnvironmentVariable("KORENET_STARTUP_MIGRATIONS"),
+    "true",
+    StringComparison.OrdinalIgnoreCase);
+if (startupMigrationsEnabled)
 {
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-    await dbContext.Database.MigrateAsync();
-    Console.WriteLine("CardOrchestrator database migrations applied successfully");
-}
-catch (Exception ex)
-{
-    Console.WriteLine($"Error applying database migrations - attempting to ensure database is created: {ex.Message}");
-
-    // Fallback: try to create the database if migrations fail
     try
     {
         using var scope = app.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
-        await dbContext.Database.EnsureCreatedAsync();
-        Console.WriteLine("CardOrchestrator database created successfully");
+        await dbContext.Database.MigrateAsync();
+        app.Logger.LogInformation("Startup EF migrations applied (KORENET_STARTUP_MIGRATIONS=true).");
     }
-    catch (Exception createEx)
+    catch (Exception migrationEx)
     {
-        Console.WriteLine($"Failed to create database - cards will not be persisted: {createEx.Message}");
+        app.Logger.LogError(migrationEx,
+            "Startup EF migration failed; schema is owned out-of-band by the idempotent SQL runner.");
     }
+}
+else
+{
+    app.Logger.LogInformation(
+        "Startup EF migrations skipped. Set KORENET_STARTUP_MIGRATIONS=true on one controlled instance to run them.");
 }
 
 app.UseRouting();

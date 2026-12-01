@@ -152,6 +152,10 @@ spec:
               printf '%s' "$KEY" > /work/nodekey
               chmod 444 /work/nodekey
               printf 'miner-coinbase="%s"\n' "$(cat /nodekeys/address${ORDINAL})" > /work/besu-config.toml
+              # Besu defaults sync-min-peers=5; this Clique set has only 3 validators,
+              # so post-restart besu deadlocks in "waiting for sync target" and never
+              # resumes mining (observed 2026-11-11 -> 2026-11-17 stall at block 260).
+              printf 'sync-min-peers=2\n' >> /work/besu-config.toml
               mkdir -p /data/korechain777 && chmod 777 /data/korechain777
               echo "validator ${ORDINAL} nodekey selected, coinbase $(cat /nodekeys/address${ORDINAL})"
           volumeMounts:

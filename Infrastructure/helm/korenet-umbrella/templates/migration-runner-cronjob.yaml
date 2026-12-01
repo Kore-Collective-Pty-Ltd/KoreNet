@@ -9,6 +9,7 @@ metadata:
 spec:
   schedule: {{ (.Values.migrationRunnerCron.schedule | default "0 2 * * *") | quote }}
   concurrencyPolicy: Forbid
+  suspend: {{ (.Values.migrationRunnerCron.suspend | default false) }}
   failedJobsHistoryLimit: 3
   successfulJobsHistoryLimit: 3
   jobTemplate:

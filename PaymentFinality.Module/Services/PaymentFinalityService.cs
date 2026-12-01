@@ -1,8 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Common.Fabric.Messaging;
+using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 
@@ -23,20 +26,29 @@ namespace PaymentFinality.Module.Services
     /// </summary>
     public class PaymentFinalityService : IPaymentFinalityService
     {
+        /// <summary>Topic where payment termination events are published.</summary>
+        private const string SettlementEventsTopic = "settlement-events";
+
         private readonly PaymentFinalityDbContext _dbContext;
+        private readonly FabricDbContext _fabricDbContext;
         private readonly IBookingClassificationService _bookingClassification;
         private readonly IReconciliationEngineService _reconciliationEngine;
+        private readonly IMessageBus _messageBus;
         private readonly ILogger<PaymentFinalityService> _logger;
 
         public PaymentFinalityService(
             PaymentFinalityDbContext dbContext,
+            FabricDbContext fabricDbContext,
             IBookingClassificationService bookingClassification,
             IReconciliationEngineService reconciliationEngine,
+            IMessageBus messageBus,
             ILogger<PaymentFinalityService> logger)
         {
             _dbContext = dbContext;
+            _fabricDbContext = fabricDbContext;
             _bookingClassification = bookingClassification;
             _reconciliationEngine = reconciliationEngine;
+            _messageBus = messageBus;
             _logger = logger;
         }
 
@@ -336,6 +348,166 @@ namespace PaymentFinality.Module.Services
                 cancellationToken);
         }
 
+        public async Task<PaymentTerminationResult> TerminatePaymentAsync(string koreId, TerminatePaymentRequest request, CancellationToken cancellationToken = default)
+        {
+            // Termination is only the honest recording of non-settlement.
+            // It never fabricates settlement, and it is fail-closed: when the
+            // evidence is ambiguous, refuse.
+
+            if (!TerminalOutcomes.IsValid(request.TerminalOutcome))
+            {
+                return new PaymentTerminationResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    RefusalCode = "INVALID_OUTCOME",
+                    ErrorMessage = $"Unknown terminal outcome '{request.TerminalOutcome}'. Valid outcomes: {string.Join(", ", TerminalOutcomes.All)}"
+                };
+            }
+
+            if (string.IsNullOrWhiteSpace(request.EvidenceRef))
+            {
+                return new PaymentTerminationResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    RefusalCode = "EVIDENCE_REQUIRED",
+                    ErrorMessage = "evidenceRef is required: termination without evidence is refused"
+                };
+            }
+
+            var entity = await _dbContext.PaymentFinalities
+                .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken);
+
+            if (entity == null)
+            {
+                return new PaymentTerminationResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    RefusalCode = "NOT_FOUND",
+                    ErrorMessage = $"Payment {koreId} not found"
+                };
+            }
+
+            // Precondition 1: only pre-dispatch / pre-settlement rows may terminate.
+            if (entity.CurrentState != PaymentFinalityStates.INITIATED &&
+                entity.CurrentState != PaymentFinalityStates.INSTRUCTION_ACCEPTED)
+            {
+                return new PaymentTerminationResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    CurrentState = entity.CurrentState,
+                    RefusalCode = "INVALID_STATE",
+                    ErrorMessage = $"Cannot terminate from state {entity.CurrentState}. Termination is only permitted from INITIATED or INSTRUCTION_ACCEPTED."
+                };
+            }
+
+            if (entity.InterbankSettled)
+            {
+                return new PaymentTerminationResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    CurrentState = entity.CurrentState,
+                    RefusalCode = "INVALID_STATE",
+                    ErrorMessage = "Cannot terminate: interbank settlement is already recorded. Termination never rewrites settlement truth."
+                };
+            }
+
+            // Precondition 3: hard-refuse when any evidence indicates live
+            // bank-side processing. Conservative: if in doubt, refuse.
+            var liveSignals = await DetectLiveBankProcessingSignalsAsync(entity, cancellationToken);
+            if (liveSignals.Count > 0)
+            {
+                _logger.LogWarning(
+                    "Termination refused for {KoreId}: live bank-side processing signals detected: {Signals}",
+                    koreId, string.Join("; ", liveSignals));
+                return new PaymentTerminationResult
+                {
+                    Success = false,
+                    KoreId = koreId,
+                    CurrentState = entity.CurrentState,
+                    RefusalCode = "LIVE_BANK_PROCESSING",
+                    ErrorMessage = "Termination refused: evidence indicates live bank-side processing. If in doubt, refuse.",
+                    LiveProcessingSignals = liveSignals,
+                    ValidationErrors = liveSignals
+                };
+            }
+
+            var terminalState = TerminalOutcomes.ToTerminalState(request.TerminalOutcome);
+            var previousState = entity.CurrentState;
+            var now = DateTime.UtcNow;
+            var terminatedBy = string.IsNullOrWhiteSpace(request.TerminatedBy) ? "SYSTEM" : request.TerminatedBy;
+
+            // Annotate metadata with the evidence ref, reason and outcome —
+            // preserving any existing metadata.
+            entity.MetadataJson = AnnotateTerminationMetadata(entity.MetadataJson, request, terminalState, terminatedBy, now);
+
+            entity.CurrentState = terminalState;
+            entity.PreviousState = previousState;
+            entity.StateEnteredAt = now;
+            entity.UpdatedAt = now;
+            entity.UpdatedBy = terminatedBy;
+
+            // Record the transition in the immutable audit trail with the same
+            // hash-chained audit as every other transition.
+            var evidence = new Dictionary<string, object>
+            {
+                { "terminal_outcome", request.TerminalOutcome },
+                { "evidence_ref", request.EvidenceRef },
+                { "reason", request.Reason ?? string.Empty },
+                { "terminated_by", terminatedBy }
+            };
+            var transition = CreateTransition(
+                entity, previousState, terminalState,
+                $"Payment terminated ({request.TerminalOutcome}): {request.Reason}",
+                entity.CorrelationId, terminatedBy, evidence);
+            _dbContext.PaymentFinalityTransitions.Add(transition);
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            _logger.LogInformation(
+                "Payment {KoreId} terminated: {FromState} -> {ToState} ({Outcome}, evidence={EvidenceRef})",
+                koreId, previousState, terminalState, request.TerminalOutcome, request.EvidenceRef);
+
+            // Publish the termination to settlement-events. The database is the
+            // system of record — a publish failure is logged, never rolled back.
+            try
+            {
+                await _messageBus.PublishAsync(SettlementEventsTopic, new PaymentTerminatedEvent
+                {
+                    KoreId = koreId,
+                    CorrelationId = entity.CorrelationId.ToString(),
+                    TerminalOutcome = request.TerminalOutcome,
+                    TerminalState = terminalState,
+                    PreviousState = previousState ?? string.Empty,
+                    Reason = request.Reason ?? string.Empty,
+                    EvidenceRef = request.EvidenceRef,
+                    TerminatedBy = terminatedBy,
+                    TransitionId = transition.Id,
+                    OccurredAt = now
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to publish termination event to {Topic} for {KoreId}", SettlementEventsTopic, koreId);
+            }
+
+            return new PaymentTerminationResult
+            {
+                Success = true,
+                KoreId = koreId,
+                CurrentState = terminalState,
+                PreviousState = previousState,
+                EconomicallyFinal = false,
+                TerminalOutcome = request.TerminalOutcome,
+                TransitionId = transition.Id,
+                Timestamp = now
+            };
+        }
+
         #endregion
 
         #region Booking Instructions
@@ -617,9 +789,12 @@ namespace PaymentFinality.Module.Services
 
         public async Task<IEnumerable<PaymentFinalityEntity>> GetPendingPaymentsAsync(int limit = 100, CancellationToken cancellationToken = default)
         {
+            // Terminal rows are not pending — they are honestly closed as
+            // non-settled and must never resurface in pending/monitoring views.
+            var terminalStates = PaymentFinalityStates.TerminalStates;
             return await _dbContext.PaymentFinalities
                 .AsNoTracking()
-                .Where(p => !p.EconomicallyFinal)
+                .Where(p => !p.EconomicallyFinal && !terminalStates.Contains(p.CurrentState))
                 .OrderByDescending(p => p.CreatedAt)
                 .Take(limit)
                 .ToListAsync(cancellationToken);
@@ -638,6 +813,138 @@ namespace PaymentFinality.Module.Services
         #endregion
 
         #region Private Methods
+
+        /// <summary>
+        /// Conservative live bank-side processing detection for termination.
+        /// Inspects every bank-truth surface the module knows about:
+        ///  - settlement artifacts / references already anchored on the finality row
+        ///  - the settlement-truth evidence register (RTN-observed facts:
+        ///    transport acks, rail settlement, destination posting, beneficiary credit)
+        ///  - provider dispatch status on the canonical transfer ledger
+        /// If in doubt, refuse: any signal blocks termination.
+        /// </summary>
+        private async Task<List<string>> DetectLiveBankProcessingSignalsAsync(PaymentFinalityEntity entity, CancellationToken cancellationToken)
+        {
+            var signals = new List<string>();
+
+            // 1) Settlement artifacts / references already anchored on the row.
+            if (entity.InterbankSettled)
+                signals.Add("interbank_settled flag is true");
+            if (entity.NostroConfirmed)
+                signals.Add("nostro_confirmed flag is true");
+            if (!string.IsNullOrWhiteSpace(entity.SettlementReference))
+                signals.Add($"settlement reference present: {entity.SettlementReference}");
+            if (!string.IsNullOrWhiteSpace(entity.InterbankSettlementRef))
+                signals.Add($"interbank settlement reference present: {entity.InterbankSettlementRef}");
+            if (!string.IsNullOrWhiteSpace(entity.IMAD))
+                signals.Add($"Fedwire IMAD present: {entity.IMAD}");
+            if (!string.IsNullOrWhiteSpace(entity.OMAD))
+                signals.Add($"Fedwire OMAD present: {entity.OMAD}");
+            if (!string.IsNullOrWhiteSpace(entity.ChipsRef))
+                signals.Add($"CHIPS reference present: {entity.ChipsRef}");
+            if (!string.IsNullOrWhiteSpace(entity.SettlementArtifactHash))
+                signals.Add("settlement artifact hash present");
+            if (entity.SettlementArtifactData != null && entity.SettlementArtifactData.Length > 0)
+                signals.Add("settlement artifact data present");
+
+            // 2) Settlement-truth evidence register — RTN-observed independent facts.
+            try
+            {
+                var projection = await FinalityTruthGuards.EvidenceRegister.ProjectAsync(entity.KoreId, cancellationToken);
+                if (projection.TransportAcknowledged)
+                    signals.Add("settlement-truth register: transport acknowledgement recorded (instruction delivered bank-side)");
+                if (projection.RailSettled)
+                    signals.Add("settlement-truth register: rail settlement evidence recorded");
+                if (projection.DestinationPosted)
+                    signals.Add("settlement-truth register: destination posting evidence recorded");
+                if (projection.BeneficiaryCredited)
+                    signals.Add("settlement-truth register: beneficiary credit evidence recorded");
+                if (projection.EndToEndComplete)
+                    signals.Add("settlement-truth register: end-to-end completion evidence recorded");
+            }
+            catch (Exception ex)
+            {
+                // If the truth register cannot be read, that is itself doubt — refuse.
+                _logger.LogError(ex, "Settlement-truth evidence register unreadable for {KoreId}; treating as live-processing doubt", entity.KoreId);
+                signals.Add($"settlement-truth register unreadable: {ex.GetType().Name}");
+            }
+
+            // 3) Provider dispatch status on the canonical transfer ledger.
+            //    DISPATCHING/DISPATCHED/COMPLETED (or an in-flight movement status)
+            //    means the instruction is live at the provider/bank — refuse.
+            //    PENDING never reached the provider; FAILED/DLQ is dead — neither blocks.
+            try
+            {
+                var uetrText = entity.UETR?.ToString();
+                var referenceKoreIdPrefix = "KORE-US-";
+                var transfers = await _fabricDbContext.TreasuryTransfers
+                    .AsNoTracking()
+                    .Where(t => (uetrText != null && t.Uetr == uetrText) ||
+                                (referenceKoreIdPrefix + t.TransferId) == entity.KoreId)
+                    .Select(t => new { t.TransferId, t.Status, t.MovementStatus, t.ProviderReference })
+                    .ToListAsync(cancellationToken);
+
+                foreach (var transfer in transfers)
+                {
+                    if (transfer.Status is TransferStatus.Dispatching or TransferStatus.Dispatched or TransferStatus.Completed)
+                    {
+                        signals.Add($"provider transfer {transfer.TransferId} status {transfer.Status}" +
+                                    (string.IsNullOrWhiteSpace(transfer.ProviderReference) ? "" : $" (provider ref {transfer.ProviderReference})"));
+                    }
+                    else if (transfer.MovementStatus is "PROCESSING" or "SUBMITTING" or "DISPATCHED")
+                    {
+                        signals.Add($"provider transfer {transfer.TransferId} movement status {transfer.MovementStatus}");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                // Provider status unreadable is doubt — refuse.
+                _logger.LogError(ex, "Provider transfer status unreadable for {KoreId}; treating as live-processing doubt", entity.KoreId);
+                signals.Add($"provider transfer status unreadable: {ex.GetType().Name}");
+            }
+
+            return signals;
+        }
+
+        /// <summary>
+        /// Annotates metadata_json with the termination evidence ref, reason and
+        /// outcome, preserving any existing metadata keys.
+        /// </summary>
+        private static string AnnotateTerminationMetadata(string? existingMetadataJson, TerminatePaymentRequest request, string terminalState, string terminatedBy, DateTime terminatedAt)
+        {
+            JsonObject metadata;
+            if (!string.IsNullOrWhiteSpace(existingMetadataJson))
+            {
+                try
+                {
+                    metadata = JsonNode.Parse(existingMetadataJson) as JsonObject ?? new JsonObject();
+                }
+                catch (JsonException)
+                {
+                    metadata = new JsonObject
+                    {
+                        ["original_metadata"] = existingMetadataJson
+                    };
+                }
+            }
+            else
+            {
+                metadata = new JsonObject();
+            }
+
+            metadata["termination"] = new JsonObject
+            {
+                ["terminalOutcome"] = request.TerminalOutcome,
+                ["terminalState"] = terminalState,
+                ["reason"] = request.Reason ?? string.Empty,
+                ["evidenceRef"] = request.EvidenceRef,
+                ["terminatedBy"] = terminatedBy,
+                ["terminatedAt"] = terminatedAt.ToString("O")
+            };
+
+            return metadata.ToJsonString();
+        }
 
         private async Task<PaymentFinalityResult> TransitionStateAsync(
             string koreId,
