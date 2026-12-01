@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Chase Business 980k KIP Resync PDF Report Generator
 Creates comprehensive PDF documentation from resync results
@@ -126,11 +129,11 @@ class ChaseBusinessKIPPDFGenerator:
             ],
             [
                 "Vault Reconciled",
-                "✅ YES" if self.data["final_status"]["vault_reconciled"] else "❌ NO",
+                "✅ UNVERIFIED" if self.data["final_status"]["vault_reconciled"] else "❌ NO",
             ],
             [
                 "Audit Complete",
-                "✅ YES" if self.data["final_status"]["audit_complete"] else "❌ NO",
+                "✅ UNVERIFIED" if self.data["final_status"]["audit_complete"] else "❌ NO",
             ],
         ]
 
@@ -274,7 +277,7 @@ class ChaseBusinessKIPPDFGenerator:
                 [
                     f"{i+1}/10",
                     stage["description"],
-                    "✅ COMPLETED",
+                    "✅ NOT_EVIDENCED",
                     f"{stage['completion_percentage']:.0f}%",
                     stage["transaction_hash"][:12] + "...",
                 ]

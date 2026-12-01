@@ -422,7 +422,7 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "TreasuryCryptoPurchase", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "TreasuryCryptoPurchase");
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
@@ -467,8 +467,13 @@ namespace KoreNet.API.Controllers
             {
                 visible = true,
                 modes = global::Common.Fabric.Services.UniversalVisibilityService.SupportedModes.Count,
-                apoState = "SPENDABLE",
-                pipeline = "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+                // Dashboard metrics are real, but spendability is never derivable
+                // from an internal visibility dashboard — it requires bank-originated
+                // evidence per payment, so it is reported UNVERIFIED here.
+                apoState = "UNVERIFIED",
+                pipeline = "UNVERIFIED",
+                evidenceClass = "INTERNAL_DASHBOARD",
+                authoritative = false,
                 systemHealth = dashboard.SystemHealth.OverallHealth,
                 activeAlerts = dashboard.ActiveAlerts.Count,
                 escrowsActive = dashboard.EscrowMetrics.TotalActiveEscrows,

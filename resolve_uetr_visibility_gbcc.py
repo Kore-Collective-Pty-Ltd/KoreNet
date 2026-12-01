@@ -35,7 +35,7 @@ TRANSACTION = {
     "destination_iban": "MT84VALL22013000000040013752734",
     "beneficiary": "Kore Collective Malta Treasury",
     "execution_time": datetime(2026, 1, 19, 8, 30, 0, tzinfo=timezone.utc),
-    "gpi_status": "ACSC",
+    "gpi_status": "UNCONFIRMED_NOT_EVIDENCED",
 }
 
 # Broadcast Targets
@@ -124,7 +124,7 @@ def main():
     visibility_state = {
         "kore_id": TRANSACTION["kore_id"],
         "uetr": TRANSACTION["uetr"],
-        "settlement_status": "CREDIT_CONFIRMED",
+        "settlement_status": "UNCONFIRMED",
         "visibility_status": "CONFIRMED",
         "confirmed_by": "GBCC_UETR_RESOLUTION",
         "confirmed_at": datetime.now(timezone.utc).isoformat() + "Z",
@@ -141,7 +141,7 @@ def main():
     print("=" * 80)
     balkc_sync = {
         "sync_id": f"BALKC-SYNC-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid.uuid4().hex[:8].upper()}",
-        "core_status": "POSTED",
+        "core_status": "NOT_POSTED",
         "kore_status": "SYNCED",
         "anchor_hash": hashlib.sha256(f"{TRANSACTION['kore_id']}:{TRANSACTION['uetr']}".encode()).hexdigest(),
     }

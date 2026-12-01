@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Actual PDF Documents for Dixon Attorneys Transfers
 Converts JSON profiles to formatted PDF documents with comprehensive sections
@@ -508,13 +511,13 @@ def main():
             "executive_summaries": "INCLUDED",
             "mt103_confirmations": "INCLUDED",
             "compliance_documentation": "INCLUDED",
-            "digital_signatures": "VERIFIED",
+            "digital_signatures": "UNVERIFIED",
             "vault_operations": "DOCUMENTED",
-            "ull_broadcasting": "CONFIRMED",
+            "ull_broadcasting": "UNCONFIRMED",
             "security_classification": "CONFIDENTIAL",
             "encryption_status": "AES_256_ENCRYPTED",
         },
-        "generation_status": "COMPLETED",
+        "generation_status": "NOT_EVIDENCED",
     }
 
     with open("dixon_attorneys_pdf_generation_results.json", "w") as f:

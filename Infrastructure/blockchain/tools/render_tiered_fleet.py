@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Render and validate the governed tiered per-chain validator/core manifests.
 
-Model: 109 chains in three tiers (10 critical / 30 important / 69 standard).
-Validators: 7/5/3 per chain -> 427 total, split across eastus2/japaneast/
+Model: 110 chains in three tiers (10 critical / 30 important / 70 standard).
+Validators: 7/5/3 per chain -> 430 total, split across eastus2/japaneast/
 australiaeast as 3-2-2 / 2-2-1 / 1-1-1. Core nodes: 3/2/1 per chain per region
--> 477 total. Tier-1 validators are planned signing quorums rendered with
+-> 480 total. Tier-1 validators are planned signing quorums rendered with
 consensusSigning DISABLED; admission stays gated on
 config/blockchain/supersonic-validator-fleet.v1.yaml mandatoryGates.
 
@@ -25,23 +25,27 @@ from urllib.parse import urlparse
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-109.yaml"
+CATALOGUE_PATH = ROOT / "Infrastructure/blockchain/mainnets-110.yaml"
 TIERS_PATH = ROOT / "config/fleet/universal-chain-tiers.omegafinal.yaml"
-VALIDATOR_ALLOCATION_PATH = ROOT / "config/fleet/per-chain-validator-allocation.omegafinal.yaml"
+VALIDATOR_ALLOCATION_PATH = (
+    ROOT / "config/fleet/per-chain-validator-allocation.omegafinal.yaml"
+)
 CORE_ALLOCATION_PATH = ROOT / "config/fleet/per-chain-core-allocation.omegafinal.yaml"
 RUNTIME_CONFIG_PATH = ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml"
 GATE_REFERENCE = "config/blockchain/supersonic-validator-fleet.v1.yaml"
 
-CLIENT_ID_PATTERN = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
+CLIENT_ID_PATTERN = re.compile(
+    r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+)
 KOREID_PATTERN = re.compile(r"^KID-[A-Z0-9]+-[A-Z0-9]+-[0-9]{8}-[A-F0-9]{16}$")
 IMAGE_REFERENCE_PATTERN = re.compile(
     r"^(?P<registry>[a-z0-9][a-z0-9.-]*\.[a-z]{2,})/(?P<repository>universal-core|universal-validator)@sha256:[a-f0-9]{64}$"
 )
 NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
 
-REQUESTED_MAINNETS = 109
+REQUESTED_MAINNETS = 110
 TIER_ORDER = ("tier1", "tier2", "tier3")
-EXPECTED_TIER_SIZES = {"tier1": 10, "tier2": 30, "tier3": 69}
+EXPECTED_TIER_SIZES = {"tier1": 10, "tier2": 30, "tier3": 70}
 EXPECTED_VALIDATORS_PER_CHAIN = {"tier1": 7, "tier2": 5, "tier3": 3}
 EXPECTED_CORES_PER_REGION = {"tier1": 3, "tier2": 2, "tier3": 1}
 EXPECTED_VALIDATOR_SPLIT = {
@@ -49,8 +53,8 @@ EXPECTED_VALIDATOR_SPLIT = {
     "tier2": {"eastus2": 2, "japaneast": 2, "australiaeast": 1},
     "tier3": {"eastus2": 1, "japaneast": 1, "australiaeast": 1},
 }
-EXPECTED_TOTAL_VALIDATORS = 427
-EXPECTED_TOTAL_CORE_NODES = 477
+EXPECTED_TOTAL_VALIDATORS = 430
+EXPECTED_TOTAL_CORE_NODES = 480
 CORE_REGIONS = ("eastus2", "japaneast", "australiaeast")
 VALIDATOR_NAMESPACE = "universal-validators"
 CORE_NAMESPACE = "universal-core-mesh"
@@ -58,25 +62,30 @@ CORE_NAMESPACE = "universal-core-mesh"
 # Per-chain archive storage (Ti). From UNIVERSAL_ARCHITECTURE.md where known,
 # tier default otherwise.
 STORAGE_TIB_KNOWN = {
-    "bitcoin": 16, "ethereum": 8, "binance_smart_chain": 4, "polygon": 4,
-    "tron": 2, "avalanche": 2, "arbitrum_one": 2, "korechain": 4,
+    "bitcoin": 16,
+    "ethereum": 8,
+    "binance_smart_chain": 4,
+    "polygon": 4,
+    "tron": 2,
+    "avalanche": 2,
+    "arbitrum_one": 2,
+    "korechain": 4,
 }
 STORAGE_TIB_BY_TIER = {"tier1": 4, "tier2": 2, "tier3": 1}
 
-# Rightsized 2026-10-19: the 4.5CPU/9Gi request shape left 82 of ~190
-# universal-core-mesh pods permanently Pending — westus2's universal-core
-# nodes carry ~250 allocatable vCPU total and regional quota is exhausted.
-# Measured usage across all running core pods is <500m CPU / <2Gi.
 CORE_POD_RESOURCES = {
-    "requests": {"cpu": "250m", "memory": "512Mi"},
+    "requests": {"cpu": "4.5", "memory": "9Gi"},
     "limits": {"cpu": "8", "memory": "16Gi"},
 }
-# Rightsized 2026-10-20 (RB-AKS-POOL-CONSOLIDATION-001 W2): validators are
-# dormant placeholders — measured ~1m CPU / ~150Mi across all replicas.
-# The 500m/1Gi request shape wedged pool drains in quota-capped regions.
 VALIDATOR_POD_RESOURCES = {
-    "tier1": {"requests": {"cpu": "100m", "memory": "256Mi"}, "limits": {"cpu": "4", "memory": "8Gi"}},
-    "default": {"requests": {"cpu": "100m", "memory": "256Mi"}, "limits": {"cpu": "2", "memory": "4Gi"}},
+    "tier1": {
+        "requests": {"cpu": "1", "memory": "2Gi"},
+        "limits": {"cpu": "4", "memory": "8Gi"},
+    },
+    "default": {
+        "requests": {"cpu": "500m", "memory": "1Gi"},
+        "limits": {"cpu": "2", "memory": "4Gi"},
+    },
 }
 
 
@@ -92,10 +101,16 @@ def storage_tib(chain: str, tier: str) -> int:
     return STORAGE_TIB_KNOWN.get(chain, STORAGE_TIB_BY_TIER[tier])
 
 
-def load_inputs() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+def load_inputs() -> (
+    tuple[
+        dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]
+    ]
+):
     catalogue = yaml.safe_load(CATALOGUE_PATH.read_text(encoding="utf-8-sig"))
     tiers = yaml.safe_load(TIERS_PATH.read_text(encoding="utf-8"))
-    validator_allocation = yaml.safe_load(VALIDATOR_ALLOCATION_PATH.read_text(encoding="utf-8"))
+    validator_allocation = yaml.safe_load(
+        VALIDATOR_ALLOCATION_PATH.read_text(encoding="utf-8")
+    )
     core_allocation = yaml.safe_load(CORE_ALLOCATION_PATH.read_text(encoding="utf-8"))
     runtime = yaml.safe_load(RUNTIME_CONFIG_PATH.read_text(encoding="utf-8"))
     return catalogue, tiers, validator_allocation, core_allocation, runtime
@@ -106,7 +121,9 @@ def validate_catalogue(catalogue: dict[str, Any]) -> tuple[list[str], list[str]]
     mainnets = catalogue.get("mainnets", []) if isinstance(catalogue, dict) else []
     names = [entry.get("name") for entry in mainnets if isinstance(entry, dict)]
     if len(names) != REQUESTED_MAINNETS:
-        blockers.append(f"mainnet catalogue contains {len(names)} records, requested target is {REQUESTED_MAINNETS}")
+        blockers.append(
+            f"mainnet catalogue contains {len(names)} records, requested target is {REQUESTED_MAINNETS}"
+        )
     if len(set(names)) != len(names):
         blockers.append("mainnet catalogue contains duplicate names")
     for entry in mainnets:
@@ -123,7 +140,10 @@ def validate_catalogue(catalogue: dict[str, Any]) -> tuple[list[str], list[str]]
 
 def validate_tiers(tiers: dict[str, Any], catalogue_names: list[str]) -> list[str]:
     blockers: list[str] = []
-    if not isinstance(tiers, dict) or tiers.get("schema") != "korenet.universal-chain-tiers/v1":
+    if (
+        not isinstance(tiers, dict)
+        or tiers.get("schema") != "korenet.universal-chain-tiers/v1"
+    ):
         return ["tier assignment schema is invalid"]
     if tiers.get("mode") != "FAIL_CLOSED":
         blockers.append("tier assignment must be fail-closed")
@@ -136,20 +156,33 @@ def validate_tiers(tiers: dict[str, Any], catalogue_names: list[str]) -> list[st
             continue
         chains = spec.get("chains", [])
         if len(chains) != EXPECTED_TIER_SIZES[tier]:
-            blockers.append(f"tier {tier} has {len(chains)} chains, expected {EXPECTED_TIER_SIZES[tier]}")
+            blockers.append(
+                f"tier {tier} has {len(chains)} chains, expected {EXPECTED_TIER_SIZES[tier]}"
+            )
         if spec.get("validatorsPerChain") != EXPECTED_VALIDATORS_PER_CHAIN[tier]:
-            blockers.append(f"tier {tier} validatorsPerChain mismatch: {spec.get('validatorsPerChain')}")
+            blockers.append(
+                f"tier {tier} validatorsPerChain mismatch: {spec.get('validatorsPerChain')}"
+            )
         if spec.get("coreNodesPerRegionPerChain") != EXPECTED_CORES_PER_REGION[tier]:
-            blockers.append(f"tier {tier} coreNodesPerRegionPerChain mismatch: {spec.get('coreNodesPerRegionPerChain')}")
+            blockers.append(
+                f"tier {tier} coreNodesPerRegionPerChain mismatch: {spec.get('coreNodesPerRegionPerChain')}"
+            )
         policy = spec.get("signingPolicy", {})
         if tier == "tier1":
             if spec.get("validatorType") != "SIGNING_QUORUM_PLANNED":
                 blockers.append("tier1 validatorType must be SIGNING_QUORUM_PLANNED")
-            if policy.get("consensusSigning") != "DISABLED" or policy.get("gateReference") != GATE_REFERENCE:
-                blockers.append("tier1 signing policy must be DISABLED and reference the mandatoryGates record")
+            if (
+                policy.get("consensusSigning") != "DISABLED"
+                or policy.get("gateReference") != GATE_REFERENCE
+            ):
+                blockers.append(
+                    "tier1 signing policy must be DISABLED and reference the mandatoryGates record"
+                )
         else:
             if spec.get("validatorType") != "NON_SIGNING_ADAPTER":
-                blockers.append(f"tier {tier} validatorType must be NON_SIGNING_ADAPTER")
+                blockers.append(
+                    f"tier {tier} validatorType must be NON_SIGNING_ADAPTER"
+                )
             if policy.get("consensusSigning") != "NEVER":
                 blockers.append(f"tier {tier} must never sign")
         seen.extend(chains)
@@ -157,55 +190,90 @@ def validate_tiers(tiers: dict[str, Any], catalogue_names: list[str]) -> list[st
         missing = set(catalogue_names) - set(seen)
         extra = set(seen) - set(catalogue_names)
         if missing:
-            blockers.append(f"tier lists do not cover catalogue chains: {sorted(missing)}")
+            blockers.append(
+                f"tier lists do not cover catalogue chains: {sorted(missing)}"
+            )
         if extra:
             blockers.append(f"tier lists reference unknown chains: {sorted(extra)}")
         if len(seen) != len(set(seen)):
             blockers.append("a chain appears in more than one tier")
     if (tiers.get("totals") or {}).get("validators") != EXPECTED_TOTAL_VALIDATORS:
-        blockers.append("tier totals.validators is not 427")
+        blockers.append("tier totals.validators is not 430")
     if (tiers.get("totals") or {}).get("coreNodes") != EXPECTED_TOTAL_CORE_NODES:
-        blockers.append("tier totals.coreNodes is not 477")
+        blockers.append("tier totals.coreNodes is not 480")
     split = (tiers.get("regions") or {}).get("validatorReplicaSplit", {})
     if split != EXPECTED_VALIDATOR_SPLIT:
-        blockers.append("validatorReplicaSplit does not match the approved 3-2-2/2-2-1/1-1-1 matrix")
+        blockers.append(
+            "validatorReplicaSplit does not match the approved 3-2-2/2-2-1/1-1-1 matrix"
+        )
     return blockers
 
 
-def validate_validator_allocation(allocation: dict[str, Any], tiers: dict[str, Any], catalogue_names: list[str]) -> list[str]:
+def validate_validator_allocation(
+    allocation: dict[str, Any], tiers: dict[str, Any], catalogue_names: list[str]
+) -> list[str]:
     blockers: list[str] = []
-    if not isinstance(allocation, dict) or allocation.get("schema") != "korenet.per-chain-validator-allocation/v1":
+    if (
+        not isinstance(allocation, dict)
+        or allocation.get("schema") != "korenet.per-chain-validator-allocation/v1"
+    ):
         return ["per-chain validator allocation schema is invalid"]
-    if allocation.get("mode") != "OBSERVE" or allocation.get("financialAuthority") is not False:
-        blockers.append("validator allocation must be OBSERVE with financialAuthority=false")
+    if (
+        allocation.get("mode") != "OBSERVE"
+        or allocation.get("financialAuthority") is not False
+    ):
+        blockers.append(
+            "validator allocation must be OBSERVE with financialAuthority=false"
+        )
     regions = allocation.get("regions", {})
     if set(regions) != set(CORE_REGIONS):
-        blockers.append(f"validator allocation regions must be exactly {sorted(CORE_REGIONS)}")
+        blockers.append(
+            f"validator allocation regions must be exactly {sorted(CORE_REGIONS)}"
+        )
         return blockers
     tier_map = chain_tier_map(tiers)
     total = 0
     for region, spec in regions.items():
         validators = spec.get("validators", {})
         if set(validators) != set(catalogue_names):
-            blockers.append(f"region {region} validator set does not cover all 109 chains")
+            blockers.append(
+                f"region {region} validator set does not cover all 110 chains"
+            )
             continue
         for chain, replicas in validators.items():
             expected = EXPECTED_VALIDATOR_SPLIT[tier_map[chain]][region]
             if replicas != expected:
-                blockers.append(f"{region}/{chain}: {replicas} replicas, expected {expected}")
+                blockers.append(
+                    f"{region}/{chain}: {replicas} replicas, expected {expected}"
+                )
             total += replicas
         if spec.get("replicas") != sum(validators.values()):
-            blockers.append(f"region {region} replicas field does not match per-chain sum")
-    if total != EXPECTED_TOTAL_VALIDATORS or allocation.get("totalValidatorReplicas") != EXPECTED_TOTAL_VALIDATORS:
-        blockers.append(f"validator replica total is {total}, expected {EXPECTED_TOTAL_VALIDATORS}")
+            blockers.append(
+                f"region {region} replicas field does not match per-chain sum"
+            )
+    if (
+        total != EXPECTED_TOTAL_VALIDATORS
+        or allocation.get("totalValidatorReplicas") != EXPECTED_TOTAL_VALIDATORS
+    ):
+        blockers.append(
+            f"validator replica total is {total}, expected {EXPECTED_TOTAL_VALIDATORS}"
+        )
     return blockers
 
 
-def validate_core_allocation(allocation: dict[str, Any], tiers: dict[str, Any], catalogue_names: list[str]) -> list[str]:
+def validate_core_allocation(
+    allocation: dict[str, Any], tiers: dict[str, Any], catalogue_names: list[str]
+) -> list[str]:
     blockers: list[str] = []
-    if not isinstance(allocation, dict) or allocation.get("schema") != "korenet.per-chain-core-allocation/v1":
+    if (
+        not isinstance(allocation, dict)
+        or allocation.get("schema") != "korenet.per-chain-core-allocation/v1"
+    ):
         return ["per-chain core allocation schema is invalid"]
-    if allocation.get("mode") != "OBSERVE" or allocation.get("financialAuthority") is not False:
+    if (
+        allocation.get("mode") != "OBSERVE"
+        or allocation.get("financialAuthority") is not False
+    ):
         blockers.append("core allocation must be OBSERVE with financialAuthority=false")
     if allocation.get("coreNodesPerRegionByTier") != EXPECTED_CORES_PER_REGION:
         blockers.append("coreNodesPerRegionByTier does not match 3/2/1")
@@ -223,26 +291,40 @@ def validate_core_allocation(allocation: dict[str, Any], tiers: dict[str, Any], 
             blockers.append(f"core region {region} lacks Premium ZRS FileStorage")
         nodes = entry.get("coreNodes", {})
         if set(nodes) != set(catalogue_names):
-            blockers.append(f"region {region} core set does not cover all 109 chains")
+            blockers.append(f"region {region} core set does not cover all 110 chains")
             continue
         for chain, count in nodes.items():
             expected = EXPECTED_CORES_PER_REGION[tier_map[chain]]
             if count != expected:
-                blockers.append(f"{region}/{chain}: {count} core nodes, expected {expected}")
+                blockers.append(
+                    f"{region}/{chain}: {count} core nodes, expected {expected}"
+                )
             total += count
         if entry.get("regionTotal") != sum(nodes.values()):
             blockers.append(f"region {region} regionTotal does not match per-chain sum")
-    if total != EXPECTED_TOTAL_CORE_NODES or allocation.get("totalCoreNodes") != EXPECTED_TOTAL_CORE_NODES:
-        blockers.append(f"core node total is {total}, expected {EXPECTED_TOTAL_CORE_NODES}")
+    if (
+        total != EXPECTED_TOTAL_CORE_NODES
+        or allocation.get("totalCoreNodes") != EXPECTED_TOTAL_CORE_NODES
+    ):
+        blockers.append(
+            f"core node total is {total}, expected {EXPECTED_TOTAL_CORE_NODES}"
+        )
     return blockers
 
 
 def validate_runtime(runtime: dict[str, Any]) -> list[str]:
-    if not isinstance(runtime, dict) or runtime.get("schema") != "korenet.universal-node-runtime/v1":
+    if (
+        not isinstance(runtime, dict)
+        or runtime.get("schema") != "korenet.universal-node-runtime/v1"
+    ):
         return ["universal node runtime configuration schema is invalid"]
     for name in ("universalCore", "universalNode", "universalValidator"):
         profile = (runtime.get("supersonic") or {}).get(name)
-        if not isinstance(profile, dict) or set(profile) != {"profile", "parallelism", "cacheMiB"}:
+        if not isinstance(profile, dict) or set(profile) != {
+            "profile",
+            "parallelism",
+            "cacheMiB",
+        }:
             return [f"Supersonic profile is incomplete: {name}"]
     return []
 
@@ -256,7 +338,7 @@ def catalogue_configmap(namespace: str, catalogue_text: str) -> dict[str, Any]:
             "namespace": namespace,
             "labels": {"app.kubernetes.io/part-of": "universal-node-mesh"},
         },
-        "data": {"mainnets-109.yaml": catalogue_text},
+        "data": {"mainnets-110.yaml": catalogue_text},
     }
 
 
@@ -288,8 +370,15 @@ def service_account_doc(name: str, namespace: str, client_id: str) -> dict[str, 
     }
 
 
-def validator_deployment(chain: str, tier: str, region: str, replicas: int,
-                         image: str, rpc_url: str, supersonic: dict[str, Any]) -> dict[str, Any]:
+def validator_deployment(
+    chain: str,
+    tier: str,
+    region: str,
+    replicas: int,
+    image: str,
+    rpc_url: str,
+    supersonic: dict[str, Any],
+) -> dict[str, Any]:
     app = f"{chain.replace('_', '-')}-validator"
     profile = supersonic["universalValidator"]
     resources = VALIDATOR_POD_RESOURCES.get(tier, VALIDATOR_POD_RESOURCES["default"])
@@ -304,23 +393,27 @@ def validator_deployment(chain: str, tier: str, region: str, replicas: int,
     annotations: dict[str, str] = {}
     pod_spec: dict[str, Any] = {
         "serviceAccountName": "universal-validator",
-        "topologySpreadConstraints": [{
-            "maxSkew": 1,
-            "topologyKey": "topology.kubernetes.io/zone",
-            "whenUnsatisfiable": "ScheduleAnyway",
-            "labelSelector": {"matchLabels": {"app.kubernetes.io/name": app}},
-        }],
+        "topologySpreadConstraints": [
+            {
+                "maxSkew": 1,
+                "topologyKey": "topology.kubernetes.io/zone",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {"matchLabels": {"app.kubernetes.io/name": app}},
+            }
+        ],
         # Dedicated tainted pool per capacity/remediation-proposal.yaml (uvval).
         # Pods stay Pending until that pool exists — correct fail-closed
         # behaviour under Gate 1 (capacity): never spill validators onto
         # shared capacity.
         "nodeSelector": {"korenet.cloud/workload": "universal-validator"},
-        "tolerations": [{
-            "key": "korenet.cloud/workload",
-            "operator": "Equal",
-            "value": "universal-validator",
-            "effect": "NoSchedule",
-        }],
+        "tolerations": [
+            {
+                "key": "korenet.cloud/workload",
+                "operator": "Equal",
+                "value": "universal-validator",
+                "effect": "NoSchedule",
+            }
+        ],
     }
     if tier == "tier1":
         labels["korenet.cloud/signing-quorum"] = "planned"
@@ -333,10 +426,14 @@ def validator_deployment(chain: str, tier: str, region: str, replicas: int,
         pod_spec["topologySpreadConstraints"][0]["whenUnsatisfiable"] = "DoNotSchedule"
         pod_spec["affinity"] = {
             "podAntiAffinity": {
-                "requiredDuringSchedulingIgnoredDuringExecution": [{
-                    "topologyKey": "kubernetes.io/hostname",
-                    "labelSelector": {"matchLabels": {"app.kubernetes.io/name": app}},
-                }],
+                "requiredDuringSchedulingIgnoredDuringExecution": [
+                    {
+                        "topologyKey": "kubernetes.io/hostname",
+                        "labelSelector": {
+                            "matchLabels": {"app.kubernetes.io/name": app}
+                        },
+                    }
+                ],
             },
         }
     return {
@@ -350,41 +447,64 @@ def validator_deployment(chain: str, tier: str, region: str, replicas: int,
         },
         "spec": {
             "replicas": replicas,
-            "strategy": {"type": "RollingUpdate", "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
+            "strategy": {
+                "type": "RollingUpdate",
+                "rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1},
+            },
             "selector": {"matchLabels": {"app.kubernetes.io/name": app}},
             "template": {
                 "metadata": {"labels": labels, "annotations": annotations},
-                "spec": {**pod_spec,
-                    "containers": [{
-                        "name": "validator",
-                        "image": image,
-                        "env": [
-                            {"name": "CHAIN_TYPE", "value": chain.upper()},
-                            {"name": "VALIDATOR_MODE",
-                             "value": "PLANNED_QUORUM_OBSERVE" if tier == "tier1" else "ATTESTATION"},
-                            {"name": "CONSENSUS_SIGNING", "value": "disabled"},
-                            {"name": "FINANCIAL_AUTHORITY", "value": "false"},
-                            {"name": "CHAIN_RPC_ENDPOINT", "value": rpc_url},
-                            {"name": "MESH_REGION", "value": region},
-                            {"name": "SUPERSONIC_ENABLED", "value": "true"},
-                            {"name": "SUPERSONIC_PROFILE", "value": str(profile["profile"])},
-                            {"name": "SUPERSONIC_PARALLELISM", "value": str(profile["parallelism"])},
-                            {"name": "SUPERSONIC_CACHE_MIB", "value": str(profile["cacheMiB"])},
-                        ],
-                        "ports": [
-                            {"containerPort": 8080, "name": "http"},
-                            {"containerPort": 50051, "name": "grpc"},
-                        ],
-                        "resources": resources,
-                        "readinessProbe": {
-                            "httpGet": {"path": "/health", "port": "http"},
-                            "initialDelaySeconds": 30, "periodSeconds": 30,
-                        },
-                        "livenessProbe": {
-                            "httpGet": {"path": "/health", "port": "http"},
-                            "initialDelaySeconds": 60, "periodSeconds": 60,
-                        },
-                    }],
+                "spec": {
+                    **pod_spec,
+                    "containers": [
+                        {
+                            "name": "validator",
+                            "image": image,
+                            "env": [
+                                {"name": "CHAIN_TYPE", "value": chain.upper()},
+                                {
+                                    "name": "VALIDATOR_MODE",
+                                    "value": (
+                                        "PLANNED_QUORUM_OBSERVE"
+                                        if tier == "tier1"
+                                        else "ATTESTATION"
+                                    ),
+                                },
+                                {"name": "CONSENSUS_SIGNING", "value": "disabled"},
+                                {"name": "FINANCIAL_AUTHORITY", "value": "false"},
+                                {"name": "CHAIN_RPC_ENDPOINT", "value": rpc_url},
+                                {"name": "MESH_REGION", "value": region},
+                                {"name": "SUPERSONIC_ENABLED", "value": "true"},
+                                {
+                                    "name": "SUPERSONIC_PROFILE",
+                                    "value": str(profile["profile"]),
+                                },
+                                {
+                                    "name": "SUPERSONIC_PARALLELISM",
+                                    "value": str(profile["parallelism"]),
+                                },
+                                {
+                                    "name": "SUPERSONIC_CACHE_MIB",
+                                    "value": str(profile["cacheMiB"]),
+                                },
+                            ],
+                            "ports": [
+                                {"containerPort": 8080, "name": "http"},
+                                {"containerPort": 50051, "name": "grpc"},
+                            ],
+                            "resources": resources,
+                            "readinessProbe": {
+                                "httpGet": {"path": "/health", "port": "http"},
+                                "initialDelaySeconds": 30,
+                                "periodSeconds": 30,
+                            },
+                            "livenessProbe": {
+                                "httpGet": {"path": "/health", "port": "http"},
+                                "initialDelaySeconds": 60,
+                                "periodSeconds": 60,
+                            },
+                        }
+                    ],
                 },
             },
         },
@@ -404,9 +524,16 @@ def validator_pdb(chain: str, replicas: int) -> dict[str, Any]:
     }
 
 
-def core_statefulset(chain: str, tier: str, region: str, replicas: int,
-                     image: str, rpc_url: str, supersonic: dict[str, Any],
-                     requires_dedicated_pool: bool) -> dict[str, Any]:
+def core_statefulset(
+    chain: str,
+    tier: str,
+    region: str,
+    replicas: int,
+    image: str,
+    rpc_url: str,
+    supersonic: dict[str, Any],
+    requires_dedicated_pool: bool,
+) -> dict[str, Any]:
     app = f"{chain.replace('_', '-')}-core"
     profile = supersonic["universalCore"]
     storage = storage_tib(chain, tier)
@@ -420,39 +547,48 @@ def core_statefulset(chain: str, tier: str, region: str, replicas: int,
     }
     spec: dict[str, Any] = {
         "serviceAccountName": "universal-node",
-        "topologySpreadConstraints": [{
-            "maxSkew": 1,
-            "topologyKey": "topology.kubernetes.io/zone",
-            "whenUnsatisfiable": "ScheduleAnyway",
-            "labelSelector": {"matchLabels": {"app.kubernetes.io/name": app}},
-        }],
-        "containers": [{
-            "name": "core",
-            "image": image,
-            "env": [
-                {"name": "CHAIN_TYPE", "value": chain.upper()},
-                {"name": "CORE_MODE", "value": "OBSERVE"},
-                {"name": "FINANCIAL_AUTHORITY", "value": "false"},
-                {"name": "CHAIN_RPC_ENDPOINT", "value": rpc_url},
-                {"name": "MESH_REGION", "value": region},
-                {"name": "SUPERSONIC_ENABLED", "value": "true"},
-                {"name": "SUPERSONIC_PROFILE", "value": str(profile["profile"])},
-                {"name": "SUPERSONIC_PARALLELISM", "value": str(profile["parallelism"])},
-                {"name": "SUPERSONIC_CACHE_MIB", "value": str(profile["cacheMiB"])},
-            ],
-            "ports": [{"containerPort": 8545, "name": "rpc"}],
-            "resources": CORE_POD_RESOURCES,
-            "volumeMounts": [{"name": "chain-data", "mountPath": "/var/lib/chain"}],
-        }],
+        "topologySpreadConstraints": [
+            {
+                "maxSkew": 1,
+                "topologyKey": "topology.kubernetes.io/zone",
+                "whenUnsatisfiable": "ScheduleAnyway",
+                "labelSelector": {"matchLabels": {"app.kubernetes.io/name": app}},
+            }
+        ],
+        "containers": [
+            {
+                "name": "core",
+                "image": image,
+                "env": [
+                    {"name": "CHAIN_TYPE", "value": chain.upper()},
+                    {"name": "CORE_MODE", "value": "OBSERVE"},
+                    {"name": "FINANCIAL_AUTHORITY", "value": "false"},
+                    {"name": "CHAIN_RPC_ENDPOINT", "value": rpc_url},
+                    {"name": "MESH_REGION", "value": region},
+                    {"name": "SUPERSONIC_ENABLED", "value": "true"},
+                    {"name": "SUPERSONIC_PROFILE", "value": str(profile["profile"])},
+                    {
+                        "name": "SUPERSONIC_PARALLELISM",
+                        "value": str(profile["parallelism"]),
+                    },
+                    {"name": "SUPERSONIC_CACHE_MIB", "value": str(profile["cacheMiB"])},
+                ],
+                "ports": [{"containerPort": 8545, "name": "rpc"}],
+                "resources": CORE_POD_RESOURCES,
+                "volumeMounts": [{"name": "chain-data", "mountPath": "/var/lib/chain"}],
+            }
+        ],
     }
     if requires_dedicated_pool:
         spec["nodeSelector"] = {"korenet.cloud/workload": "universal-core"}
-        spec["tolerations"] = [{
-            "key": "korenet.cloud/workload",
-            "operator": "Equal",
-            "value": "universal-core",
-            "effect": "NoSchedule",
-        }]
+        spec["tolerations"] = [
+            {
+                "key": "korenet.cloud/workload",
+                "operator": "Equal",
+                "value": "universal-core",
+                "effect": "NoSchedule",
+            }
+        ]
     return {
         "apiVersion": "apps/v1",
         "kind": "StatefulSet",
@@ -462,14 +598,16 @@ def core_statefulset(chain: str, tier: str, region: str, replicas: int,
             "replicas": replicas,
             "selector": {"matchLabels": {"app.kubernetes.io/name": app}},
             "template": {"metadata": {"labels": labels}, "spec": spec},
-            "volumeClaimTemplates": [{
-                "metadata": {"name": "chain-data"},
-                "spec": {
-                    "accessModes": ["ReadWriteOnce"],
-                    "storageClassName": "azurefile-csi-premium-zrs-retain",
-                    "resources": {"requests": {"storage": f"{storage}Ti"}},
-                },
-            }],
+            "volumeClaimTemplates": [
+                {
+                    "metadata": {"name": "chain-data"},
+                    "spec": {
+                        "accessModes": ["ReadWriteOnce"],
+                        "storageClassName": "azurefile-csi-premium-zrs-retain",
+                        "resources": {"requests": {"storage": f"{storage}Ti"}},
+                    },
+                }
+            ],
         },
     }
 
@@ -478,8 +616,11 @@ def headless_service(app: str, namespace: str) -> dict[str, Any]:
     return {
         "apiVersion": "v1",
         "kind": "Service",
-        "metadata": {"name": app, "namespace": namespace,
-                     "labels": {"app.kubernetes.io/name": app}},
+        "metadata": {
+            "name": app,
+            "namespace": namespace,
+            "labels": {"app.kubernetes.io/name": app},
+        },
         "spec": {
             "clusterIP": "None",
             "selector": {"app.kubernetes.io/name": app},
@@ -488,7 +629,9 @@ def headless_service(app: str, namespace: str) -> dict[str, Any]:
     }
 
 
-def service_monitor(app: str, namespace: str, port: str, chain: str, tier: str) -> dict[str, Any]:
+def service_monitor(
+    app: str, namespace: str, port: str, chain: str, tier: str
+) -> dict[str, Any]:
     """Gate 9 (observability): scrape config for Service-backed core workloads.
 
     Selecting a named monitor only produces data once the workload serves
@@ -514,7 +657,9 @@ def service_monitor(app: str, namespace: str, port: str, chain: str, tier: str) 
     }
 
 
-def pod_monitor(app: str, namespace: str, port: str, chain: str, tier: str) -> dict[str, Any]:
+def pod_monitor(
+    app: str, namespace: str, port: str, chain: str, tier: str
+) -> dict[str, Any]:
     """Gate 9: scrape config for validators — Deployments with no Service."""
     return {
         "apiVersion": "monitoring.coreos.com/v1",
@@ -531,7 +676,9 @@ def pod_monitor(app: str, namespace: str, port: str, chain: str, tier: str) -> d
         },
         "spec": {
             "selector": {"matchLabels": {"app.kubernetes.io/name": app}},
-            "podMetricsEndpoints": [{"port": port, "interval": "15s", "path": "/metrics"}],
+            "podMetricsEndpoints": [
+                {"port": port, "interval": "15s", "path": "/metrics"}
+            ],
         },
     }
 
@@ -539,35 +686,37 @@ def pod_monitor(app: str, namespace: str, port: str, chain: str, tier: str) -> d
 TIER1_ALERT_RULES = [
     {
         "alert": "ChainHeadStalled",
-        "expr": 'rate(chain_head_height[10m]) == 0',
+        "expr": "rate(chain_head_height[10m]) == 0",
         "for": "10m",
         "labels": {"severity": "critical"},
         "annotations": {"summary": "Chain head not advancing for {{ $labels.chain }}"},
     },
     {
         "alert": "QuorumParticipationDrop",
-        "expr": 'quorum_participation_ratio < 0.667',
+        "expr": "quorum_participation_ratio < 0.667",
         "for": "5m",
         "labels": {"severity": "critical"},
-        "annotations": {"summary": "Quorum participation below 2/3 for {{ $labels.chain }}"},
+        "annotations": {
+            "summary": "Quorum participation below 2/3 for {{ $labels.chain }}"
+        },
     },
     {
         "alert": "FinalityLag",
-        "expr": 'chain_head_height - chain_finalized_height > 128',
+        "expr": "chain_head_height - chain_finalized_height > 128",
         "for": "15m",
         "labels": {"severity": "high"},
         "annotations": {"summary": "Finality lagging head for {{ $labels.chain }}"},
     },
     {
         "alert": "PeerCountLow",
-        "expr": 'chain_peer_count < 3',
+        "expr": "chain_peer_count < 3",
         "for": "10m",
         "labels": {"severity": "high"},
         "annotations": {"summary": "Peer count low for {{ $labels.chain }}"},
     },
     {
         "alert": "DiskUsagePredicted",
-        "expr": 'kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.80',
+        "expr": "kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.80",
         "for": "30m",
         "labels": {"severity": "medium"},
         "annotations": {"summary": "PVC >80% full for {{ $labels.chain }}"},
@@ -577,7 +726,9 @@ TIER1_ALERT_RULES = [
         "expr": 'absent(up{job=~".*-validator.*"} == 1)',
         "for": "15m",
         "labels": {"severity": "high"},
-        "annotations": {"summary": "No metrics being scraped for validator fleet (self-observing check)"},
+        "annotations": {
+            "summary": "No metrics being scraped for validator fleet (self-observing check)"
+        },
     },
 ]
 
@@ -606,7 +757,9 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
 
     catalogue_names, blockers = validate_catalogue(catalogue)
     blockers.extend(validate_tiers(tiers, catalogue_names))
-    blockers.extend(validate_validator_allocation(validator_allocation, tiers, catalogue_names))
+    blockers.extend(
+        validate_validator_allocation(validator_allocation, tiers, catalogue_names)
+    )
     blockers.extend(validate_core_allocation(core_allocation, tiers, catalogue_names))
     blockers.extend(validate_runtime(runtime))
 
@@ -626,27 +779,51 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
     core_files: list[str] = []
     validator_total = 0
     core_total = 0
-    core_index = {entry["region"]: entry for entry in core_allocation.get("regions", [])}
+    core_index = {
+        entry["region"]: entry for entry in core_allocation.get("regions", [])
+    }
 
     for region in CORE_REGIONS:
         cluster = validator_allocation["regions"][region]["cluster"]
         vdocs: list[dict[str, Any]] = [
             namespace_doc(VALIDATOR_NAMESPACE, region),
-            service_account_doc("universal-validator", VALIDATOR_NAMESPACE, args.client_id),
+            service_account_doc(
+                "universal-validator", VALIDATOR_NAMESPACE, args.client_id
+            ),
             catalogue_configmap(VALIDATOR_NAMESPACE, catalogue_text),
         ]
-        for chain, replicas in validator_allocation["regions"][region]["validators"].items():
+        for chain, replicas in validator_allocation["regions"][region][
+            "validators"
+        ].items():
             tier = tier_map[chain]
-            vdocs.append(validator_deployment(
-                chain, tier, region, replicas, args.validator_image,
-                str(chain_meta[chain]["rpc_url"]), supersonic))
+            vdocs.append(
+                validator_deployment(
+                    chain,
+                    tier,
+                    region,
+                    replicas,
+                    args.validator_image,
+                    str(chain_meta[chain]["rpc_url"]),
+                    supersonic,
+                )
+            )
             vdocs.append(validator_pdb(chain, replicas))
-            vdocs.append(pod_monitor(
-                f"{chain.replace('_', '-')}-validator", VALIDATOR_NAMESPACE, "http", chain, tier))
+            vdocs.append(
+                pod_monitor(
+                    f"{chain.replace('_', '-')}-validator",
+                    VALIDATOR_NAMESPACE,
+                    "http",
+                    chain,
+                    tier,
+                )
+            )
             validator_total += replicas
         vdocs.append(tier1_prometheus_rule(region))
         vpath = output_dir / f"validators-{region}.yaml"
-        vpath.write_text("\n---\n".join(yaml.safe_dump(d, sort_keys=False) for d in vdocs), encoding="utf-8")
+        vpath.write_text(
+            "\n---\n".join(yaml.safe_dump(d, sort_keys=False) for d in vdocs),
+            encoding="utf-8",
+        )
         validator_files.append(str(vpath))
 
         cdocs: list[dict[str, Any]] = [
@@ -657,16 +834,36 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         core_entry = core_index.get(region, {})
         for chain, count in core_entry.get("coreNodes", {}).items():
             tier = tier_map[chain]
-            cdocs.append(headless_service(f"{chain.replace('_', '-')}-core", CORE_NAMESPACE))
-            cdocs.append(core_statefulset(
-                chain, tier, region, count, args.core_image,
-                str(chain_meta[chain]["rpc_url"]), supersonic,
-                bool(core_entry.get("requiresDedicatedPool"))))
-            cdocs.append(service_monitor(
-                f"{chain.replace('_', '-')}-core", CORE_NAMESPACE, "rpc", chain, tier))
+            cdocs.append(
+                headless_service(f"{chain.replace('_', '-')}-core", CORE_NAMESPACE)
+            )
+            cdocs.append(
+                core_statefulset(
+                    chain,
+                    tier,
+                    region,
+                    count,
+                    args.core_image,
+                    str(chain_meta[chain]["rpc_url"]),
+                    supersonic,
+                    bool(core_entry.get("requiresDedicatedPool")),
+                )
+            )
+            cdocs.append(
+                service_monitor(
+                    f"{chain.replace('_', '-')}-core",
+                    CORE_NAMESPACE,
+                    "rpc",
+                    chain,
+                    tier,
+                )
+            )
             core_total += count
         cpath = output_dir / f"core-{region}.yaml"
-        cpath.write_text("\n---\n".join(yaml.safe_dump(d, sort_keys=False) for d in cdocs), encoding="utf-8")
+        cpath.write_text(
+            "\n---\n".join(yaml.safe_dump(d, sort_keys=False) for d in cdocs),
+            encoding="utf-8",
+        )
         core_files.append(str(cpath))
 
     storage_totals: dict[str, int] = {}
@@ -688,7 +885,9 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
             r: validator_allocation["regions"][r]["replicas"] for r in CORE_REGIONS
         },
         "coreNodes": core_total,
-        "coreNodesByRegion": {e["region"]: e["regionTotal"] for e in core_allocation.get("regions", [])},
+        "coreNodesByRegion": {
+            e["region"]: e["regionTotal"] for e in core_allocation.get("regions", [])
+        },
         "coreStorageTiBByRegion": storage_totals,
         "tier1SigningPosture": "DISABLED_PENDING_MANDATORY_GATES",
         "gateReference": GATE_REFERENCE,
@@ -697,7 +896,8 @@ def render(args: argparse.Namespace) -> dict[str, Any]:
         "blockers": sorted(set(blockers)),
     }
     (output_dir / "render-report.json").write_text(
-        json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    )
     return report
 
 

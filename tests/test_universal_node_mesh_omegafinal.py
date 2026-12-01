@@ -132,8 +132,8 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
     assert report["status"] == "BLOCKED"
     assert report["validatorReplicas"] == 77
     assert report["regionalClusters"] == 38
-    assert report["declaredMainnets"] == 109
-    assert report["requestedMainnets"] == 109
+    assert report["declaredMainnets"] == 110
+    assert report["requestedMainnets"] == 110
     assert report["nativeChainServices"] == 14
     assert report["readyNativeChainServices"] == 0
     assert report["regionalCoreGroups"] == 6
@@ -315,6 +315,23 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "Queued a build with ID:" in workflow
     assert '[[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]' in workflow
     assert "git archive --format=tar HEAD" in workflow
+    dotnet_context = workflow.split("git archive --format=tar HEAD --", 1)[1]
+    dotnet_context = dotnet_context.split('tar -xf - -C "${DOTNET_CONTEXT}"', 1)[0]
+    for required in (
+        "UniversalBridges.Module",
+        "Common.Fabric",
+        "KoreBridge.Module",
+        "KoreNet.Common",
+        "src/KoreNet.Messaging",
+        "Fabric.Data",
+        "RailSync.Contracts",
+        "Directory.Build.props",
+        "Directory.Build.targets",
+        "Directory.Packages.props",
+        "global.json",
+    ):
+        assert required in dotnet_context.split()
+    assert "Fabric.Data/Protos" not in dotnet_context
     assert 'pushd "${DOTNET_CONTEXT}"' in workflow
     assert 'pushd "${BITCOIN_CONTEXT}"' in workflow
     assert "git archive --format=tar HEAD -- Infrastructure/docker/kbtcnode" in workflow
@@ -340,10 +357,10 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
         "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**"
         in workflow
     )
-    # TEMPORARY 2026-09-30: ubuntu-latest org runner is saturated; jobs exempted
-    # in .github/runner-posture-exemptions.yml. Revert with the workflow reroute.
-    assert "runs-on: ubuntu-latest" not in workflow
-    assert workflow.count("runs-on: [self-hosted, linux, x64]") == 2
+    # The 2026-09-30 self-hosted reroute was reverted; GitHub-hosted is the
+    # default runner posture (control-plane contract github-hosted-default).
+    assert "self-hosted" not in workflow
+    assert workflow.count("runs-on: ubuntu-latest") == 2
     assert "universal-core-regional-nodepool.bicep" in workflow
     assert (
         "CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001" in workflow
@@ -524,8 +541,10 @@ def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash(
 
 
 def test_bitcoin_chart_uses_verified_immutable_candidate() -> None:
+    # e28706c552 retired the purged korebtc-node image for upstream
+    # bitcoin/bitcoin:27.0; this is Docker Hub's multi-arch index digest for it.
     expected_digest = (
-        "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
+        "sha256:bf3748000b46aa9515f856326abbe61ce9f4f7af2ebf9da38930974323634f30"
     )
     paths = (
         "Infrastructure/helm/korenet-umbrella/charts/bitcoin-node/values.yaml",
@@ -539,8 +558,8 @@ def test_bitcoin_chart_uses_verified_immutable_candidate() -> None:
             if path.endswith("charts/bitcoin-node/values.yaml")
             else values["bitcoin-node"]["image"]
         )
-        assert image["repository"] == "korenetsacr.azurecr.io/korebtc-node"
-        assert image["tag"] == ""
+        assert image["repository"] == "bitcoin/bitcoin"
+        assert image["tag"] == "27.0"
         assert image["digest"] == expected_digest
 
     template = (

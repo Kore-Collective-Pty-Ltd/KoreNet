@@ -2,6 +2,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
   name: livinci-orchestrator
   namespace: default
   labels:
@@ -100,3 +103,17 @@ spec:
                 name: livinci-orchestrator
                 port:
                   number: 8080
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: livinci-orchestrator-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: livinci-orchestrator

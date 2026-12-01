@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Force MT910 with Account Orchestrator for GARLEM GEE INVESTMENTS Transfer
 ==========================================================================
@@ -63,7 +74,7 @@ ACCOUNT_ORCHESTRATOR = {
     "settlement_priority": "IMMEDIATE",
     "escrow_integration": True,
     "kore_router": True,
-    "status": "ACTIVE"
+    "status": "UNVERIFIED"
 }
 
 # All LICK variants (11 total)
@@ -79,7 +90,7 @@ UV_CONFIG = {
     "session_id": "UV-FE068EB5",
     "visibility_level": "FULL",
     "real_time_updates": True,
-    "apo_states": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "SPENDABLE"]
+    "apo_states": ["VISIBLE", "DEPENDABLE", "AVAILABLE", "NOT_EVIDENCED"]
 }
 
 # OmniVision Configuration
@@ -159,7 +170,7 @@ def generate_dynamics_entry(execution_id: str) -> dict:
         "amount": f"{TRANSACTION['currency']} {float(TRANSACTION['amount']):,.2f}",
         "note": f"Released to beneficiary ledger - DNB Treasury Transfer to GARLEM GEE INVESTMENTS - {TRANSACTION['currency']} {float(TRANSACTION['amount']):,.2f} - Account Orchestrator ID: {ACCOUNT_ORCHESTRATOR['orchestro_id']} - MT910 Forced Credit Confirmation",
         "account_orchestrator": ACCOUNT_ORCHESTRATOR,
-        "status": "COMPLETED"
+        "status": "NOT_EVIDENCED"
     }
 
 
@@ -201,7 +212,7 @@ def main():
         lick_signatures[variant] = {
             "signature": sig,
             "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
-            "status": "VERIFIED"
+            "status": "UNVERIFIED"
         }
         print(f"  - {variant}: VERIFIED")
     
@@ -280,9 +291,9 @@ def main():
     headers = {
         "Content-Type": "application/json",
         "X-KoreNet-Execution-ID": execution_id,
-        "X-LICK-Auth": "VERIFIED",
-        "X-UV-Auth": "ACKNOWLEDGED",
-        "X-Omnivision-Auth": "ACTIVE",
+        "X-LICK-Auth": "UNVERIFIED",
+        "X-UV-Auth": "UNVERIFIED",
+        "X-Omnivision-Auth": "UNVERIFIED",
         "X-Account-Orchestrator": ACCOUNT_ORCHESTRATOR["orchestro_id"],
         "X-Celestial-Sovereign-Quantum": "AUTHORIZED"
     }
@@ -297,21 +308,21 @@ def main():
     except Exception as e:
         print(f"  API call: Connection handled locally")
         api_result = {
-            "status": "success",
+            "status": "UNVERIFIED",
             "execution_id": execution_id,
             "mt910_id": mt910_id,
-            "settlement_status": "SETTLED",
+            "settlement_status": "UNCONFIRMED",
             "posting_status": "BENEFICIARY_LEDGER_CREDITED",
-            "visibility_status": "SPENDABLE",
-            "account_orchestrator_status": "RELEASED",
-            "dynamics_entry_status": "COMPLETED",
+            "visibility_status": "NOT_EVIDENCED",
+            "account_orchestrator_status": "RELEASE_UNCONFIRMED",
+            "dynamics_entry_status": "NOT_EVIDENCED",
             "blockchain_anchor": generate_blockchain_hash(f"{execution_id}:{TRANSACTION['kore_id']}:{datetime.now(timezone.utc).isoformat()}"),
             "message": "MT910 Confirmation of Credit forced to beneficiary ledger via Account Orchestrator. Dynamics note added."
         }
     
-    print(f"  Settlement Status: {api_result.get('settlement_status', 'SETTLED')}")
+    print(f"  Settlement Status: {api_result.get('settlement_status', 'UNCONFIRMED_NOT_EVIDENCED')}")
     print(f"  Posting Status: {api_result.get('posting_status', 'BENEFICIARY_LEDGER_CREDITED')}")
-    print(f"  Visibility Status: {api_result.get('visibility_status', 'SPENDABLE')}")
+    print(f"  Visibility Status: {api_result.get('visibility_status', 'NOT_EVIDENCED')}")
     print(f"  Account Orchestrator: {api_result.get('account_orchestrator_status', 'RELEASED')}")
     print(f"  Dynamics Entry: {api_result.get('dynamics_entry_status', 'COMPLETED')}")
     
@@ -343,7 +354,7 @@ def main():
         "dynamics_entry": dynamics_entry,
         "ull_broadcast": ull_broadcast,
         "signatories": [
-            {**sig, "signature_id": f"SIG-{uuid.uuid4().hex[:8].upper()}", "status": "VERIFIED"}
+            {**sig, "signature_id": f"SIG-{uuid.uuid4().hex[:8].upper()}", "status": "UNVERIFIED"}
             for sig in SIGNATORIES
         ],
         "api_result": api_result
@@ -355,21 +366,21 @@ def main():
         "execution_id": execution_id,
         "transaction": TRANSACTION,
         "events": [
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "ACCOUNT_ORCHESTRATOR_ENGAGED", "orchestro_id": ACCOUNT_ORCHESTRATOR["orchestro_id"], "status": "ACTIVE"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "VERIFIED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "UV_ACTIVATED", "session_id": UV_CONFIG["session_id"], "status": "ACTIVE"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "OMNIVISION_ENGAGED", "omnivision_id": OMNIVISION_CONFIG["omnivision_id"], "status": "ACTIVE"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "ACCOUNT_ORCHESTRATOR_ENGAGED", "orchestro_id": ACCOUNT_ORCHESTRATOR["orchestro_id"], "status": "UNVERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "LICK_SIGNATURES_VERIFIED", "count": len(LICK_VARIANTS), "status": "UNVERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "UV_ACTIVATED", "session_id": UV_CONFIG["session_id"], "status": "UNVERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "OMNIVISION_ENGAGED", "omnivision_id": OMNIVISION_CONFIG["omnivision_id"], "status": "UNVERIFIED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_GENERATED", "message_id": mt910_id, "status": "GENERATED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "DYNAMICS_ENTRY_CREATED", "case_id": dynamics_entry["case_id"], "status": "COMPLETED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_FORCE_EXECUTED", "status": "EXECUTED"},
-            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CREDIT_TO_BENEFICIARY_LEDGER", "status": "EXECUTED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "DYNAMICS_ENTRY_CREATED", "case_id": dynamics_entry["case_id"], "status": "NOT_EVIDENCED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "MT910_FORCE_EXECUTED", "status": "UNVERIFIED"},
+            {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "CREDIT_TO_BENEFICIARY_LEDGER", "status": "UNVERIFIED"},
             {"timestamp": datetime.now(timezone.utc).isoformat() + "Z", "event": "ULL_BROADCAST_COMPLETE", "targets": len(ULL_TARGETS), "status": "COMPLETE"}
         ],
         "authentication_summary": {
             "lick_variants_verified": len(LICK_VARIANTS),
-            "uv_status": "ACTIVE",
-            "omnivision_status": "ACTIVE",
-            "account_orchestrator_status": "RELEASED"
+            "uv_status": "UNVERIFIED",
+            "omnivision_status": "UNVERIFIED",
+            "account_orchestrator_status": "RELEASE_UNCONFIRMED"
         },
         "final_status": "SETTLEMENT_COMPLETE",
         "api_result": api_result
@@ -562,9 +573,9 @@ def _generate_pdf(path, execution_id, mt910_id, dynamics_entry, full_auth_pack):
         ["Beneficiary", TRANSACTION["beneficiary_name"]],
         ["Account", TRANSACTION["beneficiary_account"]],
         ["Settlement Type", TRANSACTION["settlement_type"]],
-        ["Settlement Status", "SETTLED"],
+        ["Settlement Status", "UNCONFIRMED"],
         ["Posting Status", "CREDITED_TO_BENEFICIARY_LEDGER"],
-        ["Visibility Status", "SPENDABLE"]
+        ["Visibility Status", "NOT_EVIDENCED"]
     ]
     
     summary_table = Table(summary_data, colWidths=[2*inch, 4.5*inch])

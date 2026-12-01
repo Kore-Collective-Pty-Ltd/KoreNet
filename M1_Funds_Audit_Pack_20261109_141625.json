@@ -1,0 +1,271 @@
+{
+  "auditPackType": "M1_FUNDS_SETTLEMENT_AUDIT_PACK",
+  "generatedAt": "2026-11-09T12:16:25.878676Z",
+  "generatedBy": "KoreNet Settlement Finalization System",
+  "version": "1.0.0",
+  "executiveSummary": {
+    "operation": "HSBC HK Ledger Dissolution to Mahkota Sovereign Vault",
+    "ledgerId": "KV-LEDGER-20170628-001",
+    "transactionId": "17-0628-789-US-1",
+    "amount": 9.9e+16,
+    "currency": "USD",
+    "fundClassification": "M1",
+    "status": "FINALIZED_AND_LOCKED",
+    "custodianship": "Joint (Thabiso Mokoena & Bryan Maiden)"
+  },
+  "sqlPersistence": {
+    "server": "korenet-sql-san-prod.database.windows.net",
+    "database": "KoreNetProd",
+    "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a",
+    "legs": {
+      "settlementLock": {
+        "sqlPersisted": true,
+        "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a",
+        "lockId": "SQL-LOCK-876C865B"
+      },
+      "m1Classification": {
+        "sqlPersisted": true,
+        "classificationId": "SQL-CLASS-876C865B"
+      },
+      "ullBroadcast": {
+        "sqlPersisted": true,
+        "broadcastId": "SQL-ULL-876C865B"
+      },
+      "korenetBroadcast": {
+        "sqlPersisted": true,
+        "broadcastId": "SQL-KNET-876C865B",
+        "successful": 12,
+        "total": 12
+      }
+    }
+  },
+  "settlementLock": {
+    "lockId": "SQL-LOCK-876C865B",
+    "lockType": "FINAL",
+    "lockStatus": "LOCKED",
+    "apiOk": true,
+    "lockedAt": "2026-11-09T12:16:25.878695Z",
+    "lockedBy": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ]
+  },
+  "fundClassification": {
+    "classificationId": "SQL-CLASS-876C865B",
+    "classification": "M1",
+    "liquidityLevel": "HIGHEST",
+    "regulatoryCategory": "MONETARY_BASE",
+    "centralBankReporting": true,
+    "classificationStatus": "FINALIZED",
+    "apiOk": true
+  },
+  "ullBroadcast": {
+    "broadcastId": "SQL-ULL-876C865B",
+    "blockchainAnchor": null,
+    "smartContractSync": true,
+    "broadcastStatus": "BROADCAST",
+    "apiOk": true,
+    "broadcastTimestamp": "2026-11-09T12:16:25.878703Z"
+  },
+  "korenetBroadcast": {
+    "broadcastId": "SQL-KNET-876C865B",
+    "systemsTargeted": 12,
+    "systemsList": [
+      "KoreNetwork",
+      "KorePulse",
+      "KoreGuard",
+      "KoreRouter",
+      "KoreSettlement",
+      "KoreHQ",
+      "KoreNation",
+      "KoreVault",
+      "KoreBridge",
+      "KoreChain",
+      "KoreOracle",
+      "KoreDoctor"
+    ],
+    "broadcastResults": [
+      {
+        "system": "KoreNetwork",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "korenetwork",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KorePulse",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "korepulse",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreGuard",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "koreguard",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreRouter",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "korerouter",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreSettlement",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "koresettlement",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreHQ",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "korehq",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreNation",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "korenation",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreVault",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "korevault",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreBridge",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "korebridge",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreChain",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "korechain",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreOracle",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "koreoracle",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      },
+      {
+        "system": "KoreDoctor",
+        "status": "SUCCESS",
+        "result": {
+          "success": true,
+          "system": "koredoctor",
+          "persisted": true,
+          "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a"
+        }
+      }
+    ],
+    "broadcastStatus": "COMPLETE"
+  },
+  "vaultDetails": {
+    "vaultId": "MAHKOTA-VAULT-20251018225553",
+    "vaultName": "Mahkota Ledger Sovereign Perpetual Vault",
+    "vaultType": "sovereign_perpetual_vault",
+    "jurisdiction": "MALAYSIA",
+    "regulatoryFramework": "BANK_NEGARA_MALAYSIA",
+    "balance": 9.9e+16,
+    "currency": "USD"
+  },
+  "custodianship": {
+    "type": "joint",
+    "custodians": [
+      "Thabiso Mokoena",
+      "Bryan Maiden"
+    ],
+    "threshold": 2,
+    "authorizedSigners": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ]
+  },
+  "complianceAndCertification": {
+    "regulatoryFramework": "BANK_NEGARA_MALAYSIA",
+    "complianceLevel": "SOVEREIGN_GRADE",
+    "amlVerification": "COMPLETED",
+    "kycVerification": "COMPLETED",
+    "ofacScreening": "PASSED",
+    "fatfCompliance": "VERIFIED",
+    "certificationHash": "886fceca-677a-4dde-8580-dd8f08efde08"
+  },
+  "digitalSignatures": {
+    "signedBy": [
+      "BW Maiden Governor",
+      "Thabiso Mokoena",
+      "General Benjii",
+      "Kore Society Sovereign DAO Cooperative"
+    ],
+    "signedAt": "2026-11-09T12:16:25.878739Z",
+    "signatureMethod": "LICK_HMAC_SHA256",
+    "certificateHash": "e7ea7d4a-3030-40c9-80b4-c90cd62735b2"
+  },
+  "notarization": {
+    "notarizedBy": "KoreNet Notary Service",
+    "notarizedAt": "2026-11-09T12:16:25.878746Z",
+    "notaryPublic": "Kore Collective Notary",
+    "digitalSeal": "0435f025-35f2-40ef-914a-ec14e088dc97",
+    "blockchainAnchor": null
+  },
+  "auditTrail": {
+    "dissolutionInitiated": "2025-10-18T22:55:53Z",
+    "settlementLocked": "2026-11-09T12:16:25.878755Z",
+    "m1ClassificationFinalized": "2026-11-09T12:16:25.878757Z",
+    "ullBroadcastCompleted": "2026-11-09T12:16:25.878759Z",
+    "korenetBroadcastCompleted": "2026-11-09T12:16:25.878761Z",
+    "auditPackGenerated": "2026-11-09T12:16:25.878762Z"
+  }
+}

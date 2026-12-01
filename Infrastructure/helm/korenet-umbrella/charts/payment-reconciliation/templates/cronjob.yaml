@@ -1,4 +1,4 @@
-{{- if .Values.cronJobs.reconciliation.enabled }}
+{{- if (.Values.cronJobs | default dict).reconciliation.enabled }}
 apiVersion: batch/v1
 kind: CronJob
 metadata:

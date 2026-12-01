@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: assignment-indirection status literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes.
+
 """
 SWIFT MT103 Tracer Delivery Report Generator
 Generates comprehensive tracer with immutable TRN and UETR
@@ -370,7 +375,7 @@ class TracerDeliveryReportGenerator:
         
         # Immutability verification
         story.append(Paragraph('IMMUTABILITY VERIFICATION', self.styles['TracerSubsection']))
-        verification_status = "VERIFIED - References are cryptographically sealed and immutable"
+        verification_status = "UNVERIFIED - seal/immutability claim not independently evidenced"
         story.append(Paragraph(f'Status: {verification_status}', self.styles['TracerBody']))
         story.append(Paragraph(f'Seal Timestamp: {self.transaction_ref.timestamp.isoformat()}', self.styles['TracerBody']))
         story.append(Spacer(1, 10))
@@ -416,7 +421,7 @@ class TracerDeliveryReportGenerator:
         codes_data = [
             ['MT103 ACK Code:', mt103_ack],
             ['MT910 CR Code:', mt910_cr],
-            ['Confirmation Status:', 'CONFIRMED'],
+            ['Confirmation Status:', 'UNCONFIRMED'],
             ['Confirmation Timestamp:', self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
         ]
         
@@ -574,7 +579,7 @@ class TracerDeliveryReportGenerator:
         # Delivery Status
         story.append(Paragraph('DELIVERY STATUS', self.styles['TracerSubsection']))
         delivery_data = [
-            ['Tracer Status:', 'DELIVERED'],
+            ['Tracer Status:', 'UNVERIFIED'],
             ['Delivery Timestamp:', self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')],
             ['Delivery Method:', 'SWIFT gpi / KoreNet Direct'],
             ['Delivery Confirmation:', f"DLV-{uuid.uuid4().hex[:12].upper()}"],
@@ -602,8 +607,8 @@ class TracerDeliveryReportGenerator:
             ['Settlement Method:', self.payment_data['settlement_method']],
             ['Value Date:', self.payment_data['value_date']],
             ['Execution Date:', self.payment_data['execution_date']],
-            ['Settlement Status:', 'COMPLETED'],
-            ['Final Credit:', 'CONFIRMED'],
+            ['Settlement Status:', 'NOT_EVIDENCED'],
+            ['Final Credit:', 'UNCONFIRMED'],
         ]
         table = self._create_data_table(settlement_data)
         story.append(table)

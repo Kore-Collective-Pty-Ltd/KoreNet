@@ -1262,6 +1262,101 @@ would breach the privacy boundary in section 17 and fabricate personal transacti
 so the scope cannot be reopened silently. Reopening requires an employee-owned
 transaction source with a verified ownership key — not a `vault_id` or `linked_by` join.
 
+Incident diagnosis must distinguish this intentional backend `503` from alert
+delivery failures. The combined `Backend and incident routing unavailable` response
+retains `upstream_status` and adds `incident_routing.failed_destinations` (`Teams`
+and/or `EventBus`) plus `incident_routing.teams_http_status`. A null Teams status
+means no HTTP rejection status was captured; it is not a successful delivery.
+Unhandled request failures expose the same routing fields without backend status.
+
+The [incident fan-out](../../services/banking-portal/operational_fanout.py) logs
+Teams delivery failures as `incident.delivery.failed` and attempts a separate,
+deterministically identified audit publication to `korenet-infrastructure-errors`.
+It records the HTTP status, exception type and correlation metadata, never the
+webhook URL, response body or raw exception text. Both destinations remain mandatory;
+failure of either still returns `503`. Audit publication failure is logged explicitly
+and never recursively retried. Teams cards identify EventBus publication as `PUBLISHED`
+or `FAILED`; publication does not assert consumer receipt.
+These diagnostics do not repair a rejected webhook
+or authorize reopening customer-ledger reads. Operators must use the captured HTTP
+status to investigate the configured Teams destination through approved configuration
+management, without replaying a payment to test alert delivery.
+
+#### Investec nostro: institutional activity and customer allocations
+
+The opt-in [Investec reader](../../services/banking-portal/investec_nostro.py)
+provides two distinct read-only views:
+
+- `/nostro` and `GET /api/v2/treasury/nostro/transactions` use the existing `Nostro`
+  module grant and require explicit account-level treasury-reader membership.
+  They return institutional bank activity, never an assertion that it belongs to
+  an employee. An Administrator or Employee role alone does not grant access.
+- With `KOREBANK_TRANSACTION_SOURCE=investec-nostro`, the dashboard, transaction
+  page and `GET /api/v2/accounts/transactions` use only reviewed allocations
+  belonging to the signed-in email and authenticated tenant. The default remains
+  `backend`; an unknown source value fails rather than falling back.
+
+Configure `KOREBANK_INVESTEC_PB_URL` to the approved internal `investec-pb` HTTP
+service and mount an operator-reviewed JSON register read-only at
+`KOREBANK_INVESTEC_NOSTRO_REGISTER`. No bank credentials or default ownership
+records are added to the portal. Provisioning a real register is separate from
+shipping this capability: a missing register or ownership allocation remains a
+`503`, not an empty history. Production activation and deployment remain governed.
+
+The register has integer `version: 1`, an `accounts` array and an `allocations`
+array. Every record requires a non-empty `verificationReference` and a non-future,
+timezone-aware `verifiedAtUtc`. These references record operator review; they are
+not independently verified signatures or bank-issued ownership attestations.
+
+| Record | Required fields |
+|---|---|
+| Account scope | `tenantId` (UUID), `accountId` (Investec API's opaque ID, not an inferred account number), `currency` (three-letter uppercase code), `displayName`, `treasuryReaders` (explicit email list), verification fields |
+| Customer allocation | `tenantId`, `accountId`, `allocationId`, `employeeEmail`, `subledgerId`, `transactionSha256`, `bookingDate` (`YYYY-MM-DD`), positive exact-string `amount`, `currency`, reviewed customer-facing `description`, verification fields |
+
+Use the authenticated `tid` claim or the validated M365 session's `tenant` field;
+missing or conflicting tenants fail closed. No query parameter, forwarded tenant
+header, institution name, vault join or description match establishes ownership.
+The existing module, activation, KYC and personal-identity override checks remain
+in force. The JWT middleware retains the validated tenant claim as identity metadata
+without changing role grants.
+
+The bank account must appear exactly once in the connector's account list. Its
+currency must match the register using either the account-list currency or, when
+that field is absent, the bank balance endpoint's currency; a configured currency
+alone is not bank evidence. The transaction fingerprint is SHA-256 over UTF-8
+canonical JSON of `{"accountId": account_id, "transaction": transaction}` using
+sorted keys, compact separators and exact decimal strings. The institutional
+view exposes that fingerprint as a **collection identifier**, not a bank-assigned
+reference. A reviewer can use it to record allocations; no allocation is created
+automatically. Duplicate bank rows or allocation identities are rejected rather
+than guessed or deduplicated.
+
+For each bank entry, the sum of allocations across all customers **and tenants**
+sharing that account must not exceed the bank amount. Missing or changed evidence
+within the requested window blocks the customer view; the institutional view does
+not require successful customer allocation matching. Personal results contain only
+the reviewed allocation amount and description, not the full bank amount, account
+ID, institutional counterparty narrative or other customers' allocations.
+`status: allocated` describes the register, not bank settlement.
+`historyCoverage: reviewed-allocations-only` does not assert complete spending
+history; an empty result means no registered allocations in that window.
+
+Booking-date windows default to UTC today minus 30 days through today, inclusive,
+with a maximum end-minus-start of 93 days and no future end date. Source posting
+dates are retained as supplied; their date component is used for window matching,
+without inferring a source time zone. Limit is 1–100, default 50. Results disclose
+`availableCount` and `truncated`; UI views warn when entries are omitted by the
+limit. A source response advertising another page is refused rather than falsely
+reported as complete. Retrieval timestamps are generated by the reader, not
+bank-issued statement timestamps. No statement PDF or bank reference is fabricated.
+
+The [Investec connector](../../services/investec-pb/investec_client.py) preserves
+decimal transaction values as strings before gateway serialization, and allocation
+arithmetic uses `Decimal` without rounding. Source and mapping errors use the
+existing incident fan-out. Successful reads emit a metadata-only
+`banking.investec.nostro.read` audit through EventBus and Teams; an audit delivery
+failure withholds the data. Neither view invokes a payment or modifies a ledger.
+
 `ETransfer`, `Support`, `Security` and `Continuity` are now implemented and registered
 in navigation, so `unimplementedModules` is empty for an employee. Scope is deliberate:
 

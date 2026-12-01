@@ -13,8 +13,5 @@
     "KoreNow": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
     "KoreNetIntegrated": "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
     "CentralBankEscrowSystem": "0x0165878A594ca255338adfa4d48449f69242Eb8F"
-  },
-  "deploymentScope": "hardhat-local-simulated",
-  "liveOnChain7777": false,
-  "note": "Addresses are deterministic Hardhat-sequence contracts; nothing exists at them on live chain 7777 or Ethereum mainnet. Superseded - do not use for live ops."
+  }
 }

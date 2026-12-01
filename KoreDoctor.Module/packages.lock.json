@@ -208,8 +208,8 @@
       },
       "Grpc.Core.Api": {
         "type": "Transitive",
-        "resolved": "2.84.0",
-        "contentHash": "p2SOMl6q/GZ4/5MLkgboC/z55g4zKUEruRn/g46QgppjQBVnsLZVBU/9VO7n60ll38G3Eo8Zu9b7x+W01GKFVg=="
+        "resolved": "2.85.0",
+        "contentHash": "cpYu/nw/QhwHcRZMJbYD8lEllKrdwYMiDS4U3oH61nhYPUMNkcCcef4ulv11svHvTBThYV+ju332N9bCrfe7cQ=="
       },
       "Grpc.HealthCheck": {
         "type": "Transitive",
@@ -1005,7 +1005,6 @@
           "Microsoft.Data.SqlClient": "[6.1.3, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
           "Microsoft.Graph": "[5.78.0, )",
           "Microsoft.Kiota.Abstractions": "[1.22.2, )",
           "Newtonsoft.Json": "[13.0.3, )",
@@ -1031,7 +1030,6 @@
           "Google.Protobuf": "[3.28.3, )",
           "Grpc.AspNetCore": "[2.66.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.66.0, )",
-          "KoreNet.Common": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
@@ -1077,7 +1075,7 @@
       "korepulse.module": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.14.2, )",
+          "Azure.Identity": "[1.14.1, )",
           "Azure.Messaging.EventGrid": "[4.25.0, )",
           "Azure.Security.KeyVault.Secrets": "[4.8.0, )",
           "Common.Fabric": "[1.0.0, )",
@@ -1085,7 +1083,6 @@
           "Grpc.AspNetCore": "[2.67.0, )",
           "Grpc.AspNetCore.HealthChecks": "[2.70.0, )",
           "Grpc.AspNetCore.Server.Reflection": "[2.67.0, )",
-          "KoreNet.Common": "[7.7.7, )",
           "KoreNet.Messaging": "[7.7.7, )",
           "MessagePack": "[2.5.302, )",
           "Microsoft.AspNetCore.Authentication.Certificate": "[10.0.3, )",

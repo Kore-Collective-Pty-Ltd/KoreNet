@@ -1,0 +1,248 @@
+# Dedicated ingresses for *.korenet.cloud hosts that previously fell through
+# to the `korenet-cloud-wildcard` catch-all and rendered the Tenant Portal.
+#   kubectl apply -f deploy/k8s/fleet-subdomain-ingresses.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hooks
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: hooks.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-korenet-api
+            port:
+              number: 8080
+  tls:
+  - hosts:
+    - hooks.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korehq
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: korehq.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korehq
+            port:
+              number: 80
+  - host: korehq-backend.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korehq
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - korehq.korenet.cloud
+    - korehq-backend.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: koreid
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: id.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: koreid
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - id.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: korepassport
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: passport.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korepassport
+            port:
+              number: 8080
+  - host: korepassport.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korepassport
+            port:
+              number: 8080
+  tls:
+  - hosts:
+    - passport.korenet.cloud
+    - korepassport.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mesh
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: mesh.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: mesh
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - mesh.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gateway
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: gateway.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: korenet-regulatory-gateway
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - gateway.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: personas
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: personas.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: sentinel-persona
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - personas.korenet.cloud
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: omniversal
+  namespace: default
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: omniversal.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: omnibridge
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - omniversal.korenet.cloud
+    secretName: wildcardcloudcert-fullchain

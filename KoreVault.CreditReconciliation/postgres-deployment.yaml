@@ -1,2 +1,2 @@
-# DO NOT APPLY — the database is Azure SQL (managed).
-# Host: korenet-sql-san-prod.database.windows.net:1433 (Encrypted). Use ConnectionStrings__DefaultConnection from Key Vault.
+# DO NOT APPLY — PostgreSQL runs only on Azure Database for PostgreSQL Flexible Server (managed).
+# Host: korenetprog.postgres.database.azure.com:5432 (SSL). Use ConnectionStrings__DefaultConnection from Key Vault.

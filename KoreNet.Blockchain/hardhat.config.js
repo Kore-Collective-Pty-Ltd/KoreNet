@@ -1,6 +1,6 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("@openzeppelin/hardhat-upgrades");
-require("./scripts/lib/load-private-pairs-env").loadPrivatePairsEnv();
+require("./Scripts/lib/load-private-pairs-env").loadPrivatePairsEnv();
 
 // Resolve deployer private key for a given chain. We allow a chain-specific
 // env var (e.g. ETHEREUM_DEPLOYER_KEY) or fall back to the shared
@@ -57,13 +57,13 @@ module.exports = {
       url: process.env.KORECHAIN_RPC_URL || "https://rpc.korenet.cloud",
       accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
       chainId: parseInt(process.env.KORECHAIN_CHAIN_ID || "7777"),
-      gasPrice: "auto",
+      gasPrice: parseInt(process.env.KORECHAIN_GAS_PRICE || "0"),
     },
     korechain_testnet: {
       url: process.env.KORECHAIN_TESTNET_RPC_URL || "https://testnet-rpc.korenet.cloud",
       accounts: process.env.KORECHAIN_DEPLOYER_KEY ? [process.env.KORECHAIN_DEPLOYER_KEY] : [],
       chainId: parseInt(process.env.KORECHAIN_TESTNET_CHAIN_ID || "7778"),
-      gasPrice: "auto",
+      gasPrice: parseInt(process.env.KORECHAIN_TESTNET_GAS_PRICE || "0"),
     },
     // ── Public EVM mainnets (PR-6 ecosystem deploys) ─────────────────────────
     ethereum: {
@@ -171,13 +171,8 @@ module.exports = {
       }
     }
   },
-  sourcify: {
-    enabled: true
-  },
   etherscan: {
-    // hardhat-verify only uses the Etherscan V2 (multichain) API when apiKey is a
-    // single string; the per-network map below still targets the retired V1 API.
-    apiKey: process.env.ETHERSCAN_V2_API_KEY || {
+    apiKey: {
       mainnet:       process.env.ETHERSCAN_API_KEY || "",
       polygon:       process.env.POLYGONSCAN_API_KEY || "",
       bsc:           process.env.BSCSCAN_API_KEY || "",

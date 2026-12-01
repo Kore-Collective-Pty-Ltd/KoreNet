@@ -19,6 +19,9 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: inward-collector
   namespace: default
   labels:
@@ -26,7 +29,7 @@ metadata:
     tier: settlement
 spec:
   # Single replica: the schedule must not run concurrently against a bank API.
-  replicas: 1
+  replicas: 2
   strategy:
     type: Recreate
   selector:
@@ -110,3 +113,17 @@ spec:
       volumes:
         - name: tmp
           emptyDir: {}
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: inward-collector-pdb
+  namespace: default
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: inward-collector

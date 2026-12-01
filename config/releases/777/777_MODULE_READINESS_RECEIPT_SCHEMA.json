@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://korenet.cloud/schemas/release777/module-readiness-receipt.json",
+  "title": "KoreNet Release 777 Module Readiness Receipt",
+  "description": "Contract for an authoritative module readiness receipt accepted by the Release 777 evidence gate. This schema defines the required shape only; it does not confer readiness and a schema-valid document is still evaluated for outcome, scope and negative nested results.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "receiptType",
+    "releaseClass",
+    "module",
+    "environment",
+    "verification"
+  ],
+  "properties": {
+    "receiptType": {
+      "type": "string",
+      "enum": [
+        "release777-module-evidence",
+        "release777-module-receipt",
+        "release777-readiness-receipt"
+      ],
+      "description": "Explicit Release 777 module evidence type. Alternatively `releaseClass`/`release` may carry the 777 scope and `type` may carry the evidence type."
+    },
+    "releaseClass": {
+      "type": "string",
+      "const": "777",
+      "description": "Release scope marker. Also accepted: `release` as a string '777', or an object with `class`/`releaseClass`/`id` equal to '777'."
+    },
+    "release": {
+      "description": "Alternative release scope carrier.",
+      "oneOf": [
+        { "type": "string", "const": "777" },
+        {
+          "type": "object",
+          "properties": {
+            "class": { "type": "string", "const": "777" },
+            "releaseClass": { "type": "string", "const": "777" },
+            "id": { "type": "string", "const": "777" }
+          }
+        }
+      ]
+    },
+    "module": {
+      "type": "string",
+      "description": "Structured module identity. Must resolve to the evaluated module or an accepted alias (e.g. crm-portal for crm, ncd-portal for ncd, kcm1-frontend for kcm1, korebank-ledger for korebank, wise-portal for wise).",
+      "examples": ["crm", "crm-portal", "ncd-portal", "kcm1-frontend", "korebank-ledger", "wise-portal"]
+    },
+    "environment": {
+      "type": "string",
+      "description": "Must explicitly match the requested evaluation environment: production (aliases: prod, live), staging (stage, preproduction, preprod), or development (dev, local).",
+      "examples": ["production"]
+    },
+    "verification": {
+      "description": "Machine-verifiable outcome section is NOT required under this key; the evaluator requires at least one of the top-level outcome keys below to carry an explicit positive value. `verification` content is free-form provenance."
+    },
+    "status": {
+      "type": "string",
+      "description": "Top-level outcome key. Accepted positive values: pass, passed, ready, ok, success, succeeded, successful, healthy, validated, verified, complete, completed.",
+      "examples": ["PASS", "verified"]
+    },
+    "verdict": {
+      "type": "string",
+      "description": "Alternative top-level outcome key with the same positive value set as `status`."
+    },
+    "decision": { "type": "string" },
+    "result": { "type": "string" },
+    "outcome": { "type": "string" },
+    "state": { "type": "string" },
+    "correlationId": {
+      "type": "string",
+      "description": "Correlation of the verification that produced this receipt."
+    },
+    "runbookId": { "type": "string" },
+    "verifiedAtUtc": { "type": "string", "format": "date-time" },
+    "verifiedBy": { "type": "string" },
+    "evidence": { "description": "Free-form supporting evidence; nested negative outcome keys (status/verdict/decision/result/outcome/state with blocked/hold/fail/failed/failure/not_ready/error/unhealthy/degraded/rejected/rolled_back) force HOLD." }
+  },
+  "anyOf": [
+    { "required": ["status"] },
+    { "required": ["verdict"] },
+    { "required": ["decision"] },
+    { "required": ["result"] },
+    { "required": ["outcome"] },
+    { "required": ["state"] }
+  ],
+  "not": {
+    "anyOf": [
+      {
+        "properties": {
+          "mode": { "type": "string", "pattern": "^(?i)(dry[_-]?run|prepare[_-]?dry[_-]?run|shadow|shadow[_-]?mode|proposal|proposed|simulation|simulated|test)$" }
+        },
+        "required": ["mode"]
+      },
+      {
+        "properties": {
+          "executionMode": { "type": "string", "pattern": "^(?i)(dry[_-]?run|prepare[_-]?dry[_-]?run|shadow|shadow[_-]?mode|proposal|proposed|simulation|simulated|test)$" }
+        },
+        "required": ["executionMode"]
+      },
+      {
+        "properties": {
+          "runMode": { "type": "string", "pattern": "^(?i)(dry[_-]?run|prepare[_-]?dry[_-]?run|shadow|shadow[_-]?mode|proposal|proposed|simulation|simulated|test)$" }
+        },
+        "required": ["runMode"]
+      },
+      {
+        "properties": {
+          "rolloutMode": { "type": "string", "pattern": "^(?i)(dry[_-]?run|prepare[_-]?dry[_-]?run|shadow|shadow[_-]?mode|proposal|proposed|simulation|simulated|test)$" }
+        },
+        "required": ["rolloutMode"]
+      }
+    ]
+  },
+  "examples": [
+    {
+      "receiptType": "release777-module-evidence",
+      "releaseClass": "777",
+      "module": "crm",
+      "environment": "production",
+      "status": "PASS",
+      "verification": "authoritative production readiness verification",
+      "correlationId": "00000000-0000-0000-0000-000000000000",
+      "verifiedAtUtc": "2026-11-28T00:00:00Z",
+      "verifiedBy": "authorized release verification process"
+    }
+  ]
+}

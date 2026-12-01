@@ -12,11 +12,11 @@
 # see deferredLeg. It is not part of this runbook.
 
 runbookId: RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001
-version: "2.0.0"
+version: "2.1.0"
 # Both parties are resolved and the handler is registered. Execution still
 # requires signed approval, the exact confirmation phrase, PNR Armed and a clear
 # kill-switch.
-status: ACTIVE
+status: EXECUTABLE
 title: Wells Fargo ACH to Media Law Group IOLTA at Wells Fargo, USD 777,777.77
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001"
@@ -37,6 +37,12 @@ contract:
   dualApprovalRequired: false
   approverAuthorityId: bryan-maiden
   failClosed: true
+  observeOnly: false
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 payment:
   amount: "777777.77"
   currency: USD

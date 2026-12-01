@@ -162,9 +162,50 @@ def main() -> int:
         "type": 2, "value": 0,
     }
     signed = acct.sign_transaction(tx)
-    tx_hash = _rpc("eth_sendRawTransaction",
-                   ["0x" + signed.raw_transaction.hex()])["result"]
+
+    # W7-SCRIPTS-SWEEP: durable claim before broadcast. A rerun must not
+    # send a second USDT transfer for the same vault/destination/amount —
+    # the tx nonce alone does not dedupe across runs.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from payment_idempotency import PaymentGuard, record_script_decision
+
+    guard = PaymentGuard()
+    payment_id = f"{RUNBOOK}:KCSA-USDT:{vault.lower()}:{DESTINATION.lower()}:{AMOUNT_BASE}"
+    instruction = {
+        "vault": vault.lower(), "destination": DESTINATION.lower(),
+        "amountBase": AMOUNT_BASE, "contract": USDT_CONTRACT.lower(),
+        "chainId": 1,
+    }
+    try:
+        claim = guard.claim(payment_id, instruction, channel="eth-broadcast")
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        report["status"] = f"REFUSED — IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+        print(json.dumps(report, indent=1))
+        return 2
+    if claim.status == "duplicate":
+        report["status"] = ("ALREADY_BROADCAST — identical withdrawal already "
+                            "dispatched and acknowledged; not resubmitted")
+        report["dedupeSkipped"] = True
+        print(json.dumps(report, indent=1))
+        return 0
+    if claim.status == "indeterminate":
+        report["status"] = ("INDETERMINATE — prior broadcast outcome unknown; "
+                            "reconcile on-chain before any resubmission")
+        print(json.dumps(report, indent=1))
+        return 2
+
+    try:
+        tx_hash = _rpc("eth_sendRawTransaction",
+                       ["0x" + signed.raw_transaction.hex()])["result"]
+    except Exception:
+        guard.finish(payment_id, instruction, "indeterminate",
+                     detail="broadcast RPC failed — outcome unknown")
+        raise
     report["txHash"] = tx_hash
+    # Broadcast accepted by the RPC — record acknowledged now so a crash
+    # before receipt polling still leaves an honest dedupe record.
+    guard.finish(payment_id, instruction, "acknowledged",
+                 detail=f"broadcast txHash={tx_hash}")
 
     import time
     for _ in range(60):
@@ -186,6 +227,19 @@ def main() -> int:
     out = EVIDENCE_DIR / f"kcsa-usdt-withdraw-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.json"
     out.write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
+    if report["status"].startswith("CONFIRMED"):
+        record_script_decision(
+            scope=f"{RUNBOOK}:KCSA-USDT",
+            decision="accept_for_purpose",
+            rule_id="ERC20_WITHDRAW_CONFIRM",
+            evidence_ref=f"tx:{report.get('txHash')}",
+            next_authorised_action=(
+                "verify destination-side credit before treating the "
+                "withdrawal as complete — on-chain confirmation is "
+                "transfer evidence, not destination-posting evidence"
+            ),
+            service=RUNBOOK,
+        )
     return 0 if report["status"].startswith("CONFIRMED") else 1
 
 

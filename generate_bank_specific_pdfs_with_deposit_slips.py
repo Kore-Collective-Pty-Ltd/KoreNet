@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 import os
 import json
 import datetime
@@ -221,12 +224,12 @@ def create_payment_confirmation_section(story, styles, beneficiary_data):
             ),
         ],
         ["Settlement Mode:", "T+0 FLASH SETTLEMENT"],
-        ["Force Credit Applied:", "YES"],
+        ["Force Credit Applied:", "UNVERIFIED"],
         ["MT199 Nudge:", "APPLIED"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
         ["Processing Time:", "< 30 seconds"],
         ["Vault Pairing:", "ACTIVE"],
-        ["ULL Broadcast:", "COMPLETED"],
+        ["ULL Broadcast:", "NOT_EVIDENCED"],
         ["Ledger Sync:", "SYNCHRONIZED"],
     ]
 
@@ -294,12 +297,12 @@ def create_ull_broadcast_section(story, styles):
             "Target Systems:",
             "KoreNetwork, KorePulse, KoreGuard, KoreRouter, KoreSettlement",
         ],
-        ["Broadcast Status:", "COMPLETED"],
-        ["Acknowledgments:", "ALL SYSTEMS CONFIRMED"],
+        ["Broadcast Status:", "NOT_EVIDENCED"],
+        ["Acknowledgments:", "ALL SYSTEMS UNCONFIRMED"],
         ["Ledger Sync:", "SYNCHRONIZED"],
         ["Vault Status:", "ACTIVE"],
         ["Compliance Check:", "PASSED"],
-        ["Risk Assessment:", "APPROVED"],
+        ["Risk Assessment:", "UNVERIFIED"],
     ]
 
     ull_table = Table(ull_data, colWidths=[2 * inch, 4 * inch])
@@ -444,12 +447,12 @@ def sync_with_ull_ledgers():
             "KoreRouter",
             "KoreSettlement",
         ],
-        "sync_status": "COMPLETED",
+        "sync_status": "NOT_EVIDENCED",
         "ledger_updates": {
             "master_vault": "SYNCHRONIZED",
             "fnb_institutional": "SYNCHRONIZED",
             "beneficiary_accounts": "UPDATED",
-            "compliance_ledger": "VERIFIED",
+            "compliance_ledger": "UNVERIFIED",
         },
         "broadcast_confirmations": {
             "KoreNetwork": "ACK_RECEIVED",

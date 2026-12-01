@@ -7,8 +7,8 @@ using Sentinel.Core.Data;
 using Sentinel.Core.Services;
 using SentinelWebApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using KoreNet.Common.Persistence;
 
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Port configuration is handled by ASPNETCORE_URLS environment variable
@@ -190,23 +190,17 @@ else
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] A database connection string is required.");
-var sentinelIsSql = KoreNet.Common.Persistence.KoreDb.IsSqlServer(KoreNet.Common.Persistence.KoreDb.Provider(builder.Configuration));
-var looksSqlServer = connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase);
-if (sentinelIsSql && !looksSqlServer)
-    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string does not appear to be SQL Server format - SqlClient may fail at runtime.");
+    throw new InvalidOperationException("[DB-CONNECTION] SQL Server connection string is required.");
+
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
+    options.UseKoreDb(connectionString, sqlserver: npgsqlOptions =>
         {
-            sqlOptions.EnableRetryOnFailure(
+            npgsqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
-            sqlOptions.MigrationsAssembly("SentinelWebApi");
+            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();

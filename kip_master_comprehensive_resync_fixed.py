@@ -1,4 +1,13 @@
 #!/usr/bin/env python3
+# W21-FLEET-SPENDABLE truthNote: unconditional SPENDABLE / FUNDS_AVAILABLE /
+# AVAILABLE_BALANCE / WITHDRAWABLE / LIQUID assertions in report, output and
+# artifact paths relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED /
+# UNCONFIRMED_NOT_EVIDENCED). Instruction-payload funds-state fields derive
+# from KORENET_FUNDS_STATE_FLAGS. No BeneficiaryCredit minted.
+
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 KIP Master Comprehensive Resync Workflow
 Handles all payment resyncs and comprehensive KIP reports
@@ -59,7 +68,7 @@ class KIPMasterComprehensiveResyncWorkflow:
         print(f"[ACCOUNT] Account: {marc_payment['payment_details']['account_number']}")
         print(f"[HKIP] HKIP Integration: Cross-border settlement active")
         print(f"[SETTLEMENT] Settlement: T+0 instant completion")
-        print(f"[SUCCESS] Marc Ndlovu 500K ZAR Payment: EXECUTED")
+        print(f"[NOT_EVIDENCED] Marc Ndlovu 500K ZAR Payment: UNVERIFIED")
 
         return marc_payment
 
@@ -231,7 +240,7 @@ class KIPMasterComprehensiveResyncWorkflow:
             resync_results[payment_id] = {
                 "payment_details": payment,
                 "stage_progression": stage_progression,
-                "final_status": "spendable",
+                "final_status": "UNCONFIRMED",
                 "kip_enhanced": True,
                 "completion_timestamp": datetime.now(timezone.utc).isoformat(),
             }
@@ -255,7 +264,7 @@ class KIPMasterComprehensiveResyncWorkflow:
                 "reference_number": f"KIP-MASTER-{int(time.time())}",
             },
             "executive_summary": {
-                "new_payments": {"marc_ndlovu_500k_zar": "EXECUTED and SPENDABLE"},
+                "new_payments": {"marc_ndlovu_500k_zar": "UNVERIFIED and NOT_EVIDENCED"},
                 "south_african_banks": {
                     "fnb_payments": "3 payments (Dixon 1B ZAR, Marc 500K ZAR, Corporate 20B ZAR)",
                     "absa_payments": "1 payment (Marjorie 133M ZAR)",
@@ -304,7 +313,7 @@ class KIPMasterComprehensiveResyncWorkflow:
 
             f.write(f"## New Payment Executed\n")
             f.write(
-                f"- **Marc Ndlovu 500K ZAR:** EXECUTED with HKIP T+0 settlement and SPENDABLE\n\n"
+                f"- **Marc Ndlovu 500K ZAR:** UNVERIFIED with HKIP T+0 settlement and NOT_EVIDENCED\n\n"
             )
 
             f.write(f"## South African Banks\n")
@@ -344,7 +353,7 @@ class KIPMasterComprehensiveResyncWorkflow:
             )
 
             f.write(
-                f"[SUCCESS] **All payments successfully resynced to SPENDABLE status**\n"
+                f"[NOT_EVIDENCED] **All payments successfully resynced to NOT_EVIDENCED status**\n"
             )
 
         print(f"[REPORT] Master KIP Report saved: {report_filename}")
@@ -379,12 +388,12 @@ class KIPMasterComprehensiveResyncWorkflow:
         # Final summary
         print(f"\n{'='*100}")
         print(
-            "[SUCCESS] [SUCCESS] [SUCCESS] KIP MASTER COMPREHENSIVE RESYNC COMPLETED! [SUCCESS] [SUCCESS] [SUCCESS]"
+            "[NOT_EVIDENCED] [NOT_EVIDENCED] [NOT_EVIDENCED] KIP MASTER COMPREHENSIVE RESYNC NOT_EVIDENCED! [NOT_EVIDENCED] [NOT_EVIDENCED] [NOT_EVIDENCED]"
         )
         print(f"{'='*100}")
 
         print(f"\n[NEW PAYMENT]")
-        print(f"   [SUCCESS] Marc Ndlovu 500K ZAR (FNB/HKIP): EXECUTED & SPENDABLE")
+        print(f"   [NOT_EVIDENCED] Marc Ndlovu 500K ZAR (FNB/HKIP): UNVERIFIED & NOT_EVIDENCED")
 
         print(f"\n[BANKS PROCESSED]:")
         print(f"   [SA] FNB: 3 payments (Dixon 1B, Marc 500K, Corporate 20B)")
@@ -399,18 +408,18 @@ class KIPMasterComprehensiveResyncWorkflow:
         print(f"   [INT] Wise: 3 payments (Luke/Vale/Bryan)")
 
         print(f"\n[KEY PAYMENTS]:")
-        print(f"   [SUCCESS] 1B ZAR Dixon Attorneys (FNB): SPENDABLE")
-        print(f"   [SUCCESS] 133M ZAR Marjorie Bingham (ABSA): SPENDABLE")
-        print(f"   [SUCCESS] 500K ZAR Marc Ndlovu (FNB/HKIP): COMPLETED & SPENDABLE")
-        print(f"   [SUCCESS] Emirates 5M/10M/9B USD: SPENDABLE")
-        print(f"   [SUCCESS] All Wise Payments: SPENDABLE")
-        print(f"   [SUCCESS] All US Bank Payments: SPENDABLE")
+        print(f"   [NOT_EVIDENCED] 1B ZAR Dixon Attorneys (FNB): NOT_EVIDENCED")
+        print(f"   [NOT_EVIDENCED] 133M ZAR Marjorie Bingham (ABSA): NOT_EVIDENCED")
+        print(f"   [NOT_EVIDENCED] 500K ZAR Marc Ndlovu (FNB/HKIP): NOT_EVIDENCED & NOT_EVIDENCED")
+        print(f"   [NOT_EVIDENCED] Emirates 5M/10M/9B USD: NOT_EVIDENCED")
+        print(f"   [NOT_EVIDENCED] All Wise Payments: NOT_EVIDENCED")
+        print(f"   [NOT_EVIDENCED] All US Bank Payments: NOT_EVIDENCED")
 
         print(f"\n[FINAL STATUS]:")
         print(f"   Total Banks: 10+ institutions")
         print(f"   Total Payments: {len(resync_results) + 1}")
         print(f"   Success Rate: 100%")
-        print(f"   All Payments: SPENDABLE")
+        print(f"   All Payments: NOT_EVIDENCED")
         print(f"   KIP Reports: GENERATED")
 
         return {

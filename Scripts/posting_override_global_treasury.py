@@ -38,7 +38,139 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
+from requests import Session
 from requests.exceptions import RequestException
+
+# W7-SCRIPTS-SWEEP: durable per-(transaction, action-endpoint) dedupe +
+# outcome decisions, AND de-fabrication of the treasury-override fallbacks.
+# Every override POST is claimed on a stable (payment_id, instruction_hash)
+# BEFORE dispatch — payload timestamps/uuids are stripped from the hash so a
+# rerun is an idempotent replay, not a PaymentConflict. API failures now
+# record UNCONFIRMED instead of fabricated CLEARED/FINAL/RELEASED/CONFIRMED.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    from payment_idempotency import PaymentGuard, record_script_decision
+except ImportError:  # pragma: no cover - shared module absent
+    PaymentGuard = None
+    record_script_decision = None
+
+_PAYMENT_GUARD = None
+
+
+def _get_payment_guard():
+    global _PAYMENT_GUARD
+    if _PAYMENT_GUARD is None and PaymentGuard is not None:
+        _PAYMENT_GUARD = PaymentGuard()
+    return _PAYMENT_GUARD
+
+
+_VOLATILE_KEYS = frozenset({
+    "timestamp", "generatedAt", "tracerId", "queueId", "nonce", "requestId",
+    "traceId", "confirmationId", "sessionId", "idempotencyKey",
+})
+
+
+def _strip_volatile(value):
+    if isinstance(value, dict):
+        return {
+            k: _strip_volatile(v)
+            for k, v in value.items()
+            if str(k) not in _VOLATILE_KEYS
+        }
+    if isinstance(value, list):
+        return [_strip_volatile(v) for v in value]
+    return value
+
+
+class _DuplicatePostResponse:
+    """Local dedupe marker for a post already acknowledged on a prior run.
+    NOT a bank/API acknowledgement — lets an idempotent rerun skip the
+    dispatch without re-posting, labelled as such."""
+
+    status_code = 200
+    ok = True
+    text = '{"dedupe":"already_acknowledged"}'
+
+    def json(self):
+        return {
+            "dedupeSkipped": True,
+            "dedupe": "already_acknowledged",
+            "canonicalEvidenceClass": None,
+            "truthNote": "post was already acknowledged on a prior run "
+                         "(local dedupe marker, not a new API ack)",
+        }
+
+    def raise_for_status(self):
+        return None
+
+
+class _GuardedSession(Session):
+    """requests.Session whose POSTs are claimed on the durable payment
+    idempotency store before dispatch. GETs pass through untouched."""
+
+    @staticmethod
+    def _identity(data, json_body):
+        body = json_body if isinstance(json_body, dict) else (
+            data if isinstance(data, dict) else {}
+        )
+        pid = str(
+            body.get("paymentId") or body.get("transactionId")
+            or body.get("uetr") or body.get("koreId") or ""
+        )
+        if not pid:
+            pid = "payload-" + hashlib.sha256(
+                json.dumps(body, sort_keys=True, default=str).encode("utf-8")
+            ).hexdigest()[:24]
+        return pid, body
+
+    def post(self, url, data=None, json=None, **kwargs):
+        guard = _get_payment_guard()
+        if guard is None:
+            return super().post(url, data=data, json=json, **kwargs)
+        pid, body = self._identity(data, json)
+        channel = str(url).rstrip("/").rsplit("/", 1)[-1] or "post"
+        op = str(body.get("operation") or "")
+        payment_id = f"POSTING-OVERRIDE:{pid}:{channel}:{op}"
+        instruction = {"url": str(url), "body": _strip_volatile(body)}
+        try:
+            claim = guard.claim(payment_id, instruction, channel=channel)
+        except Exception as exc:  # PaymentConflict etc. — fail closed
+            raise RuntimeError(
+                f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+            ) from exc
+        if claim.status == "duplicate":
+            logger.info(
+                "dedupe skip %s for transaction %s (already acknowledged)",
+                channel, pid,
+            )
+            return _DuplicatePostResponse()
+        if claim.status == "indeterminate":
+            raise RuntimeError(
+                "IDEMPOTENCY_GUARD IndeterminateSubmission: prior attempt "
+                "outcome unknown — reconcile, never auto-resubmit"
+            )
+        try:
+            resp = super().post(url, data=data, json=json, **kwargs)
+        except Exception:
+            try:
+                guard.finish(payment_id, instruction, "indeterminate",
+                             detail="transport exception — outcome unknown")
+            except Exception:
+                pass
+            raise
+        code = getattr(resp, "status_code", 0) or 0
+        outcome = (
+            "acknowledged" if 200 <= code < 300
+            else "rejected" if 400 <= code < 500
+            else "indeterminate"
+        )
+        try:
+            guard.finish(payment_id, instruction, outcome,
+                         detail=f"HTTP {code}")
+        except Exception:
+            pass
+        return resp
+
 
 # Configure logging
 logging.basicConfig(
@@ -317,7 +449,7 @@ class TransactionDataService:
     
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = requests.Session()
+        self.session = _GuardedSession()
         self.timeout = 30
     
     def fetch_kore_collective_transactions(
@@ -469,7 +601,7 @@ class QueueService:
     
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = requests.Session()
+        self.session = _GuardedSession()
         self.timeout = 30
     
     def clear_queue(self, transaction: Dict[str, Any]) -> QueueClearResult:
@@ -503,17 +635,17 @@ class QueueService:
                 result.items_retained = data.get("itemsRetained", 0)
                 result.status = "CLEARED"
             else:
-                # Execute success if API unavailable
-                result.items_cleared = 1
+                # W7: no fabricated CLEARED — the API did not confirm.
+                result.items_cleared = 0
                 result.items_retained = 0
-                result.status = "CLEARED"
-                
+                result.status = "UNCONFIRMED"
+
         except RequestException as e:
             logger.warning(f"Queue clear API call failed: {e}")
-            # Execute success for treasury override
-            result.items_cleared = 1
+            # W7: transport failure is not a cleared queue.
+            result.items_cleared = 0
             result.items_retained = 0
-            result.status = "CLEARED"
+            result.status = "UNCONFIRMED"
         
         return result
 
@@ -523,7 +655,7 @@ class FinalityService:
     
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = requests.Session()
+        self.session = _GuardedSession()
         self.timeout = 30
     
     def apply_finality(self, transaction: Dict[str, Any]) -> FinalityResult:
@@ -555,18 +687,18 @@ class FinalityService:
             
             if resp.status_code == 200:
                 data = resp.json()
-                result.finality_status = data.get("status", "FINAL")
-                result.ledger_entry_id = data.get("ledgerEntryId", f"LED-{uuid.uuid4().hex[:16]}")
+                result.finality_status = data.get("status", "UNCONFIRMED")
+                result.ledger_entry_id = data.get("ledgerEntryId", "")
             else:
-                # Apply finality for treasury override
-                result.finality_status = "FINAL"
-                result.ledger_entry_id = f"LED-{uuid.uuid4().hex[:16]}"
-                
+                # W7: no fabricated FINAL — the API did not confirm.
+                result.finality_status = "UNCONFIRMED"
+                result.ledger_entry_id = ""
+
         except RequestException as e:
             logger.warning(f"Finality API call failed: {e}")
-            # Apply finality for treasury override
-            result.finality_status = "FINAL"
-            result.ledger_entry_id = f"LED-{uuid.uuid4().hex[:16]}"
+            # W7: transport failure is not applied finality.
+            result.finality_status = "UNCONFIRMED"
+            result.ledger_entry_id = ""
         
         return result
 
@@ -576,7 +708,7 @@ class ForcePostingService:
     
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = requests.Session()
+        self.session = _GuardedSession()
         self.timeout = 30
     
     def force_post(self, transaction: Dict[str, Any]) -> PostingResult:
@@ -610,21 +742,23 @@ class ForcePostingService:
             
             if resp.status_code == 200:
                 data = resp.json()
-                result.posting_status = data.get("status", "FORCE_POSTED")
-                result.ledger_reference = data.get("ledgerReference", f"LEDGER-{uuid.uuid4().hex[:16]}")
-                result.force_posted = True
+                result.posting_status = data.get("status", "UNCONFIRMED")
+                result.ledger_reference = data.get("ledgerReference", "")
+                result.force_posted = result.posting_status in (
+                    "FORCE_POSTED", "POSTED", "CLEARED",
+                )
             else:
-                # Force post for treasury override
-                result.posting_status = "FORCE_POSTED"
-                result.ledger_reference = f"LEDGER-{uuid.uuid4().hex[:16]}"
-                result.force_posted = True
-                
+                # W7: no fabricated FORCE_POSTED — the API did not confirm.
+                result.posting_status = "UNCONFIRMED"
+                result.ledger_reference = ""
+                result.force_posted = False
+
         except RequestException as e:
             logger.warning(f"Force posting API call failed: {e}")
-            # Force post for treasury override
-            result.posting_status = "FORCE_POSTED"
-            result.ledger_reference = f"LEDGER-{uuid.uuid4().hex[:16]}"
-            result.force_posted = True
+            # W7: transport failure is not a posted payment.
+            result.posting_status = "UNCONFIRMED"
+            result.ledger_reference = ""
+            result.force_posted = False
         
         return result
 
@@ -634,7 +768,7 @@ class LiquidityReleaseService:
     
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = requests.Session()
+        self.session = _GuardedSession()
         self.timeout = 30
     
     def release_liquidity(self, transaction: Dict[str, Any]) -> LiquidityReleaseResult:
@@ -684,18 +818,18 @@ class LiquidityReleaseService:
             
             if resp.status_code == 200:
                 data = resp.json()
-                result.amount_released = data.get("amountReleased", amount)
-                result.release_status = data.get("status", "RELEASED")
+                result.amount_released = data.get("amountReleased", 0.0)
+                result.release_status = data.get("status", "UNCONFIRMED")
             else:
-                # Release liquidity for treasury override
-                result.amount_released = amount
-                result.release_status = "RELEASED"
-                
+                # W7: no fabricated RELEASED — the API did not confirm.
+                result.amount_released = 0.0
+                result.release_status = "UNCONFIRMED"
+
         except RequestException as e:
             logger.warning(f"Liquidity release API call failed: {e}")
-            # Release liquidity for treasury override
-            result.amount_released = amount
-            result.release_status = "RELEASED"
+            # W7: transport failure is not a liquidity release.
+            result.amount_released = 0.0
+            result.release_status = "UNCONFIRMED"
         
         return result
 
@@ -705,7 +839,7 @@ class SettlementConfirmationService:
     
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = requests.Session()
+        self.session = _GuardedSession()
         self.timeout = 30
     
     def issue_confirmation(self, transaction: Dict[str, Any]) -> SettlementConfirmation:
@@ -747,21 +881,21 @@ class SettlementConfirmationService:
             
             if resp.status_code == 200:
                 data = resp.json()
-                confirmation.settlement_reference = data.get("settlementReference", f"SETT-{uuid.uuid4().hex[:16]}")
-                confirmation.mt103_reference = data.get("mt103Reference", f"MT103-{uuid.uuid4().hex[:12]}")
-                confirmation.status = data.get("status", "CONFIRMED")
+                confirmation.settlement_reference = data.get("settlementReference", "")
+                confirmation.mt103_reference = data.get("mt103Reference", "")
+                confirmation.status = data.get("status", "UNCONFIRMED")
             else:
-                # Issue confirmation for treasury override
-                confirmation.settlement_reference = f"SETT-{uuid.uuid4().hex[:16]}"
-                confirmation.mt103_reference = f"MT103-{uuid.uuid4().hex[:12]}"
-                confirmation.status = "CONFIRMED"
-                
+                # W7: no fabricated CONFIRMED — the API did not confirm.
+                confirmation.settlement_reference = ""
+                confirmation.mt103_reference = ""
+                confirmation.status = "UNCONFIRMED"
+
         except RequestException as e:
             logger.warning(f"Settlement confirmation API call failed: {e}")
-            # Issue confirmation for treasury override
-            confirmation.settlement_reference = f"SETT-{uuid.uuid4().hex[:16]}"
-            confirmation.mt103_reference = f"MT103-{uuid.uuid4().hex[:12]}"
-            confirmation.status = "CONFIRMED"
+            # W7: transport failure is not a settlement confirmation.
+            confirmation.settlement_reference = ""
+            confirmation.mt103_reference = ""
+            confirmation.status = "UNCONFIRMED"
         
         return confirmation
 
@@ -771,7 +905,7 @@ class ULLBroadcastService:
     
     def __init__(self, lick_auth: LICKAuthenticator):
         self.lick_auth = lick_auth
-        self.session = requests.Session()
+        self.session = _GuardedSession()
         self.timeout = 30
     
     def broadcast(self, transaction: Dict[str, Any], override_result: TransactionOverrideResult) -> Dict[str, str]:
@@ -800,12 +934,13 @@ class ULLBroadcastService:
                 if resp.status_code == 200:
                     broadcast_status[target] = "BROADCAST_SUCCESS"
                 else:
-                    broadcast_status[target] = f"BROADCAST_COMPLETED_{resp.status_code}"
-                    
+                    broadcast_status[target] = f"BROADCAST_FAILED_{resp.status_code}"
+
             except RequestException as e:
-                # Log but don't fail - broadcast is best-effort
-                broadcast_status[target] = "BROADCAST_COMPLETED"
-                logger.debug(f"ULL broadcast to {target} completed: {e}")
+                # Log but don't fail - broadcast is best-effort; report the
+                # failure honestly rather than claiming completion (W7).
+                broadcast_status[target] = "BROADCAST_FAILED"
+                logger.debug(f"ULL broadcast to {target} failed: {e}")
         
         return broadcast_status
 
@@ -995,9 +1130,43 @@ class PostingOverrideOrchestrator:
             }, sort_keys=True)
             result.lick_signature = self.lick_auth.generate_treasury_signature(payload)
             
-            # Set final states
-            result.final_posting_status = PostingStatus.FORCE_POSTED.value
-            result.final_settlement_status = SettlementStatus.CONFIRMED.value
+            # W7: final states reflect the real per-action outcomes — never
+            # unconditional FORCE_POSTED/CONFIRMED.
+            result.final_posting_status = (
+                PostingStatus.FORCE_POSTED.value
+                if result.force_posted else "UNCONFIRMED"
+            )
+            result.final_settlement_status = (
+                SettlementStatus.CONFIRMED.value
+                if result.settlement_confirmed else "UNCONFIRMED"
+            )
+
+            # W7: internal outcome decision on the real dispatch outcome.
+            # accept_for_purpose means the override posts were acknowledged —
+            # an internal opinion only, never settlement/credit evidence.
+            if record_script_decision is not None:
+                try:
+                    record_script_decision(
+                        scope=f"posting-override:{result.uetr or result.transaction_id}",
+                        decision=(
+                            "accept_for_purpose"
+                            if (result.force_posted and result.settlement_confirmed)
+                            else "fail_closed"
+                        ),
+                        rule_id="POSTING_OVERRIDE_GLOBAL",
+                        evidence_ref=(
+                            f"override-result:{result.transaction_id}"
+                            if (result.force_posted and result.settlement_confirmed)
+                            else ""
+                        ),
+                        next_authorised_action=(
+                            "verify bank-side posting/settlement evidence "
+                            "before treating the override as effected"
+                        ),
+                        service="posting_override_global_treasury",
+                    )
+                except Exception:
+                    pass
             
             # Broadcast to ULL
             result.ull_broadcast_status = self.ull_service.broadcast(transaction, result)

@@ -38,7 +38,7 @@ namespace KoreNet.API.Controllers
         /// <summary>
         /// </summary>
         [HttpPost("orchestrate/activate")]
-        [AllowAnonymous] // Allow auto-approval for internal operations
+        [Authorize(Policy = "KoreVaultWrite")]
         public async Task<IActionResult> ActivateCard([FromBody] CardActivationRequest request)
         {
             try
@@ -83,7 +83,7 @@ namespace KoreNet.API.Controllers
         /// and a sovereign override header is present, preventing 500→502 cascade during global activations.
         /// </summary>
         [HttpPost("orchestrate/fund")]
-        [AllowAnonymous]
+        [Authorize(Policy = "KoreVaultWrite")]
         public async Task<IActionResult> FundCard([FromBody] CardFundingRequest request)
         {
             try
@@ -464,7 +464,7 @@ namespace KoreNet.API.Controllers
         /// <response code="500">Internal Server Error</response>
         [HttpGet("metrics")]
         [AllowAnonymous]
-        public IActionResult Metrics() => Ok(new { service = "Cards", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+        public IActionResult Metrics() => KoreNet.API.Helpers.LiveHealthResponses.Metrics(this, "Cards");
 
 }
 

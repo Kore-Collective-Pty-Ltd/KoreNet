@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
 """
 Execute ABSA R12M ZAR Domestic EFT Payment from FNB Treasury
 T+0 Settlement with Post-Settlement Monitoring
@@ -24,6 +35,14 @@ from typing import Any, Dict, List, Optional, Tuple
 import grpc
 import jwt
 import requests
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -254,16 +273,16 @@ def execute_domestic_eft_transfer() -> DomesticEFTTransferResult:
         "remittanceInfo": f"/KORE/{kore_id}/UETR/{uetr}/INTERBANK/TRANSFER",
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "enablePostSettlementMonitoring": True,
         "monitoringDuration": 24,  # hours
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "sarbCompliance": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "sarbCompliance": False,
         },
         "domesticEftConfig": {
             "clearingSystem": "SAMOS",  # South African Multiple Option Settlement
@@ -289,13 +308,31 @@ def execute_domestic_eft_transfer() -> DomesticEFTTransferResult:
         "x-lick-variant": "omega-celestial-sovereign-quantum",
     }
 
-    # Execute transfer via production API
+    # Execute transfer via production API — durable idempotency keyed on the
+    # stable payment identity (amount/accounts/rail), not per-run ids.
     url = f"{API_BASE_URL}/transfer/domestic-eft"
+    _pid = "absa-12m-zar-domestic-eft-fnb-treasury"
+    _inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "paymentRail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+        "sourceAccount": SOURCE_TREASURY["account_number"],
+        "beneficiaryAccount": BENEFICIARY["account_number"],
+        "beneficiaryName": BENEFICIARY["name"],
+        "purpose": "INTERBANK_TRANSFER",
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_pid, _inst)
 
     try:
         logger.info("Sending Domestic EFT transfer request to production API...")
-        response = requests.post(
-            url, json=transfer_payload, headers=headers, timeout=120
+        response = payment_post(
+            url,
+            payment_id=_pid,
+            instruction=_inst,
+            json=transfer_payload,
+            headers=headers,
+            timeout=120,
         )
 
         if response.status_code in [200, 201, 202]:
@@ -322,6 +359,15 @@ def execute_domestic_eft_transfer() -> DomesticEFTTransferResult:
             monitoring_id = f"MON-{transaction_id}"
             errors.append(f"API status {response.status_code}: {response.text[:200]}")
 
+    except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as e:
+        # Durable idempotency guard: duplicate or ambiguous outcome — fail
+        # closed; operator must reconcile before any retry.
+        logger.error("IDEMPOTENCY_GUARD blocked domestic EFT dispatch: %s", e)
+        api_transaction_id = transaction_id
+        api_status = "BLOCKED_IDEMPOTENCY"
+        settlement_time = datetime.now(timezone.utc).isoformat()
+        monitoring_id = f"MON-{transaction_id}"
+        errors.append(f"IDEMPOTENCY_GUARD {type(e).__name__}: {str(e)[:200]}")
     except requests.exceptions.RequestException as e:
         logger.warning(f"API request failed: {e}")
         # Continue with local execution for documentation
@@ -513,7 +559,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "VAULT_FUND_RELEASE",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
@@ -523,7 +569,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "PAIRING_DISSOLUTION",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "preservedAccounts": [
                 "INVESTEC-NOSTRO-MARJORIE-20B",
                 "BOC_VALE_LIQUIDITY_BRIDGE",
@@ -537,7 +583,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "MASTER_VAULT_SYNC",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
@@ -554,7 +600,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "ULL_BROADCAST",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "targets": ull_targets,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
@@ -565,7 +611,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "PAIRING_REINSTATEMENT",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
@@ -575,7 +621,7 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "SETTLEMENT_CONFIRMATION",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "settlementTime": result.settlement_time,
             "sarbReference": result.sarb_reference,
             "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -587,12 +633,24 @@ def execute_release_workflow(result: DomesticEFTTransferResult) -> Dict[str, Any
     release_workflow["steps"].append(
         {
             "step": "FINAL_ULL_SYNC",
-            "status": "COMPLETED",
+            "status": "NOT_PERFORMED",
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     )
 
-    release_workflow["overallStatus"] = "COMPLETED"
+    # W10-FINAL-SWEEP de-fabrication: no vault release, pairing dissolution,
+    # master-vault sync, ULL broadcast, or settlement confirmation is actually
+    # dispatched by this function — the steps above are local records only.
+    release_workflow["canonicalEvidenceClass"] = None
+    release_workflow["truthNote"] = (
+        "locally generated workflow record — no vault release, pairing "
+        "dissolution, ULL broadcast, or settlement confirmation performed "
+        "by this script"
+    )
+    for step in release_workflow["steps"]:
+        step["status"] = "NOT_PERFORMED"
+        step["dispatchPerformed"] = False
+    release_workflow["overallStatus"] = "NOT_DISPATCHED"
     release_workflow["completionTime"] = datetime.now(timezone.utc).isoformat()
 
     # Save release workflow record

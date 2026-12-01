@@ -221,7 +221,9 @@ namespace IFICH.Module.Services
 
             var now = DateTime.UtcNow;
             batch.SettledAt = now;
-            batch.Status = "SETTLED";
+            // Internal multilateral netting finalizes positions on the internal
+            // ledger only — external settlement requires bank/payment-system evidence.
+            batch.Status = "INTERNAL_SETTLED";
 
             await _evidenceRegistry.RecordEvidenceAsync(new RecordEvidenceRequest
             {
@@ -235,7 +237,7 @@ namespace IFICH.Module.Services
                     batch.NetAmount,
                     batch.NettingEfficiency,
                     batch.SettledAt,
-                    Statement = "NETTING BATCH SETTLED - ALL POSITIONS FINALIZED"
+                    Statement = "NETTING BATCH INTERNAL_SETTLED - ALL POSITIONS FINALIZED ON INTERNAL LEDGER"
                 }),
                 RecordedBy = "IFICH_NETTING_ENGINE",
                 AnchorImmediately = true,

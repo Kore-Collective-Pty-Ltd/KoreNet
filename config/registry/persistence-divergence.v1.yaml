@@ -69,7 +69,7 @@ mssqlStack:
     - src/KoreNet.Persistence.SqlServer                             # WO WS-02 substrate — full Postgres mirror, compiles clean
     - src/KoreNet.Persistence.SqlServer.Tests                       # swarm-C unit tests
   consumers:
-    - KoreNet.API/Data/SqlServerAnomalyRepository.cs
+    - KoreNet.API/Data/FabricDataAnomalyRepository.cs              # Sentinel anomaly store via Fabric.Data FabricDbContext
     - KoreNet.API/Data/SqlServerAuditPersistence.cs
     - KoreNet.API/Data/SqlServerGovernanceAuditPersistence.cs
     - KoreNet.API/Services/TreasuryReservationService.cs

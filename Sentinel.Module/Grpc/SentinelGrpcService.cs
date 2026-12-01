@@ -1,6 +1,6 @@
 ﻿using Grpc.Core;
 using Microsoft.EntityFrameworkCore;
-using Sentinel.Module.Data;
+using Fabric.Data.Data;
 using Sentinel.Module.Enums;
 using Sentinel.Module.Models;
 using Sentinel.Module.Services;
@@ -17,14 +17,14 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
     private readonly IEvidenceIngestionService _evidenceIngestionService;
     private readonly IStateTransitionEngine _stateTransitionEngine;
     private readonly IIncidentPackService _incidentPackService;
-    private readonly SentinelDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILogger<SentinelGrpcService> _logger;
 
     public SentinelGrpcService(
         IEvidenceIngestionService evidenceIngestionService,
         IStateTransitionEngine stateTransitionEngine,
         IIncidentPackService incidentPackService,
-        SentinelDbContext dbContext,
+        FabricDbContext dbContext,
         ILogger<SentinelGrpcService> logger)
     {
         _evidenceIngestionService = evidenceIngestionService;
@@ -199,7 +199,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
                 };
             }
 
-            var transaction = await _dbContext.Transactions
+            var transaction = await _dbContext.SentinelTransactions
                 .FirstOrDefaultAsync(t => t.Id == transactionId, context.CancellationToken);
 
             if (transaction == null)
@@ -249,7 +249,7 @@ public class SentinelGrpcService : SentinelService.SentinelServiceBase
                 };
             }
 
-            var transaction = await _dbContext.Transactions
+            var transaction = await _dbContext.SentinelTransactions
                 .Include(t => t.StateTransitions)
                 .Include(t => t.SentinelEvents)
                 .Include(t => t.ExternalObservations)

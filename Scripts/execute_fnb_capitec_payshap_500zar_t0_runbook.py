@@ -43,6 +43,19 @@ SOURCE_BIC = "FIRNZAJJ"
 BENEFICIARY_BIC = "CABLZAJJ"
 PAYSHAP_MAX_ZAR = 50_000.00
 
+# Durable idempotency identity — stable across runs (business identity of the
+# PayShap payment), never keyed on per-run correlation/kore ids.
+_PAYSHAP_PAYMENT_ID = "fnb-capitec-payshap-500-asindile-spungu"
+_PAYSHAP_INSTRUCTION = {
+    "amount": AMOUNT_ZAR,
+    "currency": CURRENCY,
+    "rail": RAIL,
+    "beneficiaryName": BENEFICIARY_NAME,
+    "beneficiaryHandle": BENEFICIARY_HANDLE,
+    "beneficiaryBic": BENEFICIARY_BIC,
+    "sourceBank": SOURCE_BANK,
+}
+
 EVIDENCE_DIR = (
     REPO_ROOT
     / "deployments"
@@ -52,6 +65,13 @@ EVIDENCE_DIR = (
 
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+)
 
 
 class RunbookGateError(RuntimeError):
@@ -126,7 +146,22 @@ def _http_json(method: str, path: str, body: Optional[Dict[str, Any]], token: st
         "Authorization": f"Bearer {token}",
         "X-Runbook-Id": RUNBOOK_ID,
     }
-    resp = requests.request(method, url, headers=headers, json=body, timeout=60)
+    if method == "POST" and path == "/api/v1/payshap/submit":
+        try:
+            resp = payment_post(
+                url,
+                payment_id=_PAYSHAP_PAYMENT_ID,
+                instruction=_PAYSHAP_INSTRUCTION,
+                json=body,
+                headers=headers,
+                timeout=60,
+            )
+        except (DuplicateSubmission, IndeterminateSubmission, PaymentConflict) as exc:
+            raise RunbookGateError(
+                f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}"
+            ) from exc
+    else:
+        resp = requests.request(method, url, headers=headers, json=body, timeout=60)
     try:
         payload = resp.json()
     except Exception:

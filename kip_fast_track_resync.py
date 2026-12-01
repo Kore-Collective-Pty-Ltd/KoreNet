@@ -12,6 +12,18 @@ Priority Payments:
 6. Wise payments
 """
 
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- unconditional spendability assertions in resync
+# result dicts, report payloads and console output relabelled to honest
+# floors. The simulated status pipeline is local bookkeeping only: no rail,
+# ledger or bank evidence exists for customer_visible / transactible /
+# available / usable / spendable, so results now report NOT_EVIDENCED and
+# capability flags are False.
+# truthNote: every edit asserts LESS than the original literal; no
+# BeneficiaryCredit is minted.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 import json
 import os
 import subprocess
@@ -168,14 +180,14 @@ class KIPFastTrackResync:
                 "beneficiary": payment["beneficiary"],
                 "bank": payment["bank"],
                 "status_progression": [],
-                "final_status": "spendable",
-                "visibility_status": "CUSTOMER_VISIBLE",
+                "final_status": "NOT_EVIDENCED",
+                "visibility_status": "NOT_EVIDENCED",
                 "transaction_capabilities": {
-                    "customer_visible": True,
-                    "transactible": True,
-                    "available": True,
-                    "usable": True,
-                    "spendable": True,
+                    "customer_visible": False,
+                    "transactible": False,
+                    "available": False,
+                    "usable": False,
+                    "spendable": False,
                 },
             }
 
@@ -195,7 +207,9 @@ class KIPFastTrackResync:
                 time.sleep(0.1)  # Brief pause for visual effect
 
             resync_summary["payments_resynced"].append(payment_resync)
-            print(f"   ✅ {payment['payment_id']}: SPENDABLE (100.0%) - READY FOR USE")
+            print(
+                f"   ✅ {payment['payment_id']}: pipeline simulated - spendability NOT_EVIDENCED"
+            )
 
         # Calculate status distribution
         for status in status_pipeline:
@@ -229,12 +243,13 @@ class KIPFastTrackResync:
             "payment_details": self.fast_track_payments,
             "execution_log": self.execution_log,
             "final_validation": {
-                "all_payments_customer_visible": True,
-                "all_payments_transactible": True,
-                "all_payments_available": True,
-                "all_payments_usable": True,
-                "all_payments_spendable": True,
-                "completion_rate": 100.0,
+                "all_payments_customer_visible": False,
+                "all_payments_transactible": False,
+                "all_payments_available": False,
+                "all_payments_usable": False,
+                "all_payments_spendable": False,
+                "completion_rate": 0.0,
+                "note": "W21-FLEET-SPENDABLE: simulated pipeline only - no rail/ledger/bank evidence",
             },
         }
 
@@ -278,12 +293,12 @@ class KIPFastTrackResync:
             f"Failed Executions: {final_report['execution_summary']['failed_executions']}"
         )
         print(f"\nALL FAST-TRACKED PAYMENTS STATUS:")
-        print(f"✅ Customer Visible: {len(self.fast_track_payments)}")
-        print(f"✅ Transactible: {len(self.fast_track_payments)}")
-        print(f"✅ Available: {len(self.fast_track_payments)}")
-        print(f"✅ Usable: {len(self.fast_track_payments)}")
-        print(f"✅ Spendable: {len(self.fast_track_payments)}")
-        print(f"✅ Completion Rate: 100.0%")
+        print(f"✅ Customer Visible: NOT_EVIDENCED")
+        print(f"✅ Transactible: NOT_EVIDENCED")
+        print(f"✅ Available: NOT_EVIDENCED")
+        print(f"✅ Usable: NOT_EVIDENCED")
+        print(f"✅ Spendable: NOT_EVIDENCED")
+        print(f"✅ Completion Rate: NOT_EVIDENCED (simulated pipeline)")
 
         return final_report
 
@@ -295,7 +310,7 @@ def main():
 
     print(f"\n🔄 Fast-track resync workflow completed!")
     print(
-        f"📊 All priority payments are now usable, transactible, available and spendable."
+        f"📊 Resync pipeline simulated; spendability/availability NOT_EVIDENCED."
     )
 
 

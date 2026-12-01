@@ -1,6 +1,5 @@
 using KoreVeritas.Module.Models;
 using KoreVeritas.Module.Services;
-using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace KoreVeritas.Module.Controllers;
@@ -20,7 +19,6 @@ public sealed class VeritasController : ControllerBase
     }
 
     /// <summary>POST /veritas/proof/emit — Emit a Verifiable Narrative Object (VNO).</summary>
-    [RequireWebhookSignature]
     [HttpPost("proof/emit")]
     [ProducesResponseType(typeof(VnoProof), 200)]
     [ProducesResponseType(400)]

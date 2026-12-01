@@ -17,7 +17,15 @@ REGISTRY="korenetsacr.azurecr.io"
 VERSION="7.7.7"
 
 echo "🔐 Fetching production secrets..."
-JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret --query value -o tsv 2>/dev/null || echo "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade")
+# W26 credential scrub: no literal JWT secret fallback — fail closed.
+JWT_SECRET=$(az keyvault secret show --vault-name koreconfigsa --name jwt-secret --query value -o tsv 2>/dev/null || true)
+if [ -z "$JWT_SECRET" ]; then
+  JWT_SECRET="${KORENET_JWT_SECRET:-}"
+fi
+if [ -z "$JWT_SECRET" ]; then
+  echo "ERROR: jwt-secret not found in Azure Key Vault and KORENET_JWT_SECRET env var unset. No literal fallback permitted (W26)." >&2
+  exit 1
+fi
 LICK_HMAC_KEY=$(az keyvault secret show --vault-name koreconfigsa --name KORE-LICK-HMAC-KEY --query value -o tsv 2>/dev/null || true)
 if [ -z "$LICK_HMAC_KEY" ]; then
   echo "ERROR: KORE-LICK-HMAC-KEY not found in Azure Key Vault. Set KORE_LICK_HMAC_KEY env var or ensure Key Vault access." >&2
@@ -45,8 +53,8 @@ kubectl create secret generic blockchain-backend-secrets -n $NAMESPACE \
   --from-literal=LICK_HMAC_KEY="$LICK_HMAC_KEY" \
   --from-literal=rsa-private-key="$RSA_PRIVATE_KEY" \
   --from-literal=rsa-public-key="$RSA_PUBLIC_KEY" \
-  --from-literal=superadmin-password-hash='$2a$12$KoreNetSuperAdminHashForProduction2024' \
-  --from-literal=superadmin-bearer-token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.SuperAdmin" \
+  --from-literal=superadmin-password-hash="${SUPERADMIN_PASSWORD_HASH:?SUPERADMIN_PASSWORD_HASH env var required (W26)}" \
+  --from-literal=superadmin-bearer-token="${KORENET_SUPERADMIN_JWT:?KORENET_SUPERADMIN_JWT env var required (W26)}" \
   --from-literal=TRON_NETWORK=mainnet \
   --from-literal=TRON_FULLNODE_URL=http://tron-fullnode:8090 \
   --from-literal=TRON_SOLIDITY_URL=http://tron-fullnode:8091 \

@@ -89,7 +89,7 @@ namespace RailSync.Module.Entities
         public Guid? PaymentId { get; set; }
 
         /// <summary>Key components used to generate this idempotency key (JSON)</summary>
-        [Column("key_components_json", TypeName = "nvarchar(max)")]
+        [Column("key_components_json", TypeName = "jsonb")]
         public string? KeyComponentsJson { get; set; }
 
         /// <summary>Correlation ID for tracing</summary>

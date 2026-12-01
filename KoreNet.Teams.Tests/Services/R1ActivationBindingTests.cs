@@ -76,14 +76,15 @@ public sealed class R1ActivationBindingTests
     }
 
     [Theory]
-    [InlineData("korenet_fabric", "True", true)]
-    [InlineData("wrong_database", "True", false)]
-    [InlineData("korenet_fabric", "False", false)]
-    public void PersistenceRequiresApprovedDatabaseAndVerifiedTls(string database, string encrypt, bool valid)
+    [InlineData("korenet_fabric", "true", "false", true)]
+    [InlineData("wrong_database", "true", "false", false)]
+    [InlineData("korenet_fabric", "false", "false", false)]
+    [InlineData("korenet_fabric", "true", "true", false)]
+    public void PersistenceRequiresApprovedDatabaseAndVerifiedTls(string database, string encrypt, string trustServerCertificate, bool valid)
     {
-        var connection = $"Server=database.example.invalid;Database={database};User Id=test;Password=x;Encrypt={encrypt};TrustServerCertificate=False";
-        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver");
-        else Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver"));
+        var connection = $"Server=database.example.invalid;Initial Catalog={database};User ID=test;Password=test;Encrypt={encrypt};TrustServerCertificate={trustServerCertificate}";
+        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric");
+        else Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric"));
     }
 
     [Fact]

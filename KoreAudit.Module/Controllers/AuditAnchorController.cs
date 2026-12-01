@@ -21,7 +21,7 @@ public class AuditAnchorController : ControllerBase
 
     /// <summary>
     /// Persisted anchor records — keyed by anchor hash.
-    /// In production AKS deployment, these are backed by Azure PostgreSQL.
+    /// In production AKS deployment, these are backed by Azure SQL.
     /// For the Go-Live activation cycle, in-memory state is sufficient as the
     /// anchor hash is returned immediately and included in the Go-Live report.
     /// </summary>

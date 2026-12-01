@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import requests
 import json
 import hashlib
@@ -8,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 
 # LICK HMAC key from Helm values
-LICK_HMAC_KEY = "GENERAL_BENJII_LICK_AUTH_2025"
+LICK_HMAC_KEY = os.environ["KORE_LICK_HMAC_KEY"]
 
 # Email content
 email_data = {

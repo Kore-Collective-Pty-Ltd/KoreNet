@@ -21,6 +21,7 @@ from rb_globalpipelines_image_build_001 import (
     mint_installation_token,
     require_github_app_credentials,
     resolve_current_main,
+    wait_for_run_artifact_url,
 )
 
 RUNBOOK_ID = "RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001"
@@ -159,32 +160,19 @@ def wait_for_workflow(
 
 
 def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, Any]:
-    response = github_json(
-        "GET", f"/repos/{GITHUB_REPOSITORY}/actions/runs/{run_id}/artifacts", token
+    archive_url = wait_for_run_artifact_url(
+        token,
+        run_id,
+        f"blockchainmonitor-image-build-receipt-{correlation_id}",
+        "BlockchainMonitor build receipt artifact is missing",
     )
-    artifacts = response.get("artifacts") if isinstance(response, dict) else None
-    if not isinstance(artifacts, list):
-        raise RunbookError("GitHub workflow-artifacts response was malformed", 14)
-    expected = f"blockchainmonitor-image-build-receipt-{correlation_id}"
-    artifact = next(
-        (
-            item
-            for item in artifacts
-            if isinstance(item, dict)
-            and item.get("name") == expected
-            and item.get("expired") is False
-        ),
-        None,
-    )
-    if artifact is None or not isinstance(artifact.get("archive_download_url"), str):
-        raise RunbookError("BlockchainMonitor build receipt artifact is missing", 14)
-    _, archive = github_request(
-        "GET", artifact["archive_download_url"], token, expected_statuses=(200,)
-    )
+    _, archive = github_request("GET", archive_url, token, expected_statuses=(200,))
     try:
         with zipfile.ZipFile(BytesIO(archive)) as receipt_zip:
             return json.loads(
-                receipt_zip.read("blockchainmonitor-image-build-receipt.json").decode("utf-8")
+                receipt_zip.read("blockchainmonitor-image-build-receipt.json").decode(
+                    "utf-8"
+                )
             )
     except (
         KeyError,
@@ -192,7 +180,9 @@ def download_receipt(token: str, run_id: int, correlation_id: str) -> dict[str, 
         json.JSONDecodeError,
         zipfile.BadZipFile,
     ) as error:
-        raise RunbookError("BlockchainMonitor build receipt is malformed", 14) from error
+        raise RunbookError(
+            "BlockchainMonitor build receipt is malformed", 14
+        ) from error
 
 
 def validate_receipt(
@@ -202,7 +192,9 @@ def validate_receipt(
     try:
         parsed_timestamp = datetime.fromisoformat(timestamp)
     except (TypeError, ValueError) as error:
-        raise RunbookError("BlockchainMonitor build receipt timestamp is invalid", 14) from error
+        raise RunbookError(
+            "BlockchainMonitor build receipt timestamp is invalid", 14
+        ) from error
     if (
         receipt.get("eventType") != "blockchainmonitor.image.built"
         or receipt.get("runbookId") != RUNBOOK_ID
@@ -213,11 +205,15 @@ def validate_receipt(
         or receipt.get("movesMoney") is not False
         or receipt.get("deploymentPerformed") is not False
     ):
-        raise RunbookError("BlockchainMonitor build receipt does not match the request", 14)
+        raise RunbookError(
+            "BlockchainMonitor build receipt does not match the request", 14
+        )
     images = receipt.get("images")
     image = images.get("blockchainmonitor") if isinstance(images, dict) else None
     if not isinstance(image, str) or not IMAGE_RE.fullmatch(image):
-        raise RunbookError("BlockchainMonitor build receipt has an invalid image digest", 14)
+        raise RunbookError(
+            "BlockchainMonitor build receipt has an invalid image digest", 14
+        )
     return image
 
 
@@ -283,7 +279,9 @@ def main() -> int:
         emit("FAILED", correlation_id, str(error))
         return error.exit_code
     except Exception as error:
-        emit("FAILED", correlation_id, "Unexpected BlockchainMonitor image-build failure")
+        emit(
+            "FAILED", correlation_id, "Unexpected BlockchainMonitor image-build failure"
+        )
         print(f"{type(error).__name__}: {error}", file=sys.stderr)
         return 20
 

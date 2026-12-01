@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB Treasury Open Banking Statement Generator
 ==============================================
@@ -311,9 +314,9 @@ def generate_black_screen_image(transaction: Dict, account: Dict, screen_type: s
     # Status
     draw.text((20, y_pos), "=" * 80, font=font_medium, fill=white)
     y_pos += line_height
-    draw.text((20, y_pos), "STATUS: EXECUTED - SETTLED - CREDITED", font=font_large, fill=(0, 255, 0))
+    draw.text((20, y_pos), "STATUS: UNVERIFIED - UNCONFIRMED - NOT CREDITED", font=font_large, fill=(0, 255, 0))
     y_pos += line_height
-    draw.text((20, y_pos), "APO STATE: VISIBLE | DEPENDABLE | AVAILABLE | SPENDABLE", font=font_medium, fill=green)
+    draw.text((20, y_pos), "APO STATE: VISIBLE | DEPENDABLE | AVAILABLE | NOT_EVIDENCED", font=font_medium, fill=green)
     y_pos += line_height + 10
     
     # Authentication
@@ -601,7 +604,7 @@ def generate_pdf_statement(transactions: List[Dict], account: Dict,
         ["Beneficiary:", "N V Group Pty Ltd"],
         ["Beneficiary Account:", NV_GROUP_ACCOUNT['account_number']],
         ["Settlement Type:", "T+0 (Same Day)"],
-        ["Status:", "ALL SETTLED"]
+        ["Status:", "ALL UNCONFIRMED"]
     ]
     
     summary_table = Table(summary_data, colWidths=[150, 350])
@@ -635,7 +638,7 @@ def generate_pdf_statement(transactions: List[Dict], account: Dict,
             ["Settlement Type:", txn['settlement_type']],
             ["Payment Method:", txn['payment_method']],
             ["Description:", txn['description']],
-            ["Status:", "EXECUTED - SETTLED - CREDITED"]
+            ["Status:", "UNVERIFIED - UNCONFIRMED - NOT CREDITED"]
         ]
         
         txn_table = Table(txn_data, colWidths=[120, 380])

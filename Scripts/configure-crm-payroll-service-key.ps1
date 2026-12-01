@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 # Patch CRM payroll service key into korenet-secrets and restart crm-portal.
-# Keys with $ must be passed in single quotes, e.g. -ServiceKey '<service-key-from-keyvault>'
+# Keys with $ must be passed in single quotes, e.g. -ServiceKey 'NotMyCircu$_NotMyMonkey$'
 # (double-quoted strings expand $_ and corrupt the key).
 param(
     [Parameter(Mandatory = $true)]

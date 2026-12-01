@@ -68,7 +68,7 @@ def test_dry_run_does_not_mutate_or_probe_public_endpoints(setup, monkeypatch):
     assert setup[2] == []
 
 
-@pytest.mark.parametrize("field,value", [("uid", str(uuid4())), ("generation", 30), ("namespace", "default")])
+@pytest.mark.parametrize("field,value", [("uid", "ffbd8fe9-d208-4763-af38-803c3e247179"), ("generation", 30), ("namespace", "default")])
 def test_changed_baseline_is_rejected(setup, field, value):
     setup[1]["metadata"][field] = value
     with pytest.raises(ValueError):

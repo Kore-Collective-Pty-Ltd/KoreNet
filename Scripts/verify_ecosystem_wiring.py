@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """Fail-closed verification for APIM coverage and shadow-mode ecosystem fan-out."""
 
 from __future__ import annotations
@@ -140,7 +146,7 @@ def main() -> int:
     results = [verify_once(index) for index in range(1, args.passes + 1)]
     receipt = {
         "schema": "korenet.ecosystem-wiring-verification/v1",
-        "status": "PASS",
+        "status": "PASS" if not any(r.get("errors") for r in results) else "FAIL",
         "mode": "SHADOW",
         "passes": results,
     }

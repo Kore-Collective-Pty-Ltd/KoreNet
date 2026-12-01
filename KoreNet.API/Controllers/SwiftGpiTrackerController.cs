@@ -1,5 +1,4 @@
 using Fabric.Data.Data;
-using KoreReconcile.Core.Validation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -60,9 +59,8 @@ namespace KoreNet.API.Controllers
             if (string.IsNullOrWhiteSpace(uetr))
                 return BadRequest(new { error = "UETR is required" });
 
-            var uetrForms = UetrValidator.MatchForms(uetr);
             var txn = await _dbContext.SettlementTransactions
-                .Where(t => uetrForms.Contains(t.Uetr) || uetrForms.Contains(t.SettlementReference))
+                .Where(t => t.Uetr == uetr)
                 .OrderByDescending(t => t.CreatedAt)
                 .FirstOrDefaultAsync(ct);
 

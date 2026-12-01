@@ -51,7 +51,7 @@ korerouter:
 smartcontract:
   enabled: true
 
-# [yaml-repair] orphan section header (name unrecoverable)
+atomicswap:
   enabled: true
 
 koreledger:

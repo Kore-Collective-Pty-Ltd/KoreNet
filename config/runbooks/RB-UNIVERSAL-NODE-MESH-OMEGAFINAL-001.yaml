@@ -145,9 +145,3 @@ blockers:
   - Australia East requires the declared uvcore dedicated user pool before scheduling
   - twelve additional 16Ti Premium_ZRS claims require quota and provisionability validation in six regions
   - universal settlement does not yet consume universal validator attestations; inert configuration is forbidden
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

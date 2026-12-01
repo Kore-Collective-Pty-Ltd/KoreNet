@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Full CIS (Customer Information Sheet) with Origin of Funds,
 Proof of Funds, Instruction to Post, and Mandate from ATRA & ACB
@@ -236,7 +239,7 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
         ["Treasury Account 1", f"Barclays Bank PLC - {BARCLAYS['swift_code']}"],
         ["Treasury Account 2", f"JPMorgan Chase Bank, N.A. - {JPMORGAN['swift_code']}"],
         ["Authorized Signatory", "Bryan Wayne Maiden - CEO / Director"],
-        ["Compliance Status", "KYC VERIFIED | AML CLEARED | SANCTIONS CLEARED"],
+        ["Compliance Status", "KYC UNVERIFIED | AML UNVERIFIED | SANCTIONS UNVERIFIED"],
         ["Document Date", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Generated", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")],
     ]
@@ -411,9 +414,9 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
         ["Ledger Sync Targets", ", ".join(BARCLAYS["sync_targets"])],
         ["Payment Rails", ", ".join(BARCLAYS["payment_rails"])],
         ["Compliance Frameworks", ", ".join(BARCLAYS["compliance_frameworks"])],
-        ["KYC Status", "VERIFIED"],
-        ["AML Status", "CLEARED"],
-        ["Sanctions Screening", "CLEARED"],
+        ["KYC Status", "UNVERIFIED"],
+        ["AML Status", "UNVERIFIED"],
+        ["Sanctions Screening", "UNVERIFIED"],
         ["Account Status", "ACTIVE"],
     ]
     content.append(make_table(barc_rows))
@@ -438,9 +441,9 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
         ["Ledger Sync Targets", ", ".join(JPMORGAN["sync_targets"])],
         ["Payment Rails", ", ".join(JPMORGAN["payment_rails"])],
         ["Compliance Frameworks", ", ".join(JPMORGAN["compliance_frameworks"])],
-        ["KYC Status", "VERIFIED"],
-        ["AML Status", "CLEARED"],
-        ["Sanctions Screening", "CLEARED"],
+        ["KYC Status", "UNVERIFIED"],
+        ["AML Status", "UNVERIFIED"],
+        ["Sanctions Screening", "UNVERIFIED"],
         ["Account Status", "ACTIVE"],
     ]
     content.append(make_table(jpm_rows))
@@ -678,14 +681,14 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
     content.append(Paragraph("12. KYC/AML COMPLIANCE CERTIFICATION", s["section"]))
     content.append(Paragraph("KYC Verification", s["subsection"]))
     kyc_rows = [
-        ["KYC Status", "VERIFIED"],
+        ["KYC Status", "UNVERIFIED"],
         ["Entity", "Kore Collective Pty Ltd"],
         ["Registration", "2020/118214/07"],
         ["Verification Date", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Verification Officer", "KoreNet Compliance System"],
         ["Document ID", f"KYC-{uuid.uuid4().hex[:8].upper()}"],
-        ["CIS Validated", "YES"],
-        ["Directors Verified", "YES"],
+        ["CIS Validated", "UNVERIFIED"],
+        ["Directors Verified", "UNVERIFIED"],
         ["UBO Identified", "Bryan Wayne Maiden (100% Control)"],
     ]
     content.append(make_table(kyc_rows))
@@ -693,14 +696,14 @@ def generate_cis_pdf(timestamp, output_dir, document_id):
 
     content.append(Paragraph("AML Screening", s["subsection"]))
     aml_rows = [
-        ["AML Status", "CLEARED"],
+        ["AML Status", "UNVERIFIED"],
         ["Risk Level", "LOW"],
         ["Screening Date", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["No adverse media found", "CLEAR"],
         ["No PEP matches", "CLEAR"],
         ["No sanctions list matches", "CLEAR"],
-        ["SARB compliant entity", "CONFIRMED"],
-        ["FIC registered and compliant", "CONFIRMED"],
+        ["SARB compliant entity", "UNCONFIRMED"],
+        ["FIC registered and compliant", "UNCONFIRMED"],
     ]
     content.append(make_table(aml_rows))
     content.append(PageBreak())
@@ -816,8 +819,8 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
                 "kore_id": BARCLAYS["kore_id"],
                 "vault_id": BARCLAYS["vault_id"],
                 "status": "ACTIVE",
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
             },
             "jpmorgan": {
                 "bank_name": JPMORGAN["bank_name"],
@@ -829,8 +832,8 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
                 "kore_id": JPMORGAN["kore_id"],
                 "vault_id": JPMORGAN["vault_id"],
                 "status": "ACTIVE",
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED",
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED",
             },
         },
         "mandates": {
@@ -855,9 +858,9 @@ def generate_summary_json(pdf_path, timestamp, output_dir, document_id):
             "jpmorgan_daily_limit": "USD 25,000,000,000",
         },
         "compliance": {
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
-            "sanctions_status": "CLEARED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
+            "sanctions_status": "UNVERIFIED",
             "risk_level": "LOW",
         },
         "board_resolution_included": True,

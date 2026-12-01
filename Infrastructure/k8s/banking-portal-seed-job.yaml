@@ -9,27 +9,28 @@ spec:
     spec:
       restartPolicy: Never
       containers:
-        - name: sqlcmd
-          image: mcr.microsoft.com/mssql-tools:latest
+        - name: psql
+          image: postgres:16-alpine
           command:
             - sh
             - -c
             - |
               set -e
               conn="$DATABASE_URL"
-              SRV=$(echo "$conn" | sed -n 's/.*Server=tcp:\([^;,]*\)[;,]\{0,1\}\([0-9]*\).*/\1,\2/p' | sed 's/,$//')
-              DB=$(echo "$conn" | sed -n 's/.*Database=\([^;]*\).*/\1/p' | tr -d ' ')
-              USR=$(echo "$conn" | sed -n 's/.*User Id=\([^;]*\).*/\1/p' | tr -d ' ')
-              USR=${USR:-$(echo "$conn" | sed -n 's/.*Username=\([^;]*\).*/\1/p' | tr -d ' ')}
-              PWD=$(echo "$conn" | sed -n 's/.*Password=\([^;]*\).*/\1/p' | sed 's/^ *//')
-              sqlcmd -S "$SRV" -d "$DB" -U "$USR" -P "$PWD" -C -b -i /seed/seed.sql
+              PGHOST=$(echo "$conn" | sed -n 's/.*Host=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGPORT=$(echo "$conn" | sed -n 's/.*Port=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGDATABASE=$(echo "$conn" | sed -n 's/.*Database=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGUSER=$(echo "$conn" | sed -n 's/.*Username=\([^;]*\).*/\1/p' | tr -d ' ')
+              PGPASSWORD=$(echo "$conn" | sed -n 's/.*Password=\([^;]*\).*/\1/p' | sed 's/^ *//')
+              export PGHOST PGPORT="${PGPORT:-5432}" PGDATABASE PGUSER PGPASSWORD PGSSLMODE=require
+              psql -f /seed/seed.sql
               echo "banking portal seed applied"
           env:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
           volumeMounts:
             - name: seed
               mountPath: /seed

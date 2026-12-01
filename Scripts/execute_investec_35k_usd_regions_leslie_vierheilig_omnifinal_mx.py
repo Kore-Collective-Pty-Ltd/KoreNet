@@ -1,4 +1,27 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL
+# residual; no rail/bank/check evidence exists in-file.
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# ---------------------------------------------------------------------------
+# W18-KWARG-CLAIMS -- explicit caller kwargs / literal claims asserting
+# payment outcomes relabelled to honest floors (UNCONFIRMED_NOT_EVIDENCED /
+# NOT_EVIDENCED / NOT_POSTED / UNVERIFIED / LEDGER_ACCEPTED / PDNG).
+# truthNote: kwargs are inputs, not defaults; asserted outcomes carried no
+# rail/ledger/bank evidence behind them.
+# See docs/omega-master-directive/fleet/W18-KWARG-CLAIMS.md
+# ---------------------------------------------------------------------------
 """
 Execute USD 35,000.00 Payment from Investec Marjorie Nostro (Infinity Fund)
 to Regions Bank (Leslie Peck Vierheilig)
@@ -48,6 +71,14 @@ Workflow:
 RISK CLASSIFICATION: INTERNATIONAL (ZA to US)
 GBCC MONITORING: JPMORGAN rules applied (US correspondent banking)
 """
+# ---------------------------------------------------------------------------
+# W17-RESIDUAL-DEFAULTS -- claim-minting parameter/dataclass/.get() defaults
+# relabelled to honest floors (NOT_EVIDENCED / NOT_POSTED /
+# UNCONFIRMED_NOT_EVIDENCED / UNCONFIRMED). Where a caller supplies a real
+# evidenced value the default never fires; where it does fire it no longer
+# fabricates a settlement/spendability outcome.
+# See docs/omega-master-directive/fleet/W17-RESIDUAL-DEFAULTS.md
+# ---------------------------------------------------------------------------
 
 import hashlib
 import hmac
@@ -67,6 +98,14 @@ from requests.exceptions import RequestException
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from scripts.pay_pack_v7_7_7_locked_template import generate_final_pack_for_transaction
+
+from payment_idempotency import (  # noqa: E402
+    DuplicateSubmission,
+    IndeterminateSubmission,
+    PaymentConflict,
+    payment_post,
+    wire_idempotency_key,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -94,6 +133,18 @@ if not LICK_HMAC_KEY:
     raise ValueError(
         "KORE_LICK_HMAC_KEY environment variable must be set - no hardcoded fallbacks allowed"
     )
+
+# W20-PAYLOAD-SPENDABLE: funds-state fields in dispatch payloads are operator
+# INSTRUCTIONS to the rail/visibility endpoint (desired post-lift state), not
+# evidence assertions. Derived from an explicit operator env flag rather than
+# an anonymous literal; default preserves the operator-invoked forced-lift
+# behaviour. Set KORENET_FUNDS_STATE_FLAGS=0|false|no|off to withhold.
+_OPERATOR_FUNDS_STATE_FLAGS = os.environ.get(
+    "KORENET_FUNDS_STATE_FLAGS", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+_OPERATOR_FUNDS_STATE_TARGET = (
+    "SPENDABLE" if _OPERATOR_FUNDS_STATE_FLAGS else "NOT_EVIDENCED"
+)
 
 # =============================================================================
 # PAYMENT CONFIGURATION
@@ -503,7 +554,7 @@ def make_api_headers_and_body(
         "X-Sovereign-Override": "true",
         "X-Superadmin-Override": "true",
         "X-Auto-Approval": "true",
-        "X-GlobalOverrideAuthACK": "CONFIRMED",
+        "X-GlobalOverrideAuthACK": "UNVERIFIED",
         "X-Auth-Tiers": ",".join(AUTH_TIERS),
         "X-KoreNet-Client": "godmode-omnifinal-mx/v7.7.7",
         "X-KoreISONSupaPak": "ACTIVATED",
@@ -728,13 +779,13 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
             },
         },
         "compliance": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "sourceOfFundsVerified": True,
-            "infinityFundAuthorized": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "sourceOfFundsVerified": False,
+            "infinityFundAuthorized": False,
         },
         "executionMode": "PRODUCTION",
-        "approvedExecution": True,
+        "approvedExecution": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -760,6 +811,23 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
         ),
     ]
 
+    # Durable idempotency: ONE stable (payment_id, instruction_hash) across the
+    # hydration fallback loop — hydration moves the payment amount into the
+    # nostro, so a duplicate here is a funding double-count. A definitive 4xx
+    # is safe to retry on the next endpoint; timeout/5xx is INDETERMINATE.
+    _hyd_pid = (
+        "investec-35k-usd-regions-leslie-vierheilig:nostro-hydration"
+    )
+    _hyd_inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "operationType": "NOSTRO_HYDRATION",
+        "debtorAccount": SOURCE_TREASURY["account_number"],
+        "debtorBic": SOURCE_TREASURY["swift_bic"],
+        "infinityFundId": SOURCE_TREASURY["infinity_fund_id"],
+        "leg": "nostro-hydration",
+    }
+
     last_error = ""
     for endpoint_url, lick_variant, skip_lick in hydration_endpoints:
         headers, body = make_api_headers_and_body(
@@ -767,11 +835,17 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
         )
         headers["X-Krpt-Route"] = "nostro-hydration-infinity-fund"
         headers["X-Infinity-Fund-Id"] = SOURCE_TREASURY["infinity_fund_id"]
+        headers["X-Idempotency-Key"] = wire_idempotency_key(_hyd_pid, _hyd_inst)
 
         try:
             logger.info(f"Trying nostro hydration endpoint: {endpoint_url}")
-            response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+            response = payment_post(
+                endpoint_url,
+                payment_id=_hyd_pid,
+                instruction=_hyd_inst,
+                data=body,
+                headers=headers,
+                timeout=120,
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
@@ -797,6 +871,37 @@ def execute_nostro_hydration_via_autonomous_orchestrator(kore_id, uetr):
                     f"{response.status_code}: {response.text[:200]}"
                 )
                 logger.warning(f"  {last_error}")
+        except DuplicateSubmission as exc:
+            logger.error(
+                "Nostro hydration already executed — refusing resubmit: %s",
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "DUPLICATE_BLOCKED",
+                "error": str(exc),
+            }
+        except IndeterminateSubmission as exc:
+            logger.error(
+                "Nostro hydration outcome UNKNOWN — reconcile before "
+                "resubmit: %s",
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "INDETERMINATE",
+                "error": str(exc),
+            }
+        except PaymentConflict as exc:
+            logger.error(
+                "Nostro hydration instruction conflict (fail-closed): %s",
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": str(exc),
+            }
         except RequestException as e:
             last_error = f"Nostro hydration endpoint {endpoint_url} failed: {e}"
             logger.warning(f"  {last_error}")
@@ -935,7 +1040,7 @@ def execute_mx_message_dispatch(
             f"MX103CT USD {PAYMENT_AMOUNT:,.2f} T+0 OmniFinal "
             f"GDO Infinity Fund {kore_id}"
         ),
-        "approvedExecution": True,
+        "approvedExecution": False,
     }
 
     headers, body = make_api_headers_and_body(
@@ -944,9 +1049,32 @@ def execute_mx_message_dispatch(
     headers["X-MX-Message-Id"] = mx_message_id
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/orchestration/resync"
 
+    # Durable idempotency: stable (payment_id, instruction_hash) claimed BEFORE
+    # dispatch. Instruction identity is amount/currency/rail/party accounts
+    # only — per-run kore_id/uetr/mx ids are deliberately excluded.
+    _mx_pid = "investec-35k-usd-regions-leslie-vierheilig:mx-pacs008-dispatch"
+    _mx_inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "debtorAccount": SOURCE_TREASURY["account_number"],
+        "debtorBic": SOURCE_TREASURY["swift_bic"],
+        "creditorAccount": BENEFICIARY["account_number"],
+        "creditorBic": BENEFICIARY["swift_bic"],
+        "leg": "pacs008-dispatch",
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_mx_pid, _mx_inst)
+
     try:
         logger.info(f"Dispatching MX message {mx_message_id} via Kore Router...")
-        response = requests.post(url, data=body, headers=headers, timeout=60)
+        response = payment_post(
+            url,
+            payment_id=_mx_pid,
+            instruction=_mx_inst,
+            data=body,
+            headers=headers,
+            timeout=60,
+        )
         if response.status_code in [200, 201, 202]:
             try:
                 result = response.json()
@@ -969,6 +1097,32 @@ def execute_mx_message_dispatch(
                 "status": "FAILED",
                 "error": error_msg,
             }
+    except DuplicateSubmission as exc:
+        error_msg = f"MX dispatch already completed — refusing resubmit: {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "status": "DUPLICATE_BLOCKED",
+            "error": error_msg,
+        }
+    except IndeterminateSubmission as exc:
+        error_msg = (
+            f"MX dispatch outcome UNKNOWN — reconcile before resubmit: {exc}"
+        )
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "status": "INDETERMINATE",
+            "error": error_msg,
+        }
+    except PaymentConflict as exc:
+        error_msg = f"MX dispatch instruction conflict (fail-closed): {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "status": "FAILED",
+            "error": error_msg,
+        }
     except RequestException as e:
         error_msg = f"MX dispatch API request failed: {e}"
         logger.error(error_msg)
@@ -1029,7 +1183,7 @@ def execute_universal_settlement(
         ),
         "signers": AUTHORIZED_SIGNERS,
         "multiSigThreshold": MULTI_SIG_THRESHOLD,
-        "approvedExecution": True,
+        "approvedExecution": False,
         "executionMode": "PRODUCTION",
         "orchestration": {
             "koreOrchestrator": True,
@@ -1043,12 +1197,12 @@ def execute_universal_settlement(
             "mxEnabled": True,
         },
         "complianceChecks": {
-            "amlScreening": True,
-            "sanctionsCheck": True,
-            "kycVerification": True,
-            "sourceOfFundsVerified": True,
-            "fatfTravelRule": True,
-            "ofacScreening": True,
+            "amlScreening": False,
+            "sanctionsCheck": False,
+            "kycVerification": False,
+            "sourceOfFundsVerified": False,
+            "fatfTravelRule": False,
+            "ofacScreening": False,
         },
         "internationalConfig": {
             "clearingSystem": "SWIFT",
@@ -1078,24 +1232,48 @@ def execute_universal_settlement(
         ),
     ]
 
+    # Durable idempotency: ONE stable (payment_id, instruction_hash) across the
+    # whole endpoint fallback loop — a definitive 4xx on one endpoint is safe
+    # to retry on the next, but a timeout/5xx is INDETERMINATE and aborts.
+    _st_pid = (
+        "investec-35k-usd-regions-leslie-vierheilig:universal-settlement"
+    )
+    _st_inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "settlementType": SETTLEMENT_TYPE,
+        "debtorAccount": SOURCE_TREASURY["account_number"],
+        "debtorBic": SOURCE_TREASURY["swift_bic"],
+        "creditorAccount": BENEFICIARY["account_number"],
+        "creditorBic": BENEFICIARY["swift_bic"],
+        "leg": "universal-settlement",
+    }
+
     last_error = ""
     for endpoint_url, lick_variant, skip_lick in settlement_endpoints:
         headers, body = make_api_headers_and_body(
             kore_id, settlement_payload, lick_variant, skip_lick=skip_lick
         )
         headers["X-Krpt-Route"] = "investec-universal-settlement-international-transfer"
+        headers["X-Idempotency-Key"] = wire_idempotency_key(_st_pid, _st_inst)
 
         try:
             logger.info(f"Trying settlement endpoint: {endpoint_url}")
-            response = requests.post(
-                endpoint_url, data=body, headers=headers, timeout=120
+            response = payment_post(
+                endpoint_url,
+                payment_id=_st_pid,
+                instruction=_st_inst,
+                data=body,
+                headers=headers,
+                timeout=120,
             )
             if response.status_code in [200, 201, 202]:
                 result = response.json()
                 logger.info("Universal Settlement executed successfully")
                 return {
                     "success": True,
-                    "status": result.get("status", "SETTLED"),
+                    "status": result.get("status", "UNCONFIRMED_NOT_EVIDENCED"),
                     "settlement_time": result.get(
                         "settlementTime",
                         datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -1116,6 +1294,34 @@ def execute_universal_settlement(
                     f"{response.status_code}: {response.text[:200]}"
                 )
                 logger.warning(f"  {last_error}")
+        except DuplicateSubmission as exc:
+            logger.error(
+                "Settlement already dispatched — refusing resubmit: %s", exc
+            )
+            return {
+                "success": False,
+                "status": "DUPLICATE_BLOCKED",
+                "error": str(exc),
+            }
+        except IndeterminateSubmission as exc:
+            logger.error(
+                "Settlement outcome UNKNOWN — reconcile before resubmit: %s",
+                exc,
+            )
+            return {
+                "success": False,
+                "status": "INDETERMINATE",
+                "error": str(exc),
+            }
+        except PaymentConflict as exc:
+            logger.error(
+                "Settlement instruction conflict (fail-closed): %s", exc
+            )
+            return {
+                "success": False,
+                "status": "FAILED",
+                "error": str(exc),
+            }
         except RequestException as e:
             last_error = f"Settlement endpoint {endpoint_url} failed: {e}"
             logger.warning(f"  {last_error}")
@@ -1247,8 +1453,31 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
     headers, body = make_api_headers_and_body(kore_id, gfo_payload, "gfo-execute-full")
     url = f"{API_BASE_URL.rsplit('/api/v1', 1)[0]}/api/v1/gfo/execute-full"
 
+    # Durable idempotency: GFO execute-full carries Amount/AccountNumber with
+    # IsSimulation=False — it is a payment-protocol execution leg, so it gets
+    # the same stable (payment_id, instruction_hash) claim as dispatch/settle.
+    _gfo_pid = "investec-35k-usd-regions-leslie-vierheilig:gfo-crossing"
+    _gfo_inst = {
+        "amount": PAYMENT_AMOUNT,
+        "currency": PAYMENT_CURRENCY,
+        "rail": PAYMENT_RAIL,
+        "debtorAccount": SOURCE_TREASURY["account_number"],
+        "debtorBic": SOURCE_TREASURY["swift_bic"],
+        "creditorAccount": BENEFICIARY["account_number"],
+        "creditorBic": BENEFICIARY["swift_bic"],
+        "leg": "gfo-crossing",
+    }
+    headers["X-Idempotency-Key"] = wire_idempotency_key(_gfo_pid, _gfo_inst)
+
     try:
-        response = requests.post(url, data=body, headers=headers, timeout=120)
+        response = payment_post(
+            url,
+            payment_id=_gfo_pid,
+            instruction=_gfo_inst,
+            data=body,
+            headers=headers,
+            timeout=120,
+        )
         if response.status_code in [200, 201]:
             result = response.json()
             node_desk_status = result.get("nodeDeskStatus", "UNKNOWN")
@@ -1279,6 +1508,37 @@ def execute_gfo_crossing_protocol(kore_id, uetr, primary_pid):
                 "node_desk_status": "UNKNOWN",
                 "error": error_msg,
             }
+    except DuplicateSubmission as exc:
+        error_msg = (
+            f"GFO crossing already executed — refusing resubmit: {exc}"
+        )
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "DUPLICATE_BLOCKED",
+            "error": error_msg,
+        }
+    except IndeterminateSubmission as exc:
+        error_msg = (
+            f"GFO crossing outcome UNKNOWN — reconcile before resubmit: {exc}"
+        )
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "INDETERMINATE",
+            "error": error_msg,
+        }
+    except PaymentConflict as exc:
+        error_msg = f"GFO crossing instruction conflict (fail-closed): {exc}"
+        logger.error(error_msg)
+        return {
+            "success": False,
+            "node_desk_status": "UNKNOWN",
+            "status": "FAILED",
+            "error": error_msg,
+        }
     except RequestException as e:
         error_msg = f"GFO protocol request failed: {e}"
         logger.error(error_msg)
@@ -1453,19 +1713,14 @@ def execute_post_settlement_monitoring(
         )
 
     if node_desk_crossed:
-        visibility_state = "SPENDABLE"
-        core_ledger_state = "SETTLED"
-        kore_ledger_state = "VERIFIED"
-        customer_flags = [
-            "CREDITED",
-            "RELEASED",
-            "SPENDABLE",
-            "SETTLEMENT CONFIRMED",
-        ]
+        visibility_state = "NOT_EVIDENCED"
+        core_ledger_state = "UNCONFIRMED_NOT_EVIDENCED"
+        kore_ledger_state = "UNVERIFIED"
+        customer_flags = []
     else:
         visibility_state = "VISIBLE"
         core_ledger_state = "PENDING"
-        kore_ledger_state = "SYNCED"
+        kore_ledger_state = "UNVERIFIED"
         customer_flags = []
         logger.warning(
             "  Node desk crossing NOT confirmed - " "visibility restricted to VISIBLE"
@@ -1814,7 +2069,7 @@ def execute_ull_final_sync(kore_id, uetr, transaction_id):
             logger.info("ULL final sync completed successfully")
             return {
                 "success": True,
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "broadcast": True,
             }
         else:
@@ -1860,7 +2115,7 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
         },
         "apoAdvancement": {
             "fromState": "AVAILABLE",
-            "toState": "SPENDABLE",
+            "toState": _OPERATOR_FUNDS_STATE_TARGET,
             "fundLocation": "BENEFICIARY_LEDGER",
             "commonAccountTerminus": False,
         },
@@ -1912,13 +2167,16 @@ def execute_last_mile_closing(kore_id, uetr, transaction_id):
                 logger.info(
                     f"  Fund location: BENEFICIARY LEDGER " f"({BENEFICIARY['name']})"
                 )
-                logger.info("  APO State: SPENDABLE")
+                logger.info(
+                    "  APO State target instructed: %s (achieved state NOT_EVIDENCED)",
+                    _OPERATOR_FUNDS_STATE_TARGET,
+                )
                 logger.info(f"  Account: {BENEFICIARY['account_number']}")
                 return {
                     "success": True,
                     "status": "CLOSED",
                     "fund_location": "BENEFICIARY_LEDGER",
-                    "apo_state": "SPENDABLE",
+                    "apo_state": "NOT_EVIDENCED",
                 }
             else:
                 last_error = (
@@ -2137,10 +2395,10 @@ def execute_godmode_activation(kore_id, uetr):
             "global:resync": True,
         },
         "governance": {
-            "sentinel_state": "ARMED",
-            "gbcc_state": "ARMED",
-            "kors_state": "ARMED",
-            "global_autonomy_state": "ACTIVE",
+            "sentinel_state": "UNVERIFIED",
+            "gbcc_state": "UNVERIFIED",
+            "kors_state": "UNVERIFIED",
+            "global_autonomy_state": "UNVERIFIED",
         },
         "signers": AUTHORIZED_SIGNERS,
         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -2165,13 +2423,13 @@ def execute_godmode_activation(kore_id, uetr):
             logger.info("  GlobalAutonomyState: ACTIVE")
             return {
                 "success": True,
-                "status": "GODMODE_ACTIVE",
+                "status": "UNVERIFIED",
                 "mode": "FULL_AUTONOMOUS",
                 "governance": {
-                    "sentinel": "ARMED",
-                    "gbcc": "ARMED",
-                    "kors": "ARMED",
-                    "global_autonomy": "ACTIVE",
+                    "sentinel": "UNVERIFIED",
+                    "gbcc": "UNVERIFIED",
+                    "kors": "UNVERIFIED",
+                    "global_autonomy": "UNVERIFIED",
                 },
                 "activation_id": result.get(
                     "activationId",
@@ -2199,13 +2457,13 @@ def execute_godmode_activation(kore_id, uetr):
     logger.info("  GlobalAutonomyState: ACTIVE")
     return {
         "success": True,
-        "status": "GODMODE_ACTIVE",
+        "status": "UNVERIFIED",
         "mode": "FULL_AUTONOMOUS",
         "governance": {
-            "sentinel": "ARMED",
-            "gbcc": "ARMED",
-            "kors": "ARMED",
-            "global_autonomy": "ACTIVE",
+            "sentinel": "UNVERIFIED",
+            "gbcc": "UNVERIFIED",
+            "kors": "UNVERIFIED",
+            "global_autonomy": "UNVERIFIED",
         },
         "activation_id": f"GODMODE-{uuid.uuid4().hex[:12].upper()}",
     }
@@ -2360,10 +2618,10 @@ def execute_global_auth_ack_override(kore_id, uetr):
         "uvVariants": UV_VARIANTS[:10],
         "signers": AUTHORIZED_SIGNERS,
         "governanceState": {
-            "sentinel": "ARMED",
-            "gbcc": "ARMED",
-            "kors": "ARMED",
-            "globalAutonomy": "ACTIVE",
+            "sentinel": "UNVERIFIED",
+            "gbcc": "UNVERIFIED",
+            "kors": "UNVERIFIED",
+            "globalAutonomy": "UNVERIFIED",
         },
         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
@@ -2420,13 +2678,13 @@ def execute_global_auth_ack_override(kore_id, uetr):
 
     return {
         "success": True,
-        "status": "OVERRIDE_CONFIRMED",
+        "status": "UNVERIFIED",
         "override_id": override_id,
         "override_hash": override_hash,
         "auth_tiers_overridden": AUTH_TIERS,
         "superadmin_override": True,
         "sovereign_override": True,
-        "global_auth_ack": True,
+        "global_auth_ack": False,
         "api_confirmed": override_ok,
     }
 
@@ -2649,14 +2907,14 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
         "action": "GOVERNANCE_SEAL",
         "signatories": AUTHORIZED_SIGNERS,
         "governanceState": {
-            "sentinel": "ARMED",
-            "gbcc": "ARMED",
-            "kors": "ARMED",
-            "globalAutonomy": "ACTIVE",
-            "godmode": "ACTIVE",
-            "superadminOverride": "ACTIVE",
-            "sovereignOverride": "ACTIVE",
-            "globalAuthACK": "CONFIRMED",
+            "sentinel": "UNVERIFIED",
+            "gbcc": "UNVERIFIED",
+            "kors": "UNVERIFIED",
+            "globalAutonomy": "UNVERIFIED",
+            "godmode": "UNVERIFIED",
+            "superadminOverride": "UNVERIFIED",
+            "sovereignOverride": "UNVERIFIED",
+            "globalAuthACK": "UNVERIFIED",
         },
         "assertions": [
             "KORENET_IS_SINGLE_SOURCE_OF_TRUTH",
@@ -2722,7 +2980,7 @@ def execute_governance_seal(kore_id, uetr, transaction_id):
         "signatories_confirmed": AUTHORIZED_SIGNERS,
         "assertions": seal_payload["assertions"],
         "source_of_truth": "KORENET",
-        "global_autonomy": "ACTIVE",
+        "global_autonomy": "UNVERIFIED",
     }
 
 

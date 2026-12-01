@@ -1,7 +1,19 @@
 runbookId: RB-FNB-PACS008-10K-ZAR-T0-001
 title: FNB ISO 20022 pacs.008 10,000 ZAR Same-Day with pacs.028 Confirmation Nudge
-version: 1
+version: "1.1.0"
 risk: CRITICAL
+status: EXECUTABLE
+contract:
+  movesMoney: true
+  observeOnly: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: false
+  rollbackOnFailure: true
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
+
 corridor: fnb-h2h
 senderBic: FIRNZAJJ
 
@@ -146,3 +158,6 @@ authorityBoundary: >-
   Tier-2 per docs/governance/agent-authority-tiers.md. No agent may supply the
   confirmation phrase, mint an approval signature, arm PNR, satisfy dual control,
   or bind a transmit adapter. Human operator authority only.
+
+limitations:
+  - executor wiring required for live execution

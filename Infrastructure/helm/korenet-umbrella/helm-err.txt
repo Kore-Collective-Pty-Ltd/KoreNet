@@ -1,0 +1,4 @@
+level=INFO msg="warning: destination for bitcoin-service.ingress.hosts is a table. Ignoring non-table value ([map[host:btc.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"
+level=INFO msg="warning: destination for payment-reconciliation.ingress.hosts is a table. Ignoring non-table value ([map[host:reconciliation.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"
+level=INFO msg="warning: destination for korevault-credit-reconciliation.ingress.hosts is a table. Ignoring non-table value ([map[host:credit-recon.korenet.cloud paths:[map[path:/ pathType:Prefix]]]])"
+level=INFO msg="warning: cannot overwrite table with non table for korenet-umbrella.koreone-card-issuance.env (map[ASPNETCORE_ENVIRONMENT:Production ASPNETCORE_URLS:http://+:8080 BLOCKCHAIN_MODE:anchored DAMPENING_WINDOW_HOURS:24 PRODUCT_TIER:omega-ultra-sovereign PROGRAM_CODE:KOREONE SCHEME:VISA])"

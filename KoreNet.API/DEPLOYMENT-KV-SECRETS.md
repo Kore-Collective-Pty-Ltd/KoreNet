@@ -88,11 +88,11 @@ VALR (Referenced)
 - Placeholders: valr_key_xxx, valr_secret_xxx
 
 Wise (TransferWise) (Suggested; services exist)
-- KV Secrets: WISE_API_TOKEN, WISE_PROFILE_ID, WISE_WEBHOOK_SECRET
-- AppSettings: Wise__ApiToken, Wise__ProfileId, Wise__WebhookSecret
-- Webhook: /api/v1/webhooks/wise
-- Sign: X-Signature or X-Signature-SHA256 (HMAC)
-- Placeholders: wise_live_xxx, 12345678, wise_whsec_xxx
+- KV Secrets: WISE_API_TOKEN, WISE_PROFILE_ID, WISE_WEBHOOK_PUBLIC_KEY_PEM (Wise-published RSA public key for X-Signature-SHA256, bound to `Wise:WebhookPublicKeyPem`; optional `Wise:WebhookPublicKeyPemNext` during key rotation)
+- AppSettings: WiseBusiness__ApiToken, WiseBusiness__ProfileId, Wise__WebhookPublicKeyPem
+- Webhook: /api/v1/integrations/wise/webhooks (legacy alias /api/v1/webhooks/wise)
+- Sign: X-Signature-SHA256 (RSA SHA-256 over the raw body; dedupe key is the payload SHA-256, X-Delivery-Id is recorded)
+- Placeholders: wise_live_xxx, 12345678
 
 Card processor (generic) (Suggested)
 - KV Secrets: CARD_PROCESSOR_API_KEY, CARD_WEBHOOK_SECRET

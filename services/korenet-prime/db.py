@@ -20,6 +20,8 @@ _SQL_CONN = (
     or os.getenv("SQL_CONNECTION_STRING", "").strip()
 )
 
+_CONNECT_TIMEOUT = int(os.getenv("KORENET_SQL_CONNECT_TIMEOUT", "30"))
+
 _lock = threading.Lock()
 _pool: Optional[Any] = None
 _schema_ready = False
@@ -70,6 +72,23 @@ CREATE INDEX ix_korenet_prime_memory_expires
 )
 
 
+class SqlConnectionError(RuntimeError):
+    """Redacted SQL driver failure: expose only a validated SQLSTATE."""
+
+    def __init__(self, error: Exception) -> None:
+        arguments = getattr(error, "args", ())
+        candidate = arguments[0] if len(arguments) >= 2 else None
+        self.sqlstate = (
+            candidate
+            if isinstance(candidate, str)
+            and len(candidate) == 5
+            and candidate.isalnum()
+            and candidate.isascii()
+            else "UNAVAILABLE"
+        )
+        super().__init__(f"SQL connection unavailable (SQLSTATE={self.sqlstate})")
+
+
 class _Pool:
     """Minimal connection-pool surface (``pool.connection()``) over pyodbc.
 
@@ -84,8 +103,22 @@ class _Pool:
     def connection(self):
         import pyodbc
 
-        conn = pyodbc.connect(self._dsn, autocommit=True)
         try:
+            conn = pyodbc.connect(self._dsn, autocommit=True, timeout=_CONNECT_TIMEOUT)
+        except pyodbc.Error as error:
+            raise SqlConnectionError(error) from None
+        try:
+            expected = os.getenv("KORENET_SQL_EXPECTED_DATABASE", "").strip()
+            if (
+                not expected
+                and os.getenv("KORENET_MEMORY_REQUIRE_DURABLE", "false").strip().lower()
+                == "true"
+            ):
+                raise RuntimeError("An approved SQL database target is required")
+            if expected and conn.execute("SELECT DB_NAME()").fetchone()[0] != expected:
+                raise RuntimeError(
+                    "Configured SQL database does not match the approved target"
+                )
             yield conn
         finally:
             conn.close()
@@ -93,6 +126,20 @@ class _Pool:
 
 def is_configured() -> bool:
     return bool(_SQL_CONN)
+
+
+def check_connection() -> bool:
+    """Verify the approved SQL database without schema initialization or writes."""
+    expected = os.getenv("KORENET_SQL_EXPECTED_DATABASE", "").strip()
+    if not _SQL_CONN or not expected:
+        return False
+    import pyodbc
+
+    conn = pyodbc.connect(_SQL_CONN, autocommit=True, timeout=_CONNECT_TIMEOUT)
+    try:
+        return conn.execute("SELECT DB_NAME()").fetchone()[0] == expected
+    finally:
+        conn.close()
 
 
 def get_pool() -> Optional[Any]:
@@ -114,3 +161,11 @@ def get_pool() -> Optional[Any]:
                         conn.execute(statement)
                 _schema_ready = True
     return _pool
+
+
+def readiness() -> bool:
+    """Probe an initialized backend without creating schema from a health request."""
+    if _pool is None or not _schema_ready:
+        return False
+    with _pool.connection() as conn:
+        return conn.execute("SELECT 1").fetchone()[0] == 1

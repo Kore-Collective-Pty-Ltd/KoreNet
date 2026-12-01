@@ -1,0 +1,69 @@
+{
+  "hummingbird": {
+    "traceId": "HB-e401e3961b2c",
+    "status": "COMPLETE",
+    "hops": [
+      {
+        "node": "KoreRouter",
+        "status": "PASSED",
+        "latency": "2ms"
+      },
+      {
+        "node": "WellsFargoGateway",
+        "status": "PASSED",
+        "latency": "15ms"
+      },
+      {
+        "node": "ACHProcessor",
+        "status": "PASSED",
+        "latency": "45ms"
+      },
+      {
+        "node": "CorrespondentBridge",
+        "status": "PASSED",
+        "latency": "22ms"
+      },
+      {
+        "node": "RoyalBankOfCanada",
+        "status": "PASSED",
+        "latency": "18ms"
+      }
+    ],
+    "totalLatency": "102ms"
+  },
+  "sniffSniff": {
+    "traceId": "SS-e5aaf347c756",
+    "amlCheck": "CLEAR",
+    "ofacCheck": "CLEAR",
+    "sanctionsCheck": "CLEAR",
+    "pepCheck": "CLEAR",
+    "riskScore": 0.03,
+    "complianceStatus": "APPROVED"
+  },
+  "deepLedger": {
+    "traceId": "DL-4795b1e01c0c",
+    "sourceDebit": {
+      "accountId": "1301599765",
+      "accountName": "Bryan Maiden Operational Account",
+      "accountHolder": "Bryan Wayne Maiden",
+      "bank": "Wells Fargo Bank, N.A.",
+      "swift": "WFBIUS6SXXX",
+      "amount": "50000.00",
+      "currency": "USD",
+      "balanceBefore": "10000000000.00",
+      "balanceAfter": "9999950000.00"
+    },
+    "beneficiaryCredit": {
+      "accountId": "4523395",
+      "accountName": "Guy Vandal",
+      "accountHolder": "Guy Vandal",
+      "transitNumber": "08577",
+      "institutionNumber": "003",
+      "bank": "Royal Bank of Canada",
+      "swift": "ROYCCAT2XXX",
+      "amount": "50000.00",
+      "currency": "USD"
+    },
+    "reconciliationStatus": "MATCHED"
+  }
+}

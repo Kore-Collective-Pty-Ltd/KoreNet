@@ -71,7 +71,7 @@ spec:
         - name: KOREBANK_KYC_PORTAL_URL
           value: "https://onboarding.korenet.cloud"
         - name: BANKING_AUTHORIZED_EMAILS
-          value: "@korenet.cloud"
+          value: "@korenet.cloud,@korenet.vip"
         - name: LICK_HMAC_KEY
           valueFrom:
             secretKeyRef:

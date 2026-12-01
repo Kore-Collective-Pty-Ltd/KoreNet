@@ -213,6 +213,12 @@ namespace OmniView.Module.Interfaces
         public bool GenerateBankOfficerReports { get; set; } = true;
         public bool RegisterKRPTTrigger { get; set; } = false;
         public string? ScheduleCron { get; set; }
+
+        // W24 remediation: repairs that assert SPENDABLE visibility are refused
+        // unless an operator explicitly overrides AND supplies an evidence /
+        // authority reference. Both are recorded on the audit record.
+        public bool AllowSpendableAssertion { get; set; }
+        public string? SpendableAssertionEvidenceRef { get; set; }
     }
 
     public class UniversalVisibilityRepairResult

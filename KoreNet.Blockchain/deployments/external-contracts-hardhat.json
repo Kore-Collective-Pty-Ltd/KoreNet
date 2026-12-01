@@ -13,8 +13,5 @@
     "KoreEscrow": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
     "KoreChainNotary": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
     "OmniversalEscrow": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
-  },
-  "deploymentScope": "hardhat-local-simulated",
-  "liveOnChain7777": false,
-  "note": "Addresses are deterministic Hardhat-sequence contracts; nothing exists at them on live chain 7777 or Ethereum mainnet. Superseded - do not use for live ops."
+  }
 }

@@ -344,6 +344,21 @@ namespace KoreReconcile.Services.Grpc
                 var escalationContext = BuildEscalationContext(transaction, legs, evidence, incident);
                 var generatedPayload = _escalationGenerator.GeneratePayload(escalationContext);
 
+                // W7 truth wiring: the payload asserts observed debit/credit
+                // facts for external recipients — embed the canonical
+                // settlement-evidence projection (existing JSON string field,
+                // no proto change) so consumers see what the truth store
+                // actually holds. Fail-closed: unresolved store → UNVERIFIED.
+                var truthReport = await PaymentTruthReporting.ForPaymentsAsync(
+                    new[]
+                    {
+                        KoreReconcileTruthGuards.PaymentIdentityFor(transaction),
+                        transaction.Uetr,
+                        transaction.KoreId
+                    },
+                    context.CancellationToken);
+                generatedPayload.SettlementTruth = SettlementTruthPayloadMapper.ToSection(truthReport);
+
                 var payloadJson = JsonSerializer.Serialize(generatedPayload, new JsonSerializerOptions { WriteIndented = true });
                 await _incidentRepo.UpdateInstructionPayloadAsync(request.IncidentId, payloadJson, generatedPayload.PayloadVersion, context.CancellationToken);
 

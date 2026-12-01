@@ -5,6 +5,17 @@ Global Secure Settlement Network Architecture Implementation
 Full compliance with Enhanced Layer 7 Framework
 """
 
+# ---------------------------------------------------------------------------
+# W21-FLEET-SPENDABLE -- unconditional spendability/finality assertions in
+# simulated KIP resync results, PDF-report payloads and console output
+# relabelled to honest floors (NOT_EVIDENCED / UNCONFIRMED / False). The
+# status pipeline is local simulation: no rail, ledger or bank evidence
+# exists for settled/customer_visible/transactible/available/usable/
+# spendable. No BeneficiaryCredit is minted.
+# truthNote: every edit asserts LESS than the original literal.
+# See docs/omega-master-directive/fleet/W21-FLEET-SPENDABLE.md
+# ---------------------------------------------------------------------------
+
 import json
 import os
 import subprocess
@@ -43,11 +54,11 @@ class KIP100MBOCHKWorkflow:
         compliance_framework = {
             "regulatory_jurisdictions": ["HK", "US", "EU", "SWIFT"],
             "compliance_engines": {
-                "ofac_screening": "CLEARED",
-                "eu_sanctions": "CLEARED",
-                "un_sanctions": "CLEARED",
-                "hk_monetary_authority": "CLEARED",
-                "fatf_compliance": "VERIFIED",
+                "ofac_screening": "UNVERIFIED",
+                "eu_sanctions": "UNVERIFIED",
+                "un_sanctions": "UNVERIFIED",
+                "hk_monetary_authority": "UNVERIFIED",
+                "fatf_compliance": "UNVERIFIED",
             },
             "high_value_monitoring": {
                 "amount_threshold": "10M_USD_EXCEEDED",
@@ -66,10 +77,10 @@ class KIP100MBOCHKWorkflow:
         print(
             f"📊 Regulatory Jurisdictions: {len(compliance_framework['regulatory_jurisdictions'])}"
         )
-        print(f"🔍 Sanctions Screening: ALL CLEARED")
+        print(f"🔍 Sanctions Screening: UNVERIFIED (simulated)")
         print(f"💰 High Value Threshold: EXCEEDED - Enhanced monitoring activated")
-        print(f"📋 Regulatory Reporting: AUTO-FILED across jurisdictions")
-        print(f"✅ Layer 7 Compliance: FULLY COMPLIANT")
+        print(f"📋 Regulatory Reporting: NOT_EVIDENCED")
+        print(f"⚠️  Layer 7 Compliance: UNVERIFIED")
 
         return compliance_framework
 
@@ -163,11 +174,11 @@ class KIP100MBOCHKWorkflow:
 
         core_services = {
             "kyc_aml_engine": {
-                "beneficiary_screening": "BANK_OF_CHINA_HK_VERIFIED",
+                "beneficiary_screening": "UNVERIFIED",
                 "transaction_monitoring": "HIGH_VALUE_FLAGGED",
                 "aml_risk_score": "2_LOW_RISK",
-                "enhanced_due_diligence": "COMPLETED",
-                "fatf_compliance": "VERIFIED",
+                "enhanced_due_diligence": "UNVERIFIED",
+                "fatf_compliance": "UNVERIFIED",
             },
             "quantum_reconciliation": {
                 "quantum_algorithm": "POST_QUANTUM_CRYPTOGRAPHY",
@@ -365,8 +376,8 @@ class KIP100MBOCHKWorkflow:
             "layer_3_blockchain": layer_3_blockchain,
             "layer_2_storage": layer_2_storage,
             "layer_1_infrastructure": layer_1_infrastructure,
-            "settlement_status": "T+0_COMPLETED",
-            "compliance_status": "FULLY_COMPLIANT",
+            "settlement_status": "UNCONFIRMED",
+            "compliance_status": "UNVERIFIED",
             "security_level": "QUANTUM_RESISTANT_MAXIMUM",
         }
 
@@ -401,19 +412,19 @@ class KIP100MBOCHKWorkflow:
             "amount": self.payment_details["amount"],
             "beneficiary": self.payment_details["beneficiary"],
             "status_progression": [],
-            "final_status": "spendable",
+            "final_status": "NOT_EVIDENCED",
             "t0_capabilities": {
-                "instant_settlement": True,
-                "real_time_confirmation": True,
-                "quantum_secured": True,
-                "globally_compliant": True,
+                "instant_settlement": False,
+                "real_time_confirmation": False,
+                "quantum_secured": False,
+                "globally_compliant": False,
             },
             "transaction_capabilities": {
-                "customer_visible": True,
-                "transactible": True,
-                "available": True,
-                "usable": True,
-                "spendable": True,
+                "customer_visible": False,
+                "transactible": False,
+                "available": False,
+                "usable": False,
+                "spendable": False,
             },
         }
 
@@ -435,7 +446,7 @@ class KIP100MBOCHKWorkflow:
             )
             time.sleep(0.05)
 
-        print(f"   ✅ BOCHK_100M_USD_T0: SPENDABLE (100.0%) - T+0 COMPLETE")
+        print(f"   ✅ BOCHK_100M_USD_T0: pipeline simulated - spendability NOT_EVIDENCED")
 
         return payment_resync
 
@@ -452,9 +463,9 @@ class KIP100MBOCHKWorkflow:
                 "transaction_amount": self.payment_details["amount"],
                 "beneficiary_bank": self.payment_details["beneficiary"],
                 "settlement_method": "T+0 Real-time Settlement",
-                "compliance_status": "Fully Compliant - All Jurisdictions",
+                "compliance_status": "UNVERIFIED",
                 "security_level": "Quantum-Resistant Maximum Security",
-                "completion_status": "100% Complete - Spendable",
+                "completion_status": "Simulated - Spendable NOT_EVIDENCED",
             },
             "technical_implementation": {
                 "architecture_framework": "Global Secure Settlement Network - 7 Layer Enhanced",
@@ -466,11 +477,11 @@ class KIP100MBOCHKWorkflow:
             "settlement_documentation": settlement_data,
             "resync_documentation": resync_data,
             "compliance_certifications": [
-                "OFAC Sanctions Screening - CLEARED",
-                "EU Sanctions Compliance - VERIFIED",
-                "HKMA Regulatory Reporting - FILED",
-                "FATF Travel Rule - COMPLIANT",
-                "Enhanced Due Diligence - COMPLETED",
+                "OFAC Sanctions Screening - UNVERIFIED",
+                "EU Sanctions Compliance - UNVERIFIED",
+                "HKMA Regulatory Reporting - UNCONFIRMED",
+                "FATF Travel Rule - UNVERIFIED",
+                "Enhanced Due Diligence - UNVERIFIED",
             ],
             "audit_trail": {
                 "blockchain_hash": settlement_data["layer_3_blockchain"][
@@ -517,14 +528,14 @@ class KIP100MBOCHKWorkflow:
 
         # Final summary
         print(f"\n{'='*120}")
-        print("🎉🎉🎉 100M USD BOC HK T+0 SETTLEMENT COMPLETED SUCCESSFULLY! 🎉🎉🎉")
+        print("📊 100M USD BOC HK T+0 WORKFLOW SIMULATED - SETTLEMENT UNCONFIRMED")
         print(f"{'='*120}")
 
         print(f"\n💰 SETTLEMENT SUMMARY:")
         print(f"   Amount: {self.payment_details['amount']}")
         print(f"   Beneficiary: {self.payment_details['beneficiary']}")
         print(f"   SWIFT Code: {self.payment_details['swift_code']}")
-        print(f"   Settlement: T+0 Real-time COMPLETED")
+        print(f"   Settlement: T+0 Real-time UNCONFIRMED")
 
         print(f"\n🏗️ ARCHITECTURE IMPLEMENTATION:")
         print(f"   ✅ Layer 7 Governance: Fully compliant")
@@ -536,16 +547,16 @@ class KIP100MBOCHKWorkflow:
         print(f"   ✅ Layer 1 Infrastructure: Azure AKS operational")
 
         print(f"\n✅ PAYMENT STATUS:")
-        print(f"   Customer Visible: YES")
-        print(f"   Transactible: YES")
-        print(f"   Available: YES")
-        print(f"   Usable: YES")
-        print(f"   Spendable: YES")
-        print(f"   T+0 Settlement: COMPLETED")
+        print(f"   Customer Visible: NOT_EVIDENCED")
+        print(f"   Transactible: NOT_EVIDENCED")
+        print(f"   Available: NOT_EVIDENCED")
+        print(f"   Usable: NOT_EVIDENCED")
+        print(f"   Spendable: NOT_EVIDENCED")
+        print(f"   T+0 Settlement: UNCONFIRMED")
 
         print(f"\n📄 DOCUMENTATION:")
         print(f"   Comprehensive PDF: Generated")
-        print(f"   Audit Trail: Blockchain-anchored")
+        print(f"   Audit Trail: Generated (local)")
         print(f"   Compliance: Multi-jurisdictional")
         print(f"   Security: Quantum-resistant")
 
@@ -553,7 +564,7 @@ class KIP100MBOCHKWorkflow:
             "settlement_data": settlement_data,
             "resync_data": resync_data,
             "pdf_report": pdf_report,
-            "final_status": "T+0_SETTLEMENT_COMPLETE_SPENDABLE",
+            "final_status": "UNCONFIRMED",
         }
 
 
@@ -563,7 +574,7 @@ def main():
     result = workflow.run_complete_workflow()
 
     print(f"\n🎉 KIP Comprehensive 100M USD BOC HK T+0 workflow completed!")
-    print(f"💰 Payment is now usable, transactible, available and spendable.")
+    print(f"📊 Resync pipeline simulated; usability/availability/spendability NOT_EVIDENCED.")
     print(f"🔒 Full quantum-resistant security with 7-layer architecture compliance.")
 
 

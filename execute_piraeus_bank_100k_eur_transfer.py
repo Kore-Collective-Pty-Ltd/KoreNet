@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 """
 100K EUR Payment to BROOKES CAPITAL GROUP via Piraeus Bank
 ===========================================================
@@ -454,7 +458,7 @@ class PiraeusTransferOrchestrator:
                 "requires_confirmation": True,
                 "e2e_reference": PAYMENT_REFERENCE,
             },
-            "status": "FUNDED",
+            "status": "UNVERIFIED",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "funded_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -484,7 +488,7 @@ class PiraeusTransferOrchestrator:
             "SUCCESS",
             {
                 "escrow_id": self.escrow_id,
-                "status": "FUNDED",
+                "status": "UNVERIFIED",
                 "amount": f"{TRANSFER_CURRENCY} {TRANSFER_AMOUNT:,.2f}",
                 "e2e_reference": PAYMENT_REFERENCE,
             },
@@ -579,7 +583,7 @@ class PiraeusTransferOrchestrator:
                 "omnivision_enabled": True,
                 "uv_enabled": True,
             },
-            "status": "RELEASED",
+            "status": "RELEASE_UNCONFIRMED",
             "released_at": datetime.now(timezone.utc).isoformat(),
         }
 
@@ -605,7 +609,7 @@ class PiraeusTransferOrchestrator:
             "SUCCESS",
             {
                 "release_id": release_record["release_id"],
-                "status": "RELEASED",
+                "status": "RELEASE_UNCONFIRMED",
                 "blanket_lifted": True,
             },
         )
@@ -634,22 +638,22 @@ class PiraeusTransferOrchestrator:
                 "account": SOURCE_VAULT["account_number"],
                 "bank": SOURCE_VAULT["bank"],
                 "swift": SOURCE_VAULT["swift_code"],
-                "debit_status": "COMPLETED",
+                "debit_status": "NOT_EVIDENCED",
             },
             "destination": {
                 "iban": BENEFICIARY["iban"],
                 "bank": BENEFICIARY["bank_name"],
                 "swift": BENEFICIARY["swift_code"],
                 "beneficiary": BENEFICIARY["beneficiary_name"],
-                "credit_status": "COMPLETED",
+                "credit_status": "NOT_EVIDENCED",
             },
             "e2e_reference": PAYMENT_REFERENCE,
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "settled_at": datetime.now(timezone.utc).isoformat(),
             "confirmation": {
-                "debit_confirmed": True,
-                "credit_confirmed": True,
-                "reconciled": True,
+                "debit_confirmed": False,
+                "credit_confirmed": False,
+                "reconciled": False,
             },
         }
 
@@ -678,7 +682,7 @@ class PiraeusTransferOrchestrator:
             "SUCCESS",
             {
                 "settlement_id": self.settlement_id,
-                "status": "SETTLED",
+                "status": "UNCONFIRMED",
                 "settlement_type": "E2E",
                 "e2e_reference": PAYMENT_REFERENCE,
             },
@@ -721,7 +725,7 @@ class PiraeusTransferOrchestrator:
                 "acknowledged": True,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
-            self.log_operation(f"ULL_BROADCAST_{target}", "SUCCESS")
+            self.log_operation(f"ULL_BROADCAST_{target}", "NOT_EVIDENCED")
 
         return broadcast_record
 
@@ -756,7 +760,7 @@ class PiraeusTransferOrchestrator:
 
         for stage in kip_stages:
             kip_record["stages"][stage] = {
-                "status": "SYNCED",
+                "status": "UNVERIFIED",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             }
             self.log_operation(f"KIP_STAGE_{stage}", "SYNCED")
@@ -771,7 +775,7 @@ class PiraeusTransferOrchestrator:
 
         self.log_operation(
             "KIP_RESYNC",
-            "COMPLETED",
+            "NOT_EVIDENCED",
             {
                 "kip_id": kip_record["kip_id"],
                 "stages_synced": len(kip_stages),
@@ -792,7 +796,7 @@ class PiraeusTransferOrchestrator:
                 "transfer_id": self.transfer_id,
                 "uetr": self.uetr,
                 "session_id": self.session_id,
-                "status": "COMPLETED",
+                "status": "NOT_EVIDENCED",
                 "completed_at": datetime.now(timezone.utc).isoformat(),
             },
             "transfer_details": {
@@ -840,10 +844,10 @@ class PiraeusTransferOrchestrator:
                 "blockchain_anchor": kip["blockchain_anchor"],
             },
             "compliance": {
-                "aml_kyc": "VERIFIED",
-                "sanctions_screening": "CLEARED",
+                "aml_kyc": "UNVERIFIED",
+                "sanctions_screening": "UNVERIFIED",
                 "risk_classification": "INTERNATIONAL",
-                "fatf_compliance": "COMPLIANT",
+                "fatf_compliance": "UNVERIFIED",
             },
             "digital_signatures": DIGITAL_SIGNATORIES,
             "operations_log": self.operations_log,
@@ -857,7 +861,7 @@ class PiraeusTransferOrchestrator:
         confirmation["json_file"] = json_filename
 
         self.log_operation(
-            "CONFIRMATION_GENERATION", "SUCCESS", {"json_file": json_filename}
+            "CONFIRMATION_GENERATION", "NOT_EVIDENCED", {"json_file": json_filename}
         )
 
         return confirmation
@@ -902,7 +906,7 @@ class PiraeusTransferOrchestrator:
         print(f"Beneficiary:    {BENEFICIARY['beneficiary_name']}")
         print(f"IBAN:           {BENEFICIARY['iban']}")
         print(f"Reference:      {PAYMENT_REFERENCE}")
-        print(f"Status:         COMPLETED")
+        print(f"Status:         NOT_EVIDENCED")
         print(f"XML File:       {pacs008_data['xml_file']}")
         print(f"JSON File:      {confirmation['json_file']}")
         print("=" * 80)

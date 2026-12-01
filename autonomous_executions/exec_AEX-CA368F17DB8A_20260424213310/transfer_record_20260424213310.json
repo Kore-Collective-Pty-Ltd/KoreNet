@@ -1,0 +1,21 @@
+{
+  "transaction_id": "KID-TXN-1bb10e7a-92df-4a71-b8ff-9b041e9740d7",
+  "uetr": "3dcb130b-46d7-40e0-9630-a129ec3e8e37",
+  "sender": {
+    "name": "KoreNet Test Sender 2",
+    "bank": "NEDBANK",
+    "bic": "NEDSZAJJ"
+  },
+  "beneficiary": {
+    "name": "KoreNet Beneficiary 2",
+    "bank": "STANDARD_BANK",
+    "account": "KNBA-0002"
+  },
+  "amount": 30000.0,
+  "currency": "ZAR",
+  "reference": "KN-TEST-BB406561",
+  "settlement_type": "T+0 RTGS",
+  "clearing_rail": "SAMOS_RTGS",
+  "status": "SETTLED - CREDITED - SPENDABLE",
+  "executed_at": "2026-04-24T21:33:10.646379+00:00"
+}

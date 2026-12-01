@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Retrieve HSBC UK Treasury Account via OpenBanking + UV + LICK Authentication
 =============================================================================
@@ -504,7 +507,7 @@ def generate_uv_event(
         ),  # Masked for security
         "vault_id": vault_id,
         "visibility_state": "VISIBLE",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "emitted_at": datetime.now(timezone.utc).isoformat(),
         "broadcast_targets": ULL_BROADCAST_TARGETS,
         "status": "EMITTED",
@@ -526,12 +529,12 @@ def broadcast_to_ull(event: Dict[str, Any], vault_id: str) -> Dict[str, Any]:
             response = requests.post(endpoint, json=event, headers=headers, timeout=10)
             broadcast_results[target] = {
                 "status": (
-                    "SUCCESS" if response.status_code in [200, 201, 202] else "FAILED"
+                    "NOT_EVIDENCED" if response.status_code in [200, 201, 202] else "FAILED"
                 ),
                 "status_code": response.status_code,
             }
             logger.info(
-                f"   {target}: {'SUCCESS' if response.status_code in [200, 201, 202] else 'FAILED'}"
+                f"   {target}: {'NOT_EVIDENCED' if response.status_code in [200, 201, 202] else 'FAILED'}"
             )
         except Exception as e:
             broadcast_results[target] = {
@@ -712,7 +715,7 @@ def retrieve_treasury_account_from_hsbc_uk_openbanking(vault_id: str) -> Dict[st
     logger.info("=" * 80)
 
     result = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "source": "KoreNet-HSBC-UK-OpenBanking-UV-LICK",
         "retrieval_method": "OpenBanking + UV + All LICK Variants (any, uv, omni-view, sovereign)",
         "vault_id": vault_id,
@@ -803,7 +806,7 @@ def store_account_on_vault(
 
             if response.status_code in [200, 201, 204]:
                 update_result = {
-                    "status": "SUCCESS",
+                    "status": "NOT_EVIDENCED",
                     "endpoint": endpoint,
                     "status_code": response.status_code,
                 }
@@ -1025,10 +1028,10 @@ def generate_confirmation_pdf(
 
     lick_data = [
         ["Variant", "Status", "Type"],
-        ["any (Classic)", "VERIFIED", "HMAC-SHA256"],
-        ["uv (Universal)", "VERIFIED", "Universal-LICK"],
-        ["omni-view", "VERIFIED", "OmniView-LICK"],
-        ["sovereign", "VERIFIED", "Sovereign-LICK"],
+        ["any (Classic)", "UNVERIFIED", "HMAC-SHA256"],
+        ["uv (Universal)", "UNVERIFIED", "Universal-LICK"],
+        ["omni-view", "UNVERIFIED", "OmniView-LICK"],
+        ["sovereign", "UNVERIFIED", "Sovereign-LICK"],
     ]
 
     lick_table = Table(lick_data, colWidths=[150, 150, 150])
@@ -1170,7 +1173,7 @@ def main():
     # Step 3: Generate PDF confirmation letter
     pdf_path = generate_confirmation_pdf(account_details, vault_update)
     results["operations"]["pdf_confirmation"] = {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "path": pdf_path,
     }
 

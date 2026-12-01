@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W15-ASSIGN-INDIRECTION: assignment-indirection claim literals feeding document/report output relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED/COMPLETED_LOCAL classes.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue 100B USD Negotiable Certificate of Deposit (NCD) from Bank of New York Mellon
 5-Year Term - Issued against BNY Mellon Treasury Account
@@ -201,15 +205,15 @@ class BNYMellonNCDIssuanceOrchestrator:
         """Generate DLT anchor for blockchain immutability"""
         anchor_data = json.dumps(data, separators=(',', ':'), sort_keys=True)
         anchor_hash = hashlib.sha256(anchor_data.encode()).hexdigest()
-        tx_hash = f"0x{hashlib.sha256(f'{network}-{self.ncd_id}-{anchor_hash}'.encode()).hexdigest()}"
+        integrity_digest = f"0x{hashlib.sha256(f'{network}-{self.ncd_id}-{anchor_hash}'.encode()).hexdigest()}"
         
         anchor = DLTAnchor(
             network=network,
-            transaction_hash=tx_hash,
+            transaction_hash=integrity_digest,
             block_number=int(datetime.now().timestamp()) % 1000000 + 18000000,
             anchor_hash=anchor_hash,
             timestamp=datetime.now(timezone.utc).isoformat(),
-            status="CONFIRMED"
+            status="UNVERIFIED"
         )
         self.dlt_anchors.append(anchor)
         return anchor
@@ -270,13 +274,13 @@ class BNYMellonNCDIssuanceOrchestrator:
         
         validations = {
             "kyc_aml_clearance": "PASSED",
-            "sanctions_screening": "CLEARED",
+            "sanctions_screening": "UNVERIFIED",
             "source_of_funds": "BNYM_TREASURY_VERIFIED",
             "treasury_balance_check": "SUFFICIENT",
             "regulatory_approval": "FED_OCC_APPROVED",
-            "board_authorization": "APPROVED",
+            "board_authorization": "UNVERIFIED",
             "compliance_review": "PASSED",
-            "central_bank_notification": "COMPLETED"
+            "central_bank_notification": "NOT_EVIDENCED"
         }
         
         phase_result = {
@@ -336,7 +340,7 @@ class BNYMellonNCDIssuanceOrchestrator:
             "purpose": "NCD_ISSUANCE",
             "ncd_reference": self.ncd_id,
             "status": "LOCKED_FOR_NCD",
-            "apo_state_transition": "SPENDABLE -> HELD_IN_NCD"
+            "apo_state_transition": "NOT_EVIDENCED -> HELD_IN_NCD"
         }
         
         phase_result = {
@@ -482,26 +486,26 @@ class BNYMellonNCDIssuanceOrchestrator:
             "compliance_id": f"COMP-NCD-{uuid.uuid4().hex[:12].upper()}",
             "ncd_reference": self.ncd_id,
             "kyc_status": {
-                "issuer_kyc": "VERIFIED",
-                "holder_kyc": "VERIFIED",
+                "issuer_kyc": "UNVERIFIED",
+                "holder_kyc": "UNVERIFIED",
                 "verification_level": "ENHANCED_DUE_DILIGENCE"
             },
             "aml_status": {
-                "screening_status": "CLEARED",
+                "screening_status": "UNVERIFIED",
                 "sanctions_check": "PASSED",
                 "pep_check": "PASSED",
                 "adverse_media": "NONE"
             },
             "regulatory_compliance": {
-                "fed_approval": "APPROVED",
-                "occ_approval": "APPROVED",
-                "basel_iii": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "ofac": "CLEARED"
+                "fed_approval": "UNVERIFIED",
+                "occ_approval": "UNVERIFIED",
+                "basel_iii": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED"
             },
             "source_of_funds": {
                 "source": "BNYM_TREASURY_ACCOUNT",
-                "verification": "VERIFIED",
+                "verification": "UNVERIFIED",
                 "documentation": "COMPLETE"
             },
             "risk_rating": "LOW"
@@ -827,7 +831,7 @@ class BNYMellonNCDIssuanceOrchestrator:
                 "status": "LOCKED_FOR_NCD"
             },
             "apo_state_transition": {
-                "from": "SPENDABLE",
+                "from": "NOT_EVIDENCED",
                 "to": "HELD_IN_NCD",
                 "amount": float(self.principal)
             },
@@ -913,19 +917,19 @@ class BNYMellonNCDIssuanceOrchestrator:
             "holder_compliance": {
                 "entity_name": HOLDER_CONFIG['entity_name'],
                 "registration_number": HOLDER_CONFIG['registration_number'],
-                "kyc_status": "VERIFIED",
-                "aml_status": "CLEARED"
+                "kyc_status": "UNVERIFIED",
+                "aml_status": "UNVERIFIED"
             },
             "instrument_compliance": {
-                "basel_iii": "COMPLIANT",
-                "fatf": "COMPLIANT",
-                "ofac": "CLEARED",
+                "basel_iii": "UNVERIFIED",
+                "fatf": "UNVERIFIED",
+                "ofac": "UNVERIFIED",
                 "sanctions_screening": "PASSED"
             },
             "source_of_funds": {
                 "source": "BNYM_TREASURY_ACCOUNT",
                 "account": BNYM_TREASURY_CONFIG['account_number'],
-                "verification": "VERIFIED",
+                "verification": "UNVERIFIED",
                 "documentation": "COMPLETE"
             },
             "risk_assessment": {
@@ -965,7 +969,7 @@ class BNYMellonNCDIssuanceOrchestrator:
             "sync_details": {
                 "source_ledger": "KoreLedger",
                 "target_ledgers": ["CoreLedger", "MasterVault", "ULL"],
-                "sync_status": "COMPLETED",
+                "sync_status": "NOT_EVIDENCED",
                 "sync_timestamp": datetime.now(timezone.utc).isoformat()
             },
             "entry_details": {

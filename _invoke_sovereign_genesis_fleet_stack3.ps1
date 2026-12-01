@@ -2,7 +2,7 @@
 # SOVEREIGN GENESIS FLEET ORCHESTRATOR - STACK v3
 # Fixed credentials:
 #   JWT : KoreNet-JWT-Secret-Key-2025-Production (UTF-8 bytes)
-#   LICK: LICK__HmacKey = Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk (base64-decoded)
+#   LICK: LICK__HmacKey resolved from env/Key Vault at runtime (W26 scrub)
 # =============================================================
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
@@ -59,8 +59,8 @@ Write-Host "=== STEP 0: GENERATING CREDENTIALS ==="
 # --- JWT ----------------------------------------------------
 $JWT_SECRET = Resolve-JwtSigningSecret 'C:\Users\BryanMaiden\.kube\kubectl.exe'
 if ([string]::IsNullOrWhiteSpace($JWT_SECRET)) {
-    $JWT_SECRET = "KoreNet-JWT-Secret-Key-2025-Production"
-    Write-Host "  [JWT] Signing secret not available from cluster/env, using local fallback"
+    # W26: fail closed — no hardcoded JWT fallback.
+    throw "JWT signing secret not available from cluster/env (W26 — set KORENET_JWT_SECRET or ensure cluster secret is readable)"
 } else {
     Write-Host "  [JWT] Signing secret loaded from cluster/env"
 }
@@ -69,7 +69,11 @@ $JWT = New-KoreNetJwt $JWT_SECRET
 Write-Host "  [JWT] Generated fresh session token, length=$($JWT.Length)"
 
 # --- LICK ---------------------------------------------------
-$LICK_B64_ENV   = "Tm90TXlDaXJjdSRfTm90TXlNb25rZXkk"   # from LICK__HmacKey pod env
+$LICK_B64_ENV   = $env:KORE_LICK_HMAC_KEY
+if ([string]::IsNullOrWhiteSpace($LICK_B64_ENV)) { $LICK_B64_ENV = $env:LICK_HMAC_SECRET }
+if ([string]::IsNullOrWhiteSpace($LICK_B64_ENV)) {
+    throw "KORE_LICK_HMAC_KEY / LICK_HMAC_SECRET env var is required (W26 — no hardcoded fallback)"
+}
 try {
     $LICK_KEY_BYTES = [Convert]::FromBase64String($LICK_B64_ENV)
     Write-Host "  [LICK] Key loaded, $($LICK_KEY_BYTES.Length) bytes"

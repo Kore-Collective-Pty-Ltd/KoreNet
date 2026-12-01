@@ -1,11 +1,11 @@
-# Fleet production orchestration quorum - all 53 production agents (Option 3 baseline).
+# Fleet production orchestration quorum - all 56 production agents (Option 3 baseline).
 # Used by bank-integration and sovereign go-live orchestrators for BPM routing + evidence.
 # Benjii Prime is the sovereign quorum authority (supersedes benjii + general-benjii).
 version: "1.0.0"
 mode: FAIL_CLOSED
 updatedAt: 2026-06-18T00:00:00Z
 registryRef: infra/agent-registry/agents.yaml
-expectedAgentCount: 53
+expectedAgentCount: 56
 
 commandTriad:
   quorumAuthority: benjii-prime
@@ -80,6 +80,11 @@ phases:
     title: Compliance evidence and immutable audit trail
     primary: the-scribe
     support: [inspector-gadget, lex, the-jurist, the-dominatrix, kore-ops-01]
+
+  - id: OMEGAFINAL_CERTIFICATION_LIBRARY
+    title: OMEGAFINAL certification evidence, library integrity, and fleet training
+    primary: omegafinal-certification-authority
+    support: [omegafinal-librarian, omegafinal-training-director, inspector-gadget, the-scribe]
 
   - id: INTELLIGENCE
     title: Predictive analytics and ML pipeline context

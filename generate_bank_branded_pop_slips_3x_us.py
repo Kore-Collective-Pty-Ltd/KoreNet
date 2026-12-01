@@ -516,6 +516,23 @@ def build_styles(primary_color: colors.HexColor) -> Dict[str, ParagraphStyle]:
 # ============================================================================
 
 
+def _pop_evidence_status(pop_data: Dict[str, Any]) -> str:
+    """W12: derive the honest payment-state label printed inside POP PDFs.
+
+    ``api_status == "LIVE_RESPONSE"`` means the bank POP endpoint returned
+    HTTP 200 — a dispatch acknowledgement only, so the funds state remains
+    UNCONFIRMED (settlement/credit is never evidenced by this request).
+    Anything else (HTTP error, connection error, requests unavailable) is
+    UNCONFIRMED as well.
+    """
+    if pop_data.get("api_status") == "LIVE_RESPONSE":
+        return "DISPATCHED_UNCONFIRMED"
+    return "UNCONFIRMED"
+
+
+_CREDIT_UNCONFIRMED = "UNCONFIRMED - NO BANK CREDIT EVIDENCE"
+
+
 def generate_sender_pop_pdf(
     payment: Dict[str, Any],
     ids: Dict[str, str],
@@ -535,6 +552,7 @@ def generate_sender_pop_pdf(
     pop_ref = pop_data.get("pop_reference", f"SB-POP-{uuid.uuid4().hex[:8].upper()}")
     cnf = pop_data.get("confirmation_number", f"SB-CNF-{uuid.uuid4().hex[:12].upper()}")
     cert_hash = hashlib.sha256(f"SENDER-POP-{uetr}-{trn}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    _truth = _pop_evidence_status(pop_data)
 
     fname = f"SENDER_POP_{profile['short_name'].replace(' ', '_')}_SEQ{seq}_{TIMESTAMP_STR}.pdf"
     pdf_path = str(OUTPUT_DIR / fname)
@@ -620,7 +638,7 @@ def generate_sender_pop_pdf(
         ["Time", time_str],
         ["UETR", uetr],
         ["Transaction Reference", trn],
-        ["Status", "DEBITED - SETTLED"],
+        ["Status", _truth],
         ["", ""],
         ["DEBIT DETAILS (SENDER)", ""],
         ["Account Holder", SOURCE_ACCOUNT["account_holder"]],
@@ -656,9 +674,9 @@ def generate_sender_pop_pdf(
     story.append(Paragraph("DOCUMENT VERIFICATION", styles["SubHeader"]))
     story.append(Paragraph(f"Certificate Hash: {cert_hash}", styles["Mono"]))
     story.append(Paragraph(
-        f"This Proof of Payment is issued by {profile['full_name']} and confirms that "
-        f"the above payment has been debited from the sender's account and settled via "
-        f"{payment['network']} on {date_str} at {time_str}.",
+        f"This Proof of Payment records the dispatch of the payment below via "
+        f"{payment['network']} on {date_str} at {time_str}. Settlement status: {_truth} "
+        f"— confirm finality via bank statement / SWIFT gpi before relying on it.",
         styles["BodySmall"]))
     story.append(Spacer(1, 0.05 * inch))
     story.append(BarcodeFlowable(f"VERIFY-{cert_hash[:20]}", width=250, height=22))
@@ -689,6 +707,7 @@ def generate_sender_slip_pdf(
     trn = ids.get("trn", "")
     pop_ref = pop_data.get("pop_reference", "")
     slip_ref = f"SB-SLIP-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    _truth = _pop_evidence_status(pop_data)
 
     fname = f"SENDER_SLIP_{profile['short_name'].replace(' ', '_')}_SEQ{seq}_{TIMESTAMP_STR}.pdf"
     pdf_path = str(OUTPUT_DIR / fname)
@@ -770,10 +789,10 @@ def generate_sender_slip_pdf(
         ["Amount in Words", payment["words"]],
         ["Reference", payment["reference"]],
         ["Network", payment["network"]],
-        ["Settlement", f"{payment['settlement']} - COMPLETED"],
+        ["Settlement", f"{payment['settlement']} - {_truth}"],
         ["UETR", uetr],
         ["Transaction Ref", trn],
-        ["Status", "PAID - SETTLED"],
+        ["Status", _truth],
     ]
     story.append(Table(slip_data, colWidths=[2.1 * inch, 4.4 * inch], style=ts_tbl))
     story.append(Spacer(1, 0.2 * inch))
@@ -781,7 +800,7 @@ def generate_sender_slip_pdf(
     # AUTHORISED stamp
     auth_hash = hashlib.sha256(f"AUTH-SLIP-{uetr}-{slip_ref}".encode()).hexdigest()[:16]
     story.append(Paragraph(
-        f"Payment authorised and settled. Verification: {auth_hash}",
+        f"Payment dispatch {_truth}. Verification: {auth_hash}",
         styles["Footer"]))
 
     doc.build(story, onFirstPage=page_tmpl, onLaterPages=page_tmpl)
@@ -813,6 +832,10 @@ def generate_receiver_pop_pdf(
     pop_ref = pop_data.get("pop_reference", "")
     cnf = pop_data.get("confirmation_number", "")
     cert_hash = hashlib.sha256(f"RECEIVER-POP-{uetr}-{bank_key}-{TIMESTAMP_ISO}".encode()).hexdigest()
+    # W12: receiver-side credit is never evidenced by this dispatch — the
+    # POP request only proves an outbound acknowledgement at best.
+    _truth = _pop_evidence_status(pop_data)
+    _credit = _CREDIT_UNCONFIRMED
 
     safe_name = profile["short_name"].replace(" ", "_").replace(".", "")
     fname = f"RECEIVER_POP_{safe_name}_SEQ{seq}_{TIMESTAMP_STR}.pdf"
@@ -870,9 +893,9 @@ def generate_receiver_pop_pdf(
     story.append(Paragraph("Official Credit Confirmation", styles["SectionTitle"]))
     story.append(Spacer(1, 0.05 * inch))
 
-    # CREDITED stamp
+    # W12: credit stamp replaced — no bank credit evidence exists.
     story.append(Paragraph(
-        '<font color="#15803d" size="14"><b>CREDITED</b></font>',
+        f'<font color="#b91c1c" size="12"><b>{_credit}</b></font>',
         ParagraphStyle(name="CreditStamp", alignment=TA_CENTER, spaceAfter=6)))
     story.append(Spacer(1, 0.02 * inch))
 
@@ -904,7 +927,7 @@ def generate_receiver_pop_pdf(
         ["Credit Time", time_str],
         ["UETR", uetr],
         ["Transaction Reference", trn],
-        ["Status", "CREDITED - FUNDS AVAILABLE"],
+        ["Status", _credit],
         ["", ""],
         ["BENEFICIARY (ACCOUNT HOLDER)", ""],
         ["Name", payment["beneficiary_name"]],
@@ -921,7 +944,7 @@ def generate_receiver_pop_pdf(
         ["Account", SOURCE_ACCOUNT["account_number"]],
         ["Country", SOURCE_ACCOUNT["country"]],
         ["", ""],
-        ["AMOUNT CREDITED", ""],
+        ["AMOUNT (DISPATCHED)", ""],
         ["Amount", payment["formatted"]],
         ["Amount in Words", payment["words"]],
         ["Currency", payment["currency"]],
@@ -931,7 +954,7 @@ def generate_receiver_pop_pdf(
         ["SETTLEMENT", ""],
         ["Settlement Method", payment["settlement"]],
         ["Network", payment["network"]],
-        ["Fund Status", "AVAILABLE - SPENDABLE"],
+        ["Fund Status", _credit],
     ]
     story.append(Table(detail_data, colWidths=[2.3 * inch, 4.2 * inch], style=ts_tbl))
     story.append(Spacer(1, 0.12 * inch))
@@ -940,10 +963,9 @@ def generate_receiver_pop_pdf(
     story.append(Paragraph("DOCUMENT VERIFICATION", styles["SubHeader"]))
     story.append(Paragraph(f"Certificate: {cert_hash}", styles["Mono"]))
     story.append(Paragraph(
-        f"This Proof of Payment is issued by {profile['full_name']} and confirms that "
-        f"{payment['formatted']} has been credited to the account of {payment['beneficiary_name']} "
-        f"(Account: {payment['beneficiary_account']}) on {date_str} at {time_str}. "
-        f"Funds are available for use.",
+        f"This Proof of Payment records a dispatch instruction for {payment['formatted']} "
+        f"to {payment['beneficiary_name']} (Account: {payment['beneficiary_account']}). "
+        f"Credit status: {_credit}. Confirm via bank statement / SWIFT gpi.",
         styles["BodySmall"]))
     story.append(BarcodeFlowable(f"VERIFY-{cert_hash[:20]}", width=250, height=22))
 
@@ -974,6 +996,8 @@ def generate_receiver_slip_pdf(
     trn = ids.get("trn", "")
     pop_ref = pop_data.get("pop_reference", "")
     deposit_ref = f"{bank_key[:3].upper()}-DEP-{TIMESTAMP.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
+    _truth = _pop_evidence_status(pop_data)
+    _credit = _CREDIT_UNCONFIRMED
 
     safe_name = profile["short_name"].replace(" ", "_").replace(".", "")
     fname = f"RECEIVER_DEPOSIT_SLIP_{safe_name}_SEQ{seq}_{TIMESTAMP_STR}.pdf"
@@ -1050,7 +1074,7 @@ def generate_receiver_slip_pdf(
         ["UETR", uetr],
         ["Transaction Reference", trn],
         ["", ""],
-        ["ACCOUNT CREDITED", ""],
+        ["AMOUNT (DISPATCHED)", ""],
         ["Account Holder", payment["beneficiary_name"]],
         ["Account Number", payment["beneficiary_account"]],
         ["Bank", profile["full_name"]],
@@ -1058,7 +1082,7 @@ def generate_receiver_slip_pdf(
         ["Address", payment["beneficiary_address"]],
         ["", ""],
         ["WIRE DETAILS", ""],
-        ["Amount Credited", payment["formatted"]],
+        ["Amount (Dispatched)", payment["formatted"]],
         ["Amount in Words", payment["words"]],
         ["Currency", payment["currency"]],
         ["Value Date", VALUE_DATE],
@@ -1072,9 +1096,9 @@ def generate_receiver_slip_pdf(
         ["Reference", payment["reference"]],
         ["", ""],
         ["STATUS", ""],
-        ["Credit Status", "CREDITED"],
-        ["Fund Availability", "IMMEDIATE - AVAILABLE"],
-        ["Settlement", f"{payment['settlement']} - COMPLETED"],
+        ["Credit Status", _credit],
+        ["Fund Availability", _credit],
+        ["Settlement", f"{payment['settlement']} - {_truth}"],
         ["Network", payment["network"]],
     ]
     story.append(Table(slip_data, colWidths=[2.1 * inch, 4.4 * inch], style=ts_tbl))

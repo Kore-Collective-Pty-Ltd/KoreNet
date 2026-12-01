@@ -19,6 +19,12 @@ simply reads what Investec's Open API reports.
 Money-movement endpoints (transfers/pay) are **deliberately not implemented** —
 any value-moving action must go through the gated runbook executor.
 
+Transaction responses preserve decimal JSON numbers as exact strings before
+FastAPI serialization. Integer and existing string values remain unchanged;
+non-finite numbers fail explicitly. This prevents float conversion in the
+gateway from changing amounts consumed by the KoreBank nostro allocation reader.
+The read-only HTTP surface does not expose the client's write helpers.
+
 ## Configuration (no secrets inline)
 
 All credentials come from the environment, projected from **Azure Key Vault** via
@@ -35,6 +41,23 @@ the CSI driver in-cluster (secret `investec-pb-secrets`):
 Generate the client id / secret / API key in **Investec Online → Programmable
 Banking → API**, then store them in Key Vault. Until they are present the service
 runs but reports `not-ready` and API calls return `503` — it never invents data.
+
+`/readyz` checks credential presence only and explicitly returns
+`bankAccessChecked: false`. A ready response is not proof that Investec accepts
+the credentials. Use an authorized read to validate bank access.
+
+For rejected reads, structured logs, EventBus error context and HTTP error detail
+include `diagnostics.stage` (`oauth-token` or `read-resource`), an allowlisted
+OAuth `providerCode` when present, a UUID-shaped provider request reference when
+available, and `providerResponseFormat`. Unknown codes remain null; raw response
+bodies, descriptions, request headers and credentials are never included.
+Token rejection stops before any account read and is not automatically retried.
+A token-stage `403` alone does not distinguish a bad client/key from provider
+policy; do not rotate credentials or change Azure permissions by guesswork.
+Check metadata-only Key Vault version/expiry and CSI projection evidence first,
+then obtain the provider rejection reason through an authorized deployment of
+these diagnostics or Investec support. Credential replacement, if actually
+required, remains out-of-band in Key Vault through the approved operational path.
 
 ## Auth flow
 

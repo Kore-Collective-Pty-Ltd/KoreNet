@@ -14,6 +14,9 @@ COPY korenet_infrastructure/api/rails_router.py korenet_infrastructure/api/rails
 COPY korenet_infrastructure/banking_rails korenet_infrastructure/banking_rails
 COPY korenet_infrastructure/swift korenet_infrastructure/swift
 COPY korenet_infrastructure/payment korenet_infrastructure/payment
+COPY services/shared/payment_truth.py services/shared/payment_truth.py
+COPY services/shared/payment_idempotency.py services/shared/payment_idempotency.py
+COPY services/shared/koreid.py services/shared/koreid.py
 COPY korenet_infrastructure/services/scaffold_persistence.py korenet_infrastructure/services/scaffold_persistence.py
 COPY korenet_infrastructure/sovereign/ledger_sync.py korenet_infrastructure/sovereign/ledger_sync.py
 COPY korenet_infrastructure/middleware/event_bus_singleton.py korenet_infrastructure/middleware/event_bus_singleton.py

@@ -1,5 +1,5 @@
 runbookId: RB-KORS-PASA-RTGS-ROUTES-001
-version: "1.0.0"
+version: "1.1.0"
 status: ACTIVE
 title: KORS PASA and RTGS Seven-URL Routing Repair
 risk: HIGH
@@ -7,7 +7,9 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KORS-PASA-RTGS-ROUTES-001"
 contract:
   movesMoney: false
   financialExecution: false
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
   pnrPreflightRequired: true
   approvalEnvelopeRequired: true
   executionIntentRequired: true
