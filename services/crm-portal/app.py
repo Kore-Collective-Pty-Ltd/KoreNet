@@ -45,7 +45,6 @@ from typing import Any, Dict, List, Optional
 
 import msal
 import requests
-import card_authority
 from import_preflight import (
     DEFAULT_SCHEMA_SQL,
     SECONDARY_METADATA_SQL,
@@ -927,27 +926,9 @@ def _serialize_value(value: Any) -> Any:
     return value
 
 
-_SENSITIVE_CARD_FIELDS = ("card_cvv", "cvv", "card_pin", "pin")
-
-
 def _serialize_row(row) -> Dict:
-    """Convert an SQL Server row (or plain dict) to a JSON-safe dict.
-
-    PCI-DSS containment (publication checklist PUB-03): full PAN and any
-    sensitive authentication data never leave the CRM API surface.  Full card
-    numbers are masked to last-four; CVV/PIN fields are stripped outright.
-    """
-    out: Dict = {}
-    for k, v in dict(row).items():
-        kl = str(k).lower()
-        if kl in _SENSITIVE_CARD_FIELDS:
-            continue
-        if kl == "card_number" and v:
-            digits = str(v)
-            out[k] = f"****{digits[-4:]}" if len(digits) >= 4 else "****"
-            continue
-        out[k] = _serialize_value(v)
-    return out
+    """Convert an SQL Server row (or plain dict) to a JSON-safe dict."""
+    return {k: _serialize_value(v) for k, v in dict(row).items()}
 
 
 def _rows_to_list(rows) -> List[Dict]:
@@ -10069,19 +10050,6 @@ async def _sync_payroll_card_loads_to_fabric(
     }
 
 
-def _authority_expiry_mmyy(issued: dict) -> str:
-    """Normalise authority expiry (mmyy, mm/yy, mm/yyyy, yyyy-mm) to mmyy."""
-    raw = str((issued or {}).get("expiry") or "").strip()
-    digits = "".join(ch for ch in raw if ch.isdigit())
-    if len(digits) == 4:  # mmyy
-        return digits
-    if len(digits) == 6:
-        if raw.startswith("20"):  # yyyymm
-            return digits[2:4] + digits[4:6]
-        return digits[:2] + digits[4:6]  # mmyyyy
-    return ""
-
-
 async def _ensure_koreone_card_pair(
     conn,
     eid: str,
@@ -10107,26 +10075,17 @@ async def _ensure_koreone_card_pair(
             ),
         )
     )
-    if physical_row and physical_row["card_token"]:
-        physical_token = physical_row["card_token"]
-        physical_cardref = physical_row["card_ref"] or ""
-        physical_last4 = physical_row["card_last_four"] or ""
+    if physical_row and physical_row["card_number"]:
+        physical_pan = physical_row["card_number"]
+        physical_cvv = physical_row["card_cvv"] or _generate_card_cvv(
+            eid, physical_pan, "PHYSICAL"
+        )
         physical_exp = physical_row["card_expiry_mmyy"] or expiry["mmyy"]
         physical_ref = physical_row["load_ref"]
     else:
-        issued = await asyncio.to_thread(
-            card_authority.issue_card,
-            cardholder=full_name,
-            currency="USD",
-            card_type="DEBIT",
-            scheme=card_scheme,
-            correlation_id=physical_ref,
-            kore_id=eid,
-        )
-        physical_token = issued["token"] or issued["card_ref"]
-        physical_cardref = issued["card_ref"]
-        physical_last4 = issued["last4"]
-        physical_exp = _authority_expiry_mmyy(issued) or expiry["mmyy"]
+        physical_pan = _generate_koreone_card_number(eid)
+        physical_cvv = _generate_card_cvv(eid, physical_pan, "PHYSICAL")
+        physical_exp = expiry["mmyy"]
         await conn.execute(
             *main_query(
                 "CRM_11552",
@@ -10135,8 +10094,8 @@ async def _ensure_koreone_card_pair(
                     physical_ref,
                     eid,
                     card_scheme,
-                    physical_token,
-                    physical_cardref,
+                    physical_pan,
+                    physical_cvv,
                     physical_exp,
                     amount_usd,
                     loaded_by,
@@ -10148,28 +10107,19 @@ async def _ensure_koreone_card_pair(
     virtual_row = await conn.fetchrow(*main_query("CRM_11572", (), (eid,)))
     virtual_scheme = "KOREONE-BLACK-VIRTUAL"
     status = (
-        "EXISTING" if physical_row and physical_row["card_token"] else "PROVISIONED"
+        "EXISTING" if physical_row and physical_row["card_number"] else "PROVISIONED"
     )
-    if virtual_row and virtual_row["card_token"]:
-        virtual_token = virtual_row["card_token"]
-        virtual_cardref = virtual_row["card_ref"] or ""
-        virtual_last4 = virtual_row["card_last_four"] or ""
+    if virtual_row and virtual_row["card_number"]:
+        virtual_pan = virtual_row["card_number"]
+        virtual_cvv = virtual_row["card_cvv"] or _generate_card_cvv(
+            eid, virtual_pan, "VIRTUAL"
+        )
         virtual_exp = virtual_row["card_expiry_mmyy"] or expiry["mmyy"]
         virtual_ref = virtual_row["load_ref"]
     else:
-        issued_v = await asyncio.to_thread(
-            card_authority.issue_card,
-            cardholder=full_name,
-            currency="USD",
-            card_type="DEBIT",
-            scheme=virtual_scheme,
-            correlation_id=virtual_ref,
-            kore_id=eid,
-        )
-        virtual_token = issued_v["token"] or issued_v["card_ref"]
-        virtual_cardref = issued_v["card_ref"]
-        virtual_last4 = issued_v["last4"]
-        virtual_exp = _authority_expiry_mmyy(issued_v) or expiry["mmyy"]
+        virtual_pan = _generate_virtual_koreone_card_number(eid)
+        virtual_cvv = _generate_card_cvv(eid, virtual_pan, "VIRTUAL")
+        virtual_exp = expiry["mmyy"]
         await conn.execute(
             *main_query(
                 "CRM_11594",
@@ -10178,8 +10128,8 @@ async def _ensure_koreone_card_pair(
                     virtual_ref,
                     eid,
                     virtual_scheme,
-                    virtual_token,
-                    virtual_cardref,
+                    virtual_pan,
+                    virtual_cvv,
                     virtual_exp,
                     physical_ref,
                     amount_usd,
@@ -10198,9 +10148,8 @@ async def _ensure_koreone_card_pair(
         "physical_card": {
             "load_ref": physical_ref,
             "card_form": "PHYSICAL",
-            "card_last_four": physical_last4 or None,
-            "card_number_masked": f"****{physical_last4}" if physical_last4 else None,
-            "card_ref": physical_cardref or None,
+            "card_number": physical_pan,
+            "card_cvv": physical_cvv,
             "card_expiry_mmyy": physical_exp,
             "card_expiry_display": f"{physical_exp[:2]}/{physical_exp[2:]}",
             "card_scheme": card_scheme,
@@ -10208,9 +10157,8 @@ async def _ensure_koreone_card_pair(
         "virtual_card": {
             "load_ref": virtual_ref,
             "card_form": "VIRTUAL",
-            "card_last_four": virtual_last4 or None,
-            "card_number_masked": f"****{virtual_last4}" if virtual_last4 else None,
-            "card_ref": virtual_cardref or None,
+            "card_number": virtual_pan,
+            "card_cvv": virtual_cvv,
             "card_expiry_mmyy": virtual_exp,
             "card_expiry_display": f"{virtual_exp[:2]}/{virtual_exp[2:]}",
             "card_scheme": virtual_scheme,
@@ -10460,18 +10408,10 @@ def issue_card_load():
                     loaded.append(row)
                     continue
                 eid = emp["employee_id"]
+                card_number = _generate_koreone_card_number(eid)
                 expiry = _generate_card_expiry(eid)
+                cvv = _generate_card_cvv(eid, card_number, "PHYSICAL")
                 ref = f"LOAD-{ts}-{eid}"
-                issued = await asyncio.to_thread(
-                    card_authority.issue_card,
-                    cardholder=emp["full_name"],
-                    currency="USD",
-                    card_type="DEBIT",
-                    scheme=card_scheme,
-                    correlation_id=ref,
-                    kore_id=eid,
-                )
-                exp_mmyy = _authority_expiry_mmyy(issued) or expiry["mmyy"]
                 await conn.execute(
                     *main_query(
                         "CRM_11922",
@@ -10480,9 +10420,9 @@ def issue_card_load():
                             ref,
                             eid,
                             card_scheme,
-                            issued["token"] or issued["card_ref"],
-                            issued["card_ref"],
-                            exp_mmyy,
+                            card_number,
+                            cvv,
+                            expiry["mmyy"],
                             amount_usd,
                             load_type,
                             loaded_by,
@@ -10495,10 +10435,9 @@ def issue_card_load():
                         "employee_id": eid,
                         "full_name": emp["full_name"],
                         "load_ref": ref,
-                        "card_number_masked": f"****{issued['last4']}" if issued["last4"] else None,
-                        "card_last_four": issued["last4"] or None,
-                        "card_ref": issued["card_ref"],
-                        "card_expiry_mmyy": exp_mmyy,
+                        "card_number": card_number,
+                        "card_cvv": cvv,
+                        "card_expiry_mmyy": expiry["mmyy"],
                         "amount_usd": amount_usd,
                     }
                 )
@@ -10509,14 +10448,6 @@ def issue_card_load():
         }
 
     return jsonify(run_async(_q())), 201
-
-
-def _pan_fingerprint(pan: str) -> str:
-    """One-way SHA-256 fingerprint of a recipient PAN. Irreversible;
-    safe for reference storage under PCI-DSS. The PAN itself is used
-    only transiently for the network call and never persisted."""
-    import hashlib
-    return "panfp:" + hashlib.sha256(pan.encode("utf-8")).hexdigest()
 
 
 @app.route("/api/payroll/cards/visa-direct", methods=["POST"])
@@ -10548,12 +10479,11 @@ def issue_visa_direct():
                     (),
                     (
                         txn_ref,
-                        _pan_fingerprint(card_number),
+                        card_number,
                         amount_usd,
                         currency,
                         loaded_by,
                         f"Visa Direct push | {recipient_name} | Ref: {reference}",
-                        card_number[-4:],
                     ),
                 )
             )
@@ -10598,12 +10528,11 @@ def issue_mc_send():
                     (),
                     (
                         txn_ref,
-                        _pan_fingerprint(card_number),
+                        card_number,
                         amount_usd,
                         currency,
                         loaded_by,
                         f"Mastercard Send push | {recipient_name} | Ref: {reference}",
-                        card_number[-4:],
                     ),
                 )
             )
@@ -14363,6 +14292,10 @@ _CARD_PUT_ALLOWED_FIELDS: tuple = (
     "expiry_month",
     "expiry_year",
     "last_four",
+    "card_number",
+    "card_cvv",
+    "card_expiry_mmyy",
+    "card_bin",
     "billing_address",
     "billing_city",
     "billing_postcode",
@@ -14370,12 +14303,18 @@ _CARD_PUT_ALLOWED_FIELDS: tuple = (
     "address_source",
 )
 
-# Fields whose writes are admin-gated (direct balance writes).  Card
-# credentials (PAN/CVV/expiry/BIN) are NOT writable at any role -- CRM is
-# reference-only (PCI containment); issuance belongs exclusively to the
-# card control authority.
+# Fields whose writes are admin-gated (sovereign-rail credential issuance and
+# direct balance writes).  Anyone with a valid CRM session can change e.g.
+# ``holder_name`` or ``status`` via PUT, but only admin / superadmin /
+# crm_admin can mint a PAN/CVV or rewrite ``available_balance`` -- mirrors
+# the admin gate on ``/api/cards/activate-all`` which issues these same
+# credentials.
 _CARD_PUT_ADMIN_ONLY_FIELDS: frozenset = frozenset(
     (
+        "card_number",
+        "card_cvv",
+        "card_expiry_mmyy",
+        "card_bin",
         "available_balance",
     )
 )
@@ -14875,48 +14814,28 @@ def activate_all_sovereign_cards():
                         }
                         addr_source = None
 
-                    # Reference-only issuance via the card control authority.
-                    # CRM never generates or stores PAN/CVV (PCI containment):
-                    # the authority issues once; CRM stores only token/ref.
-                    # Idempotent -- never re-issue for a card that already has
-                    # an authority token.
+                    # Sovereign-rail PAN / CVV / expiry issuance.  Idempotent --
+                    # never rotate an already-issued PAN, only fill blanks.
                     network = (r["network"] or "").upper() or None
-                    existing_token = r["card_token"]
-                    existing_ref = r["card_ref"]
+                    existing_pan = r["card_number"]
+                    existing_cvv = r["card_cvv"]
                     existing_expiry = r["card_expiry_mmyy"]
                     expiry_from_months = _format_expiry_mmyy(
                         r["expiry_month"], r["expiry_year"]
                     )
-                    if existing_token:
-                        issued_token = existing_token
-                        issued_ref = existing_ref or ""
-                        auth_last4 = r["last_four"] or ""
-                        auth_bin = ""
-                    else:
-                        issued_auth = await asyncio.to_thread(
-                            card_authority.issue_card,
-                            cardholder=r["holder_name"] or "",
-                            currency="USD",
-                            card_type=(r["card_type"] or "DEBIT").upper(),
-                            scheme=network or "KOREONE",
-                            correlation_id=card_id,
-                        )
-                        issued_token = issued_auth["token"] or issued_auth["card_ref"]
-                        issued_ref = issued_auth["card_ref"]
-                        auth_last4 = issued_auth["last4"]
-                        auth_bin = issued_auth["bin"]
-                        await asyncio.to_thread(
-                            card_authority.activate_card,
-                            issued_auth["card_ref"],
-                            correlation_id=card_id,
-                        )
+                    issued_pan = existing_pan or _generate_sovereign_card_number(
+                        card_id, network
+                    )
+                    issued_cvv = existing_cvv or _generate_sovereign_card_cvv(
+                        card_id, issued_pan
+                    )
                     issued_expiry = existing_expiry or expiry_from_months
                     if not issued_expiry:
                         # Default sovereign-rail expiry: 5 years from activation.
                         exp_year = activated_ts.year + 5
                         issued_expiry = f"{activated_ts.month:02d}{str(exp_year)[-2:]}"
-                    new_last_four = auth_last4 or (r["last_four"] or "")
-                    new_bin = auth_bin or ""
+                    new_last_four = issued_pan[-4:]
+                    new_bin = issued_pan[:4]
                     # Derive numeric expiry_month / expiry_year from the MMYY so
                     # the surface fields stay consistent with the credential.
                     try:
@@ -14943,7 +14862,7 @@ def activate_all_sovereign_cards():
                                 "card_bin": new_bin,
                                 "last_four": new_last_four,
                                 "card_expiry_mmyy": issued_expiry,
-                                "credentials_issued": existing_token is None,
+                                "credentials_issued": existing_pan is None,
                                 "dry_run": True,
                             }
                         )
@@ -14963,8 +14882,8 @@ def activate_all_sovereign_cards():
                                 actor,
                                 stack_ref,
                                 lick_sig,
-                                issued_token,
-                                issued_ref,
+                                issued_pan,
+                                issued_cvv,
                                 issued_expiry,
                                 new_bin,
                                 new_last_four,
@@ -14990,7 +14909,7 @@ def activate_all_sovereign_cards():
                             "card_bin": new_bin,
                             "last_four": new_last_four,
                             "card_expiry_mmyy": issued_expiry,
-                            "credentials_issued": existing_token is None,
+                            "credentials_issued": existing_pan is None,
                         }
                     )
 

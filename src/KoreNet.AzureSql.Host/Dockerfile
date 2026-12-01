@@ -17,7 +17,6 @@ COPY ["KoreNet.Shared/KoreNet.Shared.csproj", "KoreNet.Shared/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
-COPY ["KoreNet.Sentinel.Contracts/KoreNet.Sentinel.Contracts.csproj", "KoreNet.Sentinel.Contracts/"]
 # Repo-root build config — without it the projects lose ImplicitUsings,
 # C#14 LangVersion and central package policy and fail to compile.
 COPY ["Directory.Build.props", "./"]
@@ -33,7 +32,6 @@ COPY ["KoreNet.Shared/", "KoreNet.Shared/"]
 COPY ["Common.Fabric/", "Common.Fabric/"]
 COPY ["Fabric.Data/", "Fabric.Data/"]
 COPY ["RailSync.Contracts/", "RailSync.Contracts/"]
-COPY ["KoreNet.Sentinel.Contracts/", "KoreNet.Sentinel.Contracts/"]
 COPY ["global.json", "./"]
 RUN dotnet build "src/KoreNet.AzureSql.Host/KoreNet.AzureSql.Host.csproj" -c Release -o /app/build
 
