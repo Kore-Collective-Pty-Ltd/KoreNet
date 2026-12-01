@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Korerouter.cs \
-obj\Release\net10.0\Protos/KorerouterGrpc.cs: Protos/korerouter.proto
