@@ -1,2 +1,0 @@
-obj\Debug\net10.0\Genesis\Protos/Genesis.cs \
-obj\Debug\net10.0\Genesis\Protos/GenesisGrpc.cs: Genesis/Protos/genesis.proto

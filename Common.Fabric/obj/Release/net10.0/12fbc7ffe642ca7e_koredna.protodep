@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Koredna.cs \
-obj\Release\net10.0\Protos/KorednaGrpc.cs: Protos/koredna.proto

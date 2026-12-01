@@ -1,2 +1,0 @@
-obj\Release\net10.0\Protos/Lick.cs \
-obj\Release\net10.0\Protos/LickGrpc.cs: Protos/lick.proto
