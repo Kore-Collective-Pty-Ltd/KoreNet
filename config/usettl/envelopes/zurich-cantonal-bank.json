@@ -69,7 +69,7 @@
     },
     {
       "ref": "config/desired-state/cluster-westeurope.banks.json",
-      "sha256": "597b0a7cc704758407b3dc38ba6499935e4368cedee077f8d9b033802969b5c0",
+      "sha256": "909b6b401cac7ab5527ffe37d95e44522b7019cee0290842545463e32261bdfe",
       "kind": "desired-state-bank-desk",
       "pointer": "Components[Name=zurich-kantonalbank-agent-node]"
     }
@@ -90,9 +90,9 @@
     "publishState": "PUBLISHABLE",
     "topicNote": "Provisioned by infra/bicep/usettl-member-servicebus.bicep; publish receipts are recorded under artifacts/usettl/member-envelope-publish."
   },
-  "eventId": "82c1c460-3ccd-5069-be33-65d9fd42ecb8",
-  "eventTimeUtc": "2026-11-30T18:47:34Z",
-  "correlationId": "138718c3-7c9c-58b3-bf57-f60c78dbd97a",
-  "runId": "60167d82-2d0d-58cd-8d51-f576dd8e24be",
-  "idempotencyKey": "c3cc133c8dcef0e8a442c79ff89203d79e1443aa93cb8d8ed69f412f0352bfa3"
+  "eventId": "42395a05-6b85-5d16-aa36-03f342368623",
+  "eventTimeUtc": "2026-12-01T10:23:37Z",
+  "correlationId": "51fbacfd-ab8e-548d-876c-e6085141bab5",
+  "runId": "b4bb66ec-8ad9-5c7e-bb0b-f5bf07d2d755",
+  "idempotencyKey": "99ba882fdfa7a00230632bdb586b1bea51bd40a6a486dfb393e949ebc1eb4e8d"
 }
