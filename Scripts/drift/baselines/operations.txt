@@ -1225,6 +1225,8 @@ UNCONDITIONAL_200_HEALTH|One.KoreNet.Module/Program.cs|/health/live#0
 UNCONDITIONAL_200_HEALTH|One.KoreNet.Module/Program.cs|/health/omniversal#0
 UNCONDITIONAL_200_HEALTH|One.KoreNet.Module/Program.cs|/health/quantum#0
 UNCONDITIONAL_200_HEALTH|One.KoreNet.Module/Program.cs|/health/ready#0
+UNCONDITIONAL_200_HEALTH|PaymentConfirmationFabric.Module/Program.cs|/health/live#0
+UNCONDITIONAL_200_HEALTH|PaymentConfirmationFabric.Module/Program.cs|/healthz#0
 UNCONDITIONAL_200_HEALTH|PaymentReconciliation.Module/PaymentReconciliationHealthEndpoints.cs|/health/live#0
 UNCONDITIONAL_200_HEALTH|PaymentReconciliation.Module/src/app.py|health#0
 UNCONDITIONAL_200_HEALTH|PaymentReconciliation.Module/src/routes/admin_routes.py|admin_health#0
@@ -1638,6 +1640,8 @@ UNCONDITIONAL_200_HEALTH|src/Explorer.ApiGateway/Program.cs|/health#0
 UNCONDITIONAL_200_HEALTH|src/KoreNet.Api.Client/Program.cs|/health/live#0
 UNCONDITIONAL_200_HEALTH|src/KoreNet.Api.Client/Program.cs|/health/ready#0
 UNCONDITIONAL_200_HEALTH|src/KoreNet.Correspondent.Api/Program.cs|/health#0
+UNCONDITIONAL_200_HEALTH|src/Monetary.V2.Evidence/Program.cs|/health/live#0
+UNCONDITIONAL_200_HEALTH|src/Monetary.V2.Evidence/Program.cs|/health/ready#0
 UNCONDITIONAL_200_HEALTH|src/korevault/security_service.py|health_check#0
 UNCONDITIONAL_200_HEALTH|src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/Program.cs|/health#0
 UNCONDITIONAL_200_HEALTH|src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/Program.cs|/health/live#0
