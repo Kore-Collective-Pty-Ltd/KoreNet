@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Open Banking Statements with Fund Deductions
 =============================================
@@ -96,7 +99,7 @@ FNB_TRANSACTIONS = [
         "swift_ref": "FT26013NVG1M04D0",
         "settlement_type": "T+0",
         "payment_method": "DOMESTIC_EFT",
-        "status": "SETTLED"
+        "status": "UNCONFIRMED"
     },
     {
         "date": datetime.now(timezone.utc) - timedelta(days=10),
@@ -112,7 +115,7 @@ FNB_TRANSACTIONS = [
         "swift_ref": "FT26002B56FBACA",
         "settlement_type": "T+0",
         "payment_method": "CHEQUES",
-        "status": "SETTLED"
+        "status": "UNCONFIRMED"
     }
 ]
 
@@ -156,7 +159,7 @@ INVESTEC_TRANSACTIONS = [
         "swift_ref": "FT26008BWM4B" + uuid.uuid4().hex[:4].upper(),
         "settlement_type": "T+0",
         "payment_method": "VAULT_TRANSFER",
-        "status": "SETTLED"
+        "status": "UNCONFIRMED"
     },
     {
         "date": datetime.now(timezone.utc) - timedelta(days=5),
@@ -172,7 +175,7 @@ INVESTEC_TRANSACTIONS = [
         "swift_ref": "FT26013INV20B" + uuid.uuid4().hex[:4].upper(),
         "settlement_type": "T+0",
         "payment_method": "RTGS",
-        "status": "SETTLED"
+        "status": "UNCONFIRMED"
     }
 ]
 

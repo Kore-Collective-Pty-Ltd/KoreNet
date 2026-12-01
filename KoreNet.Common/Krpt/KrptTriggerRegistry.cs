@@ -22,6 +22,10 @@ public sealed record KrptTriggerSpec
     public IReadOnlyList<string> RbacRoles { get; init; } = [];
     public string? Notes { get; init; }
 
+    /// <summary>A disabled catalog entry is discoverable but may never execute.</summary>
+    public bool Enabled { get; init; } = true;
+    public string? ProductionStatus { get; init; }
+
     /// <summary>True when the domain declares that an outside authority must confirm before LIVE.</summary>
     public bool RequiresExternalAuthority { get; init; }
 
@@ -132,6 +136,10 @@ public sealed class KrptTriggerRegistry
                 foreach (var t in triggers.EnumerateArray())
                 {
                     var id = Req(t, "id", $"trigger in domain '{domainId}'");
+                    if (t.TryGetProperty("enabled", out var enabledValue) &&
+                        enabledValue.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                        throw new KrptRegistryException($"KRPT trigger '{id}' enabled must be boolean.");
+
 
                     var spec = new KrptTriggerSpec
                     {
@@ -152,6 +160,8 @@ public sealed class KrptTriggerRegistry
                         ApprovalPolicyKey = Str(t, "approvalPolicyKey"),
                         RbacRoles = StrList(t, "rbacRoles"),
                         Notes = Str(t, "notes"),
+                        Enabled = !t.TryGetProperty("enabled", out var triggerEnabled) || triggerEnabled.ValueKind == JsonValueKind.True,
+                        ProductionStatus = Str(t, "productionStatus"),
                         RequiresExternalAuthority = requiresExternal,
                     };
 

@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
 """
 SWIFT Compliance Demonstration Script
 For SWIFT Head of Technical Meeting - 2024-01-15
@@ -86,7 +92,7 @@ class SwiftComplianceDemo:
                 "Critical Missing", status.get("criticalMissingAgreements")
             )
 
-            self.results.append({"test": "Compliance Status", "status": "PASSED"})
+            self.results.append({"test": "Compliance Status", "status": "UNVERIFIED"})
             return True
 
         except Exception as e:
@@ -143,7 +149,7 @@ class SwiftComplianceDemo:
                 self.print_result("Status", validation.get("status"), indent=2)
                 self.print_result("Message", validation.get("message"), indent=2)
 
-            self.results.append({"test": "Message Validation", "status": "PASSED"})
+            self.results.append({"test": "Message Validation", "status": "UNVERIFIED"})
             return True
 
         except Exception as e:
@@ -181,7 +187,7 @@ class SwiftComplianceDemo:
                 self.print_result("Status", control.get("status"), indent=2)
                 self.print_result("Evidence", control.get("evidence"), indent=2)
 
-            self.results.append({"test": "CSP Attestation", "status": "PASSED"})
+            self.results.append({"test": "CSP Attestation", "status": "UNVERIFIED"})
             return True
 
         except Exception as e:
@@ -219,7 +225,7 @@ class SwiftComplianceDemo:
                 self.print_result("Status", requirement.get("status"), indent=2)
                 self.print_result("Metrics", requirement.get("metrics"), indent=2)
 
-            self.results.append({"test": "API Compliance", "status": "PASSED"})
+            self.results.append({"test": "API Compliance", "status": "UNVERIFIED"})
             return True
 
         except Exception as e:
@@ -257,7 +263,7 @@ class SwiftComplianceDemo:
                 self.print_result("Status", feature.get("status"), indent=2)
                 self.print_result("Description", feature.get("description"), indent=2)
 
-            self.results.append({"test": "gPI Compliance", "status": "PASSED"})
+            self.results.append({"test": "gPI Compliance", "status": "UNVERIFIED"})
             return True
 
         except Exception as e:
@@ -309,7 +315,7 @@ class SwiftComplianceDemo:
             for msg_type in metrics.get("messageTypes", []):
                 self.print_result("", msg_type, indent=1)
 
-            self.results.append({"test": "Performance Metrics", "status": "PASSED"})
+            self.results.append({"test": "Performance Metrics", "status": "UNVERIFIED"})
             return True
 
         except Exception as e:

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Regenerate Kore Nation branded Proof-of-Credit / nostro deposit slip PDFs
 from an existing live bounce-back evidence bundle.
@@ -253,7 +256,7 @@ def generate_kore_nation_pop_pdf(
             f"account ({ra.get('accountNumber', '')} / "
             f"{ra.get('swiftCodeFull', ra.get('swift', ''))}) on the correspondent "
             f"core ledger and beneficiary ledger in full, with no deduction, and "
-            f"is now AVAILABLE and SPENDABLE on the Kore Nation ledger. Settlement "
+            f"is now AVAILABLE and NOT_EVIDENCED on the Kore Nation ledger. Settlement "
             f"is to the core ledger and beneficiary ledger, not to the vault.</i>",
             body,
         )

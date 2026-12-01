@@ -2,7 +2,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Sentinel.LedgerFinality.Data;
+using Fabric.Data.Data;
 using Sentinel.LedgerFinality.Entities;
 using Sentinel.LedgerFinality.Enums;
 using Sentinel.LedgerFinality.Services;
@@ -13,7 +13,7 @@ namespace Sentinel.LedgerFinality.Tests.Services;
 
 public class HardSlaClockServiceTests : IDisposable
 {
-    private readonly LedgerFinalityDbContext _dbContext;
+    private readonly FabricDbContext _dbContext;
     private readonly ILickSignatureService _lickService;
     private readonly ILedgerStateMachineService _stateMachineService;
     private readonly IRegulatorBundleService _regulatorBundleService;
@@ -23,11 +23,11 @@ public class HardSlaClockServiceTests : IDisposable
 
     public HardSlaClockServiceTests()
     {
-        var options = new DbContextOptionsBuilder<LedgerFinalityDbContext>()
+        var options = new DbContextOptionsBuilder<FabricDbContext>()
             .UseInMemoryDatabase(databaseName: $"LedgerFinality_HardSla_{Guid.NewGuid()}")
             .Options;
 
-        _dbContext = new LedgerFinalityDbContext(options);
+        _dbContext = new FabricDbContext(options);
         _dbContext.Database.EnsureCreated();
 
         _loggerFactory = LoggerFactory.Create(builder => builder.AddConsole());
@@ -137,7 +137,7 @@ public class HardSlaClockServiceTests : IDisposable
 
         await _service.MarkSlaMetAsync(transaction.Id, "T+X");
 
-        var entry = await _dbContext.HardSlaClockEntries
+        var entry = await _dbContext.LedgerFinalityHardSlaClockEntries
             .FirstOrDefaultAsync(e => e.TransactionId == transaction.Id && e.SlaTier == "T+X");
 
         entry!.SlaMet.Should().BeTrue();
@@ -169,12 +169,12 @@ public class HardSlaClockServiceTests : IDisposable
 
         await _service.ProcessBreachedEntriesAsync();
 
-        var updated = await _dbContext.HardSlaClockEntries.FindAsync(preNoticeEntry.Id);
+        var updated = await _dbContext.LedgerFinalityHardSlaClockEntries.FindAsync(preNoticeEntry.Id);
         updated!.DeadlineReached.Should().BeTrue();
         updated.ActionExecuted.Should().BeTrue();
         updated.NoticeContent.Should().NotBeNullOrEmpty();
 
-        var actionLogs = await _dbContext.AutoActionLogs
+        var actionLogs = await _dbContext.LedgerFinalityAutoActionLogs
             .Where(a => a.TransactionId == transaction.Id)
             .ToListAsync();
         actionLogs.Should().ContainSingle(a => a.ActionCode == "PRE-NOTICE-T+X");
@@ -192,11 +192,11 @@ public class HardSlaClockServiceTests : IDisposable
 
         await _service.ProcessBreachedEntriesAsync();
 
-        var updated = await _dbContext.HardSlaClockEntries.FindAsync(bundleEntry.Id);
+        var updated = await _dbContext.LedgerFinalityHardSlaClockEntries.FindAsync(bundleEntry.Id);
         updated!.ActionExecuted.Should().BeTrue();
         updated.RegulatorBundleId.Should().NotBeNull();
 
-        var bundles = await _dbContext.RegulatorBundles
+        var bundles = await _dbContext.LedgerFinalityRegulatorBundles
             .Where(b => b.TransactionId == transaction.Id)
             .ToListAsync();
         bundles.Should().NotBeEmpty();
@@ -214,11 +214,11 @@ public class HardSlaClockServiceTests : IDisposable
 
         await _service.ProcessBreachedEntriesAsync();
 
-        var updated = await _dbContext.HardSlaClockEntries.FindAsync(recallEntry.Id);
+        var updated = await _dbContext.LedgerFinalityHardSlaClockEntries.FindAsync(recallEntry.Id);
         updated!.ActionExecuted.Should().BeTrue();
         updated.TreasuryInstructionId.Should().NotBeNullOrEmpty();
 
-        var updatedTransaction = await _dbContext.Transactions.FindAsync(transaction.Id);
+        var updatedTransaction = await _dbContext.LedgerFinalityTransactions.FindAsync(transaction.Id);
         updatedTransaction!.IsFrozen.Should().BeTrue();
     }
 

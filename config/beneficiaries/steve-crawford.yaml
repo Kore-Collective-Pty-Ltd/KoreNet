@@ -29,7 +29,7 @@ provenance:
       amount: "821395"
       currency: ZAR
       rail: FNB / PASA RTGS
-      status: SPENDABLE
+      status: NOT_EVIDENCED   # W24: was SPENDABLE; no authenticated settlement evidence
       account: "1531343382"
 
 accounts:
@@ -47,7 +47,7 @@ entitlements:
     amount: "1000000000"
     currency: ZAR
     source: CSRB
-    status: DISBURSED — settled to receiving vault 2026-10-20 (SETTLED, is_spendable=1); disbursement is terminal in-vault, no bank-rail leg dispatched
+    status: "NOT_EVIDENCED — W24: claimed disbursement to receiving vault 2026-10-20 is UNVERIFIED (was SETTLED, is_spendable=1); no authenticated settlement evidence in-repo, pending owner re-attestation; no bank-rail leg dispatched"
     vaultCredit:
       correlationId: CSRB-DISBURSE-ALLOC208-20261019:ALLOC-208
       uetr: e5c56200-4514-5e3e-bb91-8993e1263d80

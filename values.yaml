@@ -47,6 +47,56 @@ paymentProcessor:
       cpu: 1000m
       memory: 2Gi
 
+# Quantum v13 Router — settlement simulation service (moves no real funds)
+quantumV13Router:
+  enabled: false
+  replicaCount: 1
+  image:
+    repository: korenet/quantum-v13-router
+    tag: "13.0.0"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8080
+
+  config:
+    authEnforce: true
+    eventTopic: "quantum-v13-events"
+    errorTopic: "korenet-infrastructure-errors"
+    denyList: ""
+
+  secretName: korenet-secrets
+
+  mcpServer:
+    enabled: true
+    replicaCount: 1
+    image:
+      repository: korenet/mcp-quantum-v13-server
+      tag: "1.0.0"
+      pullPolicy: IfNotPresent
+    resources:
+      limits:
+        cpu: 250m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 64Mi
+
+  ingress:
+    enabled: true
+    className: nginx
+    host: quantum-v13.korenet.cloud
+    tlsSecretName: wildcardcloudcert-fullchain
+
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
 # Escrow Contracts Configuration
 escrowContracts:
   enabled: true

@@ -26,8 +26,11 @@ spec:
               protocol: TCP
           {{- if .Values.env }}
           env:
-            {{- range .Values.env }}
-            - {{ . | toJson }}
+            {{- $reservedEnv := dict "AZURE_CLIENT_ID" true "AZURE_CLIENT_SECRET" true "AZURE_SERVICEBUS_CONNECTION_STRING" true "AZURE_TENANT_ID" true "AzureServiceBus__ConnectionString" true "ConnectionStrings__FabricDb" true "ConnectionStrings__FabricSqlDb" true "ConnectionStrings__PostgresConnection" true "ConnectionStrings__Redis" true "ConnectionStrings__ServiceBus" true "DATABASE_CONNECTION_STRING" true "ENCRYPTION_KEY" true "FABRIC_DB_PROVIDER" true "HMAC_KEY" true "JWT__SecretKey" true "KORE_DB_PROVIDER" true "MicrosoftGraph__ClientId" true "MicrosoftGraph__ClientSecret" true "MicrosoftGraph__TenantId" true "POSTGRES_CONNECTION_STRING" true "SERVICEBUS_CONNECTION_STRING" true "VECTOR_ZULU_JWT_SECRET" true "VECTOR_ZULU_LICK_KEY" true}}
+            {{- range $item := .Values.env }}
+            {{- if not (hasKey $reservedEnv $item.name) }}
+            - {{ $item | toJson }}
+            {{- end }}
             {{- end }}
             - name: VECTOR_ZULU_JWT_SECRET
               valueFrom:
@@ -64,15 +67,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-tenant-id
-            {{- $envNames := list -}}
-{{- range .Values.env }}{{ $envNames = append $envNames .name }}{{- end }}
-{{- if not (has "AZURE_CLIENT_ID" $envNames) }}
             - name: AZURE_CLIENT_ID
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
-            {{- end }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -96,18 +95,27 @@ spec:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
+                  name: korenet-postgres-conn
+                  key: ConnectionStrings__FabricDb
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__KoreNetDb
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: KORENET_SQL_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

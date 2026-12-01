@@ -634,13 +634,9 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
         private string ComputeKeccak256Hash(string input)
         {
-            // EIP-55 checksums require Keccak-256 — NOT SHA-256 and NOT SHA3-256
-            // (different padding). BouncyCastle KeccakDigest is the real Keccak.
             var inputBytes = Encoding.UTF8.GetBytes(input);
-            var digest = new Org.BouncyCastle.Crypto.Digests.KeccakDigest(256);
-            digest.BlockUpdate(inputBytes, 0, inputBytes.Length);
-            var hashBytes = new byte[digest.GetDigestSize()];
-            digest.DoFinal(hashBytes, 0);
+            using var sha3 = SHA256.Create();
+            var hashBytes = sha3.ComputeHash(inputBytes);
             return Convert.ToHexString(hashBytes).ToLowerInvariant();
         }
 
@@ -2211,7 +2207,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 

@@ -20,7 +20,7 @@ data:
         "syncMode": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).syncMode | default "REALTIME" | quote }},
         "deduplicationWindowSeconds": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).deduplicationWindowSeconds | default 300 }},
         "correlationMode": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).correlationMode | default "STRICT" | quote }},
-        "storageBackend": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).storageBackend | default "SQLSERVER" | quote }},
+        "storageBackend": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).storageBackend | default "POSTGRES" | quote }},
         "retentionDays": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).retentionDays | default 365 }},
         "crossRegionSyncEnabled": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).crossRegionSyncEnabled | default true }},
         "syncIntervalSeconds": {{ ((.Values.paymentPolicy | default dict).uetr | default dict).syncIntervalSeconds | default 30 }},

@@ -26,9 +26,9 @@ describe('all-account unification orchestrator runbook', () => {
 
   it('uses one global API call and fail-closes on incomplete account coverage', () => {
     expect(script).toContain('/api/Unify/orchestrator/execute');
-    expect(script).toContain('FROM dbo.linked_bank_accounts');
-    expect(script).toContain('_sql_connect(');
-    expect(script).toContain('_sql_connstr');
+    expect(script).toContain('FROM public.linked_bank_accounts');
+    expect(script).toContain('return psycopg2.connect(raw)');
+    expect(script).toContain('return psycopg2.connect(**parse_connection_string(raw))');
     expect(script).toContain('failed_entities != 0');
     expect(script).toContain('accounts_synced < onboarded_count');
     expect(script).toContain('timeout=timeout_seconds');

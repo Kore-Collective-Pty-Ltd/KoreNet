@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """RB-KOREID-REGISTRY-MIGRATE-001 — apply the KoreID lookup registry (idempotent).
 
 Dispatched by the runbook executor (Tools/runbook-executor). Reads its inputs from
@@ -32,7 +37,7 @@ Safety contract (fail-closed):
 
 Database access:
   MANAGED Postgres only. The apply script reaches the KoreNet database via the
-  libpq connection string in KORENET_SQL_CONNECTION_STRING (Key Vault / Workload
+  libpq connection string in KORENET_PG_CONNECTION_STRING (Key Vault / Workload
   Identity injected in the executor environment). There is NO in-cluster pod and
   no kubectl target. Fails closed if the connection string is absent.
 
@@ -99,9 +104,9 @@ def main() -> int:
 
     env = dict(os.environ)
     # Managed Postgres only — fail closed if the connection string is not present.
-    if not env.get("KORENET_SQL_CONNECTION_STRING"):
+    if not env.get("KORENET_PG_CONNECTION_STRING"):
         _emit({"runbookId": RUNBOOK_ID, "correlationId": corr, "status": "REJECTED",
-               "reason": "KORENET_SQL_CONNECTION_STRING is not set; this runbook targets the "
+               "reason": "KORENET_PG_CONNECTION_STRING is not set; this runbook targets the "
                          "managed Azure PostgreSQL only (no in-cluster pod).",
                "timestamp": _utcnow()})
         return 6

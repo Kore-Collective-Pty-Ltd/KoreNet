@@ -17,6 +17,7 @@ import os
 from typing import Any, Dict
 
 from .base import BankingRailType
+from .h2h_statement_channel import H2HStatementMixin
 from .international_connector import InternationalConnector
 
 logger = logging.getLogger("KoreNet.BankingRails.RBC")
@@ -36,8 +37,10 @@ RBC_CHANNELS = {
 }
 
 
-class RBCConnector(InternationalConnector):
+class RBCConnector(H2HStatementMixin, InternationalConnector):
     """Royal Bank of Canada connector — Lynx / ACSS / Interac + SWIFT gpi."""
+
+    STATEMENT_ENV_PREFIX = "RBC"
 
     def __init__(self, rail_type: BankingRailType = BankingRailType.LYNX) -> None:
         super().__init__(

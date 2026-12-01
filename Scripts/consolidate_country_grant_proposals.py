@@ -24,7 +24,12 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import ArrayObject, DictionaryObject, IndirectObject
+from pypdf.generic import (
+    ArrayObject,
+    ByteStringObject,
+    DictionaryObject,
+    IndirectObject,
+)
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -276,7 +281,9 @@ def _canonical_manifest_bytes(manifest: dict[str, Any]) -> bytes:
             allow_nan=False,
         ).encode("utf-8")
     except (TypeError, ValueError) as exc:
-        raise ProposalValidationError(f"manifest cannot be canonicalized: {exc}") from exc
+        raise ProposalValidationError(
+            f"manifest cannot be canonicalized: {exc}"
+        ) from exc
 
 
 def _verify_manifest_signature(
@@ -722,9 +729,7 @@ def load_validated_documents(
             total_archive_bytes <= MAX_TOTAL_ARCHIVE_BYTES,
             "archives exceed the total archive size limit",
         )
-        archive_sha256 = _sha256_file(
-            archive_path, MAX_ARCHIVE_BYTES, archive_relative
-        )
+        archive_sha256 = _sha256_file(archive_path, MAX_ARCHIVE_BYTES, archive_relative)
         _require(
             archive_sha256 == pack["archiveSha256"].lower(),
             f"archive hash mismatch: {archive_relative}",
@@ -1018,7 +1023,12 @@ def _merged_pdf_bytes(
             "/ModDate": pdf_date,
         }
     )
-    writer.generate_file_identifiers()
+    # pypdf >= 7 draws file identifiers from secrets.token_bytes; derive them
+    # from the unidentified document bytes so identical inputs stay byte-identical.
+    unidentified = io.BytesIO()
+    writer.write(unidentified)
+    identifier = ByteStringObject(hashlib.sha256(unidentified.getvalue()).digest()[:16])
+    writer._ID = ArrayObject((identifier, identifier))
     output = io.BytesIO()
     writer.write(output)
     return output.getvalue()

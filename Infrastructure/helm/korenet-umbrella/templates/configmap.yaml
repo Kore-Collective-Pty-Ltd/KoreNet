@@ -13,7 +13,7 @@ data:
 {{- $cmlick := $cmpaylockx.lickConfiguration | default dict }}
 {{- $cmaudit := $cmpaylockx.auditConfiguration | default dict }}
   database-host: {{ $cmdb.host | default "" | quote }}
-  database-port: {{ $cmdb.port | default "5432" | quote }}
+  database-port: {{ $cmdb.port | default "1433" | quote }}
   database-name: {{ $cmdb.name | default "" | quote }}
   messagebus-type: {{ $cmbus.type | default "" | quote }}
   messagebus-namespace: {{ $cmbus.namespace | default "" | quote }}

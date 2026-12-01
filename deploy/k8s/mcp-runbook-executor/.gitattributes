@@ -1,2 +1,0 @@
-# Preserve the exact reviewed SHA256-bound manifest bytes on every checkout.
-rbac-gadget-audit-read.yaml -text -eol

@@ -24,6 +24,7 @@ import hmac
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -54,12 +55,19 @@ _config = load_config()
 def _ec(code: str) -> str:
     """Bank-scoped error code — an event must name the bank that raised it."""
     return f"{_config.bank_id}_{code}"
+
+
 _publisher = EventPublisher(_config.service_bus_namespace, source=SERVICE)
 _store = shadow_ledger.LedgerStore()
 
 _started_at = datetime.now(timezone.utc)
 _last_heartbeat: Optional[str] = None
 _last_readiness: Optional[Dict[str, Any]] = None
+# Evidence-path health: a heartbeat that cannot publish is alive but its
+# evidence path is broken — that must be a visible dimension, not hidden
+# behind HTTP 200.
+_consecutive_publish_failures = 0
+_last_publish_error: Optional[str] = None
 
 # RTN emission posture — counters surface in the node descriptor. A failed
 # callback is counted and logged, never retold as delivered.
@@ -289,6 +297,9 @@ def metrics() -> PlainTextResponse:
         "# HELP fnb_agent_node_eventbus_enabled Service Bus publishing is available.",
         "# TYPE fnb_agent_node_eventbus_enabled gauge",
         f"fnb_agent_node_eventbus_enabled {1 if _publisher.enabled() else 0}",
+        "# HELP fnb_agent_node_publish_failures Consecutive EventBus publish failures",
+        "# TYPE fnb_agent_node_publish_failures gauge",
+        f"fnb_agent_node_publish_failures {_consecutive_publish_failures}",
     ]
     return PlainTextResponse(
         "\n".join(lines) + "\n", media_type="text/plain; version=0.0.4"
@@ -306,13 +317,18 @@ def descriptor() -> Dict[str, Any]:
         "protocol": handshake.local_identity(_config),
         "lastHeartbeatAt": _last_heartbeat,
         "lastReadinessState": (_last_readiness or {}).get("state"),
+        "evidencePath": {
+            "consecutivePublishFailures": _consecutive_publish_failures,
+            "lastPublishError": _last_publish_error,
+            "degraded": _consecutive_publish_failures > 0,
+        },
         "rtn": dict(_rtn_state),
     }
 
 
 @app.post("/api/v1/fnb/agent/heartbeat")
 def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONResponse:
-    global _last_heartbeat
+    global _last_heartbeat, _consecutive_publish_failures, _last_publish_error
     correlation_id = _corr(x_correlation_id)
     _last_heartbeat = datetime.now(timezone.utc).isoformat()
     published = False
@@ -335,7 +351,11 @@ def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONRes
         )
         _publisher.publish(event)
         published = True
+        _consecutive_publish_failures = 0
+        _last_publish_error = None
     except (PublishError, schemas.SchemaViolation) as exc:
+        _consecutive_publish_failures += 1
+        _last_publish_error = f"{type(exc).__name__}: {exc}"
         _log(correlation_id, "MEDIUM", "heartbeat not published", error=str(exc))
 
     return JSONResponse(
@@ -344,6 +364,9 @@ def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONRes
             "nodeId": _config.agent_node_id,
             "heartbeatAt": _last_heartbeat,
             "published": published,
+            "evidencePath": ("healthy" if published else "degraded"),
+            "consecutivePublishFailures": _consecutive_publish_failures,
+            "lastPublishError": _last_publish_error,
             "correlationId": correlation_id,
         },
     )
@@ -722,8 +745,10 @@ def _emit_rtn_evidence(
         "rtnClass": rtn_class,
         "classificationBasis": basis,
         "instructionId": (
-            envelope["instructionId"] or envelope["endToEndId"]
-            or envelope["uetr"] or None
+            envelope["instructionId"]
+            or envelope["endToEndId"]
+            or envelope["uetr"]
+            or None
         ),
         "callback": "SKIPPED_NOT_EVIDENCE",
     }
@@ -799,14 +824,16 @@ def _emit_rtn_evidence(
                 _rtn_state["lastCallbackError"] = (
                     f"early-ack {type(exc).__name__}: {exc}"
                 )
-                _log(correlation_id, "HIGH", "rtn early-ack callback failed",
-                     error=str(exc))
+                _log(
+                    correlation_id,
+                    "HIGH",
+                    "rtn early-ack callback failed",
+                    error=str(exc),
+                )
                 outcome["earlyAck"] = "FAILED"
                 outcome["earlyAckError"] = str(exc)
                 return outcome
-            _rtn_state["lastCallbackAt"] = (
-                datetime.now(timezone.utc).isoformat()
-            )
+            _rtn_state["lastCallbackAt"] = datetime.now(timezone.utc).isoformat()
             if ack_result["httpStatus"] in (200, 201, 202):
                 _rtn_state["earlyAcksEmitted"] += 1
                 outcome["earlyAck"] = "DELIVERED"
@@ -868,12 +895,12 @@ def _forward_to_inward_confirmation(
                 # refuses rather than rounds — canonical 6dp normalisation
                 # would be rejected, and the bank's literal value is the
                 # better provenance either way).
-                "amount": raw.get("amount")
-                if isinstance(raw, dict) and raw.get("amount") is not None
-                else canonical["amount"],
-                "creditDebit": "CRDT"
-                if canonical["direction"] == "CREDIT"
-                else "DBIT",
+                "amount": (
+                    raw.get("amount")
+                    if isinstance(raw, dict) and raw.get("amount") is not None
+                    else canonical["amount"]
+                ),
+                "creditDebit": "CRDT" if canonical["direction"] == "CREDIT" else "DBIT",
                 "valueDate": canonical.get("valueDate"),
                 "accountOwnerReference": canonical.get("endToEndId"),
                 "accountServicerReference": canonical.get("bankTransactionId"),
@@ -883,9 +910,11 @@ def _forward_to_inward_confirmation(
         ],
         # upstreamPayload must be a string — the ingestor hashes it verbatim;
         # a dict crashes its provenance hash (500). Serialise the raw event.
-        "upstreamPayload": raw
-        if isinstance(raw, str)
-        else json.dumps(raw, separators=(",", ":"), sort_keys=True),
+        "upstreamPayload": (
+            raw
+            if isinstance(raw, str)
+            else json.dumps(raw, separators=(",", ":"), sort_keys=True)
+        ),
     }
     body = json.dumps(doc, separators=(",", ":"), sort_keys=True).encode("utf-8")
     signature = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
@@ -901,7 +930,12 @@ def _forward_to_inward_confirmation(
                 "X-Correlation-Id": correlation_id,
             },
         )
-        with urllib.request.urlopen(request, timeout=_config.timeout_s) as resp:
+        if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+            raise urllib.error.URLError("ingestor URL must be http(s)")
+        # Scheme checked above; only http(s) reaches urlopen.
+        with urllib.request.urlopen(  # nosec B310
+            request, timeout=_config.timeout_s
+        ) as resp:
             ok = 200 <= resp.status < 300
             if not ok:
                 _log(

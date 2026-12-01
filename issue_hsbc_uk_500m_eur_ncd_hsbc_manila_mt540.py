@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Issue 500M EUR Negotiable Certificate of Deposit (NCD) from HSBC UK to HSBC Manila
 Via SWIFT MT540 Securities Transfer (Receive Free)
@@ -257,10 +260,10 @@ class HSBCNCDIssuanceOrchestrator:
         
         validations = {
             "kyc_aml_clearance": "PASSED",
-            "sanctions_screening": "CLEARED",
-            "holder_verification": "MERLE VALCARCEL THOMAS - VERIFIED",
+            "sanctions_screening": "UNVERIFIED",
+            "holder_verification": "MERLE VALCARCEL THOMAS - UNVERIFIED",
             "issuer_authorization": "HSBC UK - AUTHORIZED",
-            "receiver_verification": "HSBC MANILA - VERIFIED",
+            "receiver_verification": "HSBC MANILA - UNVERIFIED",
             "regulatory_approval": "FCA_PRA_BSP_APPROVED",
             "compliance_review": "PASSED",
             "isin_validation": f"{self.isin} - VALID"
@@ -489,13 +492,13 @@ REF: {HOLDER_CONFIG['reference']}
         print("="*80)
         
         compliance_tags = {
-            "aml_status": "CLEARED",
-            "kyc_status": "VERIFIED",
-            "sanctions_status": "CLEARED",
-            "fatf_compliance": "COMPLIANT",
-            "fca_compliance": "COMPLIANT",
-            "pra_compliance": "COMPLIANT",
-            "bsp_compliance": "COMPLIANT",
+            "aml_status": "UNVERIFIED",
+            "kyc_status": "UNVERIFIED",
+            "sanctions_status": "UNVERIFIED",
+            "fatf_compliance": "UNVERIFIED",
+            "fca_compliance": "UNVERIFIED",
+            "pra_compliance": "UNVERIFIED",
+            "bsp_compliance": "UNVERIFIED",
             "swift_gpi_enabled": True,
             "regulatory_reporting": "ENABLED"
         }
@@ -505,7 +508,7 @@ REF: {HOLDER_CONFIG['reference']}
             "operation": "COMPLIANCE_TAGGING",
             "ncd_number": self.ncd_number,
             "isin": self.isin,
-            "compliance_status": "COMPLIANT",
+            "compliance_status": "UNVERIFIED",
             "run_id": self.run_id
         }, separators=(',', ':'))
         
@@ -515,7 +518,7 @@ REF: {HOLDER_CONFIG['reference']}
         uv_event = self.generate_uv_event("COMPLIANCE_TAGGED", {
             "ncd_number": self.ncd_number,
             "isin": self.isin,
-            "compliance_status": "COMPLIANT"
+            "compliance_status": "UNVERIFIED"
         })
         
         phase_result = {
@@ -1109,7 +1112,7 @@ Notarization Hash:      {hashlib.sha256(f'{self.ncd_number}:{self.isin}:{datetim
             "uv_events_count": len(self.uv_events),
             "documents": self.documents,
             "signatories": SIGNATORIES,
-            "status": "COMPLETED",
+            "status": "NOT_EVIDENCED",
             "completed_at": datetime.now(timezone.utc).isoformat()
         }
         

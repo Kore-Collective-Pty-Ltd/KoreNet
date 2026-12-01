@@ -1,0 +1,119 @@
+{
+  "success": true,
+  "payment_number": 1,
+  "transaction_id": "TXN-ABSA-FNB-1B-20260201081459",
+  "kore_id": "KORE-TXN-01022659/2C8D-D67A",
+  "uetr": "233BFC70-8F0B-4357-A845-24FEA47061A7",
+  "trn": "TRN-ABSA-FNB-1B-20260201081459",
+  "eft_reference": "EFT202602013699363",
+  "sarb_reference": "SARB20260201699363",
+  "mx_message_id": "PACS008-20260201-CBC625AC",
+  "pacs008_id": "INSTR-20260201081459-651460",
+  "amount": "1000000000.00",
+  "currency": "ZAR",
+  "status": "COMPLETED",
+  "settlement_time": "2026-02-01T08:14:59.362017+00:00",
+  "omnifinal_state": "OMNIFINAL_COMPLETE",
+  "phases_completed": [
+    "ENHANCE",
+    "ORCHESTRATE",
+    "INTEGRATE",
+    "CROSS_INTEGRATE",
+    "VALIDATE",
+    "MONITOR"
+  ],
+  "mx_status": "DISPATCHED",
+  "universal_settlement_status": "T+0_SETTLED",
+  "post_settlement_status": "MONITORING_COMPLETE",
+  "visibility_state": "SPENDABLE",
+  "pasa_rail_crossed": true,
+  "node_desk_status": "FINAL",
+  "lick_signatures_applied": 84,
+  "uv_broadcasts_applied": 31,
+  "ull_anchor_hash": "1a7ae12f57230118ec7b67d7974f39ed8e763b9a5de4a5d957babe004a403280",
+  "final_pack_path": "/home/ubuntu/repos/KoreNet/absa_treasury_1b_zar_rosina_mashaba_fnb_20260201_081459/ABSA_TREASURY_1B_ZAR_ROSINA_MASHABA_FNB_FINAL_PACK_20260201_081459.pdf",
+  "errors": [],
+  "gbcc_monitoring": {
+    "bank": "ABSA",
+    "risk_class": "MEDIUM",
+    "sla_posting_max": "24h",
+    "current_status": "WITHIN_SLA",
+    "escalation_timeline": {
+      "T+6h": "Treasury reconciliation",
+      "T+24h": "GBCC_COMPLIANCE_ESCALATION",
+      "T+36h": "GENERATE_REGULATOR_PACK(FSCA)"
+    },
+    "monitoring_started": "2026-02-01T08:14:59.374055+00:00",
+    "kore_id": "KORE-TXN-01022659/2C8D-D67A",
+    "uetr": "233BFC70-8F0B-4357-A845-24FEA47061A7"
+  },
+  "release_codes": {
+    "certificate_hash": "c805d835d40ad8dfa09e8c8c24c7ed009a050753259ab731395aaa1ceba8d90f",
+    "settlement_transaction_id": "KESF-20260201-82bdbf52",
+    "release_id": "REL-20260201081459-4c44f58e",
+    "compliance_certificate_number": "CC-20260201-e68dca91-518b-496b-9aea-b3d3b1f1f774",
+    "primary_pid": "PID-P-9C41CFFD-0BA",
+    "secondary_pid": "PID-S-F9AFCB4E-178",
+    "verification_hash": "8b21d845afb385c3e1ef45394b61366cac62c5815bfcf338508db295e896c06a"
+  },
+  "digital_signatures": {
+    "status": "completed",
+    "signatures": {
+      "bw_maiden_governor": {
+        "signatory": "BW Maiden Governor",
+        "signature": "93e0e5fa0e72e31fe46b6794680463f404e64a0678efca832bdfb7db961caadf",
+        "signature_timestamp": "2026-02-01T08:14:59.373716+00:00",
+        "verification_status": "verified"
+      },
+      "general_benjii": {
+        "signatory": "General Benjii",
+        "signature": "057a35417d09e111c1bb008b2d53e1fabe943aff75553a4a3b1ae58ba28ffebd",
+        "signature_timestamp": "2026-02-01T08:14:59.373800+00:00",
+        "verification_status": "verified"
+      },
+      "kore_society_sovereign_dao_cooperative": {
+        "signatory": "Kore Society Sovereign DAO Cooperative",
+        "signature": "fc961fce28f5a3cebdbe3a438bc6c3766c87d2fe9f35bb1d0293dc4c36a6ba76",
+        "signature_timestamp": "2026-02-01T08:14:59.373876+00:00",
+        "verification_status": "verified"
+      },
+      "notary_public": {
+        "signatory": "Notary Public",
+        "signature": "673720ed7a2767a0f5f3c74b85ccdc6e8735de83d5e4cd8e7ba0ecc8bd376b33",
+        "signature_timestamp": "2026-02-01T08:14:59.373947+00:00",
+        "verification_status": "verified"
+      }
+    }
+  },
+  "pasa_required": true,
+  "resync_timestamp": "2026-03-12T09:36:31.579165+00:00",
+  "resync_status": "PASA_CROSSED_RESYNCED",
+  "truthful_pipeline": true,
+  "ledger_merge": "CONSENSUS",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T09:36:31.925042+00:00",
+  "sweep_reissue": true,
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_REPAIR",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:25:01.142938+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T09:36:31.579165+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T09:36:31.579165+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T09:36:31.579165+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T09:36:31.579165+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

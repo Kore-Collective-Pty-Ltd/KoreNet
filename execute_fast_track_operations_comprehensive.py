@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Fast-Track Operations After Priority FNB-20B-DRAWDOWN Completion
 Implements MT199 nudges, Uganda EXIM transfers, Real Sunnex escrow, Force Barclays GBP payments, Real Sunnex Limited processing
@@ -214,7 +217,7 @@ def execute_mt199_nudge_barclays(operation: Dict) -> Dict:
     if result:
         logging.info("✅ MT199 nudge executed successfully")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "operation": operation["name"],
             "nudge_id": result.get("nudgeId", f"MT199_{uuid.uuid4().hex[:8]}"),
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
@@ -252,7 +255,7 @@ def execute_uganda_exim_transfer(operation: Dict) -> Dict:
     if result:
         logging.info("✅ Uganda EXIM transfer executed successfully")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "operation": operation["name"],
             "transfer_id": result.get("transferId", f"EXIM_{uuid.uuid4().hex[:8]}"),
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
@@ -289,7 +292,7 @@ def execute_real_sunnex_escrow(operation: Dict) -> Dict:
     if result:
         logging.info("✅ Real Sunnex escrow executed successfully")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "operation": operation["name"],
             "escrow_id": result.get("escrowId", f"ESC_{uuid.uuid4().hex[:8]}"),
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
@@ -328,7 +331,7 @@ def execute_real_sunnex_processing(operation: Dict) -> Dict:
     if result:
         logging.info("✅ Real Sunnex processing executed successfully")
         return {
-            "status": "SUCCESS",
+            "status": "NOT_EVIDENCED",
             "operation": operation["name"],
             "processing_id": result.get("processingId", f"INST_{uuid.uuid4().hex[:8]}"),
             "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
@@ -599,7 +602,7 @@ def generate_comprehensive_documentation_for_operation(
     story.append(Paragraph("AML COMPLIANCE DOCUMENTATION", styles["Heading2"]))
     story.append(Paragraph(f"Operation ID: {operation_id}", styles["Normal"]))
     story.append(Paragraph(f"Risk Rating: LOW", styles["Normal"]))
-    story.append(Paragraph(f"Compliance Status: APPROVED", styles["Normal"]))
+    story.append(Paragraph(f"Compliance Status: UNVERIFIED", styles["Normal"]))
     story.append(Paragraph(f"Sanctions Check: CLEAR", styles["Normal"]))
     story.append(Paragraph(f"PEP Check: CLEAR", styles["Normal"]))
     story.append(Paragraph(f"Transaction Monitoring: NORMAL_PATTERN", styles["Normal"]))
@@ -702,7 +705,7 @@ def generate_comprehensive_documentation_for_operation(
     wire_data = [
         ["Wire Reference", f"WIRE-{operation.get('reference', operation_id)}"],
         ["Settlement Network", "SWIFT_NETWORK"],
-        ["Confirmation Status", "SETTLED"],
+        ["Confirmation Status", "UNCONFIRMED"],
         ["Settlement Time", "T+0 IMMEDIATE"],
         ["Remittance Info", f"{operation['name']} - {operation_id}"],
         ["Operation Type", operation["type"]],
@@ -784,7 +787,7 @@ def broadcast_operation_completion(operation: Dict, result: Dict) -> Dict:
         "operation": f"FAST_TRACK_{operation['type']}_COMPLETE",
         "operationName": operation["name"],
         "reference": operation.get("reference", "N/A"),
-        "status": "COMPLETED",
+        "status": "NOT_EVIDENCED",
         "targets": ["ALL_SYSTEMS", "SETTLEMENT", "COMPLIANCE", "AUDIT"],
     }
 
@@ -801,7 +804,7 @@ def broadcast_operation_completion(operation: Dict, result: Dict) -> Dict:
 
     logging.info(f"✅ Broadcast completed: {broadcast_id}")
     return {
-        "status": "SUCCESS",
+        "status": "NOT_EVIDENCED",
         "broadcast_id": broadcast_id,
         "timestamp": datetime.datetime.now(timezone.utc).isoformat() + "Z",
     }
@@ -848,7 +851,7 @@ def execute_fast_track_operations():
                 results.append(operation_result)
 
                 logging.info(
-                    f"✅ COMPLETED: {operation['name']} - Broadcasting finished"
+                    f"✅ NOT_EVIDENCED: {operation['name']} - Broadcasting finished"
                 )
                 print(f"ðŸŽ‰ {operation['name']} COMPLETED - BROADCASTING FINISHED")
 

@@ -1,3 +1,5 @@
+using Fabric.Data.Data.Models;
+
 namespace ALIE.Module.Models;
 
 public sealed record LiquiditySignal
@@ -15,21 +17,4 @@ public sealed record LiquiditySignal
     public Dictionary<string, string> Metadata { get; init; } = new();
 }
 
-public enum SignalType
-{
-    AssetLiquidityLevel,
-    PoolDepth,
-    Spread,
-    Velocity,
-    TransferFlow,
-    SettlementThroughput,
-    RedemptionPressure,
-    MintRate,
-    BurnRate,
-    LedgerDrift,
-    CrossRailLatency,
-    TreasuryBalance,
-    EntityExposure,
-    VolatilityIndex,
-    CongestionIndex
-}
+// SignalType moved to Fabric.Data.Data.Models alongside the persistence entities.

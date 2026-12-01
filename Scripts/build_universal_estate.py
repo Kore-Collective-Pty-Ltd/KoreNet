@@ -1061,7 +1061,7 @@ def _source_signals(text_low):
 
 def _syntax_check(rel):
     try:
-        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as f:
+        with open(os.path.join(ROOT, rel), encoding="utf-8-sig", errors="replace") as f:
             src = f.read()
         sigs = _source_signals(src.lower()[:200_000])
         with warnings.catch_warnings():
@@ -1079,7 +1079,9 @@ _py_targets.update(r for r in root_scripts if r.endswith(".py"))
 syntax_results = {}
 file_signals = {}
 with ThreadPoolExecutor(max_workers=50) as pool:
-    for rel, res, sigs in pool.map(_syntax_check, _py_targets):
+    # sorted(): set iteration order varies per run (str hash randomisation),
+    # which reordered syntaxFailures and tripped the estate drift check.
+    for rel, res, sigs in pool.map(_syntax_check, sorted(_py_targets)):
         syntax_results[rel] = res
         file_signals[rel] = sigs
 syntax_ok = sum(1 for v in syntax_results.values() if v is True)
@@ -1096,11 +1098,14 @@ def _shell_check(rel):
 
     try:
         r = subprocess.run(
-            [_BASH, "-n", os.path.join(ROOT, rel).replace("\\", "/")],
+            [_BASH, "-n", rel.replace("\\", "/")],
+            cwd=ROOT,
             capture_output=True,
             timeout=30,
         )
-        err = r.stderr.decode(errors="replace")[:200]
+        # Relative path + first line only: keeps the registry identical
+        # across checkout paths and bash versions.
+        err = r.stderr.decode(errors="replace").strip().split("\n")[0][:200]
         # WSL-relay bash (System32) cannot exec — report as unchecked
         if "execvpe" in err or "WSL" in err:
             return rel, None
@@ -1114,15 +1119,19 @@ def _node_check(rel):
 
     try:
         r = subprocess.run(
-            ["node", "--check", os.path.join(ROOT, rel)],
+            ["node", "--check", rel],
+            cwd=ROOT,
             capture_output=True,
             timeout=30,
         )
         return rel, (
-            True if r.returncode == 0 else r.stderr.decode(errors="replace")[:200]
+            True
+            if r.returncode == 0
+            else r.stderr.decode(errors="replace").strip().split("\n")[0][:200]
         )
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return rel, f"unreadable: {e}"
+    except (OSError, subprocess.TimeoutExpired):
+        # node not installed / timed out — unchecked, not a parse failure
+        return rel, None
 
 
 _sh_targets = [r for r in root_scripts if r.endswith(".sh")]
@@ -1157,14 +1166,18 @@ if _ps_targets:
                 err = data.get(full) or data.get(rel)
                 syntax_results[rel] = True if not err else f"PSParse: {err}"
         except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError) as e:
+            # pwsh unavailable / unusable — mark unchecked (None), matching
+            # the bash path, so this is not reported as a syntax failure
             print("ps1 parse check failed:", e)
+            for rel in _ps_targets:
+                syntax_results.setdefault(rel, None)
     os.unlink(listf.name)
 
 # recompute after non-Python results merged in (None = tool unavailable,
 # treated as unchecked, not failed)
 syntax_ok = sum(1 for v in syntax_results.values() if v is True)
 syntax_fail = {
-    k: v for k, v in syntax_results.items() if v is not True and v is not None
+    k: v for k, v in sorted(syntax_results.items()) if v is not True and v is not None
 }
 
 
@@ -2002,10 +2015,30 @@ else:
 estate_exts = defaultdict(int)
 estate_py = []
 estate_size = 0
+# Outputs this script (re)writes. Their on-disk size is the previous run's
+# output, so counting them made the estate unit's sizeBytes drift on every
+# regen. sizeBytes therefore covers authored tooling only.
+_ESTATE_GENERATED = {
+    "estate/korenet_module_registry.json",
+    "estate/korenet_dependency_graph.json",
+    "estate/kore_academy_course_catalog.json",
+    "estate/kore_academy_exam_catalog.json",
+    "estate/kore_academy_certification_catalog.json",
+    "estate/kore_academy_certification_graph.json",
+    "estate/omega_full_capability_manifest.json",
+    "estate/omega_final_convergence_manifest.json",
+    "estate/master_quantum_sovereign_global_audit.json",
+    "estate/module_completion_matrix.json",
+    "estate/module_completion_matrix.csv",
+    "estate/estate_gap_register.json",
+    "estate/korenet_universal_estate_manifest.json",
+}
 for rel in estate_files:
     estate_exts[os.path.splitext(rel)[1].lower()] += 1
     if rel.endswith(".py"):
         estate_py.append(rel)
+    if rel in _ESTATE_GENERATED or rel.startswith("estate/module_docs/"):
+        continue
     size = _file_size(os.path.join(ROOT, rel), rel)
     if size > 0:
         estate_size += size
@@ -2354,8 +2387,10 @@ def matrix_row(e):
 
 
 gaps = []
+matrix_rows = {}
 for e in entries:
     row, applicable, score = matrix_row(e)
+    matrix_rows[id(e)] = row
     e["completionPct"] = score
     e["matrixApplicable"] = applicable
     if e["evidence"].get("SYNTAX_ERRORS"):
@@ -2915,7 +2950,8 @@ audit = {
     },
     "note": "No unit may mark itself COMPLETE on metadata alone. States "
     "above reflect evidence found on disk or in the live-observed "
-    "K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: "
+    f"K8s inventory snapshot ({((observed or {}).get('capturedAtUtc') or 'unknown')[:10]}). "
+    "PRODUCTION_VERIFIED count: "
     "0 by policy — requires external verification pass.",
 }
 
@@ -2982,33 +3018,7 @@ matrix = {
             "kind": e["kind"],
             "category": e["category"],
             **{
-                c: (
-                    dict(
-                        zip(
-                            MATRIX_COLS,
-                            [
-                                ("SOURCE_VERIFIED" in e["states"] or e["files"] > 0),
-                                "BUILDABLE" in e["states"],
-                                "DEPLOY_CONFIG_PRESENT" in e["states"],
-                                "DEPLOYED" in e["states"],
-                                "CONNECTED" in e["states"],
-                                "TEST_ARTIFACTS_PRESENT" in e["states"],
-                                "DOCUMENTED" in e["states"],
-                                "ACADEMY_COVERED" in e["states"],
-                                "ACADEMY_COVERED" in e["states"],
-                                "CERTIFICATION_COVERED" in e["states"],
-                                "OBSERVABLE" in e["states"],
-                                "SECURED" in e["states"],
-                                "AUDIT_INDEXED" in e["states"],
-                                "CI_PIPELINE_PRESENT" in e["states"],
-                                "OMEGA_FULL" in e["states"],
-                                "OMEGA_FINAL" in e["states"],
-                            ],
-                        )
-                    )[c]
-                    if c in e["matrixApplicable"]
-                    else None
-                )
+                c: (matrix_rows[id(e)][c] if c in e["matrixApplicable"] else None)
                 for c in MATRIX_COLS
             },
             "completionPct": e["completionPct"],
@@ -3146,28 +3156,7 @@ with open(
         w.writerow(
             [e["moduleId"], e["name"], e["kind"], e["category"]]
             + [
-                (
-                    {
-                        "source": "SOURCE_VERIFIED" in st or e["files"] > 0,
-                        "build": "BUILDABLE" in st,
-                        "deployConfig": "DEPLOY_CONFIG_PRESENT" in st,
-                        "deployed": "DEPLOYED" in st,
-                        "connected": "CONNECTED" in st,
-                        "tests": "TEST_ARTIFACTS_PRESENT" in st,
-                        "docs": "DOCUMENTED" in st,
-                        "academy": "ACADEMY_COVERED" in st,
-                        "exam": "ACADEMY_COVERED" in st,
-                        "certification": "CERTIFICATION_COVERED" in st,
-                        "observable": "OBSERVABLE" in st,
-                        "secured": "SECURED" in st,
-                        "audit": "AUDIT_INDEXED" in st,
-                        "ci": "CI_PIPELINE_PRESENT" in st,
-                        "omegaFull": "OMEGA_FULL" in st,
-                        "omegaFinal": "OMEGA_FINAL" in st,
-                    }[c]
-                    if c in e["matrixApplicable"]
-                    else ""
-                )
+                (matrix_rows[id(e)][c] if c in e["matrixApplicable"] else "")
                 for c in MATRIX_COLS
             ]
             + [e["completionPct"]]

@@ -1,0 +1,32 @@
+# Least-privilege permissions for RB-CARD-PANELS-ROLLOUT-001.
+# Covers the two rollout targets (kcm1-frontend, cardportal) and the
+# card.korenet.cloud authority ingress defined in
+# deploy/k8s/card-authority-ingress.yaml.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: card-panels-rollout-executor
+  namespace: default
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["kcm1-frontend", "cardportal"]
+    verbs: ["get", "patch", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    resourceNames: ["korenet-card-authority"]
+    verbs: ["get", "create", "patch", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: card-panels-rollout-executor
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: card-panels-rollout-executor

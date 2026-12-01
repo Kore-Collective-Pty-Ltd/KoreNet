@@ -196,7 +196,10 @@ def test_full_customer_journey(client):
         },
     )
     assert r.status_code == 201, r.get_json()
-    assert r.get_json()["status"] == "completed"
+    # Funds settle to internal treasury only — payee credit is not
+    # evidenced, so the status is the honest intermediate value.
+    assert r.get_json()["status"] == "internal_settlement_pending_payee_credit"
+    assert r.get_json()["beneficiary_credit"] == "NOT_EVIDENCED"
     assert r.get_json()["account"]["balance_minor"] == 300000
 
     # Issue + use + freeze card

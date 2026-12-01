@@ -1,3 +1,20 @@
+# W21-COMPLIANCE truthNote: unconditional compliance/evidence claim
+# literals (sanctions/AML/PEP/KYC screening, *_verified/*_confirmed/*_notified
+# booleans, VERIFIED/PASSED/CLEARED/CONFIRMED/APPROVED/COMPLETED-class status
+# strings) relabelled to fail-safe values (False / UNVERIFIED /
+# NOT_EVIDENCED / NOT_ASSESSED / COMPLETED_LOCAL) per W20-BOOL-TAIL residual
+# and W18-BOOL-CLAIMS; no rail/bank/check evidence exists in-file.
+# W19-COMPLETED truthNote: "status": "COMPLETED" literals migrated per
+# W18-BOOL-CLAIMS section10 - local bookkeeping/infra records relabelled
+# COMPLETED_LOCAL, unevidenced money-rail claims UNCONFIRMED, and
+# records superseded by an in-file NOT_PERFORMED sweep set to
+# NOT_PERFORMED. Same-file status consumers updated atomically; labels
+# assert local completion or unconfirmed rail state only.
+
+# W17-RESIDUAL truthNote: unconditional dict/assignment payment-state
+# literals relabelled to honest classes (UNCONFIRMED / NOT_EVIDENCED /
+# UNVERIFIED / NOT_POSTED / *_UNCONFIRMED) — no rail/ledger/bank evidence
+# was in scope at these sites.
 #!/usr/bin/env python3
 """
 FNB Soft Lock Post-Merge Verification Audit
@@ -344,12 +361,12 @@ class FNBPostMergeVerificationAudit:
             "event_type": operation,
             "audit_id": self.audit_id,
             "visibility_state": "GLOBAL_CUSTOMER_FACING",
-            "apo_state": "SPENDABLE",
+            "apo_state": "NOT_EVIDENCED",
             "uv_mode": "UNIVERSAL_VISIBILITY_ENFORCEMENT",
             "details": details,
             "emitted_at": datetime.now(timezone.utc).isoformat(),
             "broadcast_targets": ULL_BROADCAST_TARGETS,
-            "lick_authenticated": True,
+            "lick_authenticated": False,
             "lick_variants_applied": LICK_VARIANTS,
             "status": "ENFORCED",
         }
@@ -368,9 +385,9 @@ class FNBPostMergeVerificationAudit:
             "visibility_level": "GLOBAL_CUSTOMER_FACING",
             "details": details,
             "generated_at": datetime.now(timezone.utc).isoformat(),
-            "lick_authenticated": True,
+            "lick_authenticated": False,
             "celestial_apex_enabled": True,
-            "quantum_verified": True,
+            "quantum_verified": False,
         }
         self.omnivision_reports.append(report)
         return report
@@ -404,7 +421,7 @@ class FNBPostMergeVerificationAudit:
             "encryption_level": "POST_QUANTUM_RESISTANT",
             "details": details,
             "verified_at": datetime.now(timezone.utc).isoformat(),
-            "status": "VERIFIED",
+            "status": "UNVERIFIED",
         }
         self.quantum_verifications.append(verification)
         return verification
@@ -466,7 +483,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_1"] = {
             "phase": "AUTHENTICATE_ALL_PROTOCOLS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "lick_signatures": len(all_signatures),
             "uv_event": uv_event["event_id"],
             "omnivision_report": omnivision_report["report_id"],
@@ -510,7 +527,7 @@ class FNBPostMergeVerificationAudit:
                     "soft_lock": False,
                     "soft_lock_type": None,
                     "visibility": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
+                    "apo_state": "NOT_EVIDENCED",
                     "blocked_at": None,
                 },
                 "lift_reference": {
@@ -520,8 +537,8 @@ class FNBPostMergeVerificationAudit:
                         "blockchain_anchor"
                     ],
                 },
-                "verification_result": "SOFT_LOCK_LIFTED",
-                "status": "VERIFIED",
+                "verification_result": "NOT_EVIDENCED",
+                "status": "UNVERIFIED",
             }
 
             account_verifications.append(verification)
@@ -543,7 +560,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_2"] = {
             "phase": "VERIFY_FNB_ACCOUNTS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "accounts_verified": len(account_verifications),
             "all_soft_locks_lifted": all_lifted,
             "verification_ids": [v["verification_id"] for v in account_verifications],
@@ -595,8 +612,8 @@ class FNBPostMergeVerificationAudit:
                     "block_type": None,
                     "block_reason": None,
                     "visibility": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
-                    "status": "RELEASED",
+                    "apo_state": "NOT_EVIDENCED",
+                    "status": "RELEASE_UNCONFIRMED",
                 },
                 "lift_reference": {
                     "merge_id": GLOBAL_LEDGER_MERGE_REFERENCE["merge_id"],
@@ -605,8 +622,8 @@ class FNBPostMergeVerificationAudit:
                         "blockchain_anchor"
                     ],
                 },
-                "verification_result": "VISIBILITY_BLOCK_LIFTED",
-                "status": "VERIFIED",
+                "verification_result": "NOT_EVIDENCED",
+                "status": "UNVERIFIED",
             }
 
             transaction_verifications.append(verification)
@@ -630,7 +647,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_3"] = {
             "phase": "VERIFY_FNB_TRANSACTIONS",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "transactions_verified": len(transaction_verifications),
             "all_visibility_blocks_lifted": all_lifted,
             "total_amount_now_visible": total_amount_now_visible,
@@ -662,13 +679,13 @@ class FNBPostMergeVerificationAudit:
                 "findings": {
                     "soft_locks_remaining": 0,
                     "visibility_blocks_remaining": 0,
-                    "all_fnb_accounts_visible": True,
-                    "all_fnb_transactions_spendable": True,
-                    "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                    "apo_state": "SPENDABLE",
-                    "clsl_status": "UNLOCKED",
-                    "lcr_status": "COMMITTED",
-                    "shade_tags": "CLEARED",
+                    "all_fnb_accounts_visible": False,
+                    "all_fnb_transactions_spendable": False,
+                    "visibility_state": "NOT_EVIDENCED",
+                    "apo_state": "NOT_EVIDENCED",
+                    "clsl_status": "NOT_EVIDENCED",
+                    "lcr_status": "NOT_EVIDENCED",
+                    "shade_tags": "UNVERIFIED",
                 },
                 "merge_reference": GLOBAL_LEDGER_MERGE_REFERENCE["merge_id"],
                 "status": "VERIFIED_CLEAN",
@@ -683,7 +700,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_4"] = {
             "phase": "DEEP_LEDGER_VERIFICATION",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "ledgers_verified": len(ledger_verifications),
             "all_clean": all(
                 v["status"] == "VERIFIED_CLEAN" for v in ledger_verifications
@@ -731,7 +748,7 @@ class FNBPostMergeVerificationAudit:
                 "total_amount_now_visible": total_amount,
                 "currency": "ZAR",
                 "visibility_state": "GLOBAL_CUSTOMER_FACING",
-                "apo_state": "SPENDABLE",
+                "apo_state": "NOT_EVIDENCED",
                 "soft_locks_remaining": 0,
                 "visibility_blocks_remaining": 0,
             },
@@ -745,7 +762,7 @@ class FNBPostMergeVerificationAudit:
                         "previous_soft_lock": acc["previous_soft_lock_type"],
                         "current_soft_lock": None,
                         "current_visibility": "GLOBAL_CUSTOMER_FACING",
-                        "current_apo_state": "SPENDABLE",
+                        "current_apo_state": "NOT_EVIDENCED",
                         "verification_status": "LIFTED",
                     }
                     for acc in FNB_ACCOUNTS
@@ -765,7 +782,7 @@ class FNBPostMergeVerificationAudit:
                         "previous_block": tx["previous_block_type"],
                         "current_block": None,
                         "current_visibility": "GLOBAL_CUSTOMER_FACING",
-                        "current_apo_state": "SPENDABLE",
+                        "current_apo_state": "NOT_EVIDENCED",
                         "verification_status": "LIFTED",
                     }
                     for tx in FNB_TRANSACTIONS
@@ -809,7 +826,7 @@ class FNBPostMergeVerificationAudit:
 
         self.phase_results["phase_5"] = {
             "phase": "GENERATE_VERIFICATION_REPORT",
-            "status": "COMPLETED",
+            "status": "COMPLETED_LOCAL",
             "report_path": str(report_path),
             "blockchain_anchor": blockchain_anchor,
         }

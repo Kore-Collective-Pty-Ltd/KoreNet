@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 De Nederlandsche Bank (DNB) Comprehensive Vault Documentation Generator
 ========================================================================
@@ -804,7 +807,7 @@ class DNBVaultDocumentGenerator:
         content.append(Paragraph(f"SYSTEM: KORENET VAULT MANAGEMENT v7.7.7", s["black_text"]))
         content.append(Paragraph(f"TIMESTAMP: {self.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC')}", s["black_text"]))
         content.append(Paragraph(f"SESSION: {uuid.uuid4().hex[:16].upper()}", s["black_text"]))
-        content.append(Paragraph(f"AUTHENTICATION: LICK SOVEREIGN VERIFIED", s["black_text"]))
+        content.append(Paragraph(f"AUTHENTICATION: LICK SOVEREIGN UNVERIFIED", s["black_text"]))
         content.append(Spacer(1, 10))
         content.append(Paragraph(">> VAULT IDENTIFICATION", s["black_section"]))
         content.append(self._black_kv_table([
@@ -828,7 +831,7 @@ class DNBVaultDocumentGenerator:
             ["UTILIZED:", fmt_cur(0.0, vault_config["currency"])],
             ["HOLDS:", "NONE"],
             ["ENCUMBRANCES:", "NONE"],
-            ["VERIFICATION:", ">>> BANK VERIFIED <<<"],
+            ["VERIFICATION:", ">>> BANK UNVERIFIED <<<"],
         ]))
         content.append(Spacer(1, 10))
         content.append(Paragraph(">> CORRESPONDENT BANKING", s["black_section"]))

@@ -1,8 +1,5 @@
 enabled: true
-# One-shot workload: deploy script calls docker (unavailable in-cluster),
-# reports success, exits — flaps as a Deployment with restartPolicy=Always.
-# Restore replicas only after it is converted to a Job/CronJob.
-replicaCount: 0
+replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   tag: "77.7.7"

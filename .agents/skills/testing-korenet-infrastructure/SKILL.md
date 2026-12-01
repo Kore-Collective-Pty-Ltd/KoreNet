@@ -5,8 +5,8 @@ The `korenet_infrastructure/` package includes a Python library, REST API (FastA
 
 ## Prerequisites
 - Python 3.10+ with virtual environment at `.venv/`
-- No external services required for volatile in-memory mode (default)
-- For Azure SQL mode: `KORENET_SQL_CONNECTION_STRING` env var from Azure Key Vault
+- No external services required for SQLite mode (default)
+- For PostgreSQL mode: `KORENET_PG_CONNECTION_STRING` env var from Azure Key Vault
 
 ## Running Tests
 
@@ -263,6 +263,6 @@ Unknown system → `status=NO_ROUTE`.
 - Rejection returns `status=BLOCKED` (not REJECTED) — check audit trail for actual REJECTED status
 
 ## Devin Secrets Needed
-- `KORENET_SQL_CONNECTION_STRING` - Only needed for Azure SQL mode (from Azure Key Vault). Volatile in-memory mode works without any secrets.
+- `KORENET_PG_CONNECTION_STRING` - Only needed for PostgreSQL mode (from Azure Key Vault). SQLite mode works without any secrets.
 - `TEAMS_WEBHOOK_URL` - Only needed to verify Teams Adaptive Card delivery (governance approval flow). Engine works without it (graceful skip).
 - `SERVICE_BUS_CONNECTION_STRING` - Only needed to verify EventBus publish. Engine uses fail-gate pattern without it.

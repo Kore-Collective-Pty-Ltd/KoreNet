@@ -37,10 +37,23 @@ public class NodeManagementService : INodeManagementService, IDisposable
     {
         _logger.LogInformation("NodeManagement: Registering node {Name} type={Type} region={Region} mesh={MeshId}", request.Name, request.NodeType, request.Region, request.MeshId);
         var nodeId = GenerateKoreId("NODE");
-        var payload = new { entity_type = "mesh_node", entity_id = nodeId, data = new { node_id = nodeId, name = request.Name, node_type = request.NodeType, region = request.Region, mesh_id = request.MeshId, endpoint = request.Endpoint, config = request.Config, metadata = request.Metadata, status = "Active", created_at = DateTime.UtcNow.ToString("O") } };
+        var payload = new { entity_type = "mesh_node", entity_id = nodeId, data = new { node_id = nodeId, name = request.Name, node_type = request.NodeType, region = request.Region, mesh_id = request.MeshId, endpoint = request.Endpoint, config = request.Config, metadata = request.Metadata, status = "Registered", created_at = DateTime.UtcNow.ToString("O") } };
         var response = await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", payload, ct);
         response.EnsureSuccessStatusCode();
-        await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/nodes/register", new { operation = "register_node", node_id = nodeId, name = request.Name, mesh_id = request.MeshId, lick_signature = request.LickSignature }, ct);
+        // KoreChain registration is a required leg — its response must be
+        // checked. A node is "Active" only when both the registry entity and
+        // the ledger record accepted it; an unchecked fire-and-forget POST here
+        // previously let nodes report Active after KoreChain rejected them.
+        var chainResponse = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/nodes/register", new { operation = "register_node", node_id = nodeId, name = request.Name, mesh_id = request.MeshId, lick_signature = request.LickSignature }, ct);
+        if (!chainResponse.IsSuccessStatusCode)
+        {
+            var body = await chainResponse.Content.ReadAsStringAsync(ct);
+            _logger.LogWarning("NodeManagement: KoreChain rejected node {NodeId} registration: {Status} {Body}", nodeId, (int)chainResponse.StatusCode, body);
+            await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/mesh_node/{nodeId}", new { updates = new { status = "RegistrationFailed", registration_error = $"korechain {(int)chainResponse.StatusCode}", updated_at = DateTime.UtcNow.ToString("O") } }, ct);
+            await _auditTrail.LogAsync("Node.RegistrationFailed", new { nodeId, status = (int)chainResponse.StatusCode });
+            return new NodeResult(false, nodeId, "RegistrationFailed", null, DateTime.UtcNow, $"KoreChain rejected registration: HTTP {(int)chainResponse.StatusCode}");
+        }
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/mesh_node/{nodeId}", new { updates = new { status = "Active", activated_at = DateTime.UtcNow.ToString("O") } }, ct);
         await _auditTrail.LogAsync("Node.Registered", new { nodeId, request.Name, request.NodeType, request.Region, request.MeshId });
         var lick = ComputeLickSignature($"{nodeId}|register|{DateTime.UtcNow:O}");
         return new NodeResult(true, nodeId, "Active", lick, DateTime.UtcNow, null);
@@ -55,7 +68,8 @@ public class NodeManagementService : INodeManagementService, IDisposable
         if (request.Config != null) updates["config"] = request.Config;
         if (request.Metadata != null) updates["metadata"] = request.Metadata;
         updates["updated_at"] = DateTime.UtcNow.ToString("O");
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/mesh_node/{nodeId}", new { updates }, ct);
+        var updateResponse = await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/mesh_node/{nodeId}", new { updates }, ct);
+        updateResponse.EnsureSuccessStatusCode();
         await _auditTrail.LogAsync("Node.Updated", new { nodeId });
         return new NodeResult(true, nodeId, request.Status ?? "Active", null, DateTime.UtcNow, null);
     }
@@ -63,8 +77,10 @@ public class NodeManagementService : INodeManagementService, IDisposable
     public async Task<NodeResult> DecommissionNodeAsync(string nodeId, string reason, string lickSignature, CancellationToken ct = default)
     {
         _logger.LogInformation("NodeManagement: Decommissioning node {NodeId} reason={Reason}", nodeId, reason);
-        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/mesh_node/{nodeId}", new { updates = new { status = "Decommissioned", decommission_reason = reason, decommissioned_at = DateTime.UtcNow.ToString("O") } }, ct);
-        await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/nodes/decommission", new { node_id = nodeId, reason, lick_signature = lickSignature }, ct);
+        var decomEntity = await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/mesh_node/{nodeId}", new { updates = new { status = "Decommissioned", decommission_reason = reason, decommissioned_at = DateTime.UtcNow.ToString("O") } }, ct);
+        decomEntity.EnsureSuccessStatusCode();
+        var decomChain = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/nodes/decommission", new { node_id = nodeId, reason, lick_signature = lickSignature }, ct);
+        decomChain.EnsureSuccessStatusCode();
         await _auditTrail.LogAsync("Node.Decommissioned", new { nodeId, reason });
         return new NodeResult(true, nodeId, "Decommissioned", null, DateTime.UtcNow, null);
     }
@@ -152,10 +168,36 @@ public class NodeManagementService : INodeManagementService, IDisposable
         var disk = decimal.TryParse(result?.GetValueOrDefault("disk_usage")?.ToString(), out var d) ? d : 0m;
         var conns = int.TryParse(result?.GetValueOrDefault("active_connections")?.ToString(), out var ac) ? ac : 0;
         var lat = decimal.TryParse(result?.GetValueOrDefault("latency")?.ToString(), out var l) ? l : 0m;
-        return new NodeHealthResult(true, nodeId, "Healthy", cpu, mem, disk, conns, lat, DateTime.UtcNow, null);
+        // Missing metrics mean "no data", not "healthy" — a node that has never
+        // reported must not default to Healthy.
+        var reportedStatus = result?.GetValueOrDefault("status")?.ToString()
+            ?? result?.GetValueOrDefault("health_status")?.ToString();
+        var hasTelemetry = result is not null && (
+            result.ContainsKey("cpu_usage") || result.ContainsKey("memory_usage")
+            || result.ContainsKey("active_connections") || !string.IsNullOrEmpty(reportedStatus));
+        var status = !string.IsNullOrEmpty(reportedStatus)
+            ? reportedStatus
+            : hasTelemetry ? "Healthy" : "Unknown";
+        return new NodeHealthResult(true, nodeId, status, cpu, mem, disk, conns, lat, DateTime.UtcNow, null);
     }
 
-    public Task<bool> GetHealthAsync() => Task.FromResult(true);
+    public async Task<bool> GetHealthAsync()
+    {
+        // Real check: the service is healthy only if its critical dependency —
+        // the Fabric Data entity store — answers. An unconditional `true` here
+        // previously reported health while registration writes could not land.
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/mesh_node?limit=1", cts.Token);
+            return response.IsSuccessStatusCode;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "NodeManagement: dependency health check failed (fabric-data unreachable)");
+            return false;
+        }
+    }
 
     private NodeEntity MapToEntity(Dictionary<string, object> d) => new(
         d.GetValueOrDefault("node_id")?.ToString() ?? "", d.GetValueOrDefault("name")?.ToString() ?? "",

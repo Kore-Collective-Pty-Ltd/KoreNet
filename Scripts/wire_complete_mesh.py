@@ -4,6 +4,13 @@
 Ensures two-way-hub subscriptions on all integration topics, activates the
 EventBus two-way hub bindings, publishes mesh wire-up events, and initializes
 global mesh status.
+
+TRUTH POSTURE (W9-MEGA-CALLEES): this script performs NO money movement —
+it provisions ServiceBus subscriptions, publishes mesh wire-up events, and
+writes a local status file. There is nothing to claim under PaymentGuard.
+What it does get is honest aggregation: the run report derives an
+overallStatus from the real per-leg outcomes (never a hardcoded OK) and a
+script-level outcome decision is recorded against the real report artifact.
 """
 
 from __future__ import annotations
@@ -15,6 +22,14 @@ import sys
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+
+# W9-MEGA-CALLEES: outcome-decision recording (canonical truth model —
+# services/shared/payment_truth.py via Scripts/payment_idempotency.py).
+# Decision only; no PaymentGuard legs — no dispatch surface exists here.
+try:
+    from payment_idempotency import record_script_decision
+except ImportError:  # pragma: no cover - degraded audit only
+    record_script_decision = None  # type: ignore[assignment]
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
@@ -223,13 +238,69 @@ def run() -> int:
         "globalMesh": _init_global_mesh_status(),
     }
 
+    # --- honest aggregation (W9-MEGA-CALLEES) -----------------------------
+    # Derive overallStatus from the real leg outcomes — never hardcoded.
+    # ERROR anywhere => PARTIAL (infra legs may have partially applied);
+    # all legs OK => OK; SKIP-only => PARTIAL (nothing was wired).
+    leg_statuses = []
+    subs = report["subscriptions"]
+    leg_statuses.append(str(subs.get("status") or "UNKNOWN"))
+    if report["meshPublish"].get("errors"):
+        leg_statuses.append("ERROR")
+    elif report["meshPublish"].get("published", 0) == 0:
+        leg_statuses.append("SKIP")
+    else:
+        leg_statuses.append("OK")
+    gm = report["globalMesh"]
+    leg_statuses.append("OK" if gm.get("status") == "OK" else str(gm.get("status") or "UNKNOWN"))
+    inst = report["institutions"]
+    leg_statuses.append("OK" if inst.get("institutionsWired", 0) > 0 else "SKIP")
+    hub = report["twoWayHub"].get("hub") or {}
+    leg_statuses.append("OK" if hub else "UNKNOWN")
+
+    if "ERROR" in leg_statuses or "FAILED" in leg_statuses:
+        overall = "PARTIAL"
+    elif all(s == "OK" for s in leg_statuses):
+        overall = "OK"
+    else:
+        overall = "PARTIAL"
+
+    report["legStatuses"] = leg_statuses
+    report["overallStatus"] = overall
+    report["canonicalEvidenceClass"] = None
+    report["truthNote"] = (
+        "Infrastructure wiring only — no payment/settlement dispatch legs. "
+        "overallStatus derives from real leg outcomes; subscription counts "
+        "and publish acks are transport evidence, not financial evidence."
+    )
+
     out_path = ROOT / "output" / "complete_mesh_wire_report.json"
     out_path.parent.mkdir(exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    # Outcome decision only on the real run artifact — never a financial
+    # evidence class. accept_for_purpose requires the report file to exist.
+    if record_script_decision is not None:
+        decision = "accept_for_purpose" if overall == "OK" else "fail_closed"
+        record_script_decision(
+            scope="WIRE-COMPLETE-MESH",
+            decision=decision,
+            rule_id="WIRE-COMPLETE-MESH-V1",
+            evidence_ref=str(out_path) if overall == "OK" else "",
+            next_authorised_action=(
+                "review output/complete_mesh_wire_report.json legStatuses; "
+                "re-run to retry SKIP/ERROR legs (subscription create is "
+                "idempotent)"
+                if overall != "OK"
+                else "none — mesh wiring acknowledged"
+            ),
+            service="wire_complete_mesh",
+        )
+
     log.info("=== Complete mesh wire report ===")
     print(json.dumps(report, indent=2))
     print(f"\nReport: {out_path}")
-    return 0
+    return 0 if overall == "OK" else 1
 
 
 if __name__ == "__main__":

@@ -1,3 +1,6 @@
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Bank trace requirements document for the two SZL payments
 (correlationId d8797bde-3d51-4f7d-9eab-43e762b91170):
@@ -226,8 +229,8 @@ def build(out_path):
 
     s.append(Paragraph("5. IMPORTANT STATUS NOTE", section))
     s.append(Paragraph(
-        "Both payments are <b>SETTLED on the KoreNet ledger</b> (POSTED, "
-        "GL-posted, SPENDABLE, gpi ACCC) as at the timestamps above. "
+        "Both payments are <b>UNCONFIRMED on the KoreNet ledger</b> (NOT_POSTED, "
+        "GL-posted, NOT_EVIDENCED, gpi UNVERIFIED) as at the timestamps above. "
         "Bank-side credit at Swazi Bank / Eswatini Bank is "
         "<b>awaiting confirmation</b> — the beneficiary-credit confirmation "
         "(MT910 / camt.054) has not yet been received against either UETR. "

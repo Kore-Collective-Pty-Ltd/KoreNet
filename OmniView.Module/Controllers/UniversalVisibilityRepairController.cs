@@ -117,7 +117,11 @@ namespace OmniView.Module.Controllers
             {
                 OperatorId = request.OperatorId,
                 OperatorName = request.OperatorName,
-                OperatorRole = request.OperatorRole
+                OperatorRole = request.OperatorRole,
+                // W24 remediation: SPENDABLE-asserting repairs require the
+                // explicit operator override + evidence reference.
+                AllowSpendableAssertion = request.AllowSpendableAssertion,
+                SpendableAssertionEvidenceRef = request.SpendableAssertionEvidenceRef
             };
 
             var result = await _repairService.ExecuteRepairsAsync(repairJobId, request.CorrelatedCredits, repairRequest, ct);
@@ -312,5 +316,8 @@ namespace OmniView.Module.Controllers
         public string? OperatorId { get; set; }
         public string? OperatorName { get; set; }
         public string? OperatorRole { get; set; }
+        // W24 remediation: required before any repair may assert SPENDABLE.
+        public bool AllowSpendableAssertion { get; set; }
+        public string? SpendableAssertionEvidenceRef { get; set; }
     }
 }

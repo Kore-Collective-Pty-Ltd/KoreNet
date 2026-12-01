@@ -5,11 +5,15 @@
     "pollIntervalSeconds": 30,
     "maxRestartAttempts": 5,
     "restartCooldownSeconds": 60,
+    "restartLockTimeoutSeconds": 600,
     "healthTimeoutSeconds": 5,
     "logPath": "C:\\Code\\KoreNetFinal\\KoreNet\\infra\\mcp-watchdog\\logs",
     "publishToEventBus": true,
     "eventBusEndpoint": "https://api.korenet.cloud/api/v1/events/error",
     "eventBusTopic": "korenet-infrastructure-errors",
+    "publishToTeams": true,
+    "teamsEndpoint": "https://api.korenet.cloud/api/v1/teams/send-message",
+    "teamsChannel": "Infrastructure Errors",
     "governanceGuard": {
       "enabled": true,
       "description": "Guards the governance content of AGENTS.md and the .github/agents/*.agent.md sub-files. External rewrites have repeatedly stripped tool grants and removed embedded governance; this detects that and raises an error event.",
@@ -26,23 +30,6 @@
     }
   },
   "servers": [
-    {
-      "name": "mcp-mtls-proxy",
-      "description": "KoreNet MCP mTLS forward proxy — loopback HTTP -> mTLS HTTPS for all mcp-*.korenet.cloud remote MCPs; presents the devin-agent client certificate and pins ingress affinity cookies for cookie-less MCP clients",
-      "port": 8787,
-      "healthUrl": "http://127.0.0.1:8787/healthz",
-      "mcpUrl": "",
-      "transport": "http",
-      "severity": "CRITICAL",
-      "restartStrategy": "local-process",
-      "restartCommand": "node",
-      "restartArgs": [
-        "Tools/mcp-mtls-proxy/proxy.js"
-      ],
-      "workingDirectory": ".",
-      "errorTopic": "korenet-infrastructure-errors",
-      "errorCode": "MCP_SERVER_DOWN_MTLS_PROXY"
-    },
     {
       "name": "korenet-mcp",
       "description": "KoreNet S.A.T.O.S.H.I settlement observability MCP — settlement totals, pending queues, reconciliation, SLA metrics, exception queues",

@@ -1104,3 +1104,4 @@ jq '{validation_result, missing_fields, regulatory_gaps}' A03-proposal-response.
 | **Grand Total** | **240** | **144** | **205** |
 
 Candidates must achieve at least the pass threshold on each of L-01 through L-10 individually to pass the lab component. A zero on any two or more core exercises constitutes an automatic fail regardless of aggregate score.
+

@@ -27,12 +27,17 @@ concurrency:
 jobs:
   agent-os:
     name: Agent OS — pytest
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/korenet-prime
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -45,12 +50,17 @@ jobs:
 
   mission-control:
     name: gadget.korenet.cloud — typecheck + test + build
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: services/gadget-portal
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -65,12 +75,17 @@ jobs:
 
   companion-core:
     name: Companion Core — dotnet test
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: clients/korenet-companion
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
@@ -79,12 +94,17 @@ jobs:
 
   sovereign-cloud-bicep:
     name: Sovereign Cloud — bicep build
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: infra/sovereign-cloud/bicep
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - name: Install Bicep CLI
         run: az bicep install
       - name: Validate (compile) the module tree

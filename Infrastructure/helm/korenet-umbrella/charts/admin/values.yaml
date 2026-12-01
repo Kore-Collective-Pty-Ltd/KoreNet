@@ -29,7 +29,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 8080
+    targetPort: 80
 ingress:
   enabled: true
   className: nginx
@@ -64,6 +64,8 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 env:
+  - name: Teams__ApprovalPersistence__ExpectedDatabase
+    value: KoreNetProd
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -281,10 +283,15 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__SqlServerConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 5

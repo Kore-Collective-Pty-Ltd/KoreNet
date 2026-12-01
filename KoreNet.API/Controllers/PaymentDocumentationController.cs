@@ -33,7 +33,7 @@ namespace KoreNet.API.Controllers
         /// Fail-gated: returns proper error if service unavailable.
         /// </summary>
         [HttpPost("{uetr}/proof-of-payment")]
-        [AllowAnonymous]
+        [Authorize(Policy = "PdfView")]
         public async Task<IActionResult> GetProofOfPayment(string uetr, [FromBody] JsonElement request)
         {
             _logger.LogInformation("[PAYMENT-DOC] Proof of Payment request for UETR {Uetr}", uetr);
@@ -124,7 +124,7 @@ namespace KoreNet.API.Controllers
         /// Fail-gated: returns proper error if service unavailable.
         /// </summary>
         [HttpPost("{uetr}/deposit-slip")]
-        [AllowAnonymous]
+        [Authorize(Policy = "PdfView")]
         public async Task<IActionResult> GetDepositSlip(string uetr, [FromBody] JsonElement request)
         {
             _logger.LogInformation("[PAYMENT-DOC] Deposit Slip request for UETR {Uetr}", uetr);
@@ -198,7 +198,7 @@ namespace KoreNet.API.Controllers
         /// Fail-gated: returns proper error if service unavailable.
         /// </summary>
         [HttpPost("{uetr}/wire-confirmation")]
-        [AllowAnonymous]
+        [Authorize(Policy = "PdfView")]
         public async Task<IActionResult> GetWireConfirmation(string uetr, [FromBody] JsonElement request)
         {
             _logger.LogInformation("[PAYMENT-DOC] Wire Confirmation request for UETR {Uetr}", uetr);

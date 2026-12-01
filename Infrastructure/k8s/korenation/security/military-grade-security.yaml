@@ -135,6 +135,9 @@ data:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "5"
+    korenet.io/scale-down-requires: "human-instruction"
   name: kore-security
   namespace: kore-security
   labels:
@@ -370,7 +373,7 @@ spec:
     - protocol: TCP
       port: 443
     - protocol: TCP
-      port: 1433  # Azure Database for PostgreSQL (managed)
+      port: 5432  # Azure Database for PostgreSQL (managed)
     - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP
@@ -385,7 +388,7 @@ metadata:
   namespace: kore-security
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=security;Username=security;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=security;Username=security;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret
@@ -441,3 +444,17 @@ spec:
       target:
         type: Utilization
         averageUtilization: 80
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kore-security-pdb
+  namespace: kore-security
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: kore-security

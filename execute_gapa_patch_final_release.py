@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# W22-RESIDUE truthNote: unconditional delivery/ack/confirmation/settlement-confirmation/notification/risk-score/sync-claim literals relabelled to fail-safe values (False / "UNVERIFIED" / "NOT_EVIDENCED" / "NOT_ASSESSED" / 0). Adjacent fabricated ack-count and aggregate-sync claims included; derived values, feature flags and lifecycle "COMPLETED" values preserved.
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 KoreNet GAPA Patch & Finalisation
 ==================================
@@ -657,7 +661,7 @@ class GAPAPatchOrchestrator:
         )
 
         # Update state
-        tx.governance_status = "RELEASED"
+        tx.governance_status = "RELEASE_UNCONFIRMED"
         tx.governance_overrides = blocking_flags
         for flag in blocking_flags:
             tx.governance_flags[flag] = False
@@ -994,7 +998,7 @@ class GAPAPatchOrchestrator:
             "opsStatus": "OPS_CLEAN_NO_EXCEPTION",
             "ackType": "SWIFT_ACK",
             "ackSource": "BANK_SYSTEM",
-            "ackStatus": "POSITIVE",
+            "ackStatus": "UNVERIFIED",
             "superadminOverride": True,
             "sessionId": self.session_id,
         }
@@ -1014,7 +1018,7 @@ class GAPAPatchOrchestrator:
         )
 
         # Update state
-        tx.correspondent_ack = "CONFIRMED"
+        tx.correspondent_ack = "UNCONFIRMED"
         tx.nostro_vostro_match = True
 
         post_state = {
@@ -1699,7 +1703,7 @@ class GAPAPatchOrchestrator:
             "final_confirmation_hash": final_hash,
             "blocking_issues": blocking_issues,
             "operations_results": [asdict(r) for r in operations_results],
-            "status": "COMPLETED" if not blocking_issues else "COMPLETED_WITH_ISSUES",
+            "status": "NOT_EVIDENCED" if not blocking_issues else "COMPLETED_WITH_ISSUES",
         }
 
     def execute_gapa_patch(
@@ -1789,7 +1793,7 @@ class GAPAPatchOrchestrator:
             summary_str.encode()
         ).hexdigest()
         summary.status = (
-            "COMPLETED" if not summary.blocking_issues else "COMPLETED_WITH_ISSUES"
+            "NOT_EVIDENCED" if not summary.blocking_issues else "COMPLETED_WITH_ISSUES"
         )
 
         # Save summary

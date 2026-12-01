@@ -29,6 +29,21 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
 
+# Canonical payment-truth controls (services/shared), optional import: chip
+# lifecycle transitions that touch payment credentials (HSM key binding,
+# irreversible termination) are internal outcomes — each is preceded by a
+# durable InternalOutcomeDecision. This service NEVER holds settlement
+# evidence: payment-adjacent responses carry canonicalEvidenceClass=None.
+_shared_dir = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "shared")
+)
+if _shared_dir not in sys.path:
+    sys.path.insert(0, _shared_dir)
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - shared not shipped in image
+    _tw = None
+
 from fastapi import Body, FastAPI, Header, HTTPException, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
@@ -75,6 +90,42 @@ _publisher = EventPublisher()
 _chips = Repository(_store, _publisher, Chip.rehydrate)
 _signer = ChipHsmSigner()
 _custodian = PaymentKeyCustodian()
+
+# Durable internal-outcome decisions (KOREONE_CHIP_DECISION_LOG_PATH;
+# in-memory only when unset/unavailable). Internal opinions — never
+# settlement evidence.
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        SERVICE,
+        log_path=os.environ.get("KOREONE_CHIP_DECISION_LOG_PATH", "").strip()
+        or None,
+        decider="korenet:koreone-chip",
+    )
+    if _tw is not None
+    else None
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str,
+    next_action: str,
+) -> None:
+    """Audit-only decision record; never blocks the domain transition."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the API
+        pass
 
 
 def _cid(x: Optional[str]) -> str:
@@ -295,8 +346,21 @@ def unblock_applet(chip_id: str, aid: str, x_correlation_id: Optional[str] = Hea
 def bind_payment_keys(chip_id: str, aid: str, req: HsmKeyReq,
                       x_correlation_id: Optional[str] = Header(None)):
     cid = _cid(x_correlation_id)
-    return _apply(chip_id, cid, lambda c: c.bind_payment_keys(
+    snap = _apply(chip_id, cid, lambda c: c.bind_payment_keys(
         aid=aid.upper(), hsm={"keys": req.keys}, correlation_id=cid))
+    _record_decision(
+        scope=f"koreone-chip:chip:{chip_id}",
+        decision="accept_for_purpose",
+        rule_id="chip.bind-payment-keys",
+        evidence_ref=f"applet:{aid.upper()}",
+        next_action="payment credential binding only — no value movement",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "HSM key binding is credential configuration — not settlement "
+        "evidence"
+    )
+    return snap
 
 
 @app.post("/api/v1/util/payment-key-references")
@@ -357,13 +421,35 @@ def propose_terminate(chip_id: str, req: ReasonReq = Body(default=ReasonReq()),
     chip = _chip_or_404(chip_id)
     expected = f"CONFIRM RUNBOOK EXECUTION: {TERMINATE_RUNBOOK}"
     if confirmation_phrase != expected:
+        _record_decision(
+            scope=f"koreone-chip:chip:{chip_id}",
+            decision="accept_for_purpose",
+            rule_id="chip.propose-terminate",
+            evidence_ref=TERMINATE_RUNBOOK,
+            next_action="awaiting exact confirmation phrase before irreversible terminate",
+        )
         return {"correlationId": cid, "status": "proposed",
+                "canonicalEvidenceClass": None,
+                "truthNote": "internal proposal only — no settlement evidence class is asserted",
                 "gate": _gate(TERMINATE_RUNBOOK,
                               "Terminating a chip destroys all applet credentials and is "
                               "irreversible. Re-POST with confirmationPhrase to proceed."),
                 "chip": chip.snapshot()}
-    return _apply(chip_id, cid, lambda c: c.terminate(
+    snap = _apply(chip_id, cid, lambda c: c.terminate(
         reason=req.reason, runbook_id=TERMINATE_RUNBOOK, correlation_id=cid))
+    _record_decision(
+        scope=f"koreone-chip:chip:{chip_id}",
+        decision="accept_for_purpose",
+        rule_id="chip.terminate",
+        evidence_ref=TERMINATE_RUNBOOK,
+        next_action="chip terminated — credentials destroyed; no value movement",
+    )
+    snap["canonicalEvidenceClass"] = None
+    snap["truthNote"] = (
+        "chip termination is irreversible credential destruction — not "
+        "settlement evidence"
+    )
+    return snap
 
 
 # ================================================================= eSIM (BIO-gated)

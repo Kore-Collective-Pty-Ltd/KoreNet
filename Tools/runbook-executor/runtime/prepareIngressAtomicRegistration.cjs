@@ -21,6 +21,12 @@ function visit(source, predicate) {
 
 function prepare(live, compiledSource, profile = 'Ingress') {
   const definitions = {
+    InvestecDiagnosticCurrent: { baseline: '1311aae6fa3b3e9f3776d00dc069a0b841556e8ec3b17d061c4229f33cabc90b',
+      module: 'investecPbDiagnosticRolloutRegistration', factory: 'investecPbDiagnosticRolloutRegistration',
+      runbook: 'RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001', id: 'INVESTEC_PB_DIAGNOSTIC_ROLLOUT_ID' },
+    InvestecDiagnostic: { baseline: 'e8b174c76f06ad883c1f80227f87c4d12eea245d059fe3a9d407ef6747a67f2d',
+      module: 'investecPbDiagnosticRolloutRegistration', factory: 'investecPbDiagnosticRolloutRegistration',
+      runbook: 'RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001', id: 'INVESTEC_PB_DIAGNOSTIC_ROLLOUT_ID' },
     Ingress: { baseline: BASE_CONTROLLER, module: 'ingressAtomicRolloutRegistration',
       factory: 'ingressAtomicRolloutRegistration', runbook: RUNBOOK,
       id: 'INGRESS_ATOMIC_ROLLOUT_RUNBOOK_ID' },

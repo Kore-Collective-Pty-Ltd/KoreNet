@@ -60,19 +60,16 @@
     "softwareInventory": {
       "status": "OBSERVED_LIVE_SNAPSHOT",
       "scope": "SOFTWARE_AND_LOGICAL_CLOUD_INFRASTRUCTURE_ONLY",
-      "capturedAtUtc": "2026-10-05T22:25:56.683262+00:00",
+      "capturedAtUtc": "2026-11-08T23:01:42.550907+00:00",
       "sourceType": "KUBERNETES_API_READ",
       "inventoryRef": "config/fleet/omegafinal-observed-software-inventory.v1.json",
-      "payloadSha256": "40fa5616ba72b44f7664322cf081aa8b111bf7e5e1c75ef9238230914a473269",
+      "payloadSha256": "18c8139e39f90d59c2daebf0416342f9f0a8bfe76dc23953d2661c0d91167ddb",
       "counts": {
-        "workloads": 11419,
-        "images": 1976,
-        "ingresses": 3692,
-        "cloudNodes": 769,
-        "nodes": 769,
-        "namespaces": 93,
-        "contextsObserved": 58,
-        "contextsUnreachable": 2
+        "workloads": 15397,
+        "images": 1697,
+        "ingresses": 3997,
+        "cloudNodes": 981,
+        "namespaces": 104
       },
       "cloudNodeBoundary": "LOGICAL_CLOUD_NODE_NOT_PHYSICAL_ASSET_EVIDENCE",
       "continuousFreshnessClaimed": false

@@ -17,18 +17,12 @@ import os
 import sys
 from datetime import datetime, timezone
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 RUNBOOK_ID = "RB-CRM-PAYROLL-KOREID-BACKFILL-001"
 REQUESTED_ACTION = "BACKFILL_CRM_PAYROLL_KOREID"
-TABLE = "dbo.crm_payroll_employees"
-EMPTY_KORE_ID = "NULLIF(LTRIM(RTRIM(COALESCE(kore_id, ''))), '') IS NULL"
+TABLE = "public.crm_payroll_employees"
+EMPTY_KORE_ID = "NULLIF(TRIM(COALESCE(kore_id, '')), '') IS NULL"
 
 
 def fail(message: str) -> None:
@@ -36,10 +30,31 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def connect_db(raw: str):
-    if "=" not in raw:
-        fail("SQL connection string is not in ADO/ODBC key=value form")
-    return _sql_connect(raw)
+def parse_connection_string(raw: str) -> dict[str, str]:
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    result = {
+        "host": values.get("host") or values.get("server"),
+        "port": values.get("port", "5432"),
+        "dbname": values.get("database"),
+        "user": values.get("username") or values.get("userid") or values.get("user"),
+        "password": values.get("password"),
+        "sslmode": "require",
+    }
+    parsed = {key: value for key, value in result.items() if value}
+    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
+        fail("Npgsql connection string is missing host, database, or user")
+    return parsed
+
+
+def connect_postgres(raw: str):
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    return psycopg2.connect(**parse_connection_string(raw))
 
 
 def load_mapping(path: str, expected_sha256: str) -> dict[str, str]:
@@ -94,25 +109,25 @@ def main() -> None:
     if not mapping_path:
         fail("KOREID_ALLOCATION_PATH is not configured")
 
-    raw_connection = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not raw_connection:
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
 
     mapping = load_mapping(mapping_path, expected_sha256)
     now = datetime.now(timezone.utc).replace(tzinfo=None)
 
-    with connect_db(raw_connection) as connection:
+    with connect_postgres(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute(f"SELECT TOP (0) * FROM {TABLE} WITH (TABLOCKX, HOLDLOCK)")
+            cursor.execute(f"LOCK TABLE {TABLE} IN SHARE ROW EXCLUSIVE MODE")
 
             # Only rows whose address maps to an issued identity and appears once.
             cursor.execute(
                 f"""
-                SELECT LOWER(LTRIM(RTRIM(email))) AS email, count(*) AS rows
+                SELECT lower(btrim(email)) AS email, count(*) AS rows
                 FROM {TABLE}
                 WHERE email IS NOT NULL AND {EMPTY_KORE_ID}
-                GROUP BY LOWER(LTRIM(RTRIM(email)))
+                GROUP BY 1
                 """
             )
             counts = {email: rows for email, rows in cursor.fetchall()}
@@ -162,8 +177,8 @@ def main() -> None:
                 cursor.execute(
                     f"""
                     UPDATE {TABLE}
-                    SET kore_id = ?, updated_at = ?
-                    WHERE LOWER(LTRIM(RTRIM(email))) = ? AND {EMPTY_KORE_ID}
+                    SET kore_id = %s, updated_at = %s
+                    WHERE lower(btrim(email)) = %s AND {EMPTY_KORE_ID}
                     """,
                     (kore_id, now, email),
                 )
@@ -180,9 +195,9 @@ def main() -> None:
             # Every written value must be the mapped identity for that address.
             cursor.execute(
                 f"""
-                SELECT LOWER(LTRIM(RTRIM(email))), kore_id
+                SELECT lower(btrim(email)), kore_id
                 FROM {TABLE}
-                WHERE updated_at = ? AND NOT ({EMPTY_KORE_ID})
+                WHERE updated_at = %s AND NOT ({EMPTY_KORE_ID})
                 """,
                 (now,),
             )

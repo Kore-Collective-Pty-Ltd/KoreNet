@@ -100,6 +100,9 @@ spec:
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "3"
+    korenet.io/scale-down-requires: "human-instruction"
   name: universal-core
   namespace: universal-core
 spec:
@@ -301,3 +304,17 @@ spec:
             name: universal-core
             port:
               number: 8545
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: universal-core-pdb
+  namespace: universal-core
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: universal-core

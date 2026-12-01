@@ -1,0 +1,161 @@
+# capitec-agent-node — the RTN (Rail Termination Node) for Capitec Bank
+# (CABLZAJJ, South Africa).
+#
+# Generated to match Scripts/bank_agent_node_rollout.py manifests() output for
+# bank slug "capitec". The generic bank-agent consumes instructions from Service
+# Bus (rail-events / capitec-ledger-sync) or HTTP push from universal-settlement,
+# and emits typed RTN evidence envelopes (INSTRUCTION / STATUS_UPDATE /
+# DEBIT_ADVICE / CREDIT_EVIDENCE / REJECTION) to the
+# universal-settlement callback surface — the credit evidence USETLE
+# finalises on.
+#
+# No bank credentials exist in this workload: instructions arrive via the
+# bus, evidence leaves signed with ICI_WEBHOOK_SECRET from
+# edge-gateway-secrets. The node reports degraded readiness via
+# `unmetRequirements` until the bank channel is real — this node type
+# never holds bank credentials; see bank_agent/config.py.
+#
+# Bank-side state: Capitec has NOT issued production credentials or an H2H
+# endpoint. All koreconfigsa CAPITEC-* secrets are REPLACE_ME placeholders
+# (see docs/banking-rails/capitec-settlement-provisioning.md). This node
+# operates in shadow/evidence mode only.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
+  name: capitec-agent-node
+  namespace: korenet
+  labels:
+    app: bank-agent-node
+    bank: capitec
+    region: south_africa
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bank-agent-node
+      bank: capitec
+      region: south_africa
+  template:
+    metadata:
+      labels:
+        app: bank-agent-node
+        bank: capitec
+        region: south_africa
+    spec:
+      containers:
+        - name: bank-agent-node
+          image: korenetsacr.azurecr.io/bank-agent-node:1.4.3-statement-evidence-fix
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: KORENET_EDGE_NODE_ID
+              value: agent-capitec
+            - name: KORENET_EDGE_REGION
+              value: south_africa
+            - name: KORENET_BANK_SLUG
+              value: capitec
+            - name: KORENET_BANK_KEY
+              value: CAPITEC_BUSINESS
+            - name: KORENET_BANK_BIC
+              value: CABLZAJJ
+            - name: KORENET_BANK_NAME
+              value: "Capitec Bank Limited"
+            - name: ICI_WEBHOOK_URL
+              value: http://inward-confirmation-ingestor.default.svc.cluster.local
+            - name: UNIVERSAL_SETTLEMENT_URL
+              value: http://universal-settlement.korenet.svc.cluster.local
+            - name: BANK_SERVICE_BUS_TOPIC
+              value: rail-events
+            - name: BANK_SERVICE_BUS_SUBSCRIPTION
+              value: capitec-ledger-sync
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: edge-gateway-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: EDGE_INSTRUCTION_BUS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: edge-gateway-secrets
+                  key: serviceBusConnection
+                  optional: true
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
+            - name: CONNECTIONSTRINGS__FABRICSQLDB
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricSqlDb
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
+                  optional: true
+          ports:
+            - containerPort: 8080
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 192Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: capitec-agent-node
+  namespace: korenet
+  labels:
+    app: bank-agent-node
+    bank: capitec
+    region: south_africa
+spec:
+  selector:
+    app: bank-agent-node
+    bank: capitec
+    region: south_africa
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: capitec-agent-node-pdb
+  namespace: korenet
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: bank-agent-node
+      bank: capitec
+      region: south_africa

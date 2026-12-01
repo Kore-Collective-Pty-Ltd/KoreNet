@@ -60,7 +60,7 @@ spec:
               app: inspectorgadget
       containers:
         - name: inspectorgadget
-          image: korenetsacr.azurecr.io/inspectorgadget@sha256:d43b43dfa3c8190ad9fe6b236da354a3480618e5e9b59e11ba683a0d78a95797
+          image: korenetsacr.azurecr.io/inspectorgadget:latest
           imagePullPolicy: Always
           ports:
             - name: http

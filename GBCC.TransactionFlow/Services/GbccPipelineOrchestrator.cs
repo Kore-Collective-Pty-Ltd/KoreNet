@@ -253,25 +253,62 @@ public class GbccPipelineOrchestrator : IGbccPipelineOrchestrator
         var pendingRecognition = await _ledgerAuthority.GetPendingRecognitionEntriesAsync(ct);
         var settlementEntries = await _ledgerAuthority.GetSettlementEntriesAsync(100, ct);
 
+        // W6 settlement-truth reporting: project the canonical evidence
+        // journal once and label every reported state by its true
+        // EvidenceClass. Internal promotion/ledger state is never promoted
+        // to beneficiary credit or end-to-end completion.
+        var truthSnapshot = PaymentTruthReporting.Snapshot();
+        var txById = allTransactions
+            .GroupBy(t => t.TransactionId, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
+        PaymentTruthReporting.TruthReport? TruthFor(GbccTransaction tx)
+            => PaymentTruthReporting.Find(truthSnapshot, tx.Uetr, tx.KoreId, tx.TransactionId);
+
+        var canonicalBacked = 0;
+        var beneficiaryCredited = 0;
+        foreach (var entry in settlementEntries)
+        {
+            if (!txById.TryGetValue(entry.TransactionId, out var tx))
+            {
+                continue;
+            }
+            var truth = TruthFor(tx);
+            if (truth is { RailSettled: true } or { DestinationPosted: true })
+            {
+                canonicalBacked++;
+            }
+            if (truth is { BeneficiaryCredited: true })
+            {
+                beneficiaryCredited++;
+            }
+        }
+
         var summary = new GbccDashboardSummary
         {
             TotalTransactions = allTransactions.Count,
             RecognitionLedgerCount = pendingRecognition.Count + settlementEntries.Count,
             RecognitionLedgerPending = pendingRecognition.Count,
             SettlementLedgerCount = settlementEntries.Count,
+            SettlementTruthStoreAvailable = truthSnapshot.StoreAvailable,
+            SettlementLedgerCanonicalEvidenceCount = canonicalBacked,
+            SettlementLedgerBeneficiaryCreditCount = beneficiaryCredited,
+            SettlementTruthNote = truthSnapshot.StoreAvailable
+                ? "Settlement-ledger entries are internal promotions. Only entries backed by a canonical RailSettlement/DestinationPosting evidence fact are counted as canonical-evidence-backed; beneficiary credit requires authenticated beneficiary-bank evidence and is never minted internally."
+                : "Canonical payment-truth store unavailable — all settlement states reported here are UNVERIFIED (fail-closed).",
             FlaggedCount = allTransactions.Count(t => t.IntelligenceOutcome != IntelligenceOutcome.OK),
             BankPendingCount = allTransactions.Count(t => t.BankStatus == BankConfirmationStatus.BANK_PENDING),
             BankConfirmedCount = allTransactions.Count(t => t.BankStatus == BankConfirmationStatus.BANK_CONFIRMED),
             PromotedCount = allTransactions.Count(t => t.PromotionDecision == PromotionDecision.PROMOTED),
             HoldCount = allTransactions.Count(t => t.PromotionDecision == PromotionDecision.HOLD),
             RejectedCount = allTransactions.Count(t => t.CurrentState == TransactionState.REJECTED),
-            RecentTransactions = allTransactions.Take(20).Select(ToSummary).ToList(),
+            RecentTransactions = allTransactions.Take(20).Select(t => ToSummary(t, TruthFor(t))).ToList(),
             FlaggedTransactions = allTransactions
                 .Where(t => t.IntelligenceOutcome != IntelligenceOutcome.OK || t.PromotionDecision == PromotionDecision.HOLD)
-                .Select(ToSummary).ToList(),
+                .Select(t => ToSummary(t, TruthFor(t))).ToList(),
             PendingTransactions = allTransactions
                 .Where(t => t.BankStatus == BankConfirmationStatus.BANK_PENDING)
-                .Select(ToSummary).ToList(),
+                .Select(t => ToSummary(t, TruthFor(t))).ToList(),
             GeneratedAt = DateTime.UtcNow
         };
 
@@ -288,7 +325,7 @@ public class GbccPipelineOrchestrator : IGbccPipelineOrchestrator
         return await _ingestion.GetQueuedTransactionsAsync(limit, ct);
     }
 
-    private static GbccTransactionSummary ToSummary(GbccTransaction tx)
+    private static GbccTransactionSummary ToSummary(GbccTransaction tx, PaymentTruthReporting.TruthReport? truth = null)
     {
         var flags = new List<string>();
         if (tx.IntelligenceOutcome != IntelligenceOutcome.OK)
@@ -297,6 +334,13 @@ public class GbccPipelineOrchestrator : IGbccPipelineOrchestrator
             flags.Add("Bank Pending");
         if (tx.PromotionDecision == PromotionDecision.HOLD)
             flags.Add("Hold");
+
+        // W6: label reported state by canonical evidence class. A transaction
+        // with an internal settled timestamp but no recorded fact is
+        // UNVERIFIED — internal state is never promoted to beneficiary
+        // credit or end-to-end completion.
+        var canonicalClass = truth?.CanonicalEvidenceClass
+            ?? (tx.SettledAt.HasValue ? "UNVERIFIED" : "PENDING_EVIDENCE");
 
         return new GbccTransactionSummary
         {
@@ -309,6 +353,7 @@ public class GbccPipelineOrchestrator : IGbccPipelineOrchestrator
             Amount = tx.Amount,
             Currency = tx.Currency,
             Flags = flags.Count > 0 ? string.Join(" / ", flags) : "",
+            CanonicalEvidenceClass = canonicalClass,
             CreatedAt = tx.CreatedAt,
             UpdatedAt = tx.UpdatedAt
         };

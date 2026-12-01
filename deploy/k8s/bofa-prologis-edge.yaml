@@ -40,7 +40,7 @@ metadata:
     app.kubernetes.io/name: korenet-api
     app.kubernetes.io/component: bofa-prologis-edge
   annotations:
-    korenet.cloud/deploy-state: "pending-onboarding"
+    korenet.cloud/pending-deployment: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: HTTP

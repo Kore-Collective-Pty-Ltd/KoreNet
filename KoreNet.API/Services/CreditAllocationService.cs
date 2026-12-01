@@ -11,7 +11,8 @@ using Microsoft.Extensions.Logging;
 using global::Common.Fabric.Audit;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
-using KoreNet.API.Data;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using KoreNet.API.Models;
 
 namespace KoreNet.API.Services
@@ -642,7 +643,7 @@ namespace KoreNet.API.Services
             try
             {
                 using var scope = _scopeFactory.CreateScope();
-                var dbContext = scope.ServiceProvider.GetRequiredService<KoreNetDbContext>();
+                var dbContext = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
 
                 var normalizedSwiftCode = swiftCode.ToUpperInvariant();
                 var entity = await dbContext.BicDirectory

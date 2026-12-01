@@ -50,6 +50,10 @@ plus ~40 regional `values-<region>.yaml` additions.
 
 ## Required gate sequence (all human/quorum — NOT agent-actionable)
 
+*(mandatory: AGENTS.md gating — revision advancement is a governed deployment
+change requiring human ratification + quorum; role: ratifying approvers;
+resume automation: never.)*
+
 1. Ratify the runbook: `GOVERNANCE_REVIEW → approved` by the KoreNet Sovereign
    Governance Board (`selfApprovalAllowed:false`).
 2. Register `RB-UMBRELLA-REVISION-ADVANCE-001` as executable in the runbook

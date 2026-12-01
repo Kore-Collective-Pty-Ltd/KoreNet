@@ -8,7 +8,8 @@
   "lickHmacKeyRef": "agents/kore_agent_captain_balto/lick-hmac-key",
   "jwtAudience": "korenet-sovereign",
   "mtlsCommonName": "KoreNet-SuperAdmin-Universal-captain-balto",
-  "mtlsFingerprintSha256": "0F5CFE5C2E457648CAA258F5292E2FD1F6DFAF14ECD65CD0E7A5D0C830A05D40",
+  "mtlsFingerprintSha256": "F7165CB86345663E8BAFBAF41E30A0AD446D4B5BD900AF0464D780C549EEB74E",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
   "status": "provisioned",
   "channels": {
     "githubCopilot": true,

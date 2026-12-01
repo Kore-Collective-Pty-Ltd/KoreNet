@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive Document Pack Generator Template
 Generates complete PDF documentation with all required components
@@ -174,7 +177,7 @@ class ComprehensiveDocumentPackGenerator:
             ["Bank:", self.bank_name],
             ["KoreID:", self.transaction_data.get("kore_id", "AUTO-GENERATED")],
             ["Processing Date:", datetime.datetime.now().strftime("%d %B %Y")],
-            ["Status:", "COMPLETED"],
+            ["Status:", "NOT_EVIDENCED"],
         ]
 
         summary_table = Table(summary_data, colWidths=[2 * inch, 4 * inch])
@@ -345,7 +348,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
             ["Processing Date", datetime.datetime.now().strftime("%d %B %Y")],
             ["Processing Time", datetime.datetime.now().strftime("%H:%M:%S UTC")],
             ["Status", "PROCESSED"],
-            ["Authorization", "MULTI-SIGNATURE APPROVED"],
+            ["Authorization", "MULTI-SIGNATURE UNVERIFIED"],
         ]
 
         slip_table = Table(slip_data, colWidths=[2.5 * inch, 3.5 * inch])
@@ -392,7 +395,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                     "KoreNet Vault System",
                     "INITIATE_TRANSFER",
                     datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                    "✅ COMPLETED",
+                    "✅ NOT_EVIDENCED",
                 ],
                 [
                     f"HB-L{level}-002",
@@ -401,7 +404,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                     (datetime.datetime.now() + datetime.timedelta(seconds=5)).strftime(
                         "%Y-%m-%d %H:%M:%S UTC"
                     ),
-                    "✅ COMPLETED",
+                    "✅ NOT_EVIDENCED",
                 ],
                 [
                     f"HB-L{level}-003",
@@ -410,7 +413,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                     (datetime.datetime.now() + datetime.timedelta(seconds=10)).strftime(
                         "%Y-%m-%d %H:%M:%S UTC"
                     ),
-                    "✅ COMPLETED",
+                    "✅ NOT_EVIDENCED",
                 ],
                 [
                     f"HB-L{level}-004",
@@ -419,7 +422,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                     (datetime.datetime.now() + datetime.timedelta(seconds=15)).strftime(
                         "%Y-%m-%d %H:%M:%S UTC"
                     ),
-                    "✅ COMPLETED",
+                    "✅ NOT_EVIDENCED",
                 ],
             ]
 
@@ -488,7 +491,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                     (datetime.datetime.now() + datetime.timedelta(seconds=6)).strftime(
                         "%Y-%m-%d %H:%M:%S UTC"
                     ),
-                    "APPROVED",
+                    "UNVERIFIED",
                 ],
                 [
                     f"SS-L{level}-004",
@@ -497,7 +500,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                     (datetime.datetime.now() + datetime.timedelta(seconds=9)).strftime(
                         "%Y-%m-%d %H:%M:%S UTC"
                     ),
-                    "SETTLED",
+                    "UNCONFIRMED",
                 ],
             ]
 
@@ -620,7 +623,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                 f"-{self.transaction_data.get('currency', 'USD')} {self.transaction_data.get('amount', 0):,.2f}",
                 f"{self.transaction_data.get('currency', 'USD')} {(self.transaction_data.get('amount', 0) * 10):,.2f}",
                 f"{self.transaction_data.get('currency', 'USD')} {(self.transaction_data.get('amount', 0) * 9):,.2f}",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
         ]
 
@@ -661,7 +664,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                 f"+{self.transaction_data.get('currency', 'USD')} {self.transaction_data.get('amount', 0):,.2f}",
                 f"{self.transaction_data.get('currency', 'USD')} {(self.transaction_data.get('amount', 0) * 2):,.2f}",
                 f"{self.transaction_data.get('currency', 'USD')} {(self.transaction_data.get('amount', 0) * 3):,.2f}",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
         ]
 
@@ -728,13 +731,13 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
             ],
             [
                 "Source of Funds",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
                 "AML-005",
                 "Legitimate business transaction verified",
             ],
             [
                 "Beneficiary Verification",
-                "✅ CONFIRMED",
+                "✅ UNCONFIRMED",
                 "AML-006",
                 "Beneficiary identity and account verified",
             ],
@@ -779,7 +782,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
             [
                 "Regulatory Compliance",
                 "Financial Intelligence Centre",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 "FIC-2025-001",
             ],
             ["SWIFT Compliance", "SWIFT Standards", "✅ CERTIFIED", "SWIFT-MT103-2025"],
@@ -792,7 +795,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
             [
                 "Multi-Signature Authorization",
                 "KoreNet Security",
-                "✅ APPROVED",
+                "✅ UNVERIFIED",
                 "MSIG-4AUTH-2025",
             ],
             [
@@ -804,7 +807,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
             [
                 "Audit Trail Compliance",
                 "Internal Audit",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
                 "AUDIT-TRAIL-2025",
             ],
         ]
@@ -857,7 +860,7 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                 "Compliance PID",
                 f"PID_COMP_{datetime.datetime.now().strftime('%Y%m%d')}",
                 "Compliance verification code",
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             [
                 "Settlement PID",
@@ -1160,25 +1163,25 @@ KOREID: {self.transaction_data.get('kore_id', 'AUTO-GENERATED')}
                 "Bryan Kore",
                 f"SHA256:{str(uuid.uuid4()).replace('-', '')[:16]}",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             [
                 "BW Maiden",
                 f"SHA256:{str(uuid.uuid4()).replace('-', '')[:16]}",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             [
                 "General Benjii",
                 f"SHA256:{str(uuid.uuid4()).replace('-', '')[:16]}",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
             [
                 "Governor Kore Society",
                 f"SHA256:{str(uuid.uuid4()).replace('-', '')[:16]}",
                 datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S UTC"),
-                "✅ VERIFIED",
+                "✅ UNVERIFIED",
             ],
         ]
 

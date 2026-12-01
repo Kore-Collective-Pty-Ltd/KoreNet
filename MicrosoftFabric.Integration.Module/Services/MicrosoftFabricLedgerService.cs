@@ -67,16 +67,16 @@ public sealed class FabricLedgerReader : IFabricLedgerReader
             WHERE rn = 1
         )
         SELECT
-            (SELECT COUNT(*) FROM ledger.ledger_entries) AS entry_count,
-            (SELECT COUNT(*) FROM ledger.ledger_accounts) AS account_count,
+            (SELECT COUNT_BIG(*) FROM ledger.ledger_entries) AS entry_count,
+            (SELECT COUNT_BIG(*) FROM ledger.ledger_accounts) AS account_count,
             (
-                SELECT COUNT(*)
+                SELECT COUNT_BIG(*)
                 FROM ledger.ledger_entries AS e
                 JOIN ledger.ledger_accounts AS a ON e.account_id = a.account_id
                 WHERE e.currency <> a.currency
             ) AS currency_mismatch_count,
             (
-                SELECT COUNT(*)
+                SELECT COUNT_BIG(*)
                 FROM latest l
                 JOIN ledger.ledger_accounts AS a ON l.account_id = a.account_id
                 WHERE l.balance_after_cents <> a.balance_cents

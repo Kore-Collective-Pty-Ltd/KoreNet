@@ -1,0 +1,2 @@
+obj\Debug\net10.0\Protos/Koredna.cs \
+obj\Debug\net10.0\Protos/KorednaGrpc.cs: Protos/koredna.proto

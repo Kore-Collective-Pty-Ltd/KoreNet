@@ -43,7 +43,7 @@ public sealed class KrptBankHandlerTests
         var data = new TheoryData<string>();
         foreach (var spec in Registry().InDomain(Domain))
         {
-            data.Add(spec.Id);
+            if (spec.Enabled) data.Add(spec.Id);
         }
 
         return data;
@@ -100,7 +100,7 @@ public sealed class KrptBankHandlerTests
     [Fact]
     public void Every_catalog_bank_trigger_has_a_concrete_handler()
     {
-        var declared = Registry().InDomain(Domain).Select(s => s.Id)
+        var declared = Registry().InDomain(Domain).Where(s => s.Enabled).Select(s => s.Id)
             .OrderBy(id => id, StringComparer.Ordinal).ToArray();
         var implemented = typeof(KrptDispatcher).Assembly.GetTypes()
             .Where(t => !t.IsAbstract && typeof(KrptBankHandlerBase).IsAssignableFrom(t))
@@ -389,12 +389,12 @@ public sealed class KrptBankHandlerTests
         var registry = Registry();
         var sink = new Sink();
         var dispatcher = new KrptDispatcher(registry);
-        foreach (var spec in registry.InDomain(Domain))
+        foreach (var spec in registry.InDomain(Domain).Where(s => s.Enabled))
         {
             dispatcher.Register(Handler(spec.Id, registry, sink));
         }
 
-        var ungated = registry.InDomain(Domain).Where(s => !s.IsGated).ToArray();
+        var ungated = registry.InDomain(Domain).Where(s => s.Enabled && !s.IsGated).ToArray();
         // Asserted so this cannot pass by iterating nothing if the catalog gates the whole domain.
         Assert.NotEmpty(ungated);
         foreach (var spec in ungated)
@@ -417,12 +417,12 @@ public sealed class KrptBankHandlerTests
         var registry = Registry();
         var sink = new Sink();
         var dispatcher = new KrptDispatcher(registry);
-        foreach (var spec in registry.InDomain(Domain))
+        foreach (var spec in registry.InDomain(Domain).Where(s => s.Enabled))
         {
             dispatcher.Register(Handler(spec.Id, registry, sink));
         }
 
-        var gated = registry.InDomain(Domain).Where(s => s.IsGated).ToArray();
+        var gated = registry.InDomain(Domain).Where(s => s.Enabled && s.IsGated).ToArray();
         Assert.NotEmpty(gated);
         foreach (var spec in gated)
         {
@@ -441,6 +441,28 @@ public sealed class KrptBankHandlerTests
     /// behind a legal authority. A drift to SERVICE would make the invariant unenforceable
     /// without changing any code.
     /// </summary>
+    private sealed class DisabledReservationProbe : IKrptTriggerHandler
+    {
+        public string TriggerId => "KRPT.BANK.RESERVATION.CREATE";
+
+        public Task<KrptDispatchResult> HandleAsync(KrptEnvelope envelope, CancellationToken ct = default)
+            => Task.FromResult(KrptDispatchResult.Ran(TriggerId, envelope.CorrelationId));
+    }
+
+    [Fact]
+    public async Task Create_reservation_is_unconditionally_disabled_even_with_a_registered_handler()
+    {
+        var registry = Registry();
+        var spec = registry.Get("KRPT.BANK.RESERVATION.CREATE");
+        Assert.False(spec.Enabled);
+        Assert.Equal("DECLARED_NOT_EXECUTABLE", spec.ProductionStatus);
+        var dispatcher = new KrptDispatcher(registry, new IKrptTriggerHandler[] { new DisabledReservationProbe() });
+        var response = await dispatcher.DispatchAsync(Envelope(spec));
+        Assert.False(response.Executed);
+        Assert.Equal(KrptRefusalReason.NotAuthorized, response.Refusal);
+        Assert.Equal("TRIGGER_DISABLED_BY_CATALOG", response.Detail);
+    }
+
     [Fact]
     public void Promotion_to_live_remains_legal_authority_gated()
     {

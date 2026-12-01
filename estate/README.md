@@ -52,7 +52,7 @@ States are **earned by evidence, never asserted**:
 - `DEPLOY_CONFIG_PRESENT` — Dockerfile / k8s.yaml / Chart.yaml / ingress exists
 - `DEPLOYED` — **only** on a normalized-name match in
   `config/fleet/omegafinal-observed-software-inventory.v1.json` (a read-only
-  `kubectl` snapshot, captured 2026-08-17). Stale snapshots must be refreshed
+  `kubectl` snapshot; its capture time is the file's `capturedAtUtc`). Stale snapshots must be refreshed
   via `Scripts/generate_omegafinal_software_inventory.py`.
 - `READY_REPLICAS_OBSERVED` — a matched workload shows all desired replicas ready
 - `CONNECTED` / `OBSERVABLE` / `SECURED` — package-level signals in build

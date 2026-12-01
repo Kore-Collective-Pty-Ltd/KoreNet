@@ -13,14 +13,14 @@ accounts:
     glCode: "GL-CBA-TR-001"
     status: "ACTIVE"
     koreId: "KORE-CBA-TREASURY-AUD-001"
-    visibilityState: "SPENDABLE"
+    visibilityState: "NOT_EVIDENCED"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "APACComplianceLedger", "BALKC"]
     overdraftAllowed: true
     overdraftLimit: 500000000
     minimumBalance: 250000
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "CBA-SETTLEMENT-AUD"
     accountName: "Commonwealth Bank of Australia Settlement Account"
     accountType: "ASSET"
@@ -34,8 +34,8 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "CBA-NOSTRO-AUD"
     accountName: "Commonwealth Bank of Australia Nostro Account"
     accountType: "NOSTRO"
@@ -50,8 +50,8 @@ accounts:
     overdraftLimit: 500000000
     minimumBalance: 250000
     dailyLimit: 25000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
   - accountId: "CBA-ESCROW-AUD"
     accountName: "Commonwealth Bank of Australia Escrow Account"
     accountType: "LIABILITY"
@@ -65,13 +65,13 @@ accounts:
     overdraftAllowed: false
     minimumBalance: 0
     dailyLimit: 5000000000
-    kycStatus: "VERIFIED"
-    amlStatus: "CLEARED"
+    kycStatus: "PENDING"
+    amlStatus: "PENDING"
 
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "APACComplianceLedger", "BALKC"]
 
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"
   lastReviewDate: "2026-02-20"

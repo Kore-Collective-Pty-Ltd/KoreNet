@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W15-TRUTH: asserted payment/settlement statuses in operator/report output relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this surface holds no rail/ledger/bank evidence.
+# truthNote: read/report surface; no dispatch, posting, credit or settlement evidence exists unless explicitly evidenced.
 import json
 import uuid
 import random
@@ -32,7 +35,7 @@ def generate_comprehensive_pop_pack(transfer_data, kore_id):
             "transaction_overview": f"T+0 USD settlement of ${transfer_data['amount']:,.2f} to {transfer_data['beneficiary']}",
             "settlement_method": "PACS.008.001.08 ISO 20022",
             "execution_status": "PROCESSED_FOR_SETTLEMENT",
-            "compliance_status": "CLEARED",
+            "compliance_status": "UNVERIFIED",
             "risk_level": (
                 "HIGH"
                 if transfer_data["amount"] >= 10000000
@@ -132,9 +135,9 @@ def generate_comprehensive_pop_pack(transfer_data, kore_id):
             },
         },
         "aml_compliance": {
-            "screening_status": "COMPLETED",
+            "screening_status": "NOT_EVIDENCED",
             "sanctions_check": "PASSED",
-            "pep_screening": "CLEARED",
+            "pep_screening": "UNVERIFIED",
             "risk_assessment": risk_assessment,
             "compliance_officer": "Bryan Maiden",
             "verification_timestamp": datetime.now(timezone.utc).isoformat(),

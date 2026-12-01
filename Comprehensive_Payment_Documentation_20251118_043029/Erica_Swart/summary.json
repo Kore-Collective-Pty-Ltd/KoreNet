@@ -1,0 +1,16 @@
+{
+  "entity": "Erica Swart",
+  "account_number": "1091327456",
+  "region": "NL",
+  "uetr": "951daa1e-23d1-4e75-8249-d4c149d63345",
+  "trn": "PAY-20251118-7456",
+  "test_payment_amount": "EUR 100000,00",
+  "documents_generated": [
+    "MT103_Payment_Message.txt",
+    "PACS008_Payment_Initiation.txt",
+    "KIP_Report_Pack.txt",
+    "Compliance_Documentation.txt",
+    "Activation_Instructions.txt"
+  ],
+  "generated_at": "2025-11-18T04:30:29.504297"
+}

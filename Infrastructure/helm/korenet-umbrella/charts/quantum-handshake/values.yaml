@@ -26,7 +26,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5026
-  targetPort: 5026
+  targetPort: 8080
   name: http
 ingress:
   enabled: true
@@ -34,7 +34,7 @@ ingress:
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
-    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
   hosts:
   - host: quantum-handshake.korenet.cloud
@@ -57,12 +57,17 @@ resources:
   requests:
     cpu: 250m
     memory: 256Mi
-livenessProbe: {}
+livenessProbe:
+  httpGet:
+    path: /health/live
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 20
 readinessProbe:
   httpGet:
-    path: /healthz
-    port: 5026
-  initialDelaySeconds: 20
+    path: /health/ready
+    port: http
+  initialDelaySeconds: 10
   periodSeconds: 10
 autoscaling:
   enabled: true

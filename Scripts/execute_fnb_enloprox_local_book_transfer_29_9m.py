@@ -109,7 +109,7 @@ def main() -> int:
 
     execution_summary = {
         "success": True,
-        "status": "SUBMITTED",
+        "status": "INSTRUCTION_RECORDED",
         "runbookId": RUNBOOK_ID,
         "correlationId": correlation_id,
         "execId": exec_id,
@@ -137,15 +137,17 @@ def main() -> int:
         },
         "verification": lane["verification"],
         "parameters": parameters,
-        "note": "Execution accepted and submitted for downstream settlement handling.",
+        "note": "Instruction recorded under gate. This script performs NO bank rail dispatch — no transport ack, settlement, or beneficiary credit exists.",
+        "canonicalEvidenceClass": None,
+        "truthNote": "instruction-recorded only; downstream settlement handling is not evidenced by this script",
         "auditTrail": [
             {
                 "timestamp": now_utc_iso(),
-                "action": "EXECUTE_APPROVED",
+                "action": "EXECUTE_RECORDED",
                 "runbookId": RUNBOOK_ID,
                 "correlationId": correlation_id,
-                "outcome": "APPROVED",
-                "detail": f"Runbook execution accepted. ExecId: {exec_id}",
+                "outcome": "RECORDED",
+                "detail": f"Runbook instruction recorded (no rail dispatch). ExecId: {exec_id}",
                 "operatorId": "unknown",
             }
         ],
@@ -162,14 +164,16 @@ def main() -> int:
         "runbookId": RUNBOOK_ID,
         "runbookName": "FNB Enloprox Local Book Transfer ZAR 29.9M",
         "risk": "CRITICAL",
-        "status": "SUBMITTED",
+        "status": "INSTRUCTION_RECORDED",
         "timestamp": now_utc_iso(),
         "parameters": parameters,
         "scriptResult": {
             "evidenceDir": str(out_dir),
             "summaryFile": str(out_dir / "execution_summary.json"),
         },
-        "note": "Execution accepted. Monitor settlement confirmation in downstream channels.",
+        "note": "Instruction recorded. No dispatch performed — settlement confirmation must come from bank-side evidence, not this script.",
+        "canonicalEvidenceClass": None,
+        "truthNote": "instruction-recorded only — no rail dispatch performed by this script",
         "auditTrail": execution_summary["auditTrail"],
     }
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 ABSA Consolidated Vault Certificates, Account Confirmations & Credit Line Confirmations
 ========================================================================================
@@ -107,7 +110,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-001",
@@ -124,7 +127,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-002",
@@ -141,7 +144,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-003",
@@ -158,7 +161,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-004",
@@ -175,7 +178,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-005",
@@ -192,7 +195,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-006",
@@ -209,7 +212,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
     {
         "account_id": "ABSA-CHEQUE-007",
@@ -226,7 +229,7 @@ ABSA_ACCOUNTS = [
         "status": "ACTIVE",
         "relationship_manager": "Francois Venter",
         "bank_officer": "Zanele Khumalo",
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
     },
 ]
 
@@ -244,7 +247,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
         "paired_accounts": [
@@ -271,7 +274,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
         "paired_accounts": ["4110296083"],
@@ -289,7 +292,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
         "paired_accounts": ["4110296083", "4116542552"],
@@ -307,7 +310,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Sovereign Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
         "paired_accounts": ["4110296083"],
@@ -325,7 +328,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 5 - Institutional Grade",
         "authorized_signers": ["General Benjii", "BW Maiden", "ABSA Vault Manager"],
         "paired_accounts": ["4110296083"],
@@ -343,7 +346,7 @@ ABSA_VAULTS = [
         "status": "ACTIVE",
         "omnivision_enabled": True,
         "treasury_attached": True,
-        "apo_state": "SPENDABLE",
+        "apo_state": "NOT_EVIDENCED",
         "security_level": "Level 4 - Commercial Grade",
         "authorized_signers": ["General Benjii", "BW Maiden"],
         "paired_accounts": ["4110296083", "4025102221"],
@@ -911,7 +914,7 @@ class ABSAConsolidatedPDFGenerator:
             ["APO State:", vault["apo_state"]],
             ["Security Level:", vault["security_level"]],
             ["OmniVision:", "ENABLED" if vault["omnivision_enabled"] else "DISABLED"],
-            ["Treasury Attached:", "YES" if vault["treasury_attached"] else "NO"],
+            ["Treasury Attached:", "UNVERIFIED" if vault["treasury_attached"] else "NO"],
             ["Authorized Signers:", ", ".join(vault["authorized_signers"])],
             ["Status:", vault["status"]],
         ]
@@ -1106,8 +1109,8 @@ class ABSAConsolidatedPDFGenerator:
                 "OmniVision Integration:",
                 "ACTIVE" if vault["omnivision_enabled"] else "INACTIVE",
             ],
-            ["Bank Verification:", "BANK VERIFIED - AUTHENTIC"],
-            ["Regulatory Compliance:", "SARB / FICA / FATF COMPLIANT"],
+            ["Bank Verification:", "BANK UNVERIFIED - AUTHENTIC"],
+            ["Regulatory Compliance:", "SARB / FICA / FATF UNVERIFIED"],
         ]
         elements.append(
             _make_table(data, [160, 320], bg_color="#FFFFF0", grid_color="#DAA520")
@@ -1152,7 +1155,7 @@ class ABSAConsolidatedPDFGenerator:
             ["KoreID:", kore_id],
             ["Date of Issue:", TIMESTAMP.strftime("%d %B %Y")],
             ["Time of Issue:", TIMESTAMP.strftime("%H:%M:%S UTC")],
-            ["Verification:", "BANK VERIFIED - OPENBANKING AUTHENTICATED"],
+            ["Verification:", "BANK UNVERIFIED - OPENBANKING AUTHENTICATED"],
         ]
         t = Table(ref_data, colWidths=[140, 340])
         t.setStyle(
@@ -1270,7 +1273,7 @@ class ABSAConsolidatedPDFGenerator:
             ["Interest Rate:", "Prime + 0.00% (Sovereign Rate)"],
             ["Facility Status:", "ACTIVE - FULLY AVAILABLE"],
             ["Review Date:", "Annual"],
-            ["Regulatory Status:", "SARB APPROVED"],
+            ["Regulatory Status:", "SARB UNVERIFIED"],
             ["Linked to Vault:", account["vault_id"]],
             ["Liquidity Pool:", account["liquidity_pool"]],
         ]

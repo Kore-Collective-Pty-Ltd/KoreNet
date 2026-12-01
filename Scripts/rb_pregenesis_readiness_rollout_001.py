@@ -17,9 +17,18 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scale_instruction_gate import (  # noqa: E402
+    ScaleInstructionError,
+    assert_target_allowed,
+    load_instruction,
+)
 
 RUNBOOK_ID = "RB-PREGENESIS-READINESS-ROLLOUT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -287,6 +296,31 @@ def main() -> int:
         emit("REJECTED", correlation_id, str(exc))
         return 6
 
+    # Owner directive (SCRIPTS remediation): scale-down (target < current)
+    # carries no implicit authority — it requires an authenticated human
+    # instruction artifact at config/scale-control/instructions/<id>.json
+    # with action "scale-down" covering this deployment. Scale-up/recovery
+    # (target >= current) and Argo self-heal restore need no instruction.
+    scale_instruction = None
+    if execute and 1 <= target_replicas < current_replicas:
+        try:
+            scale_instruction = load_instruction(parameters.get("instructionId"))
+            if scale_instruction["action"] != "scale-down":
+                raise ScaleInstructionError(
+                    f"instruction action {scale_instruction['action']!r} "
+                    "does not authorise 'scale-down'"
+                )
+            assert_target_allowed(
+                scale_instruction,
+                kind="deployment",
+                namespace=NAMESPACE,
+                name=DEPLOYMENT,
+                replicas=target_replicas,
+            )
+        except ScaleInstructionError as exc:
+            emit("REJECTED", correlation_id, f"scale-control instruction refused: {exc}")
+            return 5
+
     plan = {
         "application": f"{ARGO_NAMESPACE}/{ARGO_APPLICATION}",
         "deployment": f"{NAMESPACE}/{DEPLOYMENT}",
@@ -358,6 +392,9 @@ def main() -> int:
         correlation_id,
         "Pre-genesis readiness rollout completed",
         mode="EXECUTE",
+        scaleInstructionId=(
+            scale_instruction["instructionId"] if scale_instruction else None
+        ),
         plan=plan,
         readiness=readiness,
         stabilization="passed",

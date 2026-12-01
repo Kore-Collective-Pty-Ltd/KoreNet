@@ -62,6 +62,25 @@ env:
     value: Production
   - name: DOTNET_ENVIRONMENT
     value: Production
+  - name: POSTGRES_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -266,11 +285,6 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
-  - name: ConnectionStrings__GenesisDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__GenesisDb
 forensicPackSections:
   executiveSummary:
     enabled: true
@@ -391,13 +405,13 @@ letterhead:
 probes:
   liveness:
     httpGet:
-      path: /healthz
+      path: /health/live
       port: 8080
     initialDelaySeconds: 30
     periodSeconds: 10
   readiness:
     httpGet:
-      path: /healthz
+      path: /health/ready
       port: 8080
     initialDelaySeconds: 10
     periodSeconds: 5

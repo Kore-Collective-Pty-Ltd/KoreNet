@@ -92,7 +92,7 @@ _COMMON = {
     "relationship_manager": BANK_OFFICER["name"],
     "bank_officer": BANK_OFFICER["name"],
     "status": "ACTIVE",
-    "apo_state": "SPENDABLE",
+    "apo_state": "NOT_EVIDENCED",
 }
 
 # =============================================================================

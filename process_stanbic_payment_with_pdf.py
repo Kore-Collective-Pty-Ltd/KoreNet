@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 
 Stanbic Bank Payment Processing with Comprehensive PDF Documentation
@@ -89,7 +92,7 @@ class StanbicPaymentProcessor:
                     "success": True,
                     "koreId": kore_id,
                     "transactionId": result.get("transactionId"),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now().isoformat(),
                     "paymentRequest": payment_request,
                     "apiResponse": result,
@@ -242,7 +245,7 @@ KoreID: {payment_result['koreId']}
                 "✅ PASSED" if payment_result.get("success") else "⚠️ PENDING",
             ],
             ["Multi-Sig Required:", "✅ YES"],
-            ["Compliance Status:", "✅ COMPLIANT"],
+            ["Compliance Status:", "✅ UNVERIFIED"],
             [
                 "Risk Assessment:",
                 (
@@ -464,7 +467,7 @@ class StanbicPaymentProcessor:
                     "success": True,
                     "koreId": kore_id,
                     "transactionId": result.get("transactionId"),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "timestamp": datetime.now().isoformat(),
                     "paymentRequest": payment_request,
                     "apiResponse": result,
@@ -617,7 +620,7 @@ KoreID: {payment_result['koreId']}
                 "✅ PASSED" if payment_result.get("success") else "⚠️ PENDING",
             ],
             ["Multi-Sig Required:", "✅ YES"],
-            ["Compliance Status:", "✅ COMPLIANT"],
+            ["Compliance Status:", "✅ UNVERIFIED"],
             [
                 "Risk Assessment:",
                 (

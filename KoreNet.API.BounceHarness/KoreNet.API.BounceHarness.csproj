@@ -7,7 +7,7 @@
     <!--
       This is a minimal harness that hosts ONLY BounceBackController so we
       can run the bounce script end-to-end against real compiled C# code
-      without having to bring up the full KoreNet.API DI graph (Postgres,
+      without having to bring up the full KoreNet.API DI graph (SQL Server,
       Redis, Kafka, Sentinel, etc.). It is not shipped with production.
     -->
   </PropertyGroup>

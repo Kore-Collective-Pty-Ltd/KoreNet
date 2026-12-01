@@ -20,7 +20,7 @@
 
 This runbook is **declarative and observational only**. It performs **no irreversible action**, generates **no arming**, and **never** triggers Phase 23. Any consumer that attempts to execute it MUST:
 
-1. Refuse unless `executeMode == true` **and** an explicit, exact confirmation phrase is supplied to the gated runbook executor.
+1. Refuse unless `executeMode == true` **and** an explicit, exact confirmation phrase is supplied to the gated runbook executor. *(mandatory: AGENTS.md confirmation gate; role: human operator; resume automation: never.)*
 2. Pass the PNR preflight gate (`state == "Armed"` and `killSwitchArmed == false`). In shadow mode the preflight is **read-only**; arming is out of scope.
 3. Route every output through the EventBus with a `correlationId` and `causationId`.
 4. Never write directly to any database — all persistence is Fabric-first via `fabric.execute` / `fabric.postgresExecute`.

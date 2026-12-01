@@ -23,7 +23,7 @@ namespace KoreNet.API.Controllers
     {
         private static readonly string RailsSwiftEndpoint =
             Environment.GetEnvironmentVariable("RAILS_SWIFT_ENDPOINT")
-            ?? "http://korenet-akskoreneet-rails.korenet.svc.cluster.local/api/v1/rails/swift";
+            ?? "http://korenet-akskoreneet-rails.korenet.svc.cluster.local:8080/api/v1/rails/swift";
 
         private static readonly HashSet<string> TerminalStatuses = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -128,6 +128,61 @@ namespace KoreNet.API.Controllers
             var uetr = request.Uetr ?? request.KoreId ?? request.PaymentId
                 ?? throw new InvalidOperationException("One of uetr, koreId, or paymentId is required.");
 
+            // Duplicate-dispatch guard: a second live instruction for the same
+            // payment intent is how duplicate settlement legs happen (see the
+            // Modhumoti USD 100M case — two SETTLED legs for one intent).
+            // Refuse unless the operator explicitly forces a retry.
+            if (!request.ForceRetry)
+            {
+                var existing = await _dbContext.SettlementTransactions
+                    .Where(t => t.Uetr == uetr
+                        || t.PaymentId == uetr
+                        || (request.KoreId != null && t.PaymentId == request.KoreId)
+                        || (request.PaymentId != null && t.PaymentId == request.PaymentId))
+                    .Where(t => !TerminalStatuses.Contains(t.Status))
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync(ct);
+
+                if (existing != null)
+                {
+                    _logger.LogWarning(
+                        "[PAYMENT-RECOVERY] Duplicate dispatch refused for uetr={Uetr}: " +
+                        "existing record {SettlementId} status={Status} created={CreatedAt}",
+                        uetr, existing.Id, existing.Status, existing.CreatedAt);
+
+                    await _auditTrail.LogAsync("PaymentRecovery.DuplicateDispatchRefused", new
+                    {
+                        uetr,
+                        existingSettlementId = existing.Id,
+                        existingStatus = existing.Status,
+                        amount = request.Amount,
+                        currency = request.Currency
+                    });
+
+                    return Conflict(new
+                    {
+                        error = "DUPLICATE_DISPATCH_RISK",
+                        uetr,
+                        existingSettlementId = existing.Id,
+                        existingStatus = existing.Status,
+                        existingCreatedAt = existing.CreatedAt,
+                        message = "A non-terminal settlement record already exists for this payment intent. " +
+                                  "Re-dispatch requires forceRetry=true after confirming the prior instruction is dead."
+                    });
+                }
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "[PAYMENT-RECOVERY] Force retry override used for uetr={Uetr}", uetr);
+                await _auditTrail.LogAsync("PaymentRecovery.ForceRetryDispatch", new
+                {
+                    uetr,
+                    amount = request.Amount,
+                    currency = request.Currency
+                });
+            }
+
             _logger.LogInformation(
                 "[PAYMENT-RECOVERY] SWIFT re-dispatch requested: uetr={Uetr} amount={Amount} {Currency} sender={Sender} receiver={Receiver}",
                 uetr, request.Amount, request.Currency, request.SenderBic, request.ReceiverBic);
@@ -154,20 +209,7 @@ namespace KoreNet.API.Controllers
             try
             {
                 var client = _httpClientFactory.CreateClient("rails");
-                using var railsRequest = new HttpRequestMessage(HttpMethod.Post, RailsSwiftEndpoint)
-                {
-                    Content = JsonContent.Create(railsPayload)
-                };
-                // The rails service requires the same JWT contract as this
-                // API — forward the caller's bearer so the internal hop is
-                // authenticated rather than relying on an unauthenticated
-                // service-to-service call.
-                var authHeader = Request.Headers.Authorization.ToString();
-                if (!string.IsNullOrWhiteSpace(authHeader))
-                {
-                    railsRequest.Headers.TryAddWithoutValidation("Authorization", authHeader);
-                }
-                railsResponse = await client.SendAsync(railsRequest, ct);
+                railsResponse = await client.PostAsJsonAsync(RailsSwiftEndpoint, railsPayload, ct);
             }
             catch (Exception ex)
             {
@@ -291,8 +333,18 @@ ORDER BY cnt DESC";
             await conn.OpenAsync(ct);
             try
             {
+                var isSqlServer = _dbContext.Database.ProviderName?.Contains("SqlServer") == true;
                 using var cmd = conn.CreateCommand();
-                cmd.CommandText = $@"
+                cmd.CommandText = isSqlServer
+                    ? $@"
+SELECT TOP {limit} id, payment_id, uetr, status, amount, currency, bank_swift, retry_count, last_error, created_at
+FROM [fabric].[settlement_transactions]
+WHERE status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED',
+    'Failed','FAILED','Reversed','REVERSED','Cancelled','CANCELLED',
+    'Rejected','REJECTED','Returned','RETURNED','Refunded','REFUNDED',
+    'Completed','COMPLETED')
+ORDER BY amount DESC"
+                    : $@"
 SELECT id, payment_id, uetr, status, amount, currency, bank_swift, retry_count, last_error, created_at
 FROM settlement_transactions
 WHERE status NOT IN ('Settled','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED',
@@ -366,5 +418,8 @@ LIMIT {limit}";
         public string? MessageType { get; set; }
         public string? IntermediaryBic { get; set; }
         public string? LickSignature { get; set; }
+        /// <summary>Explicit operator override allowing re-dispatch while a
+        /// non-terminal settlement record exists. Audited when used.</summary>
+        public bool ForceRetry { get; set; }
     }
 }

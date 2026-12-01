@@ -1,0 +1,25 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: korenet-prime-runtime-keyvault
+  namespace: default
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    clientID: f0970959-e173-4e07-b8df-b48e2bf21460
+    keyvaultName: koreconfigsa
+    tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+    objects: |
+      array:
+        - |
+          objectName: fleet-copilot-prime-lick-hmac-key
+          objectType: secret
+          objectAlias: prime-lick-key
+          filePermission: "0440"
+  secretObjects:
+    - secretName: korenet-prime-runtime
+      type: Opaque
+      data:
+        - objectName: prime-lick-key
+          key: lick-key

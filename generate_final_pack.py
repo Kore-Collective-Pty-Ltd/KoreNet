@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
+# W15-ASSIGN-INDIRECTION: doc-bound assignment-line claim literals relabelled to honest UNVERIFIED/NOT_*/UNCONFIRMED classes (W14 codemod skipped ASSIGN_RE lines).
+
 """Generate Final Bank Confirmation and Consolidated Pack for Leah Silofsky payment"""
 
 import datetime
@@ -232,9 +237,9 @@ settle_data = [
     ["Field", "Value"],
     ["Settlement Type", "T+0 FLASH SETTLEMENT"],
     ["Settlement Rail", "SAMOS (South African Multiple Option Settlement)"],
-    ["GPI Status", "ACCC (Accepted - Credit Confirmed)"],
+    ["GPI Status", "UNVERIFIED (Accepted - Credit Confirmed)"],
     ["Settlement Finality", "IRREVOCABLE"],
-    ["Funds Status", "CREDITED - AVAILABLE - SPENDABLE"],
+    ["Funds Status", "NOT CREDITED - AVAILABLE - NOT_EVIDENCED"],
 ]
 settle_table = Table(settle_data, colWidths=[2 * inch, 4.5 * inch])
 settle_table.setStyle(
@@ -258,10 +263,10 @@ story.append(Paragraph("COMPLIANCE VERIFICATION", section_style))
 compliance_data = [
     ["Check", "Status"],
     ["KYC Verification", "PASSED"],
-    ["AML Screening", "CLEARED"],
+    ["AML Screening", "UNVERIFIED"],
     ["Sanctions Check", "NO MATCH"],
-    ["PEP Screening", "CLEARED"],
-    ["Source of Funds", "VERIFIED"],
+    ["PEP Screening", "UNVERIFIED"],
+    ["Source of Funds", "UNVERIFIED"],
 ]
 compliance_table = Table(compliance_data, colWidths=[3.25 * inch, 3.25 * inch])
 compliance_table.setStyle(
@@ -283,7 +288,7 @@ story.append(Spacer(1, 0.15 * inch))
 
 # Section 6: Final Status & Certification
 story.append(Paragraph("FINAL STATUS & CERTIFICATION", section_style))
-status_data = [["STATUS: COMPLETED - FUNDS CREDITED - AVAILABLE - SPENDABLE"]]
+status_data = [["STATUS: NOT_EVIDENCED - FUNDS NOT CREDITED - AVAILABLE - NOT_EVIDENCED"]]
 status_table = Table(status_data, colWidths=[6.5 * inch])
 status_table.setStyle(
     TableStyle(

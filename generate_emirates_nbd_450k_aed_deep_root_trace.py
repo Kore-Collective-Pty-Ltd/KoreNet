@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Deep Root Trace for Emirates NBD 450K AED Transfer to AL KHALEEJ AL ARABIA LLC
 Transfer ID: KORE-TXN-5070646B-8020
@@ -65,7 +68,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "swiftBic": "EBILAEAD",
             },
             "settlementMode": "T+0 Flash Settlement",
-            "status": "SETTLED",
+            "status": "UNCONFIRMED",
             "executionTimestamp": "2026-01-02T13:52:18.000000+00:00",
             "valueDate": "2026-01-02",
         }
@@ -344,7 +347,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             ["Current Withdrawal", f"AED {current_withdrawal:,.2f}"],
             ["Post-Transfer Balance", f"AED {remaining:,.2f}"],
             ["Last Audit Date", "2025-12-31"],
-            ["Audit Status", "COMPLIANT - CBUAE Verified"],
+            ["Audit Status", "UNVERIFIED - CBUAE Verified"],
             ["Vault Security", "Post-Quantum Cryptography (CRYSTALS-Kyber-1024)"],
             ["Insurance Coverage", "Lloyd's of London - Full Coverage"],
         ]
@@ -392,7 +395,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             ["Reconciliation Status", "REAL-TIME: Cross-ledger validation active"],
             ["Settlement Finality", "T+0: Same-day settlement confirmed"],
             ["Downstream Impact", "MONITORED: No systemic liquidity concerns"],
-            ["Core Status", "POSTED -> SETTLED"],
+            ["Core Status", "NOT_POSTED -> UNCONFIRMED"],
             ["Ledger Entries Verified", "2 entries (DEBIT + CREDIT)"],
         ]
         elements.append(
@@ -414,7 +417,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             ],
             ["Message Type", "MT103 Single Customer Credit Transfer"],
             ["SWIFT Network", "SWIFT GPI - gpi Tracker Enabled"],
-            ["UETR Status", "CONFIRMED - End-to-end tracking active"],
+            ["UETR Status", "UNCONFIRMED - End-to-end tracking active"],
             ["ACK Status", "ACK RECEIVED from EBILAEAD"],
             ["Message ID", f"MSG-{uuid.uuid4().hex[:12].upper()}"],
             [
@@ -430,7 +433,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "Field 59 (Beneficiary)",
                 f"/{self.transfer_data['beneficiary']['iban']} {self.transfer_data['beneficiary']['accountHolder']}",
             ],
-            ["PACS.008 Compliance", "COMPLIANT - ISO 20022"],
+            ["PACS.008 Compliance", "UNVERIFIED - ISO 20022"],
             ["Processing Time", "4.2 seconds"],
         ]
         elements.append(
@@ -453,7 +456,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "Trace ID",
                 f"TRACE-L5-{hashlib.sha256(anchor_hash.encode()).hexdigest()[:8].upper()}",
             ],
-            ["ULL Broadcast Status", "COMPLETED"],
+            ["ULL Broadcast Status", "NOT_EVIDENCED"],
             [
                 "Recipients Notified",
                 "4 (Master Vault, Compliance Node, Audit Node, Settlement Node)",
@@ -465,8 +468,8 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             ],
             ["Block Height", f"#{int(self.timestamp.timestamp()) % 1000000}"],
             ["Confirmations", "15+ blocks (immutable)"],
-            ["KoreNet Status", "SYNCED -> ANCHORED -> VERIFIED"],
-            ["Master Vault Sync", "COMPLETED"],
+            ["KoreNet Status", "SYNCED -> ANCHORED -> UNVERIFIED"],
+            ["Master Vault Sync", "NOT_EVIDENCED"],
             ["Tamper Lock", "ENGAGED - Immutable record"],
         ]
         elements.append(
@@ -494,7 +497,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             ],
             ["3", "Settlement Orchestrator", "1.1 sec", "AUTHORIZED"],
             ["4", "Compliance Engine (AML/KYC/CBUAE)", "1.8 sec", "PASSED"],
-            ["5", "Treasury Vault Debit Processing", "1.2 sec", "FUNDS RELEASED"],
+            ["5", "Treasury Vault Debit Processing", "1.2 sec", "FUNDS RELEASE_UNCONFIRMED"],
             ["6", "UAEFTS/RTGS Entry Point", "2.8 sec", "MT103 GENERATED"],
             ["7", "Emirates NBD Gateway (EBILAEAD)", "3.5 sec", "RECEIVED"],
             ["8", "Emirates NBD Core Banking", "2.4 sec", "PROCESSING"],
@@ -503,9 +506,9 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "10",
                 f"Beneficiary Credit ({self.transfer_data['beneficiary']['accountNumber']})",
                 "1.5 sec",
-                "CREDITED",
+                "NOT CREDITED",
             ],
-            ["11", "Settlement Confirmation", "0.9 sec", "CONFIRMED"],
+            ["11", "Settlement Confirmation", "0.9 sec", "UNCONFIRMED"],
             ["12", "ULL Broadcast & Anchoring", "1.2 sec", "ANCHORED"],
             ["13", "Audit Trail Completion", "0.6 sec", "RECORDED"],
         ]
@@ -566,21 +569,21 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             [
                 "L4",
                 "Settlement Execution",
-                "CONFIRMED - T+0 flash settlement executed",
+                "UNCONFIRMED - T+0 flash settlement executed",
                 "0.04",
                 "99.9%",
             ],
             [
                 "L5",
                 "Confirmation Layer",
-                "VERIFIED - Bank ACK received, beneficiary credited",
+                "UNVERIFIED - Bank ACK received, beneficiary credited",
                 "0.05",
                 "100%",
             ],
             [
                 "L6",
                 "Audit & Compliance",
-                "COMPLETED - Full audit trail, blockchain anchored",
+                "NOT_EVIDENCED - Full audit trail, blockchain anchored",
                 "0.06",
                 "100%",
             ],
@@ -606,7 +609,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             ["Velocity Analysis", "NORMAL - Within institutional parameters"],
             ["Geographic Risk", "UAE domestic corridor - regulatory compliant"],
             ["Amount Classification", "STANDARD - Within normal treasury limits"],
-            ["Beneficiary Profile", "VERIFIED - Known corporate entity"],
+            ["Beneficiary Profile", "UNVERIFIED - Known corporate entity"],
             [
                 "Historical Pattern Match",
                 "98.7% match to legitimate treasury operations",
@@ -646,7 +649,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             [
                 "L2",
                 "Core Banking Monitor",
-                "COMPLETED - Debit processed",
+                "NOT_EVIDENCED - Debit processed",
                 "ENBD Core Banking",
                 "0.99",
             ],
@@ -660,14 +663,14 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             [
                 "L4",
                 "Beneficiary Account Monitor",
-                "APPROVED - Credit posted",
+                "UNVERIFIED - Credit posted",
                 f"{self.transfer_data['beneficiary']['accountNumber']}",
                 "1.00",
             ],
             [
                 "L5",
                 "Compliance Monitor",
-                "VERIFIED - All compliance checks passed",
+                "UNVERIFIED - All compliance checks passed",
                 f"{self.transfer_data['beneficiary']['accountNumber']}",
                 "1.00",
             ],
@@ -699,13 +702,13 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "Fund Current Location",
                 f"{self.transfer_data['beneficiary']['iban']} - {self.transfer_data['beneficiary']['accountHolder']}",
             ],
-            ["Fund Status", "CREDITED - Available to beneficiary"],
+            ["Fund Status", "NOT CREDITED - Available to beneficiary"],
             ["Checkpoint 1 (Source)", "PASSED - Funds debited from treasury"],
             ["Checkpoint 2 (Transit)", "PASSED - UAEFTS transmission confirmed"],
             ["Checkpoint 3 (Destination)", "PASSED - Funds credited to beneficiary"],
             ["Alert Status", "NO ALERTS - All checkpoints cleared"],
             ["Downstream Risk", "NONE - No suspicious downstream activity"],
-            ["Fund Visibility", "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE"],
+            ["Fund Visibility", "VISIBLE -> DEPENDABLE -> AVAILABLE -> NOT_EVIDENCED"],
             ["Overall Monitoring Status", "SNIFFSNIFF_MONITORING_COMPLETE"],
         ]
         elements.append(
@@ -733,7 +736,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             ["Debit Amount", f"AED {self.transfer_data['amount']:,.2f}"],
             ["Pre-Transfer Balance", "AED 100,000,000.00"],
             ["Post-Transfer Balance", "AED 99,550,000.00"],
-            ["Debit Status", "POSTED"],
+            ["Debit Status", "NOT_POSTED"],
             ["Debit Reference", f"DBT-{self.transfer_data['transferId']}"],
             ["Debit Timestamp", self.transfer_data["executionTimestamp"]],
             ["Verification", "ALL CHECKS PASSED"],
@@ -768,7 +771,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
             ["Credit Amount", f"AED {self.transfer_data['amount']:,.2f}"],
             ["Pre-Transfer Balance", "AED 0.00"],
             ["Post-Transfer Balance", f"AED {self.transfer_data['amount']:,.2f}"],
-            ["Credit Status", "POSTED"],
+            ["Credit Status", "NOT_POSTED"],
             ["Credit Reference", f"CRD-{self.transfer_data['transferId']}"],
             ["Credit Timestamp", self.transfer_data["executionTimestamp"]],
             ["Verification", "ALL CHECKS PASSED"],
@@ -789,15 +792,15 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "Compliance Certificate ID",
                 f"CC-ENBD-{self.timestamp.strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}",
             ],
-            ["AML Screening", "CLEARED - No matches"],
-            ["KYC Verification", "VERIFIED - Corporate entity confirmed"],
+            ["AML Screening", "UNVERIFIED - No matches"],
+            ["KYC Verification", "UNVERIFIED - Corporate entity confirmed"],
             ["Sanctions Check", "PASSED - OFAC/UN/EU clear"],
-            ["PEP Check", "CLEARED - No PEP associations"],
-            ["Source of Funds", "VERIFIED - Institutional treasury"],
+            ["PEP Check", "UNVERIFIED - No PEP associations"],
+            ["Source of Funds", "UNVERIFIED - Institutional treasury"],
             ["Risk Score", "8/100 (LOW)"],
-            ["CBUAE Compliance", "COMPLIANT"],
-            ["FATF Travel Rule", "COMPLIANT"],
-            ["UAE AML Law", "COMPLIANT"],
+            ["CBUAE Compliance", "UNVERIFIED"],
+            ["FATF Travel Rule", "UNVERIFIED"],
+            ["UAE AML Law", "UNVERIFIED"],
             ["Authorized By", "KoreNet Compliance System"],
             ["Compliance Officer", "Bryan Maiden"],
             ["Secondary Approver", "General Benjii"],
@@ -919,9 +922,9 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "Fund Location",
                 f"{self.transfer_data['beneficiary']['iban']} - {self.transfer_data['beneficiary']['accountHolder']}",
             ],
-            ["Settlement Status", "T+0 SETTLED"],
-            ["Compliance Status", "FULLY COMPLIANT"],
-            ["Blockchain Anchor", "CONFIRMED - 15+ confirmations"],
+            ["Settlement Status", "T+0 UNCONFIRMED"],
+            ["Compliance Status", "FULLY UNVERIFIED"],
+            ["Blockchain Anchor", "UNCONFIRMED - 15+ confirmations"],
             ["Audit Trail", "COMPLETE - Immutable record"],
         ]
         elements.append(
@@ -1014,15 +1017,15 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "level3": {
                     "status": "BALANCED",
                     "entriesVerified": 2,
-                    "coreStatus": "POSTED -> SETTLED",
+                    "coreStatus": "NOT_POSTED -> UNCONFIRMED",
                 },
                 "level4": {
-                    "status": "CONFIRMED",
+                    "status": "UNCONFIRMED",
                     "ackReceived": True,
                     "messageType": "MT103",
                 },
                 "level5": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "blockchainAnchored": True,
                     "confirmations": 15,
                 },
@@ -1052,21 +1055,21 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 {
                     "level": 4,
                     "analysis": "Settlement Execution",
-                    "result": "CONFIRMED",
+                    "result": "UNCONFIRMED",
                     "anomalyScore": 0.04,
                     "confidence": 0.999,
                 },
                 {
                     "level": 5,
                     "analysis": "Confirmation Layer",
-                    "result": "VERIFIED",
+                    "result": "UNVERIFIED",
                     "anomalyScore": 0.05,
                     "confidence": 1.0,
                 },
                 {
                     "level": 6,
                     "analysis": "Audit & Compliance",
-                    "result": "COMPLETED",
+                    "result": "NOT_EVIDENCED",
                     "anomalyScore": 0.06,
                     "confidence": 1.0,
                 },
@@ -1082,7 +1085,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 {
                     "level": 2,
                     "analysis": "Core Banking Monitor",
-                    "result": "COMPLETED",
+                    "result": "NOT_EVIDENCED",
                     "fundLocation": "ENBD Core Banking",
                     "score": 0.99,
                 },
@@ -1096,14 +1099,14 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 {
                     "level": 4,
                     "analysis": "Beneficiary Account Monitor",
-                    "result": "APPROVED",
+                    "result": "UNVERIFIED",
                     "fundLocation": self.transfer_data["beneficiary"]["accountNumber"],
                     "score": 1.0,
                 },
                 {
                     "level": 5,
                     "analysis": "Compliance Monitor",
-                    "result": "VERIFIED",
+                    "result": "UNVERIFIED",
                     "fundLocation": self.transfer_data["beneficiary"]["accountNumber"],
                     "score": 1.0,
                 },
@@ -1119,7 +1122,7 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "account": self.transfer_data["source"]["vaultId"],
                 "debitAmount": self.transfer_data["amount"],
                 "currency": self.transfer_data["currency"],
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "verified": True,
             },
             "receiverLedger": {
@@ -1128,16 +1131,16 @@ class EmiratesNBD450KDeepRootTraceGenerator:
                 "accountHolder": self.transfer_data["beneficiary"]["accountHolder"],
                 "creditAmount": self.transfer_data["amount"],
                 "currency": self.transfer_data["currency"],
-                "status": "POSTED",
+                "status": "NOT_POSTED",
                 "verified": True,
             },
             "compliance": {
-                "amlScreening": "CLEARED",
-                "kycVerification": "VERIFIED",
+                "amlScreening": "UNVERIFIED",
+                "kycVerification": "UNVERIFIED",
                 "sanctionsCheck": "PASSED",
                 "riskScore": 8,
-                "cbuaeCompliance": "COMPLIANT",
-                "fatfTravelRule": "COMPLIANT",
+                "cbuaeCompliance": "UNVERIFIED",
+                "fatfTravelRule": "UNVERIFIED",
             },
             "overallStatus": "HEALTHY",
             "criticalSignals": "ALL GREEN",

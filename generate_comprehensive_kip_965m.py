@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive KIP Documentation for $965.85M Nordic Trust Alliance Transfer
 Includes: Release Workflow, KIP Resync, Escrow Settlement, ULL Broadcast, POR, KYC, Certs
@@ -183,7 +186,7 @@ def generate_comprehensive_kip_pdf():
         ["ABA Routing:", BANK_ABA],
         ["Settlement Time:", SETTLEMENT_TIME],
         ["Settlement Type:", "T+0 (Same Day)"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
     ]
     summary_table = Table(summary_data, colWidths=[2*inch, 4.5*inch])
     summary_table.setStyle(TableStyle([
@@ -532,7 +535,7 @@ def generate_json_documentation():
             "bank_aba": BANK_ABA,
             "settlement_time": SETTLEMENT_TIME,
             "settlement_type": "T+0",
-            "status": "COMPLETED"
+            "status": "NOT_EVIDENCED"
         },
         "release_codes": {
             "release_id": RELEASE_ID,
@@ -550,12 +553,12 @@ def generate_json_documentation():
             "pacs008": generate_pacs008_message()
         },
         "workflow_components": {
-            "kore_orchestrator": "EXECUTED",
+            "kore_orchestrator": "UNVERIFIED",
             "escrow_smart_contract": SETTLEMENT_TXN_ID,
             "kore_router": "LOCAL_BOOK_TRANSFER",
             "lick_authentication": "VALIDATED",
-            "multisig_release": "APPROVED",
-            "t0_settlement": "COMPLETED"
+            "multisig_release": "UNVERIFIED",
+            "t0_settlement": "NOT_EVIDENCED"
         },
         "ull_broadcast": {
             "broadcast_id": ULL_BROADCAST_ID,
@@ -576,15 +579,15 @@ def generate_json_documentation():
             "pre_transfer_balance": 10000000000.00,
             "transfer_amount": AMOUNT,
             "post_transfer_balance": 9034150000.00,
-            "reserve_adequacy": "CONFIRMED",
+            "reserve_adequacy": "UNCONFIRMED",
             "certificate_hash": CERT_HASH
         },
         "kyc_compliance": {
             "certificate_number": COMPLIANCE_CERT_NUM,
             "beneficiary": BENEFICIARY_NAME,
-            "kyc_status": "VERIFIED",
-            "aml_status": "CLEARED",
-            "cft_status": "CLEARED",
+            "kyc_status": "UNVERIFIED",
+            "aml_status": "UNVERIFIED",
+            "cft_status": "UNVERIFIED",
             "sanctions_screening": "PASSED",
             "pep_screening": "PASSED",
             "risk_level": "LOW"

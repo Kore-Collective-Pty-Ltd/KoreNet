@@ -1,33 +1,32 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using PaymentFinality.Module.Entities;
+using Fabric.Data.Data.Models;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
-using System;
 using System.Security.Cryptography;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace PaymentFinality.Module.Services
 {
     /// <summary>
     /// Settlement Sentinel Service Implementation.
-    /// 
+    ///
     /// Version 7.7.7 - Production Ready
-    
-    /// 
+
+    ///
     /// Continuously monitors:
     /// - MT202 / CHIPS / Fedwire reports
     /// - Nostro balances
     /// - External settlement confirmations
-    /// 
+    ///
     /// If settlement not confirmed within SLA:
     /// - Auto-escalate via real IEscalationService
     /// - Block downstream assumptions
     /// - Generate ops incident
     /// - Send notifications via Azure Service Bus
-    /// 
+    ///
     /// Integrates with:
     /// - IEscalationService for 6-tier escalation
     /// - IFinalityNotificationService for alerts
@@ -82,6 +81,14 @@ namespace PaymentFinality.Module.Services
                 ConfirmationReceived = payment.InterbankSettled
             };
 
+            // Terminal rows are the honest record of non-settlement — they are
+            // never re-monitored and never escalated as breaches.
+            if (PaymentFinalityStates.IsTerminalState(payment.CurrentState))
+            {
+                _logger.LogDebug("Payment {KoreId} is in terminal state {State}; skipping settlement monitoring", koreId, payment.CurrentState);
+                return result;
+            }
+
             // Check if settlement is confirmed
             if (payment.InterbankSettled)
             {
@@ -93,7 +100,7 @@ namespace PaymentFinality.Module.Services
             if (payment.InterbankSlaDeadline.HasValue && now > payment.InterbankSlaDeadline.Value)
             {
                 result.SlaBreached = true;
-                _logger.LogWarning("Settlement SLA breached for {KoreId}. Deadline was {Deadline}", 
+                _logger.LogWarning("Settlement SLA breached for {KoreId}. Deadline was {Deadline}",
                     koreId, payment.InterbankSlaDeadline);
 
                 // Auto-escalate
@@ -119,8 +126,8 @@ namespace PaymentFinality.Module.Services
             }
 
             var now = DateTime.UtcNow;
-            var timeToSla = payment.InterbankSlaDeadline.HasValue 
-                ? payment.InterbankSlaDeadline.Value - now 
+            var timeToSla = payment.InterbankSlaDeadline.HasValue
+                ? payment.InterbankSlaDeadline.Value - now
                 : (TimeSpan?)null;
 
             return new SettlementCheckResult
@@ -136,9 +143,14 @@ namespace PaymentFinality.Module.Services
 
         public async Task<IEnumerable<PaymentFinalityEntity>> GetAwaitingSettlementAsync(int limit = 100, CancellationToken cancellationToken = default)
         {
+            // Terminal states are excluded explicitly (defence in depth — the
+            // state equality already cannot match them): a terminated payment
+            // must never be re-monitored or re-reported as a breach.
+            var terminalStates = PaymentFinalityStates.TerminalStates;
             return await _dbContext.PaymentFinalities
                 .AsNoTracking()
-                .Where(p => p.CurrentState == PaymentFinalityStates.INSTRUCTION_ACCEPTED && !p.InterbankSettled)
+                .Where(p => p.CurrentState == PaymentFinalityStates.INSTRUCTION_ACCEPTED && !p.InterbankSettled
+                            && !terminalStates.Contains(p.CurrentState))
                 .OrderBy(p => p.CreatedAt)
                 .Take(limit)
                 .ToListAsync(cancellationToken);
@@ -146,7 +158,7 @@ namespace PaymentFinality.Module.Services
 
         public async Task<PaymentFinalityResult> ProcessSettlementConfirmationAsync(SettlementConfirmationMessage message, CancellationToken cancellationToken = default)
         {
-            _logger.LogInformation("Processing settlement confirmation for {KoreId} from {System}", 
+            _logger.LogInformation("Processing settlement confirmation for {KoreId} from {System}",
                 message.KoreId, message.SettlementSystem);
 
             var eventData = new InterbankSettlementEvent
@@ -166,11 +178,10 @@ namespace PaymentFinality.Module.Services
                 }
             };
 
-            var finalityService = _serviceProvider.GetRequiredService<IPaymentFinalityService>();
-            return await finalityService.RecordInterbankSettlementAsync(message.KoreId, eventData, cancellationToken);
+            return await _serviceProvider.GetRequiredService<IPaymentFinalityService>().RecordInterbankSettlementAsync(message.KoreId, eventData, cancellationToken);
         }
 
-        public async Task<SentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default)
+        public async Task<FinalitySentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default)
         {
             var payment = await _dbContext.PaymentFinalities
                 .FirstOrDefaultAsync(p => p.KoreId == koreId, cancellationToken)
@@ -183,9 +194,19 @@ namespace PaymentFinality.Module.Services
 
             // Determine escalation level based on breach duration
             var escalationLevel = DetermineEscalationLevel(slaBreachMinutes);
-            var escalationTarget = EscalationTargets.GetTargetForLevel(escalationLevel);
+            var escalationTarget = FinalityEscalationTargets.GetTargetForLevel(escalationLevel);
 
-            var alert = new SentinelAlertEntity
+            var activeAlert = await SentinelAlertDedup.FindActiveAlertAsync(
+                _dbContext, koreId, SentinelTypes.SETTLEMENT, SentinelAlertTypes.SETTLEMENT_NOT_CONFIRMED, escalationLevel, cancellationToken);
+            if (activeAlert != null)
+            {
+                _logger.LogInformation(
+                    "Settlement SLA breach for {KoreId} already covered by active alert {AlertId} at tier {Tier}; not re-escalating. correlationId={CorrelationId}",
+                    koreId, activeAlert.Id, activeAlert.EscalationLevel, activeAlert.CorrelationId);
+                return activeAlert;
+            }
+
+            var alert = new FinalitySentinelAlertEntity
             {
                 Id = Guid.NewGuid(),
                 PaymentFinalityId = payment.Id,
@@ -193,7 +214,7 @@ namespace PaymentFinality.Module.Services
                 CorrelationId = payment.CorrelationId,
                 SentinelType = SentinelTypes.SETTLEMENT,
                 AlertType = SentinelAlertTypes.SETTLEMENT_NOT_CONFIRMED,
-                Severity = escalationLevel >= 3 ? Entities.AlertSeverity.CRITICAL : Entities.AlertSeverity.HIGH,
+                Severity = escalationLevel >= 3 ? FinalityAlertSeverity.CRITICAL : FinalityAlertSeverity.HIGH,
                 Title = $"Settlement SLA Breach: {koreId}",
                 Description = $"Interbank settlement not confirmed within SLA. Payment has been waiting for {slaBreachMinutes} minutes past deadline.",
                 ExpectedState = PaymentFinalityStates.INTERBANK_SETTLED,
@@ -228,12 +249,14 @@ namespace PaymentFinality.Module.Services
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
+            var escalationDelivered = true;
+
             // Real escalation via IEscalationService - no mocks, no stubs
             try
             {
                 // Parse KoreId to Guid for escalation service
                 Guid.TryParse(koreId.Replace("KORE-", ""), out var koreIdGuid);
-                
+
                 await _escalationService.EscalateAsync(new EscalationServiceRequest
                 {
                     TriggerId = alert.OpsIncidentId,
@@ -259,6 +282,7 @@ namespace PaymentFinality.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send escalation via IEscalationService for {KoreId}", koreId);
+                escalationDelivered = false;
             }
 
             // Real notification via Azure Service Bus - no mocks, no stubs
@@ -281,10 +305,17 @@ namespace PaymentFinality.Module.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Failed to send notification via Azure Service Bus for {KoreId}", koreId);
+                escalationDelivered = false;
             }
 
             _logger.LogWarning("Settlement SLA breach escalated for {KoreId}. Level: {Level}, Target: {Target}",
                 koreId, escalationLevel, escalationTarget);
+
+            if (escalationDelivered)
+            {
+                alert.EscalatedAt = DateTime.UtcNow;
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
 
             return alert;
         }

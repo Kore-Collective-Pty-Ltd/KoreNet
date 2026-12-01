@@ -123,16 +123,27 @@ env:
         name: korenet-secrets
         key: lick-hmac-key
         optional: true
-  - name: DB_HOST
-    value: korenet-sql-san-prod.database.windows.net
-  - name: DB_PORT
-    value: '1433'
   - name: DB_NAME
     value: cryptohost
-  - name: DB_USER
-    value: bryanadmin
-  - name: DB_SSL
-    value: 'true'
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORENET_SQL_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: database-connection-string
+  - name: KORE_DB_PROVIDER
+    value: sqlserver
+  - name: FABRIC_DB_PROVIDER
+    value: sqlserver
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: BLOCKCHAIN_MODE

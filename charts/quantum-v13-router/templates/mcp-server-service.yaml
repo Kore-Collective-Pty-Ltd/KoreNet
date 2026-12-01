@@ -1,0 +1,19 @@
+{{- if .Values.mcpServer.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "korenet.fullname" . }}-mcp-quantum-v13
+  labels:
+    {{- include "korenet.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mcp-quantum-v13
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "korenet.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: mcp-quantum-v13
+{{- end }}

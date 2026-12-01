@@ -65,22 +65,29 @@ def test_executor_registration_and_app_only_publisher_are_bound() -> None:
     dockerfile = (REPO / "Tools" / "runbook-executor" / "Dockerfile").read_text(
         encoding="utf-8"
     )
+    payload = (
+        (REPO / "Tools" / "runbook-executor" / "runtime-payload-manifest.txt")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
     dockerignore = (REPO / ".dockerignore").read_text(encoding="utf-8")
     source = SCRIPT.read_text(encoding="utf-8")
     package_name = package_path().name
+    package_relative = (
+        f"MSTeamsNotification.Module/TeamsAgentManifests/production_zips/{package_name}"
+    )
     assert RUNBOOK.RUNBOOK_ID in index
     assert "rb_bob_m365_hub_plugin_publish_001.py" in index
-    assert "rb_bob_m365_hub_plugin_publish_001.py" in dockerfile
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    assert f"Scripts/{SCRIPT.name}|Scripts/{SCRIPT.name}" in payload
     assert "DefaultAzureCredential" in source
     assert RUNBOOK.PUBLISHER_APP_ID_SECRET in source
     assert RUNBOOK.PUBLISHER_CLIENT_SECRET in source
     assert "fleet-deploy-refresh.dat" not in source
     assert "subprocess" not in source
-    assert package_name in dockerfile
-    assert (
-        f"!MSTeamsNotification.Module/TeamsAgentManifests/production_zips/{package_name}"
-        in dockerignore
-    )
+    assert f"{package_relative}|{package_relative}" in payload
+    assert f"!{package_relative}" in dockerignore
 
 
 def test_package_exposes_all_governed_operations_to_m365() -> None:
@@ -106,8 +113,9 @@ def test_package_exposes_all_governed_operations_to_m365() -> None:
     }
     assert plugin["namespace"] == "KoreNetTools"
     assert operations == functions == runtime_bindings
-    assert len(operations) == 64
+    assert len(operations) == 65
     assert {
+        "getPipelineProject",
         "getPnrGoLiveStatus",
         "prepareApprovalEnvelopeSigningRequest",
         *required_operations,
