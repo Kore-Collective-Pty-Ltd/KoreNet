@@ -11,6 +11,11 @@ metadata:
   namespace: korenet
   labels:
     azure.workload.identity/use: "true"
+  annotations:
+    # korenet-fleet-wi-02 (korenetprod) — federated credential
+    # fleet-korenet-bank-proxy, Key Vault Secrets User on korenet-kv
+    azure.workload.identity/client-id: "234121a2-9f4a-447f-8626-26cd1e55950e"
+    azure.workload.identity/tenant-id: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -19,7 +24,7 @@ metadata:
   namespace: korenet
   labels:
     app: bank-proxy
-    version: "1.1.0"
+    version: "1.3.0"
     layer: "integrations"
 spec:
   replicas: 2
@@ -35,9 +40,12 @@ spec:
     metadata:
       labels:
         app: bank-proxy
-        version: "1.1.0"
+        version: "1.3.0"
         azure.workload.identity/use: "true"
     spec:
+      volumes:
+        - name: tmp
+          emptyDir: {}
       serviceAccountName: bank-proxy
       securityContext:
         runAsNonRoot: true
@@ -47,7 +55,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: bank-proxy
-          image: korenetsacr.azurecr.io/bank-proxy:1.1.0
+          image: korenetsacr.azurecr.io/bank-proxy:1.3.0
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
@@ -68,11 +76,31 @@ spec:
                   name: bank-proxy-secrets
                   key: dserver-client-cert-secret
                   optional: true
+            - name: DSERVER_VAULT_URL
+              value: "https://korenet-kv.vault.azure.net"
+            - name: DSERVER_HMAC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-proxy-secrets
+                  key: dserver-hmac-secret
+                  optional: true
             - name: PROXY_CHANNEL_BINDINGS
               valueFrom:
                 configMapKeyRef:
                   name: bank-proxy-channels
                   key: bindings.json
+                  optional: true
+            # korenet-rail-iso20022 adapter — in-cluster rail controllers.
+            # RAIL_LICK_KEY is the fleet machine-auth key (same value the
+            # korenet-api verifier uses, projected from korenet-secrets
+            # UNIVERSAL_LICK_HMAC_KEY into bank-proxy-secrets rail-lick-key).
+            - name: RAIL_BASE_URL
+              value: "http://korenet-api.default.svc.cluster.local"
+            - name: RAIL_LICK_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bank-proxy-secrets
+                  key: rail-lick-key
                   optional: true
           envFrom:
             # Per-desk signing secrets PROXY_DESK_SECRET_<DESK> projected from
@@ -100,6 +128,9 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

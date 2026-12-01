@@ -1,21 +1,34 @@
 {
-  "attestationSlug": "sovt-gold-grant-lending-5q",
-  "basis": "DECLARED_CANONICAL",
-  "caveats": [
-    "DECLARED basis - gold custody/assay evidence outstanding.",
-    "Declared in ZAR terms; valueUsd6 at declared par consistent with POR-20261017-002."
-  ],
-  "claim": "5,000,000,000,000,000 declared (5Q): ZAR-equivalent gold purchase backing grant-recipient lending per owner declaration.",
-  "generatedBy": "reserve-attestation-v1 evidence build (canonical model, owner-gated registration)",
-  "generatedUtc": "2026-10-19T00:00:00Z",
-  "packType": "KORENET_RESERVE_ATTESTATION_EVIDENCE",
-  "packVersion": "1.0.0",
-  "reserveKind": "SovereignTreasury",
-  "sources": [
-    "Scripts/rb_sovereign_por_magkota_002.py (GOLD-GRANT-5Q asset line, owner-declared gold purchase for grant lending)",
-    "POR-20261016-002 declared-basis attestation anchored KoreChain",
-    "POR-20261017-002 canonical attestation (ETH mainnet registry, attestationId 0x31ecb2692ec2...)"
-  ],
-  "title": "Gold reserve - grant-recipient lending",
-  "valueUsd": "5000000000000000"
+ "attestationSlug": "sovt-gold-grant-lending-5q",
+ "caveats": [
+  "DECLARED basis - gold custody/assay evidence outstanding.",
+  "Declared in ZAR terms; valueUsd6 at declared par consistent with POR-20261017-002."
+ ],
+ "claim": "5,000,000,000,000,000 declared (5Q): ZAR-equivalent gold purchase backing grant-recipient lending per owner declaration.",
+ "generatedBy": "reserve-attestation-v1 evidence build (canonical model, owner-gated registration)",
+ "generatedUtc": "2026-10-19T00:00:00Z",
+ "packType": "KORENET_RESERVE_ATTESTATION_EVIDENCE",
+ "packVersion": "1.0.0",
+ "reserveKind": "SovereignTreasury",
+ "sources": [
+  "Scripts/rb_sovereign_por_magkota_002.py (GOLD-GRANT-5Q asset line, owner-declared gold purchase for grant lending)",
+  "POR-20261016-002 declared-basis attestation anchored KoreChain",
+  "POR-20261017-002 canonical attestation (ETH mainnet registry, attestationId 0x31ecb2692ec2...)",
+  "M1_Funds_Audit_Pack_20261109_141625.json (sha256 702cfec5aad3ac1cbb721f5c3f41fd27e0c2eed855f1293474cf69a223a4c757)",
+  "fabric.settlement_transactions + ledger.ledger_entries (KoreNetProd, settlement_status=KORENET_BROADCAST)",
+  "ULL broadcast ULL-BCAST-20261109141602 + 12/12 KoreNet system broadcast receipts"
+ ],
+ "title": "Gold reserve - grant-recipient lending",
+ "valueUsd": "5000000000000000",
+ "declaredBasis": "DECLARED_CANONICAL",
+ "basis": "VALIDATED_M1_CONVERSION",
+ "amendedUtc": "2026-11-09T14:20:00Z",
+ "amendment": {
+  "reason": "99Q M1 settlement conversion executed and broadcast through production API legs with Azure SQL book-of-record persistence",
+  "evidencePack": "99q-m1-settlement-broadcast-20261109.json",
+  "settlementId": "876c865b-c746-5e99-bdf7-e6861d7a988a",
+  "ullBroadcastId": "ULL-BCAST-20261109141602",
+  "note": "Gold grant-lending tranche of the 99Q M1 settlement; conversion broadcast leg validated 2026-11-09. Gold custody/assay evidence remains outstanding per caveat.",
+  "scope": "Validates the M1 settlement conversion leg only; does not by itself evidence bank-side custody, gold assay, or burn-cycle execution."
+ }
 }
