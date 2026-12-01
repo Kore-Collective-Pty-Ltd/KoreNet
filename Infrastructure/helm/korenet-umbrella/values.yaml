@@ -2701,6 +2701,29 @@ bank-onboarding:
     denyProductionRails: true
     denyInternalTenants: true
 
+# Tier-1 central platform families. These are enabled by default to preserve
+# existing umbrella behavior; regional edge overlays may set them to false.
+tenant-provisioning:
+  enabled: true
+
+tenant-identity:
+  enabled: true
+
+module-registry:
+  enabled: true
+
+reporting-platform:
+  enabled: true
+
+sentinel-chat:
+  enabled: true
+
+teams-integration:
+  enabled: true
+
+sre-monitoring:
+  enabled: true
+
 security-enforcement:
   enabled: true
   replicaCount: 1
@@ -3708,9 +3731,11 @@ omegaomega-korenet-portal:
   ingress:
     enabled: false
 onboarding-portal:
+  enabled: true
   ingress:
     enabled: false
 orchestration:
+  enabled: true
   ingress:
     enabled: false
 payment-reconciliation:

@@ -10753,7 +10753,7 @@
   },
   {
    "runbookId": "RB-ONBOARD-BBVAESMM-001",
-   "title": "Onboard Banco Bilbao Vizcaya Argentaria, S.A. (BBVAESMM)",
+   "title": "Onboard BBVA, S.A. (BBVAESMM) - namespace completion",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -10779,7 +10779,7 @@
    "directExecutionSupported": true,
    "risk": "HIGH",
    "specPath": "config/runbooks/RB-ONBOARD-BBVAESMM-001.yaml",
-   "scriptPath": "Scripts/rb_bank_onboard_shadow_001.py",
+   "scriptPath": "Scripts/rb_onboard_bbvaesmm_001.py",
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
    "note": "Shared shadow onboarding handler; production_enabled stays false."
