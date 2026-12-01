@@ -25,6 +25,9 @@ import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel
 import { createExecutorReadiness } from './executorReadiness';
 import { GADGET_AUDIT_READ_ID, normalizeGadgetGrantDispatch } from './gadgetAuditReadDispatch';
 import { GADGET_AUDIT_READ_SCRIPT, gadgetAuditReadRegistration } from './gadgetAuditReadRegistration';
+import { GADGET_BACKEND_REPAIR_ID, gadgetAuditBackendRepairRegistration,
+  dispatchGadgetAuditBackendRepair, PRIME_SQL_DIAGNOSTICS_ID,
+  primeSqlDiagnosticsRegistration, dispatchPrimeSqlDiagnostics } from './gadgetAuditBackendRepair';
 import { ZERO_REPLICA_PIN_SCALE_RUNBOOK_ID, ZERO_REPLICA_PIN_SCALE_DISABLE_ENV,
   dispatchZeroReplicaPinScaleRunbook } from './zeroReplicaPinScaleRunbook';
 import { EIB_DEPLOYMENT_PROPOSAL_ID as EIB_INTEGRATION_ROLLOUT_RUNBOOK_ID } from './eibDeploymentProposal';
@@ -7574,6 +7577,12 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     ...gadgetAuditReadRegistration(),
+  },
+  {
+    ...gadgetAuditBackendRepairRegistration(),
+  },
+  {
+    ...primeSqlDiagnosticsRegistration(),
   },
   {
     runbookId: ZERO_REPLICA_PIN_SCALE_RUNBOOK_ID,
@@ -15254,6 +15263,42 @@ function createMcpServer(): McpServer {
             return store.getArtifact(tenant, evidenceCorrelationId, name);
           },
         }
+      );
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(buildRunbookExecutionMessage(runbookId, dispatched));
+      }
+    } else if (runbookId === PRIME_SQL_DIAGNOSTICS_ID) {
+      const authority = getTrustedAuthorities().find(
+        (entry) => entry.authorityId === approvalEnvelope.authorityId
+      );
+      if (!authority) throw new Error('Current Prime diagnostic authority unavailable');
+      const dispatched = await dispatchPrimeSqlDiagnostics(
+        REPO_ROOT, corrId, confirmationPhrase, parameters, approvalEnvelope, authority.publicKeyPem
+      );
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(buildRunbookExecutionMessage(runbookId, dispatched));
+      }
+    } else if (runbookId === GADGET_BACKEND_REPAIR_ID) {
+      const authority = getTrustedAuthorities().find(
+        (entry) => entry.authorityId === approvalEnvelope.authorityId
+      );
+      if (!authority) throw new Error('Current backend approval authority unavailable');
+      const dispatched = await dispatchGadgetAuditBackendRepair(
+        REPO_ROOT, corrId, confirmationPhrase, parameters, approvalEnvelope, authority.publicKeyPem
       );
       result = {
         status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
