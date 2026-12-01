@@ -1,5 +1,5 @@
 runbookId: RB-KORENET-CLOUD-M365-SIGNIN-001
-version: "2.0.0"
+version: "2.1.0"
 status: ACTIVE
 title: VIP Universal Portal Apex-Only Microsoft 365 Business Rollout
 risk: HIGH
@@ -14,7 +14,9 @@ contract:
   confirmationPhraseRequired: true
   executionIntentRequired: true
   autoRollbackOnFailure: true
-  dryRunByDefault: true
+  dryRunByDefault: false
+  amendedBy: owner-directive-2026-11-22
+  executablePosture: live-production
 
 decision:
   canonicalHost: korenet.cloud

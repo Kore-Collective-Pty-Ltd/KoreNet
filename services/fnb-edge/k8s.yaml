@@ -65,7 +65,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-edge
-          image: korenetsacr.azurecr.io/fnb-edge@sha256:3e64f8731d05ef0927bbe607ed8767b9ec4ffd7fd72a8348e5d1e5f8ca05cdad
+          image: korenetsacr.azurecr.io/fnb-edge@sha256:a354946d3ec209462a2c0e9e3f21cad3f05cec032bad72ada1b7218f57bb62a6
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

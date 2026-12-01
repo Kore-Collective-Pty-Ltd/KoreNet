@@ -3,7 +3,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet-api
   pullPolicy: Always
-  tag: "77.7.53-vaultpair"
+  tag: "77.7.7"
 nameOverride: ''
 fullnameOverride: ''
 serviceAccount:
@@ -88,7 +88,7 @@ env:
   - name: MessageBus__Port
     value: '5671'
   - name: Redis__Host
-    value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    value: korenet-redis.redis.cache.windows.net
   - name: Redis__Port
     value: '6380'
   - name: Redis__Ssl

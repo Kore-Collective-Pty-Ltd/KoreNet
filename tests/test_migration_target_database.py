@@ -1,9 +1,9 @@
 """Tests for the migration target-database assertion.
 
-Every logical target falls back to the shared ``KORENET_PG_CONNECTION_STRING``.
-Without a guard, a missing target-specific variable silently applies that target's
-migrations to whatever the shared string points at - for ``entities`` that means
-creating the entities schema in ``postgres`` rather than ``korenet_entities``.
+Every logical target is a schema inside the single consolidated ``KoreNetProd``
+database and resolves through the shared ``KORENET_SQL_CONNECTION_STRING``
+family of variables. Without a guard, a mis-pointed connection string silently
+applies a target's migrations to the wrong physical database.
 """
 
 from __future__ import annotations
@@ -27,47 +27,48 @@ def _orchestrator():
     return mod
 
 
-ADO = "Server=korenetprog.postgres.database.azure.com;Database={db};User Id=u;Password=p;Ssl Mode=Require;"
-URI = "postgresql://u:p@korenetprog.postgres.database.azure.com:5432/{db}?sslmode=require"
+ADO = "Server=korenet-sql-san-prod.database.windows.net,1433;Initial Catalog={db};User ID=u;Password=p;Encrypt=True;"
+URI = "mssql+pyodbc://u:p@korenet-sql-san-prod.database.windows.net:1433/{db}?driver=ODBC+Driver+18"
+MSSQL_URI = "sqlserver://u:p@korenet-sql-san-prod.database.windows.net:1433/{db}"
 
 
-@pytest.mark.parametrize("template", [ADO, URI])
-@pytest.mark.parametrize(
-    "target,db",
-    [("entities", "korenet_entities"), ("fabric", "korenet_fabric"), ("crm", "korenet_crm")],
-)
-def test_matching_database_is_accepted(template: str, target: str, db: str) -> None:
+@pytest.mark.parametrize("template", [ADO, URI, MSSQL_URI])
+@pytest.mark.parametrize("target", ["entities", "fabric", "crm", "korenet"])
+def test_consolidated_database_is_accepted(template: str, target: str) -> None:
     m = _orchestrator()
-    m.assert_expected_database(target, template.format(db=db), source_env_var="X")
+    m.assert_expected_database(target, template.format(db="KoreNetProd"), source_env_var="X")
 
 
-@pytest.mark.parametrize("template", [ADO, URI])
-def test_shared_fallback_to_postgres_is_refused(template: str) -> None:
+@pytest.mark.parametrize("template", [ADO])
+@pytest.mark.parametrize("db", ["postgres", "korenet_entities", "korenet_fabric"])
+def test_non_consolidated_database_is_refused(template: str, db: str) -> None:
     """The exact accident this guard exists to prevent."""
     m = _orchestrator()
-    with pytest.raises(RuntimeError, match="korenet_entities"):
+    with pytest.raises(RuntimeError, match="Refusing to run 'entities'"):
         m.assert_expected_database(
             "entities",
-            template.format(db="postgres"),
-            source_env_var="KORENET_PG_CONNECTION_STRING",
+            template.format(db=db),
+            source_env_var="KORENET_SQL_CONNECTION_STRING",
         )
 
 
-def test_error_names_the_variable_that_should_be_set() -> None:
+def test_error_names_the_source_variable() -> None:
     m = _orchestrator()
-    with pytest.raises(RuntimeError, match="KORENET_PG_CONNECTION_STRING_ENTITIES"):
+    with pytest.raises(RuntimeError, match="KORENET_SQL_CONNECTION_STRING"):
         m.assert_expected_database(
             "entities",
             ADO.format(db="postgres"),
-            source_env_var="KORENET_PG_CONNECTION_STRING",
+            source_env_var="KORENET_SQL_CONNECTION_STRING",
         )
 
 
-@pytest.mark.parametrize("target", ["persistence", "onboarding", "topology", "swift"])
-def test_undocumented_targets_are_unconstrained(target: str) -> None:
-    """Targets whose physical database is not documented must not be pinned to a guess."""
+def test_korenet_sql_database_override_is_honored(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Non-prod consolidated databases override the default via KORENET_SQL_DATABASE."""
     m = _orchestrator()
-    m.assert_expected_database(target, ADO.format(db="postgres"), source_env_var="X")
+    monkeypatch.setenv("KORENET_SQL_DATABASE", "KoreNetTest")
+    m.assert_expected_database(
+        "entities", ADO.format(db="KoreNetTest"), source_env_var="X"
+    )
 
 
 def test_unparseable_connection_string_does_not_block() -> None:
@@ -80,18 +81,18 @@ def test_resolve_conn_string_enforces_the_assertion(monkeypatch: pytest.MonkeyPa
     m = _orchestrator()
     for key in m.CONN_STRING_ENV_VARS["entities"]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", ADO.format(db="postgres"))
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", ADO.format(db="postgres"))
     with pytest.raises(RuntimeError, match="Refusing to run 'entities'"):
         m.resolve_conn_string("entities")
 
 
-def test_resolve_conn_string_accepts_correct_target_variable(
+def test_resolve_conn_string_accepts_consolidated_target(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     m = _orchestrator()
     for key in m.CONN_STRING_ENV_VARS["entities"]:
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv(
-        "KORENET_PG_CONNECTION_STRING_ENTITIES", ADO.format(db="korenet_entities")
+        "KORENET_SQL_CONNECTION_STRING", ADO.format(db="KoreNetProd")
     )
     assert m.resolve_conn_string("entities")

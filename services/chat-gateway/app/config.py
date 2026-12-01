@@ -149,16 +149,16 @@ class Settings:
         default_factory=lambda: _env("AZURE_OPENAI_AD_TOKEN")
     )
     # Azure chain: Foundry model-router picks the GPT tier per request, then
-    # gpt-6-astra, then gpt-5.5. All three are deployed on KoreHubServices.
+    # gpt-6.1-sol, gpt-6-astra, gpt-5.5. All are deployed on KoreHubServices.
     azure_chat_deployment: str = field(
         default_factory=lambda: _env("AZURE_OPENAI_DEPLOYMENT", "model-router")
     )
     azure_fallback_deployments: tuple[str, ...] = field(
         default_factory=lambda: tuple(
             d.strip()
-            for d in _env("CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-6-astra,gpt-5.5").split(
-                ","
-            )
+            for d in _env(
+                "CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-6.1-sol,gpt-6-astra,gpt-5.5"
+            ).split(",")
             if d.strip()
         )
     )
@@ -169,8 +169,22 @@ class Settings:
     stt_deployment: str = field(
         default_factory=lambda: _env("BENJII_STT_DEPLOYMENT", "whisper")
     )
+    # Image generation lives on the vantis-foundry Foundry account — the
+    # dall-e-3 deployment is retired on Azure OpenAI. Live image deployments
+    # on vantis-foundry: gpt-image-2, gpt-image-1.5, FLUX.2-pro.
+    azure_image_endpoint: str = field(
+        default_factory=lambda: _env(
+            "AZURE_IMAGE_ENDPOINT",
+            "https://vantis-foundry.cognitiveservices.azure.com",
+        ).rstrip("/")
+    )
+    # vantis-foundry has its own key; falls back to the shared OpenAI key or
+    # the Entra/Workload-Identity token when unset.
+    azure_image_api_key: str = field(
+        default_factory=lambda: _env("AZURE_IMAGE_API_KEY")
+    )
     image_deployment: str = field(
-        default_factory=lambda: _env("CHAT_GATEWAY_IMAGE_DEPLOYMENT", "dall-e-3")
+        default_factory=lambda: _env("CHAT_GATEWAY_IMAGE_DEPLOYMENT", "gpt-image-2")
     )
     embedding_deployment: str = field(
         default_factory=lambda: _env(

@@ -1,27 +1,19 @@
 #!/usr/bin/env python3
 """
-Verify vault fund movement by checking PostgreSQL database directly
+Verify vault fund movement by checking the SQL Server / Azure SQL database
+directly.
 """
 import os
 import sys
 import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
-try:
-    import psycopg2
-    from psycopg2.extras import RealDictCursor
-except ImportError:
-    print("Installing psycopg2...")
-    os.system("pip3 install psycopg2-binary > /dev/null 2>&1")
-    import psycopg2
-    from psycopg2.extras import RealDictCursor
+_REPO_ROOT = Path(__file__).resolve().parent
+if str(_REPO_ROOT / "Scripts") not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT / "Scripts"))
 
-# Database connection details from AKS secrets
-DB_HOST = os.getenv("KORENET_PG_HOST", os.getenv("POSTGRES_HOST", "korenetprog.postgres.database.azure.com"))
-DB_PORT = os.getenv("POSTGRES_PORT", "5432")
-DB_NAME = os.getenv("POSTGRES_DB", "korenet_fabric")
-DB_USER = os.getenv("POSTGRES_USER", "korenet")
-DB_PASSWORD = os.getenv("POSTGRES_PASSWORD")
+from _sql_env import connect, try_sql_connection_string  # noqa: E402
 
 VAULT_ID = "KoreNet-Treasury-Primary"
 TRANSACTION_ID = "01112502/01140001-840c-0a1b-03e8-00010e3d41c0"
@@ -29,16 +21,9 @@ EXPECTED_AMOUNT = 2000000000.00
 
 
 def connect_db():
-    """Connect to PostgreSQL database"""
+    """Connect to the SQL Server database via the shared env resolver."""
     try:
-        conn = psycopg2.connect(
-            host=DB_HOST,
-            port=DB_PORT,
-            database=DB_NAME,
-            user=DB_USER,
-            password=DB_PASSWORD,
-            connect_timeout=10,
-        )
+        conn = connect(timeout=10)
         return conn
     except Exception as e:
         print(f"✗ Database connection failed: {e}")
@@ -48,18 +33,21 @@ def connect_db():
 def check_vault_balance(conn):
     """Check current vault balance"""
     try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        with conn.dict_cursor() as cur:
             # Try multiple table names
             queries = [
-                f"SELECT * FROM vaults WHERE vault_id = '{VAULT_ID}' OR vault_name = '{VAULT_ID}'",
-                f"SELECT * FROM vault WHERE vault_id = '{VAULT_ID}' OR vault_name = '{VAULT_ID}'",
-                f"SELECT * FROM korevault WHERE vault_id = '{VAULT_ID}' OR vault_name = '{VAULT_ID}'",
-                "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE '%vault%'",
+                "SELECT * FROM vaults WHERE vault_id = %s OR vault_name = %s",
+                "SELECT * FROM vault WHERE vault_id = %s OR vault_name = %s",
+                "SELECT * FROM korevault WHERE vault_id = %s OR vault_name = %s",
+                "SELECT TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE '%vault%'",
             ]
 
             for query in queries:
                 try:
-                    cur.execute(query)
+                    if "%s" in query:
+                        cur.execute(query, (VAULT_ID, VAULT_ID))
+                    else:
+                        cur.execute(query)
                     results = cur.fetchall()
                     if results:
                         print(f"✓ Query successful: {query}")
@@ -79,21 +67,40 @@ def check_vault_balance(conn):
 def check_transactions(conn):
     """Check recent transactions"""
     try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            # Get timestamp for last 24 hours
+        with conn.dict_cursor() as cur:
             yesterday = datetime.now(timezone.utc) - timedelta(hours=24)
 
             queries = [
-                f"SELECT * FROM transactions WHERE transaction_id = '{TRANSACTION_ID}' OR reference LIKE '%{TRANSACTION_ID}%'",
-                f"SELECT * FROM payments WHERE transaction_id = '{TRANSACTION_ID}' OR payment_id LIKE '%01112502%'",
-                f"SELECT * FROM escrow_transactions WHERE transaction_id = '{TRANSACTION_ID}'",
-                f"SELECT * FROM vault_transactions WHERE vault_id = '{VAULT_ID}' AND created_at > '{yesterday.isoformat()}'",
-                "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND (table_name LIKE '%transaction%' OR table_name LIKE '%payment%' OR table_name LIKE '%escrow%')",
+                (
+                    "SELECT * FROM transactions WHERE transaction_id = %s OR reference LIKE %s",
+                    (TRANSACTION_ID, f"%{TRANSACTION_ID}%"),
+                ),
+                (
+                    "SELECT * FROM payments WHERE transaction_id = %s OR payment_id LIKE %s",
+                    (TRANSACTION_ID, "%01112502%"),
+                ),
+                (
+                    "SELECT * FROM escrow_transactions WHERE transaction_id = %s",
+                    (TRANSACTION_ID,),
+                ),
+                (
+                    "SELECT * FROM vault_transactions WHERE vault_id = %s AND created_at > %s",
+                    (VAULT_ID, yesterday.isoformat()),
+                ),
+                (
+                    "SELECT TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES "
+                    "WHERE TABLE_NAME LIKE '%transaction%' OR TABLE_NAME LIKE '%payment%' "
+                    "OR TABLE_NAME LIKE '%escrow%'",
+                    None,
+                ),
             ]
 
-            for query in queries:
+            for query, params in queries:
                 try:
-                    cur.execute(query)
+                    if params:
+                        cur.execute(query, params)
+                    else:
+                        cur.execute(query)
                     results = cur.fetchall()
                     if results:
                         print(f"✓ Query successful: {query[:100]}...")
@@ -113,16 +120,19 @@ def check_transactions(conn):
 def check_swift_messages(conn):
     """Check SWIFT MT103 messages"""
     try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        with conn.dict_cursor() as cur:
             queries = [
-                f"SELECT * FROM swift_messages WHERE transaction_id = '{TRANSACTION_ID}'",
-                f"SELECT * FROM mt103_messages WHERE transaction_id = '{TRANSACTION_ID}'",
-                "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name LIKE '%swift%'",
+                "SELECT * FROM swift_messages WHERE transaction_id = %s",
+                "SELECT * FROM mt103_messages WHERE transaction_id = %s",
+                "SELECT TABLE_NAME AS table_name FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME LIKE '%swift%'",
             ]
 
             for query in queries:
                 try:
-                    cur.execute(query)
+                    if "%s" in query:
+                        cur.execute(query, (TRANSACTION_ID,))
+                    else:
+                        cur.execute(query)
                     results = cur.fetchall()
                     if results:
                         print(f"✓ Query successful: {query[:100]}...")
@@ -142,19 +152,18 @@ def check_swift_messages(conn):
 def list_all_tables(conn):
     """List all tables in database"""
     try:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+        with conn.dict_cursor() as cur:
             cur.execute(
                 """
-                SELECT table_name 
-                FROM information_schema.tables 
-                WHERE table_schema = 'public' 
-                ORDER BY table_name
+                SELECT TABLE_SCHEMA AS table_schema, TABLE_NAME AS table_name
+                FROM INFORMATION_SCHEMA.TABLES
+                ORDER BY TABLE_SCHEMA, TABLE_NAME
             """
             )
             tables = cur.fetchall()
             print("\n✓ Available tables in database:")
             for table in tables:
-                print(f"  - {table['table_name']}")
+                print(f"  - {table['table_schema']}.{table['table_name']}")
             return tables
     except Exception as e:
         print(f"✗ Error listing tables: {e}")
@@ -168,12 +177,14 @@ if __name__ == "__main__":
     print(f"Vault ID: {VAULT_ID}")
     print(f"Transaction ID: {TRANSACTION_ID}")
     print(f"Expected Debit: ${EXPECTED_AMOUNT:,.2f} USD")
-    print(f"Database: {DB_HOST}:{DB_PORT}/{DB_NAME}")
     print("=" * 80)
 
-    if not DB_PASSWORD:
-        print("\n✗ POSTGRES_PASSWORD environment variable not set")
-        print("Cannot connect to database without password")
+    if not try_sql_connection_string():
+        print("\n✗ No SQL Server connection string resolvable")
+        print(
+            "Set KORENET_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING / "
+            "ConnectionStrings__* (Postgres variables are not honoured)"
+        )
         sys.exit(1)
 
     conn = connect_db()

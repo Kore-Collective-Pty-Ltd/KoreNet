@@ -28,6 +28,11 @@ jobs:
         working-directory: services/omega10/treasury-os
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -53,6 +58,11 @@ jobs:
         working-directory: Tools/mcp-treasury-os-server
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -67,6 +77,11 @@ jobs:
         working-directory: services/koretreasury
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

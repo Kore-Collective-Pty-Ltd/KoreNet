@@ -1,4 +1,4 @@
-"""KoreNet PostgreSQL migrations — versioned, idempotent.
+"""KoreNet SQL Server migrations — versioned, idempotent.
 
 Each migration module exposes:
   * ``REVISION``        — unique migration id (timestamp-prefixed)
@@ -6,11 +6,11 @@ Each migration module exposes:
   * ``DEPENDS_ON``      — list of other revisions that must apply first
   * ``TARGET_DATABASE`` — logical DB key (``"fabric"`` / ``"entities"`` / ...)
   * ``DESCRIPTION``     — human-readable summary
-  * ``up()``            — list of SQL statements to apply forward
-  * ``down()``          — list of SQL statements to roll back
+  * ``up()``            — list of T-SQL statements to apply forward
+  * ``down()``          — list of T-SQL statements to roll back
 
 Orchestrator: ``Scripts/orchestrate_migrations.py`` walks the registry in
-dependency order, opens a psycopg2 connection per target database, executes
+dependency order, opens a pyodbc connection per target database, executes
 each pending revision inside a transaction, and inserts a row into
 ``__ef_migrations_history`` so re-runs are idempotent.
 """

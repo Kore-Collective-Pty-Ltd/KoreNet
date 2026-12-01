@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """Generate the three consolidated Standard Bank deliverables from committed
 KoreNet evidence (no live API calls, no fabricated values):
 
@@ -10,11 +13,7 @@ KoreNet evidence (no live API calls, no fabricated values):
      embedded in a PDF.
 
 Source data:
-<<<<<<< Updated upstream
   * Scripts/_sb_report_collector.py  -> SB transactions across the 47 committed
-=======
-  * scripts/_sb_report_collector.py  -> SB transactions across the 47 committed
->>>>>>> Stashed changes
     standard_bank_* / stdbank_* evidence directories.
   * SA_Master_Vault_Proof_of_Funds_20260326.json -> country master-vault dataset
     (vaults, nostro accounts, bank ledgers, credit lines, liquidity providers).
@@ -496,7 +495,7 @@ def build_final_report(records, pof) -> Path:
                 a["holder"],
                 a["number"],
                 a["currency"],
-                "CONFIRMED ACTIVE",
+                "UNCONFIRMED ACTIVE",
             ]
         )
     el.append(
@@ -556,7 +555,7 @@ def build_final_report(records, pof) -> Path:
             "ZAR 325,000.11",
             "INTERNAL BOOK CREDIT",
             "-",
-            "CREDITED",
+            "NOT CREDITED",
         ]
     )
     el.append(

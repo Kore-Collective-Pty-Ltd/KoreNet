@@ -1,3 +1,87 @@
+import type { ExecutorPersistence } from './executorPersistence';
+
+const PCF_ERROR_TYPES = new Set([
+  'ValidationError', 'ClientAuthenticationError', 'CredentialUnavailableError',
+  'Error', 'OperationalError', 'InterfaceError', 'ProgrammingError', 'DataError',
+  'IntegrityError', 'NotSupportedError', 'InternalError', 'ImportError',
+  'ModuleNotFoundError', 'FileNotFoundError', 'TimeoutError', 'OSError',
+  'PermissionError', 'UnicodeDecodeError', 'JSONDecodeError',
+  'RuntimeError',
+]);
+
+export function sanitizedPcfSchemaDiagnostic(
+  stdoutTail: string,
+  correlationId: string,
+): Record<string, string | boolean> {
+  try {
+    const payload: unknown = JSON.parse(stdoutTail);
+    if (payload === null || typeof payload !== 'object' || Array.isArray(payload)) {
+      return { diagnosticStatus: 'UNAVAILABLE' };
+    }
+    const parsed = payload as Record<string, unknown>;
+    if (parsed['runbookId'] !== 'RB-PCF-STATE-SCHEMA-PREPARE-001'
+        || parsed['correlationId'] !== correlationId
+        || !['COMPLETED', 'FAILED'].includes(String(parsed['status']))) {
+      return { diagnosticStatus: 'UNAVAILABLE' };
+    }
+    const diagnostic: Record<string, string | boolean> = {
+      diagnosticStatus: 'AVAILABLE',
+      scriptStatus: String(parsed['status']),
+    };
+    if (typeof parsed['errorType'] === 'string') {
+      diagnostic['errorType'] = PCF_ERROR_TYPES.has(parsed['errorType'])
+        ? parsed['errorType'] : 'UNCLASSIFIED';
+    }
+    if (typeof parsed['sqlState'] === 'string' && /^[A-Z0-9]{5}$/.test(parsed['sqlState'])) {
+      diagnostic['sqlState'] = parsed['sqlState'];
+    }
+    if (parsed['mode'] === 'DRY_RUN' || parsed['mode'] === 'EXECUTE') {
+      diagnostic['mode'] = parsed['mode'];
+    }
+    for (const field of ['schemaPrepared', 'requiresStateReconciliation']) {
+      if (typeof parsed[field] === 'boolean') diagnostic[field] = parsed[field];
+    }
+    const reasonCodes: Record<string, string> = {
+      'PCF schema preparation permissions are missing': 'SQL_SCHEMA_PERMISSIONS_MISSING',
+      'PCF preparation database identity mismatch': 'SQL_DATABASE_IDENTITY_MISMATCH',
+      'Bundled PCF schema hash mismatch': 'SCHEMA_ARTIFACT_HASH_MISMATCH',
+      'PCF state schema columns are missing or incompatible': 'SQL_SCHEMA_SHAPE_MISMATCH',
+    };
+    if (typeof parsed['reason'] === 'string' && Object.hasOwn(reasonCodes, parsed['reason'])) {
+      diagnostic['reasonCode'] = reasonCodes[parsed['reason']];
+    }
+    return diagnostic;
+  } catch {
+    return { diagnosticStatus: 'UNAVAILABLE' };
+  }
+}
+
+export async function retainPcfFailureDiagnostic(
+  store: Pick<ExecutorPersistence, 'putArtifact'>,
+  tenantId: string,
+  correlationId: string,
+  dispatched: { status: string; exitCode: number | null; stdoutTail: string },
+): Promise<string> {
+  let errorType = 'diagnostic-unavailable';
+  try {
+    const payload: unknown = JSON.parse(dispatched.stdoutTail);
+    if (payload !== null && typeof payload === 'object' && 'errorType' in payload
+        && typeof payload.errorType === 'string' && PCF_ERROR_TYPES.has(payload.errorType)) {
+      errorType = payload.errorType;
+    }
+  } catch {
+    errorType = 'diagnostic-unavailable';
+  }
+  return store.putArtifact(tenantId, correlationId, 'pcf-schema.failure-diagnostic.json',
+    Buffer.from(JSON.stringify({
+      status: dispatched.status === 'FAILED' ? 'FAILED' : 'UNKNOWN',
+      exitCode: Number.isSafeInteger(dispatched.exitCode) ? dispatched.exitCode : null,
+      errorType,
+      ...(sanitizedPcfSchemaDiagnostic(dispatched.stdoutTail, correlationId)['diagnosticStatus'] === 'AVAILABLE'
+        ? { diagnostic: sanitizedPcfSchemaDiagnostic(dispatched.stdoutTail, correlationId) } : {}),
+    })));
+}
+
 export function sanitizedRunbookReason(stdoutTail: string): string {
   try {
     const payload = JSON.parse(stdoutTail) as Record<string, unknown>;

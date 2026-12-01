@@ -6,7 +6,7 @@
 FROM korenetsaacr.azurecr.io/korenet-portal:7.7.14-operator-philip-20260613
 
 USER root
-RUN pip install --no-cache-dir requests==2.31.0 \
+RUN pip install --no-cache-dir requests==2.31.0 msal==1.30.0 \
  && mkdir -p /app/config/portal
 COPY app /app/app
 COPY visibility_settlements.json /app/config/portal/visibility_settlements.json

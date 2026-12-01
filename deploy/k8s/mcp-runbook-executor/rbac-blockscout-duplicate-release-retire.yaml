@@ -1,0 +1,101 @@
+# Least-privilege permissions for RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.
+# Delete is limited to the exact objects of the non-Argo Helm releases
+# korenet/korenet-akskoreneet-korechain-blockscout-backend and
+# korenet/korenet-akskoreneet-explorer. The live Argo explorer
+# Deployments and the shared ServiceAccount korechain-blockscout are read-only here.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: blockscout-duplicate-release-retire-executor
+  namespace: korenet
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames:
+      - korenet-akskoreneet-korechain-blockscout-backend-frontend
+      - korenet-akskoreneet-korechain-blockscout-backend-backend
+      - korenet-akskoreneet-explorer-frontend
+      - korenet-akskoreneet-explorer-backend
+    verbs: ["get", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames:
+      - korenet-akskoreneet-korechain-blockscout-backend
+      - korenet-akskoreneet-korechain-blockscout-frontend
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["services"]
+    resourceNames:
+      - korenet-akskoreneet-korechain-blockscout-backend-frontend
+      - korenet-akskoreneet-korechain-blockscout-backend-backend
+      - korenet-akskoreneet-explorer-frontend
+      - korenet-akskoreneet-explorer-backend
+    verbs: ["get", "delete"]
+  - apiGroups: ["secrets-store.csi.x-k8s.io"]
+    resources: ["secretproviderclasses"]
+    resourceNames:
+      - korenet-akskoreneet-korechain-blockscout-backend-kv
+      - korenet-akskoreneet-explorer-kv
+    verbs: ["get", "delete"]
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames:
+      - sh.helm.release.v1.korenet-akskoreneet-korechain-blockscout-backend.v1
+      - sh.helm.release.v1.korenet-akskoreneet-korechain-blockscout-backend.v2
+      - sh.helm.release.v1.korenet-akskoreneet-korechain-blockscout-backend.v3
+      - sh.helm.release.v1.korenet-akskoreneet-explorer.v1
+      - sh.helm.release.v1.korenet-akskoreneet-explorer.v2
+      - sh.helm.release.v1.korenet-akskoreneet-explorer.v3
+    verbs: ["get", "delete"]
+  - apiGroups: [""]
+    resources: ["serviceaccounts"]
+    resourceNames: ["korechain-blockscout"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["list"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: blockscout-duplicate-release-retire-executor
+  namespace: korenet
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: blockscout-duplicate-release-retire-executor
+---
+# Routing check also covers namespace default (etherscan bridge ExternalName lives there).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: blockscout-duplicate-release-route-check
+  namespace: default
+rules:
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["list"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: blockscout-duplicate-release-route-check
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: mcp-runbook-executor-sa
+    namespace: korenet-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: blockscout-duplicate-release-route-check

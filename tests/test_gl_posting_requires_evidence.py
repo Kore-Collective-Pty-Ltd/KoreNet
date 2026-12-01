@@ -77,6 +77,7 @@ _BANK_EVIDENCE = re.compile(
     r"(?i)\b("
     r"evidence_?ref|bank_?reference|acct_?svcr_?ref|"
     r"inward_?confirmation|confirmation_?id|confirmed_?by_?bank|"
+    r"bank_?confirmation|confirmation_?ref|confirmation_?hash|"
     r"bank_?ack|acknowledg|"
     r"mt9[0-5]\d|camt\.?0[35][0-9]|pacs\.?002|pain\.?002"
     r")\b"
@@ -140,7 +141,12 @@ def collect_findings(root: Path) -> list[str]:
         lines = text.splitlines()
         relative = path.relative_to(root).as_posix()
         for index, line in enumerate(lines):
-            if not _POSTS_TO_GL.search(line):
+            match = _POSTS_TO_GL.search(line)
+            if not match:
+                continue
+            # A WHERE predicate ("... WHERE gl_posted = 1") filters rows; it does
+            # not post to the ledger. Monitoring queries legitimately count on it.
+            if re.search(r"(?i)\bWHERE\b", line[: match.start()]):
                 continue
             if _has_evidence_in_scope(lines, index):
                 continue

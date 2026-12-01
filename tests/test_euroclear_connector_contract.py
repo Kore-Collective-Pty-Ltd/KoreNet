@@ -52,7 +52,10 @@ def test_missing_configuration_fails_closed(monkeypatch) -> None:
 
     assert connector.connect({}) is False
     assert connector.connected is False
-    assert connector.connectivity_status == "BLOCKED_AUTH_OR_TRANSPORT"
+    # Unprovisioned credentials report UNPROVISIONED (never-onboarded) — a
+    # fail-closed state distinct from BLOCKED_AUTH_OR_TRANSPORT (provisioned
+    # but actively refused).
+    assert connector.connectivity_status == "UNPROVISIONED"
 
 
 def test_connect_requires_real_oauth_token_and_mtls(tmp_path, monkeypatch) -> None:

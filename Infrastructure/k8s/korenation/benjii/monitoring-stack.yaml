@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "human-instruction"
   name: benjii-monitoring
   labels:
     app: benjii
@@ -239,3 +242,17 @@ spec:
             name: benjii-monitoring
             port:
               number: 9093
+
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: benjii-monitoring-pdb
+  annotations:
+    korenet.io/scale-down-requires: "human-instruction"
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: benjii
+      component: monitoring

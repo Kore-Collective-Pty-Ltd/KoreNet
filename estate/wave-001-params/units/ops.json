@@ -1,0 +1,16 @@
+{
+  "name": "ops",
+  "kind": "module",
+  "registerPath": "ops",
+  "manifestPath": "ops/k8s",
+  "hasK8s": true,
+  "manifestSha256": "615502e776dd8343263258cf68cea7819edd8fde687bc13b3f7e9c7228bf4aeb",
+  "imageRef": [
+    "korenetsacr.azurecr.io/autoheal-controller:0.1.0",
+    "korenetsacr.azurecr.io/autoheal-monitoring:7.7.7",
+    "python:3.11-slim"
+  ],
+  "imageDigest": "sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603",
+  "verdict": "NO-IMAGE",
+  "notes": "Primary set = ops/k8s (Deployments autoheal-controller, autoheal-monitoring, monitoring-dashboard in ns korenet-autoheal); sibling sets ops/autoheal-controller/k8s.yaml (variant tag), ops/ingress (11 ingresses), ops/patches (korenet-api patches) not hashed. | autoheal-controller:0.1.0 absent; autoheal-monitoring:7.7.7 resolved sha256:3a2ca32d (2026-10-05). Manifest evidence retained; image must be built+pushed before wave. (partial: autoheal-monitoring only)"
+}

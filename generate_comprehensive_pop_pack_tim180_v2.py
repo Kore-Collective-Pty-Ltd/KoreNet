@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Comprehensive POP (Proof of Payment) Pack Generator v2
 =======================================================
@@ -321,7 +324,7 @@ class ComprehensivePOPPackGenerator:
         # Verification section
         elements.append(Paragraph("<b>VERIFICATION</b>", styles["KoreHeading"]))
         ver_data = [
-            ["Status:", "PAYMENT EXECUTED SUCCESSFULLY"],
+            ["Status:", "PAYMENT UNVERIFIED"],
             ["Settlement Time:", TRANSACTION["settlement_time"]],
             [
                 "Verification Hash:",
@@ -439,9 +442,9 @@ class ComprehensivePOPPackGenerator:
         # Credit status
         elements.append(Paragraph("<b>CREDIT STATUS</b>", styles["KoreHeading"]))
         status_data = [
-            ["Ledger Status:", "POSTED"],
+            ["Ledger Status:", "NOT_POSTED"],
             ["Kore Status:", "ANCHORED"],
-            ["Visibility State:", "SPENDABLE"],
+            ["Visibility State:", "NOT_EVIDENCED"],
             ["APO State:", "AVAILABLE"],
             ["Funds Available:", "IMMEDIATELY"],
         ]
@@ -490,21 +493,21 @@ class ComprehensivePOPPackGenerator:
                 "UMA Protocol Gateway",
                 "CONVERTED",
             ],
-            ["2026-01-04 20:18:03", "SETTLEMENT", "KoreNet Settlement", "SETTLED"],
+            ["2026-01-04 20:18:03", "SETTLEMENT", "KoreNet Settlement", "UNCONFIRMED"],
             [
                 "2026-01-04 20:18:04",
                 "ESCROW_RELEASE",
                 "Escrow Smart Contract",
-                "RELEASED",
+                "RELEASE_UNCONFIRMED",
             ],
-            ["2026-01-04 20:18:04", "CREDIT_POSTING", "UMA.me Ledger", "POSTED"],
+            ["2026-01-04 20:18:04", "CREDIT_POSTING", "UMA.me Ledger", "NOT_POSTED"],
             [
                 "2026-01-04 20:18:04",
                 "ULL_BROADCAST",
                 "Universal Ledger Layer",
                 "SYNCED",
             ],
-            ["2026-01-04 20:18:04", "COMPLETION", "KoreNet Orchestrator", "COMPLETED"],
+            ["2026-01-04 20:18:04", "COMPLETION", "KoreNet Orchestrator", "NOT_EVIDENCED"],
         ]
 
         tracker_table = Table(tracking_events, colWidths=[85, 85, 105, 65])
@@ -579,14 +582,14 @@ class ComprehensivePOPPackGenerator:
                 "KoreNet",
                 "20:18:01",
                 f"COMP-{uuid.uuid4().hex[:6].upper()}",
-                "APPROVED",
+                "UNVERIFIED",
             ],
             [
                 "Escrow ACK",
                 "Smart Contract",
                 "20:18:02",
                 f"ESC-{uuid.uuid4().hex[:6].upper()}",
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
             [
                 "Router ACK",
@@ -600,21 +603,21 @@ class ComprehensivePOPPackGenerator:
                 "UMA Protocol",
                 "20:18:03",
                 f"UMA-{uuid.uuid4().hex[:6].upper()}",
-                "ACCEPTED",
+                "UNVERIFIED",
             ],
             [
                 "Settlement ACK",
                 "Settlement",
                 "20:18:03",
                 f"STL-{uuid.uuid4().hex[:6].upper()}",
-                "SETTLED",
+                "UNCONFIRMED",
             ],
             [
                 "Credit ACK",
                 "UMA.me",
                 "20:18:04",
                 f"CRD-{uuid.uuid4().hex[:6].upper()}",
-                "CREDITED",
+                "NOT CREDITED",
             ],
             [
                 "ULL ACK",
@@ -628,7 +631,7 @@ class ComprehensivePOPPackGenerator:
                 "Operations",
                 "20:18:04",
                 f"OPS-{uuid.uuid4().hex[:6].upper()}",
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
             [
                 "Audit ACK",
@@ -662,7 +665,7 @@ class ComprehensivePOPPackGenerator:
         elements.append(Paragraph("<b>ACK Summary</b>", styles["KoreHeading"]))
         elements.append(
             Paragraph(
-                f"Total ACKs: <b>10</b> | Status: <b>ALL CONFIRMED</b> | "
+                f"Total ACKs: <b>10</b> | Status: <b>ALL UNCONFIRMED</b> | "
                 f"""Chain Hash: <b>{hashlib.sha256(f"ACK-{TRANSACTION['uetr']}".encode()).hexdigest()[:20]}</b>""",
                 styles["KoreNormal"],
             )
@@ -679,19 +682,19 @@ class ComprehensivePOPPackGenerator:
             [
                 "Payment Initiation",
                 f"From {TRANSACTION['sender']['name']}",
-                "CONFIRMED",
+                "UNCONFIRMED",
             ],
-            ["Compliance Clearance", "AML/KYC/OFAC/Basel III passed", "CLEARED"],
-            ["Escrow Lock", "Funds locked in escrow", "CONFIRMED"],
-            ["Routing", "Routed via Kore Router", "CONFIRMED"],
-            ["UMA Conversion", "USD to UMA format", "CONFIRMED"],
-            ["Settlement", "Executed on KoreNet", "CONFIRMED"],
-            ["Escrow Release", "Funds released", "CONFIRMED"],
-            ["Credit Posting", f"To {TRANSACTION['receiver']['name']}", "CONFIRMED"],
-            ["ULL Sync", "Anchored on Universal Ledger", "CONFIRMED"],
-            ["Blockchain", "Hash recorded", "CONFIRMED"],
-            ["Audit", "Trail recorded", "CONFIRMED"],
-            ["Final", "Transaction completed", "CONFIRMED"],
+            ["Compliance Clearance", "AML/KYC/OFAC/Basel III passed", "UNVERIFIED"],
+            ["Escrow Lock", "Funds locked in escrow", "UNCONFIRMED"],
+            ["Routing", "Routed via Kore Router", "UNCONFIRMED"],
+            ["UMA Conversion", "USD to UMA format", "UNCONFIRMED"],
+            ["Settlement", "Executed on KoreNet", "UNCONFIRMED"],
+            ["Escrow Release", "Funds released", "UNCONFIRMED"],
+            ["Credit Posting", f"To {TRANSACTION['receiver']['name']}", "UNCONFIRMED"],
+            ["ULL Sync", "Anchored on Universal Ledger", "UNCONFIRMED"],
+            ["Blockchain", "Hash recorded", "UNCONFIRMED"],
+            ["Audit", "Trail recorded", "UNCONFIRMED"],
+            ["Final", "Transaction completed", "UNCONFIRMED"],
         ]
 
         conf_table = Table(confirmations, colWidths=[100, 200, 70])
@@ -720,7 +723,7 @@ class ComprehensivePOPPackGenerator:
         wire_data = [
             ["Wire Reference:", f"WIRE-{TRANSACTION['trn']}"],
             ["Remittance ID:", f"REM-{TRANSACTION['uetr'][:12]}"],
-            ["Wire Status:", "COMPLETED"],
+            ["Wire Status:", "NOT_EVIDENCED"],
             ["Wire Amount:", f"USD {TRANSACTION['amount']:,.2f}"],
         ]
 
@@ -879,14 +882,14 @@ class ComprehensivePOPPackGenerator:
 
         summary_data = [
             ["Total Entries:", "14"],
-            ["Chain Status:", "VERIFIED"],
+            ["Chain Status:", "UNVERIFIED"],
             [
                 "Merkle Root:",
                 hashlib.sha256(f"MERKLE-{TRANSACTION['uetr']}".encode()).hexdigest()[
                     :28
                 ],
             ],
-            ["Integrity:", "100% VERIFIED"],
+            ["Integrity:", "100% UNVERIFIED"],
         ]
 
         summary_table = Table(summary_data, colWidths=[100, 280])

@@ -50,6 +50,10 @@ Arming requires the full sovereign quorum. Each signs with their LICK signature 
 
 ## SECTION 3 — Human execution steps (performed by a human operator, NOT an agent)
 > These are the steps a human follows **after** Sections 1–2 are fully green. An AI agent does not perform arming.
+>
+> *(mandatory: AGENTS.md live-fire arming gate — arming requires attested
+> rehearsal + quorum signatures + typed phrase; role: authorized operator under
+> quorum; resume automation: never — arming is the irreversible gate itself.)*
 
 1. Operator sets `executeMode=true` in the controlled execution context (out of band; not in the canonical shadow runbook).
 2. Operator re-confirms the PNR gate is `Armed` and `killSwitchArmed=false` immediately before execution.

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 FNB 950M ZAR Forensic Deep Dive Report Generator
 
@@ -416,9 +419,9 @@ class FNB950MForensicDeepDive:
         
         findings = [
             ["Finding Area", "Status", "Conclusion"],
-            ["Transfer Execution", "VERIFIED", "Transfer of ZAR 950M executed and settled on 2025-12-15T13:06:21Z"],
-            ["Balance Reconciliation", "VERIFIED", "Debit/credit entries reconcile: Treasury -950M, Beneficiary +950M"],
-            ["Identifier Consistency", "VERIFIED", "KoreID, UETR, TRN, EscrowID consistent across all artifacts"],
+            ["Transfer Execution", "UNVERIFIED", "Transfer of ZAR 950M executed and settled on 2025-12-15T13:06:21Z"],
+            ["Balance Reconciliation", "UNVERIFIED", "Debit/credit entries reconcile: Treasury -950M, Beneficiary +950M"],
+            ["Identifier Consistency", "UNVERIFIED", "KoreID, UETR, TRN, EscrowID consistent across all artifacts"],
             ["Diverts Detection", "NOT ASSESSABLE", "No post-transfer activity data available in evidence set"],
             ["Hidden Transactions", "NO ANOMALIES DETECTED", "No inconsistencies found within provided evidence set"],
             ["Withdrawals", "NOT ASSESSABLE", "No beneficiary account transaction history available"],
@@ -875,7 +878,7 @@ class FNB950MForensicDeepDive:
             ["Balance Arithmetic", "Verify before + delta = after for both accounts", "PASS - Arithmetic correct"],
             ["Duplicate Escrow References", "Check for conflicting escrow IDs", "PASS - No duplicates found"],
             ["Orphaned References", "Check for identifiers that don't link to other artifacts", "PASS - All references linked"],
-            ["Status Consistency", "Verify settlement status consistent across artifacts", "PASS - Status SETTLED in all"],
+            ["Status Consistency", "Verify settlement status consistent across artifacts", "PASS - Status UNCONFIRMED in all"],
         ]
         
         table = self._create_table(anomaly_tests, col_widths=[50*mm, 70*mm, 50*mm])
@@ -1027,7 +1030,7 @@ class FNB950MForensicDeepDive:
         
         system_status = [
             ["System/Ledger", "Last Known Status", "As-Of Timestamp"],
-            ["KoreNet Settlement", "SETTLED", "2025-12-15T13:06:21Z"],
+            ["KoreNet Settlement", "UNCONFIRMED", "2025-12-15T13:06:21Z"],
             ["Escrow Status", "CONCLUDED (ESC-FNB-INT-20251215-D3BECFB1)", "2025-12-15T13:06:21Z"],
             ["Release Codes", "ISSUED (REL-20251215130621-6a4025)", "2025-12-15T13:06:21Z"],
             ["Compliance Certificate", "ISSUED (CC-20251215-496eb9af)", "2025-12-15T13:06:21Z"],
@@ -1431,9 +1434,9 @@ class FNB950MForensicDeepDive:
                 "beneficiary_name": "Mshindi Bingwa Group Holdings"
             },
             "findings_summary": {
-                "transfer_execution": "VERIFIED",
-                "balance_reconciliation": "VERIFIED",
-                "identifier_consistency": "VERIFIED",
+                "transfer_execution": "UNVERIFIED",
+                "balance_reconciliation": "UNVERIFIED",
+                "identifier_consistency": "UNVERIFIED",
                 "diverts_detection": "NOT_ASSESSABLE",
                 "hidden_transactions": "NO_ANOMALIES_DETECTED",
                 "withdrawals": "NOT_ASSESSABLE",

@@ -1,6 +1,6 @@
 """Payment Receipt Archive - Round 28 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -21,7 +21,7 @@ class ArchivedReceipt:
 class PaymentReceiptArchive:
     """Manages payment receipt archive."""
     def __init__(self) -> None:
-        self._store: Dict[str, ArchivedReceipt] = {}
+        self._store = ScaffoldSharedDict("payment-receipt-archive", ArchivedReceipt)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, receipt_id: str = "", kore_id: str = "", storage_path: str = "", archived_at: str = "", tenant_id: str = "") -> ArchivedReceipt:
         item = ArchivedReceipt(receipt_id=receipt_id, kore_id=kore_id, storage_path=storage_path, archived_at=archived_at, tenant_id=tenant_id)

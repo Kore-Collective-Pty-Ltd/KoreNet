@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate comprehensive PDF documentation pack for Woolworths payment
 Uses local data and successful workflow results
@@ -116,7 +119,7 @@ transaction_data = [
     ['Reference', REFERENCE],
     ['Source Vault', VAULT],
     ['Payment Type', 'T+0 Settlement'],
-    ['Status', 'COMPLETED'],
+    ['Status', 'NOT_EVIDENCED'],
     ['Execution Date', datetime.now(timezone.utc).strftime('%Y-%m-%d')],
     ['Settlement Date', datetime.now(timezone.utc).strftime('%Y-%m-%d')]
 ]
@@ -204,10 +207,10 @@ compliance_data = [
     ['AML Screening', '✓ PASSED', 'KoreNet AML Engine'],
     ['KYC Verification', '✓ PASSED', 'KoreNet KYC Service'],
     ['Sanctions Check', '✓ PASSED', 'KoreNet Compliance'],
-    ['Proof of Reserves', '✓ VERIFIED', 'Vault Custody Service'],
-    ['Transaction Authorization', '✓ APPROVED', 'Superadmin Override'],
-    ['Settlement Confirmation', '✓ COMPLETED', 'KoreNet Settlement'],
-    ['ULL Broadcast', '✓ COMPLETED', 'Universal Ledger Layer'],
+    ['Proof of Reserves', '✓ UNVERIFIED', 'Vault Custody Service'],
+    ['Transaction Authorization', '✓ UNVERIFIED', 'Superadmin Override'],
+    ['Settlement Confirmation', '✓ NOT_EVIDENCED', 'KoreNet Settlement'],
+    ['ULL Broadcast', '✓ NOT_EVIDENCED', 'Universal Ledger Layer'],
     ['Release Workflow', '✓ QUEUED', 'Release Orchestrator']
 ]
 

@@ -1,0 +1,82 @@
+name: CI image-context and TLS contract regression
+on:
+  pull_request:
+    paths:
+      - "services/sentinel-omniview/**"
+      - "KoreNet.Common/**"
+      - "src/KoreNet.AzureSql.Host/**"
+      - ".github/workflows/sentinel-omniview-console-ci.yml"
+      - ".github/workflows/omega-certification-cicd.yml"
+      - ".github/workflows/korenetcloudtls.yml"
+      - ".github/workflows/ci-image-context-tls-contract.yml"
+      - "tests/test_ci_image_and_tls_regression.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-contracts:
+    name: Verify exact Docker contexts and TLS fail-closed guards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests -p "test_ci_image_and_tls_regression.py" -v
+      - name: Check workflow YAML
+        run: |
+          python -m pip install "pyyaml>=6.0,<7"
+          python - <<'PY'
+          import pathlib
+          import yaml
+          for p in (
+              ".github/workflows/sentinel-omniview-console-ci.yml",
+              ".github/workflows/omega-certification-cicd.yml",
+              ".github/workflows/korenetcloudtls.yml",
+              ".github/workflows/ci-image-context-tls-contract.yml",
+          ):
+              doc = yaml.safe_load(pathlib.Path(p).read_text())
+              if not isinstance(doc, dict) or not doc.get("jobs"):
+                  raise SystemExit(f"Missing workflow jobs: {p}")
+              print("YAML_OK", p)
+          PY
+
+  sentinel-container:
+    name: Build Sentinel OmniView image with real shared-library context
+    needs: static-contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate command-center snapshot
+        run: |
+          python -m pip install "pyyaml>=6.0,<7"
+          python Scripts/build_supernode_command_center.py --source-revision "$GITHUB_SHA"
+      - name: Compile image without pushing or deploying
+        run: docker build --progress=plain -f services/sentinel-omniview/Dockerfile -t sentinel-omniview:ci .
+
+  azure-sql-container:
+    name: Build Azure SQL host image using repository root
+    needs: static-contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/global_sovereign_binder_output/
+          sparse-checkout-cone-mode: false
+      - name: Compile image without ACR push or deployment
+        run: docker build --progress=plain -f src/KoreNet.AzureSql.Host/Dockerfile -t korenet-azuresql-host:ci .

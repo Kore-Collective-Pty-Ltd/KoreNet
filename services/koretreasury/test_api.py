@@ -14,6 +14,27 @@ from app import app  # noqa: E402
 client = TestClient(app)
 
 
+def _recorded_decision(**overrides):
+    """Record a durable outcome decision server-side; return its reference.
+
+    mark_settled rejects caller-minted decisions — the caller must present
+    ``{"decision_id": ...}`` of a decision recorded via
+    POST /api/v1/outcome-decisions.
+    """
+    body = {
+        "decision": "accept_for_purpose",
+        "scope": "treasury.sweep_settlement",
+        "rule_id": "runbook-evidenced",
+        "decider": "runbook-executor",
+        "next_authorised_action": "reconcile",
+        "evidence_ref": "SET-REF-EVIDENCE-1",
+    }
+    body.update(overrides)
+    r = client.post("/api/v1/outcome-decisions", json=body)
+    assert r.status_code == 200, r.text
+    return {"decision_id": r.json()["decision_id"]}
+
+
 def _m(amount: str, currency: str = "USD") -> dict:
     return {"amount": amount, "currency": currency}
 
@@ -32,6 +53,18 @@ def test_readyz_propose_only():
     body = r.json()
     assert body["executionMode"] == "propose-only"
     assert "RB-TREASURY-SWEEP-001" in body["runbooks"]
+
+
+def test_readyz_returns_503_when_persistence_is_unavailable(monkeypatch):
+    import app as treasury_app
+
+    monkeypatch.setattr(treasury_app._store, "persistence_health", lambda _cid: {
+        "ready": False, "provider": "sqlserver", "reason": "SQL persistence unavailable"
+    })
+    response = client.get("/readyz", headers={"X-Correlation-Id": "readiness-test"})
+    assert response.status_code == 503
+    assert response.json()["status"] == "not-ready"
+    assert response.json()["correlationId"] == "readiness-test"
 
 
 def test_read_only_mirror_and_compatibility_routes():
@@ -228,7 +261,8 @@ def test_sweep_lifecycle_gated_settlement():
     assert body["gatedExecution"]["runbookId"] == "RB-TREASURY-SWEEP-001"
 
     r = client.post(
-        f"/api/v1/sweeps/{sid}/settled", json={"settlement_reference": "SET-1"}
+        f"/api/v1/sweeps/{sid}/settled",
+        json={"settlement_reference": "SET-1", "decision": _recorded_decision()},
     )
     assert r.json()["state"] == "settled"
 

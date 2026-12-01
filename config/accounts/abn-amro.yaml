@@ -13,6 +13,6 @@ accounts:
     corridorVaultId: "ABNANL2A_CORRIDOR"
 ledgerSyncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
 complianceStatus:
-  kycStatus: "VERIFIED"
-  amlStatus: "CLEARED"
-  sanctionsScreening: "CLEARED"
+  kycStatus: "PENDING"
+  amlStatus: "PENDING"
+  sanctionsScreening: "PENDING"

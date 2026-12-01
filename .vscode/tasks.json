@@ -96,8 +96,7 @@
 				"-ExecutionPolicy",
 				"Bypass",
 				"-File",
-				"${workspaceFolder}\\infra\\mcp-watchdog\\start-mcp-servers.ps1",
-				"-KillExisting"
+				"${workspaceFolder}\\infra\\mcp-watchdog\\start-mcp-servers.ps1"
 			],
 			"isBackground": true,
 			"problemMatcher": [],

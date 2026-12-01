@@ -1,10 +1,25 @@
+import os
 import subprocess, base64, json
 
 NAMESPACE = "korenet-umbrella"
 SECRET    = "korenet-secrets"
 MGMT_ID   = "b167a4b0-268b-4c57-bdd2-12f626a16cb0"
-SQL_CONN  = "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;Password=eeff8dc33d52419de3042ea74f39a6d390a5acfe427ffa8f6946b0b376f80df6"
-JWT_VAL   = "korenet-JWT-Secret-Key-2024-Production-Grade"
+
+# W26 credential scrub: this script patches the LIVE korenet-secrets cluster
+# secret — credentials must come from env / Key Vault, never literals.
+# Fail closed when unset.
+_SQL_CONN = os.environ.get("KORENET_SQL_CONNECTION_STRING") or os.environ.get("FABRIC_SQL_CONNECTION_STRING")
+if not _SQL_CONN:
+    raise RuntimeError(
+        "KORENET_SQL_CONNECTION_STRING env var is required (full ADO conn string "
+        "including credentials) — no hardcoded connection string fallback (W26)."
+    )
+SQL_CONN = _SQL_CONN
+JWT_VAL = os.environ.get("KORENET_JWT_SECRET")
+if not JWT_VAL:
+    raise RuntimeError(
+        "KORENET_JWT_SECRET env var is required — no hardcoded JWT secret fallback (W26)."
+    )
 
 def b64(val):
     return base64.b64encode(val.encode()).decode()

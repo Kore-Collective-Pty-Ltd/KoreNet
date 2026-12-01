@@ -32,28 +32,6 @@ public class LICKKey
     public List<string> Permissions { get; set; } = new();
 }
 
-public class ApiKey
-{
-    public Guid Id { get; set; }
-    public string KeyId { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
-    public string KeyValue { get; set; } = string.Empty;
-    public string KeyHash { get; set; } = string.Empty;
-    public string Module { get; set; } = string.Empty;
-    public string KeyPreview { get; set; } = string.Empty;
-    public DateTime CreatedDate { get; set; } = DateTime.UtcNow;
-    public DateTime? ExpiryDate { get; set; }
-    public DateTime? ExpiresAt { get; set; }
-    public List<string> Permissions { get; set; } = new();
-    public bool IsActive { get; set; } = true;
-    public string CreatedBy { get; set; } = string.Empty;
-    public Guid CreatedBy_Guid { get; set; }
-    public string Environment { get; set; } = "production";
-    public int UsageCount { get; set; } = 0;
-    public DateTime? LastUsed { get; set; }
-    public DateTime CreatedAt => CreatedDate;
-}
-
 public class PaymentApproval
 {
     public string Id { get; set; } = string.Empty;
@@ -81,12 +59,12 @@ public class CreateSecretRequest
 {
     [Required]
     public string Name { get; set; } = string.Empty;
-    
+
     [Required]
     public string Value { get; set; } = string.Empty;
-    
+
     public string ContentType { get; set; } = "text";
-    
+
     public Dictionary<string, string> Tags { get; set; } = new();
 }
 
@@ -94,15 +72,15 @@ public class CreateApiKeyRequest
 {
     [Required]
     public string Name { get; set; } = string.Empty;
-    
+
     public string Module { get; set; } = string.Empty;
-    
+
     public List<string> Permissions { get; set; } = new();
-    
+
     public Guid CreatedBy { get; set; }
-    
+
     public int? ExpiryDays { get; set; }
-    
+
     public string Environment { get; set; } = "production";
 }
 
@@ -110,7 +88,7 @@ public class CreateApiKeyRequest
 public class PaymentSignature
 {
     public string SignerId { get; set; } = string.Empty;
-    public byte[] Value { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_SIGNATURE_VALUE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Value { get; set; } = Array.Empty<byte>();
     public string Algorithm { get; set; } = "RS384";
     public bool IsLickKey { get; set; }
 }
@@ -130,7 +108,7 @@ public class RotateLICKKeyRequest
 {
     [Required]
     public string KeyId { get; set; } = string.Empty;
-    
+
     public int NewExpiryDays { get; set; } = 365;
 }
 
@@ -147,7 +125,7 @@ public class Signature
 {
     public string Id { get; set; } = string.Empty;
     public bool IsValid { get; set; }
-    public byte[] Value { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_SIGNATURE_VALUE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Value { get; set; } = Array.Empty<byte>();
     public string Algorithm { get; set; } = string.Empty;
 }
 
@@ -161,11 +139,11 @@ public class KeyWeight
 public class ValidateLICKRequest
 {
     [Required]
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_LICK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
-    
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
+
     [Required]
     public string SignerId { get; set; } = string.Empty;
-    
+
     public JsonElement? PayloadData { get; set; }
 }
 

@@ -26,6 +26,7 @@ Doctrine: money is ``Decimal`` (never float); bad/insufficient input RAISES
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
@@ -36,6 +37,58 @@ try:  # services/shared on sys.path (tests + runtime container)
     import koreid
 except ImportError:  # pragma: no cover - package-style import fallback
     from . import koreid  # type: ignore[no-redef]
+
+# Canonical payment-truth controls (services/shared, optional import): AML
+# clearance verdicts on payment-adjacent objects are recorded as
+# InternalOutcomeDecisions, and decision dicts carry
+# canonicalEvidenceClass=None — a compliance clearance is an internal opinion,
+# NEVER rail-settlement, destination-posting, or beneficiary-credit evidence.
+try:
+    import truth_wiring as _tw
+except ImportError:  # pragma: no cover - package-style import fallback
+    try:
+        from . import truth_wiring as _tw  # type: ignore[no-redef]
+    except ImportError:
+        _tw = None
+
+_DECISIONS = (
+    _tw.DecisionRecorder(
+        "kore-financial-pipeline",
+        log_path=os.environ.get("KORE_FINANCIAL_PIPELINE_DECISION_LOG_PATH", "")
+        .strip()
+        or None,
+        decider="korenet:shared-kore-financial-pipeline",
+    )
+    if _tw is not None
+    else None
+)
+
+_KFP_TRUTH_NOTE = (
+    "internal AML/compliance clearance — not rail-settlement, "
+    "destination-posting, or beneficiary-credit evidence"
+)
+
+
+def _record_decision(
+    scope: str,
+    decision: str,
+    rule_id: str,
+    evidence_ref: str = "",
+    next_action: str = "",
+) -> None:
+    """Audit-only decision record; never blocks the pipeline."""
+    if _DECISIONS is None:
+        return
+    try:
+        _DECISIONS.record(
+            scope=scope,
+            decision=decision,
+            rule_id=rule_id,
+            evidence_ref=evidence_ref,
+            next_authorised_action=next_action,
+        )
+    except Exception:  # noqa: BLE001 - audit must not break the pipeline
+        pass
 
 __all__ = [
     "KoreFinancialPipelineError",
@@ -355,6 +408,8 @@ class AmlDecision:
             "trace": list(self.trace),
             "anchor": self.anchor,
             "object": self.obj.as_dict(),
+            "canonicalEvidenceClass": None,
+            "truthNote": _KFP_TRUTH_NOTE,
         }
 
 
@@ -506,7 +561,7 @@ class KoreIdAmlValidator:
                 "reasons": reasons,
             },
         )
-        return AmlDecision(
+        decision = AmlDecision(
             valid=True,
             clearance=clearance,
             reasons=tuple(reasons),
@@ -514,3 +569,17 @@ class KoreIdAmlValidator:
             anchor=anchor,
             obj=obj,
         )
+        blocked = clearance is Clearance.BLOCK
+        _record_decision(
+            scope=f"aml-assessment:{obj.kore_id}",
+            decision="fail_closed" if blocked else "accept_for_purpose",
+            rule_id="kore_id_aml_validator.assess",
+            evidence_ref=anchor if not blocked else "",
+            next_action=(
+                "hard-stop: do not route the payment object"
+                if blocked
+                else "clearance recorded; payment object may proceed to routing "
+                "(clearance is internal compliance evidence only)"
+            ),
+        )
+        return decision

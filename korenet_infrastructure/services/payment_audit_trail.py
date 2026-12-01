@@ -43,6 +43,23 @@ class PaymentAuditTrail:
         self._kore_id_index[kore_id].append(idx)
         return entry
 
+    def _post_state_sync(self) -> None:
+        """Rebuild the positional kore_id index after shared-state hydration.
+
+        ``_kore_id_index`` maps kore_id → positions inside ``_entries`` and is
+        only valid for this pod's current list order, so it is deliberately
+        NOT synced; the shared-state proxy calls this hook after every pull
+        merge. ``_last_hash`` is advanced to the tail entry's hash so newly
+        logged events chain off the merged view.
+        """
+        self._kore_id_index = {}
+        for idx, entry in enumerate(self._entries):
+            if entry.kore_id not in self._kore_id_index:
+                self._kore_id_index[entry.kore_id] = []
+            self._kore_id_index[entry.kore_id].append(idx)
+        if self._entries:
+            self._last_hash = self._entries[-1].entry_hash
+
     def get_trail(self, kore_id: str) -> List[AuditEntry]:
         indices = self._kore_id_index.get(kore_id, [])
         return [self._entries[i] for i in indices]

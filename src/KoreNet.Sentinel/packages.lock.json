@@ -71,6 +71,23 @@
           "Microsoft.Extensions.Logging.ApplicationInsights": "2.22.0"
         }
       },
+      "Microsoft.Data.SqlClient": {
+        "type": "Direct",
+        "requested": "[6.1.3, )",
+        "resolved": "6.1.3",
+        "contentHash": "ys/z8Tx8074CDU20EilNvBRJuJdwKSthpHkzUpt3JghnjB6GjbZusoOcCtNbhPCCWsEJqN8bxaT7HnS3UZuUDQ==",
+        "dependencies": {
+          "Azure.Core": "1.47.1",
+          "Azure.Identity": "1.14.2",
+          "Microsoft.Bcl.Cryptography": "9.0.4",
+          "Microsoft.Data.SqlClient.SNI.runtime": "6.0.2",
+          "Microsoft.IdentityModel.JsonWebTokens": "7.7.1",
+          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "7.7.1",
+          "Microsoft.SqlServer.Server": "1.0.0",
+          "System.Configuration.ConfigurationManager": "9.0.4",
+          "System.Security.Cryptography.Pkcs": "9.0.4"
+        }
+      },
       "Microsoft.EntityFrameworkCore": {
         "type": "Direct",
         "requested": "[10.0.3, )",
@@ -105,17 +122,6 @@
         "contentHash": "iS+BIH8VkzR9ox57Jm6YLlYW9VfcaDL5b05f8acl2lK9goVDJJq6qbfuLarW9PDf3Vrxv05SEk8bYQkhZDfVow==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Relational": "10.0.3"
-        }
-      },
-      "Npgsql.EntityFrameworkCore.PostgreSQL": {
-        "type": "Direct",
-        "requested": "[10.0.0, )",
-        "resolved": "10.0.0",
-        "contentHash": "E2+uSWxSB8LdsUVwPaqRWOcGOP92biry2JEwc0KJMdLJF+aZdczeIdEXVwEyv4nSVMQJH0o8tLhyAMiR6VF0lw==",
-        "dependencies": {
-          "Microsoft.EntityFrameworkCore": "[10.0.0, 11.0.0)",
-          "Microsoft.EntityFrameworkCore.Relational": "[10.0.0, 11.0.0)",
-          "Npgsql": "10.0.0"
         }
       },
       "QuestPDF": {
@@ -331,22 +337,6 @@
           "System.Composition": "9.0.0"
         }
       },
-      "Microsoft.Data.SqlClient": {
-        "type": "Transitive",
-        "resolved": "6.1.3",
-        "contentHash": "ys/z8Tx8074CDU20EilNvBRJuJdwKSthpHkzUpt3JghnjB6GjbZusoOcCtNbhPCCWsEJqN8bxaT7HnS3UZuUDQ==",
-        "dependencies": {
-          "Azure.Core": "1.47.1",
-          "Azure.Identity": "1.14.2",
-          "Microsoft.Bcl.Cryptography": "9.0.4",
-          "Microsoft.Data.SqlClient.SNI.runtime": "6.0.2",
-          "Microsoft.IdentityModel.JsonWebTokens": "7.7.1",
-          "Microsoft.IdentityModel.Protocols.OpenIdConnect": "7.7.1",
-          "Microsoft.SqlServer.Server": "1.0.0",
-          "System.Configuration.ConfigurationManager": "9.0.4",
-          "System.Security.Cryptography.Pkcs": "9.0.4"
-        }
-      },
       "Microsoft.Data.SqlClient.SNI.runtime": {
         "type": "Transitive",
         "resolved": "6.0.2",
@@ -488,11 +478,6 @@
         "resolved": "13.0.3",
         "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
       },
-      "Npgsql": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "xZAYhPOU2rUIFpV48xsqhCx9vXs6Y+0jX2LCoSEfDFYMw9jtAOUk3iQsCnDLrFIv9NT3JGMihn7nnuZsPKqJmA=="
-      },
       "Swashbuckle.AspNetCore.Swagger": {
         "type": "Transitive",
         "resolved": "10.2.3",
@@ -630,9 +615,7 @@
         "dependencies": {
           "Microsoft.Data.SqlClient": "[6.1.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
-          "Npgsql": "[10.0.0, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "korenet.config": {
@@ -652,7 +635,7 @@
       "korenet.genesisfinalization.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.genesisfinalization.host": {
@@ -669,19 +652,19 @@
           "KoreNet.Config": "[7.7.7, )",
           "KoreNet.GenesisFinalization.Application": "[7.7.7, )",
           "KoreNet.GenesisFinalization.Core": "[7.7.7, )",
-          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
-      "korenet.persistence.postgres": {
+      "korenet.persistence.sqlserver": {
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.3, )",
-          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )",
+          "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore": "[10.0.3, )"
         }
       },
       "korenet.postgenesisverification.application": {
@@ -689,14 +672,13 @@
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
           "KoreNet.GenesisFinalization.Core": "[7.7.7, )",
-          "KoreNet.PostGenesisVerification.Core": "[7.7.7, )",
-          "Npgsql": "[10.0.0, )"
+          "KoreNet.PostGenesisVerification.Core": "[7.7.7, )"
         }
       },
       "korenet.postgenesisverification.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.postgenesisverification.host": {
@@ -715,7 +697,7 @@
           "KoreNet.PostGenesisVerification.Application": "[7.7.7, )",
           "KoreNet.PostGenesisVerification.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "korenet.pregenesisreadiness.application": {
@@ -727,7 +709,7 @@
       "korenet.pregenesisreadiness.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.Postgres": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.pregenesisreadiness.host": {
@@ -741,11 +723,11 @@
         "type": "Project",
         "dependencies": {
           "KoreNet.Common": "[7.7.7, )",
-          "KoreNet.Persistence.Postgres": "[7.7.7, )",
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )",
           "KoreNet.PreGenesisReadiness.Application": "[7.7.7, )",
           "KoreNet.PreGenesisReadiness.Core": "[7.7.7, )",
           "Microsoft.EntityFrameworkCore": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.3, )"
         }
       },
       "korenet.shared.contracts": {

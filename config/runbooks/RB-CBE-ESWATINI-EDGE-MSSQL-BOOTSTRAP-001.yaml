@@ -1,0 +1,50 @@
+runbookId: RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001
+version: "1.0.0"
+status: ACTIVE
+title: Bootstrap Central Bank of Eswatini observer Azure SQL Entra principals and schemas
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001"
+supersedes: RB-CBE-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001
+
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  shadowModeOnly: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: true
+  passwordAuthenticationAllowed: false
+  exactSingleBankMappingRequired: true
+
+requiredParameters:
+  - sqlServer
+  - identities
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py
+  authentication: DefaultAzureCredential (Entra access token via SQL_COPT_SS_ACCESS_TOKEN)
+  tokenScope: https://database.windows.net/.default
+  principalFunction: CREATE USER ... WITH SID = <objectId>, TYPE = E
+  objectType: service
+  schema: observer
+  table: observer.observation_events
+  roleGrants:
+    - SELECT and INSERT on observation_events
+  mutationProtection:
+    - DENY UPDATE, DELETE on observation_events (DENY overrides GRANT — append-only)
+  idempotency: deterministic SHA-256 event ID; CREATE USER/CREATE DATABASE guarded by catalog checks
+
+verification:
+  - exact database and role mapping for the approved bank
+  - SQL user SID maps to the expected Entra object ID
+  - observer schema and table remain dbo-owned
+  - bank role has append/read access but UPDATE/DELETE explicitly denied
+  - password authentication is never used

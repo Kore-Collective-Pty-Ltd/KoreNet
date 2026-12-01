@@ -1,0 +1,31 @@
+# Preserve the existing SQL identity and all mission/worker state.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omegaprime
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: omegaprime
+          env:
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              value: korenet-servicebus.servicebus.windows.net
+            - name: OMEGAPRIME_EVENT_TOPIC
+              value: korenet-audit-events
+          startupProbe:
+            httpGet: { path: /livez, port: 8080 }
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: { path: /livez, port: 8080 }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            periodSeconds: 15
+            timeoutSeconds: 15
+            failureThreshold: 3

@@ -1,5 +1,5 @@
 using KoreNet.Approvals.Core.Enums;
-using KoreNet.Persistence.Postgres.Abstractions;
+using KoreNet.Persistence.SqlServer.Abstractions;
 
 namespace KoreNet.Approvals.Core.Events;
 

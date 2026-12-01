@@ -78,7 +78,7 @@ public sealed class CampaignsController : ControllerBase
 
   [HttpGet("status")]
   [ProducesResponseType(typeof(PnrGoLiveStatus), StatusCodes.Status200OK)]
-  public IActionResult Status() => Ok(_gates.GetStatus());
+  public async Task<IActionResult> Status(CancellationToken ct) => Ok(await _gates.GetStatusAsync(ct));
 
   /// <summary>
   /// Evaluate domain execution gate (alias of POST /api/v1/pnr/go-live/gates/evaluate).

@@ -88,6 +88,13 @@ def test_full_provision_personalize_attest_verify_flow():
     ver = client.post(f"/api/v1/chips/{chip_id}/verify", json={})
     assert ver.status_code == 200
     assert ver.json()["valid"] is True
+    sync = client.get(f"/api/v1/chips/{chip_id}/sync")
+    assert sync.status_code == 200
+    assert sync.json()["deliveryState"] == "PENDING"
+    assert sync.json()["consumerApplicationState"] == "UNKNOWN"
+    audit = client.get(f"/api/v1/chips/{chip_id}/audit").json()["events"]
+    assert any(event["eventType"] == "korenet.chip.chip_attested.v1" for event in audit)
+    assert all(topic["pending"] == len(audit) for topic in sync.json()["topics"].values())
 
 
 def test_terminate_is_gated():
@@ -109,6 +116,29 @@ def test_terminate_is_gated():
 
 def test_get_missing_chip_404():
     assert client.get("/api/v1/chips/KORE-CHIP-0000000000000000").status_code == 404
+    assert client.get("/api/v1/chips/KORE-CHIP-0000000000000000/sync").status_code == 404
+
+
+def test_sync_readiness_requires_durable_transport(monkeypatch):
+    monkeypatch.setenv("KORECHIP_REQUIRE_SYNC", "true")
+    assert client.get("/readyz").status_code == 503
+
+
+def test_lifespan_replays_history_and_stops_worker(monkeypatch):
+    import asyncio
+
+    async def exercise():
+        loop = asyncio.get_running_loop()
+        flushed = asyncio.Event()
+        closed = []
+        monkeypatch.setattr(app_module._chips, "flush",
+                            lambda: loop.call_soon_threadsafe(flushed.set))
+        monkeypatch.setattr(app_module._publisher, "close", lambda: closed.append(True))
+        async with app_module.lifespan(app_module.app):
+            await asyncio.wait_for(flushed.wait(), timeout=2)
+        assert closed == [True]
+
+    asyncio.run(exercise())
 
 
 def test_tokenize_and_hash_helpers():

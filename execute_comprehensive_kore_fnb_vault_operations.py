@@ -20,6 +20,187 @@ from requests.adapters import HTTPAdapter
 from requests.exceptions import RequestException
 from urllib3.util.retry import Retry
 
+# ---------------------------------------------------------------------------
+# W11-WORKFLOWS — durable payment idempotency guard
+# Canonical module: Scripts/payment_idempotency.py (PaymentGuard claim/finish,
+# backed by services/shared/payment_truth.JsonlDedupeStore). Every money-moving
+# POST below is claimed on (payment_id, instruction_hash) BEFORE dispatch and
+# finished acknowledged|rejected|indeterminate AFTER. payment_id derives from
+# (script, endpoint, call-site, stable-instruction digest); volatile fields
+# (timestamps, uuids, signatures, ids) are stripped so a retry of the SAME
+# economic instruction dedupes while distinct payments get distinct ids.
+# Duplicate -> fail closed; indeterminate -> reconcile, never auto-resubmit.
+# ---------------------------------------------------------------------------
+try:
+    import payment_idempotency as _w11_idem
+except ImportError:  # root-level script — Scripts/ is a sibling directory
+    import os as _w11_os
+    import sys as _w11_sys
+
+    _w11_here = _w11_os.path.dirname(_w11_os.path.abspath(__file__))
+    for _w11_cand in (
+        _w11_os.path.join(_w11_here, "Scripts"),
+        _w11_os.path.join(_w11_here, "..", "Scripts"),
+    ):
+        _w11_cand = _w11_os.path.abspath(_w11_cand)
+        if _w11_os.path.isdir(_w11_cand) and _w11_cand not in _w11_sys.path:
+            _w11_sys.path.insert(0, _w11_cand)
+    import payment_idempotency as _w11_idem
+
+import hashlib as _w11_hashlib
+import inspect as _w11_inspect
+import json as _w11_json
+import os as _w11_os
+import re as _w11_re
+
+_W11_SCRIPT = _w11_os.path.splitext(_w11_os.path.basename(__file__))[0]
+_W11_GUARD = None
+_W11_VOLATILE_KEY = _w11_re.compile(
+    r"(?i)(timestamp|time$|uuid|nonce|signature|lick|idempot|request_?id|"
+    r"trace|correlation|audit|x[-_]|sent|created|updated|date|expir|"
+    r"uetr|kore_?id|koreid|transaction_?id|payment_?id|payment_?reference|"
+    r"reference_?id|escrow_?id|batch_?id|transfer_?id|run_?id|workflow_?id|"
+    r"end_?to_?end|e2e|release_?id)"
+)
+_W11_PASSTHROUGH_URL = _w11_re.compile(
+    r"(?i)(/auth|/token|/login|/oauth|health|readyz|livez|/metrics|/status)"
+)
+
+
+def _w11_stable(obj):
+    """Deep-copy stripping volatile per-run fields from an instruction."""
+    if isinstance(obj, dict):
+        return {
+            k: _w11_stable(v)
+            for k, v in obj.items()
+            if not _W11_VOLATILE_KEY.search(str(k))
+        }
+    if isinstance(obj, (list, tuple)):
+        return [_w11_stable(v) for v in obj]
+    return obj
+
+
+def _w11_parse_body(body):
+    """Best-effort parse of str/bytes bodies so volatile fields can strip."""
+    if isinstance(body, (bytes, bytearray)):
+        try:
+            body = body.decode("utf-8")
+        except Exception:
+            return body
+    if isinstance(body, str):
+        s = body.strip()
+        if s[:1] in "{[":
+            try:
+                return _w11_json.loads(s)
+            except Exception:
+                return {"_raw": s[:2000]}
+    return body
+
+
+def _w11_guard():
+    global _W11_GUARD
+    if _W11_GUARD is None:
+        _W11_GUARD = _w11_idem.PaymentGuard()
+    return _W11_GUARD
+
+
+def _w11_pid(endpoint, site, body):
+    canon = _w11_json.dumps(
+        {"u": str(endpoint).split("?")[0], "b": _w11_stable(_w11_parse_body(body))},
+        sort_keys=True,
+        default=str,
+    )
+    digest = _w11_hashlib.sha256(canon.encode("utf-8")).hexdigest()[:20]
+    return f"{_W11_SCRIPT}:{str(endpoint).split('?')[0]}:{site}:{digest}"
+
+
+def _w11_claim(payment_id, instruction, channel="w11-dispatch"):
+    g = _w11_guard()
+    c = g.claim(payment_id, instruction, channel=channel)
+    if c.status == "duplicate":
+        raise _w11_idem.DuplicateSubmission(
+            f"{payment_id}: {c.detail or 'already dispatched — refusing duplicate'}"
+        )
+    if c.status == "indeterminate":
+        raise _w11_idem.IndeterminateSubmission(f"{payment_id}: {c.detail}")
+    return g
+
+
+def _w11_finish(g, payment_id, instruction, outcome, detail=""):
+    try:
+        g.finish(payment_id, instruction, outcome, detail=detail)
+    except Exception:
+        pass  # audit must never break the dispatch path
+
+
+def _w11_post(url, _session=None, **kwargs):
+    """Guarded POST preserving ``requests.post``/``session.post`` semantics."""
+    s = str(url)
+    _send = _session.post if _session is not None else requests.post
+    if _W11_PASSTHROUGH_URL.search(s):
+        return _send(url, **kwargs)
+    try:
+        _site = _w11_inspect.currentframe().f_back.f_lineno or 0
+    except Exception:
+        _site = 0
+    _body = kwargs.get("json", kwargs.get("data"))
+    _pid = _w11_pid(s, _site, _body)
+    _instruction = {
+        "endpoint": s.split("?")[0],
+        "site": _site,
+        "body": _w11_stable(_w11_parse_body(_body)),
+    }
+    _g = _w11_claim(_pid, _instruction, channel="w11-http-post")
+    try:
+        _resp = _send(url, **kwargs)
+    except Exception as _exc:
+        _w11_finish(
+            _g,
+            _pid,
+            _instruction,
+            _w11_idem.STATUS_INDETERMINATE,
+            detail=f"{type(_exc).__name__}: {_exc}",
+        )
+        raise
+    _code = getattr(_resp, "status_code", 0) or 0
+    if _code >= 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_INDETERMINATE, detail=f"HTTP {_code}"
+        )
+    elif 400 <= _code < 500:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_REJECTED, detail=f"HTTP {_code}"
+        )
+    else:
+        _w11_finish(
+            _g, _pid, _instruction, _w11_idem.STATUS_ACKNOWLEDGED, detail=f"HTTP {_code}"
+        )
+    return _resp
+
+
+class _GuardedSession:
+    """requests.Session wrapper whose .post() is PaymentGuard-fenced.
+
+    Lets every existing ``session.post(...)`` call site gain durable
+    idempotency without per-site edits; all other attributes pass through.
+    """
+
+    def __init__(self, session):
+        self._w11_session = session
+
+    def post(self, url, **kwargs):
+        return _w11_post(url, _session=self._w11_session, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._w11_session, name)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 logging.basicConfig(
@@ -165,13 +346,13 @@ def get_auth_headers():
 
 
 def get_session():
-    """Get requests session with retry strategy"""
+    """Get requests session with retry strategy (W11: .post is guard-fenced)"""
     session = requests.Session()
     retry_strategy = Retry(
         total=3, backoff_factor=1, status_forcelist=[408, 502, 503, 504]
     )
     session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    return session
+    return _GuardedSession(session)
 
 
 def execute_initial_capitec_transfer():
@@ -272,10 +453,13 @@ def execute_initial_capitec_transfer():
         transfer_id = result.get(
             "transferId", f"capitec-transfer-{datetime.now().strftime('%Y%m%d%H%M%S')}"
         )
-        logger.info("✅ CAPITEC TRANSFER COMPLETED SUCCESSFULLY!")
+        logger.info("✅ CAPITEC TRANSFER DISPATCH ACKNOWLEDGED BY API (HTTP <500)")
         logger.info(f"   Transfer ID: {transfer_id}")
-        logger.info(f"   Status: {result.get('status', 'COMPLETED')}")
+        logger.info(f"   Status: {result.get('status', 'UNKNOWN')}")
         logger.info(f"   Amount: R{INITIAL_TRANSFER_AMOUNT:,.2f}")
+        logger.info(
+            "   NOTE: API acknowledgement is NOT independent confirmation of settlement/spendability"
+        )
 
         return transfer_id
 
@@ -340,7 +524,7 @@ def create_kore_fnb_sovereign_vault():
         logger.info("✅ KORE_FNB SOVEREIGN VAULT CREATED SUCCESSFULLY!")
         logger.info(f"   Vault ID: {vault_id}")
         logger.info(f"   Balance: R{VAULT_AMOUNT:,.2f}")
-        logger.info(f"   Status: {result.get('status', 'ACTIVE')}")
+        logger.info(f"   Status: {result.get('status', 'UNKNOWN')}")
 
         return vault_id
 
@@ -410,7 +594,7 @@ def pair_fnb_accounts(vault_id):
                     "accountNumber": account["accountNumber"],
                     "accountHolder": account["accountHolder"],
                     "pairingId": pairing_id,
-                    "status": "ACTIVE",
+                    "status": "PAIRED",
                 }
             )
 
@@ -427,9 +611,35 @@ def pair_fnb_accounts(vault_id):
                     "error": str(e),
                 }
             )
+        except _w11_idem.DuplicateSubmission as exc:
+            logger.warning(
+                f"♻️ Account {account['accountNumber']} pairing already dispatched — idempotent skip: {exc}"
+            )
+            pairing_results.append(
+                {
+                    "accountNumber": account["accountNumber"],
+                    "accountHolder": account["accountHolder"],
+                    "pairingId": None,
+                    "status": "ALREADY_DISPATCHED",
+                    "idempotentSkip": True,
+                }
+            )
+        except _w11_idem.IndeterminateSubmission as exc:
+            logger.error(
+                f"❌ Account {account['accountNumber']} pairing INDETERMINATE — reconcile before retry: {exc}"
+            )
+            pairing_results.append(
+                {
+                    "accountNumber": account["accountNumber"],
+                    "accountHolder": account["accountHolder"],
+                    "pairingId": None,
+                    "status": "INDETERMINATE",
+                    "error": str(exc),
+                }
+            )
 
     logger.info(
-        f"ðŸ“Š FNB Account Pairing Summary: {len([r for r in pairing_results if r['status'] == 'ACTIVE'])}/{len(FNB_ACCOUNTS)} successful"
+        f"ðŸ“Š FNB Account Pairing Summary: {len([r for r in pairing_results if r['status'] == 'PAIRED'])}/{len(FNB_ACCOUNTS)} successful"
     )
     return pairing_results
 
@@ -487,7 +697,7 @@ def pair_cards_with_vault(vault_id):
                     "cardNumber": card["cardNumber"],
                     "cardholderName": card["cardholderName"],
                     "cardId": card_id,
-                    "status": "ACTIVE",
+                    "status": "PAIRED",
                 }
             )
 
@@ -502,9 +712,35 @@ def pair_cards_with_vault(vault_id):
                     "error": str(e),
                 }
             )
+        except _w11_idem.DuplicateSubmission as exc:
+            logger.warning(
+                f"♻️ Card {card['cardNumber'][-4:]} pairing already dispatched — idempotent skip: {exc}"
+            )
+            card_results.append(
+                {
+                    "cardNumber": card["cardNumber"],
+                    "cardholderName": card["cardholderName"],
+                    "cardId": None,
+                    "status": "ALREADY_DISPATCHED",
+                    "idempotentSkip": True,
+                }
+            )
+        except _w11_idem.IndeterminateSubmission as exc:
+            logger.error(
+                f"❌ Card {card['cardNumber'][-4:]} pairing INDETERMINATE — reconcile before retry: {exc}"
+            )
+            card_results.append(
+                {
+                    "cardNumber": card["cardNumber"],
+                    "cardholderName": card["cardholderName"],
+                    "cardId": None,
+                    "status": "INDETERMINATE",
+                    "error": str(exc),
+                }
+            )
 
     logger.info(
-        f"ðŸ“Š Card Pairing Summary: {len([r for r in card_results if r['status'] == 'ACTIVE'])}/{len(CARDS)} successful"
+        f"ðŸ“Š Card Pairing Summary: {len([r for r in card_results if r['status'] == 'PAIRED'])}/{len(CARDS)} successful"
     )
     return card_results
 
@@ -517,7 +753,7 @@ def load_cards_with_1m_zar(vault_id, card_results):
     load_results = []
 
     for card_result in card_results:
-        if card_result["status"] != "ACTIVE":
+        if card_result["status"] != "PAIRED":
             continue
 
         logger.info(
@@ -567,7 +803,7 @@ def load_cards_with_1m_zar(vault_id, card_results):
                     "cardholderName": card_result["cardholderName"],
                     "transactionId": transaction_id,
                     "amount": CARD_LOAD_AMOUNT,
-                    "status": "COMPLETED",
+                    "status": "DISPATCHED",
                 }
             )
 
@@ -585,9 +821,37 @@ def load_cards_with_1m_zar(vault_id, card_results):
                     "error": str(e),
                 }
             )
+        except _w11_idem.DuplicateSubmission as exc:
+            logger.warning(
+                f"♻️ Card {card_result['cardNumber'][-4:]} load already dispatched — idempotent skip: {exc}"
+            )
+            load_results.append(
+                {
+                    "cardNumber": card_result["cardNumber"],
+                    "cardholderName": card_result["cardholderName"],
+                    "transactionId": None,
+                    "amount": 0,
+                    "status": "ALREADY_DISPATCHED",
+                    "idempotentSkip": True,
+                }
+            )
+        except _w11_idem.IndeterminateSubmission as exc:
+            logger.error(
+                f"❌ Card {card_result['cardNumber'][-4:]} load INDETERMINATE — reconcile before retry: {exc}"
+            )
+            load_results.append(
+                {
+                    "cardNumber": card_result["cardNumber"],
+                    "cardholderName": card_result["cardholderName"],
+                    "transactionId": None,
+                    "amount": 0,
+                    "status": "INDETERMINATE",
+                    "error": str(exc),
+                }
+            )
 
     logger.info(
-        f"ðŸ“Š Card Loading Summary: {len([r for r in load_results if r['status'] == 'COMPLETED'])}/{len(card_results)} successful"
+        f"ðŸ“Š Card Loading Summary: {len([r for r in load_results if r['status'] == 'DISPATCHED'])}/{len(card_results)} successful"
     )
     return load_results
 
@@ -600,7 +864,7 @@ def execute_account_drawdowns(vault_id, pairing_results):
     drawdown_results = []
 
     for pairing in pairing_results:
-        if pairing["status"] != "ACTIVE":
+        if pairing["status"] != "PAIRED":
             continue
 
         logger.info(
@@ -660,7 +924,7 @@ def execute_account_drawdowns(vault_id, pairing_results):
                     "transferId": transfer_id,
                     "amount": ACCOUNT_DRAWDOWN_AMOUNT,
                     "swiftReference": result.get("swiftMT103Reference"),
-                    "status": "COMPLETED",
+                    "status": "DISPATCHED",
                 }
             )
 
@@ -676,9 +940,37 @@ def execute_account_drawdowns(vault_id, pairing_results):
                     "error": str(e),
                 }
             )
+        except _w11_idem.DuplicateSubmission as exc:
+            logger.warning(
+                f"♻️ Drawdown to {pairing['accountNumber']} already dispatched — idempotent skip: {exc}"
+            )
+            drawdown_results.append(
+                {
+                    "accountNumber": pairing["accountNumber"],
+                    "accountHolder": pairing["accountHolder"],
+                    "transferId": None,
+                    "amount": 0,
+                    "status": "ALREADY_DISPATCHED",
+                    "idempotentSkip": True,
+                }
+            )
+        except _w11_idem.IndeterminateSubmission as exc:
+            logger.error(
+                f"❌ Drawdown to {pairing['accountNumber']} INDETERMINATE — reconcile before retry: {exc}"
+            )
+            drawdown_results.append(
+                {
+                    "accountNumber": pairing["accountNumber"],
+                    "accountHolder": pairing["accountHolder"],
+                    "transferId": None,
+                    "amount": 0,
+                    "status": "INDETERMINATE",
+                    "error": str(exc),
+                }
+            )
 
     logger.info(
-        f"ðŸ“Š Drawdown Summary: {len([r for r in drawdown_results if r['status'] == 'COMPLETED'])}/{len(pairing_results)} successful"
+        f"ðŸ“Š Drawdown Summary: {len([r for r in drawdown_results if r['status'] == 'DISPATCHED'])}/{len(pairing_results)} successful"
     )
     return drawdown_results
 
@@ -691,7 +983,7 @@ def execute_card_test_transactions(vault_id, card_results):
     test_results = []
 
     for card_result in card_results:
-        if card_result["status"] != "ACTIVE":
+        if card_result["status"] != "PAIRED":
             continue
 
         logger.info(
@@ -741,7 +1033,7 @@ def execute_card_test_transactions(vault_id, card_results):
                     "cardholderName": card_result["cardholderName"],
                     "transactionId": transaction_id,
                     "amount": TEST_TRANSACTION_AMOUNT,
-                    "status": "COMPLETED",
+                    "status": "DISPATCHED",
                 }
             )
 
@@ -759,9 +1051,37 @@ def execute_card_test_transactions(vault_id, card_results):
                     "error": str(e),
                 }
             )
+        except _w11_idem.DuplicateSubmission as exc:
+            logger.warning(
+                f"♻️ Test transaction on card {card_result['cardNumber'][-4:]} already dispatched — idempotent skip: {exc}"
+            )
+            test_results.append(
+                {
+                    "cardNumber": card_result["cardNumber"],
+                    "cardholderName": card_result["cardholderName"],
+                    "transactionId": None,
+                    "amount": 0,
+                    "status": "ALREADY_DISPATCHED",
+                    "idempotentSkip": True,
+                }
+            )
+        except _w11_idem.IndeterminateSubmission as exc:
+            logger.error(
+                f"❌ Test transaction on card {card_result['cardNumber'][-4:]} INDETERMINATE — reconcile before retry: {exc}"
+            )
+            test_results.append(
+                {
+                    "cardNumber": card_result["cardNumber"],
+                    "cardholderName": card_result["cardholderName"],
+                    "transactionId": None,
+                    "amount": 0,
+                    "status": "INDETERMINATE",
+                    "error": str(exc),
+                }
+            )
 
     logger.info(
-        f"ðŸ“Š Test Transaction Summary: {len([r for r in test_results if r['status'] == 'COMPLETED'])}/{len(card_results)} successful"
+        f"ðŸ“Š Test Transaction Summary: {len([r for r in test_results if r['status'] == 'DISPATCHED'])}/{len(card_results)} successful"
     )
     return test_results
 
@@ -808,7 +1128,11 @@ def sync_and_initialize_systems(vault_id):
         "productionMode": True,
     }
 
-    logger.info("✅ System synchronization and initialization completed!")
+    # W11 honesty fix: this function composes payloads only — it performs ZERO
+    # network calls. Nothing was actually synced or initialized.
+    logger.info(
+        "⚠️ System sync/init payloads composed ONLY — no API calls executed (local stub, nothing dispatched)"
+    )
     return True
 
 
@@ -849,21 +1173,21 @@ def generate_comprehensive_report(
         "test_transactions": test_results,
         "summary": {
             "accounts_paired": len(
-                [r for r in pairing_results if r["status"] == "ACTIVE"]
+                [r for r in pairing_results if r["status"] == "PAIRED"]
             ),
-            "cards_paired": len([r for r in card_results if r["status"] == "ACTIVE"]),
+            "cards_paired": len([r for r in card_results if r["status"] == "PAIRED"]),
             "cards_loaded": len(
-                [r for r in load_results if r["status"] == "COMPLETED"]
+                [r for r in load_results if r["status"] == "DISPATCHED"]
             ),
             "drawdowns_completed": len(
-                [r for r in drawdown_results if r["status"] == "COMPLETED"]
+                [r for r in drawdown_results if r["status"] == "DISPATCHED"]
             ),
             "tests_completed": len(
-                [r for r in test_results if r["status"] == "COMPLETED"]
+                [r for r in test_results if r["status"] == "DISPATCHED"]
             ),
-            "total_card_loads": f"R{sum([r['amount'] for r in load_results if r['status'] == 'COMPLETED']):,.2f}",
-            "total_drawdowns": f"R{sum([r['amount'] for r in drawdown_results if r['status'] == 'COMPLETED']):,.2f}",
-            "total_test_transactions": f"${sum([r['amount'] for r in test_results if r['status'] == 'COMPLETED']):,.2f}",
+            "total_card_loads": f"R{sum([r['amount'] for r in load_results if r['status'] == 'DISPATCHED']):,.2f}",
+            "total_drawdowns": f"R{sum([r['amount'] for r in drawdown_results if r['status'] == 'DISPATCHED']):,.2f}",
+            "total_test_transactions": f"${sum([r['amount'] for r in test_results if r['status'] == 'DISPATCHED']):,.2f}",
         },
     }
 
@@ -878,31 +1202,31 @@ def generate_comprehensive_report(
     pdf_files.append(f"Kore_FNB_Vault_Creation_Proof_{timestamp}.pdf")
 
     for pairing in pairing_results:
-        if pairing["status"] == "ACTIVE":
+        if pairing["status"] == "PAIRED":
             pdf_files.append(
                 f"FNB_Account_Pairing_Proof_{pairing['accountNumber']}_{timestamp}.pdf"
             )
 
     for card in card_results:
-        if card["status"] == "ACTIVE":
+        if card["status"] == "PAIRED":
             pdf_files.append(
                 f"Card_Pairing_Proof_{card['cardNumber'][-4:]}_{timestamp}.pdf"
             )
 
     for load in load_results:
-        if load["status"] == "COMPLETED":
+        if load["status"] == "DISPATCHED":
             pdf_files.append(
                 f"Card_Load_Proof_{load['cardNumber'][-4:]}_1M_ZAR_{timestamp}.pdf"
             )
 
     for drawdown in drawdown_results:
-        if drawdown["status"] == "COMPLETED":
+        if drawdown["status"] == "DISPATCHED":
             pdf_files.append(
                 f"Account_Drawdown_Proof_{drawdown['accountNumber']}_10M_ZAR_{timestamp}.pdf"
             )
 
     for test in test_results:
-        if test["status"] == "COMPLETED":
+        if test["status"] == "DISPATCHED":
             pdf_files.append(
                 f"Test_Transaction_Proof_{test['cardNumber'][-4:]}_5000_USD_{timestamp}.pdf"
             )
@@ -944,7 +1268,7 @@ def submit_to_production_rail(payload):
         "x-lick-ts": lick_ts,
         "x-sentinel-trace": payload.get("uetr", ""),
     }
-    response = requests.post(
+    response = _w11_post(
         f"{api_base_url}/v1/payments/settle",
         json=payload,
         headers=headers,
@@ -997,7 +1321,29 @@ def main():
             test_results,
         )
 
-        logger.info("ðŸŽ‰ ALL OPERATIONS COMPLETED SUCCESSFULLY!")
+        # W11 honest aggregation — worst case across all result sets.
+        _all_results = (
+            pairing_results
+            + card_results
+            + load_results
+            + drawdown_results
+            + test_results
+        )
+        _bad = [
+            r
+            for r in _all_results
+            if r.get("status") in ("FAILED", "INDETERMINATE")
+        ]
+        _deduped = [r for r in _all_results if r.get("status") == "ALREADY_DISPATCHED"]
+        _overall = (
+            "PARTIAL_FAILURES"
+            if _bad
+            else ("ALREADY_DISPATCHED" if _deduped and not any(
+                r.get("status") in ("PAIRED", "DISPATCHED") for r in _all_results
+            ) else "DISPATCHED")
+        )
+
+        logger.info(f"Run status: {_overall} (API-acknowledged dispatches — NOT settlement confirmation)")
         logger.info("=" * 80)
         logger.info("FINAL SUMMARY:")
         logger.info(f"   Vault ID: {vault_id}")
@@ -1006,30 +1352,56 @@ def main():
         )
         logger.info(f"   Vault Balance: R{VAULT_AMOUNT:,.2f}")
         logger.info(
-            f"   Accounts Paired: {len([r for r in pairing_results if r['status'] == 'ACTIVE'])}/4"
+            f"   Accounts Paired: {len([r for r in pairing_results if r['status'] == 'PAIRED'])}/4"
         )
         logger.info(
-            f"   Cards Paired: {len([r for r in card_results if r['status'] == 'ACTIVE'])}/4"
+            f"   Cards Paired: {len([r for r in card_results if r['status'] == 'PAIRED'])}/4"
         )
         logger.info(
-            f"   Cards Loaded: {len([r for r in load_results if r['status'] == 'COMPLETED'])}"
+            f"   Cards Loaded: {len([r for r in load_results if r['status'] == 'DISPATCHED'])}"
         )
         logger.info(
-            f"   Drawdowns Completed: {len([r for r in drawdown_results if r['status'] == 'COMPLETED'])}"
+            f"   Drawdowns Completed: {len([r for r in drawdown_results if r['status'] == 'DISPATCHED'])}"
         )
         logger.info(
-            f"   Test Transactions: {len([r for r in test_results if r['status'] == 'COMPLETED'])}"
+            f"   Test Transactions: {len([r for r in test_results if r['status'] == 'DISPATCHED'])}"
         )
         logger.info(f"   Report Generated: {report_file}")
         logger.info(f"   Individual PDFs: {len(pdf_files)} files")
+        logger.info(f"   Failed/Indeterminate legs: {len(_bad)}")
+        logger.info(f"   Idempotent skips: {len(_deduped)}")
         logger.info("=" * 80)
+        logger.info(
+            "NOTE: DISPATCHED/PAIRED statuses are API acknowledgements (HTTP <500), "
+            "not independent confirmation of settlement, credit, or spendability."
+        )
 
-        return True
+        # W11: worst-case — any FAILED/INDETERMINATE leg fails the run.
+        # Run-level decision recorded to the durable decision log.
+        try:
+            _w11_idem.record_script_decision(
+                scope="comprehensive-kore-fnb-vault-operations",
+                decision="accept_for_purpose" if not _bad else "fail_closed",
+                rule_id="w11-fnb-vault-aggregation",
+                evidence_ref=report_file,
+                next_authorised_action=(
+                    "verify balances/credits via rail tracker before claiming completion"
+                    if not _bad else
+                    "reconcile failed/indeterminate legs; do NOT auto-resubmit"
+                ),
+                service=_W11_SCRIPT,
+            )
+        except Exception:
+            pass
+        return not _bad
 
     except Exception as e:
         logger.error(f"❌ OPERATION FAILED: {str(e)}")
         return False
 
+    # DEAD CODE (unreachable — main() returns above). Preserved for reference;
+    # the "SETTLED" marker below is NOT settlement evidence and must never be
+    # treated as such. Guarded by _w11_post if ever reached.
     # Submit to production rail
     try:
         rail_result = submit_to_production_rail(
@@ -1038,7 +1410,7 @@ def main():
                 "uetr": "",
                 "amount": 0,
                 "currency": "USD",
-                "status": "SETTLED",
+                "status": "DISPATCH_REQUEST",
                 "settlementMode": "PRODUCTION_RAIL",
             }
         )

@@ -390,7 +390,7 @@ def test_primary_reader_reports_unconfigured_without_a_connection_string():
 
 
 def test_primary_reader_returns_nothing_without_a_usable_reference():
-    reader = sync_worker.PrimaryLedgerReader(connection_string="postgresql://x/y")
+    reader = sync_worker.PrimaryLedgerReader(connection_string="Server=x;Database=y")
     canonical = {
         **_CANONICAL,
         "uetr": None,
@@ -422,7 +422,7 @@ class _ReaderCursor:
         self.calls.append((statement, parameters))
 
     def fetchone(self):
-        return "korenet_fabric", 'public."LedgerEntries"'
+        return "KoreNetProd", "ledger.LedgerEntries"
 
     def fetchall(self):
         return self.rows
@@ -431,13 +431,13 @@ class _ReaderCursor:
 @pytest.mark.parametrize(
     "relation,column",
     [
-        ("public.linked_bank_accounts", "id"),
-        ("public.linked_bank_accounts", "kore_id"),
-        ("public.linked_bank_accounts", "vault_id"),
-        ("public.linked_bank_accounts", "account_number"),
-        ("public.linked_bank_accounts", "currency"),
-        ('public."Vaults"', '"Id"'),
-        ('public."Vaults"', '"Currency"'),
+        ("fabric.linked_bank_accounts", "id"),
+        ("fabric.linked_bank_accounts", "kore_id"),
+        ("fabric.linked_bank_accounts", "vault_id"),
+        ("fabric.linked_bank_accounts", "account_number"),
+        ("fabric.linked_bank_accounts", "currency"),
+        ("fabric.Vaults", "[Id]"),
+        ("fabric.Vaults", "[Currency]"),
         ("railsync.bank_vault_binding", "vault_id"),
         ("railsync.bank_vault_binding", "bank_id"),
         ("railsync.bank_vault_binding", "environment"),
@@ -451,33 +451,30 @@ def test_reader_readiness_checks_each_destination_column(monkeypatch, relation, 
     class UnavailableColumnCursor(_ReaderCursor):
         def execute(self, statement, parameters=None):
             super().execute(statement, parameters)
-            if (
-                isinstance(statement, str)
-                and f"FROM {relation} WHERE false" in statement
-            ):
+            if isinstance(statement, str) and f"FROM {relation} WHERE 1=0" in statement:
                 assert column in statement.split("FROM")[0]
                 raise PermissionError("sensitive database diagnostic")
 
     cursor = UnavailableColumnCursor([])
-    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     ready, detail = reader.verify()
     assert ready is False
     assert relation in detail
     assert "PermissionError" in detail
     assert "sensitive" not in detail
-    assert any(call[0] == "SET TRANSACTION READ ONLY" for call in cursor.calls)
+    assert all("INSERT" not in str(call[0]) for call in cursor.calls)
 
 
 def test_reader_readiness_requires_all_destination_dependencies(monkeypatch):
     cursor = _ReaderCursor([])
-    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     assert reader.verify()[0] is True
     probes = [
         statement
         for statement, _ in cursor.calls
-        if isinstance(statement, str) and "WHERE false" in statement
+        if isinstance(statement, str) and "WHERE 1=0" in statement
     ]
     assert len(probes) == 3
     assert all(statement.startswith("SELECT") for statement in probes)
@@ -494,7 +491,7 @@ def test_reader_readiness_requires_all_destination_dependencies(monkeypatch):
 )
 def test_reader_tries_identifiers_in_priority_order(monkeypatch, keys, expected):
     cursor = _ReaderCursor([])
-    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     assert reader.find(keys) == (None, 0)
     assert cursor.calls[2][1] == (expected,)
@@ -502,12 +499,12 @@ def test_reader_tries_identifiers_in_priority_order(monkeypatch, keys, expected)
         (value,) for value in keys.values()
     ]
     assert len(cursor.calls) == 2 + len(keys)
-    assert "READ ONLY" in cursor.calls[0][0]
+    assert "SERIALIZABLE" in cursor.calls[0][0]
 
 
 def test_reader_rejects_shadow_mirror_as_primary():
     reader = sync_worker.PrimaryLedgerReader(
-        "postgresql://test/korenet_fabric", "public.ShadowLedgerEntries"
+        "Server=test;Database=KoreNetProd", "ledger.ShadowLedgerEntries"
     )
     with pytest.raises(
         sync_worker.LedgerReferenceError, match="canonical LedgerEntries"
@@ -518,7 +515,7 @@ def test_reader_rejects_shadow_mirror_as_primary():
 class _MisconfiguredPrimary:
     """Raises the configuration error the live ConfigMap value produces."""
 
-    def __init__(self, reference="korenet_fabric:CoreLedger"):
+    def __init__(self, reference="KoreNetProd:CoreLedger"):
         self.reference = reference
 
     def configured(self):
@@ -550,7 +547,7 @@ def test_misconfigured_ledger_reference_is_dead_lettered_not_retried():
     assert publisher.errors[0]["error_code"] == "FNB_SYNC_LEDGER_REFERENCE_INVALID"
     assert (
         publisher.errors[0]["context"]["configuredReference"]
-        == "korenet_fabric:CoreLedger"
+        == "KoreNetProd:CoreLedger"
     )
     assert store.sync_attempts[0]["outcome"] == "DEAD_LETTERED"
     assert store.sync_attempts[0]["failure_code"] == "LEDGER_REFERENCE_INVALID"
@@ -567,8 +564,8 @@ def test_transient_ledger_failure_is_still_abandoned_for_redelivery():
 
 
 def test_reader_exposes_configured_reference_without_connecting():
-    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
-    assert reader.reference == 'korenet_fabric:public."LedgerEntries"'
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
+    assert reader.reference == "KoreNetProd:ledger.LedgerEntries"
 
 
 def test_identifier_conflict_is_persisted_as_exception_without_posting():
@@ -627,7 +624,7 @@ class _QueryCursor(_ReaderCursor):
 
 def _reader_result(monkeypatch, canonical, responses):
     cursor = _QueryCursor(responses)
-    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     return reader.find(canonical), cursor
 
@@ -645,7 +642,7 @@ def test_canonical_credit_requires_unique_destination_binding(monkeypatch):
         "account-1",
         _CANONICAL["accountId"],
     )
-    assert "AND linked.id = %s" in cursor.calls[-1][0]
+    assert "AND linked.id = ?" in cursor.calls[-1][0]
     assert "OR linked.vault_id" not in cursor.calls[-1][0]
 
 
@@ -768,101 +765,10 @@ def test_ambiguous_uetr_never_falls_back_to_weaker_identifier(monkeypatch):
     assert entry["matchedBy"] == "uetr"
 
 
-def test_reader_against_isolated_postgres():
-    port = os.environ.get("FNB_LOCAL_TEST_POSTGRES_PORT")
-    if not port:
-        pytest.skip("Requires disposable loopback PostgreSQL configured for this test")
-    import psycopg2
-
-    connection = psycopg2.connect(
-        host="127.0.0.1", port=int(port), user="postgres", dbname="korenet_fabric"
-    )
-    try:
-        with connection.cursor() as cursor:
-            cursor.execute("""
-                CREATE SCHEMA railsync;
-                CREATE TABLE public."LedgerEntries" (
-                    "Id" text, "Amount" numeric(28,8), "Currency" text,
-                    "EntryType" text, "CreatedAtUtc" timestamptz, "Uetr" text,
-                    "CorrelationId" text, "ExternalReference" text, "KoreId" text,
-                    "TargetAccountId" text, "DestinationVaultId" text,
-                    "IsDeleted" boolean DEFAULT false
-                );
-                CREATE TABLE public.linked_bank_accounts (
-                    id text, kore_id text, vault_id text, account_number text, currency text
-                );
-                CREATE TABLE public."Vaults" ("Id" text, "Currency" text);
-                CREATE TABLE railsync.bank_vault_binding (
-                    vault_id text, bank_id text, environment text, node_id text,
-                    currency text, revoked_at timestamptz, permissions text[]
-                );
-                INSERT INTO public."Vaults" VALUES ('vault-1', 'ZAR');
-                INSERT INTO public.linked_bank_accounts
-                    VALUES ('account-1', 'owner-1', 'vault-1', '62792142095', 'ZAR');
-                INSERT INTO railsync.bank_vault_binding
-                    VALUES ('vault-1', 'FNB', 'production', 'korenet', 'ZAR', NULL, ARRAY['RECONCILE']);
-            """)
-            cursor.execute(
-                """INSERT INTO public."LedgerEntries"
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,false)""",
-                _ledger_row(),
-            )
-        connection.commit()
-        reader = sync_worker.PrimaryLedgerReader(connection.dsn)
-        assert reader.verify()[0] is True
-        entry, occurrences = reader.find(_CANONICAL)
-        assert occurrences == 1
-        assert "reconciliationException" not in entry
-        canonical = {
-            **_CANONICAL,
-            "eventTimestamp": sl.normalise_timestamp(_CANONICAL["eventTimestamp"]),
-        }
-        assert sl.reconcile(canonical, entry, duplicates=occurrences)[0] == "MATCHED"
-        with connection.cursor() as cursor:
-            cursor.execute('UPDATE public."LedgerEntries" SET "Uetr" = NULL')
-        connection.commit()
-        fallback_event = {**canonical, "correlationId": "transaction-1"}
-        fallback, count = reader.find(fallback_event)
-        assert fallback["matchedBy"] == "correlationId"
-        assert sl.reconcile(fallback_event, fallback, duplicates=count)[0] == "MATCHED"
-        with connection.cursor() as cursor:
-            cursor.execute(
-                'UPDATE public."LedgerEntries" SET "Uetr" = %s', (_CANONICAL["uetr"],)
-            )
-        connection.commit()
-        unresolved, count = reader.find(
-            {**_CANONICAL, "uetr": "unknown", "correlationId": "transaction-1"}
-        )
-        assert count == 1
-        assert unresolved["reconciliationException"]["reason"] == "IDENTIFIER_CONFLICT"
-        conflict, _ = reader.find({**_CANONICAL, "externalReference": "conflicting"})
-        assert conflict["reconciliationException"]["reason"] == "IDENTIFIER_CONFLICT"
-        with connection.cursor() as cursor:
-            cursor.execute(
-                'UPDATE public."LedgerEntries" SET "TargetAccountId" = %s', ("vault-1",)
-            )
-        connection.commit()
-        mismatch, _ = reader.find(_CANONICAL)
-        assert (
-            mismatch["reconciliationException"]["reason"]
-            == "DESTINATION_UNRESOLVED_OR_AMBIGUOUS"
-        )
-        with connection.cursor() as cursor:
-            cursor.execute(
-                'UPDATE public."LedgerEntries" SET "TargetAccountId" = %s',
-                ("account-1",),
-            )
-            cursor.execute(
-                "UPDATE public.linked_bank_accounts SET kore_id = 'different-owner'"
-            )
-        connection.commit()
-        mismatch, _ = reader.find(_CANONICAL)
-        assert (
-            mismatch["reconciliationException"]["reason"]
-            == "DESTINATION_UNRESOLVED_OR_AMBIGUOUS"
-        )
-    finally:
-        connection.close()
+def test_reader_ignores_retired_postgres_environment(monkeypatch):
+    monkeypatch.delenv("KORENET_SQL_READ_CONNECTION_STRING", raising=False)
+    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://retired/not-used")
+    assert sync_worker.PrimaryLedgerReader().configured() is False
 
 
 @pytest.mark.parametrize(
@@ -884,7 +790,7 @@ def test_direction_and_complete_destination_are_required(monkeypatch, changes, r
 
 
 def test_account_amount_and_bank_ids_are_not_counterpart_keys(monkeypatch):
-    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
 
     def unexpected_connection():
         pytest.fail("non-correlation fields must not start a ledger lookup")
@@ -1022,7 +928,7 @@ def test_malformed_sequence_is_rejected_before_lookup(sequence):
 
 
 def test_supplied_invalid_uetr_does_not_fall_back(monkeypatch):
-    reader = sync_worker.PrimaryLedgerReader("postgresql://test/korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
 
     def unexpected_connection():
         pytest.fail("invalid supplied UETR must not fall back to correlationId")

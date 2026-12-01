@@ -1,6 +1,6 @@
 """Payment Nostro Manager - Round 30 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class NostroAccount:
 class PaymentNostroManager:
     """Manages payment nostro manager."""
     def __init__(self) -> None:
-        self._store: Dict[str, NostroAccount] = {}
+        self._store = ScaffoldSharedDict("payment-nostro-manager", NostroAccount)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, bank_name: str = "", account_number: str = "", currency: str = "", balance: float = 0.0, status: str = "", tenant_id: str = "") -> NostroAccount:
         item = NostroAccount(bank_name=bank_name, account_number=account_number, currency=currency, balance=balance, status=status, tenant_id=tenant_id)

@@ -27,6 +27,33 @@ public sealed class SecureLickKeyProvider : ILickKeyProvider
     public static void Revoke() => SecureStorage.Remove(StorageKey);
 }
 
+/// <summary>
+/// Stable per-install device identifier persisted in platform secure storage.
+/// Generated once at first enrolment attempt; the server keys the device-bound
+/// LICK credential to this value, and re-enrolment rotates the key against it.
+/// </summary>
+public static class DeviceIdentity
+{
+    private const string StorageKey = "korenet.device.id";
+
+    public static async Task<string> GetOrCreateAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var existing = await SecureStorage.GetAsync(StorageKey).WaitAsync(cancellationToken);
+            if (!string.IsNullOrEmpty(existing))
+                return existing;
+            var created = Guid.NewGuid().ToString("D");
+            await SecureStorage.SetAsync(StorageKey, created).WaitAsync(cancellationToken);
+            return created;
+        }
+        catch
+        {
+            return Guid.NewGuid().ToString("D");
+        }
+    }
+}
+
 public static class IdempotencyStore
 {
     /// <summary>

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Kore Collective Wise Treasury Account Confirmation PDF
 With Wise branding and official bank formatting
@@ -163,7 +166,7 @@ def generate_account_confirmation_pdf():
         ["Account Holder:", KORE_COLLECTIVE_WISE["account_holder"]],
         ["Registration Number:", KORE_COLLECTIVE_WISE["registration_number"]],
         ["Account Type:", KORE_COLLECTIVE_WISE["account_type"]],
-        ["Account Status:", "ACTIVE - VERIFIED"],
+        ["Account Status:", "ACTIVE - UNVERIFIED"],
     ]
     
     holder_table = Table(holder_data, colWidths=[2*inch, 4.5*inch])

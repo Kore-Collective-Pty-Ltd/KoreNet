@@ -1,0 +1,44 @@
+registerId: AFRA-CUB-REGISTER-001
+title: AFRA Certified Universal Banker Register
+version: '2.0'
+issuer: African Financial Regulatory Authority (AFRA)
+issuedUnder: AFRA-CHARTER-001
+lei: AFRA000000000001LEI
+issuedAt: '2026-10-18'
+amendedAt: '2026-10-20'
+status: ISSUED
+scope: All licensed banking entities under the KoreNation sovereign structure
+certifications:
+  - certId: AFRA-CUB-001
+    holder: Bryan Wayne Maiden
+    concurrentAuthority: Sovereign Governor & Primary Signatory (FULL_POWER)
+    status: ISSUED
+  - certId: AFRA-CUB-002
+    holder: Thabiso Morrison Mokoena
+    concurrentAuthority: Sovereign payroll EMP-006 (ZA jurisdiction)
+    status: ISSUED
+  - certId: AFRA-CUB-003
+    holder: Nasim Siddiqi
+    concurrentAuthority: CSRB allocation register beneficiary (INTL)
+    status: ISSUED
+amendments:
+  - version: '2.0'
+    date: '2026-10-20'
+    note: >-
+      AFRA-CUB-003 holder legal-name spelling corrected Nazim -> Nasim Siddiqi per
+      the authoritative legal name in payroll-employee-treaty-manifest.json
+      EMP-178437, and CSRB allocation register amendment v1.24.0
+      (seal ef58e08465ebf6b1e701c9c6b2cc921fd29d68d63ca9c05804737fd7853f1d7e).
+      Supersedes v1.0 register spelling; cert ID, scope and status unchanged.
+scopeNote: >-
+  Sovereign certifications conferred by AFRA as the KoreNation structure's own
+  regulatory authority. They do not assert certification by any external
+  professional body. External-recognition equivalence, if required, is a
+  separate instrument.
+signatory: Bryan Wayne Maiden - Sovereign Governor & Primary Signatory
+lick:
+  algorithm: HMAC-SHA256
+  signature: 03a160726d22e6830f1c7109c3d4520d2ee5496d8465e20c3b70d19f186c1103
+  timestamp: '2026-10-20T07:52:47.067Z'
+  nonce: 11a2a3821c2256ae7491f382139ebb62
+  correlationId: 41343dbe-3541-41d9-8b07-8bbbb4b7f056

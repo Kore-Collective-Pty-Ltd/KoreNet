@@ -1,0 +1,7 @@
+apiVersion: v2
+name: ethereum-beacon
+description: Ethereum Beacon - Lighthouse consensus client for ethereum-node
+type: application
+version: 8.2.3
+appVersion: "v8.2.3"
+category: blockchain

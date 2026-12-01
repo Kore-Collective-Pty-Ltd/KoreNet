@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Verified 20B Fund Withdrawals - July 2025
 Generate PDFs for the 2 confirmed withdrawals from 20B fund
@@ -31,7 +34,7 @@ class Verified20BFundWithdrawalsPDFGenerator:
                 "date": "2025-07-15",
                 "swift_reference": "FNB_001_63143136",
                 "kore_id": "202507/973b7047-efbc",
-                "source_fund": "20B ZAR Fund (CONFIRMED)",
+                "source_fund": "20B ZAR Fund (UNCONFIRMED)",
                 "evidence_source": "KoreNet_FNB_20B_Deduction_Proof_Under_10M_20250905_160755.pdf",
                 "swift_mt103": {
                     "field_20": "FNB_001_63143136",
@@ -44,7 +47,7 @@ class Verified20BFundWithdrawalsPDFGenerator:
                     "field_70": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
                     "field_77t": "KOREID/202507/973b7047-efbc--/VAULT/09072501/01112345-7109-a1b2-c3d4-000110001abc/AUTH/BRYAN MAIDEN/SYS/KORENET ENTERPRISE",
                 },
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "rollback_status": "NOT_ROLLED_BACK",
             },
             {
@@ -57,7 +60,7 @@ class Verified20BFundWithdrawalsPDFGenerator:
                 "date": "2025-07-15",
                 "swift_reference": "FNB_002_63013337",
                 "kore_id": "202507/665f6627-5393",
-                "source_fund": "20B ZAR Fund (CONFIRMED)",
+                "source_fund": "20B ZAR Fund (UNCONFIRMED)",
                 "evidence_source": "KoreNet_FNB_20B_Deduction_Proof_Under_10M_20250905_160755.pdf",
                 "swift_mt103": {
                     "field_20": "FNB_002_63013337",
@@ -70,7 +73,7 @@ class Verified20BFundWithdrawalsPDFGenerator:
                     "field_70": "KORENET VAULT TRANSFER - AUTOMATED PAYMENT PROCESSING",
                     "field_77t": "KOREID/202507/665f6627-5393--/VAULT/09072501/01112345-7109-a1b2-c3d4-000110001abc/AUTH/BRYAN MAIDEN/SYS/KORENET ENTERPRISE",
                 },
-                "status": "VERIFIED",
+                "status": "UNVERIFIED",
                 "rollback_status": "NOT_ROLLED_BACK",
             },
         ]

@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// SUPERSEDED POST-CUTOVER (2026-10): PG-era helper built on pg-promise
+// against the decommissioned Postgres estate. The SQL Server authority
+// (KoreNetProd) does not carry these tables. Retained for audit history.
+
+throw new Error('RETIRED: PostgreSQL-era module — superseded by Azure SQL (KoreNetProd)');
+
 require('dotenv').config();
 
 const args = require('minimist')(process.argv.slice(2), {

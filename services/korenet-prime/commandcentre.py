@@ -18,7 +18,9 @@ import threading
 import time
 from typing import Any, Dict, List, Optional
 
-HEARTBEAT_STATUSES = ("healthy", "degraded", "down")
+# "unknown" = registered but never self-reported (e.g. startup-seeded roster
+# entries). A seed must not claim "healthy" — only a live heartbeat may.
+HEARTBEAT_STATUSES = ("healthy", "degraded", "down", "unknown")
 SEVERITIES = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
 COMPLIANCE_STATUSES = ("PASS", "WARN", "FAIL")
 RISK_LEVELS = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
@@ -48,8 +50,9 @@ class CommandCentre:
         self._risks: Dict[str, Dict[str, Any]] = {}
 
     # -- ingestion (observability writes only; never financial) --------------
-    def record_heartbeat(self, agent_id: str, status: str,
-                         ts: Optional[float] = None) -> None:
+    def record_heartbeat(
+        self, agent_id: str, status: str, ts: Optional[float] = None
+    ) -> None:
         if not agent_id:
             raise CommandCentreError("agentId is required")
         if status not in HEARTBEAT_STATUSES:
@@ -57,8 +60,19 @@ class CommandCentre:
         with self._lock:
             self._heartbeats[agent_id] = {"status": status, "ts": ts or _now()}
 
-    def record_alert(self, alert_id: str, severity: str, source: str,
-                     summary: str) -> None:
+    def seed_heartbeat(self, agent_id: str) -> bool:
+        """Record an 'unknown' marker only if the agent has never reported."""
+        if not agent_id:
+            raise CommandCentreError("agentId is required")
+        with self._lock:
+            if agent_id in self._heartbeats:
+                return False
+            self._heartbeats[agent_id] = {"status": "unknown", "ts": _now()}
+            return True
+
+    def record_alert(
+        self, alert_id: str, severity: str, source: str, summary: str
+    ) -> None:
         if not alert_id:
             raise CommandCentreError("alertId is required")
         if severity not in SEVERITIES:
@@ -87,8 +101,9 @@ class CommandCentre:
                 "ts": _now(),
             }
 
-    def record_risk(self, risk_id: str, level: str, category: str,
-                    summary: str) -> None:
+    def record_risk(
+        self, risk_id: str, level: str, category: str, summary: str
+    ) -> None:
         if not risk_id:
             raise CommandCentreError("riskId is required")
         if level not in RISK_LEVELS:
@@ -109,7 +124,7 @@ class CommandCentre:
 
     def fleet_health(self) -> Dict[str, Any]:
         with self._lock:
-            counts = {"healthy": 0, "degraded": 0, "down": 0, "stale": 0}
+            counts = {s: 0 for s in (*HEARTBEAT_STATUSES, "stale")}
             agents: List[Dict[str, Any]] = []
             for agent_id, rec in self._heartbeats.items():
                 eff = self._effective_status(rec)

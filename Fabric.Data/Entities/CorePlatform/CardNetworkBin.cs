@@ -121,7 +121,7 @@ namespace Fabric.Data.Entities.CorePlatform
         /// Full credential JSON from issued BIN credential file
         /// </summary>
         [Required]
-        [Column("credential_json", TypeName = "jsonb")]
+        [Column("credential_json", TypeName = "nvarchar(max)")]
         public string CredentialJson { get; set; } = string.Empty;
     }
 }

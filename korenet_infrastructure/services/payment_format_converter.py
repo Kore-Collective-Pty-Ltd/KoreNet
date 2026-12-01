@@ -1,6 +1,6 @@
 """Payment Format Converter - Round 25 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import json, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class FormatConversion:
 class PaymentFormatConverter:
     """Manages payment format converter."""
     def __init__(self) -> None:
-        self._store: Dict[str, FormatConversion] = {}
+        self._store = ScaffoldSharedDict("payment-format-converter", FormatConversion)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, source_format: str = "", target_format: str = "", input_data: Optional[Dict] = None, output_data: Optional[Dict] = None, success: bool = False, tenant_id: str = "") -> FormatConversion:
         item = FormatConversion(source_format=source_format, target_format=target_format, input_data=input_data or {}, output_data=output_data or {}, success=success, tenant_id=tenant_id)

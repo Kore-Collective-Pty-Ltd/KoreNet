@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Pay Pack PDF Generator v7.7.7
 Generates comprehensive payment documentation for each production payment including:
@@ -542,7 +545,7 @@ def create_pay_pack_pdf(payment):
         ["Bank:", payment["bank"]],
         ["SWIFT:", payment["swift"]],
         ["AMOUNT:", f"{payment['symbol']}{payment['amount']} {payment['currency']}"],
-        ["Status:", "COMPLETED"],
+        ["Status:", "NOT_EVIDENCED"],
     ]
     t = Table(slip_data, colWidths=[40 * mm, 130 * mm])
     t.setStyle(
@@ -562,7 +565,7 @@ def create_pay_pack_pdf(payment):
         trace_hash = generate_hash(f"{payment['transfer_id']}-L{level}-{uetr}")
         elements.append(
             Paragraph(
-                f"LEVEL {level}: Hash={trace_hash} | Source=KORENET-VAULT | Dest={payment['bank'][:20]} | VERIFIED",
+                f"LEVEL {level}: Hash={trace_hash} | Source=KORENET-VAULT | Dest={payment['bank'][:20]} | UNVERIFIED",
                 styles["Code777"],
             )
         )
@@ -600,7 +603,7 @@ def create_pay_pack_pdf(payment):
         ["Debit:", f"-{payment['symbol']}{payment['amount']} {payment['currency']}"],
         ["UETR:", uetr],
         ["KoreID:", kore_id],
-        ["Status:", "POSTED | BANK VERIFIABLE"],
+        ["Status:", "NOT_POSTED | BANK VERIFIABLE"],
     ]
     t = Table(sender_data, colWidths=[40 * mm, 130 * mm])
     t.setStyle(
@@ -624,7 +627,7 @@ def create_pay_pack_pdf(payment):
         ["Beneficiary:", payment["beneficiary"]],
         ["Credit:", f"+{payment['symbol']}{payment['amount']} {payment['currency']}"],
         ["UETR:", uetr],
-        ["Status:", "CREDITED | AVAILABLE | SPENDABLE"],
+        ["Status:", "NOT CREDITED | AVAILABLE | NOT_EVIDENCED"],
     ]
     t = Table(receiver_data, colWidths=[40 * mm, 130 * mm])
     t.setStyle(
@@ -648,7 +651,7 @@ def create_pay_pack_pdf(payment):
         ["EU Sanctions:", "PASSED - NO MATCHES"],
         ["UN Sanctions:", "PASSED - NO MATCHES"],
         ["PEP Check:", "PASSED - NO MATCHES"],
-        ["KYC Status:", "VERIFIED"],
+        ["KYC Status:", "UNVERIFIED"],
         ["PACS.008:", "COMPLIANT"],
     ]
     t = Table(aml_data, colWidths=[50 * mm, 120 * mm])
@@ -669,7 +672,7 @@ def create_pay_pack_pdf(payment):
     ott_data = [
         ["OTT Token:", ott_token],
         ["Generated:", now.strftime("%Y-%m-%dT%H:%M:%S.%fZ")],
-        ["Status:", "VERIFIED | CONSUMED"],
+        ["Status:", "UNVERIFIED | CONSUMED"],
         ["Authorizer:", "Bryan Maiden (bryan@korenet.cloud)"],
         ["Method:", "AUTO_APPROVED"],
     ]
@@ -707,10 +710,10 @@ def create_pay_pack_pdf(payment):
     notary_data = [
         ["Document Hash:", doc_hash],
         ["Blockchain Anchor:", f"ULL-{doc_hash[:24]}"],
-        ["Signatory 1:", "BW Maiden Governor - VERIFIED"],
-        ["Signatory 2:", "Kore Society Sovereign DAO - VERIFIED"],
-        ["Signatory 3:", "General Benjii - VERIFIED"],
-        ["Signatory 4:", "Notary Public - VERIFIED"],
+        ["Signatory 1:", "BW Maiden Governor - UNVERIFIED"],
+        ["Signatory 2:", "Kore Society Sovereign DAO - UNVERIFIED"],
+        ["Signatory 3:", "General Benjii - UNVERIFIED"],
+        ["Signatory 4:", "Notary Public - UNVERIFIED"],
     ]
     t = Table(notary_data, colWidths=[50 * mm, 120 * mm])
     t.setStyle(

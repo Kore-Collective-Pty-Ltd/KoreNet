@@ -1,6 +1,6 @@
 """Payment Message Translator - Round 35 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class MessageTranslation:
 class PaymentMessageTranslator:
     """Manages payment message translator."""
     def __init__(self) -> None:
-        self._store: Dict[str, MessageTranslation] = {}
+        self._store = ScaffoldSharedDict("payment-message-translator", MessageTranslation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, source_format: str = "", target_format: str = "", input_message: str = "", output_message: str = "", success: bool = False, tenant_id: str = "") -> MessageTranslation:
         item = MessageTranslation(source_format=source_format, target_format=target_format, input_message=input_message, output_message=output_message, success=success, tenant_id=tenant_id)

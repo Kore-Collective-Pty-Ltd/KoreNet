@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 BPER Payment Deep Ledger Trace Generator
 Generate comprehensive ledger tracing and PDF documentation for BPER Bank Italy payments
@@ -78,7 +81,7 @@ class BPERPaymentLedgerTracer:
                     "amount": 250000.0,
                     "currency": "EUR",
                     "timestamp": now.isoformat(),
-                    "status": "COMPLETED",
+                    "status": "NOT_EVIDENCED",
                     "ledger_entry": f"DR-BARCGB22-{now.strftime('%Y%m%d')}-001",
                 },
                 {
@@ -102,7 +105,7 @@ class BPERPaymentLedgerTracer:
                     "amount": 250000.0,
                     "currency": "EUR",
                     "timestamp": (now + datetime.timedelta(minutes=2)).isoformat(),
-                    "status": "SETTLED",
+                    "status": "UNCONFIRMED",
                     "ledger_entry": f"CR-BPMOIT22-{now.strftime('%Y%m%d')}-001",
                 },
             ],
@@ -118,7 +121,7 @@ class BPERPaymentLedgerTracer:
                     "reference": f"SANC-{trace_id}",
                 },
                 "kyc_verification": {
-                    "status": "VERIFIED",
+                    "status": "UNVERIFIED",
                     "timestamp": now.isoformat(),
                     "reference": f"KYC-{trace_id}",
                 },

@@ -5,10 +5,17 @@
 #     --file services/korenet-prime/Dockerfile services
 FROM python:3.11-slim
 WORKDIR /app
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends curl gnupg unixodbc \
+ && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
+ && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list \
+ && apt-get update \
+ && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
+ && rm -rf /var/lib/apt/lists/*
 COPY korenet-prime/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
-COPY korenet-prime/db.py korenet-prime/embeddings.py korenet-prime/eventfabric.py korenet-prime/memory.py korenet-prime/registry.py korenet-prime/trust.py korenet-prime/commandcentre.py korenet-prime/knowledgegraph.py korenet-prime/fleet_seed.py korenet-prime/app.py /app/
+COPY korenet-prime/*.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080

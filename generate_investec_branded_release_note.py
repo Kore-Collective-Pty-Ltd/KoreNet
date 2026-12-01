@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Investec-branded release note for vault fund release
 """
@@ -61,13 +64,13 @@ def generate_investec_release_note():
         ["Vault Type:", "Investec Nostro Vault"],
         ["Account Holder:", "Marjorie Bingham"],
         ["Release Amount:", "USD 20,009,918,998.00"],
-        ["Release Status:", "COMPLETED"],
+        ["Release Status:", "NOT_EVIDENCED"],
         ["Authorization:", "General Benjii, BW Maiden"],
         [
             "Certification Reference:",
             f'CERT-{datetime.now().strftime("%Y%m%d")}-INVESTEC',
         ],
-        ["Digital Signature:", "VERIFIED"],
+        ["Digital Signature:", "UNVERIFIED"],
         ["Bank Verifiable:", "YES"],
     ]
 

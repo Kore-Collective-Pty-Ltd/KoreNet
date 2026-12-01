@@ -1,4 +1,4 @@
-﻿"""SovereignQuantumGlobalSystemLauncher — master launcher that activates all sovereign
+"""SovereignQuantumGlobalSystemLauncher — master launcher that activates all sovereign
 production systems, quantum handshake nodes, regions, and KoreNation systems in a
 single LICK-attested composite execution.
 

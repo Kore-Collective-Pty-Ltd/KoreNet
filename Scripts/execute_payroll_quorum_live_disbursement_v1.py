@@ -45,6 +45,25 @@ from korenet_infrastructure.sovereign.vault_pairing_resolver import (  # noqa: E
     resolve_all_vault_pairings,
 )
 
+# W8-DELEGATORS: this script delegates live salary dispatch to
+# korenet_infrastructure.sovereign.emergency_payroll_orchestrator (outside
+# Scripts/). A durable run-level PaymentGuard claim is taken BEFORE
+# orchestrator.execute() so an identical re-run cannot double-disburse and
+# an ambiguous prior attempt fails closed.
+sys.path.insert(0, str(REPO / "Scripts"))
+try:
+    from payment_idempotency import (  # noqa: E402
+        PaymentGuard,
+        record_script_decision,
+    )
+except ImportError:  # pragma: no cover - fail closed at runtime
+    PaymentGuard = None  # type: ignore[assignment]
+    record_script_decision = None  # type: ignore[assignment]
+
+RUNBOOK_ID = "execute-payroll-quorum-live-disbursement-v1"
+PAYROLL_GUARD_PAYMENT_ID = f"PAYROLL-QUORUM-LIVE:{RUNBOOK_ID}"
+_DISPATCHED_PAYMENT_STATES = {"SETTLED", "SENT_AWAITING_ACK", "PENDING_DISPATCH"}
+
 ARTIFACTS = REPO / "artifacts" / "emergency_payroll"
 DEFAULT_PRIOR = "EPR-RB-20260607211128-BCB3D24B"
 
@@ -186,15 +205,149 @@ def execute_quorum_live_disbursement(
     funds = os.environ.get("PAYROLL_VAULT_BALANCE_ZAR")
     payroll_funds = float(funds) if funds else None
 
-    result = orchestrator.execute(
-        approvals=approvals,
-        payroll_funds_zar=payroll_funds,
-    )
+    # W8-DELEGATORS: stable run-level claim BEFORE delegated dispatch.
+    # correlation_id is volatile (uuid default) and deliberately excluded;
+    # the instruction covers what is actually disbursed.
+    run_instruction = {
+        "runbook": RUNBOOK_ID,
+        "priorRunbook": prior_runbook,
+        "rerunNew": bool(rerun_new),
+        "rerunPending": bool(rerun_pending),
+        "payrollFundsZar": payroll_funds,
+        "rosterSource": os.environ.get("PAYROLL_ROSTER_SOURCE", ""),
+        "parallelTier": os.environ.get("PAYROLL_PARALLEL_TIER", ""),
+    }
+    if PaymentGuard is None:
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": RUNBOOK_ID,
+            "executedAt": _utcnow(),
+            "blockedReason": (
+                "payment_idempotency unavailable — refusing delegated "
+                "payroll disbursement without durable run-level "
+                "idempotency (fail-closed)"
+            ),
+        }
+    guard = PaymentGuard()
+    try:
+        claim = guard.claim(
+            PAYROLL_GUARD_PAYMENT_ID, run_instruction,
+            channel="payroll-quorum-disbursement",
+        )
+    except Exception as exc:  # PaymentConflict etc. — fail closed
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": RUNBOOK_ID,
+            "executedAt": _utcnow(),
+            "blockedReason": f"IDEMPOTENCY_GUARD {type(exc).__name__}: {exc}",
+        }
+    if claim.status == "duplicate":
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": RUNBOOK_ID,
+            "executedAt": _utcnow(),
+            "executionStatus": "DUPLICATE_SKIPPED",
+            "blockedReason": (
+                "identical quorum disbursement already dispatched and "
+                "acknowledged — not resubmitted; reconcile the original "
+                "runbook before retrying"
+            ),
+            "idempotency": {"status": "duplicate", "detail": claim.detail},
+            "canonicalEvidenceClass": None,
+            "truthNote": "dedupe skip — no new dispatch performed",
+        }
+    if claim.status == "indeterminate":
+        return {
+            "ok": False,
+            "correlationId": correlation_id,
+            "runbookId": RUNBOOK_ID,
+            "executedAt": _utcnow(),
+            "executionStatus": "INDETERMINATE",
+            "blockedReason": (
+                "prior identical disbursement outcome unknown — reconcile "
+                "the original dispatch, never auto-resubmit"
+            ),
+            "idempotency": {"status": "indeterminate", "detail": claim.detail},
+            "canonicalEvidenceClass": None,
+            "truthNote": "prior attempt ambiguous — no resubmission",
+        }
+
+    try:
+        result = orchestrator.execute(
+            approvals=approvals,
+            payroll_funds_zar=payroll_funds,
+        )
+    except Exception as exc:
+        try:
+            guard.finish(
+                PAYROLL_GUARD_PAYMENT_ID, run_instruction, "indeterminate",
+                detail=f"{type(exc).__name__}: {exc}",
+            )
+        except Exception:
+            pass
+        raise
+
+    # Honest run-level outcome: READY means the delegated pipeline completed
+    # with zero leg failures; BLOCKED may still have partially dispatched.
+    payment_states = [
+        str(getattr(p, "status", "") or "") for p in result.employee_payments
+    ]
+    if result.execution_status == "READY":
+        _outcome = "acknowledged"
+    elif any(s in _DISPATCHED_PAYMENT_STATES for s in payment_states):
+        _outcome = "indeterminate"
+    else:
+        _outcome = "rejected"
+    try:
+        guard.finish(
+            PAYROLL_GUARD_PAYMENT_ID, run_instruction, _outcome,
+            detail=(
+                f"execution_status={result.execution_status} "
+                f"runbook={result.runbook_id}"
+            ),
+        )
+    except Exception:
+        pass
+    if record_script_decision is not None:
+        record_script_decision(
+            scope=f"{RUNBOOK_ID}:{result.runbook_id}",
+            decision=(
+                "accept_for_purpose"
+                if result.execution_status == "READY"
+                else "fail_closed"
+            ),
+            rule_id="PAYROLL_QUORUM_DISBURSEMENT_RUN",
+            evidence_ref=result.evidence_pack_dir or "",
+            next_authorised_action=(
+                "per-employee payment statuses and rail ACKs are in the "
+                "evidence pack; await bank confirmation before treating "
+                "any leg as settled — READY is orchestration evidence only"
+                if result.execution_status == "READY"
+                else "reconcile the blocked run's evidence pack before any "
+                "re-run; never auto-resubmit an indeterminate attempt"
+            ),
+            service=RUNBOOK_ID,
+        )
+
+    _pay_status_counts: dict = {}
+    for _p in result.employee_payments:
+        _s = str(getattr(_p, "status", "") or "UNKNOWN")
+        _pay_status_counts[_s] = _pay_status_counts.get(_s, 0) + 1
 
     summary = {
         "ok": result.execution_status == "READY",
+        "canonicalEvidenceClass": None,
+        "truthNote": (
+            "ok/READY is delegated-orchestrator evidence only; per-employee "
+            "rail dispatch truth is in employeePayments and the evidence "
+            "pack — no beneficiary credit is asserted by this runbook"
+        ),
+        "paymentStatusCounts": _pay_status_counts,
         "correlationId": correlation_id,
-        "runbookId": "execute-payroll-quorum-live-disbursement-v1",
+        "runbookId": RUNBOOK_ID,
         "executedAt": _utcnow(),
         "fundingOk": funding_ok,
         "quorum": {

@@ -1,6 +1,6 @@
-"""Append-only PostgreSQL persistence for incident-pattern reports.
+"""Append-only SQL Server persistence for incident-pattern reports.
 
-Reports are written to ``incidentpattern.pattern_report`` via an asyncpg pool using
+Reports are written to ``incidentpattern.pattern_report`` via an omega_sql pool using
 parameterized SQL only. Writes are idempotent per correlation id (ON CONFLICT DO
 NOTHING). Persistence is optional: when no connection string is configured the store is
 a no-op so the service still runs.
@@ -17,44 +17,21 @@ from .models import PatternReport
 
 logger = logging.getLogger("ipi.persistence")
 
-try:  # pragma: no cover - import guard exercised only when asyncpg is absent
-    import asyncpg
+try:  # pragma: no cover - import guard exercised only when omega_sql is absent
+    from . import omega_sql as sql_driver
 
-    _ASYNCPG_AVAILABLE = True
+    _SQL_DRIVER_AVAILABLE = True
 except ImportError:  # pragma: no cover
-    asyncpg = None  # type: ignore[assignment]
-    _ASYNCPG_AVAILABLE = False
+    sql_driver = None  # type: ignore[assignment]
+    _SQL_DRIVER_AVAILABLE = False
 
-_CREATE_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS incidentpattern;
-CREATE TABLE IF NOT EXISTS incidentpattern.pattern_report (
-    correlation_id       UUID PRIMARY KEY,
-    generated_at         TIMESTAMPTZ NOT NULL,
-    incident_count       INTEGER NOT NULL,
-    cluster_count        INTEGER NOT NULL,
-    chronic_count        INTEGER NOT NULL,
-    failing_count        INTEGER NOT NULL,
-    all_clusters_healthy BOOLEAN NOT NULL,
-    proposal_count       INTEGER NOT NULL,
-    report               JSONB NOT NULL,
-    lick_signature       JSONB
-);
-CREATE INDEX IF NOT EXISTS ix_pattern_report_generated_at
-    ON incidentpattern.pattern_report (generated_at DESC);
-"""
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[incidentpattern_pattern_report];"
 
-_INSERT = """
-INSERT INTO incidentpattern.pattern_report (
-    correlation_id, generated_at, incident_count, cluster_count,
-    chronic_count, failing_count, all_clusters_healthy, proposal_count,
-    report, lick_signature
-) VALUES ($1, $2::timestamptz, $3, $4, $5, $6, $7, $8, $9::jsonb, $10::jsonb)
-ON CONFLICT (correlation_id) DO NOTHING;
-"""
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.incidentpattern_pattern_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.incidentpattern_pattern_report (correlation_id, generated_at, incident_count, cluster_count, chronic_count, failing_count, all_clusters_healthy, proposal_count, report, lick_signature) VALUES (@p1, CAST(@p2 AS DATETIMEOFFSET(7)), @p3, @p4, @p5, @p6, @p7, @p8, CAST(@p9 AS NVARCHAR(MAX)), CAST(@p10 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:
-    """An asyncpg-backed append-only store for incident-pattern reports."""
+    """An omega_sql-backed append-only store for incident-pattern reports."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -62,23 +39,26 @@ class ReportStore:
 
     @property
     def enabled(self) -> bool:
-        return _ASYNCPG_AVAILABLE and self._settings.persistence_enabled
+        return _SQL_DRIVER_AVAILABLE and self._settings.persistence_enabled
 
     async def start(self) -> None:
         if not self.enabled or self._pool is not None:
             return
         try:
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as connection:
                 await connection.execute(_CREATE_SCHEMA)
             logger.info("Incident-pattern report store initialised.")
         except Exception as exc:  # noqa: BLE001 - persistence must not crash startup
+            if self._pool is not None:
+                await self._pool.close()
             logger.warning("Failed to initialise report store: %s", exc)
             self._pool = None
+            raise
 
     async def stop(self) -> None:
         if self._pool is not None:
@@ -86,6 +66,7 @@ class ReportStore:
                 await self._pool.close()
             except Exception as exc:  # noqa: BLE001
                 logger.debug("Error closing report store pool: %s", exc)
+                raise
             finally:
                 self._pool = None
 
@@ -112,6 +93,7 @@ class ReportStore:
         except Exception as exc:  # noqa: BLE001 - never crash the caller on a write
             logger.warning("Failed to persist pattern report: %s", exc)
             return False
+            raise
 
 
 _STORE: Optional[ReportStore] = None

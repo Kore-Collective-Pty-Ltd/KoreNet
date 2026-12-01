@@ -1,0 +1,21 @@
+{
+  "country": "NA",
+  "banks": {
+    "BANK_WINDHOEK": {
+      "bank_name": "Bank Windhoek Limited",
+      "swift_code": "BABORNANX",
+      "accounts": 1,
+      "vaults": 1,
+      "documents": 5
+    },
+    "FNB_NAMIBIA": {
+      "bank_name": "First National Bank of Namibia Limited",
+      "swift_code": "FIRNNANX",
+      "accounts": 1,
+      "vaults": 1,
+      "documents": 5
+    }
+  },
+  "zip": "NA_Bank_Edge_Docs_20261030_104002.zip",
+  "total_documents": 10
+}

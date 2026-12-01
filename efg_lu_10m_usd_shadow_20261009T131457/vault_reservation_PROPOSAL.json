@@ -1,0 +1,11 @@
+{
+  "recordType": "VAULT_RESERVATION_PROPOSAL",
+  "status": "PROPOSED_NOT_COMMITTED",
+  "koreId": "KID-EFG-LU-20261009T131457-SHADOW",
+  "uetr": "1b009e6f-f39c-4b15-95a5-666081427709",
+  "vaultId": "MISSING-REQUIRED-FIELD",
+  "amount": "10000000.00",
+  "currency": "USD",
+  "holds": false,
+  "note": "A proposal for review only. No ledger entry was written and no funds are held. A reservation commits only inside the gated runbook after PNR preflight."
+}

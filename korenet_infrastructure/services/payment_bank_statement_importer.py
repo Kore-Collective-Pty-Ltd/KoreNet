@@ -1,6 +1,6 @@
 """Payment Bank Statement Importer - Round 35 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class StatementImport:
 class PaymentBankStatementImporter:
     """Manages payment bank statement importer."""
     def __init__(self) -> None:
-        self._store: Dict[str, StatementImport] = {}
+        self._store = ScaffoldSharedDict("payment-bank-statement-importer", StatementImport)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, source_bank: str = "", format_type: str = "", total_records: int = 0, imported_records: int = 0, failed_records: int = 0, status: str = "", tenant_id: str = "") -> StatementImport:
         item = StatementImport(source_bank=source_bank, format_type=format_type, total_records=total_records, imported_records=imported_records, failed_records=failed_records, status=status, tenant_id=tenant_id)

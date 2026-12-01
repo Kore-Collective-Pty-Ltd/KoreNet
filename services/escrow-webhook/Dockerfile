@@ -15,6 +15,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
 # Copy application
 COPY --chown=appuser:korenet services/escrow-webhook/app.py .
 COPY --chown=appuser:korenet services/escrow-webhook/apex_elite_control_plane.py .
+# Canonical payment-truth contract (single source of truth in services/shared).
+COPY --chown=appuser:korenet services/shared/koreid.py services/shared/payment_truth.py .
 
 # Run as non-root
 USER 1000

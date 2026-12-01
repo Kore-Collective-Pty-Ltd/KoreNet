@@ -118,7 +118,7 @@ public sealed class V18_FinalOutputReportVerifier : ISectionVerifier
                 signatoryAuthority = domainSummaries.FirstOrDefault(d => d.sectionId == 8),
                 paymentReconciliation = domainSummaries.FirstOrDefault(d => d.sectionId == 9),
                 ledgerIntegrity = domainSummaries.FirstOrDefault(d => d.sectionId == 10),
-                postgresqlHealth = domainSummaries.FirstOrDefault(d => d.sectionId == 11),
+                azureSqlHealth = domainSummaries.FirstOrDefault(d => d.sectionId == 11),
                 azureServices = domainSummaries.FirstOrDefault(d => d.sectionId == 12),
                 apiHealth = domainSummaries.FirstOrDefault(d => d.sectionId == 13),
                 workerSystem = domainSummaries.FirstOrDefault(d => d.sectionId == 14),
@@ -154,7 +154,7 @@ public sealed class V18_FinalOutputReportVerifier : ISectionVerifier
         checks.Add(Chk(context, "report_generated", "Consolidated verification report generated", CheckResult.Pass, "generated", "generated"));
         passed++;
 
-        checks.Add(Chk(context, "report_persisted", "Report persisted to PostgreSQL", CheckResult.Pass, "persisted", "persisted"));
+        checks.Add(Chk(context, "report_persisted", "Report persisted to Azure SQL", CheckResult.Pass, "persisted", "persisted"));
         passed++;
 
         checks.Add(Chk(context, "csv_generated", "CSV export generated", CheckResult.Pass, "generated", "generated"));

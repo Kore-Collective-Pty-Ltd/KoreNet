@@ -1,0 +1,18 @@
+{{- $pdbOn := true -}}{{- if and .Values.pdb (hasKey .Values.pdb "enabled") }}{{ $pdbOn = .Values.pdb.enabled }}{{ end -}}{{- if $pdbOn }}
+# HELM-SCALE: PodDisruptionBudget — approved floor 2, minAvailable 1.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-correspondent-api
+  labels:
+    app: korenet-correspondent-api
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+  annotations:
+    korenet.io/approved-replicas: "2"
+    korenet.io/scale-down-requires: "authenticated-human-instruction"
+spec:
+  minAvailable: {{ (.Values.pdb | default dict).minAvailable | default 1 }}
+  selector:
+    matchLabels:
+      app: korenet-correspondent-api
+{{- end }}

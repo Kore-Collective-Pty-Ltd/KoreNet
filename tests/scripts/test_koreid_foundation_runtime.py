@@ -3,7 +3,6 @@ import io
 import json
 from pathlib import Path
 import sys
-from types import SimpleNamespace
 from unittest.mock import MagicMock
 import hashlib
 import os
@@ -15,16 +14,18 @@ sys.path.insert(0, str(ROOT / "Scripts/migrations"))
 SPEC = importlib.util.spec_from_file_location("koreid_foundation_runtime", ROOT / "Scripts/migrations/koreid_foundation_runtime.py")
 runtime = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(runtime)
-HOST = "approved-test.postgres.database.azure.com"
+HOST = "approved-test.database.windows.net"
 CORRELATION = "4ae8e79d-cf28-443a-a7c6-180fb259d49d"
+DSN = f"Driver={{ODBC Driver 18 for SQL Server}};Server=tcp:{HOST},1433;Database=identity;UID=test;PWD=secret;Encrypt=yes"
 
 
 @pytest.mark.parametrize("dsn", [
-    "host=localhost dbname=identity user=test sslmode=verify-full",
-    f"host={HOST} dbname=other user=test sslmode=verify-full",
-    f"host={HOST} dbname=identity user=test sslmode=require",
-    f"host={HOST} hostaddr=127.0.0.1 dbname=identity user=test sslmode=verify-full",
-    f"host={HOST} dbname=identity user=test sslmode=verify-full port=5433",
+    "Driver={ODBC Driver 18 for SQL Server};Server=tcp:localhost,1433;Database=identity;UID=test;PWD=secret;Encrypt=yes",
+    f"Driver={{ODBC Driver 18 for SQL Server}};Server=tcp:{HOST},1433;Database=other;UID=test;PWD=secret;Encrypt=yes",
+    f"Driver={{ODBC Driver 18 for SQL Server}};Server=tcp:{HOST},1433;Database=identity;UID=test;PWD=secret;Encrypt=no",
+    f"Driver={{ODBC Driver 18 for SQL Server}};Server=tcp:{HOST},1433;Database=identity;UID=test;PWD=secret;Encrypt=yes;TrustServerCertificate=yes",
+    f"Driver={{ODBC Driver 18 for SQL Server}};Server=tcp:{HOST},1444;Database=identity;UID=test;PWD=secret;Encrypt=yes",
+    f"Server=tcp:{HOST},1433;Database=identity;PWD=secret;Encrypt=yes",
 ])
 def test_connection_rejects_target_or_tls_drift(dsn):
     with pytest.raises(ValueError):
@@ -32,17 +33,15 @@ def test_connection_rejects_target_or_tls_drift(dsn):
 
 
 def test_connection_preserves_verified_target():
-    settings = runtime.connection_settings(f"host={HOST} dbname=identity user=test sslmode=verify-full", HOST, "identity")
-    assert settings["host"] == HOST
-    assert settings["sslmode"] == "verify-full"
+    settings = runtime.connection_settings(DSN, HOST, "identity")
+    assert settings["server"] == f"tcp:{HOST},1433"
+    assert settings["database"] == "identity"
 
 
-@pytest.mark.parametrize("option", ["target_session_attrs=read-write", "application_name=alternate", "sslcrl=/tmp/revocations.pem"])
+@pytest.mark.parametrize("option", ["MultiSubnetFailover=yes", "ApplicationIntent=ReadOnly", "Workstation ID=node-7"])
 def test_connection_rejects_options_not_forwarded_to_snapshot(option):
     with pytest.raises(ValueError, match="Unsupported"):
-        runtime.connection_settings(
-            f"host={HOST} dbname=identity user=test sslmode=verify-full {option}", HOST, "identity"
-        )
+        runtime.connection_settings(f"{DSN};{option}", HOST, "identity")
 
 
 @pytest.mark.parametrize("response", [{"allowed": False}, {"allowed": "true"}, {"allowed": 1}, {}, {"allowed": True, "extra": True}])
@@ -72,124 +71,86 @@ def snapshot_runtime(monkeypatch, tmp_path):
     monkeypatch.setenv("PGOPTIONS", "unapproved-options")
     plan = {"execute": True, "expectedHost": HOST, "expectedDatabase": "identity"}
     instance = runtime.MigrationRuntime(plan, CORRELATION)
-    instance.settings = runtime.connection_settings(
-        f"host={HOST} dbname=identity user=test sslmode=verify-full sslrootcert=/approved/root.pem",
-        HOST, "identity",
-    )
+    instance.settings = runtime.connection_settings(DSN, HOST, "identity")
     instance.connection = MagicMock()
-    instance.connection.cursor.return_value.__enter__.return_value.fetchone.return_value = ("0001-1", True)
-    return instance
+    cursor = instance.connection.cursor.return_value.__enter__.return_value
+    cursor.fetchone.return_value = (1,)
+    cursor.fetchall.side_effect = [[("probe_table",)], [('[{"value": "before-export"}]',)]]
+    return instance, cursor
 
 
 def test_snapshot_verifies_archive_and_preserves_connection(monkeypatch, tmp_path):
-    instance = snapshot_runtime(monkeypatch, tmp_path)
-    calls = []
-
-    def command(arguments, **kwargs):
-        calls.append((arguments, kwargs))
-        if arguments[0] == "pg_dump":
-            Path(arguments[arguments.index("--file") + 1]).write_bytes(b"synthetic-archive-for-contract-test")
-        return SimpleNamespace(returncode=0)
-
-    monkeypatch.setattr(runtime.subprocess, "run", command)
+    instance, cursor = snapshot_runtime(monkeypatch, tmp_path)
     receipt = instance.snapshot(instance.plan, CORRELATION)
+    artifact = instance.snapshot_directory / "before.dump"
     assert receipt["verified"] is True
     assert receipt["verification"] == "archive-readable-and-hash-checked"
-    assert receipt["sha256"] == hashlib.sha256(b"synthetic-archive-for-contract-test").hexdigest()
-    assert len(calls) == 3
-    assert calls[0][0][-2:] == ["--schema", "koreid"]
-    assert "--snapshot" in calls[0][0]
-    assert calls[1][0][1] == "--list"
-    assert calls[2][0][1:3] == ["--file", runtime.os.devnull]
-    for _, kwargs in calls:
-        assert kwargs["env"]["PGHOST"] == HOST
-        assert kwargs["env"]["PGDATABASE"] == "identity"
-        assert kwargs["env"]["PGSSLMODE"] == "verify-full"
-        assert kwargs["env"]["PGSSLROOTCERT"] == "/approved/root.pem"
-        assert "PGOPTIONS" not in kwargs["env"]
-        assert kwargs["timeout"] <= 120
+    assert receipt["sha256"] == hashlib.sha256(artifact.read_bytes()).hexdigest()
+    archive = json.loads(artifact.read_bytes())
+    assert archive["schemaExisted"] is True
+    assert archive["tables"] == {"probe_table": [{"value": "before-export"}]}
+    exported = [call.args[0] for call in cursor.execute.call_args_list]
+    assert any("FOR JSON PATH" in statement for statement in exported)
     saved = json.loads((instance.snapshot_directory / "snapshot.json").read_text())
     assert saved == receipt
 
 
-@pytest.mark.parametrize("failing_command", [0, 1, 2])
-def test_snapshot_command_failure_never_writes_success_receipt(monkeypatch, tmp_path, failing_command):
-    instance = snapshot_runtime(monkeypatch, tmp_path)
-    calls = []
-
-    def command(arguments, **kwargs):
-        index = len(calls)
-        calls.append(arguments)
-        if arguments[0] == "pg_dump":
-            Path(arguments[arguments.index("--file") + 1]).write_bytes(b"test-archive")
-        return SimpleNamespace(returncode=1 if index == failing_command else 0)
-
-    monkeypatch.setattr(runtime.subprocess, "run", command)
+def test_snapshot_export_failure_never_writes_success_receipt(monkeypatch, tmp_path):
+    instance, cursor = snapshot_runtime(monkeypatch, tmp_path)
+    cursor.fetchall.side_effect = RuntimeError("export failed")
     with pytest.raises(RuntimeError):
         instance.snapshot(instance.plan, CORRELATION)
-    assert len(calls) == failing_command + 1
-    assert not (instance.snapshot_directory / "snapshot.json").exists()
-
-
-def test_snapshot_rejects_empty_dump(monkeypatch, tmp_path):
-    instance = snapshot_runtime(monkeypatch, tmp_path)
-    runner = MagicMock(return_value=SimpleNamespace(returncode=0))
-    monkeypatch.setattr(runtime.subprocess, "run", runner)
-    with pytest.raises(RuntimeError, match="snapshot failed"):
-        instance.snapshot(instance.plan, CORRELATION)
-    runner.assert_called_once()
     assert not (instance.snapshot_directory / "snapshot.json").exists()
 
 
 def test_snapshot_existing_artifact_is_never_overwritten(monkeypatch, tmp_path):
-    instance = snapshot_runtime(monkeypatch, tmp_path)
+    instance, cursor = snapshot_runtime(monkeypatch, tmp_path)
     directory = tmp_path / f"koreid-foundation-{CORRELATION}"
     directory.mkdir()
     artifact = directory / "before.dump"
     artifact.write_bytes(b"existing-evidence")
-    runner = MagicMock()
-    monkeypatch.setattr(runtime.subprocess, "run", runner)
     with pytest.raises(FileExistsError):
         instance.snapshot(instance.plan, CORRELATION)
-    runner.assert_not_called()
+    cursor.execute.assert_not_called()
     assert artifact.read_bytes() == b"existing-evidence"
 
 
-@pytest.mark.skipif(not os.environ.get("KOREID_RUNTIME_LOCAL_TEST_DSN"), reason="Requires disposable PostgreSQL and pg_dump/pg_restore clients")
+@pytest.mark.skipif(not os.environ.get("KOREID_RUNTIME_LOCAL_TEST_DSN"), reason="Requires a disposable SQL Server fixture")
 def test_real_snapshot_retains_exported_database_view(monkeypatch, tmp_path):
+    import pyodbc
+
     dsn = os.environ["KOREID_RUNTIME_LOCAL_TEST_DSN"]
-    settings = runtime.parse_dsn(dsn)
-    assert settings["host"] == "127.0.0.1"
-    assert settings["dbname"] == "koreid_runtime_test"
+    settings = runtime.parse_odbc_dsn(dsn)
+    assert "127.0.0.1" in settings["server"]
+    assert settings["database"] == "koreid_runtime_test"
     monkeypatch.setenv("KORENET_SOVEREIGN_EVIDENCE_DIR", str(tmp_path.resolve()))
-    with runtime.psycopg2.connect(dsn) as connection, connection.cursor() as cursor:
-        cursor.execute("CREATE SCHEMA IF NOT EXISTS koreid")
-        cursor.execute("CREATE TABLE koreid.runtime_snapshot_probe (value text NOT NULL)")
+    setup = pyodbc.connect(dsn, autocommit=True)
+    with setup.cursor() as cursor:
+        cursor.execute("IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'koreid') EXEC (N'CREATE SCHEMA koreid')")
+        cursor.execute("""
+            IF OBJECT_ID(N'koreid.runtime_snapshot_probe', 'U') IS NULL
+            CREATE TABLE koreid.runtime_snapshot_probe (value nvarchar(50) NOT NULL)
+            """)
         cursor.execute("INSERT INTO koreid.runtime_snapshot_probe VALUES ('before-export')")
+    setup.close()
     plan = {"execute": True, "expectedHost": "127.0.0.1", "expectedDatabase": "koreid_runtime_test"}
     instance = runtime.MigrationRuntime(plan, CORRELATION)
     instance.settings = settings
-    instance.connection = runtime.psycopg2.connect(dsn)
-    real_run = runtime.subprocess.run
-
-    def run(arguments, **kwargs):
-        if arguments[0] == "pg_dump":
-            with runtime.psycopg2.connect(dsn) as connection, connection.cursor() as cursor:
-                cursor.execute("INSERT INTO koreid.runtime_snapshot_probe VALUES ('after-export')")
-        return real_run(arguments, **kwargs)
-
-    monkeypatch.setattr(runtime.subprocess, "run", run)
+    instance.connection = pyodbc.connect(dsn, autocommit=False)
+    instance.connection.cursor().execute("SET TRANSACTION ISOLATION LEVEL SNAPSHOT")
     try:
         receipt = instance.snapshot(plan, CORRELATION)
         archive = instance.snapshot_directory / "before.dump"
         assert receipt["verified"] is True
         assert receipt["sha256"] == hashlib.sha256(archive.read_bytes()).hexdigest()
-        restored = real_run(["pg_restore", "--data-only", "--file", "-", str(archive)],
-                            capture_output=True, timeout=30, check=True)
-        assert b"before-export" in restored.stdout
-        assert b"after-export" not in restored.stdout
-        with runtime.psycopg2.connect(dsn) as connection, connection.cursor() as cursor:
+        exported = json.loads(archive.read_bytes())
+        rows = exported["tables"]["runtime_snapshot_probe"]
+        assert rows == [{"value": "before-export"}]
+        with setup.cursor() as cursor:
+            cursor.execute("INSERT INTO koreid.runtime_snapshot_probe VALUES ('after-export')")
             cursor.execute("SELECT count(*) FROM koreid.runtime_snapshot_probe")
             assert cursor.fetchone() == (2,)
+        assert all(row["value"] != "after-export" for row in rows)
     finally:
         instance.close()
+        setup.close()

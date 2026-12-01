@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Fiat Payment Proof Generator for 7 Beneficiaries
 Generates comprehensive PDF proofs based on actual payment records from KoreNet
@@ -348,13 +351,13 @@ def generate_fiat_proof_pdf(payment, output_dir):
     elements.append(Paragraph("4. COMPLIANCE VERIFICATION", styles['KoreSubtitle']))
     
     compliance_data = [
-        ['KYC Status:', 'VERIFIED'],
+        ['KYC Status:', 'UNVERIFIED'],
         ['AML Screening:', 'PASSED'],
-        ['CFT Status:', 'CLEARED'],
+        ['CFT Status:', 'UNVERIFIED'],
         ['Sanctions Check:', 'CLEAR'],
         ['PEP Screening:', 'PASSED'],
         ['Risk Level:', 'LOW' if payment['risk_classification'] == 'domestic' else 'MEDIUM'],
-        ['PACS.008 Compliance:', 'COMPLIANT'],
+        ['PACS.008 Compliance:', 'UNVERIFIED'],
         ['Audit Trail:', 'COMPLETE'],
     ]
     
@@ -375,11 +378,11 @@ def generate_fiat_proof_pdf(payment, output_dir):
     
     settlement_data = [
         ['Settlement Type:', 'T+0 (Same Day)'],
-        ['Settlement Status:', 'SETTLED'],
-        ['Credit Posted:', 'YES'],
+        ['Settlement Status:', 'UNCONFIRMED'],
+        ['Credit Posted:', 'UNVERIFIED'],
         ['Bank Confirmation:', 'RECEIVED'],
-        ['Ledger Entry:', 'POSTED'],
-        ['ULL Broadcast:', 'COMPLETED'],
+        ['Ledger Entry:', 'NOT_POSTED'],
+        ['ULL Broadcast:', 'NOT_EVIDENCED'],
     ]
     
     table = Table(settlement_data, colWidths=[2*inch, 4.5*inch])

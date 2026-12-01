@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Enhanced Black Screen Display PDF - All South Africa Vaults
 High-resolution terminal-style display showing all SA vault balances
@@ -94,7 +97,7 @@ lines.extend([
     f"  ┃                     {master['total_zar_words']}".ljust(81) + "┃",
     "  ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛",
     "",
-    "  STATUS:             ✓ ACTIVE | VERIFIED | OPERATIONAL",
+    "  STATUS:             ✓ ACTIVE | UNVERIFIED | OPERATIONAL",
     "",
     "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
     "",

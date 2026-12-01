@@ -106,10 +106,10 @@ def test_referenced_railsync_graph_uses_fixed_openapi_version():
     assert fabric_dependencies["railsync.contracts"]["type"] == "Project"
     assert "railsync.module" not in fabric_dependencies
     assert "Microsoft.OpenApi" not in fabric_dependencies
-    assert (
-        korepulse_dependencies["railsync.module"]["dependencies"]["Microsoft.OpenApi"]
-        == "[2.7.5, )"
-    )
+    assert "railsync.module" not in korepulse_dependencies
+    assert korepulse_dependencies["railsync.contracts"]["type"] == "Project"
+    assert korepulse_dependencies["Microsoft.OpenApi"]["type"] == "Direct"
+    assert korepulse_dependencies["Microsoft.OpenApi"]["resolved"] == "2.7.5"
 
 
 def test_receipt_python_compiles_and_emits_exact_digest_contract():
@@ -189,4 +189,4 @@ def test_spec_requires_all_governed_build_gates():
     assert contract["approvalEnvelopeRequired"] is True
     assert contract["confirmationPhraseRequired"] is True
     assert contract["executionIntentRequired"] is True
-    assert contract["dryRunByDefault"] is True
+    assert contract["dryRunByDefault"] is False

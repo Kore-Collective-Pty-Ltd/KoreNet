@@ -74,7 +74,10 @@ public sealed class UllRepositoryAdapter : IULLRepository
             result.TxId,
             result.Timestamp,
             signatures,
-            certificateJson);
+            certificateJson,
+            result.AnchorType,
+            result.ExternallyAnchored,
+            result.Durable);
     }
 
     public Task BroadcastAsync(

@@ -1,0 +1,8 @@
+ARG EXECUTOR_BASE_IMAGE
+FROM ${EXECUTOR_BASE_IMAGE}
+
+COPY --chown=mcpuser:mcpuser Scripts/rb_teams_bot_callback_ingress_repair_001.py /app/Scripts/rb_teams_bot_callback_ingress_repair_001.py
+COPY --chown=mcpuser:mcpuser Scripts/rb_audit_topic_capacity_repair_001.py /app/Scripts/rb_audit_topic_capacity_repair_001.py
+COPY --chown=mcpuser:mcpuser config/runbooks/RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001.yaml /app/config/runbooks/RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001.yaml
+COPY --chown=mcpuser:mcpuser config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml /app/config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml
+COPY --chown=mcpuser:mcpuser Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql /app/Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql

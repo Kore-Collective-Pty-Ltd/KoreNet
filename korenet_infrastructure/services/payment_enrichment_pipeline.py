@@ -1,6 +1,6 @@
 """Payment Enrichment Pipeline - Round 32 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class EnrichmentStep:
 class PaymentEnrichmentPipeline:
     """Manages payment enrichment pipeline."""
     def __init__(self) -> None:
-        self._store: Dict[str, EnrichmentStep] = {}
+        self._store = ScaffoldSharedDict("payment-enrichment-pipeline", EnrichmentStep)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, pipeline_id: str = "", step_name: str = "", input_fields: Optional[List] = None, output_fields: Optional[List] = None, status: str = "", tenant_id: str = "") -> EnrichmentStep:
         item = EnrichmentStep(pipeline_id=pipeline_id, step_name=step_name, input_fields=input_fields or [], output_fields=output_fields or [], status=status, tenant_id=tenant_id)

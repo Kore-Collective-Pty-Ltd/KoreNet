@@ -2,17 +2,16 @@ using Common.Fabric.Audit;
 using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using System.Net.Http.Json;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 
 namespace Watchdog.Module.Services;
 
 /// <summary>
 /// PRODUCTION Watchdog UETR Search Service
-/// Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+/// Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (SQL Server / shared FabricDb), and cross-service integration
 /// No stubs, no simulations, no fallbacks
 /// </summary>
 public class WatchdogUetrSearchService : IWatchdogUetrSearchService
@@ -22,6 +21,7 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
     private readonly IStructuredLogger _structuredLogger;
     private readonly IEventPublisher _eventPublisher;
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IConfiguration _configuration;
     private readonly IKorePulseUetrSearchService? _korePulseUetrSearch;
     private readonly IKoreValuesUetrSearchService? _koreValuesUetrSearch;
     private readonly IKoreIDUetrSearchService? _koreIDUetrSearch;
@@ -36,6 +36,7 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
         IStructuredLogger structuredLogger,
         IEventPublisher eventPublisher,
         IHttpClientFactory httpClientFactory,
+        IConfiguration configuration,
         IKorePulseUetrSearchService? korePulseUetrSearch = null,
         IKoreValuesUetrSearchService? koreValuesUetrSearch = null,
         IKoreIDUetrSearchService? koreIDUetrSearch = null,
@@ -49,6 +50,7 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
         _structuredLogger = structuredLogger;
         _eventPublisher = eventPublisher;
         _httpClientFactory = httpClientFactory;
+        _configuration = configuration;
         _korePulseUetrSearch = korePulseUetrSearch;
         _koreValuesUetrSearch = koreValuesUetrSearch;
         _koreIDUetrSearch = koreIDUetrSearch;
@@ -75,9 +77,8 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        // Query transaction store via Fabric (SQL Server / shared FabricDb)
+        var connectionString = ResolveTransactionStoreConnectionString();
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
         string? beneficiaryName = null, beneficiaryAccount = null, senderBic = null, beneficiaryBic = null;
@@ -86,17 +87,17 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            RequireConnectionString(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
+            cmd.CommandText = @"SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
                                        beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                                FROM transactions
+                                FROM [transactions]
                                 WHERE uetr = @uetr
                                   AND core_status IN ('POSTED','SETTLED')
-                                  AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                                LIMIT 1", null, "korenet_persistence");
-            cmd.AddParam("uetr", uetr);
+                                  AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')";
+            cmd.Parameters.AddWithValue("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -296,16 +297,16 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
     {
         _logger.LogInformation("Watchdog SearchByKoreId: searching for KoreId {KoreId}", koreId);
 
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = ResolveTransactionStoreConnectionString();
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            RequireConnectionString(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM transactions WHERE kore_id = @koreId LIMIT 1", null, "korenet_persistence");
-            cmd.AddParam("koreId", koreId);
+            cmd.CommandText = @"SELECT TOP 1 uetr FROM [transactions] WHERE kore_id = @koreId";
+            cmd.Parameters.AddWithValue("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
                 return await SearchByUetrAsync(uetr, cancellationToken);
@@ -389,21 +390,21 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
 
     private async Task<UetrSyncStatus> QuerySyncStatusAsync<T>(string tableName, string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = ResolveTransactionStoreConnectionString();
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            RequireConnectionString(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT
-                COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
-                COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
-                COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
+            cmd.CommandText = @"SELECT
+                SUM(CASE WHEN sync_status = 'SYNCED' THEN 1 ELSE 0 END) as synced_count,
+                SUM(CASE WHEN sync_status = 'PENDING' THEN 1 ELSE 0 END) as pending_count,
+                SUM(CASE WHEN sync_status = 'FAILED' THEN 1 ELSE 0 END) as failed_count,
                 MAX(updated_at) as last_sync
-                FROM uetr_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
-            cmd.AddParam("svc", serviceName);
+                FROM [uetr_sync_ledger] WHERE service_name = @svc";
+            cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -424,17 +425,17 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
 
     private async Task<UvSyncStatus> QueryUvSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = ResolveTransactionStoreConnectionString();
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            RequireConnectionString(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT current_state, COUNT(*) FILTER (WHERE current_state != 'SETTLED') as pending
-                FROM uv_sync_ledger WHERE service_name = @svc GROUP BY current_state ORDER BY pending LIMIT 1", null, "korenet_persistence");
-            cmd.AddParam("svc", serviceName);
+            cmd.CommandText = @"SELECT TOP 1 current_state, SUM(CASE WHEN current_state <> 'SETTLED' THEN 1 ELSE 0 END) as pending
+                FROM [uv_sync_ledger] WHERE service_name = @svc GROUP BY current_state ORDER BY pending";
+            cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -453,17 +454,17 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
 
     private async Task<RailSyncStatus> QueryRailSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = ResolveTransactionStoreConnectionString();
 
         var railStatuses = new Dictionary<string, bool>();
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            RequireConnectionString(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = @svc", null, "korenet_persistence");
-            cmd.AddParam("svc", serviceName);
+            cmd.CommandText = @"SELECT rail_name, is_synced FROM [rail_sync_ledger] WHERE service_name = @svc";
+            cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
@@ -483,16 +484,16 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
 
     private async Task<LedgerSyncStatus> QueryLedgerSyncStatusAsync(string serviceName, CancellationToken cancellationToken)
     {
-        var connectionString = Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
-            ?? "Host=korenetprog.postgres.database.azure.com;Database=korenet_persistence;Username=bryanadmin;SSL Mode=Require;Trust Server Certificate=true";
+        var connectionString = ResolveTransactionStoreConnectionString();
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(connectionString);
+            RequireConnectionString(connectionString);
+            await using var conn = new SqlConnection(connectionString);
             await conn.OpenAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT drift_score, unreconciled_count FROM ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1", null, "korenet_persistence");
-            cmd.AddParam("svc", serviceName);
+            cmd.CommandText = @"SELECT TOP 1 drift_score, unreconciled_count FROM [ledger_sync_status] WHERE service_name = @svc ORDER BY updated_at DESC";
+            cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -507,5 +508,27 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
         }
 
         return new LedgerSyncStatus(serviceName, false, DateTime.UtcNow, 0, 0, "UNKNOWN");
+    }
+
+    /// <summary>
+    /// Resolves the transaction-store connection string. KORENET_SQL_CONNECTION_STRING is an
+    /// explicit override; otherwise the shared FabricDb resolution order applies
+    /// (ConnectionStrings:FabricDb, then FABRIC_DB_CONNECTION_STRING /
+    /// AZURE_SQL_CONNECTION_STRING / ConnectionStrings__FabricDb env vars).
+    /// </summary>
+    private string? ResolveTransactionStoreConnectionString()
+    {
+        return Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Fabric.Data.DependencyInjection.ResolveFabricDbConnectionString(_configuration);
+    }
+
+    private static void RequireConnectionString(string? connectionString)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "No SQL Server connection string configured. Set KORENET_SQL_CONNECTION_STRING " +
+                "or ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING.");
+        }
     }
 }

@@ -20,7 +20,7 @@ implementation:
   runtimePrerequisites:
     - RB-CSRB-INSTRUCTION-POSTING-001 executed (rows posted PENDING)
     - korenet-infrastructure-fastapi reachable from executor pod
-    - KORENET_PG_CONNECTION_STRING write-capable connectivity to korenet_fabric
+    - KORENET_SQL_CONNECTION_STRING connectivity to KoreNetProd (Azure SQL, AAD token auth)
     - JWT + LICK key material resolvable (korenet-secrets)
 effects:
   imageOnly: false
@@ -48,6 +48,10 @@ parametersSchema:
       items:
         type: string
       description: optional bounded subset (e.g. ["ALLOC-033"]) for canary execution
+    vaultCreditOnly:
+      type: boolean
+      default: false
+      description: when true, execution is bounded to leg 1 (vault-credit state advance); leg 2 rail dispatch is skipped
     executionIntentObject:
       type: object
       additionalProperties: false

@@ -4,8 +4,8 @@
 .DESCRIPTION
     Creates a scheduled task that:
     - Runs at system startup
-    - Starts all KoreNet MCP servers
-    - Runs continuous health monitoring
+    - Starts available local MCP servers without terminating existing listeners
+    - Runs continuous health monitoring through the watchdog supervisor
     - Restarts failed servers automatically
     - Runs as the current user with elevated privileges
 .EXAMPLE
@@ -48,20 +48,13 @@ Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction Silent
 # Create trigger: at system startup
 $trigger = New-ScheduledTaskTrigger -AtStartup
 
-# Create action: run continuous health check
-$startScript = Join-Path $ScriptDir "start-mcp-servers.ps1"
-$healthScript = Join-Path $ScriptDir "health-check.ps1"
-
-# Action 1: Start servers (runs once at startup)
-$action1 = New-ScheduledTaskAction `
+$supervisorScript = Join-Path $ScriptDir "mcp-watchdog-supervisor.ps1"
+if (-not (Test-Path -LiteralPath $supervisorScript -PathType Leaf)) {
+    throw "MCP watchdog supervisor not found: $supervisorScript"
+}
+$action = New-ScheduledTaskAction `
     -Execute "powershell.exe" `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$startScript`" -KillExisting" `
-    -WorkingDirectory $ScriptDir
-
-# Action 2: Continuous health monitoring (runs in background)
-$action2 = New-ScheduledTaskAction `
-    -Execute "powershell.exe" `
-    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$healthScript`" -Continuous -IntervalSeconds 30" `
+    -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$supervisorScript`"" `
     -WorkingDirectory $ScriptDir
 
 # Settings
@@ -72,6 +65,7 @@ $settings = New-ScheduledTaskSettingsSet `
     -RestartCount 3 `
     -RestartInterval (New-TimeSpan -Minutes 1) `
     -ExecutionTimeLimit (New-TimeSpan -Hours 0) `
+    -MultipleInstances IgnoreNew `
     -Priority 4
 
 # Principal: run as current user with highest privileges
@@ -80,11 +74,10 @@ $principal = New-ScheduledTaskPrincipal `
     -LogonType S4U `
     -RunLevel Highest
 
-# Register task with action 1 (we'll use action 2 via VS Code task)
 Register-ScheduledTask `
     -TaskName $TaskName `
     -Trigger $trigger `
-    -Action $action1 `
+    -Action $action `
     -Settings $settings `
     -Principal $principal `
     -Description "Starts and monitors KoreNet MCP servers (korenet-mcp, eventbus-mcp, graph-mcp, runbook-mcp) at system startup. Automatically restarts failed servers." | Out-Null

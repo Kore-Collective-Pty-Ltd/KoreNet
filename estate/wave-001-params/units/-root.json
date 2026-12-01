@@ -1,0 +1,12 @@
+{
+  "name": "_root",
+  "kind": "module",
+  "registerPath": "Chart.yaml",
+  "manifestPath": ".",
+  "hasK8s": true,
+  "manifestSha256": "e9bd4c45029563fdfe3cd769985e622e7596cab0f941a0fd6c4a944ae9621bfa",
+  "imageRef": ["korenet.azurecr.io/korenet/payment-processor:77.7.7", "korenet.azurecr.io/korenet/escrow-orchestrator:77.7.7", "korenet.azurecr.io/korenet/api-gateway:77.7.7", "postgres:15-alpine"],
+  "imageDigest": null,
+  "verdict": "WAVE-READY",
+  "notes": "Root korenet-umbrella chart; hashed Chart.yaml+values.yaml+templates/payment-processor-{deployment,service}.yaml only (templates/ also holds docx/pyc/png non-manifest junk; charts/ subcharts are separate units); registry korenet.azurecr.io unresolvable, repo absent from korenetsacr."
+}

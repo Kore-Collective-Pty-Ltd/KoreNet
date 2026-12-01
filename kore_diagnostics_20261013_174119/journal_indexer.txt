@@ -1,0 +1,7 @@
+=== journalctl for indexer/service ===
+----- gpu-node-01 -----
+ssh: Could not resolve hostname gpu-node-01: Name or service not known
+journalctl fetch failed on gpu-node-01
+----- gpu-node-02 -----
+ssh: Could not resolve hostname gpu-node-02: Name or service not known
+journalctl fetch failed on gpu-node-02

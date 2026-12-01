@@ -105,9 +105,7 @@ class IncidentEngine:
 
         open_count = sum(1 for inc in incidents if inc.state in _OPEN_STATES)
         sev1_count = sum(1 for inc in incidents if inc.severity is SevLevel.SEV1)
-        total_var = sum(
-            (inc.value_at_risk for inc in incidents), Decimal("0")
-        )
+        total_var = sum((inc.value_at_risk for inc in incidents), Decimal("0"))
         reviews = [
             self._review(inc)
             for inc in incidents
@@ -138,22 +136,23 @@ class IncidentEngine:
         ordered = sorted(cluster, key=lambda s: (s.timestamp, s.signal_id))
         signal_ids = sorted({s.signal_id for s in cluster})
         services = sorted({s.service for s in cluster if s.service})
-        correlation_ids = sorted({s.correlation_id for s in cluster if s.correlation_id})
+        correlation_ids = sorted(
+            {s.correlation_id for s in cluster if s.correlation_id}
+        )
 
         category = self._dominant_category(cluster)
-        max_raw = max(
-            (s.severity for s in cluster), key=lambda r: _RAW_WEIGHT[r]
-        )
-        value_at_risk = sum(
-            (s.value_at_risk for s in cluster), Decimal("0")
-        )
+        max_raw = max((s.severity for s in cluster), key=lambda r: _RAW_WEIGHT[r])
+        value_at_risk = sum((s.value_at_risk for s in cluster), Decimal("0"))
         severity = self._severity(max_raw, category, value_at_risk)
         state = self._state(ordered)
         commander_role = _COMMANDER_ROLE[category]
 
-        incident_id = "INC-" + hashlib.sha256(
-            "|".join(signal_ids).encode("utf-8")
-        ).hexdigest()[:12].upper()
+        incident_id = (
+            "INC-"
+            + hashlib.sha256("|".join(signal_ids).encode("utf-8"))
+            .hexdigest()[:12]
+            .upper()
+        )
 
         opened_at = ordered[0].timestamp
         updated_at = ordered[-1].timestamp
@@ -170,8 +169,16 @@ class IncidentEngine:
         )
         escalations = self._escalations(severity, category, commander_role)
         comms = self._comms(
-            incident_id, severity, category, state, services,
-            len(cluster), value_at_risk, commander_role, proposals, escalations,
+            incident_id,
+            severity,
+            category,
+            state,
+            services,
+            len(cluster),
+            value_at_risk,
+            commander_role,
+            proposals,
+            escalations,
         )
         root_cause = self._root_cause(ordered, category, services)
         timeline = self._timeline(
@@ -240,9 +247,7 @@ class IncidentEngine:
         return IncidentState.DETECTED
 
     @staticmethod
-    def _title(
-        severity: SevLevel, category: Category, services: List[str]
-    ) -> str:
+    def _title(severity: SevLevel, category: Category, services: List[str]) -> str:
         svc = ", ".join(services) if services else "unspecified services"
         return f"{severity.value} {category.value} — {svc}"
 

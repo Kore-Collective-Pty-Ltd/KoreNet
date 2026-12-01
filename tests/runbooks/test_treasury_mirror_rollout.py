@@ -101,18 +101,19 @@ def test_executor_registers_dispatches_and_packages_rollout_assets():
     assert (
         "requiredParams: ['images', 'manifestSha256', 'executionIntentObject']" in index
     )
-    assert (
-        "COPY Scripts/rb_treasury_mirror_rollout_001.py "
-        "./Scripts/rb_treasury_mirror_rollout_001.py"
-    ) in dockerfile
-    assert (
-        "COPY services/koretreasury/k8s.yaml ./services/koretreasury/k8s.yaml"
-        in dockerfile
+    # The executor stages its runtime payload through a curated manifest
+    # rather than per-file Dockerfile COPY layers.
+    manifest = (root / "Tools/runbook-executor/runtime-payload-manifest.txt").read_text(
+        encoding="utf-8"
     )
-    assert (
-        "COPY deploy/omega10/treasury-os/k8s.yaml "
-        "./deploy/omega10/treasury-os/k8s.yaml"
-    ) in dockerfile
+    assert "COPY Tools/runbook-executor/runtime-payload-manifest.txt" in dockerfile
+    assert "COPY --from=payload-assembler /payload/ ./" in dockerfile
+    for asset in (
+        "Scripts/rb_treasury_mirror_rollout_001.py",
+        "services/koretreasury/k8s.yaml",
+        "deploy/omega10/treasury-os/k8s.yaml",
+    ):
+        assert f"{asset}|{asset}" in manifest.splitlines()
 
 
 def test_koretreasury_image_contains_mirror_and_rollout_restarts_config_consumers():

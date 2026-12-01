@@ -11,19 +11,34 @@ def _dec(value: Any) -> Decimal:
 
 
 def normalize_reconciliation(settlement: dict[str, Any]) -> dict[str, Any]:
-    """Return reconciliation block with available M1 for portal display."""
+    """Return reconciliation block with available M1 for portal display.
+
+    Settlement-truth rule (services/shared/payment_truth.py): a missing
+    ``beneficiary_bank_credit`` value is NOT evidence of credit. When the
+    upstream settlement carries no bank-credit figure, the block reports
+    ``AWAITING_BENEFICIARY_CREDIT`` and zero credited amount — never a
+    defaulted ``FULL_BANK_CREDIT``.
+    """
     raw = settlement.get("reconciliation") or {}
     settled = _dec(raw.get("settled_amount") or settlement.get("amount") or 0)
-    bank_credit = _dec(raw.get("beneficiary_bank_credit") or settled)
+    has_bank_credit = raw.get("beneficiary_bank_credit") is not None
+    bank_credit = _dec(raw["beneficiary_bank_credit"]) if has_bank_credit else Decimal("0.00")
     outstanding = _dec(raw.get("outstanding_balance") or (settled - bank_credit))
-    available_m1 = _dec(
-        raw.get("available_m1") or outstanding if bank_credit < settled else settled
-    )
-    m1_reduced_by = _dec(
-        raw.get("m1_reduced_by") or (bank_credit if bank_credit < settled else 0)
-    )
+    if has_bank_credit and bank_credit >= settled:
+        available_m1 = _dec(raw.get("available_m1") or settled)
+        m1_reduced_by = _dec(raw.get("m1_reduced_by") or 0)
+    elif has_bank_credit:
+        available_m1 = _dec(raw.get("available_m1") or outstanding)
+        m1_reduced_by = _dec(raw.get("m1_reduced_by") or bank_credit)
+    else:
+        # No beneficiary-credit evidence: nothing may be presented as
+        # spendable/available on the strength of the settlement amount alone.
+        available_m1 = _dec(raw.get("available_m1") or 0)
+        m1_reduced_by = _dec(raw.get("m1_reduced_by") or 0)
     status = raw.get("status") or (
-        "PARTIAL_BANK_CREDIT" if bank_credit < settled else "FULL_BANK_CREDIT"
+        "AWAITING_BENEFICIARY_CREDIT"
+        if not has_bank_credit
+        else "PARTIAL_BANK_CREDIT" if bank_credit < settled else "FULL_BANK_CREDIT"
     )
     currency = raw.get("currency") or settlement.get("currency") or "USD"
     return {
@@ -42,6 +57,10 @@ def normalize_reconciliation(settlement: dict[str, Any]) -> dict[str, Any]:
         "notes": raw.get("notes"),
         "uetr": raw.get("uetr") or settlement.get("uetr"),
         "is_partial": status == "PARTIAL_BANK_CREDIT",
+        "beneficiary_credit_verified": has_bank_credit,
+        "evidence_status": (
+            "BENEFICIARY_CREDIT_RECORDED" if has_bank_credit else "PENDING_EVIDENCE"
+        ),
     }
 
 

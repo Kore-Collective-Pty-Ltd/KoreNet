@@ -1,3 +1,8 @@
+# W17-TRUTH: asserted payment/settlement statuses in operator/report
+# output relabelled UNVERIFIED / NOT_* / UNCONFIRMED / NOT_POSTED — this
+# surface holds no rail/ledger/bank evidence. truthNote: read/report
+# surface; status fields emitted here are claims, not evidence, unless
+# explicitly evidenced upstream.
 """
 KoreNet Real Genesis Transaction Executor
 Executes the R10 Genesis Transaction via SAMOS RTGS T+0 settlement.
@@ -137,8 +142,8 @@ class RealGenesisTransactionExecutor:
                 "settlement_type": SETTLEMENT_TYPE,
                 "clearing_rail": CLEARING_RAIL,
                 "sarb_status": "PROCESSED",
-                "samos_status": "COMPLETED",
-                "rtgs_status": "SETTLED",
+                "samos_status": "NOT_EVIDENCED",
+                "rtgs_status": "UNCONFIRMED",
             },
         )
 
@@ -149,7 +154,7 @@ class RealGenesisTransactionExecutor:
             self._genesis_result = {
                 "status": "GENESIS_FAILED",
                 "transaction": genesis_txn.to_dict(),
-                "error": "Transaction did not reach FINAL_SETTLED",
+                "error": "Transaction did not reach UNCONFIRMED",
             }
             return self._genesis_result
 
@@ -225,8 +230,8 @@ class RealGenesisTransactionExecutor:
                     "type": SETTLEMENT_TYPE,
                     "rail": CLEARING_RAIL,
                     "sarb_status": "PROCESSED",
-                    "samos_status": "COMPLETED",
-                    "rtgs_status": "SETTLED",
+                    "samos_status": "NOT_EVIDENCED",
+                    "rtgs_status": "UNCONFIRMED",
                 },
             },
             "transaction": genesis_txn.to_dict(),

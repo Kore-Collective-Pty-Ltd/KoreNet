@@ -224,7 +224,7 @@ def test_market_upstream_is_exact_allowlisted_koreoracle_contract():
     ]
 
 
-def test_production_writes_require_postgres_eventbus_and_teams():
+def test_production_writes_require_sql_eventbus_and_teams():
     deployment = next(
         document
         for document in load_documents(MANIFEST)
@@ -238,9 +238,9 @@ def test_production_writes_require_postgres_eventbus_and_teams():
     assert env["TIER_ONE_REQUIRE_PERSISTENCE"]["value"] == "true"
     assert env["TIER_ONE_REQUIRE_EVENTBUS"]["value"] == "true"
     assert env["TIER_ONE_REQUIRE_TEAMS"]["value"] == "true"
-    assert env["KORENET_PG_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"] == {
+    assert env["KORENET_SQL_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"] == {
         "name": "korenet-secrets",
-        "key": "KORENET_PG_CONNECTION_STRING",
+        "key": "KORENET_SQL_CONNECTION_STRING",
     }
     assert env["SERVICE_BUS_NAMESPACE_FQDN"]["value"]
     assert env["TEAMS_WEBHOOK_URL"]["valueFrom"]["secretKeyRef"]

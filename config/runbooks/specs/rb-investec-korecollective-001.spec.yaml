@@ -1,5 +1,5 @@
 # Payment spec for RB-BANK-PAYOUT-GENERIC-001
-# Kore Collective Pty Ltd — ALLOC-162 R25B — Investec same-bank book transfer
+# Kore Collective Pty Ltd â€” ALLOC-162 R25B â€” Investec same-bank book transfer
 # Destination account confirmed by bank-issued welcome letter 2025-11-17
 
 runbookId: RB-INVESTEC-KORECOLLECTIVE-ZAR25B-001
@@ -8,12 +8,12 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-KORECOLLECTIVE-ZAR25
 payment:
   amount: "25000000000"
   currency: ZAR
-  rail: INTRA_BANK_BOOK_TRANSFER   # same-bank to nostro — settles instantly at Investec
+  rail: INTRA_BANK_BOOK_TRANSFER   # same-bank to nostro â€” settles instantly at Investec
   reference: "CSRB-ALLOC-162-KORE-COLLECTIVE"
   sourceVault: kcsa_vault
   sourceBank: "Citibank N.A. (nostro held at Investec)"
-  sourceBic: CITIUS33              # account owner � instruction channel is Citi
-  sourceHeldAtBic: IVESZAJJ       # account venue � Investec holds the account
+  sourceBic: CITIUS33              # account owner — instruction channel is Citi
+  sourceHeldAtBic: IVESZAJJ       # account venue — Investec holds the account
   sourceAccount: "50023258486"
 
 allocation:

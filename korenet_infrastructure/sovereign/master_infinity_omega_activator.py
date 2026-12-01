@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Master Infinity Omega Activator
 
 The supreme activation orchestrator — imports ALL sovereign systems and

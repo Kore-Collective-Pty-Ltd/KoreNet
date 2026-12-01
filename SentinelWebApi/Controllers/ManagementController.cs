@@ -21,6 +21,7 @@ public class ManagementController : ControllerBase
     private readonly IKoreIDValidationService _koreIDValidation;
     private readonly SentinelDbContext _dbContext;
     private readonly IKCSASasginService _sasginService;
+    private readonly IConfiguration _configuration;
 
     public ManagementController(
         ILogger<ManagementController> logger,
@@ -33,7 +34,8 @@ public class ManagementController : ControllerBase
         IBlockchainTransactionService blockchainTransaction,
         IKoreIDValidationService koreIDValidation,
         SentinelDbContext dbContext,
-        IKCSASasginService sasginService)
+        IKCSASasginService sasginService,
+        IConfiguration configuration)
     {
         _logger = logger;
         _lickValidation = lickValidation;
@@ -47,6 +49,7 @@ public class ManagementController : ControllerBase
         _vaultService = vaultService;
         _dbContext = dbContext;
         _sasginService = sasginService;
+        _configuration = configuration;
     }
 
     /// <summary>
@@ -75,15 +78,15 @@ public class ManagementController : ControllerBase
 
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nPlease correct and resubmit." });
@@ -139,22 +142,38 @@ public class ManagementController : ControllerBase
     {
         try
         {
-            var isValidSignature = await _lickValidation.ValidateSignatureAsync(request.Signature, request.SignerId);
-            if (!isValidSignature)
-            {
-                return BadRequest(new { error = "Invalid LICK signature" });
-            }
-
             var validApprovers = new[] { "Bryan", "GeneralBenjii", "Lara", "Luke" };
             if (!validApprovers.Contains(request.ApproverName))
             {
                 return BadRequest(new { error = "Unauthorized approver" });
             }
 
+            if (request.Signature is null || request.Signature.Length == 0)
+            {
+                return BadRequest(new { error = "Signature is required" });
+            }
+
+            var signerId = Sentinel.Core.Configuration.MultisigApproverResolver.ResolveSignerId(_configuration, request.ApproverName);
+            if (signerId is null)
+            {
+                return BadRequest(new { error = $"Approver {request.ApproverName} has no configured signer id" });
+            }
+
+            var isValidSignature = await _lickValidation.ValidateSignatureAsync(request.Signature, signerId.Value);
+            if (!isValidSignature)
+            {
+                return BadRequest(new { error = "Invalid LICK signature" });
+            }
+
             var approval = await GetApprovalRequest(approvalId);
             if (approval == null)
             {
                 return NotFound(new { error = "Approval request not found" });
+            }
+
+            if (!approval.RequiredApprovers.Contains(request.ApproverName))
+            {
+                return BadRequest(new { error = "Approver is not a required approver for this request" });
             }
 
             if (!approval.ReceivedApprovals.Contains(request.ApproverName))
@@ -243,7 +262,7 @@ public class ManagementController : ControllerBase
                 WalletAddress = request.QuantumKey ?? "",
                 Signature = Convert.FromBase64String(request.QuantumKey ?? "QWJjZGVmZ2g=")
             };
-            
+
             var pairingId = await _quantumBarclays.PairVaultWithAccount(coreRequest);
             return Ok(new { PairingId = pairingId, Status = "Paired", VaultId = request.VaultId });
         }
@@ -295,8 +314,8 @@ public class ManagementController : ControllerBase
             }
 
             var trace = await _quantumBarclays.GetMT103TraceAsync(transactionId);
-            
-            return Ok(new { 
+
+            return Ok(new {
                 TransactionId = transactionId,
                 TraceResult = trace,
                 Timestamp = DateTime.UtcNow,
@@ -450,15 +469,15 @@ public class ManagementController : ControllerBase
 
             var field52KoreID = await _koreIDValidation.GenerateField52KoreIDAsync();
             var field50KoreID = await _koreIDValidation.GenerateField50KoreIDAsync();
-            
+
             var field52Value = $"52A:MESSAGE-KOREID: {field52KoreID}";
             var field50Value = $":50K:/VAULT-KOREID: {field50KoreID}";
-            
+
             if (!await _koreIDValidation.ValidateField52FormatAsync(field52Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 52 is incorrectly formatted.\nExpected: \"52A:MESSAGE-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field52Value + "\"\nPlease correct and resubmit." });
             }
-            
+
             if (!await _koreIDValidation.ValidateField50FormatAsync(field50Value))
             {
                 return BadRequest(new { error = "❌ INVALID KOREID FORMAT\nField 50 is incorrectly formatted.\nExpected: \":50K:/VAULT-KOREID: MMDDYYYY/XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX\"\nFound: \"" + field50Value + "\"\nPlease correct and resubmit." });
@@ -467,9 +486,11 @@ public class ManagementController : ControllerBase
             _logger.LogInformation("Processing forced vault payment from {FromVault} to {ToVault} for {Amount}",
                 request.FromVault, request.ToVault, request.Amount);
 
-            if (request.AutomaticSignatures?.Count < 2)
+            var unverified = await UnverifiedApprovalReason("Bryan", "GeneralBenjii");
+            if (unverified is not null)
             {
-                return BadRequest(new { error = "Insufficient automatic signatures for forced payment" });
+                _logger.LogWarning("Refusing forced vault payment: {Reason}", unverified);
+                return StatusCode(403, new { error = "Approval not verified", details = unverified });
             }
 
             var transactionId = await ExecuteForcedTransaction(request);
@@ -493,10 +514,91 @@ public class ManagementController : ControllerBase
 
     private async Task<string> ExecuteForcedTransaction(ForceVaultPaymentRequest request)
     {
-        // PRODUCTION: Real management operation via service
-        var timestamp = DateTime.UtcNow.ToString(Environment.GetEnvironmentVariable("TRANSACTION_TIMESTAMP_FORMAT") ?? "yyyyMMdd");
-        var txId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var parsedTxId) ? parsedTxId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId : Guid.Parse("12345678-1234-5678-9abc-123456789012");
-        return $"FORCED-{timestamp}-{txId:N}";
+        var success = await _sasginService.ProcessPayment(request.Amount, request.PaymentFormat);
+        if (!success)
+        {
+            throw new InvalidOperationException("KCSA Sasgin payment failed");
+        }
+
+        return $"FORCED-{DateTime.UtcNow:yyyyMMdd}-{Guid.NewGuid():N}";
+    }
+
+    private const string ApprovalsHeader = "X-Kore-Approvals";
+
+    private sealed class PaymentApproval
+    {
+        public string Approver { get; set; } = string.Empty;
+        public string Signature { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// Returns null when every required approver supplied a signature that LICK verified, and the
+    /// reason to refuse otherwise. The signer id is resolved server-side per approver and never
+    /// read from the request: a caller that nominates the key which verifies its own signature is
+    /// not being verified. Same contract as NowPaymentsController's approval checks.
+    /// </summary>
+    private async Task<string?> UnverifiedApprovalReason(params string[] requiredApprovers)
+    {
+        if (!Request.Headers.TryGetValue(ApprovalsHeader, out var raw) || string.IsNullOrWhiteSpace(raw.ToString()))
+        {
+            return $"No approvals supplied. Send {ApprovalsHeader} carrying a LICK-verifiable signature for each of: {string.Join(", ", requiredApprovers)}.";
+        }
+
+        List<PaymentApproval>? approvals;
+        try
+        {
+            approvals = System.Text.Json.JsonSerializer.Deserialize<List<PaymentApproval>>(
+                System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(raw.ToString())),
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        }
+        catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException)
+        {
+            return $"{ApprovalsHeader} is not base64-encoded JSON.";
+        }
+
+        if (approvals is null || approvals.Count == 0)
+        {
+            return $"{ApprovalsHeader} carried no approvals.";
+        }
+
+        foreach (var approver in requiredApprovers)
+        {
+            var supplied = approvals.FirstOrDefault(a =>
+                string.Equals(a.Approver, approver, StringComparison.OrdinalIgnoreCase));
+
+            if (supplied is null)
+            {
+                return $"Missing approval from {approver}.";
+            }
+
+            if (string.IsNullOrWhiteSpace(supplied.Signature))
+            {
+                return $"Approval from {approver} carries no signature.";
+            }
+
+            var signerId = Sentinel.Core.Configuration.MultisigApproverResolver.ResolveSignerId(_configuration, approver);
+            if (signerId is null)
+            {
+                return $"Approver {approver} has no configured signer id ({Sentinel.Core.Configuration.MultisigApproverResolver.SecretName(approver)}).";
+            }
+
+            byte[] signature;
+            try
+            {
+                signature = Convert.FromBase64String(supplied.Signature);
+            }
+            catch (FormatException)
+            {
+                return $"Approval from {approver} is not valid base64.";
+            }
+
+            if (!await _lickValidation.ValidateSignatureAsync(signature, signerId.Value))
+            {
+                return $"LICK validation did not verify the approval from {approver}.";
+            }
+        }
+
+        return null;
     }
 
     private async Task<string> ExecuteApprovedTransaction(MultisigApproval approval)
@@ -507,7 +609,7 @@ public class ManagementController : ControllerBase
         if (success)
         {
             await _dbContext.SaveChangesAsync();
-            return Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_TRANSACTION_ID"), out var txId) ? txId.ToString() : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_TRANSACTION_ID"), out var fallbackTxId) ? fallbackTxId.ToString() : Guid.Parse("12345678-1234-5678-9abc-123456789012").ToString();
+            return Guid.NewGuid().ToString();
         }
         throw new InvalidOperationException("KCSA Sasgin payment failed"); // Production: operation guard
     }
@@ -527,7 +629,7 @@ public class ManagementController : ControllerBase
         return new List<string> { "Freeze Account", "Require Additional Verification", "Alert Security Team", "Escalate to Compliance" };
     }
 
-    
+
     /// <summary>
     /// Vault Override.
     /// </summary>
@@ -547,7 +649,7 @@ public class ManagementController : ControllerBase
                 request.Reason,
                 request.Authority ?? "emergency-override"
             );
-            
+
             return Ok(new {
                 Success = true,
                 Message = $"Vault override executed for {request.TargetVault}",
@@ -560,7 +662,7 @@ public class ManagementController : ControllerBase
             return BadRequest(new { Error = ex.Message });
         }
     }
-    
+
     /// <summary>
     /// Emergency Payment.
     /// </summary>
@@ -577,19 +679,19 @@ public class ManagementController : ControllerBase
         {
             if (request.Amount > 150_000_000)
             {
-                return BadRequest(new { 
+                return BadRequest(new {
                     Error = "Amount exceeds maximum limit of $150,000,000 per week",
                     MaxLimit = 150_000_000,
                     RequestedAmount = request.Amount
                 });
             }
-            
+
             var weeklyUsage = await GetWeeklyUsage();
             var remainingLimit = 150_000_000 - weeklyUsage;
-            
+
             if (request.Amount > remainingLimit)
             {
-                return BadRequest(new { 
+                return BadRequest(new {
                     Error = $"Amount exceeds remaining weekly limit of ${remainingLimit:N0}",
                     WeeklyLimit = 150_000_000,
                     WeeklyUsage = weeklyUsage,
@@ -597,13 +699,13 @@ public class ManagementController : ControllerBase
                     RequestedAmount = request.Amount
                 });
             }
-            
+
             var result = await _vaultService.ExecuteEmergencyPaymentAsync(
                 request.Amount,
                 request.Destination,
                 request.EmergencyCode
             );
-            
+
             return Ok(new {
                 Success = true,
                 Message = $"Emergency payment of ${request.Amount:N0} executed",
@@ -668,7 +770,7 @@ public class ManagementController : ControllerBase
     {
         try
         {
-            _logger.LogInformation("Processing signature override for transaction {TransactionHash} by {Authority}", 
+            _logger.LogInformation("Processing signature override for transaction {TransactionHash} by {Authority}",
                 request.TransactionHash, request.Authority);
 
             var validAuthorities = new[] { "bryan", "emergency-override", "admin", "generalbenjii", "lara", "luke" };
@@ -678,7 +780,7 @@ public class ManagementController : ControllerBase
             }
 
             var overrideId = await ExecuteSignatureOverride(request);
-            
+
             return Ok(new
             {
                 success = true,
@@ -763,12 +865,12 @@ public class ManagementController : ControllerBase
             var validationResult = await _legalComplianceValidator.ValidatePhilippineTransferAsync(request);
             if (!validationResult.IsValid)
             {
-                _logger.LogWarning("Philippine transfer rejected by {Validator}: {Reason}", 
+                _logger.LogWarning("Philippine transfer rejected by {Validator}: {Reason}",
                     validationResult.ValidatedBy, validationResult.Message);
-                
-                return BadRequest(new 
-                { 
-                    error = "Legal/compliance validation failed", 
+
+                return BadRequest(new
+                {
+                    error = "Legal/compliance validation failed",
                     reason = validationResult.Message,
                     validator = validationResult.ValidatedBy
                 });
@@ -801,7 +903,7 @@ public class ManagementController : ControllerBase
             return StatusCode(500, new { error = "Failed to process Philippine transfer" });
         }
     }
-    
+
     private Task<string> GenerateMT103Trace(string transferId, PhilippineBankTransferRequest request)
     {
         return BankIssuedDocument.RequiredAsync(nameof(GenerateMT103Trace));
@@ -1021,7 +1123,7 @@ public class VaultPaymentRequest
 
 public class ApprovalRequest
 {
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_APPROVAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     public Guid SignerId { get; set; }
     public string ApproverName { get; set; } = string.Empty;
 }

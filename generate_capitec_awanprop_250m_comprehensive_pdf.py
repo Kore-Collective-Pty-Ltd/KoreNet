@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Generate Comprehensive Branded PDF for Awan Prop Pty LTD 250M ZAR T+0 Settlement
 Professional PDF with Capitec Bank and Kore Collective letterheads
@@ -239,7 +242,7 @@ def generate_comprehensive_pdf(settlement_data):
         ["To Account:", f"{payment.get('account_number', '')} @ {payment.get('bank_name', '')}"],
         ["Reference:", payment.get("reference", "")],
         ["Authorization:", "Multi-Signature (4 Signatories)"],
-        ["Status:", "EXECUTED - FUNDS RELEASED"],
+        ["Status:", "UNVERIFIED - FUNDS RELEASE_UNCONFIRMED"],
         ["Settlement Type:", "T+0 Flash Settlement"],
     ]
 

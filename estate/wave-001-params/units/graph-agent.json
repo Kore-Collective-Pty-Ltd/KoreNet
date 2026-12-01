@@ -1,0 +1,15 @@
+{
+  "name": "graph-agent",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/graph-agent.agent.md",
+  "manifestPath": "deploy/k8s/mcp-graph",
+  "hasK8s": true,
+  "manifestSha256": "bb1031b42562518a5895ffaa24041bfed0c02a36d3b7a1a9b0cf771aa6d0c0ef",
+  "imageRef": [
+    "korenetsacr.azurecr.io/mcp/graph:7.7.7-lickfix@sha256:6f38f6d77af8ed3f6f06112e4c8859a4374efd5a013fd3e61a0bc5adc0f1517b",
+    "mcr.microsoft.com/azure-cli:2.64.0"
+  ],
+  "imageDigest": "sha256:6f38f6d77af8ed3f6f06112e4c8859a4374efd5a013fd3e61a0bc5adc0f1517b",
+  "verdict": "WAVE-READY",
+  "notes": "5-file set: Deployment mcp-graph + graph-subscription-renewer CronJob + Service + SecretProviderClass + renew.py; moduleOwnership Tools/mcp-graph-server confirms graph-agent workload; primary image digest pinned inline."
+}

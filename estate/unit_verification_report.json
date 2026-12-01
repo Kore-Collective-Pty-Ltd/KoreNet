@@ -1,0 +1,13 @@
+{
+ "schema": "korenet-estate-unit-verification/v1",
+ "units": 11076,
+ "passed": 11076,
+ "failed": 0,
+ "checkedTotals": {
+  "py": 15082,
+  "csproj": 643,
+  "pkgJson": 292,
+  "yaml": 6166
+ },
+ "failures": []
+}

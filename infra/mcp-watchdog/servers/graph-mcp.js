@@ -16,7 +16,13 @@ const PORT = 9093;
 const SERVER_NAME = 'graph-mcp';
 const SERVER_VERSION = '1.1.0';
 const GRAPH_BASE = (process.env.GRAPH_API_BASE || 'https://graph.microsoft.com/v1.0').replace(/\/+$/, '');
+// Static bearer still wins; otherwise mint one via client credentials
+// (MicrosoftGraph-TenantId/ClientId/ClientSecret from Key Vault, surfaced as
+// GRAPH_TENANT_ID/GRAPH_CLIENT_ID/GRAPH_CLIENT_SECRET).
 const GRAPH_ACCESS_TOKEN = process.env.GRAPH_ACCESS_TOKEN || '';
+const GRAPH_TENANT_ID = process.env.GRAPH_TENANT_ID || process.env.TEAMS_TENANT_ID || '';
+const GRAPH_CLIENT_ID = process.env.GRAPH_CLIENT_ID || process.env.TEAMS_CLIENT_ID || '';
+const GRAPH_CLIENT_SECRET = process.env.GRAPH_CLIENT_SECRET || process.env.TEAMS_CLIENT_SECRET || '';
 const TEAMS_TEAM_ID = process.env.TEAMS_TEAM_ID || '';
 const TEAMS_CHANNEL_ID = process.env.TEAMS_CHANNEL_ID || '';
 const TEAMS_WEBHOOK_URL = process.env.TEAMS_WEBHOOK_URL || '';
@@ -81,6 +87,21 @@ function httpSend(method, fullUrl, headers, body) {
   });
 }
 
+let _cachedToken = null;   // { token, expiresAt }
+async function graphToken() {
+  if (GRAPH_ACCESS_TOKEN) return GRAPH_ACCESS_TOKEN;
+  if (_cachedToken && Date.now() < _cachedToken.expiresAt - 60000) return _cachedToken.token;
+  if (!GRAPH_TENANT_ID || !GRAPH_CLIENT_ID || !GRAPH_CLIENT_SECRET) return '';
+  const form = new URLSearchParams({
+    client_id: GRAPH_CLIENT_ID, client_secret: GRAPH_CLIENT_SECRET,
+    grant_type: 'client_credentials', scope: 'https://graph.microsoft.com/.default'
+  }).toString();
+  const res = await httpSend('POST', `https://login.microsoftonline.com/${GRAPH_TENANT_ID}/oauth2/v2.0/token`, { 'Content-Type': 'application/x-www-form-urlencoded' }, form);
+  if (!res.body || !res.body.access_token) throw new Error('Graph token request returned no access_token');
+  _cachedToken = { token: res.body.access_token, expiresAt: Date.now() + (res.body.expires_in || 3600) * 1000 };
+  return _cachedToken.token;
+}
+
 async function postTeamsMessage(args) {
   if (!args.channel) throw new Error('channel is required');
   if (!args.title) throw new Error('title is required');
@@ -92,27 +113,39 @@ async function postTeamsMessage(args) {
 
   console.log(JSON.stringify({ level: args.severity||'INFO', server: SERVER_NAME, channel: args.channel, title: args.title, correlationId, timestamp: ts }));
 
-  // Preferred: Microsoft Graph channel message (app token). Fallback: incoming webhook.
-  if (GRAPH_ACCESS_TOKEN && TEAMS_TEAM_ID) {
+  // Preferred: Microsoft Graph channel message (app token, minted on demand).
+  // Graph rejects app-only channel posts outside import scenarios — on any
+  // transport failure we fall through to the incoming webhook so a broken
+  // Graph path can never silently swallow an alert.
+  const token = await graphToken().catch(() => '');
+  if (token && TEAMS_TEAM_ID) {
     const channelId = (args.channel && args.channel.includes('@thread')) ? args.channel : (TEAMS_CHANNEL_ID || args.channel);
-    if (!channelId) throw new Error('No Teams channelId resolved (pass a 19:...@thread id or set TEAMS_CHANNEL_ID)');
-    const attachmentId = randomUUID();
-    const message = {
-      body: { contentType: 'html', content: `<attachment id="${attachmentId}"></attachment>` },
-      attachments: [{ id: attachmentId, contentType: 'application/vnd.microsoft.card.adaptive', contentUrl: null, content: JSON.stringify(card), name: null, thumbnailUrl: null }]
-    };
-    const url = `${GRAPH_BASE}/teams/${encodeURIComponent(TEAMS_TEAM_ID)}/channels/${encodeURIComponent(channelId)}/messages`;
-    const res = await httpSend('POST', url, { Authorization: `Bearer ${GRAPH_ACCESS_TOKEN}` }, message);
-    return { correlationId, channel: channelId, title: args.title, severity: args.severity||'INFO', posted: true, transport: 'graph', messageId: res.body && res.body.id, timestamp: ts };
+    if (channelId) {
+      try {
+        const attachmentId = randomUUID();
+        const message = {
+          body: { contentType: 'html', content: `<attachment id="${attachmentId}"></attachment>` },
+          attachments: [{ id: attachmentId, contentType: 'application/vnd.microsoft.card.adaptive', contentUrl: null, content: JSON.stringify(card), name: null, thumbnailUrl: null }]
+        };
+        const url = `${GRAPH_BASE}/teams/${encodeURIComponent(TEAMS_TEAM_ID)}/channels/${encodeURIComponent(channelId)}/messages`;
+        const res = await httpSend('POST', url, { Authorization: `Bearer ${token}` }, message);
+        return { correlationId, channel: channelId, title: args.title, severity: args.severity||'INFO', posted: true, transport: 'graph', messageId: res.body && res.body.id, timestamp: ts };
+      } catch (graphErr) {
+        console.log(JSON.stringify({ level:'WARN', server: SERVER_NAME, message: `Graph post failed (${graphErr.message.slice(0,120)}); falling back to webhook`, correlationId, timestamp: new Date().toISOString() }));
+        if (!TEAMS_WEBHOOK_URL) throw graphErr;
+      }
+    }
   }
 
   if (TEAMS_WEBHOOK_URL) {
-    const payload = { type:'message', attachments:[{ contentType:'application/vnd.microsoft.card.adaptive', content: card }] };
+    // Power Automate webhook schema requires a top-level 'text' string even
+    // when an Adaptive Card attachment is present.
+    const payload = { type:'message', text: `${args.severity||'INFO'} — ${args.title}: ${args.body}`, attachments:[{ contentType:'application/vnd.microsoft.card.adaptive', contentUrl:'', content: card }] };
     await httpSend('POST', TEAMS_WEBHOOK_URL, {}, payload);
     return { correlationId, channel: args.channel, title: args.title, severity: args.severity||'INFO', posted: true, transport: 'webhook', timestamp: ts };
   }
 
-  throw new Error('No Teams delivery configured: set GRAPH_ACCESS_TOKEN + TEAMS_TEAM_ID (Graph) or TEAMS_WEBHOOK_URL (incoming webhook)');
+  throw new Error('No Teams delivery configured: set TEAMS_TEAM_ID + (GRAPH_ACCESS_TOKEN or GRAPH_TENANT_ID/GRAPH_CLIENT_ID/GRAPH_CLIENT_SECRET) for Graph, or TEAMS_WEBHOOK_URL for the incoming webhook');
 }
 
 function mcpDispatch(req) {
@@ -143,7 +176,7 @@ const server = http.createServer((req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); res.end(); return; }
   if (req.url === '/health' || req.url === '/') {
     res.writeHead(200, { ...cors, 'Content-Type':'application/json' });
-    res.end(JSON.stringify({ status:'healthy', server: SERVER_NAME, port: PORT, transport: (GRAPH_ACCESS_TOKEN && TEAMS_TEAM_ID) ? 'graph' : (TEAMS_WEBHOOK_URL ? 'webhook' : 'unconfigured'), timestamp: new Date().toISOString() }));
+    res.end(JSON.stringify({ status:'healthy', server: SERVER_NAME, port: PORT, transport: ((GRAPH_ACCESS_TOKEN || (GRAPH_TENANT_ID && GRAPH_CLIENT_ID && GRAPH_CLIENT_SECRET)) && TEAMS_TEAM_ID) ? 'graph' : (TEAMS_WEBHOOK_URL ? 'webhook' : 'unconfigured'), timestamp: new Date().toISOString() }));
     return;
   }
   if (req.url === '/mcp' && req.method === 'POST') {

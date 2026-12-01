@@ -56,7 +56,6 @@ while IFS= read -r project_file; do
     sed -i 's/\(MediatR" Version="\)[^"]*/\112.*/g' "$project_file"
     sed -i 's/\(Polly" Version="\)[^"]*/\18.*/g' "$project_file"
     sed -i 's/\(StackExchange\.Redis" Version="\)[^"]*/\12.*/g' "$project_file"
-    sed -i 's/\(RabbitMQ\.Client" Version="\)[^"]*/\16.*/g' "$project_file"
     sed -i 's/\(Dapper" Version="\)[^"]*/\12.*/g' "$project_file"
     sed -i 's/\(NLog" Version="\)[^"]*/\15.*/g' "$project_file"
     sed -i 's/\(Moq" Version="\)[^"]*/\14.*/g' "$project_file"

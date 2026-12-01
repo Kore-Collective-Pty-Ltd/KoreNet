@@ -12,7 +12,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/v1/quantum")]
-    [AllowAnonymous]
+    [Authorize(Policy = "MachineOrUser")]
     public class QuantumHandshakeController : ControllerBase
     {
         private readonly GlobalAccountUnifiedViewOrchestrator _orchestrator;
@@ -100,6 +100,7 @@ namespace KoreNet.API.Controllers
             }
         }
         [HttpGet("status")]
+        [AllowAnonymous]
         public IActionResult Status()
         {
             return Ok(new

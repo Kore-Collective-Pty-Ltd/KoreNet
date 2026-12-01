@@ -1,0 +1,26 @@
+{
+  "agentSlug": "graph-agent",
+  "botId": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+  "displayName": "Graph Agent",
+  "correlationId": "8f4b8a39-3c2d-41b9-8d11-7f8ad8140d5d",
+  "provisionedAt": "2026-11-24T23:26:36.623352+00:00",
+  "lickSignerId": "graph-agent",
+  "lickHmacKeyRef": "agents/graph-agent/lick-hmac-key",
+  "jwtAudience": "korenet-fleet",
+  "mtlsCommonName": "KoreNet-SuperAdmin-Universal-graph-agent",
+  "mtlsFingerprintSha256": "6082B32A4E68E2C153FB4BB38482E6B3B65D4D9C1BB9F5273B1FCCC0335C131F",
+  "mtlsIssuer": "CN=KoreNet Issuing CA G1 (korenet-issuing-ca-g1, koreconfigsa)",
+  "status": "provisioned",
+  "channels": {
+    "githubCopilot": true,
+    "teamsAgents365": true,
+    "azureBotService": true
+  },
+  "errorTopics": [
+    "korenet-infrastructure-errors",
+    "korenet-vault-errors"
+  ],
+  "domainTopics": [
+    "korenet-graph-events"
+  ]
+}

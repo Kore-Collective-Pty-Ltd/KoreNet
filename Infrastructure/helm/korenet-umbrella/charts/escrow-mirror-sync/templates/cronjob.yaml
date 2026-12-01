@@ -1,0 +1,43 @@
+{{- if and .Values.enabled .Values.cronJob.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Values.fullnameOverride | default .Chart.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: {{ .Chart.Name }}
+    app.kubernetes.io/part-of: korenet
+spec:
+  schedule: {{ .Values.cronJob.schedule | quote }}
+  concurrencyPolicy: {{ .Values.cronJob.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.cronJob.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.cronJob.failedJobsHistoryLimit }}
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: {{ .Values.cronJob.activeDeadlineSeconds }}
+      template:
+        spec:
+          restartPolicy: {{ .Values.cronJob.restartPolicy }}
+          containers:
+            - name: escrow-mirror-sync
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              env:
+                - name: ConnectionStrings__FabricSqlDb
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-sql-connection
+                      key: ConnectionStrings__FabricSqlDb
+                - name: KORENET_SQL_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: sql-connection-string
+                - name: AZURE_TENANT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: azure-tenant-id
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+{{- end }}

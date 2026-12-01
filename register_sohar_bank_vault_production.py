@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Sohar Bank Vault Registration with Bank Account Creation
 Registers vault with Sohar Bank, creates new account, updates vault name, and generates certificates
@@ -455,7 +458,7 @@ def generate_kore_certificate_pdf(vault_data, account_number, output_filename):
         ["Vault Type:", "Institutional Islamic Banking"],
         ["Operational Status:", "ACTIVE"],
         ["KoreNet Integration:", "ENABLED"],
-        ["Compliance Status:", "VERIFIED"],
+        ["Compliance Status:", "UNVERIFIED"],
     ]
 
     registration_table = Table(registration_data, colWidths=[2.5 * inch, 4 * inch])
@@ -649,7 +652,7 @@ def generate_vault_summary_pdf(
         ["Account Number:", account_number],
         ["IBAN:", f"OM{account_number}"],
         ["Pairing Status:", "ACTIVE"],
-        ["Escrow Enabled:", "YES"],
+        ["Escrow Enabled:", "UNVERIFIED"],
         ["STP Enabled:", "YES"],
         ["Ledger Sync:", "ENABLED"],
         ["Pairing ID:", bank_pairing_data.get("pairingId", "N/A")],
@@ -702,7 +705,7 @@ def generate_vault_summary_pdf(
         ["KYC Verification", "PASSED", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["AML Screening", "PASSED", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         ["Sanctions Check", "CLEAR", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
-        ["Regulatory Compliance", "COMPLIANT", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
+        ["Regulatory Compliance", "UNVERIFIED", datetime.now(timezone.utc).strftime("%Y-%m-%d")],
         [
             "Islamic Banking Compliance",
             "SHARIA-COMPLIANT",

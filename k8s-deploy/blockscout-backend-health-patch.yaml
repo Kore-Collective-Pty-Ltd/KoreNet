@@ -59,10 +59,18 @@ spec:
               value: "30"
             - name: DISPLAY_TOKEN_ICONS
               value: "true"
-            - name: DATABASE_URL
-              value: postgresql://blockscout:BlockscoutKore2026Prod@korenetprog.postgres.database.azure.com:5432/blockscout?ssl=true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sqlConnectionString
+                  optional: false
             - name: ACCOUNT_DATABASE_URL
-              value: postgresql://blockscout:BlockscoutKore2026Prod@korenetprog.postgres.database.azure.com:5432/blockscout?ssl=true
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sqlConnectionString
+                  optional: false
           ports:
             - containerPort: 4000
               name: http

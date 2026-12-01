@@ -1,6 +1,6 @@
 """Payment Currency Validator - Round 23 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class CurrencyValidation:
 class PaymentCurrencyValidator:
     """Manages payment currency validator."""
     def __init__(self) -> None:
-        self._store: Dict[str, CurrencyValidation] = {}
+        self._store = ScaffoldSharedDict("payment-currency-validator", CurrencyValidation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, source_currency: str = "", target_currency: str = "", corridor: str = "", valid: bool = False, rate_available: bool = False, tenant_id: str = "") -> CurrencyValidation:
         item = CurrencyValidation(source_currency=source_currency, target_currency=target_currency, corridor=corridor, valid=valid, rate_available=rate_available, tenant_id=tenant_id)

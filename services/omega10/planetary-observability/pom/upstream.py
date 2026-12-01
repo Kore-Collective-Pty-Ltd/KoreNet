@@ -79,9 +79,7 @@ class UpstreamClient:
 
             timeout = self._settings.upstream_timeout_seconds
             async with httpx.AsyncClient(timeout=timeout) as client:
-                response = await client.get(
-                    url, headers=self._headers(correlation_id)
-                )
+                response = await client.get(url, headers=self._headers(correlation_id))
             if response.status_code >= 400:
                 raise UpstreamError(
                     "UPSTREAM_HTTP_ERROR",

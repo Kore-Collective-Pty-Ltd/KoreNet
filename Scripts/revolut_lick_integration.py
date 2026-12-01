@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# W14-PDF-TRUTH: asserted payment/settlement statuses in document text relabelled
+# UNVERIFIED / NOT_* / UNCONFIRMED — this generator holds no rail/ledger/bank evidence.
+# truthNote: locally generated document; no dispatch, posting, credit or settlement evidence exists.
 """
 Revolut LICK Integration Script
 ================================
@@ -13,19 +16,11 @@ LICK Forms Implemented:
 6. LICK Fund Dissolution - Rollback authorization with signature verification
 
 Usage:
-<<<<<<< Updated upstream
     python3 Scripts/revolut_lick_integration.py --operation transfer --amount 150000 --currency EUR
     python3 Scripts/revolut_lick_integration.py --operation fx --from-currency USD --to-currency EUR --amount 100000
     python3 Scripts/revolut_lick_integration.py --operation accounts
     python3 Scripts/revolut_lick_integration.py --operation health
     python3 Scripts/revolut_lick_integration.py --operation all-lick-demo
-=======
-    python3 scripts/revolut_lick_integration.py --operation transfer --amount 150000 --currency EUR
-    python3 scripts/revolut_lick_integration.py --operation fx --from-currency USD --to-currency EUR --amount 100000
-    python3 scripts/revolut_lick_integration.py --operation accounts
-    python3 scripts/revolut_lick_integration.py --operation health
-    python3 scripts/revolut_lick_integration.py --operation all-lick-demo
->>>>>>> Stashed changes
 
 Author: KoreNet LICK Integration System
 """
@@ -1035,8 +1030,8 @@ class RevolutLickOperations:
         auth_data = [
             ["Primary Authority", "B.W. Maiden", "AUTHORIZED"],
             ["Secondary Authority", "General Benjii", "AUTHORIZED"],
-            ["System Authority", "KoreNet LICK System", "VERIFIED"],
-            ["Sovereign Authority", "Kore Society Sovereign DAO", "CONFIRMED"],
+            ["System Authority", "KoreNet LICK System", "UNVERIFIED"],
+            ["Sovereign Authority", "Kore Society Sovereign DAO", "UNCONFIRMED"],
         ]
 
         auth_table = Table(auth_data, colWidths=[2 * inch, 2 * inch, 2 * inch])

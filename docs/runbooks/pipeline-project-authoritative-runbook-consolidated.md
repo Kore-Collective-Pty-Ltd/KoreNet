@@ -97,7 +97,7 @@ retrieval as a human denial, or representing itself as a gatekeeper.
 
 | Actor | Allowed duties |
 |---|---|
-| Human operator | Execute authorized actions; perform production operations, cutover, and launch |
+| Human operator | Execute authorized actions; perform production operations, cutover, and launch — mandatory: authority-bearing actions remain human-operated per the boundary in §4; resume automation: never |
 | Bob | Audit, observe, capture evidence, run service/health checks, report, package receipts, identify issues, and produce post-launch summaries |
 
 Bob may not control, approve, gate, block, veto, sign, move funds, or execute

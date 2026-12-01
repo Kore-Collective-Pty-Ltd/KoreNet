@@ -7,7 +7,6 @@ from unittest.mock import MagicMock, Mock
 
 import pytest
 
-
 SPEC = importlib.util.spec_from_file_location(
     "fnb_account_onboard",
     Path(__file__).resolve().parents[1] / "Scripts" / "rb_fnb_account_onboard_001.py",
@@ -69,9 +68,14 @@ def owner_record(parameters):
 def test_issues_only_one_legal_entity_and_requires_readback(parameters, owner_record):
     service = Mock()
     service.list_identities.return_value = {"identities": []}
-    service.issue_identity.return_value = SimpleNamespace(identity_id=owner_record["identity_id"])
+    service.issue_identity.return_value = SimpleNamespace(
+        identity_id=owner_record["identity_id"]
+    )
     persisted = Mock(return_value=owner_record)
-    assert onboarding.resolve_owner_koreid(parameters, service, persisted) == owner_record["identity_id"]
+    assert (
+        onboarding.resolve_owner_koreid(parameters, service, persisted)
+        == owner_record["identity_id"]
+    )
     service.issue_identity.assert_called_once()
     assert service.issue_identity.call_args.args[1] == "LEGAL_ENTITY"
     assert service.issue_identity.call_args.args[2]["bankAuthorityGranted"] is False
@@ -81,14 +85,22 @@ def test_issues_only_one_legal_entity_and_requires_readback(parameters, owner_re
 def test_existing_matching_owner_is_reused(parameters, owner_record):
     service = Mock()
     service.list_identities.return_value = {"identities": [owner_record]}
-    assert onboarding.resolve_owner_koreid(parameters, service, lambda _: owner_record) == owner_record["identity_id"]
+    assert (
+        onboarding.resolve_owner_koreid(parameters, service, lambda _: owner_record)
+        == owner_record["identity_id"]
+    )
     service.issue_identity.assert_not_called()
 
 
-@pytest.mark.parametrize("change", [{"status": "REVOKED"}, {"subject": "OTHER"}, {"identity_class": "HUMAN_USER"}])
+@pytest.mark.parametrize(
+    "change",
+    [{"status": "REVOKED"}, {"subject": "OTHER"}, {"identity_class": "HUMAN_USER"}],
+)
 def test_conflicting_owner_cannot_be_reissued(parameters, owner_record, change):
     service = Mock()
-    service.list_identities.return_value = {"identities": [dict(owner_record, **change)]}
+    service.list_identities.return_value = {
+        "identities": [dict(owner_record, **change)]
+    }
     with pytest.raises(SystemExit):
         onboarding.resolve_owner_koreid(parameters, service, lambda _: owner_record)
     service.issue_identity.assert_not_called()
@@ -116,31 +128,51 @@ def test_live_issuance_requires_database_before_import(parameters, monkeypatch):
         onboarding.issue_persisted_owner(parameters)
 
 
-@pytest.mark.parametrize("key_name", ["KORE_LICK_HMAC_KEY", "KORENET_SIGNING_KEY", "LICK_HMAC_KEY"])
-def test_existing_key_alias_is_passed_to_issuer(parameters, monkeypatch, tmp_path, key_name):
-    for name in ("KORENET_DEV_VOLATILE", "KOREID_ALLOW_DEV_KEY", "KORE_LICK_HMAC_KEY",
-                 "KORENET_SIGNING_KEY", "LICK_HMAC_KEY"):
+@pytest.mark.parametrize(
+    "key_name", ["KORE_LICK_HMAC_KEY", "KORENET_SIGNING_KEY", "LICK_HMAC_KEY"]
+)
+def test_existing_key_alias_is_passed_to_issuer(
+    parameters, monkeypatch, tmp_path, key_name
+):
+    for name in (
+        "KORENET_DEV_VOLATILE",
+        "KOREID_ALLOW_DEV_KEY",
+        "KORE_LICK_HMAC_KEY",
+        "KORENET_SIGNING_KEY",
+        "LICK_HMAC_KEY",
+    ):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
     monkeypatch.setenv(key_name, "test-only-signing-material")
     monkeypatch.setenv("KORENET_SOVEREIGN_EVIDENCE_DIR", str(tmp_path))
     constructor = Mock()
     store = Mock()
-    monkeypatch.setitem(sys.modules, "korenet_infrastructure.sovereign.koreid_service",
-                        SimpleNamespace(KoreIDService=constructor, _IDENTITY_STORE=store))
+    monkeypatch.setitem(
+        sys.modules,
+        "korenet_infrastructure.sovereign.koreid_service",
+        SimpleNamespace(KoreIDService=constructor, _IDENTITY_STORE=store),
+    )
     resolver = Mock(return_value="TEST-ISSUED-IDENTITY")
     monkeypatch.setattr(onboarding, "resolve_owner_koreid", resolver)
     assert onboarding.issue_persisted_owner(parameters) == "TEST-ISSUED-IDENTITY"
-    constructor.assert_called_once_with(hmac_key="test-only-signing-material", evidence_root=tmp_path)
+    constructor.assert_called_once_with(
+        hmac_key="test-only-signing-material", evidence_root=tmp_path
+    )
     resolver.assert_called_once_with(parameters, constructor.return_value, store.get)
 
 
 def test_dry_run_does_not_issue_or_connect(parameters, monkeypatch, capsys):
     parameters.pop("koreId")
-    parameters.update(issueOwnerIdentity=True, custodian="FNB", execute=False,
-                      executionIntentObject={"runbookId": onboarding.RUNBOOK_ID,
-                                             "requestedAction": onboarding.REQUESTED_ACTION,
-                                             "verificationOnly": False})
+    parameters.update(
+        issueOwnerIdentity=True,
+        custodian="FNB",
+        execute=False,
+        executionIntentObject={
+            "runbookId": onboarding.RUNBOOK_ID,
+            "requestedAction": onboarding.REQUESTED_ACTION,
+            "verificationOnly": False,
+        },
+    )
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
     issuer = Mock(side_effect=AssertionError("dry run attempted issuance"))
     connect = Mock(side_effect=AssertionError("dry run attempted database connection"))
@@ -152,31 +184,57 @@ def test_dry_run_does_not_issue_or_connect(parameters, monkeypatch, capsys):
     connect.assert_not_called()
 
 
-def test_issued_identity_is_linked_and_read_back_before_commit(parameters, monkeypatch, capsys):
-    parameters.update(issueOwnerIdentity=True, koreId=None, custodian="FNB", execute=True,
-                      executionIntentObject={"runbookId": onboarding.RUNBOOK_ID,
-                                             "requestedAction": onboarding.REQUESTED_ACTION,
-                                             "verificationOnly": False})
+def test_issued_identity_is_linked_and_read_back_before_commit(
+    parameters, monkeypatch, capsys
+):
+    parameters.update(
+        issueOwnerIdentity=True,
+        koreId=None,
+        custodian="FNB",
+        execute=True,
+        executionIntentObject={
+            "runbookId": onboarding.RUNBOOK_ID,
+            "requestedAction": onboarding.REQUESTED_ACTION,
+            "verificationOnly": False,
+        },
+    )
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
     connection = MagicMock()
     cursor = connection.cursor.return_value.__enter__.return_value
     cursor.fetchone.side_effect = [
-        None, None, None, None,
+        (0,),
+        None,
+        None,
+        None,
+        None,
         (0, False, "ZAR", 0, 0, 0),
         (parameters["ownerId"], "FNB"),
         (parameters["vaultId"], "TESTZAJJ", "1111", True, False, False, False),
-        (parameters["vaultId"], "TEST-ISSUED-IDENTITY", "TESTZAJJ", "1111", "ZAR", "0", "0", False),
+        (
+            parameters["vaultId"],
+            "TEST-ISSUED-IDENTITY",
+            "TESTZAJJ",
+            "1111",
+            "ZAR",
+            "0",
+            "0",
+            False,
+        ),
         (0,),
     ]
     connection.__enter__.return_value = connection
-    monkeypatch.setattr(onboarding, "connect_postgres", Mock(return_value=connection))
+    monkeypatch.setattr(onboarding, "_sql_connect", Mock(return_value=connection))
     issuer = Mock(return_value="TEST-ISSUED-IDENTITY")
     monkeypatch.setattr(onboarding, "issue_persisted_owner", issuer)
     onboarding.main()
     issuer.assert_called_once()
     connection.commit.assert_called_once()
-    inserts = [call.args for call in cursor.execute.call_args_list if "INSERT INTO" in call.args[0]]
+    inserts = [
+        call.args
+        for call in cursor.execute.call_args_list
+        if "INSERT INTO" in call.args[0]
+    ]
     assert len(inserts) == 3
     assert '"PairedWallets","IssuedCards","IntegrationTags"' in inserts[0][0]
     assert inserts[2][1][2] == "TEST-ISSUED-IDENTITY"
@@ -186,19 +244,31 @@ def test_issued_identity_is_linked_and_read_back_before_commit(parameters, monke
 
 
 def test_issuance_failure_prevents_vault_inserts(parameters, monkeypatch):
-    parameters.update(issueOwnerIdentity=True, koreId=None, execute=True,
-                      executionIntentObject={"runbookId": onboarding.RUNBOOK_ID,
-                                             "requestedAction": onboarding.REQUESTED_ACTION,
-                                             "verificationOnly": False})
+    parameters.update(
+        issueOwnerIdentity=True,
+        koreId=None,
+        execute=True,
+        executionIntentObject={
+            "runbookId": onboarding.RUNBOOK_ID,
+            "requestedAction": onboarding.REQUESTED_ACTION,
+            "verificationOnly": False,
+        },
+    )
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
     connection = MagicMock()
     connection.__enter__.return_value = connection
     cursor = connection.cursor.return_value.__enter__.return_value
-    cursor.fetchone.return_value = None
-    monkeypatch.setattr(onboarding, "connect_postgres", Mock(return_value=connection))
-    monkeypatch.setattr(onboarding, "issue_persisted_owner", Mock(side_effect=RuntimeError("test persistence failure")))
+    cursor.fetchone.side_effect = [(0,), None, None, None, None]
+    monkeypatch.setattr(onboarding, "_sql_connect", Mock(return_value=connection))
+    monkeypatch.setattr(
+        onboarding,
+        "issue_persisted_owner",
+        Mock(side_effect=RuntimeError("test persistence failure")),
+    )
     with pytest.raises(RuntimeError, match="test persistence failure"):
         onboarding.main()
     connection.commit.assert_not_called()
-    assert not any("INSERT INTO" in call.args[0] for call in cursor.execute.call_args_list)
+    assert not any(
+        "INSERT INTO" in call.args[0] for call in cursor.execute.call_args_list
+    )

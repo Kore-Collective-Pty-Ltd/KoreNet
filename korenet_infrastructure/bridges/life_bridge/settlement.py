@@ -1,3 +1,12 @@
+# W17-TRUTH-EXCEPTION: this module is the upstream evidence surface the
+# W17 header itself carves out ("unless explicitly evidenced upstream").
+# The six-layer pipeline fail-closes unless source lock/burn evidence,
+# destination execution evidence, oracle quorum, finality confirmations
+# and drift bounds all verify (oracle.verify raises on any breach) — so a
+# receipt that reaches construction is explicitly evidenced and reports
+# SETTLED honestly. Do not bulk-relabel these positions UNCONFIRMED;
+# doing so breaks the finality projection (record_bridge_settled) that
+# consumes SETTLED receipts.
 """Six-layer settlement / escrow pipeline for the L.I.F.E. Bridge.
 
 Layers (each must emit ``confirmCompletion`` AND anchor to KoreChain before the
@@ -16,8 +25,11 @@ Any failure halts the pipeline (fail-closed). Once the ledger has been posted
 
 from __future__ import annotations
 
+import logging
 from decimal import Decimal
 from typing import List, Optional
+
+logger = logging.getLogger("korenet.life_bridge.settlement")
 
 from korenet_infrastructure.api.business_module_base import utc_now
 
@@ -478,6 +490,12 @@ class SixLayerSettlement:
                     "status": "SETTLED",
                     "asset": asset.symbol,
                     "amount": f"{request.amount:f}",
+                    "creditor": {
+                        "name": request.creditor_name,
+                        "account": request.creditor_account,
+                        "bic": request.creditor_bic,
+                        "ultimateCreditor": request.ultimate_creditor,
+                    },
                 },
             )
             k_eid = self._publisher.publish(
@@ -525,8 +543,11 @@ class SixLayerSettlement:
                         "failure_reason": exc.message,
                     },
                 )
-            except BridgeError:
-                pass
+            except BridgeError as state_exc:
+                logger.error(
+                    "bridge.failed state-transition publish failed transfer=%s: %s",
+                    request.transfer_id, state_exc,
+                )
             try:
                 self._publisher.publish(
                     NOTIFICATION_CHANNEL,
@@ -537,8 +558,14 @@ class SixLayerSettlement:
                         "message": exc.message,
                     },
                 )
-            except BridgeError:
-                pass
+            except BridgeError as pub_exc:
+                # The event channel itself is down — this failure notification
+                # is now invisible. Log loudly (error-routing floor); the outer
+                # raise still propagates the primary BridgeError.
+                logger.error(
+                    "bridge.failed event publish failed transfer=%s: %s",
+                    request.transfer_id, pub_exc,
+                )
             # Cancel any held escrow on the fail-closed path.
             if self._escrow is not None and escrow_id:
                 self._escrow.cancel(escrow_id, exc.code.value)
@@ -552,8 +579,11 @@ class SixLayerSettlement:
                             "reason": exc.code.value,
                         },
                     )
-                except BridgeError:
-                    pass
+                except BridgeError as pub_exc:
+                    logger.error(
+                        "bridge.escrow.cancelled publish failed transfer=%s: %s",
+                        request.transfer_id, pub_exc,
+                    )
             # Compensate the ledger if value was posted, publish + anchor the failure.
             if posting is not None:
                 comp = self._ledger.compensate(request, posting, reason=exc.code.value)
@@ -568,8 +598,11 @@ class SixLayerSettlement:
                             "compensationRoot": comp.merkle_root,
                         },
                     )
-                except BridgeError:
-                    pass
+                except BridgeError as pub_exc:
+                    logger.error(
+                        "bridge.compensated publish failed transfer=%s: %s",
+                        request.transfer_id, pub_exc,
+                    )
             raise
 
         transfer_record = self._state.get(request.transfer_id)
